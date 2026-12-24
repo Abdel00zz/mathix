@@ -1161,7 +1161,7 @@ impl Store {
     }
 
     /// Essai de quiz avec son détail (points d'étude) : `detail` vient de
-    /// `QuizState::outcome()` — `{ quiz, ok[], ko[], byDiff{f,m,d:[réussies,posées]}, hints, retry }`.
+    /// `QuizState::outcome()` — `{ quiz, ok[], ko[], byDiff{f,m,d:[réussies,posées]}, hints, cal, retry }`.
     /// Les questions réussies et manquées s'accumulent par fichier de quiz (`okIds`,
     /// `koIds`, unions) : une question n'est payée qu'à sa première réussite.
     #[allow(clippy::too_many_arguments)]
@@ -1207,6 +1207,10 @@ impl Store {
             entry["quiz"] = json!(quiz_key);
             if let Some(bd) = detail.get("byDiff").filter(|v| v.is_object()) {
                 entry["byDiff"] = bd.clone();
+            }
+            // Certitudes : seulement si l'élève s'est prononcé au moins une fois.
+            if let Some(cal) = detail.get("cal").filter(|c| c.as_array().is_some_and(|a| a.iter().any(|n| n[1].as_u64() > Some(0)))) {
+                entry["cal"] = cal.clone();
             }
             let hints = detail.get("hints").and_then(Value::as_u64).unwrap_or(0);
             if hints > 0 {

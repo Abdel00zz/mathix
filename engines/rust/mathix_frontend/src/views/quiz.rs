@@ -10,12 +10,30 @@ use crate::math_html::{render_math, render_math_inline, wrap_with_media};
 
 pub const QUESTION_TIME_LIMIT: u64 = 45;
 
+/// Certitude donnée par l'élève au moment de valider, avant de voir la correction.
+/// `None` : le temps s'est écoulé, il ne s'est pas prononcé.
+pub const AU_HASARD: u8 = 0;
+pub const EN_HESITANT: u8 = 1;
+pub const SANS_HESITER: u8 = 2;
+
+fn certitude_label(c: u8, is_ar: bool) -> &'static str {
+    match (c, is_ar) {
+        (AU_HASARD, false) => "Au hasard",
+        (EN_HESITANT, false) => "En hésitant",
+        (_, false) => "Sans hésiter",
+        (AU_HASARD, true) => "تخميناً",
+        (EN_HESITANT, true) => "بتردّد",
+        (_, true) => "دون تردّد",
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct QuizAnswerRecord {
     pub question_idx: usize,
     pub prompt: String,
     pub correct: bool,
     pub explanation: String,
+    pub certitude: Option<u8>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -29,6 +47,7 @@ pub struct QuizQuestionSlot {
     pub feedback_hint: Option<String>,
     pub hint_revealed: bool,
     pub time_left: u64,
+    pub certitude: Option<u8>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -50,6 +69,8 @@ pub struct QuizState {
     pub last_correct: bool,
     pub last_feedback_hint: Option<String>,
     pub hint_revealed: bool,
+    /// Certitude de la question en cours, choisie en validant.
+    pub certitude: Option<u8>,
     pub finished: bool,
     pub score: usize,
     pub time_left: u64,
@@ -112,11 +133,35 @@ impl QuizState {
             "ko": ko,
             "byDiff": { "f": by[0], "m": by[1], "d": by[2] },
             "hints": hints,
+            "cal": self.certitudes(),
         });
         if self.retry_mode {
             out["retry"] = json!(true);
         }
         out
+    }
+
+    /// Réponses par certitude, `[justes, posées]` : au hasard, en hésitant, sans hésiter.
+    pub fn certitudes(&self) -> [[u64; 2]; 3] {
+        let mut cal = [[0u64; 2]; 3];
+        for s in self.slots.iter().filter(|s| s.submitted) {
+            if let Some(c) = s.certitude {
+                let n = &mut cal[c.min(SANS_HESITER) as usize];
+                n[0] += s.correct as u64;
+                n[1] += 1;
+            }
+        }
+        cal
+    }
+
+    /// Une réponse est prête à être validée.
+    pub fn peut_valider(&self) -> bool {
+        !self.submitted
+            && self.current_q().is_some_and(|q| match Self::question_type(q) {
+                "input" => !self.input_value.trim().is_empty(),
+                "order" => true,
+                _ => self.selected_choice.is_some(),
+            })
     }
 
     pub fn init_from_doc(
@@ -206,6 +251,7 @@ impl QuizState {
             feedback_hint: None,
             hint_revealed: false,
             time_left: if self.time_limit > 0 { self.time_limit } else { QUESTION_TIME_LIMIT },
+            certitude: None,
         }
     }
 
@@ -224,6 +270,7 @@ impl QuizState {
                 feedback_hint: None,
                 hint_revealed: false,
                 time_left: tl,
+                certitude: None,
             })
             .collect();
     }
@@ -245,6 +292,7 @@ impl QuizState {
             slot.feedback_hint = self.last_feedback_hint.clone();
             slot.hint_revealed = self.hint_revealed;
             slot.time_left = self.time_left;
+            slot.certitude = self.certitude;
         }
     }
 
@@ -258,6 +306,7 @@ impl QuizState {
             self.last_correct = slot.correct;
             self.last_feedback_hint = slot.feedback_hint;
             self.hint_revealed = slot.hint_revealed;
+            self.certitude = slot.certitude;
             self.time_left = if slot.time_left > 0 {
                 slot.time_left
             } else if self.time_limit > 0 {
@@ -310,6 +359,7 @@ impl QuizState {
                 "k": sl.skipped && !sl.submitted,
                 "ok": sl.correct,
                 "h": sl.hint_revealed,
+                "u": sl.certitude,
             }));
         }
         Some(serde_json::json!({
@@ -347,6 +397,7 @@ impl QuizState {
             dst.skipped = it["k"].as_bool().unwrap_or(false);
             dst.correct = dst.submitted && it["ok"].as_bool().unwrap_or(false);
             dst.hint_revealed = it["h"].as_bool().unwrap_or(false);
+            dst.certitude = it["u"].as_u64().map(|c| c.min(SANS_HESITER as u64) as u8);
         }
         let answered: Vec<(usize, bool)> = self
             .slots
@@ -428,6 +479,7 @@ impl QuizState {
         self.last_correct = false;
         self.last_feedback_hint = None;
         self.hint_revealed = false;
+        self.certitude = None;
         self.time_left = if self.time_limit > 0 { self.time_limit } else { QUESTION_TIME_LIMIT };
         self.order_items.clear();
         if let Some(q) = self.questions.get(self.current_idx).cloned() {
@@ -516,6 +568,7 @@ impl QuizState {
             prompt,
             correct,
             explanation,
+            certitude: self.slots.get(question_idx).filter(|s| s.submitted).and_then(|s| s.certitude),
         };
         if let Some(existing) = self.history.iter_mut().find(|r| r.question_idx == question_idx) {
             *existing = rec;
@@ -864,12 +917,6 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
         }
     };
 
-    let can_submit = match qtype {
-        "input" => !st.input_value.trim().is_empty(),
-        "order" => true,
-        _ => st.selected_choice.is_some(),
-    };
-
     let q_hint = q["hint"]
         .as_str()
         .or_else(|| q["tip"].as_str())
@@ -948,29 +995,29 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
         } else {
             format!(r##"<div class="qz-note__body">{}</div>"##, render_math(explanation))
         };
+        let certitude_html = certitude_retour(st.last_correct, st.certitude, is_ar)
+            .map(|t| format!(r##"<p class="qz-note__sur ar-auto">{t}</p>"##))
+            .unwrap_or_default();
         let note_ico = if st.last_correct { stroke_ok } else { stroke_bad };
         format!(
-            r##"<section class="qz-note qz-note--{tone}" aria-live="polite"><div class="qz-note__bar"><span class="qz-note__ico" aria-hidden="true">{note_ico}</span><p class="qz-note__head ar-auto">{head}</p></div>{diag_html}{exp_html}</section>"##,
+            r##"<section class="qz-note qz-note--{tone}" aria-live="polite"><div class="qz-note__bar"><span class="qz-note__ico" aria-hidden="true">{note_ico}</span><p class="qz-note__head ar-auto">{head}</p></div>{certitude_html}{diag_html}{exp_html}</section>"##,
             tone = if st.last_correct { "ok" } else { "ko" },
         )
     } else {
         String::new()
     };
 
-    // Pied : [ ‹ Précédent ] ……… Passer [ Valider ] puis [ Suivant › ] (miroir en arabe).
+    // Pied : [ ‹ Précédent ] … [ Passer ], puis, dès qu'une réponse est choisie, les trois
+    // façons de valider, enfin [ Suivant › ] (miroir en arabe). Aucune n'est mise en avant :
+    // un bouton principal pousserait à se dire sûr.
     let prev_lbl = if is_ar { "السابق" } else { "Précédent" };
     let prev_ico = icon(if is_ar { "chevron-right" } else { "chevron-left" }, 15, "");
     let prev_dis = if idx == 0 { " disabled" } else { "" };
-    let skip_btn_html = if st.submitted {
-        String::new()
-    } else {
-        format!(
-            r##"<button type="button" class="qz-btn qz-btn--ghost ar-auto" {}>{}</button>"##,
-            data_action(Action::QuizSkip),
-            if is_ar { "تخطي" } else { "Passer" },
-        )
-    };
-    let cta_btn = if st.submitted {
+    // Réponse à taper ou à ordonner : la validation reste affichée à côté de « Passer ».
+    let libre = matches!(qtype, "input" | "order");
+    let pret = st.peut_valider();
+    let mut foot_end = String::new();
+    if st.submitted {
         let last = idx + 1 >= total;
         let next_lbl = match (last, is_ar) {
             (true, true) => "عرض النتائج",
@@ -979,18 +1026,22 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
             (false, false) => "Suivant",
         };
         let next_ico = icon(if is_ar { "chevron-left" } else { "chevron-right" }, 15, "");
-        format!(
+        foot_end = format!(
             r##"<button type="button" class="qz-btn qz-btn--next ar-auto" {}><span>{next_lbl}</span>{next_ico}</button>"##,
             data_action(Action::QuizNext),
-        )
+        );
     } else {
-        format!(
-            r##"<button type="button" class="qz-btn qz-btn--go ar-auto" {act_sub}{dis}><span>{val_lbl}</span></button>"##,
-            act_sub = data_action(Action::QuizSubmit),
-            val_lbl = if is_ar { "تأكيد" } else { "Valider" },
-            dis = if can_submit { "" } else { " disabled" }
-        )
-    };
+        if libre || !pret {
+            foot_end = format!(
+                r##"<button type="button" class="qz-btn qz-btn--ghost ar-auto" {}>{}</button>"##,
+                data_action(Action::QuizSkip),
+                if is_ar { "تخطي" } else { "Passer" },
+            );
+        }
+        if libre || pret {
+            foot_end.push_str(&certitude_boutons(pret, is_ar));
+        }
+    }
 
     let prompt_h2 = format!(r##"<h2 class="qz-q__txt">{}</h2>"##, render_math(prompt));
     let prompt_wrapped = wrap_with_media(&q["media"], &prompt_h2, "quiz", "default", &st.base_dir, root_prefix);
@@ -1045,13 +1096,104 @@ pub fn render_quiz_view(st: &QuizState, _is_dark: bool, is_ar: bool, root_prefix
           </div>
           <footer class="qz-foot no-print">
             <button type="button" class="qz-btn qz-btn--ghost qz-btn--prev ar-auto" {act_prev}{prev_dis}>{prev_ico}<span>{prev_lbl}</span></button>
-            <div class="qz-foot__end">{skip_btn_html}{cta_btn}</div>
+            <div class="qz-foot__end">{foot_end}</div>
           </footer>
         </main>"##,
         cur = idx + 1,
         state = if st.submitted { "answered" } else { "open" },
         act_prev = data_action(Action::QuizPrev),
         ico_back = icon("arrow-left", 17, "ico-back"),
+    )
+}
+
+/// Les trois façons de valider. Le groupe entier s'active quand une réponse est prête.
+fn certitude_boutons(pret: bool, is_ar: bool) -> String {
+    let boutons: String = [AU_HASARD, EN_HESITANT, SANS_HESITER]
+        .iter()
+        .map(|&c| {
+            format!(
+                r##"<button type="button" class="qz-sur__btn" {act} data-conf="{c}"><i aria-hidden="true"><b></b><b></b><b></b></i><span class="ar-auto">{lbl}</span></button>"##,
+                act = data_action(Action::QuizSubmit),
+                lbl = certitude_label(c, is_ar),
+            )
+        })
+        .collect();
+    format!(
+        r##"<fieldset class="qz-sur" id="quiz-sur"{dis}><legend class="ar-auto">{lbl}</legend>{boutons}</fieldset>"##,
+        dis = if pret { "" } else { " disabled" },
+        lbl = if is_ar { "أؤكّد إجابتي" } else { "Je valide ma réponse" },
+    )
+}
+
+/// Ce que la réponse et la certitude disent ensemble. Juste et sans hésiter : rien à ajouter.
+fn certitude_retour(juste: bool, certitude: Option<u8>, is_ar: bool) -> Option<&'static str> {
+    Some(match (juste, certitude?, is_ar) {
+        (true, SANS_HESITER, _) => return None,
+        (false, SANS_HESITER, false) => "Vous avez répondu sans hésiter : cette idée est à corriger.",
+        (false, SANS_HESITER, true) => "أجبت دون تردّد: هذه الفكرة تحتاج إلى تصحيح.",
+        (false, EN_HESITANT, false) => "Votre hésitation était justifiée : voici le point à revoir.",
+        (false, EN_HESITANT, true) => "كان تردّدك في محلّه: هذه هي النقطة التي يجب مراجعتها.",
+        (false, _, false) => "Vous le sentiez : ce point reste à apprendre.",
+        (false, _, true) => "كنت تشعر بذلك: هذه النقطة ما زالت تحتاج إلى تعلّم.",
+        (true, EN_HESITANT, false) => "Juste malgré le doute : l’explication vous évitera d’hésiter la prochaine fois.",
+        (true, EN_HESITANT, true) => "إجابة صحيحة رغم التردّد: الشرح يساعدك على عدم التردّد في المرة القادمة.",
+        (true, _, false) => "Juste, mais au hasard : ce point n’est pas encore acquis.",
+        (true, _, true) => "صحيح، لكن بالتخمين: هذه النقطة لم تُكتسب بعد.",
+    })
+}
+
+/// Bilan de certitude : ce qui est vraiment acquis, puis la réussite de chaque niveau.
+/// Vide si l'élève ne s'est prononcé sur aucune question.
+fn certitude_bilan(st: &QuizState, is_ar: bool) -> String {
+    let cal = st.certitudes();
+    if cal.iter().all(|n| n[1] == 0) {
+        return String::new();
+    }
+    let total = st.questions.len();
+    let [_, doute, sur] = cal;
+    let fausses = sur[1] - sur[0];
+    let lignes: String = [SANS_HESITER, EN_HESITANT, AU_HASARD]
+        .iter()
+        .map(|&c| (c, cal[c as usize]))
+        .filter(|(_, n)| n[1] > 0)
+        .map(|(c, [ok, n])| {
+            let compte = match (is_ar, ok) {
+                (true, _) => format!(r#"<bdi dir="ltr">{ok} / {n}</bdi> صحيحة"#),
+                (false, 0 | 1) => format!("{ok} juste sur {n}"),
+                (false, _) => format!("{ok} justes sur {n}"),
+            };
+            format!(
+                r##"<li data-conf="{c}"><span class="ar-auto">{lbl}</span><i aria-hidden="true" style="--v:{v}%"></i><span class="ar-auto">{compte}</span></li>"##,
+                lbl = certitude_label(c, is_ar),
+                v = ok * 100 / n,
+            )
+        })
+        .collect();
+    let conclusion = match (is_ar, fausses) {
+        (false, 1) => "Une réponse donnée sans hésiter était fausse. Commencez par elle : c’est une idée à corriger.".to_string(),
+        (true, 1) => "إجابة واحدة قدّمتها دون تردّد كانت خاطئة. ابدأ بها: إنها فكرة تحتاج إلى تصحيح.".to_string(),
+        (false, n) if n > 1 => format!("{n} réponses données sans hésiter étaient fausses. Commencez par elles : ce sont des idées à corriger."),
+        (true, n) if n > 1 => format!("{n} إجابات قدّمتها دون تردّد كانت خاطئة. ابدأ بها: إنها أفكار تحتاج إلى تصحيح."),
+        (false, _) if doute[1] >= 3 && doute[0] * 5 >= doute[1] * 4 => "Vous en savez plus que vous ne le pensez : vos réponses hésitantes sont presque toutes justes.".into(),
+        (true, _) if doute[1] >= 3 && doute[0] * 5 >= doute[1] * 4 => "معرفتك أفضل مما تظن: إجاباتك المتردّدة صحيحة كلها تقريباً.".into(),
+        (false, _) if sur[0] > 0 => "Votre jugement est fiable : tout ce que vous avez validé sans hésiter est juste.".into(),
+        (true, _) if sur[0] > 0 => "حكمك موثوق: كل ما أكّدته دون تردّد صحيح.".into(),
+        (false, _) => "Rien n’a été validé sans hésiter : révisez ces points, puis recommencez.".into(),
+        (true, _) => "لم تؤكّد أي إجابة دون تردّد: راجع هذه النقاط ثم أعد المحاولة.".into(),
+    };
+    let (titre, sous) = if is_ar {
+        ("المكتسب فعلاً", "إجابات صحيحة دون تردّد")
+    } else {
+        ("Vraiment acquis", "réponses justes, données sans hésiter")
+    };
+    format!(
+        r##"<section class="qz-acquis" aria-labelledby="qz-acquis-t">
+          <h3 id="qz-acquis-t" class="ar-auto">{titre}</h3>
+          <p class="qz-acquis__n"><b dir="ltr">{acquis} / {total}</b> <span class="ar-auto">{sous}</span></p>
+          <ul>{lignes}</ul>
+          <p class="qz-acquis__mot ar-auto">{conclusion}</p>
+        </section>"##,
+        acquis = sur[0],
     )
 }
 
@@ -1257,21 +1399,26 @@ fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
         "À retravailler avec la fiche"
     };
 
-    let review: String = st
-        .history
+    // Les réponses fausses données sans hésiter passent en tête : ce sont les plus tenaces.
+    let mut ordre: Vec<&QuizAnswerRecord> = st.history.iter().collect();
+    ordre.sort_by_key(|r| r.correct || r.certitude != Some(SANS_HESITER));
+    let review: String = ordre
         .iter()
-        .enumerate()
-        .map(|(i, rec)| {
+        .map(|rec| {
+            let certitude = rec
+                .certitude
+                .map(|c| format!(r#"<span class="qz-review__sur ar-auto">{} {}</span>"#, if is_ar { "أجبت" } else { "Répondu" }, certitude_label(c, is_ar).to_lowercase()))
+                .unwrap_or_default();
             format!(
-                r##"<div class="qz-review__item {cls}"><span class="qz-review__ico">{ico}</span><div class="qz-review__body"><p class="qz-review__q"><span class="qz-review__n" dir="ltr">Q{}</span><span>{}</span></p>{exp}</div></div>"##,
-                i + 1,
+                r##"<div class="qz-review__item {cls}"><span class="qz-review__ico">{ico}</span><div class="qz-review__body"><p class="qz-review__q"><span class="qz-review__n" dir="ltr">Q{}</span><span class="qz-review__tx" dir="auto">{}</span></p>{certitude}{exp}</div></div>"##,
+                rec.question_idx + 1,
                 render_math_inline(&rec.prompt),
                 cls = if rec.correct { "is-good" } else { "is-bad" },
                 ico = icon(if rec.correct { "circle-check" } else { "circle-xmark" }, 15, ""),
                 exp = if rec.explanation.is_empty() {
                     String::new()
                 } else {
-                    format!(r##"<div class="qz-review__exp">{}</div>"##, render_math(&rec.explanation))
+                    format!(r##"<div class="qz-review__exp" dir="auto">{}</div>"##, render_math(&rec.explanation))
                 }
             )
         })
@@ -1361,9 +1508,11 @@ fn render_quiz_results(st: &QuizState, back_href: &str, is_ar: bool) -> String {
                 {ex_link}
               </div>
             </section>
+            {acquis}
             <div class="qz-review">{review}</div>
           </div>
         </main>"##,
+        acquis = certitude_bilan(st, is_ar),
         act_retry = data_action(Action::QuizRetry),
         pct_str = fmt_pct(pct_f),
         ico_re = icon("refresh", 14, ""),
@@ -1415,10 +1564,9 @@ mod quiz_media_tests {
         assert!(!html.contains("quiz-kicker"));
         assert!(html.contains(&format!("{} disabled", data_action(Action::QuizPrev))));
         assert!(html.contains(&format!("{}>Passer</button>", data_action(Action::QuizSkip))));
-        assert!(html.contains(&data_action(Action::QuizSubmit)));
+        assert!(!html.contains(&data_action(Action::QuizSubmit)), "rien à valider avant d'avoir choisi");
         // Arabic mode translates quiz chrome cleanly with RTL-mirrored labels & directional chevrons
         let ar_html = render_quiz_view(&st, true, true, "");
-        assert!(ar_html.contains("تأكيد"));
         assert!(ar_html.contains("تخطي"));
         assert!(ar_html.contains("السابق"));
         assert!(!ar_html.contains("quiz-kicker"));
@@ -1570,6 +1718,94 @@ mod quiz_media_tests {
         assert_eq!(timer_state_class(0, true), " is-out");
         assert_eq!(timer_state_class(15, false), " is-warn");
         assert_eq!(timer_state_class(30, true), "");
+    }
+
+    fn quiz_de(n: usize) -> QuizState {
+        let qs: Vec<Value> = (0..n)
+            .map(|i| json!({ "id": format!("q{i}"), "type": "mcq", "prompt": format!("Q{i} ?"), "options": ["A", "B"], "correctIndex": 0 }))
+            .collect();
+        let mut st = QuizState::default();
+        st.init_from_doc("c", "t", &json!({ "questions": qs }), false, "", "");
+        st
+    }
+
+    fn repond(st: &mut QuizState, choix: usize, certitude: Option<u8>) {
+        st.selected_choice = Some(choix);
+        st.certitude = certitude;
+        st.evaluate_current();
+    }
+
+    #[test]
+    fn la_reponse_se_valide_avec_sa_certitude() {
+        let mut st = quiz_de(2);
+        let submit = data_action(Action::QuizSubmit);
+        assert_eq!(render_quiz_view(&st, false, false, "").matches(&submit).count(), 0);
+        st.selected_choice = Some(1);
+        let html = render_quiz_view(&st, false, false, "");
+        assert_eq!(html.matches(&submit).count(), 3);
+        for t in ["Je valide ma réponse", "Au hasard", "En hésitant", "Sans hésiter", r#"data-conf="2""#] {
+            assert!(html.contains(t), "{t}");
+        }
+        assert!(!html.contains(&data_action(Action::QuizSkip)), "une réponse choisie se valide");
+        let ar = render_quiz_view(&st, false, true, "");
+        assert!(ar.contains("أؤكّد إجابتي") && ar.contains("دون تردّد"));
+
+        // Faux sans hésiter : l'idée est à corriger. Juste sans hésiter : aucun commentaire.
+        repond(&mut st, 1, Some(SANS_HESITER));
+        assert!(render_quiz_view(&st, false, false, "").contains("cette idée est à corriger"));
+        st.advance();
+        repond(&mut st, 0, Some(SANS_HESITER));
+        assert!(!render_quiz_view(&st, false, false, "").contains("qz-note__sur"));
+    }
+
+    #[test]
+    fn le_bilan_separe_le_score_de_ce_qui_est_acquis() {
+        let mut st = quiz_de(5);
+        for (choix, c) in [(0, Some(2)), (0, Some(1)), (0, Some(0)), (1, Some(2)), (1, None)] {
+            repond(&mut st, choix, c);
+            st.advance();
+        }
+        assert!(st.finished);
+        assert_eq!(st.score, 3);
+        assert_eq!(st.certitudes(), [[1, 1], [1, 1], [1, 2]]);
+        assert_eq!(st.outcome()["cal"], json!([[1, 1], [1, 1], [1, 2]]));
+        let html = render_quiz_view(&st, false, false, "");
+        assert!(html.contains(r#"<b dir="ltr">1 / 5</b>"#));
+        assert!(html.contains("Une réponse donnée sans hésiter était fausse."));
+        assert!(html.contains("1 juste sur 2"));
+        // La fausse certitude ouvre la liste, avec son vrai numéro.
+        let liste = html.split_once(r#"<div class="qz-review">"#).unwrap().1;
+        assert!(liste.find(">Q4<").unwrap() < liste.find(">Q1<").unwrap());
+    }
+
+    #[test]
+    fn le_bilan_se_tait_sans_certitude_et_rassure_qui_doute_a_tort() {
+        let mut st = quiz_de(3);
+        for _ in 0..3 {
+            repond(&mut st, 0, None);
+            st.advance();
+        }
+        assert!(!render_quiz_view(&st, false, false, "").contains("qz-acquis"));
+        let mut st = quiz_de(3);
+        for _ in 0..3 {
+            repond(&mut st, 0, Some(EN_HESITANT));
+            st.advance();
+        }
+        assert!(render_quiz_view(&st, false, false, "").contains("Vous en savez plus que vous ne le pensez"));
+        assert!(render_quiz_view(&st, false, true, "").contains("معرفتك أفضل مما تظن"));
+    }
+
+    #[test]
+    fn la_certitude_survit_a_un_rechargement() {
+        let mut st = quiz_de(3);
+        repond(&mut st, 1, Some(EN_HESITANT));
+        st.advance();
+        assert_eq!(st.certitude, None, "la question suivante repart sans certitude");
+        let snap = st.attempt_snapshot(10).unwrap();
+        let mut st2 = quiz_de(3);
+        assert!(st2.restore_attempt(&snap));
+        assert_eq!(st2.certitudes(), [[0, 0], [0, 1], [0, 0]]);
+        assert_eq!(st2.history[0].certitude, Some(EN_HESITANT));
     }
 
     #[test]

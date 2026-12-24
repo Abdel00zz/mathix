@@ -1583,14 +1583,23 @@ fn quiz_hint_and_retry_wrong_only_events() {
     assert_eq!(app.quiz_state.score, 1);
     app.handle("event", &json!({ "action": "quiz-next", "data": {}, "now": 1500 }));
 
-    // Q2 wrong with sign error -> diagnostic hint
-    app.handle("event", &json!({ "action": "quiz-input", "data": {}, "value": "2", "now": 1600 }));
-    let sub = app.handle("event", &json!({ "action": "quiz-submit", "data": {}, "now": 1700 }));
+    // Q2 wrong with sign error -> diagnostic hint. La saisie ouvre les trois boutons de certitude.
+    let saisie = app.handle("event", &json!({ "action": "quiz-input", "data": {}, "value": "2", "now": 1600 }));
+    assert!(saisie["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-attr" && e["selector"] == "#quiz-sur"));
+    // Entrée ne choisit pas la certitude à la place de l'élève.
+    let entree = app.handle("event", &json!({ "action": "keydown", "data": { "key": "Enter" }, "now": 1650 }));
+    assert!(entree["effects"].as_array().unwrap().iter().any(|e| e["type"] == "focus" && e["selector"] == "#quiz-sur button"));
+    assert!(!app.quiz_state.submitted);
+    let sub = app.handle("event", &json!({ "action": "quiz-submit", "data": { "conf": "2" }, "now": 1700 }));
+    assert_eq!(app.quiz_state.certitude, Some(2));
     let sub_html = sub["effects"].as_array().unwrap().iter()
         .find(|e| e["type"] == "mount").unwrap()["html"].as_str().unwrap();
     assert!(sub_html.contains("Attention au signe"), "missing sign diagnostic: {sub_html}");
     app.handle("event", &json!({ "action": "quiz-next", "data": {}, "now": 1800 }));
     assert!(app.quiz_state.finished);
+    // L'essai enregistré garde les certitudes : une réponse sûre et fausse.
+    let essai = &app.store.quiz["2eme-bac-sc-math::limites"]["history"][0];
+    assert_eq!(essai["cal"], json!([[0, 0], [0, 0], [0, 1]]), "{essai}");
 
     // Retry wrong only -> keeps only the missed question
     let retry = app.handle("event", &json!({ "action": "quiz-retry-wrong", "data": {}, "now": 1900 }));

@@ -688,6 +688,69 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
 }
 #quiz a.qz-btn { text-decoration: none; }
 
+/* ── Valider en disant sa certitude ───────────────────────────────────────
+   Trois boutons de même poids : aucun n'est « le bon », la réponse reste sincère. */
+#quiz .qz-sur {
+  display: grid;
+  grid-template-columns: auto repeat(3, auto);
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#quiz .qz-sur > legend {
+  float: inline-start; /* sort la légende du cadre : elle devient une case de la grille */
+  margin-inline-end: 0.5rem;
+  padding: 0;
+  font: 500 0.92rem/1.3 var(--qz-ui);
+  color: var(--qz-muted);
+}
+#quiz .qz-sur__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0 1.15rem;
+  border: 0;
+  border-radius: var(--coin-m);
+  background: var(--qz-card);
+  box-shadow: inset 0 0 0 1.2px color-mix(in oklab, var(--qz-acc) 40%, var(--qz-line));
+  color: var(--qz-acc);
+  font: 500 0.95rem/1.2 var(--qz-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 200ms ease, box-shadow 200ms ease, opacity 200ms ease, transform 380ms var(--qz-ressort);
+}
+#quiz .qz-sur__btn:not(:disabled):active { transform: scale(0.975); }
+#quiz .qz-sur:disabled .qz-sur__btn { opacity: 0.4; cursor: not-allowed; }
+@media (hover: hover) {
+  #quiz .qz-sur:not(:disabled) .qz-sur__btn:hover {
+    background: var(--qz-acc-soft);
+    box-shadow: inset 0 0 0 1.4px var(--qz-acc);
+  }
+}
+/* Jauge : un, deux ou trois points pleins. */
+#quiz .qz-sur__btn i { display: inline-flex; gap: 3px; }
+#quiz .qz-sur__btn i b {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.2px currentColor;
+}
+#quiz .qz-sur__btn b:first-child,
+#quiz .qz-sur__btn:is([data-conf="1"], [data-conf="2"]) b:nth-child(2),
+#quiz .qz-sur__btn[data-conf="2"] b:nth-child(3) { background: currentColor; }
+
+#quiz .qz-note__sur {
+  margin: 0;
+  font: 500 0.98rem/1.55 var(--qz-ui);
+  color: var(--qz-ink);
+  text-wrap: pretty;
+}
+
 /* ── Bilan / Résultats (.une.exa + .resultat-q + .suites) ────────────────── */
 @property --p {
   syntax: "<number>";
@@ -768,6 +831,73 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   margin-top: 0.75rem;
 }
 
+/* Ce qui est vraiment acquis : réponses justes et sûres, puis la réussite par certitude. */
+#quiz .qz-acquis {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 1.5rem;
+  padding: 1.35rem 1.5rem 1.45rem;
+  border-radius: var(--coin-l);
+  background: var(--qz-card);
+  box-shadow: inset 0 0 0 1px var(--qz-line);
+}
+#quiz .qz-acquis h3 {
+  margin: 0;
+  font: 400 1.4rem/1.25 var(--qz-display);
+  color: var(--qz-ink);
+}
+#quiz .qz-acquis__n {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  margin: 0;
+  color: var(--qz-muted);
+}
+#quiz .qz-acquis__n b {
+  font: 400 1.5rem/1.2 var(--qz-cm);
+  color: var(--qz-acc);
+  white-space: nowrap;
+}
+#quiz .qz-acquis ul {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.6rem 1rem;
+  margin: 0.35rem 0;
+  padding: 0;
+  list-style: none;
+}
+#quiz .qz-acquis li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  font: 400 0.95rem/1.4 var(--qz-ui);
+  color: var(--qz-ink);
+}
+#quiz .qz-acquis li > i {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(var(--qz-acc) 0 0) no-repeat 0 0 / var(--v, 0%) 100% var(--qz-pill);
+}
+:root[dir="rtl"] #quiz .qz-acquis li > i { background-position: 100% 0; }
+#quiz .qz-acquis li > span:last-child {
+  color: var(--qz-muted);
+  font-variant-numeric: tabular-nums;
+}
+#quiz .qz-acquis__mot {
+  margin: 0;
+  font: 500 1rem/1.6 var(--qz-ui);
+  color: var(--qz-ink);
+  text-wrap: pretty;
+}
+#quiz .qz-review__sur {
+  display: inline-block;
+  margin-top: 0.3rem;
+  font: 500 0.86rem/1.4 var(--qz-ui);
+  color: var(--qz-muted);
+}
+
 #quiz .qz-review {
   margin: 2rem 0 3rem;
   display: grid;
@@ -800,6 +930,8 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   font: 400 1.08rem/1.55 var(--qz-serif);
   color: var(--ink);
 }
+/* Le texte garde son propre sens de lecture : une question en français reste lisible en arabe. */
+#quiz .qz-review__tx { flex: 1 1 auto; min-width: 0; }
 #quiz .qz-review__n {
   flex: none;
   font: 400 0.95rem/1.75 var(--qz-cm);
@@ -872,7 +1004,7 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   #quiz.is-revealing .qz-note__head {
     animation: qzEncre 700ms 180ms cubic-bezier(0.3, 0.6, 0.2, 1) backwards;
   }
-  #quiz.is-revealing :is(.qz-note__body, .qz-note__diag) {
+  #quiz.is-revealing :is(.qz-note__sur, .qz-note__body, .qz-note__diag) {
     animation: qzLeve 600ms 300ms var(--qz-ressort) backwards;
   }
 }
@@ -915,6 +1047,14 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
   #quiz .qz-btn--prev { width: 44px; padding: 0; justify-content: center; }
   #quiz :is(.qz-btn--go, .qz-btn--next) { padding: 0 1.35rem; }
   #quiz .qz-btn--soft { padding: 0 1.2rem; }
+  /* Certitude : la question au-dessus, trois boutons de même largeur sous le pouce. */
+  #quiz .qz-foot:has(.qz-sur) { align-items: flex-end; }
+  #quiz .qz-foot__end:has(.qz-sur) { flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-end; }
+  #quiz .qz-sur { flex: 1 1 auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; }
+  #quiz .qz-sur > legend { grid-column: 1 / -1; margin: 0; }
+  #quiz .qz-sur__btn { flex-direction: column; gap: 0.4rem; min-height: 54px; padding: 0 0.3rem; font-size: clamp(0.78rem, 3.6vw, 0.88rem); }
+  #quiz .qz-acquis { padding: 1.15rem 1.1rem 1.25rem; }
+  #quiz .qz-acquis ul { column-gap: 0.7rem; }
 }
 
 @media (max-width: 899px), (pointer: coarse) {
@@ -923,7 +1063,7 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
 
 /* ── Contraste forcé & impression ─────────────────────────────────────────── */
 @media (forced-colors: active) {
-  #quiz :is(.qz-back, .qz-opt, .qz-btn, .qz-note--hint, .qz-field, .qz-review__item) {
+  #quiz :is(.qz-back, .qz-opt, .qz-btn, .qz-sur__btn, .qz-note--hint, .qz-field, .qz-acquis, .qz-review__item) {
     border: 1px solid ButtonText;
     background: Canvas;
     color: CanvasText;
@@ -936,5 +1076,5 @@ body[data-v="quiz"] :focus-visible:not([tabindex="-1"]) {
 
 @media print {
   #quiz .qz-foot { display: none !important; }
-  #quiz :is(.qz-opt, .qz-note, .qz-review__item) { box-shadow: none; break-inside: avoid; }
+  #quiz :is(.qz-opt, .qz-note, .qz-acquis, .qz-review__item) { box-shadow: none; break-inside: avoid; }
 }

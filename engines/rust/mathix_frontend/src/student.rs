@@ -2337,7 +2337,7 @@ impl App {
                 if !self.quiz_state.submitted {
                     self.quiz_state.input_value = value.to_string();
                     let can = !self.quiz_state.input_value.trim().is_empty();
-                    effs.push(json!({ "type": "set-attr", "selector": action_selector(Action::QuizSubmit), "attr": "disabled", "value": if can { Value::Null } else { json!("") } }));
+                    effs.push(json!({ "type": "set-attr", "selector": "#quiz-sur", "attr": "disabled", "value": if can { Value::Null } else { json!("") } }));
                 }
             }
             Action::QuizMove => {
@@ -2357,6 +2357,7 @@ impl App {
             }
             Action::QuizSubmit => {
                 if !self.quiz_state.submitted && !self.quiz_state.finished {
+                    self.quiz_state.certitude = data["conf"].as_str().and_then(|c| c.parse::<u8>().ok()).filter(|c| *c <= crate::views::quiz::SANS_HESITER);
                     let ok = self.quiz_state.evaluate_current();
                     effs.push(json!({ "type": "sound", "name": if ok { "ok" } else { "ko" } }));
                     self.record_quiz_step_progress(&mut effs);
@@ -2565,8 +2566,10 @@ impl App {
                     } else if key == "Enter" {
                         if self.quiz_state.submitted {
                             return self.op_event(&json!({ "action": Action::QuizNext.as_str() }));
-                        } else if self.quiz_state.selected_choice.is_some() || !self.quiz_state.input_value.trim().is_empty() {
-                            return self.op_event(&json!({ "action": Action::QuizSubmit.as_str() }));
+                        } else if self.quiz_state.peut_valider() {
+                            // Entrée ne répond pas à la place de l'élève : elle mène aux trois
+                            // boutons de validation, que les flèches puis Entrée départagent.
+                            effs.push(json!({ "type": "focus", "selector": "#quiz-sur button" }));
                         }
                     } else if !ctrl && !shift && (key == "ArrowLeft" || key == "ArrowRight") {
                         let is_ar = self.store.is_ar();

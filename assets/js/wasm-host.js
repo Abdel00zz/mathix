@@ -4227,6 +4227,12 @@ function runEffects(effects) {
         }
         break;
       }
+      case 'focus': {
+        // À l'image suivante : sinon la touche Entrée qui a demandé le curseur presserait
+        // aussitôt le bouton qui vient de le recevoir.
+        requestAnimationFrame(() => document.querySelector(e.selector)?.focus());
+        break;
+      }
       case 'set-attr': {
         const el = document.querySelector(e.selector);
         // Écrire la même valeur relancerait le calcul des styles : on ne touche que ce qui change.
@@ -5908,6 +5914,14 @@ function bindEvents() {
       return;
     }
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    // Quiz, choix de la certitude : ← / → passent d'un bouton à l'autre au lieu de changer de question.
+    if ((ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') && active instanceof Element && active.closest('#quiz-sur')) {
+      ev.preventDefault();
+      const suit = (ev.key === 'ArrowRight') !== (document.documentElement.dir === 'rtl');
+      const voisin = suit ? active.nextElementSibling : active.previousElementSibling;
+      if (voisin instanceof HTMLButtonElement) voisin.focus();
+      return;
+    }
     // Exercice ou examen (thème) : ← / → suivent les mêmes liens ‹ › que le balayage.
     if ((ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey
       && !document.querySelector('dialog[open]') && !(active instanceof Element && active.closest('[contenteditable="true"]'))) {

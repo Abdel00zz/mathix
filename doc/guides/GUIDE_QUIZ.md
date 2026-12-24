@@ -26,6 +26,31 @@ chapitre), produire un fichier JSON de quiz qui :
 
 ---
 
+## Ce que voit l'élève : la certitude
+
+L'élève valide chaque réponse avec l'un de ces trois boutons, **avant** de voir la
+correction. Il n'y a rien à ajouter dans le JSON.
+
+| Bouton | Réponse juste | Réponse fausse |
+|---|---|---|
+| **Sans hésiter** | acquis | idée fausse, à corriger en premier |
+| **En hésitant** | à consolider | point à revoir |
+| **Au hasard** | pas encore acquis | point à apprendre |
+
+Le bilan affiche le score, puis « Vraiment acquis » : le nombre de réponses justes données
+sans hésiter. Si le temps s'écoule, aucune certitude n'est notée.
+
+Conséquences pour l'auteur :
+
+- **un distracteur doit pouvoir être choisi sans hésiter** : c'est ainsi qu'il révèle une
+  idée fausse. Un distracteur absurde ne révèle rien ;
+- **l'explication s'adresse aussi à l'élève sûr de lui** : elle dit pourquoi l'idée
+  séduisante est fausse, pas seulement quelle est la bonne réponse ;
+- **l'énoncé reste sans ambiguïté de langue** : l'hésitation doit venir des
+  mathématiques, jamais de la formulation.
+
+---
+
 ## Étape 1 — Lire et cartographier le cours
 
 Lire **tout** le cours avant d'écrire la première question.

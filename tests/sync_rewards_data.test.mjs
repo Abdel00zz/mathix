@@ -28,6 +28,13 @@ test('quiz : détail de l’essai conservé, réussites unies par fichier', () =
   assert.equal(ab.history[1].retry, true);
 });
 
+test('quiz : les certitudes de l’essai sont gardées, bornées, et facultatives', () => {
+  const essai = (at, cal) => ({ at, score: 1, total: 2, pct: 50, cal });
+  const a = { [K]: { history: [essai(1, [[0, 1], [1, 1], [9, 4]]), essai(2, [[0, 0], [0, 0], [0, 0]]), essai(3, 'bad')] } };
+  const h = Object.fromEntries(mergeProgress('progress-quiz', a, {})[K].history.map(e => [e.at, e.cal]));
+  assert.deepEqual(h, { 1: [[0, 1], [1, 1], [4, 4]], 2: undefined, 3: undefined });
+});
+
 test('quiz : byDiff mal formé ou incohérent est borné', () => {
   const a = { [K]: { history: [{ at: 1, score: 1, total: 1, pct: 100, byDiff: { f: [9, 2], x: [1, 1], m: 'bad' } }] } };
   const h = mergeProgress('progress-quiz', {}, a)[K].history[0];

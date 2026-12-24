@@ -45,6 +45,19 @@ fn sanitize_by_diff(v: Option<&Value>) -> Option<Value> {
     if out.is_empty() { None } else { Some(Value::Object(out)) }
 }
 
+/// Réponses par certitude : `[[justes, posées] × 3]` (au hasard, en hésitant, sans hésiter).
+fn sanitize_certitudes(v: Option<&Value>) -> Option<Value> {
+    let arr = v?.as_array().filter(|a| a.len() == 3)?;
+    let net: Vec<[u64; 2]> = arr
+        .iter()
+        .map(|n| {
+            let total = val_u64(n.get(1)).min(1000);
+            [val_u64(n.get(0)).min(total), total]
+        })
+        .collect();
+    net.iter().any(|n| n[1] > 0).then(|| json!(net))
+}
+
 fn sanitize_quiz_history_entry(item: &Value) -> Option<Value> {
     let h = item.as_object()?;
     let mut entry = Map::new();
@@ -67,6 +80,9 @@ fn sanitize_quiz_history_entry(item: &Value) -> Option<Value> {
     }
     if let Some(bd) = sanitize_by_diff(h.get("byDiff")) {
         entry.insert("byDiff".into(), bd);
+    }
+    if let Some(cal) = sanitize_certitudes(h.get("cal")) {
+        entry.insert("cal".into(), cal);
     }
     let hints = val_u64(h.get("hints"));
     if hints > 0 {
