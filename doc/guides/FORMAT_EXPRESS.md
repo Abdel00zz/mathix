@@ -46,9 +46,9 @@ l'emportent). `lexique` alimente les infobulles `\terme{…}`.
 ```jsonc
 {
   "id": "a",                                // ancre stable (lettre par défaut)
-  "court": "Écrire et comparer",            // titre court : sommaire, barre, navigation
-  "title": "Comment écrire et comparer des nombres complexes ?",
-  "titleAr": "كيف نكتب عددا عقديا؟",
+  "court": "Forme algébrique",              // titre court : sommaire, barre, navigation
+  "title": "Ensemble $\\mathbb{C}$ et forme algébrique",
+  "titleAr": "المجموعة $\\mathbb{C}$ والشكل الجبري",
   "blocks": [ /* idee | cadre | application */ ],
   "bilan": ["Je sais lire $\\operatorname{Re}(z)$…", "…"]
 }
@@ -65,8 +65,8 @@ ses règles : un champ ajouté là devient modifiable partout.
 
 | `type` | Champs | Rendu |
 |---|---|---|
-| `idee` | `title`, `titleAr`, `niveau?` (3), `body[]`, `trous{}` | une idée = une question courte en titre, un énoncé, au plus une figure |
-| `cadre` | `title`, `titleAr`, `body[]`, `trous{}` | passage titré (« Cela permet de », méthode…) |
+| `idee` | `title`, `titleAr`, `niveau?` (3), `body[]`, `trous{}` | une idée = le nom de la notion en titre, un énoncé, au plus une figure |
+| `cadre` | `title`, `titleAr`, `body[]`, `trous{}` | passage titré : « Méthode : Résoudre… » (badge, puis verbe à l’infinitif), « Attention », « Cela permet de » |
 | `questions` | `title?`, `enonce[]`, `etapes[]`, `trous{}` | les questions d’une partie d’un problème, dans une liste `ol` (`"texte"` ou `{ text, indice }`). Le bloc s’appelle « Questions 1 », « Questions 2 »… d’une partie à l’autre (`title` remplace ce nom) ; « ? » ouvre l’indice, « ▸ Solution » la correction, où `q` dit à quelle question répond chaque étape |
 | `application` | `title?`, `enonce[]`, `but` (arabe), `prelim{label, items[]}`, `etapes[]`, `trous{}` | énoncé, puis « ▸ Solution » : la solution entière, ses trous à compléter |
 
@@ -99,8 +99,10 @@ Une chaîne seule est un paragraphe. Sinon un objet avec `t` :
 | `resultat` | `parts[]`, `mots[]` | résultat encadré ; `mots[i]` relie `parts[i]` et `parts[i+1]` |
 | `reflexe` | `title` (déf. « À retenir »), `text` | réflexe à retenir, précédé de son badge |
 
-**Paragraphes.** Les sections portent une lettre (« A. », « B. »…), ajoutée par Rust, et leur `title`
-est une question directe : « Comment diviser ? ». `court` est le nom donné dans le sommaire.
+**Paragraphes.** Les sections portent une lettre (« A. », « B. »…), ajoutée par Rust. Leur `title` est
+celui d’un manuel : un nom pour une notion (« Inverse et quotient »), un verbe à l’infinitif pour une
+méthode (« Résoudre une équation du second degré »), jamais une question. `court` est le nom donné dans le
+sommaire. Les règles et des exemples sont dans [GUIDE_REVISION_EXPRESS.md](GUIDE_REVISION_EXPRESS.md), § 5.
 
 **Badges.** Un titre, un `label` ou un paragraphe qui commence par `\textbf{…}` reçoit un badge
 s'il annonce un genre : un petit mot sans fond ni cadre. Bleu pour ce qu'on garde (Définition, Propriété,
@@ -266,7 +268,9 @@ Six commentaires de plus, propres aux fiches (`tikz-kit.js`) :
 **Figures racontées.** Une figure explique ; elle ne demande rien à l'élève : ni défi, ni curseur, ni
 point à déplacer. Son titre (`legend`) est une question, ses étapes y répondent une idée à la fois, et
 le `% bilan` donne la réponse avec la formule du cours. Deux à quatre étapes suffisent : ce qu'on
-regarde, ce qui change, pourquoi ; puis le bilan.
+regarde, ce qui change, pourquoi ; puis le bilan. Une figure simple se retient ; une figure chargée se
+regarde sans être comprise : les tests refusent plus de 5 étapes, 6 mouvements par étape, 80 tracés ou une
+phrase de plus de 16 mots ([budget de clarté](Atelier.md#10-le-style-mathix)).
 
 Le dessin occupe la largeur ; dessous, **une seule phrase à la fois**, courte (une dizaine de mots). Des
 petits traits disent où l'on en est ; toucher un trait rejoue son étape. Sur le papier, le dessin achevé
@@ -294,14 +298,14 @@ des `choix`.
 `idee` avec `"niveau": 3`, qui précise celle d'avant). Les numéros sont automatiques ; un titre seul à son
 niveau n'en prend pas.
 
-**Le « ? ».** Celui qui termine un titre est mauve, seul, sans fond. C'est un signe, pas un bouton : rien
-ne s'ajoute sous un titre, la question suffit.
+**Le « ? ».** Les titres du cours n'en ont pas. Seul celui d'une figure racontée (`legend`) peut être une
+question ; son « ? » est mauve, seul, sans fond.
 
 **Tailles.** Sur téléphone et tablette, les textes sont 10 % plus petits que sur ordinateur (`--t` dans `express.css`).
 
 **Calme.** Quatre espaces seulement (`--e1` à `--e4` : dans un bloc, entre deux blocs, entre deux idées,
 entre deux paragraphes), une seule carte (blanche, trait fin, sans ombre), un seul trou (le cadre
-bleu pâle), un seul mauve (le « ? » des titres), un seul signe pour un mot à toucher (pointillé gris). Les mouvements finissent en douceur
+bleu pâle), un seul mauve (le « ? » des figures), un seul signe pour un mot à toucher (pointillé gris). Les mouvements finissent en douceur
 (`~pose`) ; `~rebond` attire l'œil, on l'évite dans une leçon.
 
 **Repère gradué.** Une figure de coordonnées commence par `\repere[complexe]{-0.8:5}{-0.8:4}` : quadrillage léger, axes,
@@ -310,8 +314,11 @@ la méthode, un geste à la fois : pour un vecteur, la différence des affixes s
 
 **Géométrie, espace, schémas.** Le moteur connaît les commandes de `tkz-euclide` (`\tkzDefTriangleCenter`,
 `\tkzInterLC`…), les solides (`\solide[arete=2,coupe={A,C,F}]{cube}`, arêtes cachées en pointillés, `patron=\u`)
-et des schémas prêts (`\droitegraduee`, `\arbre`, `\chaine`, `\venn`, `\champ`…). La liste est dans
-`engines/tikz/README.md` ; l'Atelier du Studio en donne des modèles animés.
+et des schémas prêts (`\droitegraduee`, `\arbre`, `\chaine`, `\venn`, `\champ`…). Onze d'entre eux montrent un
+raisonnement pas à pas : `\balance` (équation), `\bande` (fraction), `\sauts` (suite), `\pente`, `\lecture`,
+`\antecedents`, `\tableausignes`, `\dichotomie`, `\projete`, `\chasles`, `\trianglerectangle`. Avant de dessiner à la
+main, cherchez-y votre figure : [Atelier.md](Atelier.md#7-schémas) les présente, l'Atelier du Studio en
+donne des modèles animés.
 
 **Gestes d'animation**, dans l'esprit de Manim. Une option TikZ dont la valeur va de 0 (absent) à 1 (en place) :
 

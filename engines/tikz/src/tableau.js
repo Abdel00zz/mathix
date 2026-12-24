@@ -71,4 +71,4 @@ export function tableau(it, c, e, env) {
 const etat = (it, e, env, o) => it.applique(o, { ...e, n: {}, s: { ...e.s } }, env);
 const trait = (it, f, S) => it.trace(S.map(l => ({ p0: ap(f.m, l[0]), g: l.slice(1).map(p => ({ p: ap(f.m, p) })), ferme: l.length > 4 ? 1 : 0 })), f, 'draw');
 const rect = (e, a, y0, b, y1) => ({ p0: ap(e.m, [a, y0]), g: [[b, y0], [b, y1], [a, y1], [a, y0]].map(p => ({ p: ap(e.m, p) })), ferme: 1 });
-const texte = (it, e, env, t, p, o = '') => (t && t.trim() ? it.noeud({ tx: t, p: ap(e.m, p), f: it.etatNoeud({ ...e, n: {} }, o, env) }, env) : null);
+const texte = (it, e, env, t, p, o = '') => (t && t.trim() ? it.noeud({ fixe: true, tx: t, p: ap(e.m, p), f: it.etatNoeud({ ...e, n: {} }, o, env) }, env) : null);

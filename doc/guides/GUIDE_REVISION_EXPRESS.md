@@ -47,7 +47,7 @@
 | 2 | **Analyser la source en profondeur** **[v3]** | Avant toute écriture |
 | 3 | Planifier la fiche | Avant d'écrire le JSON |
 | 4 | Structure JSON et fiche complète d'exemple | En rédigeant |
-| 5 | Titres sous forme de questions | En rédigeant |
+| 5 | **Titres : ceux d'un manuel** **[v4]** | En rédigeant |
 | 6 | **Rédiger le paragraphe d'un résultat** **[v3]** | En rédigeant |
 | 7 | Choisir les trous | En rédigeant |
 | 8 | **« Cela permet de »** **[v3]** | En rédigeant |
@@ -124,12 +124,12 @@ Chaque règle du guide découle d'un de ces neuf principes. En cas de situation 
 
 | # | Principe | Conséquence d'écriture |
 |:-:|:---------|:-----------------------|
-| 1 | **Se souvenir avant de relire.** Chercher la réponse, même sans la trouver, fixe mieux qu'une relecture passive. | Le titre est une question dont la réponse est dans le panneau masqué. |
+| 1 | **Se souvenir avant de relire.** Chercher la réponse, même sans la trouver, fixe mieux qu'une relecture passive. | Les résultats décisifs sont des trous : l'élève les cherche avant de les voir (§ 7). |
 | 2 | **Masquer le décisif, pas le décor.** | Les trous portent sur l'hypothèse, la force de la conclusion, le sens, la formule clé (§ 7). |
 | 3 | **Un théorème sert à quelque chose dans un exercice.** | « Cela permet de » suit chaque proposition et nomme les situations d'exercice où elle sert (§ 8). Une définition n'en a pas besoin. |
 | 4 | **Appliquer aussitôt, avec une aide qui diminue.** | Une application suit le résultat. Les trous retirent l'aide là où le raisonnement se joue (§ 9). |
 | 5 | **Une notion par bloc, une idée par ligne.** **[v3]** | Un titre = une notion. Dans le paragraphe : `\par` entre deux idées, puces pour trois cas ou plus (§ 6). |
-| 6 | **Chaque paragraphe se suffit à lui-même.** **[v3]** | Il nomme son objet dès la première phrase. Le titre pose la question, il ne porte pas le contenu (§ 6.1). |
+| 6 | **Chaque paragraphe se suffit à lui-même.** **[v3]** | Il nomme son objet dès la première phrase. Le titre donne le nom de la notion, il ne porte pas le contenu (§ 6.1). |
 | 7 | **Fidélité avant créativité.** Une fiche fausse est pire qu'une fiche courte. | Rien d'inventé. Ce qui manque est **proposé**, jamais inséré. Les coquilles sont corrigées **et signalées** (§ 2.6). |
 | 8 | **Respecter la progression.** **[v3]** | On ne s'appuie que sur ce que l'élève a déjà étudié (§ 2.5). |
 | 9 | **Lisible par un élève marocain dont le français n'est pas la langue maternelle, sur téléphone.** | Phrases courtes, même mot pour même chose, vocabulaire du manuel, lexique traduit par le sens, tableaux étroits (§ 13, § 14). |
@@ -186,7 +186,7 @@ Le manuel n'étiquette pas toujours ses énoncés. La nature se lit dans la form
 | **Exemple, exercice résolu** | Des données chiffrées et une résolution | Données et calculs | `application` |
 | **Activité** | Une découverte guidée | Questions ouvertes | Accroche, ou application de difficulté 1 si un calcul est indispensable |
 
-**Cas mixtes.** Un encadré qui donne une définition **puis** des propriétés (par exemple : « une primitive est… ; toute fonction continue en admet ; deux primitives diffèrent d'une constante ») est une **proposition** dès qu'il contient une propriété utilisable. Son titre se formule alors comme une propriété (« Combien de primitives une fonction continue admet-elle ? »), pas comme une définition (« Qu'appelle-t-on une primitive ? »), et il reçoit « Cela permet de ».
+**Cas mixtes.** Un encadré qui donne une définition **puis** des propriétés (par exemple : « une primitive est… ; toute fonction continue en admet ; deux primitives diffèrent d'une constante ») est une **proposition** dès qu'il contient une propriété utilisable. Son titre nomme alors la propriété (« Ensemble des primitives d'une fonction »), pas la définition (« Définition d'une primitive »), et il reçoit « Cela permet de ».
 
 ### 2.4 Des « Capacités attendues » aux « Cela permet de »
 
@@ -304,12 +304,12 @@ Si le plan dépasse ces repères, le chapitre est trop large : proposer deux fic
 
 À remplir pour chaque notion avant d'écrire le moindre JSON. Il prolonge la carte de la source (§ 2.2).
 
-| Notion | Nature | Titre-question | Trous envisagés | « Cela permet de » ? | Tableau ? | Exemple source → application | Diff. |
+| Notion | Nature | Titre | Trous envisagés | « Cela permet de » ? | Tableau ? | Exemple source → application | Diff. |
 |:-------|:-------|:---------------|:----------------|:--------------------:|:---------:|:-----------------------------|:-----:|
-| Continuité en un point | Définition | Quand une fonction est-elle continue en un point ? | `f(x_0)` | non | non | Exemple 1 : continuité d'une fonction par morceaux | 2 |
-| Existence d'une racine | Théorème | Que garantit la condition $f(a)\,f(b)<0$ ? | `continue` ; `au moins` | oui, 3 | non | Exemple 2 : $x^3+x-1$ | 3 |
-| Image d'un intervalle | Proposition | Comment lire l'image d'un intervalle par une fonction strictement monotone ? | une borne | oui, 2 | **oui** (tableau de référence) | Exemple 3 | 2 |
-| Dichotomie | Méthode | Comment encadrer une solution par dichotomie ? | le critère du signe | non | non | Aucun exemple : à proposer | n/a |
+| Continuité en un point | Définition | Définition de la continuité en un point | `f(x_0)` | non | non | Exemple 1 : continuité d'une fonction par morceaux | 2 |
+| Existence d'une racine | Théorème | Existence d'une solution de $f(x)=0$ | `continue` ; `au moins` | oui, 3 | non | Exemple 2 : $x^3+x-1$ | 3 |
+| Image d'un intervalle | Proposition | Cas d'une fonction strictement monotone | une borne | oui, 2 | **oui** (tableau de référence) | Exemple 3 | 2 |
+| Dichotomie | Méthode | Encadrer une solution par dichotomie | le critère du signe | non | non | Aucun exemple : à proposer | n/a |
 
 La dernière ligne illustre deux règles : une méthode n'a pas de « Cela permet de », et **pas d'application sans source**.
 
@@ -327,7 +327,7 @@ Un objet racine contient `header`, `lexique` (facultatif, § 13) et `sections`, 
 | Introduction principale | `sections[0]` : `id`, `category`, `"title": ""`, `blocks` | Une seule section **sans titre**, en tête, qui ne contient qu'un bloc `type: "intro"` (§ 13.1) |
 | Section | `id`, `category`, `title`, `titleAr` *(facultatif)*, `blocks` | `category` vaut toujours `"course"` ; `titleAr` affiche la traduction arabe en vis-à-vis à droite (§ 13.6) |
 | Introduction de section | `type`, `content` | `type: "intro"`, **premier bloc** de la section, sans `title`, sans `media`, sans `\blank{}` |
-| Résultat | `uid`, `type`, `title`, `content` | `type: "text"`, titre interrogatif, contenu à compléter |
+| Résultat | `uid`, `type`, `title`, `content` | `type: "text"`, titre de manuel (§ 5), contenu à compléter |
 | Usages | `type`, `content` | `type: "cela_permet_de"`, tableau de phrases, **seulement après une proposition** |
 | Application | `uid`, `type`, `difficulty`, `content` | `type: "application"`, difficulté entière de 1 à 5 |
 | Illustration | `media` dans le bloc concerné | § 12 |
@@ -340,7 +340,7 @@ Un objet racine contient `header`, `lexique` (facultatif, § 13) et `sections`, 
 
 Ne rien écrire de ce qui suit : c'est généré.
 
-- Pour un `text` **titré** : la question centrée, le bouton « Afficher / Masquer », le contenu masqué, des trous indépendants révélables.
+- Pour un `text` **titré** : le titre centré, le bouton « Afficher / Masquer », le contenu masqué, des trous indépendants révélables.
 - Pour `cela_permet_de` : le badge « Cela permet de : » et de petites puces bleues.
 - Pour `application` : le badge « Exercice d'application », les étoiles de difficulté, la séparation énoncé / correction.
 - Les marqueurs de listes, le passage en une colonne sur téléphone, la traduction des boutons en arabe.
@@ -397,7 +397,7 @@ Ce modèle (suites géométriques) applique toutes les règles v3 : une **introd
     {
       "id": "sg-express-definition",
       "category": "course",
-      "title": "Comment reconnaître une suite géométrique ?",
+      "title": "Définition d'une suite géométrique",
       "titleAr": "كيف نتعرّف على متتالية هندسية؟",
       "blocks": [
         {
@@ -407,7 +407,7 @@ Ce modèle (suites géométriques) applique toutes les règles v3 : une **introd
         {
           "uid": "sg-express-outil-01",
           "type": "text",
-          "title": "Quand une suite est-elle \\mathqst{géométrique} ?",
+          "title": "Suite géométrique et raison",
           "content": "Une suite $(u_n)$ est géométrique quand on passe de chaque terme au suivant en multipliant par le même réel $q$, appelé \\blank{raison} :$$u_{n+1}=\\blank{q\\,u_n}\\quad\\text{pour tout }n\\in\\mathbb{N}$$"
         },
         {
@@ -421,7 +421,7 @@ Ce modèle (suites géométriques) applique toutes les règles v3 : une **introd
     {
       "id": "sg-express-terme-general",
       "category": "course",
-      "title": "Comment calculer un terme d'une suite géométrique ?",
+      "title": "Terme général d'une suite géométrique",
       "titleAr": "كيف نحسب حدّاً من حدود متتالية هندسية؟",
       "blocks": [
         {
@@ -431,7 +431,7 @@ Ce modèle (suites géométriques) applique toutes les règles v3 : une **introd
         {
           "uid": "sg-express-outil-02",
           "type": "text",
-          "title": "Comment exprimer \\mathqst{$u_n$ en fonction de $n$} ?",
+          "title": "Expression de $u_n$ en fonction de $n$",
           "content": "Soit $(u_n)$ une suite géométrique de raison $q$ et de premier terme $u_0$. Son terme général est, pour tout $n\\in\\mathbb{N}$ :$$u_n=\\blank{u_0\\,q^{n}}$$Plus généralement, pour tous entiers naturels $n$ et $p$, on a $u_n=u_p\\,q^{\\,\\blank{n-p}}$."
         },
         {
@@ -471,62 +471,60 @@ Ce modèle (suites géométriques) applique toutes les règles v3 : une **introd
 
 ---
 
-## 5. Titres sous forme de questions
+## 5. Titres : ceux d'un manuel **[v4]**
 
-### 5.1 Le titre est une consigne de rappel
+### 5.1 La règle
 
-Le titre **pose** une question dont la réponse est cachée dans le panneau. L'élève doit pouvoir **essayer d'y répondre de mémoire** avant de cliquer.
+Un titre **nomme** ce que l'élève va lire, avec les mots de son manuel. Il doit pouvoir le retrouver dans
+son cahier, dans le livre de la classe et dans l'énoncé d'un devoir. Ce n'est jamais une question.
 
-1. **Le titre ne contient pas la réponse.** « Pourquoi $f(a)f(b)<0$ garantit-il l'existence ? » dévoile la conclusion. Préférer « Que garantit la condition $f(a)f(b)<0$ ? ».
-2. **Le titre est assez précis pour que l'élève sache s'il sait ou non.** « Comment faire ? » ne permet aucun auto-test.
-3. **Éviter les questions fermées** (« Peut-on… ? », « Est-ce vrai que… ? »). Les remplacer par « Sous quelle condition peut-on… ? ».
-4. **[v3] Le titre ne remplace pas le paragraphe.** Le contenu masqué doit se comprendre sans lui (§ 6.1).
+| Le bloc contient… | Le titre est… | Exemples |
+|:------------------|:--------------|:---------|
+| Une **définition**, un objet | un nom | « Nombre dérivé », « Définition de $a^x$ », « Fonction paire » |
+| Une **propriété**, un **théorème** | son nom, ou ce qu'il relie | « Théorème des gendarmes », « Signe de la dérivée et variations » |
+| Une **formule** | ce qu'elle calcule | « Distance d'un point à un plan », « Dérivée d'un produit » |
+| Une **méthode** | un verbe à l'**infinitif** | « Étudier la monotonie d'une suite » |
+| Une **démonstration**, un **exemple** | le genre, puis l'objet | « Démonstration : unicité de la limite », « Exemple : la fonction $\ln$ » |
 
-### 5.2 Les familles de titres
+Le rappel de mémoire vient des **trous** (§ 7), pas du titre.
 
-Le titre dit la **nature** du résultat. Cette nature décide ensuite de la présence de « Cela permet de ».
+### 5.2 Section, sous-paragraphe, méthode
 
-| Le résultat dit… | Gabarits | « Cela permet de » ? | Cible typique du trou |
-|:-----------------|:---------|:--------------------:|:----------------------|
-| Une **définition** | Quand dit-on que… ? · Qu'appelle-t-on… ? · Comment définit-on… ? | **non** | Le mot-concept, la condition |
-| **Hypothèses → conclusion** | Que garantit… ? · Que peut-on affirmer si… ? · Que déduire de… ? | oui | L'hypothèse, la force de la conclusion |
-| Une **formule** | Que vaut… ? · Comment exprimer… ? · Quelle est la dérivée de… ? | oui | Un membre, un exposant |
-| Une **condition supplémentaire** | Que faut-il ajouter pour… ? · À quelle condition… ? | oui | La condition |
-| Une **méthode** | Comment démontrer / déterminer / étudier… ? (contenu en étapes) | **non** | Le critère, l'étape décisive |
-| Une **distinction** ou un piège | Quelle différence entre… et… ? · Que ne garantit pas… ? | selon le cas | Le mot qui sépare les deux notions |
-| Une **lecture** (courbe, tableau) | Comment lire… sur… ? | oui | Le signe, la flèche, la valeur |
+- **Section** (« A. ») : la grande notion, telle qu'elle figure au sommaire d'un manuel. « Asymptotes et
+  branches infinies », pas « Que fait la courbe au loin ? ».
+- **Sous-paragraphe** (« 1. ») : une seule notion de cette section. Ne pas répéter le titre de la section :
+  sous « Suites arithmétiques », écrire « Somme de termes consécutifs ».
+- **Méthode** (`cadre`) : `"title": "Méthode : Résoudre une équation avec $\\ln$"`. Le mot « Méthode »
+  devient un badge ; le verbe dit ce que l'élève saura faire. Le contenu est en étapes, chacune à l'infinitif.
 
-**[v3] Accorder le titre et la nature.** Si un bloc contient une propriété utilisable, son titre ne commence pas par « Qu'appelle-t-on » ou « Comment définit-on » : le linter considère ces titres comme des définitions et refuse un « Cela permet de » après eux. Exemple : « Qu'appelle-t-on une primitive de $f$ et combien en existe-t-il ? » devient « Combien de primitives une fonction continue admet-elle ? ».
-
-### 5.3 La commande `\mathqst{}`
-
-Dans le titre de **chaque résultat**, placer **exactement une** commande `\mathqst{...}` autour de la **notion essentielle** : pas autour de toute la question, ni du mot interrogatif. Elle peut contenir une formule : `\mathqst{$u_n$ en fonction de $n$}`. Les titres de **section** n'en ont pas. Elle est **interdite** dans le `content`, les compétences et les corrections.
-
-### 5.4 Règles de qualité
+### 5.3 Règles de qualité
 
 | # | Règle |
 |:-:|:------|
-| 1 | Question complète : majuscule, point d'interrogation final |
-| 2 | **6 à 15 mots**, une seule notion |
-| 3 | **Spécifique** : citer le concept ou la formule |
-| 4 | **Varié** : deux titres de résultat de suite ne commencent pas par le même mot |
-| 5 | **Répondable** de mémoire, sans la réponse dedans |
-| 6 | **[v3] Pas de `\displaystyle` dans un titre** : il grossit la ligne. Les formules d'un titre restent en petit format |
-| 7 | Registre du BAC marocain. Interdits : « C'est quoi », « Trouvons », « On a juste à » |
+| 1 | **2 à 7 mots**, une seule notion, une majuscule au premier mot seulement : « Suites numériques », pas « Suites Numériques » |
+| 2 | **Le mot du programme** (§ 14.4) : « point d'inflexion », « suite majorée », « limites usuelles » |
+| 3 | **Précis** : « Tangente à un cercle », pas « La droite qui touche » ; « Condition suffisante d'extremum », pas « Attention au maximum » |
+| 4 | **Exact** : le titre dit ce que le bloc contient, ni plus, ni moins. « Condition nécessaire » et « condition suffisante » ne s'échangent pas |
+| 5 | Une formule courte est permise : « Équation $x^n=a$ ». Pas de `\displaystyle`, pas de trou, pas de `\mathqst{}` |
+| 6 | Ni numéro (« 1. », « Partie 2 »), ni image (« Le papillon »), ni tournure orale (« Et si… », « Comment faire ») |
+| 7 | `court` (le sommaire) reprend le titre s'il a moins de 32 caractères ; sinon, un nom plus bref, jamais coupé par « … » |
 
-### 5.5 Avant / après
+### 5.4 Avant / après
 
-| Titre faible | Titre-question Express | Défaut corrigé |
-|:-------------|:-----------------------|:---------------|
-| Continuité en un point | Quand une fonction est-elle `\mathqst{continue en un point}` ? | Sujet sans question |
-| Comment faire ? | Comment `\mathqst{prouver l'existence}` d'une solution sans la calculer ? | Trop vague |
-| Peut-on toujours résoudre $f(x)=0$ ? | Que faut-il ajouter pour obtenir `\mathqst{une seule solution}` ? | Question fermée |
-| Que signifie un taux d'accroissement de limite infinie ? | Que déduire d'un taux d'accroissement de `\mathqst{limite infinie}` en $x_0$ ? | « Que signifie » annonce une définition alors que le bloc est une proposition |
-| Comment définit-on la racine $n$-ième ? (bloc avec propriétés) | Comment se comporte `\mathqst{la racine $n$-ième}` d'un réel positif ? | Titre de définition sur une proposition |
+| Titre faible | Titre de manuel | Défaut corrigé |
+|:-------------|:----------------|:---------------|
+| Quelle pente en un point ? | Nombre dérivé et tangente en un point | Question, notion absente |
+| Et si les deux côtés diffèrent ? | Dérivabilité à gauche et à droite | Se comprend seulement après lecture |
+| Une borne qui avance | Primitive qui s'annule en $a$ | Image, pas une notion |
+| Comment étudier le signe ? | Méthode : Dresser un tableau de signes | Verbe à l'infinitif, objet nommé |
+| Que garantit le TVI ? | Énoncé du théorème | Le nom du théorème est déjà celui de la section |
 
-### 5.6 Le test de lecture des titres
+### 5.5 Le test de lecture des titres
 
-Lire la fiche en ne lisant **que** les titres. La liste doit se lire comme **un quiz du chapitre** : si elle bégaie, saute une étape ou pose deux fois la même question, la structure est à revoir.
+Lire la fiche en ne lisant **que** les titres. La liste doit se lire comme **le sommaire d'un chapitre** de
+manuel : définition, propriétés, méthodes, applications. Si deux titres disent la même chose ou si une étape
+manque, la structure est à revoir. `tests/titres_revisions.test.mjs` refuse les questions, les titres trop
+longs et les noms coupés.
 
 ---
 
@@ -606,7 +604,7 @@ En JSON :
 {
   "uid": "deriv-express-outil-14",
   "type": "text",
-  "title": "Quelle égalité prouve \\mathqst{un axe ou un centre de symétrie} de $\\mathcal{C}_f$ ?",
+  "title": "Axe de symétrie et centre de symétrie",
   "content": "Soient $a$ et $b$ deux réels. Pour prouver une symétrie de $\\mathcal{C}_f$ :\\par\\smallskip\\begin{itemize}\\item on vérifie d'abord que, pour tout $x\\in D_f$, $2a-x\\in D_f$ ;\\item la droite d'équation $x=a$ est un axe de symétrie de $\\mathcal{C}_f$ si, pour tout $x\\in D_f$, $\\blank{f(2a-x)=f(x)}$ ;\\item le point $\\Omega(a;b)$ est un centre de symétrie de $\\mathcal{C}_f$ si, pour tout $x\\in D_f$, $f(2a-x)+f(x)=\\blank{2b}$.\\end{itemize}"
 }
 ```
@@ -764,7 +762,7 @@ Chaque phrase décrit **une famille de questions d'exercice** que la proposition
 | Exemple explicite | Calculer $\lim_{x\to0}\frac{\sin 3x}{x}$ en posant $t=3x$. | Calculer des limites de la forme $\dfrac{\sin(ax)}{x}$ par un **changement de variable** ; |
 | Exemple déguisé (« comme… ») | Calculer une probabilité inverse, comme $P_B(A)$. | Calculer ensuite une probabilité conditionnelle « **inverse** », de $P_A(B)$ vers $P_B(A)$. |
 | Méthode recopiée | Factoriser par $x^{n}$, puis utiliser $\lim\frac{1}{x}=0$. | Repérer le **terme de plus haut degré** d'une expression en $n$ ; |
-| Après une définition | (après « Qu'appelle-t-on la partie entière ? ») Calculer $E(x)$. | Pas de « Cela permet de ». Si le bloc contient une propriété, retitrer en proposition (§ 5.2) |
+| Après une définition | (après « Définition de la partie entière ») Calculer $E(x)$. | Pas de « Cela permet de ». Si le bloc contient une propriété, retitrer en proposition (§ 5.2) |
 | Renvoi en avant | (fiche de dérivation) Calculer une intégrale à l'aide d'une primitive. | Trouver la primitive qui prend une **valeur donnée** en un point. |
 | Sans mot clé en gras | Comparer deux intégrales sur le même segment ; | Comparer deux **intégrales** sur le même segment ; |
 | Mot hors programme | Utiliser les **croissances comparées**. | Lever une **forme indéterminée** grâce aux **limites fondamentales** ; |
@@ -901,13 +899,13 @@ Pour un énoncé qui aligne **2 à 4 questions courtes et indépendantes**, enca
 
 ### 9.7 Méthodes : un résultat à étapes
 
-Une méthode est un **résultat titré** (« Comment… ? ») dont le contenu est une phrase d'introduction autonome suivie d'un `\begin{enumerate}` de **3 à 5 étapes**, chacune commençant par un **infinitif** et tenant en **22 mots au plus**. Les trous portent sur l'étape décisive ou le critère. Pas d'exemple chiffré. **Pas de « Cela permet de »** après une méthode.
+Une méthode est un **résultat titré** par un verbe à l'infinitif (« Étudier une suite récurrente ») dont le contenu est une phrase d'introduction autonome suivie d'un `\begin{enumerate}` de **3 à 5 étapes**, chacune commençant par un **infinitif** et tenant en **22 mots au plus**. Les trous portent sur l'étape décisive ou le critère. Pas d'exemple chiffré. **Pas de « Cela permet de »** après une méthode.
 
 ```json
 {
   "uid": "suites-express-outil-14",
   "type": "text",
-  "title": "Comment étudier \\mathqst{une suite récurrente} $u_{n+1}=f(u_n)$ ?",
+  "title": "Étudier une suite récurrente $u_{n+1}=f(u_n)$",
   "content": "Pour étudier une suite définie par $u_{n+1}=f(u_n)$ sur un intervalle $I$ :\\begin{enumerate}\\item Calculer $u_1$ et $u_2$ pour deviner le comportement.\\item Montrer par récurrence que $u_n$ reste dans un intervalle \\blank{stable}.\\item Étudier le signe de $\\blank{u_{n+1}-u_n}$ pour obtenir le sens de variation.\\item Si la suite converge et si $f$ est continue, montrer que la limite $\\ell$ vérifie $\\blank{f(\\ell)=\\ell}$.\\end{enumerate}"
 }
 ```
@@ -1027,7 +1025,7 @@ Avec `n` valeurs remarquables, le tableau a **`2n + 3` colonnes de contenu** : d
 {
   "uid": "deriv-express-outil-18",
   "type": "text",
-  "title": "Que valent les dérivées des \\mathqst{fonctions de référence} ?",
+  "title": "Dérivées des fonctions usuelles",
   "content": "Le tableau donne la dérivée de chaque fonction de référence, sur l'intervalle où elle est dérivable :$$\\begin{array}{|c|c|c|}\\hline f(x)&f'(x)&\\text{Intervalle}\\\\\\hline k&0&\\mathbb{R}\\\\\\hline x^{n}&\\blank{n\\,x^{n-1}}&\\mathbb{R}\\\\\\hline\\tsstrut\\dfrac{1}{x}&-\\dfrac{1}{x^{2}}&]0;+\\infty[\\text{ ou }]-\\infty;0[\\\\\\hline\\tsstrut\\sqrt{x}&\\blank{\\dfrac{1}{2\\sqrt{x}}}&]0;+\\infty[\\\\\\hline\\sin x&\\cos x&\\mathbb{R}\\\\\\hline\\cos x&\\blank{-\\sin x}&\\mathbb{R}\\\\\\hline\\end{array}$$"
 }
 ```
@@ -1038,7 +1036,7 @@ Avec `n` valeurs remarquables, le tableau a **`2n + 3` colonnes de contenu** : d
 {
   "uid": "cont-express-outil-10",
   "type": "text",
-  "title": "Comment lire \\mathqst{l'image d'un intervalle} par une fonction strictement monotone ?",
+  "title": "Image d'un intervalle par une fonction strictement monotone",
   "content": "Soit $f$ continue et strictement monotone sur $I$. On lit $f(I)$ aux bornes de $I$ :$$\\begin{array}{|c|c|c|}\\hline I&f&f(I)\\\\\\hline {}[a;b]&\\text{croissante}&[f(a);f(b)]\\\\\\hline {}[a;b]&\\text{décroissante}&\\blank{[f(b);f(a)]}\\\\\\hline ]a;b[&\\text{croissante}&\\left]\\displaystyle\\lim_{x\\to a^{+}}f(x);\\displaystyle\\lim_{x\\to b^{-}}f(x)\\right[\\\\\\hline ]a;b[&\\text{décroissante}&\\blank{\\left]\\displaystyle\\lim_{x\\to b^{-}}f(x);\\displaystyle\\lim_{x\\to a^{+}}f(x)\\right[}\\\\\\hline\\end{array}$$Si une borne est exclue, on prend la limite : $\\displaystyle\\lim_{x\\to b^{-}}f(x)$ au lieu de $f(b)$."
 }
 ```
@@ -1134,7 +1132,7 @@ La figure **ne donne pas le résultat**. L'`alt` décrit ce qu'on lit, jamais la
 {
   "uid": "cont-express-tvi-outil-03",
   "type": "text",
-  "title": "Comment lire \\mathqst{l'existence d'une solution} sur la courbe ?",
+  "title": "Interprétation graphique de l'existence d'une solution",
   "content": "Soit $f$ continue sur $[a;b]$ avec $f(a)<0<f(b)$. La courbe de $f$ \\blank{coupe l'axe des abscisses} entre $a$ et $b$.",
   "media": {
     "src": "/data/2eme-bac-sc-math/limites-continuite/revisions/figures/continuite-changement-de-signe.svg",
@@ -1423,7 +1421,7 @@ Le linter signale les quatre premiers. Compléter cette liste quand un mot incon
 | `Étape 1 :`, `Conclusion :`, `D.A.`, `D.E.` | Connecteurs naturels |
 | « Question : », « Réponse : », « Correction : » | Rien |
 | `\enumerate{...}`, `\itemize{...}` | `\begin{enumerate}...\end{enumerate}` |
-| `\mathqst{}` hors d'un titre de résultat | Rien |
+| `\mathqst{}` | Rien : c'était l'écriture des titres-questions, abandonnée (§ 5) |
 | `\blank{}` dans un titre, un `cela_permet_de`, un `intro`, une définition de lexique | Texte normal |
 | Un `text` sans titre pour ouvrir la fiche ou une section | Un bloc `intro` (§ 13.1) |
 | `\textbf{}` dans un résultat | Le trou porte l'emphase |
@@ -1526,7 +1524,7 @@ Un JSON valide n'est pas une bonne fiche, et une fiche sans avertissement du lin
 
 **Relecture 2 : la didactique.** Lire comme un professeur qui prépare ses élèves au BAC.
 
-- [ ] Le test des titres seuls donne un quiz cohérent du chapitre (§ 5.6).
+- [ ] Les titres seuls se lisent comme le sommaire d'un manuel (§ 5.5).
 - [ ] Les trous portent sur l'essentiel (§ 7.3) ; le double relu ne révèle aucune fuite (§ 7.6).
 - [ ] « Cela permet de » : seulement après les propositions ; situations générales, alignées sur les « Capacités attendues », sans exemple, sans renvoi en avant (§ 8).
 - [ ] Chaque application exerce le résultat qui la précède, n'utilise que ce qui est déjà vu, a au moins un trou de raisonnement, et la difficulté monte (§ 9).
@@ -1552,7 +1550,7 @@ node lint_express.mjs public/fiche_continuite_express.json
 | Famille | Ce qu'il vérifie |
 |:--------|:-----------------|
 | **Structure** | `header` complet, `id` et `uid` uniques, `category: "course"`, types `intro`, `text`, `cela_permet_de`, `application` ; introduction principale et introductions de section en `intro` |
-| **Titres** | Interrogatifs, une seule `\mathqst{}`, pas de numérotation, 6 à 15 mots, pas deux premiers mots identiques de suite, pas de `\displaystyle` |
+| **Titres** | Un nom ou un infinitif, jamais une question ; pas de numérotation, 2 à 7 mots, pas de `\displaystyle` ni de `\mathqst{}` |
 | **Trous** | 1 à 3 par résultat, 2 à 5 par application, aucun trou vide, aucun dans un titre, une compétence ou un `intro` ; **test du double relu** dans les résultats |
 | **Notations** | **Erreur** pour une limite sans « variable `\to` valeur » ; avertissement pour `\lim`, `\int`, `\sum` en ligne sans `\displaystyle` (cellules de tableau comprises) et pour une limite écrite avec une flèche |
 | **Paragraphes** | Début par un renvoi au titre (« Ces… », « Il… ») ou par une formule ; trois cas « Si… » à la suite ; quatre phrases dans un même paragraphe ; listes de moins de 3 puces ; liste sans `\par\smallskip` ou sans introduction terminée par « : » |
@@ -1587,7 +1585,7 @@ Chaque valeur numérique se **recalcule par un programme** (calcul formel pour l
 - [ ] Analyse du § 2 faite : carte de la source, natures, capacités, progression, coquilles, vocabulaire.
 - [ ] Rien d'inventé ; exemples de la source devenus applications ; propositions sans exemple signalées.
 - [ ] Chaque correction d'application en **2 à 5** `\etape{…}` ; titres à l'infinitif, sans formule ; chaque étape compréhensible sans son titre ; dernière étape = conclusion (§ 9.5).
-- [ ] Titres interrogatifs ; une `\mathqst{}` par résultat ; paragraphes autonomes ; idées séparées.
+- [ ] Titres de manuel (§ 5), à l'infinitif pour les méthodes ; paragraphes autonomes ; idées séparées.
 - [ ] « Cela permet de » seulement après les propositions, généraux, en gras, sans renvoi en avant.
 - [ ] Applications typiques, difficulté croissante, au moins un trou de raisonnement chacune.
 - [ ] Lexique de 26 entrées au plus, expressions entières, traductions du manuel marocain.
@@ -1674,7 +1672,7 @@ Question ouverte (une seule, si nécessaire) : <question>.
 >
 > **Analyse d'abord (§ 2)** : lis la source trois fois, dresse la carte des énoncés (définition, proposition, méthode, remarque, exemple), relie les « Capacités attendues » aux propositions, situe le chapitre dans la progression, recalcule chaque valeur et relève les coquilles, puis le vocabulaire difficile, les consignes et les mots hors programme.
 >
-> **Plan (§ 3)**, puis **écriture** : introduction principale et introductions de section en bloc `intro` ; titres en questions avec une `\mathqst{}` ; paragraphes compréhensibles sans le titre, une idée par ligne, puces pour trois cas ou plus ; 1 à 3 trous par résultat, sans fuite ; « Cela permet de » **seulement après les propositions**, en situations d'exercice générales, avec un mot clé en gras, sans exemple ni renvoi à un chapitre non étudié ; chaque exemple de la source devient une application typique, sans donnée inventée, avec un trou de raisonnement ; limites toujours complètes et en `\displaystyle` dans le texte ; tableaux d'étude aux bons endroits, 3 tableaux de référence au plus ; lexique de 26 entrées au plus, expressions entières à un seul sens, traduites avec les termes des manuels marocains.
+> **Plan (§ 3)**, puis **écriture** : introduction principale et introductions de section en bloc `intro` ; titres de manuel, à l'infinitif pour les méthodes, jamais en questions (§ 5) ; paragraphes compréhensibles sans le titre, une idée par ligne, puces pour trois cas ou plus ; 1 à 3 trous par résultat, sans fuite ; « Cela permet de » **seulement après les propositions**, en situations d'exercice générales, avec un mot clé en gras, sans exemple ni renvoi à un chapitre non étudié ; chaque exemple de la source devient une application typique, sans donnée inventée, avec un trou de raisonnement ; limites toujours complètes et en `\displaystyle` dans le texte ; tableaux d'étude aux bons endroits, 3 tableaux de référence au plus ; lexique de 26 entrées au plus, expressions entières à un seul sens, traduites avec les termes des manuels marocains.
 >
 > **Contrôle** : trois relectures (langue, didactique, cohérence), `lint_express.mjs` à 0 erreur et 0 avertissement, formules KaTeX, aperçu sur téléphone, calculs refaits par machine.
 >

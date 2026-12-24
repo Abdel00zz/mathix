@@ -1,37 +1,15 @@
 % la même grille donne n^p, puis l'arrangement, puis la combinaison
 %! vue -0.9:8.4 -0.3:4.9
-% etape {Première boule en ligne, deuxième en colonne.} : d=0, e=0, f=0 | g=1 1.3s
+% etape {Première boule en ligne, deuxième en colonne.} : d=0, e=0 | g=1 1.3s
 % etape {\bleu{Avec remise} : toutes les cases comptent.} : a=1 0.8s
 % etape {\bleu{Sans remise} : on ne reprend pas la même boule.} : d=1 1.2s | b=1 0.8s
-% etape {\bleu{En même temps} : $BA$ et $AB$ sont le même tirage.} : f=1 2.2s | e=1 0.6s | c=1 0.8s
+% etape {\bleu{En même temps} : $BA$ et $AB$ sont le même tirage.} : e=1 1.4s | c=1 0.8s
 % bilan {La même grille, trois façons de compter.} : p=1 0.8s
-\node[gray,opacity=\g] at (-.45,3.5) {$A$}; \node[gray,opacity=\g] at (0.5,4.4) {$A$};
-\node[gray,opacity=\g] at (-.45,2.5) {$B$}; \node[gray,opacity=\g] at (1.5,4.4) {$B$};
-\node[gray,opacity=\g] at (-.45,1.5) {$C$}; \node[gray,opacity=\g] at (2.5,4.4) {$C$};
-\node[gray,opacity=\g] at (-.45,0.5) {$D$}; \node[gray,opacity=\g] at (3.5,4.4) {$D$};
-\fill[gray!14,rounded corners=2pt,opacity={\g*(1-.88*\d)}] ({0+.05},{3+.05}) rectangle ({0+.95},{3+.95}); \node[opacity={\g*(1-.88*\d)}] at ({0+.5},{3+.5}) {$AA$};
-\fill[gray!14,rounded corners=2pt,opacity=\g] ({1+.05},{3+.05}) rectangle ({1+.95},{3+.95}); \node[opacity={\g*(1-\f)}] at ({1+.5},{3+.5}) {$AB$};
-\fill[blue!16,rounded corners=2pt,opacity=\f] (1.05,3.05) rectangle (1.95,3.95); \node[blue,opacity=\f] at (1.5,3.5) {$AB$};
-\fill[gray!14,rounded corners=2pt,opacity=\g] ({2+.05},{3+.05}) rectangle ({2+.95},{3+.95}); \node[opacity={\g*(1-\f)}] at ({2+.5},{3+.5}) {$AC$};
-\fill[blue!16,rounded corners=2pt,opacity=\f] (2.05,3.05) rectangle (2.95,3.95); \node[blue,opacity=\f] at (2.5,3.5) {$AC$};
-\fill[gray!14,rounded corners=2pt,opacity=\g] ({3+.05},{3+.05}) rectangle ({3+.95},{3+.95}); \node[opacity={\g*(1-\f)}] at ({3+.5},{3+.5}) {$AD$};
-\fill[blue!16,rounded corners=2pt,opacity=\f] (3.05,3.05) rectangle (3.95,3.95); \node[blue,opacity=\f] at (3.5,3.5) {$AD$};
-\fill[gray!14,rounded corners=2pt,opacity={\g*(1-\e)}] ({(0+1*\f)+.05},{(2+1*\f)+.05}) rectangle ({(0+1*\f)+.95},{(2+1*\f)+.95}); \node[opacity={\g*(1-\e)}] at ({(0+1*\f)+.5},{(2+1*\f)+.5}) {$BA$};
-\fill[gray!14,rounded corners=2pt,opacity={\g*(1-.88*\d)}] ({1+.05},{2+.05}) rectangle ({1+.95},{2+.95}); \node[opacity={\g*(1-.88*\d)}] at ({1+.5},{2+.5}) {$BB$};
-\fill[gray!14,rounded corners=2pt,opacity=\g] ({2+.05},{2+.05}) rectangle ({2+.95},{2+.95}); \node[opacity={\g*(1-\f)}] at ({2+.5},{2+.5}) {$BC$};
-\fill[blue!16,rounded corners=2pt,opacity=\f] (2.05,2.05) rectangle (2.95,2.95); \node[blue,opacity=\f] at (2.5,2.5) {$BC$};
-\fill[gray!14,rounded corners=2pt,opacity=\g] ({3+.05},{2+.05}) rectangle ({3+.95},{2+.95}); \node[opacity={\g*(1-\f)}] at ({3+.5},{2+.5}) {$BD$};
-\fill[blue!16,rounded corners=2pt,opacity=\f] (3.05,2.05) rectangle (3.95,2.95); \node[blue,opacity=\f] at (3.5,2.5) {$BD$};
-\fill[gray!14,rounded corners=2pt,opacity={\g*(1-\e)}] ({(0+2*\f)+.05},{(1+2*\f)+.05}) rectangle ({(0+2*\f)+.95},{(1+2*\f)+.95}); \node[opacity={\g*(1-\e)}] at ({(0+2*\f)+.5},{(1+2*\f)+.5}) {$CA$};
-\fill[gray!14,rounded corners=2pt,opacity={\g*(1-\e)}] ({(1+1*\f)+.05},{(1+1*\f)+.05}) rectangle ({(1+1*\f)+.95},{(1+1*\f)+.95}); \node[opacity={\g*(1-\e)}] at ({(1+1*\f)+.5},{(1+1*\f)+.5}) {$CB$};
-\fill[gray!14,rounded corners=2pt,opacity={\g*(1-.88*\d)}] ({2+.05},{1+.05}) rectangle ({2+.95},{1+.95}); \node[opacity={\g*(1-.88*\d)}] at ({2+.5},{1+.5}) {$CC$};
-\fill[gray!14,rounded corners=2pt,opacity=\g] ({3+.05},{1+.05}) rectangle ({3+.95},{1+.95}); \node[opacity={\g*(1-\f)}] at ({3+.5},{1+.5}) {$CD$};
-\fill[blue!16,rounded corners=2pt,opacity=\f] (3.05,1.05) rectangle (3.95,1.95); \node[blue,opacity=\f] at (3.5,1.5) {$CD$};
-\fill[gray!14,rounded corners=2pt,opacity={\g*(1-\e)}] ({(0+3*\f)+.05},{(0+3*\f)+.05}) rectangle ({(0+3*\f)+.95},{(0+3*\f)+.95}); \node[opacity={\g*(1-\e)}] at ({(0+3*\f)+.5},{(0+3*\f)+.5}) {$DA$};
-\fill[gray!14,rounded corners=2pt,opacity={\g*(1-\e)}] ({(1+2*\f)+.05},{(0+2*\f)+.05}) rectangle ({(1+2*\f)+.95},{(0+2*\f)+.95}); \node[opacity={\g*(1-\e)}] at ({(1+2*\f)+.5},{(0+2*\f)+.5}) {$DB$};
-\fill[gray!14,rounded corners=2pt,opacity={\g*(1-\e)}] ({(2+1*\f)+.05},{(0+1*\f)+.05}) rectangle ({(2+1*\f)+.95},{(0+1*\f)+.95}); \node[opacity={\g*(1-\e)}] at ({(2+1*\f)+.5},{(0+1*\f)+.5}) {$DC$};
-\fill[gray!14,rounded corners=2pt,opacity={\g*(1-.88*\d)}] ({3+.05},{0+.05}) rectangle ({3+.95},{0+.95}); \node[opacity={\g*(1-.88*\d)}] at ({3+.5},{0+.5}) {$DD$};
-
-\node[right,opacity=\a] at (4.6,3.5) {$4\times4=16$};
-\node[right,opacity=\b] at (4.6,2.3) {$4\times3=12$};
-\node[right,blue,opacity=\c,pulse=\p] at (4.6,1.1) {$12\div2=6$};
+\foreach \i/\L in {0/A,1/B,2/C,3/D} {\node[gray,opacity=\g] at (\i+.5,4.5) {$\L$}; \node[gray,opacity=\g] at (-.4,3.5-\i) {$\L$};}
+\foreach \i/\L in {0/A,1/B,2/C,3/D} \foreach \j/\M in {0/A,1/B,2/C,3/D} {
+\pgfmathsetmacro{\V}{\i==\j ? 1-.9*\d : (\i>\j ? 1-.9*\e : 1)}
+\fill[blue!16,rounded corners=2pt,opacity={\g*\V}] (\j+.05,3.05-\i) rectangle (\j+.95,3.95-\i);
+\node[opacity={\g*\V}] at (\j+.5,3.5-\i) {\small $\L\M$};}
+\node[right,opacity=\a] at (4.6,3.3) {$4\times4=16$};
+\node[right,opacity=\b] at (4.6,2.2) {$4\times3=12$};
+\node[right,blue,opacity=\c] at (4.6,1.1) {$12\div2=6$};

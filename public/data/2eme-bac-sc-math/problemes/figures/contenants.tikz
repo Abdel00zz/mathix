@@ -1,11 +1,17 @@
-% f = x^2 e^(2-x)/8 sur [0;2], g = 1/(2(4x-7)) sur [2;3] ; 1 dm = 2,6 ; couchée
-%! vue -0.7:8.9 -2.1:2.1
-% etape {Deux morceaux de courbe : la \bleu{panse}, puis le \orange{col}.} : a=2 | g=1 1s | c=1 1.5s | e=1 1.1s
-% etape {Ils tournent autour de l’axe.} : a=360 4s
+% f = x^2 e^(2-x)/8 sur [0;2], g = 1/(2(4x-7)) sur [2;3] ; 1 dm = 2,6 ; vu de profil, couché
+%! vue -0.7:8.9 -1.9:2.3
+% etape {Deux morceaux de courbe : la \bleu{panse}, puis le \orange{col}.} : a=0, x=0.6 | g=1 0.8s | c=1 1.4s | e=1 1s
+% etape {La courbe tourne autour de l’axe : elle dessine le vase.} : a=180 3s | f=1 0.8s
 % etape {Une tranche très fine est presque un \orange{disque}.} : d=1 0.7s | x=2 2.4s | x=2.9 1.6s
 % bilan {Le volume est la \bleu{somme de tous les disques}.} : x=1.5 1.2s | p=1 0.6s
-\draw[gray,->,opacity=\g] (-.4,0) -- (8.6,0) node[above] {$x$};
-\begin{scope}[3d view={10}{0},opacity={borne((\a-2)/20)*(1-.5*\d)}] \solide[profil={ifthenelse(\t/2.6<2,.325*(\t/2.6)^2*exp(2-(\t/2.6)),1.3/(4*max(2,\t/2.6)-7))},domaine={0:7.8},axe=x,angle=\a,fill=blue!25]{revolution} \end{scope}
-\draw[blue,line width=2.4pt,trace=\c,domain=0:5.2,samples=50] plot (\x,{ifthenelse(\x/2.6<2,.325*(\x/2.6)^2*exp(2-(\x/2.6)),1.3/(4*max(2,\x/2.6)-7))}); \draw[orange,line width=2.4pt,trace=\e,domain=5.2:7.8,samples=50] plot (\x,{ifthenelse(\x/2.6<2,.325*(\x/2.6)^2*exp(2-(\x/2.6)),1.3/(4*max(2,\x/2.6)-7))});
-\filldraw[fill=orange!55,draw=orange,line width=1.4pt,opacity=\d] ({2.6*\x},0) ellipse ({.11} and {ifthenelse(\x<2,.325*(\x)^2*exp(2-(\x)),1.3/(4*max(2,\x)-7))});
-\node[opacity=\g] at (5.2,-1.75) {$2$}; \node[opacity=\g] at (7.8,-1.75) {$3$}; \draw[gray,dashed,opacity=\g] (5.2,-1.5) -- (5.2,-1.3) (7.8,-1.5) -- (7.8,-.3);
+\pgfmathsetmacro{\R}{2.6*(\x<2 ? \x^2*exp(2-\x)/8 : 1/(2*(4*\x-7)))}
+\fill[blue!10,opacity=\f] plot[domain=0:2,samples=40] ({2.6*\x},{2.6*\x^2*exp(2-\x)/8}) -- plot[domain=2:3,samples=40] ({2.6*\x},{1.3/(4*\x-7)}) -- plot[domain=3:2,samples=40] ({2.6*\x},{-1.3/(4*\x-7)}) -- plot[domain=2:0,samples=40] ({2.6*\x},{-2.6*\x^2*exp(2-\x)/8}) -- cycle;
+\draw[->,gray,opacity=\g] (-.4,0) -- (8.6,0) node[above] {$x$};
+\filldraw[fill=orange!30,draw=orange,very thick,opacity=\d] ({2.6*\x},0) ellipse (.13 and \R);
+\draw[blue,ultra thick,trace=\c,domain=0:2,samples=40] plot ({2.6*\x},{2.6*\x^2*exp(2-\x)/8});
+\draw[orange,ultra thick,trace=\e,domain=2:3,samples=40] plot ({2.6*\x},{1.3/(4*\x-7)});
+\begin{scope}[yscale={cos(\a)},opacity={borne(\a/20)}]
+\draw[blue,thick,domain=0:2,samples=40] plot ({2.6*\x},{2.6*\x^2*exp(2-\x)/8});
+\draw[orange,thick,domain=2:3,samples=40] plot ({2.6*\x},{1.3/(4*\x-7)});
+\end{scope}
+\draw[gray,dashed,opacity=\g] (5.2,1.3) -- (5.2,-1.45) node[below] {$2$} (7.8,.26) -- (7.8,-1.45) node[below] {$3$};

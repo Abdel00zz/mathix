@@ -75,7 +75,7 @@ export function buildOfflinePacks(options = {}) {
 
   const commonCandidates = ['/public/data/manifest.json', '/public/data/consignes.json'];
   // Le moteur de figures voyage avec les leçons : sans lui, une figure jamais vue resterait vide hors ligne.
-  const moteurFigures = ['/vendor/mathix-tikz/mathix-tikz.js', '/vendor/mathix-tikz/mathix-tikz.css'];
+  const moteurFigures = ['/vendor/mathix-tikz/mathix-tikz.js', '/vendor/mathix-tikz/mathix-tikz.css', '/vendor/mathix-tikz/figure_engine.wasm'];
   const commonFiles = [];
   for (const u of commonCandidates) {
     const meta = inspectFile(u);

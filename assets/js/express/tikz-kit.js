@@ -126,11 +126,17 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
   brancherFormules(MT, tex);
 
   const trouves = () => Object.fromEntries(C.trou.map((t) => [t.n, fait(t.rep) ? 1 : 0]));
+  const recit = C.etape.length > 1;
+  if (recit) box.classList.add('recit'); // la carte a sa largeur définitive avant le dessin
   const large = box.clientWidth || cible.clientWidth || 500;
   // Le dessin fixe sa hauteur : le cadre carré d'attente ne reste que si la fiche l'impose.
   if (!/aspect-ratio/.test(stage.getAttribute('style') || '')) stage.classList.add('stage--libre');
   const fig = new MT.Figure(cible, {
     code, theme: 'clair', couleurs: COULEURS, variables: { ...valeursEtape({ v: C.depart }), ...trouves() }, description: cible.getAttribute('aria-label') || undefined,
+    // une étiquette trouve sa place une fois pour toutes les étapes : elle ne saute jamais
+    etats: C.etape.length ? [C.depart, ...C.etape.map((e) => e.v)] : [],
+    // le bouton de lecture, en haut à droite de la carte : aucune étiquette ne passe dessous
+    reserve: () => { if (!recit) return null; const b = box.getBoundingClientRect(), c = cible.getBoundingClientRect(); return { w: c.right - b.right + 50, h: b.top + 48 - c.top }; },
     police: large < 260 ? 14 : innerWidth < 700 ? 15.5 : 17, hauteurMax: 640,
   });
   cible.removeAttribute('role');
@@ -287,15 +293,14 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
 
   /* ---------- étapes : la figure se construit seule, une phrase à la fois ---------- */
   const E = C.etape;
-  let ici = 0, pas = null, film = null, faite = -1, quitter = () => {}; // faite : dernière étape achevée
+  let ici = 0, pas = null, film = null, largeurs = null, faite = -1, quitter = () => {}; // faite : dernière étape achevée
   const poser = (n) => { // sans mouvement : impression
     for (const [k, x] of Object.entries(n < 0 ? C.depart : E[n].v)) { if (!Array.isArray(x)) fig.V[k] = x; else if (fig.P[k]) fig.contraint(k, x); }
     fig.dessine(true);
   };
-  if (E.length > 1) {
+  if (recit) {
     raz.remove(); // un seul bouton sur la figure : rejouer remet tout en place
     // Sous le dessin, une phrase à la fois ; des petits traits disent où l'on en est.
-    box.classList.add('recit');
     pas = el('ol', 'recit-t');
     const pts = el('div', 'recit-p');
     const T = E.map((e, i) => {
@@ -311,8 +316,20 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
       return li;
     });
     const Q = [...pts.children];
-    // Le temps de lire une phrase ; une partie s'est déjà écoulée pendant le mouvement.
-    const lecture = (n, vu) => Math.max(1500, Math.min(7000, 1400 + 46 * E[n].t.replace(/\\[a-z]+|[{}$]/gi, '').length) - 0.6 * vu);
+    // Le temps de lire une phrase, sans se presser ; une partie s'est déjà écoulée pendant le mouvement. Une formule se lit plus lentement qu'un mot.
+    const lecture = (n, vu) => { const t = E[n].t, f = (t.match(/\$[^$]*\$/g) || []).length; return Math.max(1900, Math.min(8500, 1700 + 52 * t.replace(/\\[a-z]+|[{}$]/gi, '').length + 350 * f) - 0.5 * vu); };
+    // Une formule plus large que la carte rapetisse un peu, puis passe à la ligne après un signe.
+    const tenir = () => {
+      const l = pas.clientWidth;
+      if (!l) return;
+      for (const li of T) {
+        li.classList.remove('plie');
+        li.style.fontSize = '';
+        const w = Math.max(0, ...[...li.querySelectorAll('.katex')].map((k) => k.getBoundingClientRect().width));
+        const g = li.classList.contains('fin') ? 1.14 : 1, z = Math.max(0.84, (0.99 * g * l) / w);
+        if (w > l) { li.style.fontSize = `${z.toFixed(3)}em`; if ((z / g) * w > l) li.classList.add('plie'); }
+      }
+    };
     const p0 = Object.entries(C.depart).filter(([, x]) => Array.isArray(x));
     if (p0.length) fig.regle(Object.fromEntries(p0));
     s0 = depart();
@@ -337,7 +354,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
       if (faite !== n - 1 || touchee) await fig.anime(n ? E[n - 1].v : origine, 450);
       if (tient()) await fig.anime('0.4s'); // on lit, puis on voit
       if (!tient()) return -1;
-      const fin = E[n].jeu ? fig.anime(E[n].jeu, 1300) : null, vu = fig.film?.c.duree || 0;
+      const fin = E[n].jeu ? fig.anime(E[n].jeu, 1500) : null, vu = fig.film?.c.duree || 0;
       await fin;
       if (!tient()) return -1;
       enRoute = false;
@@ -399,6 +416,9 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
     box.append(bouton);
     pied.hidden = !(fig.lignes.childElementCount || fig.buts.childElementCount || C.guide.length);
     stage.after(pas, pts);
+    tenir();
+    largeurs = new ResizeObserver(tenir);
+    largeurs.observe(pas);
     if (film.voulu) montrer();
     else { faite = ici = E.length - 1; poser(ici); s0 = depart(); avant = fig.points; montrer(); box.classList.add('etapes-finies'); } // sans animation : la figure achevée
     film.peindre();
@@ -423,7 +443,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
     },
     /** Un trou vient d'être trouvé : la figure peut en montrer davantage. */
     maj() { const t = trouves(); if (C.trou.some((x) => fig.V[x.n] !== t[x.n])) { Object.assign(fig.V, t); fig.marque(); } },
-    destroy() { for (const f of finis) f(); fig.detruit(); if (film) { film.io.disconnect(); films.delete(film); film.voulu = false; film.arreter(); quitter(); } cmd.remove(); pas?.remove(); box.querySelector('.recit-p')?.remove(); box.querySelector('.jouer')?.remove(); raz.remove(); delete box._fig; },
+    destroy() { for (const f of finis) f(); fig.detruit(); largeurs?.disconnect(); if (film) { film.io.disconnect(); films.delete(film); film.voulu = false; film.arreter(); quitter(); } cmd.remove(); pas?.remove(); box.querySelector('.recit-p')?.remove(); box.querySelector('.jouer')?.remove(); raz.remove(); delete box._fig; },
   };
   return box._fig;
 }

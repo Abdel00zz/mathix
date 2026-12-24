@@ -42,6 +42,7 @@ fs.writeFileSync('assets/min/app.min.css', cssMin.code, 'utf8');
   await esbuild.build({ ...commun, entryPoints: ['engines/tikz/src/index.js'], outfile: 'vendor/mathix-tikz/mathix-tikz.js' });
   await esbuild.build({ ...commun, entryPoints: ['engines/tikz/exemples.js'], outfile: 'vendor/mathix-tikz/exemples.js' });
   fs.copyFileSync('engines/tikz/src/style.css', 'vendor/mathix-tikz/mathix-tikz.css');
+  fs.copyFileSync('engines/figure_engine.wasm', 'vendor/mathix-tikz/figure_engine.wasm'); // le cœur Rust voyage avec le moteur
 }
 
 // Le moteur math des figures est chargé à la demande : son empreinte suit son contenu (/engines/ est « immutable »).

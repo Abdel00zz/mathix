@@ -4,6 +4,7 @@ import { compile, ErreurTikz } from './expression.js';
 import { ALGEBRE } from './algebre.js';
 import { ETUDES } from './etudes.js';
 import { SCENES } from './scenes.js';
+import { PEDAGOGIE } from './pedagogie.js';
 import { N, etape } from './outils-schemas.js';
 import { analyse, options, coupe, nu, groupe } from './lecture.js';
 
@@ -29,6 +30,7 @@ const S = {
   ...ALGEBRE,
   ...ETUDES,
   ...SCENES,
+  ...PEDAGOGIE,
   droitegraduee: { o: ['nom', 'sans valeurs', 'marge'], f(s) {
     const B = s.bornes(s.arg(0), 1), m = s.opt('marge', 0.5), h = N(2.6 * s.u), L = s.suite(B);
     return `\\draw[->${s.plus}] (${N(B[0] - m)},0) -- (${N(B[1] + m)},0)${s.txt('nom') ? ` node[right] {${s.txt('nom')}}` : ''};
@@ -147,10 +149,10 @@ ${'sans valeurs' in s.O ? '' : [[a, 'min'], [b, 'Q_1'], [m, 'M_e'], [c, 'Q_3'], 
 export const SCHEMAS = new Set(Object.keys(S));
 
 const memo = new Map();
-/** Le code TikZ d'un schéma, puis son programme (gardé tant que le texte ne change pas). */
+/** Le code TikZ d'un schéma, puis son programme (gardé tant que le texte ne change pas). `cases` : un tableau, dont les textes restent alignés. */
 export function schema(it, c, e, env) {
   it.envC = env; const d = S[c.n], code = d.f(new Schema(it, c, e, env, d.o)); c.equivalent = { t: 'code', code };
   let p = memo.get(code); if (!p) { p = analyse(code); if (memo.size > 80) memo.clear(); memo.set(code, p); }
   /* comme dans une boucle : rien n'est retenu instruction par instruction, le schéma entier l'est déjà */
-  const l = it.ligne; it.boucle++; try { it.bloc(p, e, env.enfant()); } finally { it.boucle--; it.ligne = l; }
+  const l = it.ligne, k = it.cases; it.cases = k || d.cases; it.boucle++; try { it.bloc(p, e, env.enfant()); } finally { it.boucle--; it.ligne = l; it.cases = k; }
 }

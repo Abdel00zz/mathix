@@ -9,7 +9,7 @@ export const facteurs = n => { const F = []; for (let p = 2; p * p <= n; p++) if
 
 export const ALGEBRE = {
   /* \tableloi[nom=$\times$,modulo=5,classes,marque=1,avance=\u]{0,1,2,3,4}{\x*\y}   ou, écrite : {e,a}{e,a;a,e} */
-  tableloi: { o: ['nom', 'modulo', 'classes', 'marque', 'diagonale', 'ligne', 'colonne', 'cote', 'avance'], f(s) {
+  tableloi: { cases: true, o: ['nom', 'modulo', 'classes', 'marque', 'diagonale', 'ligne', 'colonne', 'cote', 'avance'], f(s) {
     const E = coupe(s.arg(0), ',').map(z => nu(z).trim()), n = E.length, m = s.O.modulo ? Math.round(s.opt('modulo', 0)) : 0, ecrite = /;/.test(s.arg(1)), u = s.O.avance, cl = 'classes' in s.O, R = [];
     if (n > 16) throw new ErreurTikz('\\tableloi : 16 éléments au plus.');
     const val = ecrite ? coupe(s.arg(1), ';').map(l => coupe(l, ',').map(z => nu(z).trim())) : (() => { const f = compile(nu(s.arg(1))), w = s.env.enfant(), V = E.map(z => s.num(z)); return V.map(x => V.map(y => { w.v.x = x; w.v.y = y; const r = f(w); return String(m ? mod(Math.round(r), m) : +r.toFixed(6)); })); })();
@@ -44,7 +44,7 @@ export const ALGEBRE = {
     return R.join('\n');
   } },
   /* \crible[avance=\u]{50} : chaque temps barre les multiples d'un nombre premier */
-  crible: { o: ['colonnes', 'cote', 'avance'], f(s) {
+  crible: { cases: true, o: ['colonnes', 'cote', 'avance'], f(s) {
     const n = entier(s, 0, 4, 200), m = Math.round(s.opt('colonnes', 10)), c = s.opt('cote', 0.72), u = s.O.avance, P = [], par = Array(n + 1).fill(0), R = [], pos = i => [((i - 1) % m) * c, -Math.floor((i - 1) / m) * c];
     for (let i = 2; i <= n; i++) if (!par[i]) { P.push(i); for (let j = i * i; j <= n; j += i) if (!par[j]) par[j] = i; }
     const temps = P.filter(p => p * p <= n);

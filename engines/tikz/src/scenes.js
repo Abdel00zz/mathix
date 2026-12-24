@@ -4,8 +4,11 @@
 import { compile, ErreurTikz, FONCTIONS } from './expression.js';
 import { coupe, nu } from './lecture.js';
 import { N, trait } from './outils-schemas.js';
+import { coeurPret } from './coeur.js';
 
 const chemin = (L, ferme) => L.map(p => `(${N(p[0])},${N(p[1])})`).join(' -- ') + (ferme ? ' -- cycle' : '');
+/* Une courbe calculée point par point : TikZ ordinaire, que le cœur rend parfaitement lisse. */
+const courbe = (L, ferme) => (coeurPret() && L.length >= 12 ? `plot[smooth] coordinates {${[...L, ...(ferme ? [L[0]] : [])].map(p => `(${N(p[0])},${N(p[1])})`).join(' ')}}${ferme ? ' -- cycle' : ''}` : chemin(L, ferme));
 /** Une expression de \x et \y. */
 function plan(s, texte) {
   const f = compile(nu(texte)), w = s.env.enfant();
@@ -41,7 +44,7 @@ export const SCENES = {
   /* \implicite{\x*\x+\y*\y-4}{-3:3}{-3:3} : la courbe F(x ; y) = 0 */
   implicite: { o: ['finesse', 'avance'], f(s) {
     const F = plan(s, s.arg(0)), u = s.O.avance;
-    return niveau(F, s.bornes(s.arg(1), 1), s.bornes(s.arg(2), 1), finesse(s), false).map(r => `\\draw[blue,thick${s.plus}${u ? `,trace={${u}}` : ''}] ${chemin(r.L, r.ferme)};`).join('\n');
+    return niveau(F, s.bornes(s.arg(1), 1), s.bornes(s.arg(2), 1), finesse(s), false).map(r => `\\draw[blue,thick${s.plus}${u ? `,trace={${u}}` : ''}] ${courbe(r.L, r.ferme)};`).join('\n');
   } },
   /* \region{\x-\y*\y}{0:4}{-2:2} : là où F(x ; y) est positif. min(F,G) pour « et », max(F,G) pour « ou » */
   region: { o: ['finesse'], f(s) {
@@ -61,8 +64,8 @@ export const SCENES = {
       const g = [X[0] + ((i % nx) + 0.5) * d, Y[0] + (Math.floor(i / nx) + 0.5) * d]; if (!libre(g, n)) return;
       const bout = k => { const L = []; let p = g; for (let l = 0; l < max / 2; l += h) { p = pas(p, k); if (!p || !libre(p, n)) break; pris.set(cle(...p), n); L.push(p); if (L.length > 8 && Math.hypot(p[0] - g[0], p[1] - g[1]) < h) break; } return L; };
       pris.set(cle(...g), n); const L = [...bout(-h).reverse(), g, ...bout(h)]; if (L.length < 6) return;
-      R.push(`\\draw[gray!55,->${s.plus}] ${chemin(L)};`);
-      if (u) { const f = `Mod((${u})+${N(z)},1.3)`; R.push(`\\draw[blue,thick,line cap=round,trace={max(0,${f}-.3):min(1,${f})}] ${chemin(L)};`); }
+      R.push(`\\draw[gray!55,->${s.plus}] ${courbe(L)};`);
+      if (u) { const f = `Mod((${u})+${N(z)},1.3)`; R.push(`\\draw[blue,thick,line cap=round,trace={max(0,${f}-.3):min(1,${f})}] ${courbe(L)};`); }
     });
     return R.join('\n');
   } },

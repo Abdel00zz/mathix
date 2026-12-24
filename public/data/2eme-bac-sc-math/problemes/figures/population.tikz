@@ -1,12 +1,12 @@
 % j' = j + 8a ; a' = 0,25 j
-%! vue -3:9.4 -2.4:2.8
+%! vue -3.3:8.6 -3:3.2
 % etape {Deux âges : les jeunes et les adultes.} : | g=1 1.2s
 % etape {Un jeune donne naissance à $1$ jeune.} : a=1 1.3s
 % etape {Un quart des jeunes deviennent \bleu{adultes}.} : b=1 1.4s
 % etape {Un adulte donne naissance à \orange{$8$ jeunes}.} : c=1 1.4s
 % bilan {Trois flèches, trois nombres de la matrice.} : p=1 0.8s
-\filldraw[fill=blue!12,draw=blue,line width=1.8pt,opacity=\g] (0,0) circle (1.1); \node[opacity=\g] at (0,0) {jeunes};
-\filldraw[fill=orange!15,draw=orange,line width=1.8pt,opacity=\g] (6.4,0) circle (1.1); \node[opacity=\g] at (6.4,0) {adultes};
-\draw[line width=2pt,->,trace=\a] (-.75,.92) .. controls (-2.9,2.4) and (-2.9,-2.4) .. (-.75,-.92); \node[opacity=\a] at (-2.7,0) {$1$};
-\draw[blue,line width=2pt,->,trace=\b] (1,.7) .. controls (2.4,1.7) and (4,1.7) .. (5.4,.7); \node[blue,above=2pt,opacity=\b] at (3.2,1.5) {$0{,}25$};
-\draw[orange,line width=2pt,->,trace=\c] (5.4,-.7) .. controls (4,-1.7) and (2.4,-1.7) .. (1,-.7); \node[orange,below=2pt,opacity=\c] at (3.2,-1.5) {$8$};
+\node[circle,draw=blue,fill=blue!12,very thick,minimum size=2.9cm,opacity=\g] (J) at (0,0) {jeunes};
+\node[circle,draw=orange,fill=orange!15,very thick,minimum size=2.9cm,opacity=\g] (A) at (6.4,0) {adultes};
+\draw[thick,->,trace=\a] (-1.05,1.1) .. controls (-3.4,2.5) and (-3.4,-2.5) .. (-1.05,-1.1); \node[left,opacity=\a] at (-2.8,0) {$1$};
+\draw[blue,very thick,->,trace=\b] (1.1,1.1) .. controls (2.3,2.2) and (4.1,2.2) .. (5.3,1.1); \node[blue,above=2pt,opacity=\b] at (3.2,1.95) {$0{,}25$};
+\draw[orange,very thick,->,trace=\c] (5.3,-1.1) .. controls (4.1,-2.2) and (2.3,-2.2) .. (1.1,-1.1); \node[orange,below=2pt,opacity=\c] at (3.2,-1.95) {$8$};

@@ -29,8 +29,16 @@ export class Interprete {
   constructor(o) {
     this.pal = o.palette; this.mesure = o.mesure; this.police = o.police || 14; this.prefixe = o.prefixe || 'mt';
     this.memo = new Map(); this.ids = new Map(); this.memoPoints = new Map(); this.derniereBoite = [-1, -1, 1, 1];
-    this.stats = { faites: 0, reprises: 0 };
+    this.stats = { faites: 0, reprises: 0 }; this.poses = new WeakMap();
   }
+  /** Ce trait a-t-il toujours eu la même forme ? Un trait qui bouge ne reçoit ni tirets ajustés ni bords calés : il frémirait. */
+  immobile(S) {
+    if (!this.objet) return true;
+    let M = this.poses.get(this.objet); if (!M) this.poses.set(this.objet, (M = [])); const i = this.rang++, q = S[0], z = S.at(-1), c = `${S.length} ${f2(100 * q.p0[0])} ${f2(100 * q.p0[1])} ${f2(100 * z.g.at(-1).p[0])} ${f2(100 * z.g.at(-1).p[1])}`;
+    if (M[i] === undefined) M[i] = c; else if (M[i] !== c) M[i] = 0; return M[i] === c;
+  }
+  /** Épaisseur en pixels. Sous 0,9 px, un trait noir pâlit : seuls les traits voulus très fins descendent plus bas. */
+  epais(s) { const w = s.ep * this.px * 1.05; return s.ep >= 0.35 ? Math.max(w, 0.9) : w; }
   get px() { return this.police * 0.0964; } /* 1 pt de TeX en pixels */
   oublie() { this.memo.clear(); }
 
@@ -106,7 +114,8 @@ export class Interprete {
       for (const [n, x] of s.ep) this.pts.set(n, x);
     } else {
       s = this.suivi = new Suivi(env.v); s.parent = parent; this.stats.faites++;
-      try { r = calcul(); } finally { this.suivi = parent; }
+      const o = this.objet, g = this.rang; this.objet = cle; this.rang = 0;
+      try { r = calcul(); } finally { this.suivi = parent; this.objet = o; this.rang = g; }
       this.memo.set(cle, { e, s, r });
     }
     if (parent) {

@@ -8,6 +8,7 @@ import * as MT from '../vendor/mathix-tikz/mathix-tikz.js';
 import { EXEMPLES } from '../vendor/mathix-tikz/exemples.js';
 import { commentaires, developpe } from '../assets/js/express/tikz-kit.js';
 import { verifie } from '../assets/js/express/tikz-verif.js';
+import { BUDGET, alleger, charge } from '../assets/js/express/tikz-clarte.js';
 import { brancher } from './formules.mjs';
 import { MODELES, BLOCS, aEnregistrer } from '../assets/js/express/atelier-modeles.js';
 
@@ -30,7 +31,8 @@ for (const dir of chapitres) {
   if (!fs.existsSync(d)) continue;
   test(`figures TikZ : ${path.relative(DATA, dir)}`, () => {
     for (const f of fs.readdirSync(d).filter((x) => x.endsWith('.tikz'))) {
-      try { controle(fs.readFileSync(path.join(d, f), 'utf8')); } catch (e) { e.message = `${f} : ${e.message}`; throw e; }
+      const code = fs.readFileSync(path.join(d, f), 'utf8');
+      try { assert.deepEqual(alleger(controle(code), code, 'limite'), [], 'figure trop chargée'); } catch (e) { e.message = `${f} : ${e.message}`; throw e; }
     }
   });
 }
@@ -77,6 +79,15 @@ test('atelier : modèles, galerie et éléments à ajouter se dessinent', () => 
   }
   const base = '\\draw (0,0) -- (1,1);';
   for (const [nom, bloc] of BLOCS) assert.deepEqual(verifie(MT, `%! point M = (1,1)\n${bloc}\n${base}`.replace(/^%! point M.*\n(?=[\s\S]*point M)/, '')).erreurs, [], nom);
+});
+
+test('budget de clarté : mesure et conseils', () => {
+  const lourd = '% etape {Un, deux, trois, quatre, cinq, six, sept, huit, neuf, dix, onze, douze, treize, quatorze, quinze, seize, dix-sept.} : a=1\n\\foreach \\i in {1,...,90} \\draw (\\i,0) -- (\\i,1);\n\\node[opacity=0] at (0,0) {$A$}; \\node at (1,0) {$B$};';
+  const R = verifie(MT, lourd), c = charge(R, lourd);
+  assert.deepEqual([c.traits, c.etiquettes, c.etapes, c.mots], [90, 1, 1, 17]);
+  assert.deepEqual(alleger(R, lourd, 'limite'), [BUDGET.traits.dit(90), BUDGET.mots.dit(17)]);
+  const leger = '\\draw (0,0) -- (1,1);';
+  assert.deepEqual(alleger(verifie(MT, leger), leger), []);
 });
 
 test('contrôle : les défauts sont situés', () => {

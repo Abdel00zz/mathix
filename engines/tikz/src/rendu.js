@@ -5,6 +5,7 @@ import { borne01 } from './animation.js';
 import { f2 } from './geometrie.js';
 const NS = 'http://www.w3.org/2000/svg';
 const creeSvg = t => document.createElementNS(NS, t);
+let volets = 0;
 
 function attributs(el, av, ap) {
   for (const k in ap) { const v = ap[k]; if (av[k] !== v) { if (v === null || v === undefined) { if (av[k] !== null && av[k] !== undefined) el.removeAttribute(k); } else el.setAttribute(k, v); } }
@@ -78,6 +79,13 @@ export class Rendu {
     if (this.x0 !== x || this.y0 !== y) { this.x0 = x; this.y0 = y; for (const l of this.L) l.e = { ...l.e, x: NaN }; }
     this.cale();
   }
+  /** Le dessin reste dans sa vue ; les marges ajoutées autour ne servent qu'aux étiquettes. */
+  fenetre(v) {
+    if (!v) { this.fond.removeAttribute('clip-path'); return; }
+    if (!this.volet) { const id = `mtv${++volets}`; this.volet = creeSvg('clipPath'); this.volet.id = id; this.volet.append(creeSvg('rect')); this.svg.insertBefore(this.volet, this.fond); }
+    const [x, y, w, h] = v, r = this.volet.firstChild; for (const [n, z] of [['x', x - 1], ['y', y - 1], ['width', w + 2], ['height', h + 2]]) r.setAttribute(n, z);
+    this.fond.setAttribute('clip-path', `url(#${this.volet.id})`);
+  }
   /* Décalage de la figure par rapport à la grille de pixels de l'écran (conteneur centré, zoom…). */
   cale() {
     const b = this.boite.getBoundingClientRect(), d = globalThis.devicePixelRatio || 1, reste = v => +(v - Math.round(v * d) / d).toFixed(3), fx = reste(b.left), fy = reste(b.top);
@@ -116,6 +124,7 @@ export class Rendu {
       if (e.mor && a.mor !== e.mor) this.glisse(l.termes, e.mor, e.fmt);
       if (!a.fmt || !memeFormat(a.fmt, e.fmt)) format(s, e.fmt);
       if (a.coul !== e.coul) s.style.color = e.coul;
+      if (!!a.lisere !== !!e.lisere) s.classList.toggle('mt-lisere', !!e.lisere);
       if (a.op !== e.op) s.style.opacity = e.op < 1 ? e.op : '';
       if (a.part !== e.part) s.style.clipPath = e.part === undefined ? '' : ARABE.test(e.tx) ? `inset(-40% -8% -40% ${+(108 - 116 * e.part).toFixed(2)}%)` : `inset(-40% ${+(108 - 116 * e.part).toFixed(2)}% -40% -8%)`;
       if (a.x !== e.x || a.y !== e.y || a.z !== e.z || a.rot !== e.rot || a.tx !== e.tx || a.fmt !== e.fmt) { if (this.enMouvement && a.tx === e.tx && a.x === a.x && (a.x !== e.x || a.y !== e.y)) l.libre = true; this.pose(s, e, l.libre); }

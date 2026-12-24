@@ -16,6 +16,7 @@ export function directives(code) {
     const lit = re => { const q = re.exec(s); if (!q) throw new ErreurTikz(`Directive illisible : « ${brut.trim()} »`); return q; };
     switch (mot) {
       case 'vue': { const q = s.trim().split(/\s+/).map(x => coupe(x, ':')); if (q.length < 2 || q.some(x => x.length !== 2)) throw new ErreurTikz('vue attend « xmin:xmax ymin:ymax »'); D.vue = [...q[0], ...q[1]].map(Number); if (D.vue.some(isNaN) || D.vue[1] <= D.vue[0] || D.vue[3] <= D.vue[2]) throw new ErreurTikz('Bornes de vue incorrectes.'); break; }
+      case 'etiquettes': D.etiquettes = lit(/^(fixes)\s*$/)[1]; break;
       case 'curseur': {
         const q = lit(/^\\?([A-Za-z]+)\s*=\s*([^[]+?)\s*\[([^\]]+)\]\s*([\s\S]*)$/), b = coupe(q[3], ':'); if (b.length < 2) throw new ErreurTikz(`Curseur ${q[1]} : écrivez [min:max:pas]`);
         const c = { n: q[1], v: q[2], min: b[0], max: b[1], pas: b[2] || null, nom: accolades(q[4])[0] ?? `$${q[1]}$` }; D.curseurs.push(c); D.reglages.push({ t: 'curseur', ...c }); break;

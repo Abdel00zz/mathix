@@ -163,6 +163,35 @@ Pour montrer un calcul, écrivez la nouvelle formule dans `devient` : dans
 `\node[devient={$x=7-3$:\u}] {$x+3=7$};`, le $3$ passe de l'autre côté sous les yeux de l'élève. Les
 accolades doubles `{{x+1}}` gardent un groupe d'un seul tenant.
 
+### Raconter en étapes
+
+Dans une fiche, l'animation se découpe en étapes. Chaque étape a sa phrase, puis les valeurs que la figure
+rejoint en douceur ; le bilan dit ce qu'il faut retenir.
+
+```tikz
+%! vue -1.2:4 -1.2:4.6
+%! description {Quand on avance de 1, la droite monte de 2}
+% etape {Une droite passe par $(0\,;1){.}$} : u=0 | g=1 1.2s
+% etape {On avance de $1{.}$} : u=1 1s
+% etape {On monte de $2{.}$} : u=2 1.2s
+% bilan {Le coefficient directeur est $2{.}$} : k=1 0.8s
+\repere{-1:3.8}{-1:4.4}
+\draw[thick,trace=\g,domain=-.95:1.65] plot (\x,{2*\x+1});
+\pente[avance=\u]{(0,1)}{2}
+```
+
+Pour qu'un élève suive sans effort :
+
+1. **Une étape, un geste.** Ce qui bouge est ce dont parle la phrase, rien d'autre.
+2. **La phrase d'abord courte** : une dizaine de mots, au présent, avec le mot du cours.
+3. **Le noir est donné, le bleu est à regarder, le gris aide à construire.** Le bleu change de place d'une étape à l'autre ; tout mettre en bleu, c'est ne rien montrer.
+4. **Laisser le temps** : de 0,8 à 1,6 seconde par geste ; plus pour une construction qui se répète.
+5. **Effacer ce qui ne sert plus** : `opacity=\a` ramène un ancien trait au gris ou le retire.
+6. **Finir sur une image qui se suffit** : la dernière image, imprimée, doit rappeler l'idée.
+
+L'allure par défaut finit en douceur. `~pose` convient à presque tout, `~cascade` fait partir les objets l'un après
+l'autre ; évitez `~rebond` et `~elastique`, qui attirent l'œil sans rien expliquer.
+
 Dans les fiches, une figure animée démarre seule quand elle apparaît à l'écran. Une petite icône
 en haut à droite la met en pause. Le format des étapes est décrit dans
 [FORMAT_EXPRESS.md](FORMAT_EXPRESS.md).
@@ -294,6 +323,83 @@ un morceau.
 %! description {Arbre de probabilités}
 \arbre{$A$:$0{,}3$ {$B$:$0{,}2$,$\bar B$:$0{,}8$},$\bar A$:$0{,}7$ {$B$:$0{,}5$,$\bar B$:$0{,}5$}}
 ```
+
+### Comprendre pas à pas
+
+Onze schémas montrent un raisonnement du cours. Avec `avance=\u`, ils se construisent geste après geste : `\u=1` pour
+le premier, `\u=2` pour le deuxième, et ainsi de suite.
+
+| On écrit | L'élève voit |
+|---|---|
+| `\balance{$2x+3$}{$11$}` | une équation en équilibre ; `penche=\t` (de −1 à 1) la déséquilibre |
+| `\bande[pris=2,total={$60$ DH},valeur={$24$ DH}]{5}` | une fraction d'une quantité ; `\bande{$x$/3,$12$/2}` pour des parts inégales |
+| `\sauts[nom=u]{1}{2}{4}` | une suite arithmétique : départ, saut, nombre de sauts ; `\sauts{0}{5,-2}` pour une somme de relatifs |
+| `\pente[dx=1,noms={$1$,$a$}]{(0,1)}{2}` | on avance de `dx`, on monte du coefficient directeur |
+| `\trianglerectangle[noms={A,B,C},angle=$\alpha$,marque=cos,mots]{4}{3}` | les deux côtés du cosinus (`sin`, `tan`), leur nom avec `mots` |
+| `\projete[nom=H,mesure]{A}{B}{C}` | le projeté orthogonal de `C` sur `(AB)`, l'angle droit |
+| `\chasles[noms={A,B,C}]{(0,0),(1.6,2.1),(4.4,.4)}` | des vecteurs bout à bout, puis leur somme |
+| `\lecture[noms={$a$,$f(a)$}]{\x*\x/2}{2}` | l'image d'un nombre : axe, courbe, axe |
+| `\antecedents[nom=$k$,solution=<]{\x*\x-1}{-2:2}{1}` | les solutions de $f(x)=k$ ; `solution=<` ou `>` colorie celles d'une inéquation |
+| `\tableausignes[produit=$P(x)$]{$-2$,$1$}{…}` | le signe d'un produit ; pour chaque facteur `-0+\|+`, avec `d` pour une valeur interdite |
+| `\dichotomie[etapes=4]{\x*\x-2}{1:2}` | l'intervalle coupé en deux, la moitié gardée ; `bas` et `ecart` placent les segments |
+
+`\pente`, `\lecture`, `\antecedents` et `\dichotomie` ne tracent ni la courbe ni les axes : ajoutez `\repere` et votre
+`plot`, avec la même fonction.
+
+```tikz
+%! vue -3.2:3.2 -2.5:.9
+%! description {Une balance en équilibre : on retire la même chose des deux côtés}
+% etape {La balance est en équilibre : $2x+3=11{.}$} : b=0, c=0 | a=1 1s
+% etape {On retire $3$ des deux côtés.} : b=1 1.4s
+% etape {On partage en deux.} : c=1 1.4s
+% bilan {La solution est $x=4{.}$} : k=1 0.8s
+\begin{scope}[opacity={\a*(1-\b)}]\balance{$2x+3$}{$11$}\end{scope}
+\begin{scope}[opacity={\b*(1-\c)}]\balance{$2x$}{$8$}\end{scope}
+\begin{scope}[opacity=\c]\balance{$x$}{$4$}\end{scope}
+```
+
+```tikz
+%! description {Le signe d'un produit de deux facteurs}
+% etape {On écrit le signe de chaque facteur.} : u=0 | u=2 3s
+% etape {Dans chaque colonne, on applique la règle des signes.} : u=3 2s
+% bilan {$P(x)<0$ entre $-2$ et $1{.}$} : k=1 0.8s
+\tableausignes[produit=$P(x)$,avance=\u]{$-2$,$1$}{$x+2$/-0+|+, $x-1$/-|-0+}
+```
+
+```tikz
+%! vue -2.6:3 -1.6:3.4
+%! description {Les solutions d'une inéquation, lues sur la courbe}
+\repere[sans valeurs]{-2.5:2.6}{-1.4:3.2}
+\draw[thick,domain=-2.03:2.03] plot (\x,{\x*\x-1});
+\antecedents[nom=$k$,solution=<,noms={$x_1$,$x_2$}]{\x*\x-1}{-2.03:2.03}{1.5}
+```
+
+```tikz
+%! description {Le côté adjacent et l'hypoténuse}
+\trianglerectangle[noms={A,B,C},angle=$\alpha$,marque=cos,mots]{4}{3}
+```
+
+```tikz
+%! vue -.8:9.6 -2.2:1.9
+%! description {On ajoute 2 à chaque terme}
+\droitegraduee{0:9}
+\sauts[nom=u]{1}{2}{4}
+```
+
+| La leçon parle de… | Figure à essayer d'abord |
+|---|---|
+| équations du 1er degré | `\balance`, `\bande` |
+| fractions, pourcentages, proportionnalité | `\bande`, `\modeleaire` |
+| nombres relatifs, suites arithmétiques | `\sauts` |
+| suites récurrentes, point fixe | `\escalier` |
+| fonctions : image, équation, inéquation | `\lecture`, `\antecedents` |
+| signe d'un produit, d'un quotient | `\tableausignes` |
+| fonctions affines, dérivée | `\pente`, `\secante`, `\tangente` |
+| théorème des valeurs intermédiaires | `\dichotomie` |
+| intégrale | `\rectangles` |
+| trigonométrie | `\trianglerectangle`, `\cercletrigo` |
+| vecteurs, produit scalaire | `\chasles`, `\projete` |
+| probabilités, dénombrement | `\arbre`, `\barres`, `\venn` |
 
 ### Études : suites, aires, racines n-ièmes
 
@@ -520,14 +626,38 @@ découpées (`rectangle split`), ombre (`drop shadow`), loupe (`spy using outlin
   notion qu'il n'a pas encore vue.
 - **Une seule couleur d'accent**, `blue`. Le reste est `black` ou `gray`. Les fonds vont de
   `blue!8` à `blue!20`.
-- **De l'air** : peu d'étiquettes, aucune posée sur un trait. `fill=white,inner sep=1pt` détache
-  un texte d'une ligne.
+- **De l'air** : peu d'étiquettes. Chacune se place seule, au plus près de l'endroit demandé, sans toucher un
+  trait, une autre étiquette ni le bord, à toutes les étapes. Donnez donc seulement le bon côté (`above`,
+  `right`…), sans régler les décalages au millimètre. Une étiquette posée exprès sur un trait garde sa
+  place avec `fill=white` ; `%! etiquettes fixes` les garde toutes.
 - **Pas de consigne dans la figure** : elle explique, l'exercice demande.
 - **Un mouvement lent et utile** : il montre ce qui change et ce qui ne change pas.
 - **Une phrase de description** (`%! description {…}`) pour les lecteurs d'écran.
 - **Le signe « : » d'une formule annoncée** s'ajoute seul dans les fiches : écrivez le nom sans
   deux-points, par exemple `f'' ≥ 0 sur I`. Un nom qui finit par « si », « est » ou « donc »
   n'en reçoit pas.
+
+### Le budget de clarté
+
+Une figure se comprend d'un coup d'œil ou pas du tout. L'atelier donne un conseil dès la première colonne ;
+au-delà de la seconde, `npm test` refuse la figure.
+
+| Ce que l'élève voit | Conseil | Limite |
+|---|---|---|
+| tracés visibles à la fois | 45 | 80 |
+| étiquettes visibles à la fois | 16 | 64 |
+| étapes, bilan compris | 5 | 5 |
+| mouvements dans une étape | 4 | 6 |
+| mots dans une phrase | 14 | 16 |
+| signes de code | 2 600 | 4 600 |
+
+La grande limite des étiquettes sert aux tableaux et aux grilles, où elles se lisent case par case. Une figure trop chargée se
+corrige dans cet ordre :
+
+1. enlever le décor : grille, graduations, objets que la phrase ne nomme pas ;
+2. montrer **un** cas bien choisi plutôt que cent : cinq points tirés au sort, pas deux cents ;
+3. remplacer le dessin réaliste par le schéma du cours : une bande, un arbre, une courbe ;
+4. couper en deux figures, chacune à côté du passage qu'elle explique.
 
 ## 11. Vérifier, exporter, dépanner
 
@@ -537,6 +667,8 @@ découpées (`rectangle split`), ombre (`drop shadow`), loupe (`spy using outlin
 | « option ignorée » | l'option n'est pas connue : vérifier l'orthographe, ou s'en passer |
 | une étiquette s'affiche en code | la commande n'est pas connue des formules : voir la partie 1 |
 | la figure saute quand elle bouge | ajouter `%! vue …` |
+| une étiquette n'est pas exactement où le code la pose | elle a évité un trait ou le bord ; la rapprocher d'un côté libre, ou `%! etiquettes fixes` |
+| l'atelier conseille d'alléger | suivre le conseil : voir « Le budget de clarté », partie 10 |
 | la figure est lente sur téléphone | baisser `samples`, ou le nombre d'objets des boucles |
 
 L'atelier exporte le code LaTeX complet, avec les paquets et bibliothèques nécessaires. Les

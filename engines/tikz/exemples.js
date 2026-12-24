@@ -547,6 +547,27 @@ export const EXEMPLES = [
 \moustache{2,4,5,7,10}
 \begin{scope}[yshift=-1cm]\droitegraduee{0:11}\end{scope}
 \end{scope}` },
+{ id: 'balance', groupe: 'Comprendre', titre: 'Une équation sur une balance', code: r`%! curseur e = 0 [0:2:1] {étape}
+%! vue -3.2:3.2 -2.5:.9
+\ifnum\e=0 \balance{$2x+3$}{$11$} \fi
+\ifnum\e=1 \balance{$2x$}{$8$} \fi
+\ifnum\e=2 \balance{$x$}{$4$} \fi` },
+{ id: 'sauts', groupe: 'Comprendre', titre: 'Une suite arithmétique en sauts', code: r`%! curseur u = 4 [0:4:0.05] {sauts}
+%! vue -.8:9.6 -2.2:1.9
+\droitegraduee{0:9}
+\sauts[nom=u,avance=\u]{1}{2}{4}` },
+{ id: 'antecedents', groupe: 'Comprendre', titre: 'Résoudre f(x) ≤ k sur une courbe', code: r`%! curseur k = 1.5 [-0.8:2.8:0.1] {$k$}
+%! vue -2.6:3 -1.6:3.4
+\repere[sans valeurs]{-2.5:2.6}{-1.4:3.2}
+\draw[thick,domain=-2.03:2.03] plot (\x,{(\x)^2-1});
+\antecedents[nom=$k$,solution=<,noms={$x_1$,$x_2$}]{\x*\x-1}{-2.03:2.03}{\k}` },
+{ id: 'signes', groupe: 'Comprendre', titre: 'Le signe d’un produit', code: r`%! curseur u = 3 [0:3:0.05] {avancement}
+\tableausignes[produit=$P(x)$,avance=\u]{$-2$,$1$}{$x+2$/-0+|+, $x-1$/-|-0+}` },
+{ id: 'cosinus', groupe: 'Comprendre', titre: 'Cosinus, sinus ou tangente', code: r`%! choix m = 1 {cos, sin, tan}
+%! vue -.8:4.8 -.9:3.7
+\ifnum\m=1 \trianglerectangle[noms={A,B,C},angle=$\alpha$,marque=cos]{4}{3} \fi
+\ifnum\m=2 \trianglerectangle[noms={A,B,C},angle=$\alpha$,marque=sin]{4}{3} \fi
+\ifnum\m=3 \trianglerectangle[noms={A,B,C},angle=$\alpha$,marque=tan]{4}{3} \fi` },
 { id: 'libre', groupe: 'Débuter', titre: 'Premier exemple', code: r`% Les lignes %! rendent la figure interactive. LaTeX les ignore.
 %! point A = (0,0)
 %! point B = (4,0)

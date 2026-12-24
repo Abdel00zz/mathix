@@ -1,12 +1,15 @@
-% 35 cos(0,01353 x) entre -40 et 40 ; 14 cm = 1 ; bouts de rayon 30
-%! vue -3.9:4.1 -3.4:3.2
-% etape {Un arc de cosinus, un peu au-dessus de l’axe.} : a=2 | g=1 1.2s | c=1 1.6s
-% etape {Il tourne : voici le tonneau.} : a=360 4s
+% 35 cos(0,01353 x) entre -40 et 40 ; 14 cm = 1 ; bouts de rayon 30 ; vu de profil
+%! vue -3.9:4.1 -3.7:3.2
+% etape {Un arc de cosinus, un peu au-dessus de l’axe.} : a=0, x=-2.7 | g=1 0.8s | c=1 1.6s
+% etape {Il tourne autour de l’axe : voici le tonneau.} : a=180 3s | f=1 0.8s
 % etape {Au milieu, le rayon est $35$ cm ; aux bouts, $30$ cm.} : m=1 1s
-% bilan {On additionne des \orange{disques} de rayon $f(x){.}$} : d=1 0.7s | x=-2.7 1s | x=2.7 2.8s | x=0 1.2s
-\draw[gray,->,opacity=\g] (-3.6,0) -- (3.8,0);
-\begin{scope}[3d view={10}{0},opacity={borne((\a-2)/20)*(1-.5*\d)}] \solide[profil={2.5*cos(10.853*\t)},domaine={-2.857:2.857},axe=x,angle=\a,fill=blue!25]{revolution} \end{scope}
-\draw[blue,line width=2.4pt,trace=\c,domain=-2.857:2.857,samples=50] plot (\x,{2.5*cos(10.853*\x)});
-\draw[<->,thick,opacity={\m*(1-\d)}] (0,0) -- (0,2.5); \node[right,opacity={\m*(1-\d)}] at (.05,1.2) {$35$}; \draw[<->,thick,opacity={\m*(1-\d)}] (2.857,0) -- (2.857,2.143); \node[left,opacity={\m*(1-\d)}] at (2.8,1) {$30$};
-\filldraw[fill=orange!55,draw=orange,line width=1.4pt,opacity=\d] (\x,0) ellipse ({.13} and {2.5*cos(10.853*\x)});
-\draw[<->,opacity=\m] (-2.857,-2.85) -- (2.857,-2.85); \node[below,opacity=\m] at (0,-2.86) {$80$ cm};
+% bilan {On additionne des \orange{disques} de rayon $f(x){.}$} : d=1 0.7s | x=2.7 2.8s | x=1.2 1.2s
+\fill[blue!10,opacity=\f] plot[domain=-2.857:2.857,samples=40] (\x,{2.5*cos(10.853*\x)}) -- plot[domain=2.857:-2.857,samples=40] (\x,{-2.5*cos(10.853*\x)}) -- cycle;
+\filldraw[fill=blue!16,draw=blue!60,opacity=\f] (2.857,0) ellipse (.3 and 2.143) (-2.857,0) ellipse (.3 and 2.143);
+\draw[->,gray,opacity=\g] (-3.6,0) -- (3.9,0) node[above] {$x$};
+\filldraw[fill=orange!30,draw=orange,very thick,opacity=\d] (\x,0) ellipse ({.28} and {2.5*cos(10.853*\x)});
+\draw[blue,ultra thick,trace=\c,domain=-2.857:2.857,samples=40] plot (\x,{2.5*cos(10.853*\x)});
+\draw[blue,thick,opacity={borne(\a/20)},domain=-2.857:2.857,samples=40] plot (\x,{2.5*cos(\a)*cos(10.853*\x)});
+\draw[<->,opacity={\m*(1-\d)}] (0,0) -- (0,2.5); \node[right,opacity={\m*(1-\d)}] at (0,1.3) {$35$};
+\draw[<->,opacity={\m*(1-\d)}] (-2.857,0) -- (-2.857,2.143); \node[right,opacity={\m*(1-\d)}] at (-2.857,1.1) {$30$};
+\draw[<->,opacity=\m] (-2.857,-2.9) -- (2.857,-2.9); \node[below,opacity=\m] at (0,-2.9) {$80$ cm};

@@ -4,15 +4,17 @@
    à l'atelier du Studio.
    ========================================================================== */
 import { commentaires, valeursEtape } from './tikz-kit.js';
+import { tracesVisibles } from './tikz-clarte.js';
 
 /**
  * MT : la bibliothèque mathix-tikz. `complet` parcourt curseurs, choix, points et rotations.
- * Renvoie { D, C, erreurs: [{ etat, message, ligne }], ignores: [options inconnues], essais }.
+ * Renvoie { D, C, erreurs: [{ etat, message, ligne }], ignores: [options inconnues], essais,
+ * charge: { traits, etiquettes } de l'image la plus chargée }.
  * Un même défaut n'est signalé qu'une fois, dans le premier état où il apparaît.
  */
 export function verifie(MT, code, { complet = false, max = Infinity } = {}) {
   const { Interprete, palette, directives, compile } = MT;
-  const R = { D: null, C: commentaires(code), erreurs: [], ignores: [], essais: 0 };
+  const R = { D: null, C: commentaires(code), erreurs: [], ignores: [], essais: 0, charge: { traits: 0, etiquettes: 0 } };
   const vus = new Set();
   const defaut = (etat, message, ligne = 0) => { if (!vus.has(message)) { vus.add(message); R.erreurs.push({ etat, message, ligne }); } };
   const garde = (etat, f) => {
@@ -48,6 +50,8 @@ export function verifie(MT, code, { complet = false, max = Infinity } = {}) {
       const v = { ...V };
       for (const n in calc) v[n] = lire(n);
       const s = it.rend(code, { k: 50, variables: v, points: pts });
+      R.charge.traits = Math.max(R.charge.traits, tracesVisibles(s.svg));
+      R.charge.etiquettes = Math.max(R.charge.etiquettes, s.etiquettes.filter((e) => (e.op ?? 1) > 0.25).length);
       if (/NaN|Infinity/.test(JSON.stringify(s.svg))) defaut(etat, 'Une coordonnée n’est pas un nombre.');
       for (const o of s.ignores) if (!R.ignores.includes(o)) R.ignores.push(o);
       for (const e of s.etiquettes) { net(e.tx || '', etat); ecrit(e.tx || '', etat); }

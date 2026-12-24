@@ -27,7 +27,7 @@ Convertir le bloc si **toutes** ces conditions sont réunies :
 
 1. Il se situe en **première position** (`blocks[0]`) d’une section titrée (`A.`, `B.`, `C.`…).
 2. Il joue un rôle d’**accroche ou de synthèse** (1 à 3 phrases courtes annonçant ce que la section rappelle, explique ou permet de faire).
-3. Il ne contient **pas** de formule centrale de cours à compléter (`\blank{}`), ni de question socratique (`title` avec `\mathqst{}`), ni de liste d’étapes (`\begin{enumerate}`).
+3. Il ne contient **pas** de formule centrale de cours à compléter (`\blank{}`), ni de titre de résultat, ni de liste d’étapes (`\begin{enumerate}`).
 4. Il ne porte pas de champ `uid` de bloc de cours (ou bien c’est un simple paragraphe d’ouverture).
 
 ### Conserver en `"type": "text"`
@@ -36,7 +36,7 @@ Ne **pas** convertir le bloc s’il correspond à l’un de ces cas :
 
 - C’est le **deuxième paragraphe** (ou un bloc suivant) contenant l’énoncé mathématique du cours, une définition, une propriété ou une formule.
 - Il contient au moins un champ `\blank{...}` à révéler.
-- Il possède un `title` pédagogique (ex. `"Comment définit-on \mathqst{...} ?"`).
+- Il possède un `title` pédagogique (ex. `"Définition de l'intégrale"`).
 - Il s’agit d’un bloc `cela_permet_de`, `application`, `example`, `warning`, `remark`, `method` ou `proof`.
 
 ### Tableau de décision rapide
@@ -46,7 +46,7 @@ Ne **pas** convertir le bloc s’il correspond à l’un de ces cas :
 | Paragraphe d’ouverture historique/technologique en tout début de fiche (section sans `title`) | `"intro"` |
 | 1er paragraphe court d’une section annonçant le thème de la section | `"intro"` |
 | 2e paragraphe contenant la définition, le théorème ou les formules `$$...$$` | `"text"` (ne pas convertir) |
-| Bloc contenant `\blank{...}` ou `title` avec `\mathqst{...}` | `"text"` (ne pas convertir) |
+| Bloc contenant `\blank{...}` ou un `title` | `"text"` (ne pas convertir) |
 | Liste d’objectifs (« Cela permet de : ») | `"cela_permet_de"` (ne pas convertir) |
 
 ---
@@ -70,7 +70,7 @@ Ne **pas** convertir le bloc s’il correspond à l’un de ces cas :
     {
       "type": "text",
       "uid": "integ-express-outil-01",
-      "title": "Comment définit-on \\mathqst{l'intégrale} de $a$ à $b$ d'une fonction ?",
+      "title": "Définition de l'intégrale",
       "content": "Soit $f$ une fonction \\blank{continue} sur un intervalle $I$..."
     }
   ]
@@ -92,7 +92,7 @@ Ne **pas** convertir le bloc s’il correspond à l’un de ces cas :
     {
       "type": "text",
       "uid": "integ-express-outil-01",
-      "title": "Comment définit-on \\mathqst{l'intégrale} de $a$ à $b$ d'une fonction ?",
+      "title": "Définition de l'intégrale",
       "content": "Soit $f$ une fonction \\blank{continue} sur un intervalle $I$..."
     }
   ]

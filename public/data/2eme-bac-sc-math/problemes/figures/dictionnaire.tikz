@@ -1,29 +1,10 @@
-% cible 11 : essais 8, 12, 10, 11
-%! vue -0.5:9.5 -1:2.6
-% etape {Quinze mots rangés. On cherche le numéro $11{.}$} : | g=1 1.2s
-% etape {Au milieu : $8{.}$ Trop petit, on jette la gauche.} : a=1 0.8s | r=1 1s
-% etape {Au milieu de ce qui reste : $12{.}$ Trop grand.} : b=1 0.8s | s=1 1s
-% etape {Encore au milieu : $10{.}$ Trop petit.} : c=1 0.8s | t=1 1s
-% bilan {Quatrième essai : \bleu{trouvé}.} : d=1 0.8s | p=1 0.5s
-\draw[gray,opacity=\g] (0.00,0) rectangle (0.60,.7); \node[opacity=\g] at (0.30,.35) {$1$};
-\draw[gray,opacity=\g] (0.60,0) rectangle (1.20,.7); \node[opacity=\g] at (0.90,.35) {$2$};
-\draw[gray,opacity=\g] (1.20,0) rectangle (1.80,.7); \node[opacity=\g] at (1.50,.35) {$3$};
-\draw[gray,opacity=\g] (1.80,0) rectangle (2.40,.7); \node[opacity=\g] at (2.10,.35) {$4$};
-\draw[gray,opacity=\g] (2.40,0) rectangle (3.00,.7); \node[opacity=\g] at (2.70,.35) {$5$};
-\draw[gray,opacity=\g] (3.00,0) rectangle (3.60,.7); \node[opacity=\g] at (3.30,.35) {$6$};
-\draw[gray,opacity=\g] (3.60,0) rectangle (4.20,.7); \node[opacity=\g] at (3.90,.35) {$7$};
-\draw[gray,opacity=\g] (4.20,0) rectangle (4.80,.7); \node[opacity=\g] at (4.50,.35) {$8$};
-\draw[gray,opacity=\g] (4.80,0) rectangle (5.40,.7); \node[opacity=\g] at (5.10,.35) {$9$};
-\draw[gray,opacity=\g] (5.40,0) rectangle (6.00,.7); \node[opacity=\g] at (5.70,.35) {$10$};
-\draw[gray,opacity=\g] (6.00,0) rectangle (6.60,.7); \node[opacity=\g] at (6.30,.35) {$11$};
-\draw[gray,opacity=\g] (6.60,0) rectangle (7.20,.7); \node[opacity=\g] at (6.90,.35) {$12$};
-\draw[gray,opacity=\g] (7.20,0) rectangle (7.80,.7); \node[opacity=\g] at (7.50,.35) {$13$};
-\draw[gray,opacity=\g] (7.80,0) rectangle (8.40,.7); \node[opacity=\g] at (8.10,.35) {$14$};
-\draw[gray,opacity=\g] (8.40,0) rectangle (9.00,.7); \node[opacity=\g] at (8.70,.35) {$15$};
-\fill[white,opacity={.86*\r}] (0.00,-.03) rectangle (4.80,.73);
-\fill[white,opacity={.86*\s}] (6.60,-.03) rectangle (9.00,.73);
-\fill[white,opacity={.86*\t}] (4.80,-.03) rectangle (6.00,.73);
-\draw[gray,line width=2pt,opacity=\a] (4.20,0) rectangle (4.80,.7); \draw[gray,thick,->,opacity=\a] (4.50,1.40) -- (4.50,.8); \node[gray,above,opacity=\a] at (4.50,1.40) {1};
-\draw[gray,line width=2pt,opacity=\b] (6.60,0) rectangle (7.20,.7); \draw[gray,thick,->,opacity=\b] (6.90,1.40) -- (6.90,.8); \node[gray,above,opacity=\b] at (6.90,1.40) {2};
-\draw[gray,line width=2pt,opacity=\c] (5.40,0) rectangle (6.00,.7); \draw[gray,thick,->,opacity=\c] (5.70,1.40) -- (5.70,.8); \node[gray,above,opacity=\c] at (5.70,1.40) {3};
-\draw[blue,line width=2pt,opacity=\d] (6.00,0) rectangle (6.60,.7); \draw[blue,thick,->,opacity=\d] (6.30,1.40) -- (6.30,.8); \node[blue,above,opacity=\d] at (6.30,1.40) {4};
+% cible 11 : essais 8, 12, 10, 11 ; une ligne par essai, seules restent les cases possibles
+%! vue -.1:15.1 -7.3:1.1
+% etape {Quinze mots rangés. On cherche le numéro $11{.}$ Au milieu : $8{.}$} : n=0 | n=1 1.4s | e=1 0.6s
+% etape {$8$ est trop petit : on garde la droite.} : n=2 1.2s | e=2 0.6s
+% etape {$12$ est trop grand : on garde la gauche.} : n=3 1.2s | e=3 0.6s
+% bilan {$10$ est trop petit. Il reste $11$ : \bleu{trouvé en $4$ essais}.} : n=4 1.2s | e=4 0.6s
+\foreach \k/\a/\b/\m in {1/1/15/8,2/9/15/12,3/9/11/10,4/11/11/11} {
+\foreach \i in {\a,...,\b} \draw[gray!60,fill=gray!8,opacity={borne(\n-\k+1)}] (\i-.92,-1.9*\k+.45) rectangle (\i-.08,-1.9*\k+1.75);
+\filldraw[blue,fill=blue!14,thick,opacity={borne(\e-\k+1)}] (\m-1.05,-1.9*\k+.35) rectangle (\m+.05,-1.9*\k+1.85);
+\node[blue,opacity={borne(\e-\k+1)}] at (\m-.5,-1.9*\k+1.1) {\small $\m$};}
