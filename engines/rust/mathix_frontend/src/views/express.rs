@@ -1394,12 +1394,15 @@ fn accueil_html(doc: &Value, f: &Figs) -> String {
         if sub.trim().is_empty() { String::new() } else { format!(r#"<p class="sous">{}</p>"#, mk(sub, &c)) },
         ar_badge(&ar_line.join(" · "), "p", &c)
     );
-    // Introduction et portrait du savant côte à côte : le portrait accompagne
+    // Introduction et image côte à côte : une photo en couleur (technologie, ciel, sport…)
+    // ou, plus rarement, le portrait gris d'un savant (sans `photo`). L'image accompagne
     // le texte qui le présente, la citation s'ouvre sous l'ensemble.
     let intro: Vec<&str> = a["intro"].as_array().map(|v| v.iter().filter_map(Value::as_str).filter(|t| !t.trim().is_empty()).collect()).unwrap_or_default();
     let p = &a["portrait"];
     let name = text_of(p, "name");
     let q = text_of(p, "quote");
+    let photo = p["photo"] == true;
+    let (cadre, taille) = if photo { ("gauss photo", r#"width="640" height="480""#) } else { ("gauss", r#"width="480" height="600""#) };
     if !intro.is_empty() || !name.is_empty() {
         let seul = if intro.is_empty() { " seul" } else if name.is_empty() { " sans-portrait" } else { "" };
         let _ = write!(out, r#"<div class="savant{seul}">"#);
@@ -1409,18 +1412,18 @@ fn accueil_html(doc: &Value, f: &Figs) -> String {
                 format!(r#"<span class="initiale" aria-hidden="true">{}</span>"#, esc(&name.chars().next().map(String::from).unwrap_or_default()))
             } else {
                 format!(
-                    r#"<img src="{}" alt="{}" width="480" height="600" decoding="async">"#,
+                    r#"<img src="{}" alt="{}" {taille} decoding="async">"#,
                     esc_attr(&resolve_media_src(img, &f.chapter_dir(), f.page.root_prefix)),
                     esc_attr(text_of(p, "alt"))
                 )
             };
             let caption = format!(r#"<span class="nom">{}<small>{}</small></span>"#, esc(name), esc(text_of(p, "dates")));
             if q.is_empty() {
-                let _ = write!(out, r#"<figure class="gauss"><span class="cliche">{img_html}</span>{caption}</figure>"#);
+                let _ = write!(out, r#"<figure class="{cadre}"><span class="cliche">{img_html}</span>{caption}</figure>"#);
             } else {
                 let _ = write!(
                     out,
-                    r#"<button type="button" class="gauss" aria-expanded="false" aria-controls="xp-quote"><span class="cliche">{img_html}</span>{caption}<span class="cite-ind">Citation</span></button>"#
+                    r#"<button type="button" class="{cadre}" aria-expanded="false" aria-controls="xp-quote"><span class="cliche">{img_html}</span>{caption}<span class="cite-ind">Citation</span></button>"#
                 );
             }
         }

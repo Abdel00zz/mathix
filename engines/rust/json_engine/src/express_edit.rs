@@ -373,7 +373,7 @@ pub fn template(name: &str, doc: &Value) -> Option<Value> {
         "figure-media" => json!({ "t": "figure", "kind": "media", "src": "", "alt": "" }),
         "accueil-tikz" => json!({ "kind": "tikz", "ref": "", "alt": "" }),
         "accueil-media" => json!({ "kind": "media", "src": "", "alt": "" }),
-        "portrait" => json!({ "name": "", "dates": "", "src": "", "alt": "", "quote": "" }),
+        "portrait" => json!({ "photo": true, "name": "", "dates": "", "src": "", "alt": "", "quote": "" }),
         "paragraphe" | "ligne" => json!(""),
         "lexique" => json!({ "key": "", "term": "", "arabic": "", "definition": "", "definitionAr": "" }),
         "fiche" => json!({

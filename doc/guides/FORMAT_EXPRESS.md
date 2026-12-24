@@ -26,8 +26,9 @@ une **auto-évaluation**. La première idée d'une section fait le lien avec la 
   "accueil": {
     "figure": { /* § 4 */ },               // figure d'ouverture, facultative
     "intro": ["paragraphe", "…"],          // texte balisé (§ 3)
-    "portrait": { "name": "Carl Friedrich Gauss", "dates": "1777–1855",
-                  "src": "https://…/gauss.jpg", "alt": "Portrait de …", "quote": "« … »" },
+    "portrait": { "photo": true,           // photo en couleur, en paysage ; sans `photo` : portrait gris d'un savant
+                  "name": "Satellite GPS", "dates": "USAF · domaine public",   // légende, crédit et licence
+                  "src": "https://upload.wikimedia.org/…/500px-….jpg", "alt": "…" },
     "planAr": "أحد عشر محورا"              // libellé arabe du sommaire, facultatif
   },
   "lexique":   [ { "key": "module", "term": "Module", "arabic": "معيار",
@@ -276,7 +277,10 @@ une aire pour un développement (une diagonale réelle, l'autre imaginaire), un 
 d'Euler, des pas égaux pour une puissance, une parabole qui quitte l'axe pour $\Delta\lt0$. Si elle ne fait
 que répéter la formule, on s'en passe.
 
-**Introduction.** Un portrait de savant à droite, et une histoire courte qui dit pourquoi le chapitre existe.
+**Introduction.** Une situation qui donne envie, prise dans la technologie, l'astronomie, la physique, le sport,
+l'IA ou la culture, puis la question du chapitre. À droite, la photo de cette situation (libre de droits, avec son
+crédit ; en haut sur téléphone). Environ une introduction sur dix garde le portrait d'un savant, quand son histoire
+est elle-même la motivation. Deux ou trois paragraphes courts, des faits vérifiés.
 Pas de figure : l'élève ne connaît pas encore les notions. De même, une figure n'utilise jamais une
 notion qui arrive plus loin dans la leçon.
 
@@ -427,7 +431,7 @@ les figures (`figures: [{id, path, title}]`), comme le manifeste d'un chapitre.
 `npm run build` les reprend des fichiers (`json_engine::catalogue`), et `npm run audit` signale une liste en retard,
 un fichier oublié ou une entrée sans fichier. Seul : `node scripts/manifests.mjs [--check]`.
 
-- **Introduction** (`intro`) : une situation concrète, puis la question ; le portrait à droite.
+- **Introduction** (`intro`) : une situation concrète, puis la question ; une photo de la situation à droite (`portrait`, `"photo": true`).
 - **Deux ou trois parties** : les données, une figure animée, puis un bloc `questions` : la liste des questions, et une solution à trous.
 - **Indice** : le champ `indice` d'une question (« Formule des probabilités totales. »). Le bouton « ? » l'ouvre, comme dans un exercice (`views/indice.rs`) ; il donne une piste, jamais la réponse.
 - **À retenir** : deux ou trois phrases.

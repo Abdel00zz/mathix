@@ -156,6 +156,10 @@
 #xp .intro p+p{margin-top:.9em}
 #xp .cliche{display:block;aspect-ratio:4/5;overflow:hidden;border-radius:12px;background:var(--accent-p)}
 #xp .cliche img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 22%;filter:grayscale(1)}
+/* Photo (technologie, ciel, sport…) : en couleur, en paysage, un peu plus large. */
+#xp .gauss.photo{width:288px}
+#xp .photo .cliche{aspect-ratio:4/3}
+#xp .photo .cliche img{object-position:50% 35%;filter:none}
 #xp .initiale{display:grid;place-items:center;height:100%;font-size:calc(72px*var(--t));line-height:1;color:var(--accent-l)}
 #xp .gauss .nom{display:block;margin-top:12px;font-size:calc(16.5px*var(--t))}
 #xp .gauss small{display:block;margin-top:2px;font-size:calc(14.5px*var(--t));color:var(--doux)}
@@ -201,10 +205,10 @@
 #xp :is(.idee,.cadre)>*+:is(p,ul,ol){margin-top:var(--e1)}
 #xp :is(.idee,.cadre)>.titre+*{margin-top:var(--e1)}
 #xp b,#xp strong{font-weight:700}
-#xp .idee ul,#xp .cadre ul,#xp .idee ol,#xp .cadre ol,#xp .app .enonce ol,#xp .app ul{padding-left:1.9em}
+#xp .idee ul,#xp .cadre ul,#xp .idee ol,#xp .cadre ol,#xp .app .enonce ol:not(.recit-t),#xp .app ul{padding-left:1.9em}
 #xp :is(.idee,.cadre,.app) ul{padding-left:0;list-style:none}
 #xp :is(.idee,.cadre,.app) ul:not(.puces)>li{position:relative;padding-left:var(--pu,34px)}
-#xp .idee ol,#xp .cadre ol,#xp .app .enonce ol{list-style:decimal}
+#xp .idee ol,#xp .cadre ol,#xp .app .enonce ol:not(.recit-t){list-style:decimal}
 #xp li+li{margin-top:14px}
 #xp li::marker{color:var(--encre)}
 /* Un mot qui s'explique ou se traduit au toucher : un seul signe, très léger. */
@@ -324,14 +328,16 @@
 #xp .def .sens{font-size:calc(23px*var(--t));font-weight:400}
 #xp .def .sens bdi{font:italic 400 calc(17px*var(--t))/1.4 var(--livre);color:var(--doux)}
 
-/* ── Tableaux : trois filets, sans cage ─────────────────────────────────── */
+/* ── Tableaux ─────────────────────────────────────────────────────────── */
 #xp .tab{margin-top:var(--e2);overflow-x:auto}
-#xp .tab table{width:100%;border-collapse:collapse;border-top:1.6px solid var(--encre);border-bottom:1.6px solid var(--encre)}
+/* Tableau entièrement tracé : cadre, ligne sous les titres et séparation nette entre les colonnes. */
+#xp .tab table{width:100%;border-collapse:collapse;border:1.5px solid var(--encre)}
 #xp .tab :is(th,td){padding:12px 12px;text-align:center;vertical-align:middle;font-weight:400;line-height:1.6}
-#xp .tab thead th{border-bottom:1px solid var(--encre);font-weight:700}
+#xp .tab :is(th,td)+:is(th,td){border-left:1.5px solid var(--encre)}
 #xp .tab tbody tr+tr>*{border-top:1px solid var(--fil)}
+#xp .tab thead th{border-bottom:1.5px solid var(--encre);font-weight:700;background:var(--accent-p)}
 #xp .tab .blank-wrap,#xp .tab .blank-input{max-width:100%}
-#xp .xp-tkz{margin-top:var(--e2);overflow-x:auto;display:flex;justify-content:center}
+#xp .xp-tkz{margin-top:var(--e2);overflow-x:auto;display:flex;justify-content:safe center}
 #xp .xp-inconnu{color:var(--rouge)}
 #xp .tvar{width:fit-content;max-width:100%;margin-left:auto!important;margin-right:auto;border:1.2px solid var(--encre);padding:0;font-size:calc(17px*var(--t));overflow-x:auto;background:var(--blanc)}
 #xp .tl{display:grid;grid-template-columns:74px 68px 76px 74px 76px 68px;align-items:center;justify-items:center;min-height:44px}
@@ -456,7 +462,7 @@
 #xp :not(.app)+.app{margin-top:var(--e3)}
 #xp .app .app-n.et{--c:var(--doux);font:400 calc(21.5px*var(--t))/1.4 var(--titre);color:var(--doux)}
 #xp .enonce{margin-top:14px}
-#xp .app .enonce ol,#xp .app .enonce ul{margin-top:14px}
+#xp .app .enonce ol:not(.recit-t),#xp .app .enonce ul{margin-top:14px}
 #xp .app .enonce>div>*+p:not(.ar){margin-top:12px}
 #xp .but-ar{margin-top:14px;font-size:calc(20px*var(--t));line-height:1.95;color:var(--doux)}
 #xp .but-ar b{margin-left:.35em;color:var(--encre)}
@@ -619,6 +625,8 @@
   #xp .chap{padding:0 18px}
   #xp .une{padding-top:44px}
   #xp .gauss{width:138px;margin:4px 0 12px 18px;padding:7px 7px 11px;border-radius:16px}
+  #xp .gauss.photo{float:none;width:100%;margin:0 0 22px}
+  #xp .photo .cliche{aspect-ratio:16/9}
   #xp .gauss .nom{font-size:calc(14.5px*var(--t))}
   #xp .gauss small{font-size:13px}
   #xp .initiale{font-size:calc(52px*var(--t))}
@@ -643,6 +651,9 @@
   #xp .n2 .fig-box,#xp .n3 .fig-box{flex:1 1 100%;max-width:330px}
   #xp .etape .calc,#xp .etape .resultat{margin-left:-1.6em}
   #xp .etape .resultat{margin-left:auto}
+  /* tableau et figure d'une solution : toute la largeur de la carte */
+  #xp .etape :is(.fig,.xp-tkz){margin-inline:calc(-1.6em - 10px) -10px}
+  #xp .sansq .etape :is(.fig,.xp-tkz){margin-inline:-10px}
   #xp .sansq .etape .calc,#xp .etape:has(.q b)>div>.calc:first-child{margin-left:0}
   #xp .resultat:has(.mot){flex-direction:column;align-items:center}
   #xp .tab{font-size:calc(16.5px*var(--t))}
@@ -686,6 +697,7 @@
   #xp .une .badge{font-size:13pt}
   #xp .savant{margin-top:5mm}
   #xp .gauss{width:34mm;margin:0 0 3mm 7mm;padding:1.6mm 1.6mm 2.4mm;border-radius:3mm}
+  #xp .gauss.photo{width:52mm}
   #xp .cliche{border-radius:2mm}
   #xp :is(.ouverture,.bilan){margin-top:8mm;padding-top:4mm;border-top:.5pt solid var(--fil)}
   #xp :is(.ouverture h2,.bilan h3){font-size:16pt;break-after:avoid}

@@ -623,16 +623,17 @@ pub fn render_express_fields(doc: &Value, st: &StudioState, ctx: &XpStudioCtx, r
         let p = |k: &str| format!("/accueil/portrait/{k}");
         let po = &a["portrait"];
         format!(
-            r#"<details class="st-xp-more" open><summary>Portrait</summary><div class="st-grid2">{}{}{}{}</div>{}</details>"#,
-            input("Nom", &p("name"), txt(po, "name"), "opt", false, "Carl Friedrich Gauss"),
-            input("Dates", &p("dates"), txt(po, "dates"), "opt", false, "1777–1855"),
+            r#"<details class="st-xp-more" open><summary>Image de l’introduction</summary><div class="st-grid2">{}{}{}{}{}</div>{}</details>"#,
+            select("Genre", &p("photo"), if po["photo"] == true { "true" } else { "" }, "tri", &[("true", "Photo (en couleur)"), ("", "Portrait d’un savant")]),
+            input("Légende ou nom", &p("name"), txt(po, "name"), "opt", false, "Satellite GPS"),
+            input("Crédit ou dates", &p("dates"), txt(po, "dates"), "opt", false, "NASA"),
             input("Image", &p("src"), txt(po, "src"), "opt", false, "https://…"),
             input("Texte alternatif", &p("alt"), txt(po, "alt"), "opt", false, ""),
             input("Citation", &p("quote"), txt(po, "quote"), "opt", false, "« … »"),
         )
     } else {
         format!(
-            r#"<button type="button" class="btn sm" {} data-val="portrait" data-rr="1">{} Portrait</button>"#,
+            r#"<button type="button" class="btn sm" {} data-val="portrait" data-rr="1">{} Image de l’introduction</button>"#,
             set_attrs("/accueil/portrait", "tpl"),
             icon("plus", 13, "")
         )

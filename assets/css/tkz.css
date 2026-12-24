@@ -217,9 +217,14 @@ table.tkz-tab .tkz-i {
 
 @media (max-width: 480px) {
   .tkz-tab-scroll { font-size: 0.92em; }
-  .tkz-tab .tkz-label { padding-inline: 0.5em; min-width: 2.2em; }
-  .tkz-tab .tkz-i { min-width: 1.9em; padding-inline: 0.34em; }
-  .tkz-tab .tkz-var-i { min-width: 2.7em; }
+  table.tkz-tab .tkz-label { padding-inline: 0.36em; min-width: 2em; }
+  table.tkz-tab .tkz-b { padding-inline: 0.16em; min-width: 1em; }
+  table.tkz-tab .tkz-i { min-width: 1.3em; padding-inline: 0.1em; }
+  .tkz-tab .tkz-var-i { min-width: 1.7em; }
+  /* peu de colonnes : on garde de l'air */
+  .tkz-tab:not(:has(td:nth-child(9))) .tkz-var-i { min-width: 2.4em; }
+  .tkz-tab .tkz-stack { padding-inline: 0.12em; }
+  .tkz-tab :is(.tkz-b--first, .tkz-b--last) .tkz-stack--center { padding-inline: 0.3em; }
 }
 
 @media print {
