@@ -1,53 +1,14 @@
 % on compte les couples, pas les sommes
-%! vue -0.9:8.2 -0.3:5.6
+%! vue -1.2:9.6 -.4:7.3
 % etape {Deux dés : $6\times6=36$ couples, tous aussi probables.} : s=0 | g=1 1.3s
 % etape {Somme $2$ : un seul couple.} : s=2 0.8s | a=1 0.6s
-% etape {Somme $4$ : trois couples.} : a=0 0.4s | s=4 1.6s | b=1 0.6s
-% etape {Somme $7$ : six couples. C’est la plus fréquente.} : b=0 0.4s | s=7 2s | c=1 0.6s
+% etape {Somme $7$ : six couples. C’est la plus fréquente.} : a=0 0.4s | s=7 2.4s | c=1 0.6s
 % bilan {Plus il y a de cases, plus la chance est grande.} : p=1 0.8s
-\node[gray,opacity=\g] at (-.4,4.40) {$1$}; \node[gray,opacity=\g] at (0.40,5.15) {$1$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (0.04,4.04) rectangle (0.76,4.76); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(2-\s))}] (0.04,4.04) rectangle (0.76,4.76); \node[opacity=\g] at (0.40,4.40) {$2$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (0.84,4.04) rectangle (1.56,4.76); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(3-\s))}] (0.84,4.04) rectangle (1.56,4.76); \node[opacity=\g] at (1.20,4.40) {$3$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (1.64,4.04) rectangle (2.36,4.76); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(4-\s))}] (1.64,4.04) rectangle (2.36,4.76); \node[opacity=\g] at (2.00,4.40) {$4$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (2.44,4.04) rectangle (3.16,4.76); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(5-\s))}] (2.44,4.04) rectangle (3.16,4.76); \node[opacity=\g] at (2.80,4.40) {$5$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (3.24,4.04) rectangle (3.96,4.76); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(6-\s))}] (3.24,4.04) rectangle (3.96,4.76); \node[opacity=\g] at (3.60,4.40) {$6$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (4.04,4.04) rectangle (4.76,4.76); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(7-\s))}] (4.04,4.04) rectangle (4.76,4.76); \node[opacity=\g] at (4.40,4.40) {$7$};
-\node[gray,opacity=\g] at (-.4,3.60) {$2$}; \node[gray,opacity=\g] at (1.20,5.15) {$2$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (0.04,3.24) rectangle (0.76,3.96); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(3-\s))}] (0.04,3.24) rectangle (0.76,3.96); \node[opacity=\g] at (0.40,3.60) {$3$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (0.84,3.24) rectangle (1.56,3.96); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(4-\s))}] (0.84,3.24) rectangle (1.56,3.96); \node[opacity=\g] at (1.20,3.60) {$4$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (1.64,3.24) rectangle (2.36,3.96); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(5-\s))}] (1.64,3.24) rectangle (2.36,3.96); \node[opacity=\g] at (2.00,3.60) {$5$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (2.44,3.24) rectangle (3.16,3.96); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(6-\s))}] (2.44,3.24) rectangle (3.16,3.96); \node[opacity=\g] at (2.80,3.60) {$6$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (3.24,3.24) rectangle (3.96,3.96); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(7-\s))}] (3.24,3.24) rectangle (3.96,3.96); \node[opacity=\g] at (3.60,3.60) {$7$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (4.04,3.24) rectangle (4.76,3.96); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(8-\s))}] (4.04,3.24) rectangle (4.76,3.96); \node[opacity=\g] at (4.40,3.60) {$8$};
-\node[gray,opacity=\g] at (-.4,2.80) {$3$}; \node[gray,opacity=\g] at (2.00,5.15) {$3$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (0.04,2.44) rectangle (0.76,3.16); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(4-\s))}] (0.04,2.44) rectangle (0.76,3.16); \node[opacity=\g] at (0.40,2.80) {$4$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (0.84,2.44) rectangle (1.56,3.16); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(5-\s))}] (0.84,2.44) rectangle (1.56,3.16); \node[opacity=\g] at (1.20,2.80) {$5$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (1.64,2.44) rectangle (2.36,3.16); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(6-\s))}] (1.64,2.44) rectangle (2.36,3.16); \node[opacity=\g] at (2.00,2.80) {$6$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (2.44,2.44) rectangle (3.16,3.16); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(7-\s))}] (2.44,2.44) rectangle (3.16,3.16); \node[opacity=\g] at (2.80,2.80) {$7$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (3.24,2.44) rectangle (3.96,3.16); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(8-\s))}] (3.24,2.44) rectangle (3.96,3.16); \node[opacity=\g] at (3.60,2.80) {$8$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (4.04,2.44) rectangle (4.76,3.16); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(9-\s))}] (4.04,2.44) rectangle (4.76,3.16); \node[opacity=\g] at (4.40,2.80) {$9$};
-\node[gray,opacity=\g] at (-.4,2.00) {$4$}; \node[gray,opacity=\g] at (2.80,5.15) {$4$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (0.04,1.64) rectangle (0.76,2.36); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(5-\s))}] (0.04,1.64) rectangle (0.76,2.36); \node[opacity=\g] at (0.40,2.00) {$5$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (0.84,1.64) rectangle (1.56,2.36); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(6-\s))}] (0.84,1.64) rectangle (1.56,2.36); \node[opacity=\g] at (1.20,2.00) {$6$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (1.64,1.64) rectangle (2.36,2.36); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(7-\s))}] (1.64,1.64) rectangle (2.36,2.36); \node[opacity=\g] at (2.00,2.00) {$7$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (2.44,1.64) rectangle (3.16,2.36); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(8-\s))}] (2.44,1.64) rectangle (3.16,2.36); \node[opacity=\g] at (2.80,2.00) {$8$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (3.24,1.64) rectangle (3.96,2.36); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(9-\s))}] (3.24,1.64) rectangle (3.96,2.36); \node[opacity=\g] at (3.60,2.00) {$9$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (4.04,1.64) rectangle (4.76,2.36); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(10-\s))}] (4.04,1.64) rectangle (4.76,2.36); \node[opacity=\g] at (4.40,2.00) {$10$};
-\node[gray,opacity=\g] at (-.4,1.20) {$5$}; \node[gray,opacity=\g] at (3.60,5.15) {$5$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (0.04,0.84) rectangle (0.76,1.56); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(6-\s))}] (0.04,0.84) rectangle (0.76,1.56); \node[opacity=\g] at (0.40,1.20) {$6$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (0.84,0.84) rectangle (1.56,1.56); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(7-\s))}] (0.84,0.84) rectangle (1.56,1.56); \node[opacity=\g] at (1.20,1.20) {$7$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (1.64,0.84) rectangle (2.36,1.56); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(8-\s))}] (1.64,0.84) rectangle (2.36,1.56); \node[opacity=\g] at (2.00,1.20) {$8$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (2.44,0.84) rectangle (3.16,1.56); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(9-\s))}] (2.44,0.84) rectangle (3.16,1.56); \node[opacity=\g] at (2.80,1.20) {$9$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (3.24,0.84) rectangle (3.96,1.56); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(10-\s))}] (3.24,0.84) rectangle (3.96,1.56); \node[opacity=\g] at (3.60,1.20) {$10$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (4.04,0.84) rectangle (4.76,1.56); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(11-\s))}] (4.04,0.84) rectangle (4.76,1.56); \node[opacity=\g] at (4.40,1.20) {$11$};
-\node[gray,opacity=\g] at (-.4,0.40) {$6$}; \node[gray,opacity=\g] at (4.40,5.15) {$6$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (0.04,0.04) rectangle (0.76,0.76); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(7-\s))}] (0.04,0.04) rectangle (0.76,0.76); \node[opacity=\g] at (0.40,0.40) {$7$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (0.84,0.04) rectangle (1.56,0.76); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(8-\s))}] (0.84,0.04) rectangle (1.56,0.76); \node[opacity=\g] at (1.20,0.40) {$8$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (1.64,0.04) rectangle (2.36,0.76); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(9-\s))}] (1.64,0.04) rectangle (2.36,0.76); \node[opacity=\g] at (2.00,0.40) {$9$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (2.44,0.04) rectangle (3.16,0.76); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(10-\s))}] (2.44,0.04) rectangle (3.16,0.76); \node[opacity=\g] at (2.80,0.40) {$10$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (3.24,0.04) rectangle (3.96,0.76); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(11-\s))}] (3.24,0.04) rectangle (3.96,0.76); \node[opacity=\g] at (3.60,0.40) {$11$};
-\fill[gray!12,rounded corners=2pt,opacity=\g] (4.04,0.04) rectangle (4.76,0.76); \fill[blue!35,rounded corners=2pt,opacity={max(0,1-abs(12-\s))}] (4.04,0.04) rectangle (4.76,0.76); \node[opacity=\g] at (4.40,0.40) {$12$};
-
-\node[scale=1.25,opacity=\a] at (6.5,2.4) {$\dfrac1{36}$};
-\node[scale=1.25,opacity=\b] at (6.5,2.4) {$\dfrac3{36}$};
-\node[blue,scale=1.25,opacity=\c,pulse=\p] at (6.5,2.4) {$\dfrac6{36}=\dfrac16$};
+\foreach \i in {1,...,6} \foreach \j in {1,...,6} {
+\pgfmathsetmacro{\S}{\i+\j}
+\fill[gray!12,rounded corners=2pt,opacity=\g] (\j-.46,6.04-\i) rectangle (\j+.46,6.96-\i);
+\fill[blue!32,rounded corners=2pt,opacity={borne(1-2*abs(\s-\S))}] (\j-.46,6.04-\i) rectangle (\j+.46,6.96-\i);
+\node[opacity=\g] at (\j,6.5-\i) {\small $\S$};}
+\foreach \i in {1,...,6} {\node[gray,opacity=\g] at (\i,6.5) {\small $\i$}; \node[gray,opacity=\g] at (.05,6.5-\i) {\small $\i$};}
+\node[blue,right,opacity=\a] at (7,3) {$\dfrac1{36}$};
+\node[blue,right,opacity=\c] at (6.9,3) {$\dfrac6{36}=\dfrac16$};

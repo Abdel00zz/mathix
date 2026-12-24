@@ -1,0 +1,50 @@
+// Titres des révisions : ceux d'un manuel. Une notion porte son nom, une méthode un verbe à l'infinitif.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const DATA = path.resolve('public/data');
+const fiches = fs.readdirSync(DATA, { recursive: true })
+  .map((f) => String(f).replace(/\\/g, '/'))
+  .filter((f) => /\/revisions\/[^/]+\.json$/.test(f))
+  .map((f) => ({ f, d: JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8')) }))
+  .filter(({ d }) => d.format === 'express');
+
+const QUESTION = /[?؟]\s*$|^(Comment|Pourquoi|Quand|Combien|Où|Quel(le)?s?|Qu['’]est-ce|Que|À quoi|Et si)\s/;
+/** Longueur lue : une formule compte pour ses symboles, pas pour ses commandes. */
+const lu = (t) => t.replace(/\\[a-zA-Z]+|[{}$^_\\]/g, '').length;
+
+test('aucun titre de révision n’est une question', () => {
+  assert.ok(fiches.length > 90);
+  const fautes = [];
+  for (const { f, d } of fiches) {
+    d.sections.forEach((s, i) => {
+      for (const [ou, o] of [[`${i}`, s], ...(s.blocks ?? []).map((b, j) => [`${i}.${j}`, b])]) {
+        for (const t of [o.title, o.titleAr]) if (t && QUESTION.test(t.trim())) fautes.push(`${f} ${ou} : ${t}`);
+      }
+    });
+  }
+  assert.deepEqual(fautes, []);
+});
+
+test('les titres restent courts, et le sommaire n’est jamais coupé', () => {
+  const fautes = [];
+  for (const { f, d } of fiches) {
+    for (const s of d.sections) {
+      if (lu(s.title) > 72) fautes.push(`${f} : ${s.title}`);
+      if (s.court && (/…$/.test(s.court) || lu(s.court) > 50)) fautes.push(`${f} [court] : ${s.court}`);
+      for (const b of s.blocks ?? []) if (b.title && lu(b.title) > 80) fautes.push(`${f} : ${b.title}`);
+    }
+  }
+  assert.deepEqual(fautes, []);
+});
+
+test('le nom d’un théorème n’est pas resté entre crochets dans le texte', () => {
+  for (const { f, d } of fiches) {
+    for (const s of d.sections) for (const b of s.blocks ?? []) {
+      const debut = b.body?.[0], t = typeof debut === 'string' ? debut : debut?.text ?? '';
+      assert.doesNotMatch(t, /^\[[A-ZÀ-Ý][^\]]*\]/, f);
+    }
+  }
+});

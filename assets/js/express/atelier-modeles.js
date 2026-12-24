@@ -200,6 +200,90 @@ export const MODELES = [
 \draw[blue,very thick,trace=\u,domain=0:6.283,samples=80] plot (\x,{sin(deg(\x))});
 \fill[blue,suit={plot[domain=0:6.283,samples=80] (\x,{sin(deg(\x))}):\u}] (0,0) circle (3pt);
 \draw[gray,dashed,opacity=\k] (0,1) -- (6.283,1) (0,-1) -- (6.283,-1);` },
+  { id: 'balance', titre: 'Résoudre une équation avec une balance', code: R`%! vue -3.2:3.2 -2.5:.9
+%! description {Une balance en équilibre : on retire la même chose des deux côtés}
+% etape {La balance est en équilibre : $2x+3=11{.}$} : b=0, c=0 | a=1 1s
+% etape {On retire $3$ des deux côtés.} : b=1 1.4s
+% etape {On partage en deux.} : c=1 1.4s
+% bilan {La solution est $x=4{.}$} : k=1 0.8s
+\begin{scope}[opacity={\a*(1-\b)}]\balance{$2x+3$}{$11$}\end{scope}
+\begin{scope}[opacity={\b*(1-\c)}]\balance{$2x$}{$8$}\end{scope}
+\begin{scope}[opacity=\c]\balance{$x$}{$4$}\end{scope}` },
+  { id: 'bande', titre: 'Modèle en barre', code: R`%! vue -.3:6.3 -1.4:1.8
+%! description {Les deux cinquièmes de 60 dirhams}
+% etape {$60$ DH se partagent en $5$ parts égales.} : u=0 | u=5 2.4s
+% etape {On en prend $2{.}$} : u=7 1.6s
+% bilan {$\frac25$ de $60$ DH, c’est $24$ DH.} : u=9 1s
+\bande[pris=2,total={$60$ DH},valeur={$24$ DH},avance=\u]{5}` },
+  { id: 'sauts', titre: 'Suite arithmétique en sauts', code: R`%! vue -.8:9.6 -2.2:1.9
+%! description {On ajoute 2 à chaque terme}
+% etape {On part de $u_0=1{.}$} : u=0 | u=0 .6s
+% etape {À chaque saut, on ajoute $2{.}$} : u=4 4s
+% bilan {Après $4$ sauts : $u_4=1+4\times2=9{.}$} : k=1 0.8s
+\droitegraduee{0:9}
+\sauts[nom=u,avance=\u]{1}{2}{4}` },
+  { id: 'pente', titre: 'Le coefficient directeur', code: R`%! vue -1.2:4 -1.2:4.6
+%! description {Quand on avance de 1, la droite monte de 2}
+% etape {Une droite passe par $(0\,;1){.}$} : u=0 | g=1 1.2s
+% etape {On avance de $1{.}$} : u=1 1s
+% etape {On monte de $2{.}$} : u=2 1.2s
+% bilan {Le coefficient directeur est $2{.}$} : k=1 0.8s
+\repere{-1:3.8}{-1:4.4}
+\draw[thick,trace=\g,domain=-.95:1.65] plot (\x,{2*\x+1});
+\pente[avance=\u]{(0,1)}{2}` },
+  { id: 'signes', titre: 'Tableau de signes d’un produit', code: R`%! description {Le signe d'un produit de deux facteurs}
+% etape {On écrit le signe de chaque facteur.} : u=0 | u=2 3s
+% etape {Dans chaque colonne, on applique la règle des signes.} : u=3 2s
+% bilan {$P(x)<0$ entre $-2$ et $1{.}$} : k=1 0.8s
+\tableausignes[produit=$P(x)$,avance=\u]{$-2$,$1$}{$x+2$/-0+|+, $x-1$/-|-0+}` },
+  { id: 'cosinus', titre: 'Cosinus dans un triangle rectangle', code: R`%! vue -.8:4.8 -.9:3.7
+%! description {Le côté adjacent et l'hypoténuse d'un triangle rectangle}
+% etape {On regarde l’angle $\alpha{.}$} : u=0 | g=1 1s
+% etape {Le côté adjacent touche l’angle.} : u=1 1.2s
+% etape {L’hypoténuse est face à l’angle droit.} : u=2 1.2s
+% bilan {$\cos\alpha=\dfrac{\bleu{\text{adjacent}}}{\orange{\text{hypoténuse}}}{.}$} : k=1 0.8s
+\trianglerectangle[noms={A,B,C},angle=$\alpha$,marque=cos,mots,avance=\u]{4}{3}` },
+  { id: 'lecture', titre: 'Lire une image', code: R`%! vue -1:4 -1:4.4
+%! description {On lit l'image d'un nombre sur une courbe}
+% etape {On part de $x=2$ sur l’axe horizontal.} : u=0 | g=1 .8s
+% etape {On monte jusqu’à la courbe.} : u=1 1.2s
+% etape {On rejoint l’axe vertical.} : u=2 1.2s
+% bilan {On lit $f(2)=2{.}$} : k=1 0.8s
+\repere{-.8:3.8}{-.8:4.2}
+\draw[thick,domain=-.8:2.8] plot (\x,{\x*\x/2});
+\lecture[noms={,$f(2)$},avance=\u]{\x*\x/2}{2}` },
+  { id: 'antecedents', titre: 'Résoudre f(x) ≤ k', code: R`%! vue -2.6:3 -1.6:3.4
+%! description {Les solutions d'une inéquation, lues sur la courbe}
+% etape {On trace la droite $y=k{.}$} : u=0 | u=1 1.2s
+% etape {Elle coupe la courbe en deux points.} : u=2 1.4s
+% etape {Entre les deux, la courbe est sous la droite.} : u=3 1.4s
+% bilan {Les solutions : $x_1\le x\le x_2{.}$} : k=1 0.8s
+\repere[sans valeurs]{-2.5:2.6}{-1.4:3.2}
+\draw[thick,domain=-2.03:2.03] plot (\x,{\x*\x-1});
+\antecedents[nom=$k$,solution=<,noms={$x_1$,$x_2$},avance=\u]{\x*\x-1}{-2.03:2.03}{1.5}` },
+  { id: 'dichotomie', titre: 'La dichotomie', code: R`%! vue .5:2.5 -2.1:1.2
+%! description {On coupe en deux l'intervalle qui contient la solution}
+% etape {$f$ change de signe entre $1$ et $2{.}$} : u=0 | u=1 1.2s
+% etape {On coupe en deux, et on garde la bonne moitié.} : u=4 5s
+% bilan {L’intervalle devient aussi petit qu’on veut.} : u=5 1s
+\draw[->,gray] (.6,0) -- (2.4,0) node[below] {$x$};
+\draw[thick,domain=.8:1.75] plot (\x,{\x*\x-2});
+\dichotomie[etapes=4,bas=-.7,ecart=.3,avance=\u]{\x*\x-2}{1:2}` },
+  { id: 'chasles', titre: 'La relation de Chasles', code: R`%! vue -.6:5 -.8:2.9
+%! description {Deux vecteurs mis bout à bout et leur somme}
+% etape {De $A$ à $B{.}$} : u=0 | u=1 1.2s
+% etape {Puis de $B$ à $C{.}$} : u=2 1.2s
+% bilan {$\vec{AB}+\vec{BC}=\bleu{\vec{AC}}$} : u=3 1.4s
+\chasles[noms={A,B,C},avance=\u]{(0,0),(1.6,2.1),(4.4,.4)}` },
+  { id: 'projete', titre: 'Le projeté orthogonal', code: R`%! vue -.7:5.2 -1:3.1
+%! description {Le projeté orthogonal du point C sur la droite AB}
+% etape {On part de $C{.}$} : u=0 | g=1 1s
+% etape {On descend sur $(AB)$ à angle droit.} : u=1 1.4s
+% bilan {$H$ est le projeté orthogonal de $C$ sur $(AB){.}$} : u=3 1.2s
+\coordinate (A) at (0,0); \coordinate (B) at (4.4,.4); \coordinate (C) at (2.6,2.4);
+\draw[thick] (A) -- (B); \fill (A) circle (2pt) (B) circle (2pt) (C) circle (2pt);
+\node[left] at (A) {$A$}; \node[right] at (B) {$B$}; \node[above] at (C) {$C$};
+\projete[mesure,avance=\u]{A}{B}{C}` },
   { id: 'escalier', titre: 'Une suite en escalier', code: R`%! vue -.6:4 -.6:3.4
 %! description {Les termes d'une suite récurrente, construits entre la courbe et la droite y=x}
 % etape {On part de $u_0{.}$ La courbe donne $u_1{.}$} : | u=1 1.6s
@@ -425,6 +509,19 @@ export const AIDE = [
     [R`\cercletrigo[valeurs]{60}`, 'Cercle trigonométrique, angle en degrés.'],
     [R`\champ{-\y,\x}{-2:2:.5}{-2:2:.5}`, 'Champ de vecteurs ; « pente » pour une équation différentielle.'],
     [R`\pie{45/Maths,30/Physique,25/SVT} \moustache{2,4,5,7,10} \modeleaire{$a$,$b$}{$c$}`, 'Secteurs, boîte à moustaches, modèle d’aire.']]],
+  ['Comprendre pas à pas', [
+    [R`\balance[penche=0]{$2x+3$}{$11$}`, 'Une équation en équilibre ; « penche=9 » : le plateau de droite est plus lourd.'],
+    [R`\bande[pris=2,total={$60$ DH},valeur={$24$ DH}]{5}`, 'Modèle en barre : fractions, partages. Parts inégales : {$x$/1,$x$/1,$12$/1.6}.'],
+    [R`\sauts[nom=u]{0}{3}{4}`, 'Sauts sur une droite graduée : départ, pas, nombre. Des pas différents : {5,-2}.'],
+    [R`\pente{(0,1)}{2}`, 'On avance de 1, on monte de 2. « dx=2 », « noms={$1$,$a$} ».'],
+    [R`\lecture[noms={$a$,$f(a)$}]{\x*\x/2}{2}`, 'De l’abscisse à la courbe, puis à l’ordonnée.'],
+    [R`\antecedents[nom=$k$,solution=<]{\x*\x-1}{-2:2}{1}`, 'Solutions de f(x) = k ; « solution=< » ou « > » colore l’axe.'],
+    [R`\tableausignes[produit=$P(x)$]{$-2$,$1$}{$x+2$/-0+|+, $x-1$/-|-0+}`, 'Les racines, puis les signes de chaque facteur ; « d » : valeur interdite.'],
+    [R`\trianglerectangle[noms={A,B,C},angle=$\alpha$,marque=cos,mots]{4}{3}`, 'marque=cos, sin ou tan ; « cotes={$4$,$3$,$5$} » écrit les longueurs.'],
+    [R`\projete[mesure]{A}{B}{C}`, 'Projeté H de C sur (AB) ; « nom=K », « mesure » épaissit [AH].'],
+    [R`\chasles[noms={A,B,C}]{(0,0),(2,1),(3,0)}`, 'Vecteurs bout à bout, puis leur somme.'],
+    [R`\dichotomie[etapes=4]{\x*\x-2}{1:2}`, 'On garde à chaque fois la moitié où f change de signe.'],
+    [R`… avance=\u`, 'Un pas de plus chaque fois que \\u augmente de 1.']]],
   ['Études', [
     [R`\escalier[termes=5]{sqrt(\x+2)}{0:3}{0.4}`, 'Suite u(n+1) = f(u(n)) : fonction, intervalle, premier terme.'],
     [R`\rectangles[n=8,cote=gauche]{\x*\x/5+1}{0:4}`, 'Aire approchée ; « cote=droite » ou « milieu ».'],
@@ -465,6 +562,7 @@ export const AIDE = [
     [R`%! fin \t>10`, 'Arrêt. Aussi : boucle 6.28, vitesse 2, depart.']]],
   ['Cadre', [
     [R`%! vue -5:5 -3:3`, 'Fenêtre fixe, conseillée pour une figure qui bouge.'],
+    [R`%! etiquettes fixes`, 'Le moteur écarte seul les noms des traits ; cette ligne les laisse là où vous les avez mis.'],
     [R`%! description {Cercle et tangente}`, 'Texte lu par les lecteurs d’écran.']]],
 ];
 

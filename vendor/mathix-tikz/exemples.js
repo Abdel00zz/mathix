@@ -1,4 +1,4 @@
-/* Mathix TikZ 2.10.0 */
+/* Mathix TikZ 3.0.0 */
 var e=String.raw,a=[{id:"angle-inscrit",groupe:"G\xE9om\xE9trie",titre:"Angle inscrit et angle au centre",code:e`%! description {Un point M se déplace sur un cercle. L'angle inscrit vaut la moitié de l'angle au centre.}
 %! point M = (-1,2) sur cercle (0,0) 2.5
 %! point B = (2,-1.5) sur cercle (0,0) 2.5
@@ -501,7 +501,23 @@ var e=String.raw,a=[{id:"angle-inscrit",groupe:"G\xE9om\xE9trie",titre:"Angle in
 \begin{scope}[xshift=-4cm,yshift=-3.6cm,xscale=.75]
 \moustache{2,4,5,7,10}
 \begin{scope}[yshift=-1cm]\droitegraduee{0:11}\end{scope}
-\end{scope}`},{id:"libre",groupe:"D\xE9buter",titre:"Premier exemple",code:e`% Les lignes %! rendent la figure interactive. LaTeX les ignore.
+\end{scope}`},{id:"balance",groupe:"Comprendre",titre:"Une \xE9quation sur une balance",code:e`%! curseur e = 0 [0:2:1] {étape}
+%! vue -3.2:3.2 -2.5:.9
+\ifnum\e=0 \balance{$2x+3$}{$11$} \fi
+\ifnum\e=1 \balance{$2x$}{$8$} \fi
+\ifnum\e=2 \balance{$x$}{$4$} \fi`},{id:"sauts",groupe:"Comprendre",titre:"Une suite arithm\xE9tique en sauts",code:e`%! curseur u = 4 [0:4:0.05] {sauts}
+%! vue -.8:9.6 -2.2:1.9
+\droitegraduee{0:9}
+\sauts[nom=u,avance=\u]{1}{2}{4}`},{id:"antecedents",groupe:"Comprendre",titre:"R\xE9soudre f(x) \u2264 k sur une courbe",code:e`%! curseur k = 1.5 [-0.8:2.8:0.1] {$k$}
+%! vue -2.6:3 -1.6:3.4
+\repere[sans valeurs]{-2.5:2.6}{-1.4:3.2}
+\draw[thick,domain=-2.03:2.03] plot (\x,{(\x)^2-1});
+\antecedents[nom=$k$,solution=<,noms={$x_1$,$x_2$}]{\x*\x-1}{-2.03:2.03}{\k}`},{id:"signes",groupe:"Comprendre",titre:"Le signe d\u2019un produit",code:e`%! curseur u = 3 [0:3:0.05] {avancement}
+\tableausignes[produit=$P(x)$,avance=\u]{$-2$,$1$}{$x+2$/-0+|+, $x-1$/-|-0+}`},{id:"cosinus",groupe:"Comprendre",titre:"Cosinus, sinus ou tangente",code:e`%! choix m = 1 {cos, sin, tan}
+%! vue -.8:4.8 -.9:3.7
+\ifnum\m=1 \trianglerectangle[noms={A,B,C},angle=$\alpha$,marque=cos]{4}{3} \fi
+\ifnum\m=2 \trianglerectangle[noms={A,B,C},angle=$\alpha$,marque=sin]{4}{3} \fi
+\ifnum\m=3 \trianglerectangle[noms={A,B,C},angle=$\alpha$,marque=tan]{4}{3} \fi`},{id:"libre",groupe:"D\xE9buter",titre:"Premier exemple",code:e`% Les lignes %! rendent la figure interactive. LaTeX les ignore.
 %! point A = (0,0)
 %! point B = (4,0)
 %! point C = (1.4,2.6)

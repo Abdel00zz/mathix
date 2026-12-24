@@ -15,6 +15,30 @@ Des figures TikZ qui bougent, dans le navigateur. Le même code se compile dans 
 
 `npm run build` compile `src/` et `exemples.js` vers `vendor/mathix-tikz/`, chargé par `assets/js/express/` (fiches) et par l'atelier du Studio. Ne modifiez pas `vendor/mathix-tikz/` à la main.
 
+### Le cœur Rust
+
+`figure_engine.wasm`, posé à côté du module, est écrit en Rust (`engines/rust/figure_engine`). Il fait trois calculs :
+
+- **placer les étiquettes** : chacune s'écarte au plus près de sa place pour ne toucher ni un trait, ni une autre étiquette, ni le bord. La place convient à toutes les étapes à la fois : une étiquette ne saute pas pendant l'animation ;
+- **lisser les courbes** : une suite de points devient une courbe de Bézier, coins gardés ;
+- **mesurer la lisibilité** : `figure.lisibilite()`.
+
+Le reste (lecture du code, expressions, dessin) est en JavaScript. Le cœur se charge une fois, avant la première figure :
+
+```js
+import { chargerCoeur, creerFigure } from './mathix-tikz.js';
+await chargerCoeur();             // ou chargerCoeur('/chemin/figure_engine.wasm')
+creerFigure(hote, { code, etats: [{ u: 0 }, { u: 1 }] });
+```
+
+Sans lui (fichier absent, navigateur sans WebAssembly), la figure se dessine quand même, étiquettes là où le code les pose.
+
+| Option | Effet |
+|---|---|
+| `etats` | valeurs des variables à la fin de chaque étape : l'étiquette trouve une place bonne pour toutes |
+| `reserve` | fonction qui renvoie `{ w, h }` en pixels : coin en haut à droite gardé libre, pour un bouton de la page |
+| `etiquettes: 'fixes'` | aucune étiquette n'est déplacée ; dans le code, `%! etiquettes fixes` |
+
 ### Couleurs et thèmes
 
 Le thème clair ou sombre est déduit de la couleur du texte de la page et suit ses changements. Pour accorder les figures à une palette :
@@ -60,6 +84,7 @@ Toute couleur de TikZ se redéfinit ainsi (`--mt-red`, `--mt-gray`…). Le nom d
 | `%! rotation az el` | glisser sur la figure change deux angles |
 | `%! vue -5:5 -3:3` | fenêtre fixe, conseillée pour ce qui bouge |
 | `%! graine 7`, `%! description {…}` | hasard reproductible, texte pour lecteur d'écran |
+| `%! etiquettes fixes` | garde chaque étiquette exactement où le code la pose |
 
 ## Animer
 
@@ -129,6 +154,24 @@ Scènes (`src/scenes.js`), dans l'esprit de Manim, JSXGraph, Desmos et D3 : `\im
 `\reseau[marque={A-B}]{A-B/3,B-C}` (graphe rangé par ressorts). Fonctions de calcul : `borne(x,a,b)`, `va(a,b,u)`, `adoucit(u)`,
 `etale(u,i,n)` (n objets partent l'un après l'autre), `hasard(i,j)` (un tirage qui ne change jamais).
 
+Comprendre pas à pas (`src/pedagogie.js`), un raisonnement par commande :
+
+| Commande | Montre |
+|---|---|
+| `\balance[penche=\t]{$2x+3$}{$11$}` | une équation ; `penche` de −1 à 1 |
+| `\bande[pris=2,total={$60$ DH},valeur={$24$ DH}]{5}`, `\bande{$x$/3,$12$/2}` | une fraction, un partage |
+| `\sauts[nom=u]{0}{3}{4}`, `\sauts{0}{5,-2}` | additions répétées sur la droite graduée |
+| `\pente[dx=1,noms={$1$,$a$}]{(0,1)}{2}` | le coefficient directeur |
+| `\trianglerectangle[noms={A,B,C},angle=$\alpha$,marque=cos,mots]{4}{3}` | cosinus, sinus, tangente |
+| `\projete[nom=H,mesure]{A}{B}{C}` | le projeté orthogonal de C sur (AB) |
+| `\chasles[noms={A,B,C}]{(0,0),(2,1),(3,0)}` | une somme de vecteurs |
+| `\lecture[noms={$x$,$f(x)$}]{\x*\x/2}{\a}` | l'image d'un nombre |
+| `\antecedents[nom=$k$,solution=<,noms={$x_1$,$x_2$}]{\x*\x-1}{-2:2}{1}` | f(x) = k, f(x) ≤ k |
+| `\tableausignes[produit=$P(x)$]{$-2$,$1$}{$x+2$/-0+\|+, $x-1$/-\|-0+}` | la règle des signes ; `d` pour une valeur interdite |
+| `\dichotomie[etapes=4,bas=-.7,ecart=.3]{\x*\x-2}{1:2}` | l'encadrement d'une solution |
+
+Toutes sauf `\balance` avancent avec `avance=\u` : une unité par geste.
+
 Solides et schémas ne sont pas des commandes LaTeX : l'export les remplace par les tracés TikZ équivalents
 (sauf dans une boucle, où un commentaire le signale).
 
@@ -147,6 +190,7 @@ Solides et schémas ne sont pas des commandes LaTeX : l'export les remplace par 
 | `latex({ document: true })` | fichier LaTeX dans l'état actuel |
 | `sur('change', f)` | aussi `mission`, `fin`, `erreur`, `rendu` ; renvoie la fonction qui désabonne |
 | `variables`, `points`, `temps` | état actuel |
+| `lisibilite()` | `{ traits, etiquettes, coupees, superposees, barrees }` toutes étapes comprises, ou `null` sans le cœur Rust |
 
 Une erreur de code s'affiche avec sa ligne (`erreur.ligne`) et la dernière figure correcte reste en place.
 
@@ -182,10 +226,10 @@ Une courbe `plot` ou `\addplot` reçoit des points en plus là où elle tourne e
 
 ## Modifier la bibliothèque
 
-Un fichier, un sujet. Le cœur est `src/interprete.js`, qui réunit : `etat.js` (variables, mémoire), `textes.js` (étiquettes),
+Un fichier, un sujet. La pièce centrale est `src/interprete.js`, qui réunit : `etat.js` (variables, mémoire), `textes.js` (étiquettes),
 `styles.js` (options), `points.js` (coordonnées), `chemin.js` (un chemin), `trace.js` (son tracé), `noeuds.js` et `geometrie.js`.
-Les schémas sont dans `schemas.js`, `algebre.js`, `etudes.js` et `scenes.js` ; ce qu'ils partagent, dans `outils-schemas.js`.
+`coeur.js` est la porte du cœur Rust. Les schémas sont dans `schemas.js`, `algebre.js`, `etudes.js`, `scenes.js` et `pedagogie.js` ; ce qu'ils partagent, dans `outils-schemas.js`.
 
 1. Modifiez `src/` ou la galerie `exemples.js`.
 2. Montez `version` dans `src/index.js` et `TIKZ_V` dans `engines/rust/mathix_frontend/src/views/express.rs` : le navigateur garde l'ancienne version tant que le numéro ne change pas.
-3. `npm run build:rust`, `npm run build`, puis `npm test` (les essais du moteur sont dans `essais/`).
+3. `npm run build:rust`, `npm run build`, puis `npm test` et `npm run test:rust` (les essais du moteur sont dans `essais/`, ceux du cœur dans la caisse Rust).

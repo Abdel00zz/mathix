@@ -20,6 +20,12 @@ export interface Options {
   commandes?: boolean;
   pauseHorsEcran?: boolean;
   description?: string;
+  /** Valeurs à la fin de chaque étape : les étiquettes trouvent une place bonne pour toutes. */
+  etats?: Valeurs[];
+  /** Coin en haut à droite à garder libre, en pixels. */
+  reserve?: () => { w: number; h: number } | null;
+  /** « fixes » : aucune étiquette n'est déplacée. */
+  etiquettes?: 'fixes';
   onChange?: (variables: Record<string, number>, figure: Figure) => void;
   onMission?: (m: Mission, figure: Figure) => void;
   onFin?: (variables: Record<string, number>, figure: Figure) => void;
@@ -29,6 +35,7 @@ export interface Options {
 export interface Temps { v: Valeurs; duree?: number | null; allure?: 'lisse' | 'lineaire' | 'lance' | 'pose' | 'rebond'; cascade?: boolean }
 export function scenario(texte: string): Temps[];
 export interface Peinture { X(x: number): number; Y(y: number): number; k: number; V: Record<string, number>; t?: number; couleur(nom: string): string | null }
+export interface Lisibilite { traits: number; etiquettes: number; coupees: number; superposees: number; barrees: number }
 export class Figure {
   constructor(hote: HTMLElement, options?: Options | string);
   readonly code: string;
@@ -48,6 +55,8 @@ export class Figure {
   peint(f: (ctx: CanvasRenderingContext2D, p: Peinture) => void): this;
   latex(o?: { document?: boolean }): string;
   sur(type: 'change' | 'mission' | 'fin' | 'erreur' | 'rendu', f: (x: any, figure: Figure) => void): () => void;
+  /** Toutes étapes comprises ; null tant que le cœur Rust n'est pas chargé. */
+  lisibilite(): Lisibilite | null;
   detruit(): void;
 }
 export function creerFigure(hote: HTMLElement, options?: Options | string): Figure;
@@ -60,4 +69,8 @@ export function ecritTexte(texte: string): string;
 export function inconnues(texte: string): string[];
 export function versLatex(code: string, valeurs?: Record<string, number>, points?: Record<string, Point>, o?: { document?: boolean; vue?: [number, number, number, number] }): string;
 export class ErreurTikz extends Error { /** Ligne fautive du code, à partir de 1. */ ligne?: number }
+/** Charge le cœur Rust une fois. Faux s'il manque : les figures se dessinent sans lui. */
+export function chargerCoeur(source?: string | Response | Promise<Response>): Promise<boolean>;
+export function brancherCoeur(exports: WebAssembly.Exports): boolean;
+export function coeurPret(): boolean;
 export const version: string;

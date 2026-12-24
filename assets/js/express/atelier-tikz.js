@@ -7,6 +7,7 @@
    ========================================================================== */
 import { monterFigure, brancherFormules, commentaires, valeursEtape } from './tikz-kit.js';
 import { verifie } from './tikz-verif.js';
+import { alleger } from './tikz-clarte.js';
 import { preparerMaths } from './maths.js';
 import { MODELES, BLOCS, AIDE, aEnregistrer } from './atelier-modeles.js';
 
@@ -28,7 +29,7 @@ function charge(url) {
       l.onload = l.onerror = ok;
       document.head.prepend(l);
     }),
-  ]).then(([MT, { EXEMPLES }]) => ({ MT, EXEMPLES })).catch((e) => { moteur = null; throw e; });
+  ]).then(async ([MT, { EXEMPLES }]) => { await MT.chargerCoeur(); return { MT, EXEMPLES }; }).catch((e) => { moteur = null; throw e; });
   return moteur;
 }
 async function lisFichier(url) {
@@ -215,6 +216,9 @@ export async function ouvreAtelier(o) {
     if (F && !F.message.hidden) return dis(F.message.textContent, true);
     if (R.ignores.length) return dis(`Options non reconnues, donc sans effet : ${R.ignores.join(', ')}`, true);
     if (hors.length) return dis(`Étiquette coupée par le cadre : ${hors.slice(0, 3).join(', ')}`, true);
+    const lourd = alleger(R, zone.value)[0], barrees = F?.lisibilite?.()?.barrees;
+    const conseil = barrees ? `${nb(barrees, 'étiquette')} encore sur un trait` : lourd;
+    if (conseil) return dis(`Figure correcte · conseil : ${conseil}`);
     const n = D.reglages.length + D.points.length + (D.rotation ? 1 : 0);
     return dis(`Figure correcte · ${n ? nb(n, 'réglage') : 'fixe'}${R.C.trou.length ? ` · ${nb(R.C.trou.length, 'trou')} de la fiche` : ''}`);
   }

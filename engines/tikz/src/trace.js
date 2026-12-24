@@ -42,7 +42,13 @@ export class Trace {
     });
   }
   remplissage(s) { return s.g2 ? this.degrade(s) : s.motif ? this.motif(s.motif, s.mcol || (s.trait && s.trait !== 'none' ? s.trait : s.col)) : s.fond; }
-  tirets(s) { return s.tir ? s.tir.map(v => f2(Math.max(v, 0.05) * this.px)).join(' ') : null; }
+  /** Motif des tirets. Pour un segment immobile de longueur L (px), il est ajusté : un tiret plein à chaque bout. */
+  tirets(s, L = 0) {
+    if (!s.tir) return null;
+    const T = s.tir.map(v => Math.max(v, 0.05) * this.px), P = T.reduce((a, b) => a + b, 0); let z = 1;
+    if (L > P && T.length === 2) { const n = Math.max(1, Math.round((L + T[1]) / P)); z = L / (n * P - T[1]); if (z < 0.7 || z > 1.4) z = 1; }
+    return T.map(v => (v * z < 0.12 ? f2(v * z) : +(v * z).toFixed(3))).join(' ');
+  }
 
   /* ---------- gestes d'animation ---------- */
   /** État d'un geste : opacité, échelle, décalage (px) ; `de` est la place finale de l'objet, en cm. */
@@ -109,9 +115,9 @@ export class Trace {
     let m = n;
     if (n.deco && n.decorer && n.deco.type) { S = this.decore(S, n.deco, e, s.trait); m = { ...n, deco: { ...n.deco, type: null } }; }
     const r = portion(S, a, b); if (!r.S.length) return;
-    const g = { ...s, trait: s.trait && s.trait !== 'none' ? s.trait : s.col, fond: null, motif: null, g2: null };
+    const g = { ...s, trait: s.trait && s.trait !== 'none' ? s.trait : s.col, fond: null, motif: null, g2: null, enRoute: true };
     if (s.fl && r.L > 0) { /* une pointe plus longue que le trait déjà tracé grandit avec lui */
-      const w = s.ep * this.px * 1.05, l = r.L * this.k; g.fl = s.fl.map(t => { const q = t ? Math.min(1, l / (1.5 * longueurTete(t, w) || 1)) : 1; return q < 1 ? { ...t, e: (t.e || 1) * q } : t; });
+      const w = this.epais(s), l = r.L * this.k; g.fl = s.fl.map(t => { const q = t ? Math.min(1, l / (1.5 * longueurTete(t, w) || 1)) : 1; return q < 1 ? { ...t, e: (t.e || 1) * q } : t; });
     }
     this.traceNet(r.S, { ...e, n: m, s: g }, 'draw');
   }
@@ -126,7 +132,7 @@ export class Trace {
     if (cmd === 'fill' || cmd === 'filldraw') fond = fond || s.col;
     if (trait === 'none') trait = null;
     const plein = cmd === 'shade' || cmd === 'shadedraw' || s.g2 ? this.degrade(s.g2 ? s : { ...s, g1: this.pal.couleur('gray'), g2: this.pal.couleur('white'), gd: 't' }) : s.motif ? this.motif(s.motif, s.mcol || trait || s.col) : fond;
-    const w = s.ep * this.px * 1.05;
+    const w = this.epais(s);
     if (n.pre) for (const p of n.pre) this.trace(S, this.applique(p, { ...e, n: {}, s: { ...s, trait: null, fond: null, fl: null } }, this.envC), 'path');
     if (n.cadre) { const b = this.sortie.b; this.sortie.b = null; this.etendChemin(S, 0); this.sortie.cadre = this.sortie.b; this.sortie.b = unionBoite(b, this.sortie.cadre); }
     if (n.deco && n.decorer && n.deco.type) S = this.decore(S, n.deco, e, trait);
@@ -152,7 +158,9 @@ export class Trace {
         if (fa) { const q = this.P(pr.p0); tetes.push([[q[0] - deb[0] * s.sg, q[1] - deb[1] * s.sg], deb, fa]); rac[0] += lt(fa); }
         rac.push(deb, fin);
       }
-      const rond = s.tir && s.tir[0] === 0, a = { d: this.d(S, s, rac), fill: 'none', stroke: trait, 'stroke-width': f2(rond ? w * 1.5 : w), 'stroke-dasharray': this.tirets(s), 'stroke-linecap': rond ? 'round' : s.cap, 'stroke-linejoin': s.join || (s.rc ? 'round' : 'miter'), opacity: op < 1 ? op : null };
+      const rond = s.tir && s.tir[0] === 0, courbe = S.some(q => q.g.length > 6 || q.g.some(z => z.c1)), fixe = !e.s.enRoute && this.immobile(S), seul = fixe && S.length === 1 && !der.ferme && der.g.length === 1 && !courbe;
+      const droit = fixe && !courbe && !s.tir && w < 2.6 && S.every(q => q.g.every((z, i) => { const p = i ? q.g[i - 1].p : q.p0; return Math.abs(p[0] - z.p[0]) < 1e-6 || Math.abs(p[1] - z.p[1]) < 1e-6; }));
+      const a = { d: this.d(S, s, rac), fill: 'none', stroke: trait, 'stroke-width': f2(rond ? w * 1.5 : w), 'stroke-dasharray': this.tirets(s, seul ? dist(der.p0, der.g[0].p) * this.k - (rac ? rac[0] + rac[1] : 0) : 0), 'stroke-linecap': rond ? 'round' : s.cap || (courbe && !s.tir && !s.fl && !der.ferme ? 'round' : s.cap), 'stroke-linejoin': s.join || (s.rc || courbe ? 'round' : 'miter'), 'shape-rendering': droit && !s.rc ? 'crispEdges' : null, opacity: op < 1 ? op : null };
       if (s.dbl) { const d = s.dbl.d * this.px; this.ajoute('path', { ...a, 'stroke-width': f2(2 * w + d) }); this.ajoute('path', { ...a, stroke: s.dbl.c, 'stroke-width': f2(d) }); } else this.ajoute('path', a);
       for (const [p, d, f] of tetes) this.tete(p, d, f, w, trait, op);
     }

@@ -1,42 +1,12 @@
 % deux rangements de disques ; le morceau contient quatre parts qui font un disque entier
-%! vue -0.8:10.6 -0.7:4.6
+%! vue -1.1:8.7 -1.1:3.1
 % etape {Rangement en carré : un \orange{carré} se répète.} : | a=1 1.3s | b=1 1.2s
 % etape {Dedans, quatre quarts : \bleu{un disque entier}.} : c=1 1s
 % etape {Rangement en hexagone : un \orange{parallélogramme} se répète.} : d=1 1.3s | e=1 1.2s
 % bilan {Dedans, encore un disque entier, mais \bleu{moins de vide}.} : f=1 1s | p=1 0.5s
-\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (0,0.1) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (1.24,0.1) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (2.48,0.1) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (3.72,0.1) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (0,1.34) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (1.24,1.34) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (2.48,1.34) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (3.72,1.34) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (0,2.58) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (1.24,2.58) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (2.48,2.58) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (3.72,2.58) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (0,3.82) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (1.24,3.82) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (2.48,3.82) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\a] (3.72,3.82) circle (0.62);
-\begin{scope}[opacity=\c] \clip (1.24,0.1) -- (2.48,0.1) -- (2.48,1.34) -- (1.24,1.34) -- cycle; \fill[blue!55] (1.24,0.1) circle (0.62); \fill[blue!55] (2.48,0.1) circle (0.62); \fill[blue!55] (1.24,1.34) circle (0.62); \fill[blue!55] (2.48,1.34) circle (0.62); \end{scope}
-\draw[orange,line width=2.4pt,trace=\b] (1.24,0.1) -- (2.48,0.1) -- (2.48,1.34) -- (1.24,1.34) -- cycle;
-\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (5.4,0.1) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (6.64,0.1) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (7.88,0.1) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (9.12,0.1) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (6.02,1.174) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (7.26,1.174) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (8.5,1.174) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (9.74,1.174) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (5.4,2.248) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (6.64,2.248) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (7.88,2.248) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (9.12,2.248) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (6.02,3.322) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (7.26,3.322) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (8.5,3.322) circle (0.62);
-\filldraw[fill=blue!10,draw=blue!55,opacity=\d] (9.74,3.322) circle (0.62);
-\begin{scope}[opacity=\f] \clip (6.64,0.1) -- (7.88,0.1) -- (8.5,1.174) -- (7.26,1.174) -- cycle; \fill[blue!55] (6.64,0.1) circle (0.62); \fill[blue!55] (7.88,0.1) circle (0.62); \fill[blue!55] (7.26,1.174) circle (0.62); \fill[blue!55] (8.5,1.174) circle (0.62); \end{scope}
-\draw[orange,line width=2.4pt,trace=\e] (6.64,0.1) -- (7.88,0.1) -- (8.5,1.174) -- (7.26,1.174) -- cycle;
+\foreach \x in {0,1.24,2.48} \foreach \y in {-.24,1,2.24} \filldraw[fill=blue!10,draw=blue!55,opacity=\a] (\x,\y) circle (.62);
+\begin{scope}[opacity=\c] \clip (0,-.24) rectangle (1.24,1); \fill[blue!55] (0,-.24) circle (.62) (1.24,-.24) circle (.62) (0,1) circle (.62) (1.24,1) circle (.62); \end{scope}
+\draw[orange,line width=2.4pt,trace=\b] (0,-.24) rectangle (1.24,1);
+\foreach \x/\y in {4.8/0,6.04/0,7.28/0,5.42/1.074,6.66/1.074,7.9/1.074,4.8/2.148,6.04/2.148,7.28/2.148} \filldraw[fill=blue!10,draw=blue!55,opacity=\d] (\x,\y) circle (.62);
+\begin{scope}[opacity=\f] \clip (4.8,0) -- (6.04,0) -- (6.66,1.074) -- (5.42,1.074) -- cycle; \fill[blue!55] (4.8,0) circle (.62) (6.04,0) circle (.62) (5.42,1.074) circle (.62) (6.66,1.074) circle (.62); \end{scope}
+\draw[orange,line width=2.4pt,trace=\e] (4.8,0) -- (6.04,0) -- (6.66,1.074) -- (5.42,1.074) -- cycle;

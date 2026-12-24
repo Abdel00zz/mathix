@@ -169,8 +169,9 @@ function styleTikz(href) {
 }
 function chargerTikz(url) {
   const src = new URL(url, document.baseURI).href;
-  moteur ??= Promise.all([import(/* @vite-ignore */ src), styleTikz(src.replace('.js', '.css'))])
-    .then(([MT]) => MT)
+  // Le cœur Rust (étiquettes, courbes) part en même temps ; sans lui, les figures se dessinent telles qu'elles sont écrites.
+  moteur ??= Promise.all([import(/* @vite-ignore */ src), styleTikz(src.replace('.js', '.css')), fetch(src.replace('mathix-tikz.js', 'figure_engine.wasm')).catch(() => null)])
+    .then(async ([MT, , noyau]) => { if (noyau) await MT.chargerCoeur(noyau); return MT; })
     .catch((e) => { moteur = null; throw e; });
   return moteur;
 }

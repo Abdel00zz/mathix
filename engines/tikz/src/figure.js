@@ -9,6 +9,7 @@ import { scenario, chronologie } from './animation.js';
 import { Simulation } from './simulation.js';
 import { html } from './texte.js';
 import { versLatex, equivalents } from './latex.js';
+import { cles, coeurPret, lisibilite, place } from './coeur.js';
 
 let compteur = 0;
 const NS = 'http://www.w3.org/2000/svg';
@@ -130,6 +131,62 @@ export class Figure {
   /* ---------- dessin ---------- */
   /** Demande un dessin à la prochaine image. Plusieurs demandes n'en font qu'une. */
   marque() { if (this.attente || this.mort) return; this.attente = requestAnimationFrame(() => { this.attente = 0; this.dessine(); }); }
+  /* ---------- étiquettes ---------- */
+  /** Les états à montrer : ceux que donne la page (ses étapes), sinon les réglages au départ, à leurs deux bouts. */
+  lesEtats() {
+    const E = [...(this.o.etats || [])], fin = E.at(-1) || {};
+    if (!E.length) E.push({});
+    for (const c of this.D.curseurs.slice(0, 3)) for (const b of [c.min, c.max]) { try { E.push({ ...fin, [c.n]: compile(b)(this.env) }); } catch (_) { /* borne qui dépend d'un autre réglage */ } }
+    if (this.D.simulation || this.D.rotation) E.length = 1;
+    return E.slice(0, 12);
+  }
+  /** Dessine à blanc chaque état, puis remet la figure comme elle était. */
+  scenes(k) {
+    const V = this.V, P = {}, g = this.semence, R = []; for (const n in this.P) P[n] = { p: this.P[n].p, u: this.P[n].u };
+    try {
+      for (const e of this.lesEtats()) {
+        this.V = Object.assign(Object.create(null), V); for (const n in P) Object.assign(this.P[n], P[n]);
+        for (const n in e) if (!Array.isArray(e[n])) this.V[n] = e[n]; else if (this.P[n]) this.contraint(n, e[n], true);
+        try { this.resous(); R.push(this.it.rend(this.code, { k, variables: this.variables, points: Object.fromEntries(Object.entries(this.P).map(([n, q]) => [n, q.p])), graine: this.graineFigure })); } catch (_) { /* un réglage extrême peut être impossible : le vrai dessin dira l'erreur */ }
+      }
+    } finally { this.V = V; for (const n in P) Object.assign(this.P[n], P[n]); this.semence = g; this.resous(); }
+    return R;
+  }
+  /* Le coin haut droit que la page garde pour un bouton (`reserve`, en px), dans le repère de la figure. */
+  coin(L, v, k, m) { const c = this.o.reserve && this.o.reserve(); if (!c || !(c.w > 0 && c.h > 0)) return null; const x = v[1] * k + m[2] + Math.max(0, (L - (v[1] - v[0]) * k - m[0] - m[2]) / 2), y = -v[3] * k - m[1]; return [x - c.w, y - 40, x + 40, y + c.h]; }
+  clarteFond() { return lumi(this.pal.couleur('white')) ?? 1; }
+  /**
+   * Cherche une place lisible à chaque étiquette, la même à toutes les étapes. S'il en reste une
+   * coupée par le bord, la figure rétrécit un peu et le cadre s'agrandit : un mot n'est jamais coupé.
+   */
+  arrange(L, Hm) {
+    if (!coeurPret() || this.o.etiquettes === 'fixes' || this.D.etiquettes === 'fixes' || !this.vue) return;
+    const v = this.vue, w = v[1] - v[0], q = v[3] - v[2], k0 = this.k, police = this.o.police, papier = this.clarteFond(); let k = k0, m = [0, 0, 0, 0], r = null;
+    for (let tour = 0; tour < 4; tour++) {
+      const S = this.scenes(k); if (!S.length || !S.some(s => s.etiquettes.length)) break;
+      r = place(S, [v[0] * k, -v[3] * k, v[1] * k, -v[2] * k], this.it.police, papier, this.coin(L, v, k, m)); if (!r) return;
+      m = r.marges.map(x => (x > 1 ? Math.ceil(x + 2) : 0));
+      const z = Math.min((L - m[0] - m[2]) / (w * k), (Math.max(Hm, q * k0) - m[1] - m[3]) / (q * k)); if (z >= 0.997 || tour === 3) break;
+      /* un peu sur la figure, un peu sur le texte ; jamais un texte trop petit pour être lu */
+      const p = Math.max(Math.min(police, 13), this.it.police * Math.max(0.9, Math.sqrt(z))); if (z < 0.95 && p < this.it.police - 0.2) { this.it.police = p; this.it.oublie(); }
+      k = Math.max(0.68 * k0, k * z * 0.998);
+    }
+    if (!r) return;
+    this.poses = r.poses.size ? r.poses : null; this.k = k;
+    const [g, h, d, b] = m; if (k !== k0 || g + h + d + b > 0) {
+      this.marge = m; this.ox = v[0] * k - g; this.oy = -v[3] * k - h; this.W = Math.min(L, w * k + g + d); this.H = q * k + h + b;
+      this.r.cadre(this.ox, this.oy, this.W, this.H); if (g + h + d + b > 0) this.r.fenetre([v[0] * k, -v[3] * k, w * k, q * k]);
+    }
+  }
+  /* La scène dessinée, chaque étiquette à la place trouvée par le cœur. */
+  pose(s) {
+    if (!this.poses) return s;
+    const C = cles(s.etiquettes), M = (this.deplacees ||= new WeakMap());
+    return { ...s, etiquettes: s.etiquettes.map((e, i) => { const p = this.poses.get(C[i]); if (!p) return e; let r = M.get(e); if (!r || r.p !== p) M.set(e, (r = { p, e: { ...e, x: e.x + p.x, y: e.y + p.y, lisere: p.halo } })); return r.e; }) };
+  }
+  /** Ce qu'un élève voit, toutes étapes comprises : { traits, etiquettes, coupees, superposees, barrees }. Null sans le cœur. */
+  lisibilite() { if (!this.k) return null; return lisibilite(this.scenes(this.k).map(s => this.pose(s)), [this.ox, this.oy, this.ox + this.W, this.oy + this.H], this.it.police, this.clarteFond()); }
+
   /* Hors écran, un changement attend ; une nouvelle taille non : le cadre a déjà changé (impression, rotation). */
   dessine(force) {
     if (!this.k || this.mort) return;
@@ -138,7 +195,7 @@ export class Figure {
     try {
       this.resous();
       const pts = {}; for (const n in this.P) pts[n] = this.P[n].p;
-      this.scene = this.it.rend(this.code, { k: this.k, variables: this.variables, points: pts, graine: this.graineFigure });
+      this.scene = this.pose(this.it.rend(this.code, { k: this.k, variables: this.variables, points: pts, graine: this.graineFigure }));
       this.r.affiche(this.scene);
       this.poseMains(); this.dessineTraces(); this.metsAJour();
       if (!this.message.hidden) this.message.hidden = true;
@@ -169,9 +226,9 @@ export class Figure {
   taille(force) {
     const L = this.racine.clientWidth; if (!L || this.mort) return;
     if (!force && L === this.largeur) return;
-    this.largeur = L; const Hm = Math.max(140, Math.min(this.o.hauteurMax, (globalThis.innerHeight || 900) * 0.72)), D = this.D; if (!D) return;
+    this.largeur = L; this.poses = null; this.marge = [0, 0, 0, 0]; this.r.fenetre(null); if (this.it.police !== this.o.police) { this.it.police = this.o.police; this.it.oublie(); } const Hm = Math.max(140, Math.min(this.o.hauteurMax, (globalThis.innerHeight || 900) * 0.72)), D = this.D; if (!D) return;
     const v = this.o.vue || D.vue;
-    if (v) { const w = v[1] - v[0], q = v[3] - v[2]; this.k = Math.min(L / w, Hm / q, this.o.echelleMax || Infinity); this.vue = v; this.r.cadre(v[0] * this.k, -v[3] * this.k, w * this.k, q * this.k); this.W = w * this.k; this.H = q * this.k; this.ox = v[0] * this.k; this.oy = -v[3] * this.k; this.recadre(); this.prevoit(this.k); this.dessine(true); return; }
+    if (v) { const w = v[1] - v[0], q = v[3] - v[2]; this.k = Math.min(L / w, Hm / q, this.o.echelleMax || Infinity); this.vue = v; this.r.cadre(v[0] * this.k, -v[3] * this.k, w * this.k, q * this.k); this.W = w * this.k; this.H = q * this.k; this.ox = v[0] * this.k; this.oy = -v[3] * this.k; this.prevoit(this.k); this.arrange(L, Hm); this.recadre(); this.dessine(true); return; }
     /* vue automatique : l'échelle de LaTeX, réduite si la figure est trop large */
     let k = this.o.police * 2.845 * (this.o.echelle || 1); const m = 6;
     try {
@@ -180,7 +237,7 @@ export class Figure {
       for (const n in this.P) { const p = this.P[n].p; b = [Math.min(b[0], p[0] * k - 14), Math.min(b[1], -p[1] * k - 14), Math.max(b[2], p[0] * k + 14), Math.max(b[3], -p[1] * k + 14)]; }
       for (let i = 0; i < 5; i++) { const w = b[2] - b[0] + 2 * m, q = b[3] - b[1] + 2 * m, r = Math.min((L - 1) / w, Hm / q); if (r >= 1 && (i || r < 1.02 || this.o.agrandir === false)) break; const z = r >= 1 ? Math.min(r, 1.25) : r * 0.985; k *= z; b = mes(k).boite || b; if (r >= 1) { const w2 = b[2] - b[0] + 2 * m; if (w2 <= L) break; } }
       this.k = k; this.ox = Math.floor(b[0] - m); this.oy = Math.floor(b[1] - m); this.W = Math.min(L, Math.ceil(b[2] - b[0] + 2 * m)); this.H = Math.ceil(b[3] - b[1] + 2 * m);
-      this.vue = [this.ox / k, (this.ox + this.W) / k, -(this.oy + this.H) / k, -this.oy / k]; this.r.cadre(this.ox, this.oy, this.W, this.H); this.recadre();
+      this.vue = [this.ox / k, (this.ox + this.W) / k, -(this.oy + this.H) / k, -this.oy / k]; this.r.cadre(this.ox, this.oy, this.W, this.H); this.arrange(L, Hm); this.recadre();
     } catch (e) { this.erreur(e); return; }
     this.dessine(true);
   }
