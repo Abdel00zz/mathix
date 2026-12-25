@@ -1,0 +1,11 @@
+% Achille (10 fois plus rapide) part 100 m derrière la tortue
+%! vue -0.7:5.7 -1.5:1.65
+% etape {Départ : la tortue a $100$ m d'avance.} : a=0, t=4
+% etape {Achille atteint ce point : elle est \orange{plus loin}.} : a=4 1.8s, t=4.4 1.8s
+% bilan {Encore et encore. La rattrape-t-il \bleu{un jour} ?} : a=4.4 0.9s, t=4.44 0.9s
+\begin{tikzpicture}
+\draw[->,thick] (-.3,0) -- (5.3,0); \foreach \x in {0,4,4.4} \draw (\x,-.1) -- (\x,.1);
+\node[below] at (0,-.12) {$0$}; \node[below] at (3.9,-.12) {$100$}; \node[below] at (4.65,-.12) {$110$};
+\fill[blue] (\a,.42) circle (4.6pt); \node[blue,above] at (\a,.6) {Achille}; \fill[orange] (\t,-.72) circle (4.6pt); \node[orange,below] at (\t,-.88) {tortue};
+\draw[gray,dashed] (\a,.25) -- (\a,0); \draw[gray,dashed] (\t,-.55) -- (\t,0);
+\end{tikzpicture}

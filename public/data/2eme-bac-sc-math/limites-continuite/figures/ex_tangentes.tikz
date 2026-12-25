@@ -1,0 +1,13 @@
+% tan x = x : intersections de y = x avec les branches de tan
+%! vue -0.75:5.5 -0.75:4.6
+\begin{tikzpicture}[x=.48cm,y=.36cm]
+\clip (-1.5,-2) rectangle (11.3,12.6);
+\foreach \k in {0,1,2,3} \draw[gray,dashed] ({1.5708+3.14159*\k},0) -- ({1.5708+3.14159*\k},11.6);
+\draw[->,darkgray] (-.7,0) -- (11.1,0) node[below left] {$x$}; \draw[->,darkgray] (0,-.8) -- (0,12);
+\draw[orange,very thick] (0,0) -- (11,11);
+\foreach \k in {1,2,3} \draw[blue,very thick] plot[domain=0:84.8,samples=70] ({3.14159*\k+\x*3.14159/180},{tan(\x)});
+\draw[blue,very thick] plot[domain=0:84.8,samples=70] ({\x*3.14159/180},{tan(\x)});
+\fill (4.4934,4.4934) circle (2.4pt); \fill (7.7253,7.7253) circle (2.4pt);
+\draw[gray] (4.4934,4.4934) -- (4.4934,0) (7.7253,7.7253) -- (7.7253,0); \node[below] at (4.35,0) {$x_1$}; \node[below] at (7.6,0) {$x_2$};
+\node[orange] at (2.9,4.3) {$y=x$};
+\end{tikzpicture}

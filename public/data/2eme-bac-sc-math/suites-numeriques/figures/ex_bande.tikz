@@ -1,0 +1,11 @@
+% u_n = 3 + 4(-1)^n/n et bande de demi-largeur e autour de 3
+%! vue -0.75:5.65 -0.75:3.95
+% etape {On fixe une \orange{tolérance} $\varepsilon$ autour de $3{.}$} : e=1.15
+% etape {On la réduit : les premiers termes sortent.} : e=.6 1.8s
+% bilan {Mais à partir d'un \bleu{certain rang}, tous restent dedans.} : e=.36 1.6s
+\begin{tikzpicture}[x=.26cm,y=.58cm]
+\fill[orange!22] (0,{3-\e}) rectangle (20.4,{3+\e}); \draw[orange,thick] (0,3) -- (20.4,3);
+\draw[->,darkgray] (-.8,0) -- (21,0) node[below] {$n$}; \draw[->,darkgray] (0,-.6) -- (0,6) node[left] {$u_n$};
+\foreach \n in {2,...,20} \fill[blue] (\n,{3+4*(1-2*mod(\n,2))/\n}) circle (2.1pt);
+\node[left] at (0,3) {$3$};
+\end{tikzpicture}

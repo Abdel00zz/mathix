@@ -1,0 +1,60 @@
+{
+  "id": "ex-limites-continuite-p01",
+  "theme": "limites-continuite",
+  "difficulty": "facile",
+  "topic": "Analyse - Une marge d'erreur sur un carré",
+  "context": "On découpe un carré de côté $2$ dm pour obtenir une aire de $4$ dm². La machine n'est pas parfaite : le côté réel $x$ est proche de $2$, avec $1\\leq x\\leq3$. Quelle précision faut-il sur le côté ?",
+  "media": {
+    "src": "data/2eme-bac-sc-math/limites-continuite/figures/ex_marge.tikz",
+    "position": "right",
+    "width": "42%",
+    "aspect": 1.106,
+    "recit": true,
+    "alt": "La courbe de x² : une bande autour de 4 impose une bande autour de 2, qui rétrécit avec elle",
+    "caption": "Une marge existe-t-elle toujours ?"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Montrer que $|x^2-4|\\leq5\\,|x-2|$ pour tout $x\\in[1\\,;3]$.",
+          "hint": "$x^2-4=(x-2)(x+2)$ ; majorez $|x+2|$."
+        },
+        {
+          "id": "q1b",
+          "content": "On accepte une erreur de $0{,}1$ dm² sur l'aire. Donner une marge suffisante sur le côté.",
+          "hint": "$5\\,|x-2|<0{,}1$."
+        },
+        {
+          "id": "q1c",
+          "content": "Soit $\\varepsilon>0$. Trouver $\\eta>0$ tel que : si $|x-2|<\\eta$, alors $|x^2-4|<\\varepsilon$. Quelle limite a-t-on démontrée ?",
+          "hint": "$\\eta$ doit aussi garantir $x\\in[1\\,;3]$ : prenez le plus petit de deux nombres."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "Démontrer de la même façon que $\\displaystyle\\lim_{x\\to2}\\dfrac1x=\\dfrac12$.",
+      "hint": "$\\left|\\dfrac1x-\\dfrac12\\right|=\\dfrac{|x-2|}{2x}$, avec $x\\geq1$."
+    },
+    {
+      "id": "q3",
+      "content": "On note $E$ la fonction partie entière. On suppose que $E$ a une limite finie $\\ell$ en $2$.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Avec $\\varepsilon=\\dfrac12$, montrer que l'on aurait $|1-\\ell|<\\dfrac12$ et $|2-\\ell|<\\dfrac12$.",
+          "hint": "Choisissez un $x$ juste avant $2$ et un $x$ juste après."
+        },
+        {
+          "id": "q3b",
+          "content": "Conclure.",
+          "hint": "$1=|(2-\\ell)+(\\ell-1)|$."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "ex-suites-numeriques-p05",
+  "theme": "suites-numeriques",
+  "difficulty": "moyen",
+  "topic": "Analyse - Paver une allée",
+  "context": "Une allée a une largeur de $2$ et une longueur de $n$ (en mètres). On la recouvre avec des dalles de $1\\times2$, posées debout ou couchées, et des dalles carrées de $2\\times2$. On note $t_n$ le nombre de façons de le faire.",
+  "media": {
+    "src": "data/2eme-bac-sc-math/suites-numeriques/figures/ex_pavages.tikz",
+    "position": "right",
+    "width": "46%",
+    "aspect": 2.32,
+    "alt": "Les trois pavages d'une allée de longueur 2 : deux dalles debout, deux dalles couchées, une dalle carrée",
+    "caption": "$t_2=3$"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Justifier que $t_1=1$ et $t_2=3$, puis dessiner les pavages d'une allée de longueur $3$.",
+          "hint": "Regardez comment se termine l'allée à droite."
+        },
+        {
+          "id": "q1b",
+          "content": "Montrer que $t_{n+2}=t_{n+1}+2t_n$ pour tout $n\\in\\mathbb{N}^*$.",
+          "hint": "La fin de l'allée est une dalle debout, deux dalles couchées ou un carré."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "On pose $x_n=t_{n+1}+t_n$ et $y_n=t_{n+1}-2t_n$.",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que $(x_n)$ et $(y_n)$ sont géométriques.",
+          "hint": "Remplacez $t_{n+2}$ dans $x_{n+1}$ et $y_{n+1}$."
+        },
+        {
+          "id": "q2b",
+          "content": "En déduire que $t_n=\\dfrac{2^{n+1}+(-1)^n}{3}$ pour tout $n\\in\\mathbb{N}^*$.",
+          "hint": "$x_n-y_n=3t_n$."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Que peut-on en déduire sur le nombre $2^{n+1}+(-1)^n$ ?",
+          "hint": "$t_n$ est un entier."
+        },
+        {
+          "id": "q3b",
+          "content": "Calculer $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{t_{n+1}}{t_n}$ et interpréter.",
+          "hint": "Factorisez par $2^{n+1}$."
+        },
+        {
+          "id": "q3c",
+          "content": "Pour quelle longueur dépasse-t-on un million de pavages ?",
+          "hint": "$2^{20}=1\\,048\\,576$."
+        }
+      ]
+    }
+  ]
+}

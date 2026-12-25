@@ -1,0 +1,54 @@
+{
+  "id": "ex-limites-continuite-p02",
+  "theme": "limites-continuite",
+  "difficulty": "facile",
+  "topic": "Analyse - Trois aires et une limite célèbre",
+  "context": "Sur le cercle trigonométrique, $M$ est le point associé à $x$, avec $0<x<\\dfrac\\pi2$. La droite $(OM)$ coupe la tangente en $A$ au point $T$.",
+  "media": {
+    "src": "data/2eme-bac-sc-math/limites-continuite/figures/ex_arcs.tikz",
+    "position": "right",
+    "width": "42%",
+    "aspect": 1.121,
+    "alt": "Cercle trigonométrique : le triangle OAM est contenu dans le secteur OAM, lui-même contenu dans le triangle OAT",
+    "caption": "Trois surfaces emboîtées"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Exprimer en fonction de $x$ les aires du triangle $OAM$, du secteur $OAM$ et du triangle $OAT$.",
+          "hint": "L'aire du secteur est $\\dfrac{x}{2}$."
+        },
+        {
+          "id": "q1b",
+          "content": "En déduire que $\\cos x\\leq\\dfrac{\\sin x}{x}\\leq1$, puis $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin x}{x}$.",
+          "hint": "Pour $x<0$, utilisez la parité de $x\\mapsto\\dfrac{\\sin x}{x}$."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "En déduire $\\displaystyle\\lim_{x\\to0}\\dfrac{1-\\cos x}{x^2}$, puis $\\displaystyle\\lim_{x\\to0}\\dfrac{\\tan x-\\sin x}{x^3}$.",
+      "hint": "$1-\\cos x=2\\sin^2\\dfrac x2$ et $\\tan x-\\sin x=\\tan x\\,(1-\\cos x)$."
+    },
+    {
+      "id": "q3",
+      "content": "Pour $n\\in\\mathbb{N}^*$, on pose $P_n(x)=\\cos x\\times\\cos2x\\times\\cdots\\times\\cos nx$ et on cherche $L_n=\\displaystyle\\lim_{x\\to0}\\dfrac{1-P_n(x)}{x^2}$.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Vérifier que $1-P_{n+1}(x)=\\left(1-P_n(x)\\right)\\cos((n+1)x)+1-\\cos((n+1)x)$.",
+          "hint": "$P_{n+1}(x)=P_n(x)\\cos((n+1)x)$."
+        },
+        {
+          "id": "q3b",
+          "content": "En déduire que $L_{n+1}=L_n+\\dfrac{(n+1)^2}{2}$, puis $L_n=\\dfrac{n(n+1)(2n+1)}{12}$.",
+          "hint": "Somme des carrés des $n$ premiers entiers."
+        }
+      ]
+    }
+  ]
+}

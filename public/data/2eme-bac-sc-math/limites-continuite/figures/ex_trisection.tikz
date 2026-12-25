@@ -1,0 +1,9 @@
+% points du cercle de rayon 2 aux angles 2pi/9, 4pi/9, 8pi/9 et leurs abscisses
+%! vue -2.75:3.05 -0.85:2.85
+\begin{tikzpicture}[scale=1.1]
+\draw[->,darkgray] (-2.3,0) -- (2.5,0) node[below] {$x$}; \draw[->,darkgray] (0,-.25) -- (0,2.4);
+\draw[thick] (2,0) arc[start angle=0,end angle=180,radius=2];
+\foreach \a in {40,80,160} { \draw[blue,thick] (0,0) -- ({2*cos(\a)},{2*sin(\a)}); \draw[orange,thick,dashed] ({2*cos(\a)},{2*sin(\a)}) -- ({2*cos(\a)},0); \fill[blue] ({2*cos(\a)},{2*sin(\a)}) circle (2.4pt); \fill[orange] ({2*cos(\a)},0) circle (2.4pt); }
+\node[below] at (1.532,0) {$x_1$}; \node[below] at (.347,0) {$x_2$}; \node[below] at (-1.879,0) {$x_3$};
+\node[below left] at (0,0) {$O$}; \node[below right] at (2,0) {$2$};
+\end{tikzpicture}

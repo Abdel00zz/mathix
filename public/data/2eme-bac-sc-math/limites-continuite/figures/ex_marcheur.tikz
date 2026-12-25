@@ -1,0 +1,14 @@
+% distance parcourue d(t) sur une heure ; fenêtre de 30 minutes
+%! vue -1:5.35 -0.8:3.95
+%! calcule a = 12*(.5*\t+.5*(\t)^3)
+%! calcule b = 12*(.5*(\t+.5)+.5*(\t+.5)^3)
+% etape {Pendant la première demi-heure : \orange{moins} de $6$ km.} : t=.01
+% etape {Pendant la dernière demi-heure : \orange{plus} de $6$ km.} : t=.5 3s
+% bilan {Entre les deux, peut-on avoir \bleu{exactement} $6$ km ?} : t=.2638 2s
+\begin{tikzpicture}[x=4.4cm,y=.27cm]
+\fill[blue!12] (\t,0) rectangle ({\t+.5},12.3);
+\draw[->,darkgray] (-.05,0) -- (1.12,0) node[above] {$t$ (h)}; \draw[->,darkgray] (0,-.8) -- (0,13.6) node[right] {$d(t)$ (km)};
+\draw[very thick,domain=0:1,samples=60] plot (\x,{12*(.5*\x+.5*\x*\x*\x)});
+\draw[orange,very thick] (\t,\a) -- ({\t+.5},\a) -- ({\t+.5},\b); \fill (\t,\a) circle (2.4pt); \fill ({\t+.5},\b) circle (2.4pt);
+\node[left] at (0,12) {$12$}; \draw[dashed,gray] (0,12) -- (1,12) -- (1,0); \node[below] at (1,0) {$1$};
+\end{tikzpicture}

@@ -1,0 +1,10 @@
+% f(x) = 1 + 1/(1+x) et y = x : toile d'araignée depuis 0
+%! vue -0.75:4.95 -0.75:4.7
+% etape {On part de $u_0$ : la courbe donne $u_1{.}$} : u=0 | u=1 1.4s
+% etape {La droite $y=x$ ramène $u_1$ sur l'axe.} : u=2 1.6s
+% bilan {Les termes \orange{alternent} autour du point fixe.} : u=5 2.8s
+\begin{tikzpicture}[x=1.95cm,y=1.95cm]
+\draw[->,darkgray] (-.2,0) -- (2.4,0) node[below] {$x$}; \draw[->,darkgray] (0,-.2) -- (0,2.3) node[left] {$y$};
+\escalier[termes=5,avance=\u]{1+1/(1+\x)}{0:2.2}{0}
+\node[gray] at (1.75,2.1) {$y=x$};
+\end{tikzpicture}

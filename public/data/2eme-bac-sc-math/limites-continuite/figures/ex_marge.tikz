@@ -1,0 +1,13 @@
+% y = x² : tolérance e sur l'aire autour de 4, marge d sur le côté autour de 2
+%! vue -0.85:4.9 -0.85:4.35
+%! calcule d = sqrt(4+\e)-2
+% etape {On accepte une erreur \orange{$\varepsilon$} sur l'aire.} : e=1.6, a=0 | a=0 0.6s
+% etape {La courbe impose une \bleu{marge} sur le côté.} : a=1 1.2s
+% bilan {$\varepsilon$ diminue : il existe \textbf{toujours} une marge.} : e=.5 2.4s
+\begin{tikzpicture}[x=1.55cm,y=.62cm]
+\fill[orange!20] (0,{4-\e}) rectangle (2.9,{4+\e}); \fill[blue!18,opacity=\a] ({2-\d},0) rectangle ({2+\d},6.2);
+\draw[->,darkgray] (-.2,0) -- (3,0) node[below] {$x$}; \draw[->,darkgray] (0,-.5) -- (0,6.7) node[left] {$y$};
+\draw[very thick,domain=0:2.52,samples=60] plot (\x,{\x*\x});
+\draw[dashed,gray] (2,0) -- (2,4) -- (0,4); \fill (2,4) circle (2.4pt);
+\node[left] at (0,4) {$4$}; \node[below] at (2,0) {$2$}; \node[orange,right] at (2.88,4.1) {$\varepsilon$};
+\end{tikzpicture}

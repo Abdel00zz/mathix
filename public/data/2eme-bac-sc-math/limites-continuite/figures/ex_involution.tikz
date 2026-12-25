@@ -1,0 +1,9 @@
+% f(x) = racine(-x) pour x < 0 et -x² pour x >= 0 ; axe de symétrie y = x
+%! vue -2.6:2.7 -2.6:2.4
+\begin{tikzpicture}[x=.62cm,y=.62cm]
+\draw[->,darkgray] (-4.1,0) -- (4.1,0) node[below] {$x$}; \draw[->,darkgray] (0,-4.1) -- (0,3.7) node[left] {$y$};
+\draw[gray,dashed] (-3.6,-3.6) -- (3.3,3.3); \node[gray,right] at (2.6,2.3) {$y=x$};
+\draw[blue,very thick] plot[domain=0:1.9,samples=50] ({-\x*\x},{\x}); \draw[blue,very thick] plot[domain=0:1.9,samples=50] ({\x},{-\x*\x});
+\fill[orange] (1.5,-2.25) circle (2.6pt); \fill[orange] (-2.25,1.5) circle (2.6pt); \draw[orange,dashed] (1.5,-2.25) -- (-2.25,1.5);
+\node[right] at (1.5,-2.25) {$M$}; \node[above left] at (-2.25,1.5) {$M'$};
+\end{tikzpicture}
