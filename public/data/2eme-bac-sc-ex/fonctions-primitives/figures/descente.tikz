@@ -1,0 +1,11 @@
+%! vue -0.5:6.6 -0.2:4.3
+%! description {En haut une fonction F, en bas la courbe de ses pentes f ; puis on refait le chemin à l’envers}
+% etape {En haut, la courbe de $\bleu{F}{.}$ On regarde sa \textbf{pente}.} : a=.35, m=0, b=6.2
+% etape {On reporte chaque pente en bas : c’est la courbe de $\orange{f}{.}$} : a=6.1 3.4s ~ lineaire
+% etape {À l’envers : on ne connaît que les pentes…} : m=1 .8s, a=.35 .8s, b=.01 .8s
+% etape {…et on redessine $\bleu{F}{.}$} : m=0 .1s | a=6.1 3s ~ lineaire, b=6.1 3s ~ lineaire
+% bilan {De $\orange{f}$ vers $\bleu{F}$ : on cherche une \textbf{primitive}.} : a=4.4 .9s, b=6.2 .9s
+\draw[gray,->] (-.2,3.1) -- (6.4,3.1); \draw[gray,->] (0,2.1) -- (0,4.2); \draw[gray,->] (-.2,.9) -- (6.4,.9); \draw[gray,->] (0,-.1) -- (0,1.95); \draw[gray!60,dashed] (\a,3.1) -- (\a,.9);
+\draw[blue,very thick,opacity={1-\m}] plot[variable=\t,domain=0:{\b+.001},samples=70] ({\t},{3.1+.85*sin(57.2958*\t)}); \draw[orange,very thick] plot[variable=\t,domain=0:{(\b>6.15)?\a:6.2},samples=70] ({\t},{.9+.85*cos(57.2958*\t)});
+\draw[thick,opacity={1-\m}] ({\a-.55},{3.1+.85*sin(57.2958*\a)-.4675*cos(57.2958*\a)}) -- ({\a+.55},{3.1+.85*sin(57.2958*\a)+.4675*cos(57.2958*\a)}); \fill[opacity={1-\m}] (\a,{3.1+.85*sin(57.2958*\a)}) circle (2.6pt);
+\draw[orange,line width=3pt] (\a,.9) -- (\a,{.9+.85*cos(57.2958*\a)}); \fill[orange] (\a,{.9+.85*cos(57.2958*\a)}) circle (2.6pt); \node[blue,left] at (-.05,3.75) {$F$}; \node[orange,left] at (-.05,1.55) {$f$};

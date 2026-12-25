@@ -1,0 +1,9 @@
+%! vue -0.6:4.4 -0.65:4.3
+%! description {Les puissances entières de deux sont des points isolés ; l’exponentielle de base deux les relie}
+% etape {$2^0$, $2^1$, $2^2$, $2^3$ : on sait les calculer.} : u=0, k=0
+% etape {Mais que veut dire $2^{1{,}5}$ ? Il y a un \orange{trou}.} : k=1 .8s
+% etape {$x\mapsto e^{x\ln2}$ passe par \textbf{tous} les points.} : u=3.15 2.4s
+% bilan {Elle donne un sens à $2^x$ pour \textbf{tout} réel $x{.}$} : u=3.15
+\draw[gray,->] (-.4,0) -- (4.3,0); \draw[gray,->] (0,-.4) -- (0,4.2); \draw[blue,very thick,opacity={borne(\u*5,0,1)}] plot[variable=\t,domain=-.4:{\u},samples=60] ({1.2*\t},{.46*2^\t});
+\foreach \n in {0,...,3} { \draw[gray!60,dashed] ({1.2*\n},0) -- ({1.2*\n},{.46*2^\n}); \fill ({1.2*\n},{.46*2^\n}) circle (3pt); \node[below] at ({1.2*\n+(\n==0)*.16},0) {$\n$}; }
+\draw[orange,dashed,opacity=\k] (1.8,0) -- (1.8,{.46*2^1.5}); \fill[orange,opacity={\k*borne((\u-1.4)*5,0,1)}] (1.8,{.46*2^1.5}) circle (3pt); \node[orange,below,opacity=\k] at (1.8,0) {$1{,}5$}; \node[orange,opacity={\k*(\u<1.4)}] at (1.8,{.46*2^1.5+.25}) {?};

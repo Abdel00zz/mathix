@@ -1,0 +1,10 @@
+%! vue -2.6:2.6 -1.95:1.95
+%! description {Sinus, cosinus, moins sinus et moins cosinus sont placés sur un cercle ; dériver tourne dans un sens, chercher une primitive dans l’autre}
+% etape {Dériver $\sin$ donne $\cos{.}$ On \bleu{tourne} d’un quart de tour.} : g=90, o=0 | g=0 1.4s
+% etape {Encore un quart, et le signe change.} : g=-90 1.4s
+% etape {Encore deux quarts : on revient au départ.} : g=-270 2.2s
+% etape {Pour une \orange{primitive}, on part du même endroit…} : o=1 .6s | g=-180 1.6s
+% bilan {…mais on tourne dans \textbf{l’autre sens}.} : g=-180
+\draw[gray!45,line width=5pt] (0,0) circle (1.25); \draw[blue,very thick,->,opacity={1-\o}] ([shift={(0,0)}]70:1.25) arc (70:22:1.25); \draw[blue,very thick,->,opacity={1-\o}] (-20:1.25) arc (-20:-68:1.25); \draw[blue,very thick,->,opacity={1-\o}] (-110:1.25) arc (-110:-158:1.25); \draw[blue,very thick,->,opacity={1-\o}] (-200:1.25) arc (-200:-248:1.25);
+\draw[orange,very thick,->,opacity=\o] (22:1.25) arc (22:70:1.25); \draw[orange,very thick,->,opacity=\o] (-68:1.25) arc (-68:-20:1.25); \draw[orange,very thick,->,opacity=\o] (-158:1.25) arc (-158:-110:1.25); \draw[orange,very thick,->,opacity=\o] (112:1.25) arc (112:160:1.25);
+\fill ({1.25*cos(\g)},{1.25*sin(\g)}) circle (3.6pt); \node[above] at (0,1.4) {$\sin$}; \node[right] at (1.42,0) {$\cos$}; \node[below] at (0,-1.4) {$-\sin$}; \node[left] at (-1.42,0) {$-\cos$};

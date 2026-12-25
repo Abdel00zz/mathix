@@ -1,0 +1,8 @@
+%! vue -3.2:2.9 -1.5:4
+%! description {Une droite horizontale de hauteur X descend : tant que X est positif elle coupe la courbe de l’exponentielle, ensuite plus du tout}
+% etape {On a trouvé $\bleu{X=3}{.}$ On cherche $x$ sur la courbe.} : h=3
+% etape {Pour un autre $X\gt0$, on trouve encore \textbf{un} nombre.} : h=.45 2.2s
+% etape {Et si $X$ devient négatif ?} : h=-1 1.8s
+% bilan {La courbe ne passe \textbf{jamais} sous l’axe : aucun $x$ ne convient.} : h=-1
+\draw[gray,->] (-3.1,0) -- (2.8,0); \draw[gray,->] (0,-1.4) -- (0,3.9); \draw[very thick] plot[variable=\t,domain=-3:1.33,samples=70] ({\t},{exp(\t)}); \draw[blue,very thick] (-3,\h) -- (2.5,\h); \node[blue,right] at (2.45,\h) {$X$};
+\draw[orange,thick,dashed,opacity={(\h>.05)}] ({ln(max(\h,.05))},0) -- ({ln(max(\h,.05))},\h); \fill[opacity={(\h>.05)}] ({ln(max(\h,.05))},\h) circle (2.8pt); \fill[orange,opacity={(\h>.05)}] ({ln(max(\h,.05))},0) circle (2.4pt); \node[orange,below,opacity={(\h>.05)}] at ({ln(max(\h,.05))},-.02) {$x$};

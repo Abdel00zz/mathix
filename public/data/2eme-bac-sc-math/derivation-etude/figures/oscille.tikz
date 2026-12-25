@@ -1,0 +1,8 @@
+%! vue -0.5:6.7 -1.3:1.75
+%! description {La courbe de sinus, puis celle de son carré, qui oscille autour d’un demi et deux fois plus vite}
+% etape {$\bleu{\sin x}$ oscille autour de $0{.}$} : m=0
+% etape {Au carré, rien ne reste sous l’axe.} : m=1 1.8s
+% etape {La courbe oscille autour de $\frac12$, et \textbf{deux fois} plus vite.} : m=2 .9s
+% bilan {C’est un cosinus de $2x$, retourné et \textbf{remonté}.} : m=2
+\draw[gray,->] (-.3,0) -- (6.6,0); \draw[gray,->] (0,-1.2) -- (0,1.65); \draw[blue!35,thick] plot[variable=\t,domain=0:6.28,samples=60] ({\t},{sin(57.2958*\t)});
+\draw[blue,very thick] plot[variable=\t,domain=0:6.28,samples=90] ({\t},{(1-min(\m,1))*sin(57.2958*\t)+min(\m,1)*1*(sin(57.2958*\t))^2}); \draw[orange,thick,dashed,opacity={max(\m-1,0)}] (0,.5) -- (6.4,.5); \node[orange,left,opacity={max(\m-1,0)}] at (0,.5) {$\frac12$};

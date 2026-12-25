@@ -1,0 +1,9 @@
+%! vue -2.6:4.4 -2.6:4.2
+%! description {La courbe de ln se retourne autour de la droite y = x et devient la courbe de l’exponentielle}
+% etape {On connaît la courbe de $\orange{\ln}{.}$} : u=0, a=2.6
+% etape {On échange $x$ et $y$ : chaque point \textbf{traverse} la droite $y=x{.}$} : u=1 2.6s
+% etape {} : a=1.4 1.4s | a=3.6 1.8s
+% bilan {La courbe de $\bleu{\exp}$ est son image dans ce \textbf{miroir}.} : a=2.6 1s
+\draw[gray,->] (-2.5,0) -- (4.3,0); \draw[gray,->] (0,-2.5) -- (0,4.1); \draw[gray,dashed] (-2.4,-2.4) -- (4,4); \draw[orange,very thick] plot[variable=\t,domain=-2.4:1.42,samples=60] ({exp(\t)},{\t});
+\draw[blue,very thick,opacity={borne(\u*6,0,1)}] plot[variable=\t,domain=-2.4:1.38,samples=60] ({\u*\t+(1-\u)*exp(\t)},{\u*exp(\t)+(1-\u)*\t});
+\draw[gray,opacity={(\u>.98)}] (\a,{ln(\a)}) -- ({ln(\a)},\a); \fill[orange] (\a,{ln(\a)}) circle (2.6pt); \fill[blue,opacity={(\u>.98)}] ({ln(\a)},\a) circle (2.6pt); \node[gray,right] at (3.35,3.05) {$y=x$};

@@ -1,0 +1,8 @@
+%! vue -0.5:6.6 -0.55:3.9
+%! description {La courbe de la vitesse en haut ; en bas, le mobile avance d’autant plus vite que la vitesse est grande}
+% etape {On connaît la \orange{vitesse} à chaque instant.} : u=.001
+% etape {Elle augmente : le mobile avance \textbf{de plus en plus} vite.} : u=6 4.5s ~ lineaire
+% bilan {La position est une \textbf{primitive} de la vitesse.} : u=6
+\draw[gray,->] (-.3,1.2) -- (6.4,1.2); \draw[gray,->] (0,1) -- (0,3.8); \node[orange,left] at (0,3.3) {$v$}; \node[below] at (6.25,1.15) {$t$};
+\draw[orange!35,very thick] plot[variable=\t,domain=0:6,samples=50] ({\t},{1.2+2.2*(\t/3-\t^2/36)}); \draw[orange,very thick] plot[variable=\t,domain=0:{\u},samples=50] ({\t},{1.2+2.2*(\t/3-\t^2/36)}); \draw[orange,line width=3pt] (\u,1.2) -- (\u,{1.2+2.2*(\u/3-\u^2/36)}); \fill[orange] (\u,{1.2+2.2*(\u/3-\u^2/36)}) circle (2.6pt);
+\draw[gray,thick] (0,0) -- (6.2,0); \foreach \n in {1,...,6} { \fill[blue!45,opacity={(\u>=\n)}] ({6*(1.5*(\n/6)^2-.5*(\n/6)^3)},0) circle (2.2pt); } \draw[blue,line width=2pt] (0,0) -- ({6*(1.5*(\u/6)^2-.5*(\u/6)^3)},0); \fill[blue] ({6*(1.5*(\u/6)^2-.5*(\u/6)^3)},0) circle (4.5pt);

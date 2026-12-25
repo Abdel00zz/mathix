@@ -1,0 +1,8 @@
+%! vue -3.2:3.2 -0.65:4.2
+%! description {La courbe de a puissance x change de sens quand la base passe sous 1}
+% etape {Base $\bleu{a=e}$ : c’est la courbe de $\exp{.}$} : k=1
+% etape {On augmente $a$ : elle monte plus vite.} : k=1.9 1.6s
+% etape {On diminue $a$ : elle s’aplatit, puis se \orange{retourne} !} : k=.02 2s | k=-1 1.8s
+% bilan {Tout se décide en $a=1{.}$ Le point de l’axe, lui, \textbf{ne bouge pas}.} : k=-1
+\draw[gray,->] (-3.1,0) -- (3.1,0); \draw[gray,->] (0,-.4) -- (0,4.1); \draw[blue!30,thick] plot[variable=\t,domain=-3:1.38,samples=60] ({\t},{exp(\t)});
+\begin{scope} \clip (-3,-.1) rectangle (3,4); \draw[blue,very thick,opacity={(\k>0)}] plot[variable=\t,domain=-3:3,samples=90] ({\t},{min(exp(\k*\t),6)}); \draw[orange,very thick,opacity={(\k<=0)}] plot[variable=\t,domain=-3:3,samples=90] ({\t},{min(exp(\k*\t),6)}); \end{scope} \fill (0,1) circle (2.8pt);

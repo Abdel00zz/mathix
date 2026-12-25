@@ -1,0 +1,8 @@
+%! vue -3.4:2.8 -0.7:4.3
+%! description {La tangente à la courbe de l’exponentielle coupe toujours l’axe une unité avant le point}
+% etape {On trace la \bleu{tangente} : elle coupe l’axe un pas avant.} : a=.4
+% etape {On monte : le pas mesure toujours $\orange{1}{.}$} : a=1.25 2s
+% etape {On descend : encore $\orange{1}{.}$} : a=-1.6 2.6s
+% bilan {Monter de $e^x$ quand on avance de $1$ : la pente \textbf{égale} la hauteur.} : a=.9 2s
+\draw[gray,->] (-3.3,0) -- (2.7,0); \draw[gray,->] (0,-.4) -- (0,4.2); \draw[very thick] plot[variable=\t,domain=-3.2:1.42,samples=70] ({\t},{exp(\t)});
+\draw[blue,very thick] ({\a-1.2},{-.2*exp(\a)}) -- ({\a+.22},{1.22*exp(\a)}); \draw[orange,line width=3pt] ({\a-1},0) -- (\a,0); \node[orange,below] at ({\a-.5},-.06) {$1$}; \draw[line width=2.4pt] (\a,0) -- (\a,{exp(\a)}); \fill (\a,{exp(\a)}) circle (2.7pt);

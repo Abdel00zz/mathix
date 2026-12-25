@@ -1,0 +1,9 @@
+%! vue -0.6:6.4 -1.6:3.7
+%! description {En haut la courbe d’un produit contenant une exponentielle ; en bas le signe de l’autre facteur décide si la courbe monte ou descend}
+% etape {$f^{\prime}(x)=\orange{a(x)}\,e^{-x}{.}$ En bas, le facteur $\orange{a(x)}{.}$} : a=.5
+% etape {Tant qu’il est positif, la courbe \textbf{monte}.} : a=1.7 1.6s
+% etape {Il devient négatif : elle \textbf{descend}.} : a=5 3s
+% bilan {L’exponentielle est positive : elle ne change \textbf{aucun} signe.} : a=3.4 1.2s
+\draw[gray,->] (-.3,1) -- (6.3,1); \draw[gray,->] (0,.8) -- (0,3.6); \draw[gray,->] (-.3,-.6) -- (6.3,-.6); \draw[gray!60,dashed] (2.2,3.3) -- (2.2,-.6); \draw[blue,very thick] plot[variable=\t,domain=0:6.1,samples=70] ({\t},{1+2.6*\t*exp(-\t/2.2)});
+\draw[orange,thick] (.1,{-.6+.38*2.1}) -- (4.6,{-.6-.38*2.4}); \draw[orange,line width=3pt] (\a,-.6) -- (\a,{-.6+.38*(2.2-\a)*((\a<4.6)?1:.9)}); \fill[orange] (\a,{-.6+.38*(2.2-\a)*((\a<4.6)?1:.9)}) circle (2.4pt);
+\draw[very thick] ({\a-.55*cos(atan(2.6*(1-\a/2.2)*exp(-\a/2.2)))},{1+2.6*\a*exp(-\a/2.2)-.55*sin(atan(2.6*(1-\a/2.2)*exp(-\a/2.2)))}) -- ({\a+.55*cos(atan(2.6*(1-\a/2.2)*exp(-\a/2.2)))},{1+2.6*\a*exp(-\a/2.2)+.55*sin(atan(2.6*(1-\a/2.2)*exp(-\a/2.2)))}); \fill (\a,{1+2.6*\a*exp(-\a/2.2)}) circle (2.7pt);

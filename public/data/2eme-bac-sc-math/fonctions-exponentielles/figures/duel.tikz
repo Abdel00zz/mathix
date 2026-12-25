@@ -1,0 +1,8 @@
+%! vue -0.6:6.6 -0.7:4.3
+%! description {La courbe de x puissance 3 passe devant, puis l’exponentielle la rattrape et la dépasse}
+% etape {Départ : la puissance $\orange{x^3}$ prend de l’avance.} : u=.3 | u=3.9 2.6s ~ lineaire
+% etape {L’exponentielle $\bleu{e^x}$ la rattrape…} : u=4.54 1s ~ lineaire
+% etape {…et la laisse loin derrière.} : u=5.98 1.8s ~ lineaire
+% bilan {Avec une autre puissance, c’est plus long, mais $\bleu{e^x}$ gagne \textbf{toujours}.} : u=5.98
+\draw[gray,->] (-.3,0) -- (6.4,0); \draw[gray,->] (0,-.3) -- (0,4.2); \draw[orange,very thick] plot[variable=\t,domain=0:{\u},samples=60] ({\t},{.01*\t^3}); \draw[blue,very thick] plot[variable=\t,domain=0:{\u},samples=80] ({\t},{.01*exp(\t)}); \draw[gray,dashed] (\u,0) -- (\u,{.01*max(exp(\u),\u^3)});
+\fill[orange] (\u,{.01*\u^3}) circle (3pt); \fill[blue] (\u,{.01*exp(\u)}) circle (3pt); \draw[gray,opacity={(\u>4.6)}] (4.536,.934) circle (.16);

@@ -1,0 +1,8 @@
+%! vue -2.6:2.7 -0.6:4.2
+%! description {La sécante qui passe par le point de hauteur 1 et par un second point tourne vers la tangente quand les deux points se rejoignent}
+% etape {Entre $\bleu{A}$ et $\orange{M}$, la pente est $\frac{e^h-1}h{.}$} : h=1.3
+% etape {$\orange{M}$ se rapproche de $\bleu{A}{.}$} : h=.12 2.4s
+% etape {Même chose en venant de la gauche.} : h=-1.7 .1s | h=-.12 2.4s
+% bilan {La droite s’arrête sur la \textbf{tangente} en $\bleu{A}{.}$} : h=-.02 .8s
+\draw[gray,->] (-2.5,0) -- (2.6,0); \draw[gray,->] (0,-.4) -- (0,4.1); \draw[very thick] plot[variable=\t,domain=-2.4:1.4,samples=70] ({\t},{exp(\t)}); \draw[gray,dashed] (-1.4,-.4) -- (2.6,3.6);
+\draw[orange,very thick] (-1.5,{1-1.5*(exp(\h+.0001)-1)/(\h+.0001)}) -- (1.55,{1+1.55*(exp(\h+.0001)-1)/(\h+.0001)}); \draw[orange,dashed] (\h,0) -- (\h,{exp(\h)}); \fill[orange] (\h,{exp(\h)}) circle (2.8pt); \fill[blue] (0,1) circle (2.8pt); \node[blue,left] at (-.08,1.2) {$A$}; \node[orange,right,opacity={(abs(\h)>.3)}] at ({\h+.05},{exp(\h)-.12}) {$M$}; \node[orange,below,opacity={(abs(\h)>.3)}] at (\h,0) {$h$};

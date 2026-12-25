@@ -1,0 +1,9 @@
+%! vue -0.6:6.3 -0.7:4.2
+%! description {À chaque pas vers la droite, la hauteur de la courbe exponentielle est multipliée par le même nombre}
+% etape {On avance d’un \orange{pas} vers la droite…} : u=1
+% etape {…la hauteur est \bleu{multipliée} par un nombre.} : u=2 1.2s
+% etape {Même pas, \textbf{même} multiplication.} : u=4 2.4s ~ lineaire
+% bilan {Ajouter en bas, c’est \textbf{multiplier} les hauteurs.} : u=4
+\draw[gray,->] (-.3,0) -- (6.2,0); \draw[gray!60,thick] plot[variable=\t,domain=0:5.75,samples=60] ({\t},{.33*exp(.44*\t)});
+\foreach \n in {0,...,4} { \draw[blue,line width=5pt,opacity={borne(\u-\n+1,0,1)}] ({.5+1.25*\n},0) -- ({.5+1.25*\n},{.33*exp(.44*(.5+1.25*\n))}); }
+\foreach \n in {0,...,3} { \draw[orange,thick,->,opacity={borne(\u-\n,0,1)}] ({.6+1.25*\n},-.18) to[bend right=35] ({1.65+1.25*\n},-.18); \node[orange,opacity={borne(\u-\n,0,1)}] at ({1.12+1.25*\n},-.56) {$+h$}; \node[blue,above,opacity={borne(\u-\n,0,1)}] at ({1+1.25*\n},{.33*exp(.44*(1.75+1.25*\n))+.06}) {$\times k$}; }

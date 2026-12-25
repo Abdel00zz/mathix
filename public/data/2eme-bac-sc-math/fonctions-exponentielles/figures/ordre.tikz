@@ -1,0 +1,9 @@
+%! vue -3.2:3.2 -0.65:4.3
+%! description {Deux nombres sur l’axe et leurs hauteurs sur la courbe de l’exponentielle : l’ordre est le même}
+% etape {On place $\bleu{a}\lt\orange{b}{.}$ On lit les deux hauteurs.} : a=-.4, b=.9
+% etape {On les pousse loin à gauche : les hauteurs deviennent minuscules…} : a=-2.8 2s, b=-1.7 2s
+% etape {…mais jamais nulles.} : a=-1.5 1.4s, b=-.3 1.4s
+% bilan {Le plus à droite est \textbf{toujours} le plus haut.} : a=.3 1.6s, b=1.3 1.6s
+\draw[gray,->] (-3.1,0) -- (3.1,0); \draw[gray,->] (0,-.3) -- (0,4.2); \draw[very thick] plot[variable=\t,domain=-3:1.4,samples=70] ({\t},{exp(\t)});
+\draw[blue,line width=2.6pt] (\a,0) -- (\a,{exp(\a)}); \draw[orange,line width=2.6pt] (\b,0) -- (\b,{exp(\b)}); \draw[blue,dashed] (\a,{exp(\a)}) -- (0,{exp(\a)}); \draw[orange,dashed] (\b,{exp(\b)}) -- (0,{exp(\b)});
+\fill[blue] (\a,{exp(\a)}) circle (2.7pt); \fill[orange] (\b,{exp(\b)}) circle (2.7pt); \node[blue,below] at (\a,0) {$a$}; \node[orange,below] at (\b,-.0) {$b$};

@@ -1,0 +1,9 @@
+%! vue -0.4:6.4 -0.6:4.2
+%! description {Une fraction compliquée est la somme de deux fractions simples, empilées l’une sur l’autre}
+% etape {Cette courbe vient d’une fraction \textbf{compliquée}.} : a=2.4, u=0
+% etape {À chaque $x$, sa hauteur se coupe en deux.} : u=1 1.2s
+% etape {} : a=5 2.4s
+% bilan {C’est la somme de deux fractions \bleu{simples} et \orange{faciles}.} : a=3 1.4s
+\draw[gray,->] (-.3,0) -- (6.3,0); \draw[gray,->] (0,-.4) -- (0,4.1);
+\begin{scope} \clip (0,-.1) rectangle (6.2,4); \draw[blue,thick,opacity=\u] plot[variable=\t,domain=.85:6.1,samples=60] ({\t},{1.7/(\t-.4)}); \draw[orange,thick,opacity=\u] plot[variable=\t,domain=.3:6.1,samples=60] ({\t},{3.2/(\t+1.6)}); \draw[very thick] plot[variable=\t,domain=.9:6.1,samples=60] ({\t},{1.7/(\t-.4)+3.2/(\t+1.6)}); \end{scope}
+\draw[blue,line width=5pt,opacity=\u] (\a,0) -- (\a,{1.7/(\a-.4)}); \draw[orange,line width=5pt,opacity=\u] (\a,{1.7/(\a-.4)}) -- (\a,{1.7/(\a-.4)+3.2/(\a+1.6)}); \fill[opacity=\u] (\a,{1.7/(\a-.4)+3.2/(\a+1.6)}) circle (2.7pt);

@@ -3,6 +3,7 @@
   "version": 1,
   "header": {
     "title": "Fonctions exponentielles",
+    "titleAr": "الدوال الأسية",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
     "context": "2BAC Sciences Mathématiques - BIOF"
@@ -30,7 +31,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "La fonction logarithme népérien est strictement croissante et bijective sur son domaine. Sa fonction réciproque permet de définir l'exponentielle népérienne."
+            "Le logarithme répond à « quel exposant ? ». L’exponentielle fait le chemin inverse.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "miroir",
+              "recit": true,
+              "aspect": 1.0294,
+              "legend": "D’où vient la courbe de $\\exp$ ?",
+              "alt": "La courbe de ln se retourne autour de la droite y = x et devient la courbe de l’exponentielle"
+            }
           ],
           "rang": 1
         },
@@ -72,32 +82,48 @@
           "type": "cadre",
           "title": "Attention",
           "body": [
-            "\\textbf{Attention aux domaines.} L'identité $\\ln(e^x)=x$ est valable pour tout réel $x$, tandis que $e^{\\ln x}=x$ exige toujours $x>0$."
+            "$\\ln(e^x)=x$ est vrai pour tout réel $x{.}$ Mais $e^{\\ln x}=x$ exige $x\\gt0{.}$"
           ],
           "rang": 4
         },
         {
           "type": "application",
           "enonce": [
-            "Simplifions $A=\\ln(e^{2x-3})$, $B=e^{\\ln(x+2)}$ et $C=\\ln\\left(e^{-x^2}\\right)$."
-          ],
-          "etapes": [
+            "\\mot{simplifierv}{Simplifier} :",
             {
-              "q": 0,
-              "body": [
-                "L'expression $B$ exige $x+2>0$, donc $x>\\blank[a1]{-2}$. Par réciprocité :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle A=\\blank[a2]{2x-3},\\qquad B=\\blank[a3]{x+2},\\qquad C=\\blank[a4]{-x^2}.$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{A=2x-3,\\quad B=x+2,\\quad C=-x^2}$"
-                }
+              "t": "ol",
+              "items": [
+                "$A=\\ln(e^{2x-3})$",
+                "$B=e^{\\ln(x+2)}$",
+                "$C=\\ln\\left(e^{-x^2}\\right)$"
               ]
             }
           ],
-          "rang": 5
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Utiliser $\\ln(e^X)=X$",
+              "body": [
+                "$A=\\blank[a2]{2x-3}$ pour tout réel $x{.}$"
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Chercher d’abord la condition",
+              "body": [
+                "Il faut $x+2\\gt0$, donc $x\\gt\\blank[a1]{-2}{.}$ Alors $B=\\blank[a3]{x+2}{.}$"
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Utiliser $\\ln(e^X)=X$",
+              "body": [
+                "$C=\\blank[a4]{-x^2}$ pour tout réel $x{.}$"
+              ]
+            }
+          ],
+          "rang": 5,
+          "but": "الدالتان $\\ln$ و $\\exp$ متعاكستان."
         }
       ],
       "titleAr": "تعريف الدالة الأسية"
@@ -111,7 +137,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "La stricte croissance de l'exponentielle permet de comparer directement les exposants. Elle simplifie ainsi les équations et les inéquations élémentaires."
+            "$\\exp$ est strictement croissante. Comparer deux exponentielles, c’est comparer les exposants.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "ordre",
+              "recit": true,
+              "aspect": 1.2929,
+              "legend": "$\\exp$ garde-t-elle l’ordre ?",
+              "alt": "Deux nombres sur l’axe et leurs hauteurs sur la courbe de l’exponentielle : l’ordre est le même"
+            }
           ],
           "rang": 6
         },
@@ -150,41 +185,41 @@
         {
           "type": "application",
           "enonce": [
-            "Résolvons dans $\\mathbb{R}$ :",
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ :",
             {
               "t": "ol",
               "items": [
-                "$e^{2x-1}=e^{x+3}$.",
-                "$e^{x^2-4}=1$.",
-                "$e^{3x-2}<e^{x+4}$."
+                "$e^{2x-1}=e^{x+3}$",
+                "$e^{x^2-4}=1$",
+                "$e^{3x-2}\\lt e^{x+4}$"
               ]
             }
           ],
           "etapes": [
             {
               "q": 1,
+              "titre": "Égaler les exposants",
               "body": [
-                "$2x-1=x+3$, donc $x=\\blank[b1]{4}$."
+                "$2x-1=x+3$, donc $x=\\blank[b1]{4}{.}$"
               ]
             },
             {
               "q": 2,
+              "titre": "Écrire $1=e^0$",
               "body": [
-                "$x^2-4=0$, donc $x\\in\\blank[b2]{\\{-2,2\\}}$."
+                "$x^2-4=0$, donc $S=\\blank[b2]{\\{-2\\,;2\\}}{.}$"
               ]
             },
             {
               "q": 3,
+              "titre": "Garder le sens",
               "body": [
-                "$3x-2<x+4$, donc $x<\\blank[b3]{3}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{x=4,\\quad x\\in\\{-2,2\\},\\quad x<3}$"
-                }
+                "$3x-2\\lt x+4$, donc $x\\lt\\blank[b3]{3}{.}$"
               ]
             }
           ],
-          "rang": 9
+          "rang": 9,
+          "but": "نقارن الأسين مباشرة."
         }
       ],
       "titleAr": "مقارنة عددين أسيين"
@@ -198,7 +233,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Les règles algébriques de l'exponentielle découlent de sa relation avec le logarithme. Elles permettent de simplifier produits, quotients et puissances."
+            "Un pas vers la droite \\textbf{multiplie} la hauteur, et toujours par le même nombre.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "foisplus",
+              "recit": true,
+              "aspect": 1.4082,
+              "legend": "Que fait un pas de plus vers la droite ?",
+              "alt": "À chaque pas vers la droite, la hauteur de la courbe exponentielle est multipliée par le même nombre"
+            }
           ],
           "rang": 10
         },
@@ -255,10 +299,9 @@
             {
               "t": "ol",
               "items": [
-                "Transformer les produits en sommes d'exposants.",
-                "Transformer les quotients en différences d'exposants.",
-                "Transformer les puissances en produits d'exposants.",
-                "Regrouper les termes semblables à la fin."
+                "Un produit : on ajoute les exposants.",
+                "Un quotient : on les soustrait.",
+                "Une puissance : on les multiplie."
               ]
             }
           ],
@@ -267,24 +310,41 @@
         {
           "type": "application",
           "enonce": [
-            "Simplifions $A=e^{2x-1}e^{3-x}$, $B=\\dfrac{e^{3x+2}}{e^{x-1}}$ et $C=(e^{1-2x})^3e^{6x}$."
-          ],
-          "etapes": [
+            "\\mot{simplifierv}{Simplifier} :",
             {
-              "q": 0,
-              "body": [
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle A=e^{\\blank[c1]{x+2}},\\qquad B=e^{\\blank[c2]{2x+3}},\\qquad C=e^{\\blank[c3]{3}}.$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{A=e^{x+2},\\quad B=e^{2x+3},\\quad C=e^3}$"
-                }
+              "t": "ol",
+              "items": [
+                "$A=e^{2x-1}e^{3-x}$",
+                "$B=\\dfrac{e^{3x+2}}{e^{x-1}}$",
+                "$C=(e^{1-2x})^3e^{6x}$"
               ]
             }
           ],
-          "rang": 15
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Ajouter les exposants",
+              "body": [
+                "L’exposant est $(2x-1)+(3-x)$, donc $A=e^{\\blank[c1]{x+2}}{.}$"
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Soustraire les exposants",
+              "body": [
+                "L’exposant est $(3x+2)-(x-1)$, donc $B=e^{\\blank[c2]{2x+3}}{.}$"
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Multiplier, puis ajouter",
+              "body": [
+                "L’exposant est $3(1-2x)+6x$, donc $C=e^{\\blank[c3]{3}}{.}$"
+              ]
+            }
+          ],
+          "rang": 15,
+          "but": "نجمع الأسس أو نطرحها أو نضربها."
         }
       ],
       "titleAr": "الخاصيات الجبرية"
@@ -298,7 +358,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Certaines équations deviennent algébriques après un changement d'inconnue. La condition de positivité de la nouvelle inconnue doit être conservée."
+            "On donne un nom à $e^x$ : l’équation devient un trinôme. Mais ce nom cache une condition.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "hauteur",
+              "recit": true,
+              "aspect": 1.1091,
+              "legend": "Que se passe-t-il si $X$ est négatif ?",
+              "alt": "Une droite horizontale de hauteur X descend : tant que X est positif elle coupe la courbe de l’exponentielle, ensuite plus du tout"
+            }
           ],
           "rang": 16
         },
@@ -321,84 +390,117 @@
         {
           "type": "application",
           "enonce": [
-            "Résolvons $e^{2x}-5e^x+4=0$."
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ : $e^{2x}-5e^x+4=0{.}$"
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Résoudre en $X$",
               "body": [
-                "On pose $X=e^x>0$. L'équation devient $(X-1)(X-4)=0$. Ainsi $X=\\blank[d1]{1}$ ou $X=\\blank[d2]{4}$, donc $x=\\blank[d3]{0}$ ou $x=\\blank[d4]{\\ln4}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{S=\\{0,\\ln4\\}}$"
-                }
+                "\\mot{poser}{On pose} $X=e^x$, avec $X\\gt0{.}$ L’équation devient $X^2-5X+4=0{.}$",
+                "On trouve $X=\\blank[d1]{1}$ ou $X=\\blank[d2]{4}{.}$ Les deux sont positifs."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Revenir à $x$",
+              "body": [
+                "$x=\\blank[d3]{0}$ ou $x=\\blank[d4]{\\ln4}{.}$"
               ]
             }
           ],
-          "rang": 18
+          "rang": 18,
+          "but": "نضع $X=e^x$ مع $X>0$."
         },
         {
           "type": "application",
           "enonce": [
-            "Résolvons $e^{2x}-3e^x+2\\leq0$."
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ : $e^{2x}-3e^x+2\\leq0{.}$"
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Résoudre en $X$",
               "body": [
-                "Avec $X=e^x>0$, on obtient $(X-1)(X-2)\\leq0$, donc $1\\leq X\\leq2$. Ainsi $\\blank[d5]{0\\leq x\\leq\\ln2}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{S=[0,\\ln2]}$"
-                }
+                "Avec $X=e^x$, on obtient $(X-1)(X-2)\\leq0$, donc $1\\leq X\\leq2{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Revenir à $x$",
+              "body": [
+                "$\\ln$ garde l’ordre : $\\blank[d5]{0\\leq x\\leq\\ln2}{.}$"
               ]
             }
           ],
-          "rang": 19
+          "rang": 19,
+          "but": "نضع $X=e^x$ ثم ندرس الإشارة."
         },
         {
           "type": "application",
           "enonce": [
-            "Résolvons $e^x+e^{-x}=\\dfrac52$."
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ : $e^x+e^{-x}=\\dfrac52{.}$"
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Se ramener à un trinôme",
               "body": [
-                "On pose $X=e^x>0$. L'équation devient $2X^2-5X+2=0$, soit $(2X-1)(X-2)=0$. Donc $X=\\blank[d6]{\\frac12}$ ou $X=\\blank[d7]{2}$. Finalement $x=\\blank[d8]{-\\ln2}$ ou $x=\\blank[d9]{\\ln2}$.",
+                "On multiplie par $2e^x$, qui n’est jamais nul. Avec $X=e^x$ :",
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle \\boxed{S=\\{-\\ln2,\\ln2\\}}$"
-                }
+                  "text": "$2X^2-5X+2=0$"
+                },
+                "Donc $X=\\blank[d6]{\\dfrac12}$ ou $X=\\blank[d7]{2}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Revenir à $x$",
+              "body": [
+                "$x=\\blank[d8]{-\\ln2}$ ou $x=\\blank[d9]{\\ln2}{.}$"
               ]
             }
           ],
-          "rang": 20
+          "rang": 20,
+          "but": "نضرب في $e^x$ ثم نضع $X=e^x$."
         },
         {
           "type": "application",
           "enonce": [
-            "Résolvons $e^{2x}-e^{x+1}=0$ et $e^{x+1}=3e^x$."
-          ],
-          "etapes": [
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ :",
             {
-              "q": 0,
-              "body": [
-                "La première équation donne $e^x(e^x-e)=0$. Comme $e^x>0$, on a $x=\\blank[d10]{1}$. La deuxième donne $e=3$ après division par $e^x>0$, ce qui est faux. Elle n'admet \\blank[d11]{aucune solution}.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{S_1=\\{1\\}\\quad\\text{et}\\quad S_2=\\varnothing}$"
-                }
+              "t": "ol",
+              "items": [
+                "$e^{2x}-e^{x+1}=0$",
+                "$e^{x+1}=3e^x$"
               ]
             }
           ],
-          "rang": 21
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Mettre $e^x$ en facteur",
+              "body": [
+                "$e^x(e^x-e)=0$, et $e^x\\neq0{.}$ Donc $x=\\blank[d10]{1}{.}$"
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Diviser par $e^x$",
+              "body": [
+                "On obtient $e=3$, ce qui est faux. L’équation n’a \\blank[d11]{aucune solution}."
+              ]
+            }
+          ],
+          "rang": 21,
+          "but": "نتذكر أن $e^x$ لا تنعدم أبدا."
         },
         {
           "type": "cadre",
           "title": "Attention",
           "body": [
-            "\\textbf{Une exponentielle ne s'annule jamais.} Le facteur $e^x$ peut être éliminé sans créer ni perdre de solution."
+            "Une exponentielle ne s’annule jamais. On peut donc diviser par $e^x$ sans perdre de solution."
           ],
           "rang": 22
         },
@@ -444,7 +546,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "La fonction exponentielle est égale à sa dérivée. Pour une exponentielle composée, la dérivée de l'exposant apparaît comme facteur."
+            "$\\exp$ est sa propre dérivée : la pente de la courbe est égale à sa hauteur.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "pente",
+              "recit": true,
+              "aspect": 1.24,
+              "legend": "Quelle est la pente de la courbe ?",
+              "alt": "La tangente à la courbe de l’exponentielle coupe toujours l’axe une unité avant le point"
+            }
           ],
           "rang": 23
         },
@@ -501,28 +612,57 @@
         {
           "type": "application",
           "enonce": [
-            "Calculons les dérivées de $f(x)=e^{3x-2}$, $g(x)=e^{-x^2}$ et $h(x)=(x^2+1)e^{-x}$."
+            "\\mot{calculer}{Calculer} la \\mot{derivee}{dérivée} de :",
+            {
+              "t": "ol",
+              "items": [
+                "$f(x)=e^{3x-2}$",
+                "$g(x)=e^{-x^2}$",
+                "$h(x)=(x^2+1)e^{-x}$"
+              ]
+            }
           ],
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Dériver l’exposant",
+              "body": [
+                "$u(x)=3x-2$ et $u'(x)=3$, donc $f'(x)=\\blank[e1]{3e^{3x-2}}{.}$"
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Dériver l’exposant",
+              "body": [
+                "$u(x)=-x^2$ et $u'(x)=-2x$, donc $g'(x)=\\blank[e2]{-2xe^{-x^2}}{.}$"
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Dériver un produit",
               "body": [
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle f'(x)=\\blank[e1]{3e^{3x-2}},\\qquad g'(x)=\\blank[e2]{-2xe^{-x^2}},$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle h'(x)=\\blank[e3]{(-x^2+2x-1)e^{-x}}.$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{f'(x)=3e^{3x-2},\\quad g'(x)=-2xe^{-x^2},\\quad h'(x)=(-x^2+2x-1)e^{-x}}$"
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "h'(x)",
+                      "=",
+                      "2x\\,e^{-x}-(x^2+1)e^{-x}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[e3]{(-x^2+2x-1)e^{-x}}"
+                    ]
+                  ]
                 }
               ]
             }
           ],
-          "rang": 27
+          "rang": 27,
+          "but": "نشتق الأس ثم نضرب."
         }
       ],
       "titleAr": "مشتقة الدالة الأسية"
@@ -536,7 +676,7 @@
           "type": "idee",
           "title": "",
           "body": [
-            "La formule de dérivation d'une exponentielle composée donne une famille de primitives immédiates. Une simplification préalable peut rendre le calcul plus direct."
+            "On lit la dérivation à l’envers : si $u'$ est en facteur devant $e^u$, la primitive est immédiate."
           ],
           "rang": 28
         },
@@ -555,22 +695,35 @@
         {
           "type": "application",
           "enonce": [
-            "Déterminons une \\mot{primitive}{primitive} de $f(x)=(2x-3)e^{x^2-3x}$ et de $g(x)=\\dfrac{2x}{x^2+1}e^{\\ln(x^2+1)}$."
-          ],
-          "etapes": [
+            "\\mot{determiner}{Déterminer} une \\mot{primitive}{primitive} sur $\\mathbb R$ de :",
             {
-              "q": 0,
-              "body": [
-                "Pour $u(x)=x^2-3x$, on a $u'(x)=\\blank[f1]{2x-3}$. Une primitive est donc $F(x)=\\blank[f2]{e^{x^2-3x}}$.",
-                "Comme $x^2+1>0$, $e^{\\ln(x^2+1)}=\\blank[f3]{x^2+1}$. Ainsi $g(x)=\\blank[f4]{2x}$ et une primitive est $G(x)=\\blank[f5]{x^2}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{F(x)=e^{x^2-3x}\\quad\\text{et}\\quad G(x)=x^2}$"
-                }
+              "t": "ol",
+              "items": [
+                "$f(x)=(2x-3)e^{x^2-3x}$",
+                "$g(x)=\\dfrac{2x}{x^2+1}\\,e^{\\ln(x^2+1)}$"
               ]
             }
           ],
-          "rang": 30
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Reconnaître $u'e^u$",
+              "body": [
+                "$u(x)=x^2-3x$ et $u'(x)=\\blank[f1]{2x-3}{.}$",
+                "Une primitive est $F(x)=\\blank[f2]{e^{x^2-3x}}{.}$"
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Simplifier d’abord",
+              "body": [
+                "$x^2+1\\gt0$, donc $e^{\\ln(x^2+1)}=\\blank[f3]{x^2+1}{.}$ Il reste $g(x)=\\blank[f4]{2x}{.}$",
+                "Une primitive est $G(x)=\\blank[f5]{x^2}{.}$"
+              ]
+            }
+          ],
+          "rang": 30,
+          "but": "نبسط أولا ثم نتعرف على $u'e^u$."
         }
       ],
       "titleAr": "الدوال الأصلية لـ $u^{\\prime}e^{u}$"
@@ -584,7 +737,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Dans une dérivée factorisée, le facteur exponentiel est toujours strictement positif. Le signe dépend uniquement du facteur algébrique restant."
+            "Une exponentielle est toujours positive : elle ne change jamais le signe d’un produit. On regarde l’autre facteur.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "facteur",
+              "recit": true,
+              "aspect": 1.3208,
+              "legend": "Qui décide du signe de la dérivée ?",
+              "alt": "En haut la courbe d’un produit contenant une exponentielle ; en bas le signe de l’autre facteur décide si la courbe monte ou descend"
+            }
           ],
           "rang": 31
         },
@@ -607,71 +769,130 @@
         {
           "type": "application",
           "enonce": [
-            "Étudions les variations de $f(x)=xe^{-x}$."
+            "\\mot{etudiervar}{Étudier les variations} de $f(x)=xe^{-x}$ sur $\\mathbb R{.}$"
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Dériver et factoriser",
               "body": [
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle f'(x)=e^{-x}-xe^{-x}=(1-x)e^{-x}.$"
-                },
-                "Comme $e^{-x}>0$, le signe de $f'(x)$ est celui de $\\blank[g1]{1-x}$. La fonction est croissante sur $]-\\infty,1]$ puis décroissante sur $[1,+\\infty[$. De plus, $f(1)=\\blank[g2]{\\frac1e}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{f\\text{ admet un maximum }\\frac1e\\text{ en }x=1}$"
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f'(x)",
+                      "=",
+                      "e^{-x}-xe^{-x}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "(\\blank[g1]{1-x})\\,e^{-x}"
+                    ]
+                  ]
                 }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Lire le signe",
+              "body": [
+                "$f$ est croissante sur $\\left]-\\infty\\,;1\\right]$, puis décroissante sur $\\left[1\\,;+\\infty\\right[{.}$ Son maximum est $f(1)=\\blank[g2]{\\dfrac1e}{.}$"
               ]
             }
           ],
-          "rang": 33
+          "rang": 33,
+          "but": "نعمل المشتقة ثم ندرس إشارة العامل الآخر."
         },
         {
           "type": "application",
           "enonce": [
-            "Montrons que $f(x)=\\dfrac{e^x}{1+e^x}$ est \\mot{croissante}{strictement croissante} sur $\\mathbb{R}$ et que $0<f(x)<1$."
-          ],
-          "etapes": [
+            "Soit $f(x)=\\dfrac{e^x}{1+e^x}$ sur $\\mathbb R{.}$",
             {
-              "q": 0,
-              "body": [
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle f'(x)=\\frac{e^x(1+e^x)-e^{2x}}{(1+e^x)^2}=\\blank[g3]{\\frac{e^x}{(1+e^x)^2}}>0.$"
-                },
-                "Donc $f$ est strictement croissante. Comme $e^x>0$ et $1+e^x>e^x$, on a $\\blank[g4]{0<f(x)<1}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{f\\text{ est strictement croissante et }0<f(x)<1}$"
-                }
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $f$ est \\mot{croissante}{strictement croissante}.",
+                "\\mot{encadrer}{Encadrer} $f(x){.}$"
               ]
             }
           ],
-          "rang": 34
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Dériver un quotient",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f'(x)",
+                      "=",
+                      "\\dfrac{e^x(1+e^x)-e^x\\,e^x}{(1+e^x)^2}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[g3]{\\dfrac{e^x}{(1+e^x)^2}}"
+                    ]
+                  ]
+                },
+                "Cette dérivée est strictement positive."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Comparer le numérateur et le dénominateur",
+              "body": [
+                "$e^x\\gt0$ et $e^x\\lt1+e^x$, donc $\\blank[g4]{0\\lt f(x)\\lt1}{.}$"
+              ]
+            }
+          ],
+          "rang": 34,
+          "but": "نشتق خارجا، ثم نقارن البسط بالمقام."
         },
         {
           "type": "application",
           "enonce": [
-            "Étudions les variations de $g(x)=(x-2)e^x$."
+            "\\mot{etudiervar}{Étudier les variations} de $g(x)=(x-2)e^x$ sur $\\mathbb R{.}$"
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Dériver et factoriser",
               "body": [
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle g'(x)=e^x+(x-2)e^x=(x-1)e^x.$"
-                },
-                "Le signe de $g'(x)$ est celui de $\\blank[g5]{x-1}$. La fonction est décroissante sur $]-\\infty,1]$, puis croissante sur $[1,+\\infty[$. Enfin, $g(1)=\\blank[g6]{-e}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{g\\text{ admet un minimum }-e\\text{ en }x=1}$"
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "g'(x)",
+                      "=",
+                      "e^x+(x-2)e^x"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "(\\blank[g5]{x-1})\\,e^x"
+                    ]
+                  ]
                 }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Lire le signe",
+              "body": [
+                "$g$ est décroissante sur $\\left]-\\infty\\,;1\\right]$, puis croissante sur $\\left[1\\,;+\\infty\\right[{.}$ Son minimum est $g(1)=\\blank[g6]{-e}{.}$"
               ]
             }
           ],
-          "rang": 35
+          "rang": 35,
+          "but": "نعمل المشتقة ثم ندرس إشارة العامل الآخر."
         }
       ],
       "titleAr": "دراسة دالة أسية"
@@ -685,7 +906,7 @@
           "type": "idee",
           "title": "",
           "body": [
-            "L'exponentielle possède des comportements simples aux extrémités et au voisinage de zéro. Ces limites servent de modèles pour traiter des expressions plus complexes."
+            "À gauche, la courbe s’écrase sur l’axe. À droite, elle s’envole. Et près de $0$, elle ressemble à une droite."
           ],
           "rang": 36
         },
@@ -709,6 +930,15 @@
           "type": "idee",
           "title": "Limites liées au taux d’accroissement en $0$",
           "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "taux",
+              "recit": true,
+              "aspect": 1.1042,
+              "legend": "Que devient $\\frac{e^h-1}h$ quand $h\\to0$ ?",
+              "alt": "La sécante qui passe par le point de hauteur 1 et par un second point tourne vers la tangente quand les deux points se rejoignent"
+            },
             "Pour tout réel $\\alpha$ :",
             {
               "t": "ul",
@@ -725,12 +955,7 @@
           "type": "cadre",
           "title": "Attention",
           "body": [
-            "\\textbf{Ne pas appliquer la formule mécaniquement.} La limite fondamentale s'écrit :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\displaystyle\\lim_{u \\to 0}\\frac{e^u-1}{u}=1.$"
-            },
-            "Avant de l'utiliser, il faut vérifier que l'expression choisie admet bien pour limite $0$."
+            "Dans $\\dfrac{e^u-1}u$, il faut que $u$ tende vers $0{.}$ On le vérifie avant d’utiliser la formule."
           ],
           "rang": 39
         },
@@ -741,10 +966,9 @@
             {
               "t": "ol",
               "items": [
-                "Identifier une expression $u(x)$ dont la limite au point considéré est égale à $0$.",
-                "Faire apparaître $\\dfrac{e^{u(x)}-1}{u(x)}$.",
-                "Utiliser la limite fondamentale $\\displaystyle\\lim_{u \\to 0}\\dfrac{e^u-1}{u}=1$.",
-                "Multiplier par la limite du facteur restant."
+                "Nommer $u$ l’exposant et vérifier qu’il tend vers $0{.}$",
+                "Faire apparaître $\\dfrac{e^u-1}u{.}$",
+                "Multiplier par la limite du facteur qui reste."
               ]
             }
           ],
@@ -753,45 +977,76 @@
         {
           "type": "application",
           "enonce": [
-            "Calculons $A=\\displaystyle\\lim_{x \\to 0}\\frac{e^{3x}-1}{x}$, $B=\\displaystyle\\lim_{x \\to 0}\\frac{e^{2x}-e^{-x}}{x}$ et $C=\\displaystyle\\lim_{x \\to 2}\\frac{e^x-e^2}{x-2}$."
-          ],
-          "etapes": [
+            "\\mot{calculer}{Calculer} :",
             {
-              "q": 0,
-              "body": [
-                "$A=3\\displaystyle\\lim_{x \\to 0}\\frac{e^{3x}-1}{3x}=\\blank[h1]{3}$. Comme $e^{2x}-e^{-x}=e^{-x}(e^{3x}-1)$, on obtient $B=\\blank[h2]{3}$. Enfin, $C$ est le nombre dérivé en $2$, donc $C=\\blank[h3]{e^2}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{A=3,\\quad B=3,\\quad C=e^2}$"
-                }
+              "t": "ol",
+              "items": [
+                "$A=\\displaystyle\\lim_{x\\to0}\\dfrac{e^{3x}-1}x$",
+                "$B=\\displaystyle\\lim_{x\\to0}\\dfrac{e^{2x}-e^{-x}}x$",
+                "$C=\\displaystyle\\lim_{x\\to2}\\dfrac{e^x-e^2}{x-2}$"
               ]
             }
           ],
-          "rang": 41
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Faire apparaître $3x$",
+              "body": [
+                "$\\dfrac{e^{3x}-1}x=3\\times\\dfrac{e^{3x}-1}{3x}$, donc $A=\\blank[h1]{3}{.}$"
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Mettre $e^{-x}$ en facteur",
+              "body": [
+                "$e^{2x}-e^{-x}=e^{-x}(e^{3x}-1)$, et $e^{-x}\\to1{.}$ Donc $B=\\blank[h2]{3}{.}$"
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Reconnaître un nombre dérivé",
+              "body": [
+                "$C$ est le nombre dérivé de $\\exp$ en $2$ : $C=\\blank[h3]{e^2}{.}$"
+              ]
+            }
+          ],
+          "rang": 41,
+          "but": "نظهر الصيغة المرجعية."
         },
         {
           "type": "application",
           "enonce": [
-            "Calculons $A=\\displaystyle\\lim_{x \\to 0}\\frac{e^{x^2}-1}{x^2}$ et $B=\\displaystyle\\lim_{x \\to 0}\\frac{e^{\\sin x}-1}{x}$."
-          ],
-          "etapes": [
+            "\\mot{calculer}{Calculer} :",
             {
-              "q": 0,
-              "body": [
-                "Avec $u=x^2$, on obtient $A=\\blank[h4]{1}$. De plus :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\frac{e^{\\sin x}-1}{x}=\\frac{e^{\\sin x}-1}{\\sin x}\\times\\frac{\\sin x}{x}.$"
-                },
-                "Les deux facteurs tendent vers $1$, donc $B=\\blank[h5]{1}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{A=1\\quad\\text{et}\\quad B=1}$"
-                }
+              "t": "ol",
+              "items": [
+                "$A=\\displaystyle\\lim_{x\\to0}\\dfrac{e^{x^2}-1}{x^2}$",
+                "$B=\\displaystyle\\lim_{x\\to0}\\dfrac{e^{\\sin x}-1}x$"
               ]
             }
           ],
-          "rang": 42
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Poser $u=x^2$",
+              "body": [
+                "$u$ tend vers $0$, donc $A=\\blank[h4]{1}{.}$"
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Séparer en deux facteurs",
+              "body": [
+                {
+                  "t": "eq",
+                  "text": "$\\dfrac{e^{\\sin x}-1}x=\\dfrac{e^{\\sin x}-1}{\\sin x}\\times\\dfrac{\\sin x}x$"
+                },
+                "Chaque facteur a une limite connue, donc $B=\\blank[h5]{1}{.}$"
+              ]
+            }
+          ],
+          "rang": 42,
+          "but": "نتحقق أن الأس يؤول إلى $0$."
         }
       ],
       "titleAr": "النهايات الأساسية"
@@ -805,7 +1060,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "À l'infini, l'exponentielle croissante domine toute puissance de la variable. Cette idée permet de traiter rapidement plusieurs formes indéterminées."
+            "$x^3$, $x^{10}$, $x^{100}$… peuvent prendre de l’avance. Mais l’exponentielle finit toujours par gagner.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "duel",
+              "recit": true,
+              "aspect": 1.44,
+              "legend": "Qui gagne à l’infini, $x^3$ ou $e^x$ ?",
+              "alt": "La courbe de x puissance 3 passe devant, puis l’exponentielle la rattrape et la dépasse"
+            }
           ],
           "rang": 43
         },
@@ -828,50 +1092,75 @@
         {
           "type": "application",
           "enonce": [
-            "Calculons $A=\\displaystyle\\lim_{x \\to +\\infty}x^4e^{-2x}$, $B=\\displaystyle\\lim_{x \\to -\\infty}x^3e^x$ et $C=\\displaystyle\\lim_{x \\to +\\infty}\\frac{e^{3x}}{x^5}$."
-          ],
-          "etapes": [
+            "\\mot{calculer}{Calculer} :",
             {
-              "q": 0,
-              "body": [
-                "Avec $t=2x$, on obtient $A=\\blank[i1]{0}$. Directement, $B=\\blank[i2]{0}$. Avec $t=3x$, on a $\\frac{e^{3x}}{x^5}=3^5\\frac{e^t}{t^5}$, donc $C=\\blank[i3]{+\\infty}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{A=0,\\quad B=0,\\quad C=+\\infty}$"
-                }
+              "t": "ol",
+              "items": [
+                "$A=\\displaystyle\\lim_{x\\to+\\infty}x^4e^{-2x}$",
+                "$B=\\displaystyle\\lim_{x\\to-\\infty}x^3e^x$",
+                "$C=\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{e^{3x}}{x^5}$"
               ]
             }
           ],
-          "rang": 45
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Changer de variable",
+              "body": [
+                "Avec $t=2x$ : $x^4e^{-2x}=\\dfrac1{16}\\,t^4e^{-t}{.}$ Donc $A=\\blank[i1]{0}{.}$"
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Reconnaître une limite usuelle",
+              "body": [
+                "Directement, $B=\\blank[i2]{0}{.}$"
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Changer de variable",
+              "body": [
+                "Avec $t=3x$ : $\\dfrac{e^{3x}}{x^5}=3^5\\,\\dfrac{e^t}{t^5}{.}$ Donc $C=\\blank[i3]{+\\infty}{.}$"
+              ]
+            }
+          ],
+          "rang": 45,
+          "but": "الدالة الأسية تتغلب على كل قوة."
         },
         {
           "type": "application",
           "enonce": [
-            "Calculons $L=\\displaystyle\\lim_{x \\to +\\infty}\\frac{e^x-x^3}{e^x+x^3}$."
+            "\\mot{calculer}{Calculer} $L=\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{e^x-x^3}{e^x+x^3}{.}$"
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Diviser par le plus fort",
               "body": [
-                "On divise par $e^x$ :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\frac{e^x-x^3}{e^x+x^3}=\\frac{1-x^3e^{-x}}{1+x^3e^{-x}}.$"
-                },
-                "Or :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\displaystyle\\lim_{x \\to +\\infty}x^3e^{-x}=\\blank[i4]{0}.$"
-                },
-                "Donc $L=\\blank[i5]{1}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{L=1}$"
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\dfrac{e^x-x^3}{e^x+x^3}",
+                      "=",
+                      "\\dfrac{1-x^3e^{-x}}{1+x^3e^{-x}}"
+                    ]
+                  ]
                 }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Passer à la limite",
+              "body": [
+                "$x^3e^{-x}$ tend vers $\\blank[i4]{0}$, donc $L=\\blank[i5]{1}{.}$"
               ]
             }
           ],
-          "rang": 46
+          "rang": 46,
+          "but": "نعمل بالحد الأقوى."
         }
       ],
       "titleAr": "الدالة الأسية والقوى"
@@ -885,7 +1174,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "L'exponentielle népérienne permet de définir une puissance réelle pour toute base positive. Les règles algébriques usuelles se déduisent de cette définition."
+            "$2^3$, on sait. Mais $2^{1{,}5}$ ou $2^{\\sqrt2}$ ? L’exponentielle donne un sens à ces nombres.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "relier",
+              "recit": true,
+              "aspect": 1.0101,
+              "legend": "Que veut dire $2^{1{,}5}$ ?",
+              "alt": "Les puissances entières de deux sont des points isolés ; l’exponentielle de base deux les relie"
+            }
           ],
           "rang": 47
         },
@@ -950,24 +1248,41 @@
         {
           "type": "application",
           "enonce": [
-            "Pour $a>0$, simplifions $A=a^{2x-1}a^{3-x}$, $B=\\dfrac{a^{4x}}{a^{x+2}}$ et $C=(a^{x-1})^2a^{2-2x}$."
-          ],
-          "etapes": [
+            "Soit $a\\gt0{.}$ \\mot{simplifierv}{Simplifier} :",
             {
-              "q": 0,
-              "body": [
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle A=a^{\\blank[j1]{x+2}},\\qquad B=a^{\\blank[j2]{3x-2}},\\qquad C=a^{\\blank[j3]{0}}=\\blank[j4]{1}.$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{A=a^{x+2},\\quad B=a^{3x-2},\\quad C=1}$"
-                }
+              "t": "ol",
+              "items": [
+                "$A=a^{2x-1}a^{3-x}$",
+                "$B=\\dfrac{a^{4x}}{a^{x+2}}$",
+                "$C=(a^{x-1})^2a^{2-2x}$"
               ]
             }
           ],
-          "rang": 51
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Ajouter les exposants",
+              "body": [
+                "$A=a^{\\blank[j1]{x+2}}{.}$"
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Soustraire les exposants",
+              "body": [
+                "$B=a^{\\blank[j2]{3x-2}}{.}$"
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Multiplier, puis ajouter",
+              "body": [
+                "L’exposant vaut $2(x-1)+2-2x=\\blank[j3]{0}$, donc $C=\\blank[j4]{1}{.}$"
+              ]
+            }
+          ],
+          "rang": 51,
+          "but": "نفس قواعد الأسس."
         }
       ],
       "titleAr": "الدالة الأسية للأساس a"
@@ -981,7 +1296,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Le signe de la dérivée dépend de la position de la base par rapport à un. Cette position détermine donc le sens de variation de la fonction."
+            "Selon la base, la courbe de $a^x$ monte ou descend. La frontière, c’est $a=1{.}$",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "base",
+              "recit": true,
+              "aspect": 1.3196,
+              "legend": "Que change la base $a$ ?",
+              "alt": "La courbe de a puissance x change de sens quand la base passe sous 1"
+            }
           ],
           "rang": 52
         },
@@ -1034,22 +1358,33 @@
         {
           "type": "application",
           "enonce": [
-            "Résolvons $2^{3x-1}\\leq2^{x+5}$ et $\\left(\\dfrac13\\right)^{2x-1}>\\left(\\dfrac13\\right)^3$."
-          ],
-          "etapes": [
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ :",
             {
-              "q": 0,
-              "body": [
-                "Comme $2>1$, on conserve le sens : $3x-1\\leq x+5$, donc $x\\leq\\blank[k1]{3}$.",
-                "Comme $0<\\dfrac13<1$, le sens s'inverse : $2x-1<3$, donc $x<\\blank[k2]{2}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{x\\leq3\\quad\\text{et}\\quad x<2}$"
-                }
+              "t": "ol",
+              "items": [
+                "$2^{3x-1}\\leq2^{x+5}$",
+                "$\\left(\\dfrac13\\right)^{2x-1}\\gt\\left(\\dfrac13\\right)^3$"
               ]
             }
           ],
-          "rang": 56
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Base plus grande que $1$",
+              "body": [
+                "Le sens est conservé : $3x-1\\leq x+5$, donc $x\\leq\\blank[k1]{3}{.}$"
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Base plus petite que $1$",
+              "body": [
+                "Le sens s’inverse : $2x-1\\lt3$, donc $x\\lt\\blank[k2]{2}{.}$"
+              ]
+            }
+          ],
+          "rang": 56,
+          "but": "نقارن الأساس مع $1$ قبل كل شيء."
         }
       ],
       "titleAr": "مشتقة وتغيرات $a^x$"
@@ -1063,7 +1398,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Les limites d'une exponentielle de base positive se déduisent de sa définition avec l'exponentielle népérienne. Il faut lire simultanément la base et le comportement de l'exposant."
+            "Tous les $5\\,730$ ans, il ne reste que la moitié du carbone $14{.}$ Que reste-t-il à la longue ?",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "carbone",
+              "recit": true,
+              "aspect": 1.5604,
+              "legend": "Le carbone $14$ disparaît-il un jour ?",
+              "alt": "La quantité de carbone 14 est divisée par deux à chaque période : la courbe descend vers zéro"
+            }
           ],
           "rang": 57
         },
@@ -1084,59 +1428,90 @@
         {
           "type": "application",
           "enonce": [
-            "Calculons $A=\\displaystyle\\lim_{x \\to +\\infty}5^{2x-1}$, $B=\\displaystyle\\lim_{x \\to +\\infty}\\left(\\dfrac14\\right)^{x-3}$ et $C=\\displaystyle\\lim_{x \\to -\\infty}3^x$."
-          ],
-          "etapes": [
+            "\\mot{calculer}{Calculer} :",
             {
-              "q": 0,
-              "body": [
-                "On obtient $A=\\blank[l1]{+\\infty}$, $B=\\blank[l2]{0}$ et $C=\\blank[l3]{0}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{A=+\\infty,\\quad B=0,\\quad C=0}$"
-                }
+              "t": "ol",
+              "items": [
+                "$A=\\displaystyle\\lim_{x\\to+\\infty}5^{2x-1}$",
+                "$B=\\displaystyle\\lim_{x\\to+\\infty}\\left(\\dfrac14\\right)^{x-3}$",
+                "$C=\\displaystyle\\lim_{x\\to-\\infty}3^x$"
               ]
             }
           ],
-          "rang": 59
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Base plus grande que $1$, en $+\\infty$",
+              "body": [
+                "$2x-1$ tend vers $+\\infty$, donc $A=\\blank[l1]{+\\infty}{.}$"
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Base plus petite que $1$, en $+\\infty$",
+              "body": [
+                "$x-3$ tend vers $+\\infty$, donc $B=\\blank[l2]{0}{.}$"
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Base plus grande que $1$, en $-\\infty$",
+              "body": [
+                "$C=\\blank[l3]{0}{.}$"
+              ]
+            }
+          ],
+          "rang": 59,
+          "but": "ننظر إلى الأساس ثم إلى الأس."
         },
         {
           "type": "application",
           "enonce": [
-            "Résolvons $2^x+4^x=6$."
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ : $2^x+4^x=6{.}$"
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Résoudre en $X$",
               "body": [
-                "Comme $4^x=(2^x)^2$, on pose $X=2^x>0$. On obtient $X^2+X-6=0$, soit $(X-2)(X+3)=0$. La seule racine positive est $X=\\blank[l4]{2}$. Ainsi $2^x=2$, donc $x=\\blank[l5]{1}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{S=\\{1\\}}$"
-                }
+                "$4^x=(2^x)^2{.}$ Avec $X=2^x\\gt0$ : $X^2+X-6=0$, soit $(X-2)(X+3)=0{.}$",
+                "La seule racine positive est $X=\\blank[l4]{2}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Revenir à $x$",
+              "body": [
+                "$x=\\blank[l5]{1}{.}$"
               ]
             }
           ],
-          "rang": 60
+          "rang": 60,
+          "but": "نلاحظ أن $4^x=(2^x)^2$."
         },
         {
           "type": "application",
           "enonce": [
-            "Déterminons $a>0$ pour que la courbe de $f(x)=a^x$ possède en $x=0$ une \\mot{tangente}{tangente} de pente $2$."
+            "\\mot{determiner}{Déterminer} $a\\gt0$ pour que la courbe de $f(x)=a^x$ ait, au point d’abscisse $0$, une \\mot{tangente}{tangente} de pente $2{.}$"
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Dériver",
               "body": [
-                "On a $f'(x)=(\\ln a)a^x$, donc $f'(0)=\\ln a$. La pente imposée donne $\\ln a=\\blank[l6]{2}$, puis $a=\\blank[l7]{e^2}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{a=e^2}$"
-                }
+                "$f'(x)=(\\ln a)\\,a^x$, donc $f'(0)=\\ln a{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Résoudre",
+              "body": [
+                "$\\ln a=\\blank[l6]{2}$, donc $a=\\blank[l7]{e^2}{.}$"
               ]
             }
           ],
-          "rang": 61
+          "rang": 61,
+          "but": "نحسب $f'(0)$ بدلالة $a$."
         }
       ],
       "titleAr": "نهايات $a^x$"
@@ -1150,7 +1525,7 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Les calculs exponentiels reposent sur quelques conditions indispensables. Les erreurs suivantes doivent être éliminées avant l'examen."
+            "Ces erreurs coûtent des points chaque année. Relis cette liste avant un devoir."
           ],
           "rang": 62
         },
@@ -1161,29 +1536,15 @@
             {
               "t": "ol",
               "items": [
-                "Ne pas écrire $e^{\\ln x}=x$ sans imposer $x>0$.",
-                "Ne pas confondre $\\ln(e^x)=x$ et $e^{\\ln x}=x$.",
-                "Ne jamais transformer $e^{x+y}$ en $e^x+e^y$.",
-                "Ne pas oublier le facteur $u'(x)$ dans la dérivée de $e^{u(x)}$.",
-                "Ne pas chercher le signe de $e^{u(x)}$, toujours strictement positif.",
-                "Conserver $X>0$ après avoir posé $X=e^x$.",
-                "Ne pas utiliser la limite fondamentale si l'exposant ne tend pas vers $0$.",
-                "À $+\\infty$, ne pas oublier que l'exponentielle domine toute puissance.",
-                "Pour comparer $a^x$ et $a^y$, distinguer $a>1$ et $0<a<1$.",
-                "Ne pas définir $a^x$ pour une base négative et un exposant réel quelconque.",
-                "Ne pas écrire $(a^x)'=xa^{x-1}$."
+                "Écrire $e^{x+y}=e^x+e^y$ : c’est faux, on \\textbf{multiplie}.",
+                "Oublier $u'$ dans la dérivée de $e^u{.}$",
+                "Oublier $X\\gt0$ après avoir posé $X=e^x{.}$",
+                "Garder le sens d’une inégalité quand la base est plus petite que $1{.}$",
+                "Écrire $(a^x)'=xa^{x-1}$ : cette règle est pour $x^n$, pas pour $a^x{.}$"
               ]
             }
           ],
           "rang": 63
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "La maîtrise vient d'un entraînement régulier : « C'est en forgeant que l'on devient forgeron. »"
-          ],
-          "rang": 64
         }
       ],
       "titleAr": "أخطاء يجب تجنبها",
