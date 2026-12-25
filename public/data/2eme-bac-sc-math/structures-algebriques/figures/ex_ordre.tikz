@@ -1,0 +1,18 @@
+% triangle : à gauche r puis s, à droite s puis r ; sommets repérés par trois points de couleur
+%! vue -3.05:3.05 -1.5:2.05
+% etape {Deux triangles identiques.} : a=0, s=1, b=0, t=1
+% etape {À gauche : \bleu{tourner}. À droite : \orange{retourner}.} : a=120 1.5s, t=-1 1.5s
+% bilan {On échange les deux gestes : \textbf{le résultat diffère}.} : s=-1 1.5s, b=120 1.5s
+\begin{tikzpicture}[scale=1]
+%! calcule e = \a
+\begin{scope}[shift={(-1.55,0)}]
+\draw[blue,thick] ({\s*1.15*cos(90+\a)},{1.15*sin(90+\a)}) -- ({\s*1.15*cos(210+\a)},{1.15*sin(210+\a)}) -- ({\s*1.15*cos(330+\a)},{1.15*sin(330+\a)}) -- cycle;
+\fill[blue] ({\s*1.15*cos(90+\a)},{1.15*sin(90+\a)}) circle (4pt); \fill[orange] ({\s*1.15*cos(210+\a)},{1.15*sin(210+\a)}) circle (4pt); \fill ({\s*1.15*cos(330+\a)},{1.15*sin(330+\a)}) circle (4pt);
+\node at (0,1.75) {$s\circ r$};
+\end{scope}
+\begin{scope}[shift={(1.55,0)},rotate=\b]
+\draw[blue,thick] (0,1.15) -- ({-.996*\t},-.575) -- ({.996*\t},-.575) -- cycle;
+\fill[blue] (0,1.15) circle (4pt); \fill[orange] ({-.996*\t},-.575) circle (4pt); \fill ({.996*\t},-.575) circle (4pt);
+\end{scope}
+\node at (1.55,1.75) {$r\circ s$};
+\end{tikzpicture}
