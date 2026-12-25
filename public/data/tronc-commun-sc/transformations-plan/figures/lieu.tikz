@@ -1,0 +1,14 @@
+%! vue -0.5:6.2 -2.1:2.1
+%! description {Un point M tourne sur un cercle ; le milieu I de [AM] trace un cercle deux fois plus petit}
+%! calcule X = 4.2+1.8*cos(a)
+%! calcule Y = 1.8*sin(a)
+% etape {$M$ tourne sur le cercle de centre $O{.}$} : a=0, t=0 | a=70 1.6s
+% etape {$\bleu{I}$ est le milieu de $[AM]$ : $\overrightarrow{AI}=\frac12\,\overrightarrow{AM}{.}$} : p=1 1s
+% etape {$M$ fait un tour : que dessine $\bleu{I}$ ?} : a=430 5s ~ lineaire
+% bilan {$\bleu{I}$ dessine un cercle \textbf{deux fois plus petit}.} : k=1 0.8s
+\draw[thick] (4.2,0) circle (1.8);
+\draw[blue,very thick] plot[domain=0:{max(0,min(360,\a-70))},samples=80,variable=\u] ({2.1+.9*cos(\u+70)},{.9*sin(\u+70)});
+\draw[gray,dashed] (0,0) -- (4.2,0); \draw[thick] (0,0) -- (\X,\Y);
+\fill (0,0) circle (2.4pt) node[below] {$A$}; \fill (4.2,0) circle (2pt) node[below] {$O$}; \fill[opacity=\k] (2.1,0) circle (2pt); \node[below,opacity=\k] at (2.1,0) {$O'$};
+\fill (\X,\Y) circle (2.4pt); \node at ({4.2+2.1*cos(\a)},{2.1*sin(\a)-.02}) {}; \node at ({4.2+1.45*cos(\a)},{1.45*sin(\a)}) {$M$};
+\fill[blue,opacity=\p] ({\X/2},{\Y/2}) circle (2.8pt); \node[blue,opacity=\p] at ({2.1+1.22*cos(\a)},{1.22*sin(\a)}) {$I$};

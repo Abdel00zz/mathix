@@ -1,0 +1,14 @@
+%! vue -0.85:5.5 -1.05:3.75
+%! description {Un diagramme en bâtons dont chaque barre monte sur la précédente ; la treizième valeur est dans la barre du 2}
+% etape {$25$ élèves : combien de livres ont-ils lus ?} : c=0, m=0 | a=1 1.6s
+% etape {On pose chaque barre \textbf{au-dessus} de la précédente.} : c=1 2.4s
+% etape {On cherche la $\orange{13^{\mathrm e}}$ valeur : on lit à la hauteur $13{.}$} : m=1 1.4s
+% bilan {Elle est dans la barre du $\orange{2}{.}$} : k=1 0.8s
+\begin{tikzpicture}[x=.95cm,y=.125cm]
+\foreach \i/\n/\b in {0/3/0, 1/6/3, 2/8/9, 3/5/17, 4/3/22} { \draw[fill=blue!18,opacity={etale(\a,\i,5)}] ({\i+.1},{\b*\c}) rectangle ++(.7,\n); \node[below] at ({\i+.45},0) {$\i$}; }
+\draw[orange,very thick,fill=orange!35,opacity=\k] (2.1,9) rectangle ++(.7,8);
+\draw[->] (0,0) -- (5.3,0); \draw[->] (0,0) -- (0,28);
+\foreach \y in {9,17,25} { \draw (-.06,\y) -- (.06,\y); \node[left] at (0,\y) {$\y$}; }
+\draw[orange,thick,dashed,trace=\m] (0,13) -- (2.45,13) -- (2.45,0); \node[orange,left,opacity=\m] at (0,13) {$13$};
+\node at (2.6,-6) {nombre de livres};
+\end{tikzpicture}

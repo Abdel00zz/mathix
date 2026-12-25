@@ -1,0 +1,12 @@
+%! vue -1.0:5.0 -0.9:3.6
+%! description {Deux barres 96 et 98 ; quand l’axe part de 94, la seconde paraît deux fois plus haute}
+%! calcule p = 3*(96-s)/(98-s)
+% etape {$B$ paraît \textbf{deux fois} plus grand que $A{.}$} : s=94 | a=1 1.2s
+% etape {Mais l’axe commence à $\orange{94}$ !} : o=1 1s
+% etape {On le fait partir de $\orange{0}{.}$} : s=0 3s
+% bilan {$96$ et $98$ sont \textbf{presque égaux}.} : k=1 0.8s
+\draw[->] (0,0) -- (0,3.5); \draw[thick] (-.15,0) -- (4.6,0);
+\draw[blue,thick,fill=blue!18,opacity=\a] (.8,0) rectangle (1.9,\p); \draw[blue,thick,fill=blue!18,opacity=\a] (2.8,0) rectangle (3.9,3);
+\node[below] at (1.35,0) {$A$}; \node[below] at (3.35,0) {$B$};
+\node[blue,above,opacity=\a] at (1.35,\p) {$96$}; \node[blue,above,opacity=\a] at (3.35,3) {$98$};
+\node[orange,left] at (-.15,0) {$\num[precision=0]{\s}$}; \draw[orange,thick,opacity=\o] (-.5,0) circle (9pt);

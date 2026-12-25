@@ -1,0 +1,12 @@
+%! vue -0.4:6.1 -0.6:3.7
+%! description {Deux points M et N et leurs images ; le vecteur M prime N prime vaut k fois le vecteur MN}
+% etape {$h$ envoie $M$ en $M'$ et $N$ en $N'{.}$} : i=0, v=0, w=0 | i=1 1.8s
+% etape {On compare $\orange{\overrightarrow{MN}}$ et $\bleu{\overrightarrow{M'N'}}{.}$} : v=1 1.2s
+% etape {On soustrait : le facteur $k$ sort.} : w=1 1.2s
+% bilan {Il reste $k$ et $\orange{\overrightarrow{MN}}$ : \textbf{le centre a disparu}.} : k=1 0.8s
+\draw[gray,trace=\i] (0,.4) -- (5.2,0); \draw[gray,trace=\i] (0,.4) -- (4.0,3.2);
+\draw[orange,very thick,->,trace=\v] (2.6,.2) -- (2,1.8); \draw[blue,very thick,->,trace=\v] (5.2,0) -- (4,3.2);
+\fill (0,.4) circle (2.4pt); \node[below] at (0,.4) {$\Omega$};
+\fill (2.6,.2) circle (2.2pt) node[below] {$M$}; \fill (2,1.8) circle (2.2pt) node[above left] {$N$};
+\fill[blue,opacity=\i] (5.2,0) circle (2.4pt); \node[blue,below,opacity=\i] at (5.2,0) {$M'$}; \fill[blue,opacity=\i] (4,3.2) circle (2.4pt); \node[blue,right,opacity=\i] at (4.1,3.2) {$N'$};
+\node[opacity=\w,ecris=\w] at (1.1,3.1) {$k\,\overrightarrow{\Omega N}-k\,\overrightarrow{\Omega M}$};

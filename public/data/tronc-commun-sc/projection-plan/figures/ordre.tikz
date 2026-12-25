@@ -1,0 +1,13 @@
+%! vue -0.1:6.1 -0.65:3.4
+%! description {M est au tiers de AB ; N est d’abord du mauvais côté de A, puis au tiers de AC}
+% etape {$AM=\frac13AB$ et $AN=\frac13AC{,}$ pourtant…} : n=-.3333 | t=1 1.2s
+% etape {…$N$ n’est pas du même côté de $A$ que $C{.}$} : c=1 1s
+% etape {On le remet du bon côté.} : n=.3333 2.2s
+% bilan {\textbf{Même coefficient} $\frac13$ des deux côtés : $(MN)\parallel(BC)$} : k=1 0.8s
+\draw[gray] (5.6,0) -- (1.6,2.9333);
+\draw[very thick] (2.6,2.2) -- (.4,0) -- (5.6,0) -- cycle;
+\draw[blue,very thick,trace=\t] (1.8667,1.4667) -- ({2.6+3*\n},{2.2-2.2*\n});
+\fill (1.8667,1.4667) circle (2.4pt) node[left] {$M$};
+\fill[orange] ({2.6+3*\n},{2.2-2.2*\n}) circle (2.6pt); \node[orange,above right=1pt] at ({2.6+3*\n},{2.2-2.2*\n}) {$N$};
+\draw[orange,opacity={\c*(1-\k)*(\n<0)}] ({2.6+3*\n},{2.2-2.2*\n}) circle (7pt);
+\node[above right] at (2.7,2.15) {$A$}; \node[below] at (.4,0) {$B$}; \node[below] at (5.6,0) {$C$};

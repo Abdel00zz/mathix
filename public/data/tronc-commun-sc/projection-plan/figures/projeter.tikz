@@ -1,0 +1,13 @@
+%! vue -0.5:6.5 -0.85:3.5
+%! description {Un point M glisse parallèlement à une droite Delta jusqu’à la droite D ; il s’arrête en M prime}
+% etape {$(\Delta)$ donne la \textbf{direction} à suivre.} : p=0, m=0 | d=1 1.2s
+% etape {Par $M{,}$ on trace la parallèle à $(\Delta){.}$} : p=1 1.4s
+% etape {$M$ glisse jusqu’à $(D)$ : c’est \bleu{$M'$}.} : m=1 1.8s
+% bilan {Un point $P$ de $(D)$ ne bouge pas : $P'=P{.}$} : k=1 0.8s
+\draw[thick] (-.3,0) -- (6.3,0); \node[below] at (6,0) {$(D)$};
+\draw[thick,orange,trace=\d] (4.1,-.6) -- (5.9,3); \node[right,orange] at (5.75,2.6) {$(\Delta)$};
+\draw[gray,dashed,trace=\p] (2.9,3) -- (1.25,-.3);
+\fill (2.6,2.4) circle (2pt) node[left] {$M$};
+\fill[blue,opacity={\m>0}] ({2.6-1.2*\m},{2.4-2.4*\m}) circle (2.4pt); \node[below,blue,opacity=\m] at (1.4,0) {$M'$};
+\fill (3.4,0) circle (2pt); \node[above,opacity=1] at (3.4,0.02) {$P$};
+\draw[blue,thick,opacity=\k,pulse=\k] (3.4,0) circle (5pt);

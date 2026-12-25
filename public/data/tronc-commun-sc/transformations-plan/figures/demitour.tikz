@@ -1,0 +1,16 @@
+%! vue -0.4:6.2 -0.7:3.7
+%! description {Un triangle fait un demi-tour autour du point O ; O devient le milieu de chaque segment MM prime}
+%! calcule c = cos(a)
+%! calcule s = sin(a)
+% etape {On garde le point $O$ fixe.} : a=0, f=0 | u=1 .8s
+% etape {Le triangle fait un \textbf{demi-tour} autour de $O{.}$} : a=180 2.6s
+% etape {$O$ est au milieu de $[AA']{,}$ de $[BB']$ et de $[CC']{.}$} : f=1 1.4s
+% bilan {$O$ est le \textbf{milieu} de tous les segments $[MM']{.}$} : k=1 0.8s
+\begin{scope}[shift={(2.9,1.5)}]
+\draw[very thick] (-2.7,-1.4) -- (-.5,-1.6) -- (-1.5,.4) -- cycle;
+\draw[blue,very thick,fill=blue!12,opacity={\a>0}] ({-2.7*\c+1.4*\s},{-2.7*\s-1.4*\c}) -- ({-.5*\c+1.6*\s},{-.5*\s-1.6*\c}) -- ({-1.5*\c-.4*\s},{-1.5*\s+.4*\c}) -- cycle;
+\foreach \x/\y in {-2.7/-1.4,-.5/-1.6,-1.5/.4} \draw[gray,dashed,trace=\f] (\x,\y) -- (-\x,-\y);
+\fill[orange,pulse=\u] (0,0) circle (2.6pt); \node[orange,above=3pt] at (0,0) {$O$};
+\node[left] at (-2.7,-1.4) {$A$}; \node[below] at (-.5,-1.6) {$B$}; \node[above] at (-1.5,.4) {$C$};
+\node[blue,right,opacity=\f] at (2.7,1.4) {$A'$}; \node[blue,above,opacity=\f] at (.5,1.6) {$B'$}; \node[blue,below,opacity=\f] at (1.5,-.4) {$C'$};
+\end{scope}

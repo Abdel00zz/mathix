@@ -1,0 +1,11 @@
+%! vue -0.4:6.2 -0.8:2.9
+%! description {Deux segments de même longueur dont les projetés n’ont pas la même longueur}
+% etape {$AB=EF$ : les deux bâtons ont la même longueur.} : a=0 | s=1 1.2s
+% etape {On les projette sur $(D){.}$} : a=1 1.8s
+% bilan {$A'B'\neq E'F'$ : une projection \textbf{change} les longueurs.} : k=1 0.8s
+\draw[thick] (-.2,0) -- (6,0);
+\draw[blue,ultra thick,trace=\s] (.4,1.4) -- (2.4,1.4); \draw[orange,ultra thick,trace=\s] (4,.8) -- (5.2,2.4);
+\foreach \x/\y in {.4/1.4,2.4/1.4,4/.8,5.2/2.4} \draw[gray,dashed,trace=\a] (\x,\y) -- (\x,0);
+\draw[blue,ultra thick,opacity=\a] (.4,0) -- (2.4,0); \draw[orange,ultra thick,opacity=\a] (4,0) -- (5.2,0);
+\node[above] at (.4,1.4) {$A$}; \node[above] at (2.4,1.4) {$B$}; \node[left] at (4,.8) {$E$}; \node[above] at (5.2,2.4) {$F$};
+\node[below,opacity=\a] at (.4,0) {$A'$}; \node[below,opacity=\a] at (2.4,0) {$B'$}; \node[below,opacity=\a] at (4,0) {$E'$}; \node[below,opacity=\a] at (5.2,0) {$F'$};

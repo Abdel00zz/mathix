@@ -3,9 +3,10 @@
   "version": 1,
   "header": {
     "title": "Statistiques",
+    "titleAr": "الإحصاء",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "Tronc Commun Scientifique"
+    "context": "Tronc commun scientifique"
   },
   "accueil": {
     "intro": [
@@ -20,28 +21,717 @@
       "alt": "Stade plein"
     }
   },
+  "lexique": [
+    {
+      "key": "caractere",
+      "term": "Caractère",
+      "arabic": "ميزة إحصائية",
+      "definition": "Ce qu’on étudie sur chaque individu : une note, une taille, une couleur.",
+      "definitionAr": "ما ندرسه لدى كل فرد: نقطة، قامة، لون."
+    },
+    {
+      "key": "effectif",
+      "term": "Effectif",
+      "arabic": "حصيص",
+      "definition": "Le nombre de fois où une valeur apparaît.",
+      "definitionAr": "عدد مرات ظهور القيمة."
+    },
+    {
+      "key": "serie",
+      "term": "Série statistique",
+      "arabic": "متسلسلة إحصائية",
+      "definition": "L’ensemble des valeurs relevées avec leurs effectifs.",
+      "definitionAr": "مجموعة القيم المسجلة مع حصيصاتها."
+    }
+  ],
   "sections": [
     {
       "id": "a",
-      "title": "Paramètres de position",
-      "court": "Paramètres de position",
+      "court": "Effectifs et fréquences",
+      "title": "Effectifs, fréquences et effectifs cumulés",
+      "titleAr": "الحصيصات والترددات والحصيصات المتراكمة",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
+            "On demande à $25$ élèves combien de livres ils ont lus cette année. Une liste de $25$ nombres se lit mal ; un tableau, tout de suite."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Vocabulaire",
+          "titleAr": "مصطلحات",
+          "body": [
+            "Les élèves forment la \\textbf{population}. Le nombre de livres est le \\terme{caractere}{caractère} étudié.",
             {
               "t": "ul",
               "items": [
-                "\\textbf{Moyenne} $\\bar{x}$ : Somme des valeurs pondérées par les effectifs divisée par l'effectif total.",
-                "\\textbf{Mode} : Valeur du caractère ayant le plus grand effectif.",
-                "\\textbf{Médiane} $M_e$ : Valeur qui partage la série en deux groupes de même effectif."
+                "L’\\terme{effectif}{effectif} $n_i$ d’une valeur $x_i$ est le nombre de fois où elle apparaît.",
+                "L’effectif total $N$ est la \\blank[t1]{somme} des effectifs.",
+                "La \\textbf{fréquence} d’une valeur est $f_i=\\blank[t2]{\\dfrac{n_i}{N}}$."
+              ]
+            },
+            "En ajoutant toutes les fréquences, on trouve toujours $\\blank[t3]{1}$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Effectif cumulé croissant",
+          "titleAr": "الحصيص المتراكم التزايدي",
+          "body": [
+            "L’effectif cumulé d’une valeur additionne son effectif et ceux des valeurs plus \\blank[t4]{petites}.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "cumuler",
+              "recit": true,
+              "aspect": 1.3229,
+              "legend": "À quoi sert de cumuler ?",
+              "alt": "Un diagramme en bâtons dont chaque barre monte sur la précédente ; la treizième valeur tombe dans la barre du 2"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Voici les réponses des $25$ élèves.",
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "Effectif $n_i$",
+                  "$3$",
+                  "$6$",
+                  "$8$",
+                  "$5$",
+                  "$3$"
+                ]
+              ],
+              "head": [
+                "Livres lus $x_i$",
+                "$0$",
+                "$1$",
+                "$2$",
+                "$3$",
+                "$4$"
+              ]
+            },
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{calculer}{Calculer} la fréquence de la valeur $2$, en pourcentage.",
+                "\\mot{dresser}{Dresser} la ligne des effectifs cumulés croissants.",
+                "Combien d’élèves ont lu au plus deux livres ?"
+              ]
+            }
+          ],
+          "but": "نقسم الحصيص على الحصيص الإجمالي، ثم نجمع الحصيصات خطوة خطوة.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Diviser par l’effectif total",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f=\\dfrac{8}{25}=0{,}32=\\blank[t5]{32\\,\\%}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Additionner de gauche à droite",
+              "body": [
+                {
+                  "t": "table",
+                  "rows": [
+                    [
+                      "Cumulé",
+                      "$3$",
+                      "$9$",
+                      "$17$",
+                      "$\\blank[t6]{22}$",
+                      "$\\blank[t7]{25}$"
+                    ]
+                  ],
+                  "head": [
+                    "$x_i$",
+                    "$0$",
+                    "$1$",
+                    "$2$",
+                    "$3$",
+                    "$4$"
+                  ]
+                },
+                "Le dernier nombre est l’effectif total : c’est une vérification."
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Lire le tableau",
+              "body": [
+                "« Au plus deux » veut dire $0$, $1$ ou $2$ livres. L’effectif cumulé de $2$ répond : \\blank[t8]{$17$} élèves."
               ]
             }
           ]
         }
       ]
+    },
+    {
+      "id": "b",
+      "court": "Moyenne, médiane, mode",
+      "title": "Paramètres de position : moyenne, médiane et mode",
+      "titleAr": "وسيطات الوضع",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "On veut résumer toute une série par un seul nombre. Trois réponses sont possibles."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Moyenne",
+          "titleAr": "المعدل الحسابي",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "niveler",
+              "recit": true,
+              "aspect": 1.5,
+              "legend": "Que fait la moyenne ?",
+              "alt": "Quatre colonnes de hauteurs différentes sont égalisées à la hauteur 5"
+            },
+            "La moyenne partage le total en parts égales. Chaque valeur compte autant de fois que son effectif.",
+            {
+              "t": "eq",
+              "text": "$m=\\dfrac{n_1x_1+n_2x_2+\\dots+n_px_p}{\\blank[t9]{N}}$",
+              "encadre": true
+            },
+            "Quand les valeurs sont rangées dans des classes, on remplace chaque classe par son \\blank[t10]{centre}."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Médiane",
+          "titleAr": "القيمة الوسطية",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "ranger",
+              "recit": true,
+              "aspect": 3.1905,
+              "legend": "Comment trouver le milieu d’une série ?",
+              "alt": "Sept nombres sont rangés, puis barrés deux à deux depuis les extrémités ; il reste la médiane"
+            },
+            "On range les $N$ valeurs dans l’ordre croissant.",
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "$N$ impair",
+                  "la valeur de rang $\\blank[t11]{\\dfrac{N+1}2}$"
+                ],
+                [
+                  "$N$ pair",
+                  "la \\blank[t12]{moyenne} des deux valeurs centrales"
+                ]
+              ],
+              "head": [
+                "Effectif total",
+                "Médiane"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Mode",
+          "titleAr": "المنوال",
+          "body": [
+            "Le mode est la valeur qui a le plus grand \\blank[t13]{effectif}. Avec des classes, on parle de \\textbf{classe modale}."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On reprend les $25$ élèves : les valeurs $0$, $1$, $2$, $3$, $4$ ont pour effectifs $3$, $6$, $8$, $5$, $3$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{calculer}{Calculer} le nombre moyen de livres lus.",
+                "\\mot{determiner}{Déterminer} la médiane et le mode."
+              ]
+            }
+          ],
+          "but": "نضرب كل قيمة في حصيصها، ثم نبحث عن رتبة القيمة الوسطية.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Additionner les produits",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "m",
+                      "=",
+                      "\\dfrac{3\\times0+6\\times1+8\\times2+5\\times3+3\\times4}{25}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{\\blank[t14]{49}}{25}=\\blank[t15]{1{,}96}"
+                    ]
+                  ]
+                },
+                "Un élève a lu presque deux livres en moyenne."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Chercher le rang du milieu",
+              "body": [
+                "$N=25$ est impair. La valeur du milieu est la \\blank[t16]{$13$}$^{\\text{e}}$, car il y en a $12$ avant et $12$ après.",
+                "Les effectifs cumulés sont $3$, $9$, $17$ : la $13^{\\text{e}}$ valeur est $\\blank[t17]{2}$. La médiane vaut $2$.",
+                "Le plus grand effectif est $8$ : le mode est aussi $2$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "Une seule valeur extrême suffit à déplacer la moyenne.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "ex_salaires",
+              "recit": true,
+              "aspect": 2.3061,
+              "legend": "Qui résiste à un très gros salaire ?",
+              "alt": "Des salaires sur un axe ; un salaire très élevé déplace la moyenne, mais pas la médiane"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On a noté la durée du trajet, en minutes, de $40$ élèves.",
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "Effectif",
+                  "$8$",
+                  "$14$",
+                  "$12$",
+                  "$6$"
+                ]
+              ],
+              "head": [
+                "Durée",
+                "$[0\\,;10[$",
+                "$[10\\,;20[$",
+                "$[20\\,;30[$",
+                "$[30\\,;40[$"
+              ]
+            },
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{determiner}{Déterminer} la classe modale.",
+                "\\mot{calculer}{Calculer} une valeur approchée de la durée moyenne.",
+                "Dans quelle classe se trouve la médiane ?"
+              ]
+            }
+          ],
+          "but": "نعوض كل صنف بمركزه، ثم نحسب المعدل كالمعتاد.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Lire le plus grand effectif",
+              "body": [
+                "Le plus grand effectif est $14$. La classe modale est \\blank[t18]{$[10\\,;20[$}."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Prendre les centres des classes",
+              "body": [
+                "Les centres sont $5$, $15$, $\\blank[t19]{25}$ et $35$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "m",
+                      "=",
+                      "\\dfrac{8\\times5+14\\times15+12\\times25+6\\times35}{40}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{760}{40}=\\blank[t20]{19}"
+                    ]
+                  ]
+                },
+                "La durée moyenne est d’environ $19$ minutes."
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Cumuler jusqu’à la moitié",
+              "body": [
+                "La moitié de $40$ est $20$. Les effectifs cumulés sont $8$, puis $\\blank[t21]{22}$ : on dépasse $20$ dans la deuxième classe.",
+                "La médiane est dans $[10\\,;20[$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "court": "Variance et écart type",
+      "title": "Paramètres de dispersion : variance et écart type",
+      "titleAr": "وسيطات التشتت",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Deux élèves peuvent avoir la même moyenne sans se ressembler du tout. Il faut un second nombre.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "dispersion",
+              "recit": true,
+              "aspect": 2.3846,
+              "legend": "Même moyenne : mêmes élèves ?",
+              "alt": "Deux séries de cinq notes de même moyenne 10 ; la première est serrée, la seconde est étalée"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Écart moyen",
+          "titleAr": "الانحراف المتوسط",
+          "body": [
+            "On calcule la moyenne des \\blank[t22]{distances} à la moyenne $m$ :",
+            {
+              "t": "eq",
+              "text": "$e=\\dfrac{n_1\\lvert x_1-m\\rvert+\\dots+n_p\\lvert x_p-m\\rvert}{N}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Variance",
+          "titleAr": "المغايرة",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "carres",
+              "recit": true,
+              "aspect": 1.4419,
+              "legend": "Que mesure la variance ?",
+              "alt": "Quatre valeurs de moyenne 4 ; un carré est construit sur chaque écart, et la variance est l’aire moyenne"
+            },
+            "La variance est la moyenne des \\blank[t23]{carrés} des écarts à la moyenne.",
+            {
+              "t": "eq",
+              "text": "$V=\\dfrac{n_1(x_1-m)^2+\\dots+n_p(x_p-m)^2}{N}$",
+              "encadre": true
+            },
+            "Pour calculer plus vite, on développe et on obtient :",
+            {
+              "t": "eq",
+              "text": "$V=\\dfrac{n_1x_1^2+\\dots+n_px_p^2}{N}-\\blank[t24]{m^2}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Écart type",
+          "titleAr": "الانحراف الطرازي",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$\\sigma=\\blank[t25]{\\sqrt V}$",
+              "encadre": true
+            },
+            "L’écart type a la même \\blank[t26]{unité} que les valeurs. Plus il est petit, plus la série est regroupée autour de sa moyenne."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Sur cinq devoirs, Aya obtient $8$, $9$, $10$, $11$, $12$ et Ilyas obtient $4$, $7$, $10$, $13$, $16$. Leurs moyennes valent $10$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{calculer}{Calculer} la variance et l’écart type de chaque série.",
+                "Qui est le plus régulier ?"
+              ]
+            }
+          ],
+          "but": "نحسب مربعات الانحرافات عن المعدل، ثم معدلها، ثم الجذر المربع.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Élever les écarts au carré pour Aya",
+              "body": [
+                "Les écarts à $10$ sont $-2$, $-1$, $0$, $1$, $2$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "V_A",
+                      "=",
+                      "\\dfrac{4+1+0+1+4}{5}=\\blank[t27]{2}\\text{, donc }\\sigma_A=\\sqrt2\\approx1{,}4"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 1,
+              "titre": "Refaire le calcul pour Ilyas",
+              "body": [
+                "Les écarts sont $-6$, $-3$, $0$, $3$, $6$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "V_I",
+                      "=",
+                      "\\dfrac{36+9+0+9+36}{5}=\\blank[t28]{18}\\text{, donc }\\sigma_I=\\sqrt{18}\\approx4{,}2"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Comparer les écarts types",
+              "body": [
+                "$\\sigma_A\\lt\\sigma_I$ : les notes d’\\blank[t29]{Aya} sont plus proches de la moyenne. La série d’Aya est la plus régulière."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On reprend les livres lus : valeurs $0$, $1$, $2$, $3$, $4$, effectifs $3$, $6$, $8$, $5$, $3$ et moyenne $1{,}96$.",
+            "\\mot{calculer}{Calculer} la variance avec la seconde formule, puis l’écart type."
+          ],
+          "but": "نحسب معدل المربعات، ثم نطرح منه مربع المعدل.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Calculer la moyenne des carrés",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\dfrac{3\\times0+6\\times1+8\\times4+5\\times9+3\\times16}{25}",
+                      "=",
+                      "\\dfrac{\\blank[t30]{131}}{25}=5{,}24"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Soustraire le carré de la moyenne",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "V",
+                      "=",
+                      "5{,}24-(1{,}96)^2=\\blank[t31]{1{,}3984}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\sigma=\\sqrt V\\approx\\blank[t32]{1{,}2}$"
+                  ]
+                },
+                "La plupart des élèves sont à un peu plus d’un livre de la moyenne."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "court": "Lire et comparer",
+      "title": "Lire un graphique et comparer deux séries",
+      "titleAr": "قراءة مبيان ومقارنة متسلسلتين",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Un graphique convainc plus vite qu’un tableau. Il peut aussi tromper : on regarde d’abord les axes.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "axe",
+              "recit": true,
+              "aspect": 1.3333,
+              "legend": "$B$ est-il vraiment le double de $A$ ?",
+              "alt": "Deux barres 96 et 98 ; l’axe part de 94, puis de 0, et les barres deviennent presque égales"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Choisir un graphique",
+          "titleAr": "اختيار المبيان",
+          "body": [
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "valeurs isolées ($0$, $1$, $2$…)",
+                  "diagramme en \\blank[t33]{bâtons}"
+                ],
+                [
+                  "valeurs rangées en classes",
+                  "\\blank[t34]{histogramme}"
+                ],
+                [
+                  "parts d’un tout",
+                  "diagramme circulaire"
+                ]
+              ],
+              "head": [
+                "Série",
+                "Graphique"
+              ]
+            },
+            "Dans un diagramme circulaire, l’angle d’un secteur est proportionnel à la fréquence : $\\alpha=f\\times\\blank[t35]{360^\\circ}$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Réunir deux groupes",
+          "titleAr": "دمج مجموعتين",
+          "body": [
+            "On ne fait pas la moyenne des deux moyennes : chaque groupe compte selon son \\blank[t36]{effectif}.",
+            {
+              "t": "eq",
+              "text": "$m=\\dfrac{N_1m_1+N_2m_2}{N_1+N_2}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Une classe a deux groupes. Les $24$ élèves du premier ont une moyenne de $11$, les $16$ du second une moyenne de $13{,}5$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{calculer}{Calculer} la moyenne de la classe.",
+                "Le professeur ajoute un point à chaque élève. Que deviennent la moyenne et l’écart type ?"
+              ]
+            }
+          ],
+          "but": "نرجع إلى مجموع النقط في كل مجموعة قبل القسمة.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Retrouver les totaux de points",
+              "body": [
+                "Le premier groupe totalise $24\\times11=264$ points, le second $16\\times13{,}5=\\blank[t37]{216}$ points.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "m",
+                      "=",
+                      "\\dfrac{264+216}{40}=\\blank[t38]{12}"
+                    ]
+                  ]
+                },
+                "Ce n’est pas $12{,}25$, la moyenne des deux moyennes."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Suivre le déplacement",
+              "body": [
+                "Toutes les notes montent de $1$ : la moyenne devient $13$. Les écarts à la moyenne ne changent pas, donc l’écart type reste \\blank[t39]{le même}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Choisir le bon nombre",
+          "titleAr": "اختيار الوسيط المناسب",
+          "body": [
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "un partage égal du total",
+                  "la \\blank[t40]{moyenne}"
+                ],
+                [
+                  "un milieu qui résiste aux valeurs extrêmes",
+                  "la \\blank[t41]{médiane}"
+                ],
+                [
+                  "la valeur la plus fréquente",
+                  "le mode"
+                ],
+                [
+                  "savoir si les valeurs sont regroupées",
+                  "l’\\blank[t42]{écart type}"
+                ]
+              ],
+              "head": [
+                "Je veux…",
+                "Je calcule…"
+              ]
+            }
+          ]
+        }
+      ],
+      "bilan": [
+        "Je sais calculer une fréquence et un effectif cumulé. \\voir{a}",
+        "Je sais calculer une moyenne, avec des effectifs ou des classes. \\voir{b}",
+        "Je sais déterminer une médiane et un mode. \\voir{b}",
+        "Je sais calculer une variance et un écart type. \\voir{c}",
+        "Je sais comparer la régularité de deux séries. \\voir{c}",
+        "Je sais choisir un graphique et calculer la moyenne de deux groupes réunis. \\voir{d}"
+      ]
     }
-  ],
-  "origine": "data/tronc-commun-sc/statistiques/revisions/fiche_statistiques_cours.json"
+  ]
 }

@@ -1,0 +1,11 @@
+%! vue -0.35:6.0 -0.95:3.2
+%! description {Une droite d est parallèle à une droite du plan ; elle ne coupe jamais le plan}
+% etape {$(d')$ est une droite \textbf{du plan} $(P){.}$} : z=0, s=0 | g=1 1s
+% etape {On la soulève sans la tourner : on obtient $\bleu{(d)}{.}$} : s=1 .2s | z=1.7 2.2s
+% bilan {$\bleu{(d)}$ est parallèle à $(d')$ : elle ne \textbf{coupe pas} $(P){.}$} : k=1 0.8s
+\begin{tikzpicture}[3d view={30}{22},scale=1]
+\draw[thick,fill=gray!14] (0,0,0) -- (4.6,0,0) -- (4.6,3,0) -- (0,3,0) -- cycle; \node at (.45,.4,0) {$(P)$};
+\draw[orange,very thick,trace=\g] (.5,1.5,0) -- (4.3,1.5,0); \node[orange,below,opacity=\g] at (3.5,1.45,0) {$(d')$};
+\foreach \x in {1,2.4,3.8} \draw[gray,dashed,opacity=\s] (\x,1.5,0) -- (\x,1.5,\z);
+\draw[blue,line width=2pt,opacity=\s] (.2,1.5,\z) -- (4.6,1.5,\z); \node[blue,above,opacity=\s] at (1.2,1.5,{\z+.02}) {$(d)$};
+\end{tikzpicture}

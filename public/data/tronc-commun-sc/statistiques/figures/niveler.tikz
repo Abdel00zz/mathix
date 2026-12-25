@@ -1,0 +1,14 @@
+%! vue -0.75:5.4 -0.6:3.5
+%! description {Quatre colonnes de hauteurs 2, 7, 3 et 8 ; ce qui dépasse 5 vient combler les creux}
+% etape {Quatre amis ont $2{,}$ $7{,}$ $3$ et $8$ billes.} : m=0, u=0 | a=1 1.4s
+% etape {Ils partagent : ce qui \orange{dépasse} comble les creux.} : m=1 .6s | u=1 2.6s
+% bilan {Chacun a \bleu{5} billes : c’est la \textbf{moyenne}.} : k=1 0.8s
+\begin{tikzpicture}[x=1.25cm,y=.38cm]
+\foreach \i/\h in {0/2,1/5,2/3,3/5} \draw[fill=blue!18,opacity={etale(\a,\i,4)}] (\i,0) rectangle ++(.8,\h);
+\draw[fill=orange!45,opacity={etale(\a,1,4)}] ({1+\u},{5-2*\u}) rectangle ++(.8,2);
+\draw[fill=orange!45,opacity={etale(\a,3,4)}] ({3-3*\u},{5-3*\u}) rectangle ++(.8,3);
+\draw[blue,very thick,dashed,trace=\m] (-.2,5) -- (4,5); \node[blue,left,opacity=\m] at (-.2,5) {$5$};
+\draw[thick] (-.2,0) -- (4,0);
+\foreach \i/\h in {0/2,1/7,2/3,3/8} \node[below,opacity={etale(\a,\i,4)*(1-\u)}] at ({\i+.4},0) {$\h$};
+\foreach \i in {0,...,3} \node[below,blue,opacity=\k] at ({\i+.4},0) {$5$};
+\end{tikzpicture}

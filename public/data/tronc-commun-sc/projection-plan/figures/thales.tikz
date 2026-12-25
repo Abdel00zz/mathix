@@ -1,0 +1,14 @@
+%! vue -0.1:6.1 -0.65:3.9
+%! description {Un triangle ABC et une parallèle à (BC) qui glisse ; le rapport k est le même sur les deux côtés}
+% etape {$M$ est sur $(AB)$ : $\overrightarrow{AM}=\bleu{k}\,\overrightarrow{AB}{.}$} : k=.4, p=0 | m=1 .8s
+% etape {La parallèle à $(BC)$ coupe $(AC)$ en $N{.}$} : p=1 1.4s
+% etape {$M$ glisse : c’est toujours le \textbf{même} $\bleu{k}{.}$} : k=.8 2s | k=-.45 3s
+% bilan {À gauche comme à droite, \textbf{le même rapport} $\bleu{k}{.}$} : k=.6 2s
+\draw[gray] (.4,0) -- (4.04,3.64) (5.6,0) -- (1.4,3.08);
+\draw[very thick] (2.6,2.2) -- (.4,0) -- (5.6,0) -- cycle;
+\draw[blue,very thick,trace=\p] ({2.6-2.2*\k},{2.2-2.2*\k}) -- ({2.6+3*\k},{2.2-2.2*\k});
+\fill[blue,opacity=\m] ({2.6-2.2*\k},{2.2-2.2*\k}) circle (2.4pt); \fill[blue,opacity=\p] ({2.6+3*\k},{2.2-2.2*\k}) circle (2.4pt);
+\node[blue,left=3pt,opacity={\m*(\k>0)}] at ({2.6-2.2*\k},{2.2-2.2*\k}) {$M$}; \node[blue,right=3pt,opacity={\p*(\k>0)}] at ({2.6+3*\k},{2.2-2.2*\k}) {$N$};
+\node[blue,right=3pt,opacity={\m*(\k<0)}] at ({2.6-2.2*\k},{2.2-2.2*\k}) {$M$}; \node[blue,left=3pt,opacity={\p*(\k<0)}] at ({2.6+3*\k},{2.2-2.2*\k}) {$N$};
+\node[right=5pt] at (2.6,2.2) {$A$}; \node[below] at (.4,0) {$B$}; \node[below] at (5.6,0) {$C$};
+\node[blue] at (5.2,3.2) {$k=\num[precision=2]{\k}$};

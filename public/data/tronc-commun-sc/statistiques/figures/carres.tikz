@@ -1,0 +1,14 @@
+%! vue -0.5:5.7 -1.45:2.85
+%! description {Quatre valeurs 1, 3, 5 et 7, de moyenne 4 ; un carré est construit sur chaque écart à la moyenne}
+% etape {Quatre valeurs, de moyenne $\orange{4}{.}$} : c=0, n=0 | a=1 1.2s
+% etape {On construit un \bleu{carré} sur chaque écart à $\orange{4}{.}$} : c=1 2.2s
+% etape {Aires : $9{,}$ $1{,}$ $1$ et $9{.}$ On en prend la moyenne.} : n=1 1.2s
+% bilan {La \textbf{variance} est l’aire moyenne : $\frac{9+1+1+9}4=5{.}$} : k=1 0.8s
+\begin{tikzpicture}[x=.68cm,y=.68cm]
+\draw[thick] (0,0) -- (8,0);
+\foreach \x/\y/\w in {1/0/3,4/0/3} \draw[blue,thick,fill=blue!15,trace=\c] (\x,\y) rectangle ++(\w,\w);
+\foreach \x in {3,4} \draw[blue,thick,fill=blue!15,trace=\c] (\x,-1) rectangle ++(1,1);
+\foreach \x/\y/\t in {2.5/1.5/9,5.5/1.5/9,3.5/-.5/1,4.5/-.5/1} \node[blue,opacity=\n] at (\x,\y) {$\t$};
+\draw[orange,very thick] (4,-1.25) -- (4,3.4); \node[orange,above] at (4,3.3) {$4$};
+\foreach \x/\p in {1/1,3/3,5/5,7/7} \fill[opacity=\a] (\x,0) circle (2.6pt); \node[below,opacity=\a] at (1,0) {$1$}; \node[below left,opacity=\a] at (3,0) {$3$}; \node[below right,opacity=\a] at (5,0) {$5$}; \node[below,opacity=\a] at (7,0) {$7$};
+\end{tikzpicture}

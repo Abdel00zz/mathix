@@ -2,10 +2,11 @@
   "format": "express",
   "version": 1,
   "header": {
-    "title": "Géométrie dans l’espace",
+    "title": "La géométrie dans l’espace",
+    "titleAr": "الهندسة الفضائية",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "Tronc Commun Scientifique"
+    "context": "Tronc commun scientifique"
   },
   "accueil": {
     "intro": [
@@ -20,22 +21,110 @@
       "alt": "Imprimante 3D"
     }
   },
+  "lexique": [
+    {
+      "key": "coplanaires",
+      "term": "Coplanaires",
+      "arabic": "مستوائية",
+      "definition": "Contenus dans un même plan.",
+      "definitionAr": "توجد في مستوى واحد."
+    },
+    {
+      "key": "noncoplanaires",
+      "term": "Non coplanaires",
+      "arabic": "غير مستوائيين",
+      "definition": "Aucun plan ne contient les deux droites.",
+      "definitionAr": "لا يوجد مستوى يضم المستقيمين معا."
+    },
+    {
+      "key": "aretelat",
+      "term": "Arête latérale",
+      "arabic": "حرف جانبي",
+      "definition": "Une arête qui part du sommet de la pyramide.",
+      "definitionAr": "حرف ينطلق من رأس الهرم."
+    }
+  ],
   "sections": [
     {
       "id": "a",
-      "title": "Positions relatives",
-      "court": "Positions relatives",
+      "court": "Déterminer un plan",
+      "title": "Points, droites et plans",
+      "titleAr": "النقط والمستقيمات والمستويات",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
+            "Un tabouret à trois pieds ne boite jamais, même sur un sol inégal. Une table à quatre pieds, si.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "troispoints",
+              "recit": true,
+              "aspect": 1.5366,
+              "legend": "Combien de points faut-il pour fixer un plan ?",
+              "alt": "Un plan tourne autour de la droite AB et s’arrête quand il passe par C"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Déterminer un plan",
+          "titleAr": "تحديد مستوى",
+          "body": [
+            "Un plan est déterminé par l’une de ces données :",
             {
               "t": "ul",
               "items": [
-                "\\textbf{Deux droites} peuvent être coplanaires (sécantes ou parallèles) ou non coplanaires.",
-                "\\textbf{Droite et Plan} : La droite peut être incluse, sécante ou parallèle au plan.",
-                "\\textbf{Deux Plans} : Ils peuvent être sécants (selon une droite) ou parallèles."
+                "trois points non \\blank[t1]{alignés} ;",
+                "une droite et un point \\blank[t2]{hors} de cette droite ;",
+                "deux droites sécantes, ou deux droites strictement parallèles."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Droite et plan",
+          "titleAr": "مستقيم ومستوى",
+          "body": [
+            "Si une droite a \\textbf{\\blank[t3]{deux}} points dans un plan, elle est contenue dans ce plan.",
+            "Deux plans distincts qui ont un point \\blank[t4]{commun} se coupent suivant une droite."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "$ABCDEFGH$ est un cube. Sa face $ABCD$ est en bas, et $E$, $F$, $G$, $H$ sont au-dessus de $A$, $B$, $C$, $D$.",
+            {
+              "t": "ol",
+              "items": [
+                "Les points $A$, $B$, $G$ et $H$ sont-ils \\terme{coplanaires}{coplanaires} ?",
+                "Les points $A$, $B$, $C$ et $G$ sont-ils coplanaires ?",
+                "\\mot{determiner}{Déterminer} l’intersection des plans $(ABC)$ et $(BCG)$."
+              ]
+            }
+          ],
+          "but": "نبحث عن مستقيمين متوازيين أو عن نقط مشتركة بين المستويين.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Chercher deux parallèles",
+              "body": [
+                "$(AB)\\parallel(EF)$ et $(EF)\\parallel(HG)$, donc $(AB)\\parallel\\blank[t5]{(HG)}$. Deux droites parallèles sont dans un même plan : les quatre points sont coplanaires."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Fixer le plan de trois points",
+              "body": [
+                "Le plan $(ABC)$ est celui de la face du bas. Le point $G$ n’y est pas : les quatre points ne sont \\blank[t6]{pas} coplanaires."
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Trouver deux points communs",
+              "body": [
+                "$B$ et \\blank[t7]{$C$} appartiennent aux deux plans. L’intersection est la droite $(BC)$."
               ]
             }
           ]
@@ -44,19 +133,502 @@
     },
     {
       "id": "b",
-      "title": "Orthogonalité",
-      "court": "Orthogonalité",
+      "court": "Positions relatives",
+      "title": "Positions relatives de droites et de plans",
+      "titleAr": "الأوضاع النسبية للمستقيمات والمستويات",
       "blocks": [
         {
           "type": "idee",
-          "title": "Définition",
           "body": [
-            "Une droite $(D)$ est orthogonale à un plan $(P)$ si elle est orthogonale à deux droites sécantes de $(P)$.",
-            "Propriété : Si $(D) \\perp (P)$, alors $(D)$ est orthogonale à \\textbf{toutes} les droites de $(P)$."
+            "Dans le plan, deux droites qui ne se coupent pas sont parallèles. Dans l’espace, un troisième cas apparaît.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "positions",
+              "recit": true,
+              "aspect": 0.9657,
+              "legend": "Sans point commun, donc parallèles ?",
+              "alt": "Un cube et trois paires de droites : sécantes, parallèles, puis non coplanaires"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Deux droites",
+          "titleAr": "مستقيمان",
+          "body": [
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "oui",
+                  "un seul",
+                  "\\blank[t8]{sécantes}"
+                ],
+                [
+                  "oui",
+                  "aucun, ou tous",
+                  "\\blank[t9]{parallèles}"
+                ],
+                [
+                  "non",
+                  "aucun",
+                  "\\terme{noncoplanaires}{non coplanaires}"
+                ]
+              ],
+              "head": [
+                "Même plan ?",
+                "Points communs",
+                "Position"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Une droite et un plan, deux plans",
+          "titleAr": "مستقيم ومستوى، مستويان",
+          "body": [
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "droite contenue dans le plan",
+                  "plans confondus"
+                ],
+                [
+                  "sécants en un \\blank[t10]{point}",
+                  "sécants suivant une \\blank[t11]{droite}"
+                ],
+                [
+                  "strictement parallèles",
+                  "strictement parallèles"
+                ]
+              ],
+              "head": [
+                "Une droite et un plan",
+                "Deux plans"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "$ABCDEFGH$ est le cube de la figure. \\mot{determiner}{Déterminer} la position relative :",
+            {
+              "t": "ol",
+              "items": [
+                "des droites $(AB)$ et $(FG)$ ;",
+                "des droites $(EG)$ et $(FH)$ ;",
+                "de la droite $(AC)$ et du plan $(BCG)$."
+              ]
+            }
+          ],
+          "but": "نبدأ دائما بالسؤال: هل يوجد المستقيمان في مستوى واحد؟",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Chercher un plan commun",
+              "body": [
+                "$(FG)$ est parallèle à $(BC)$, qui coupe $(AB)$. Donc $(FG)$ n’est pas parallèle à $(AB)$.",
+                "$(AB)$ est dans la face du bas et $(FG)$ dans la face du haut : elles n’ont aucun point commun. Elles sont \\blank[t12]{non coplanaires}."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Reconnaître deux diagonales",
+              "body": [
+                "$[EG]$ et $[FH]$ sont les \\blank[t13]{diagonales} du carré $EFGH$. Les droites sont sécantes au centre de cette face."
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Compter les points communs",
+              "body": [
+                "$C$ appartient au plan $(BCG)$, et $A$ n’y est pas. La droite coupe donc le plan au seul point \\blank[t14]{$C$}."
+              ]
+            }
           ]
         }
       ]
+    },
+    {
+      "id": "c",
+      "court": "Parallélisme",
+      "title": "Parallélisme dans l’espace",
+      "titleAr": "التوازي في الفضاء",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Vérifier qu’une droite ne coupe jamais un plan semble impossible : les deux sont infinis. Une seule droite du plan suffit.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "parallele",
+              "recit": true,
+              "aspect": 1.5301,
+              "legend": "Comment être sûr que $(d)$ ne coupe pas $(P)$ ?",
+              "alt": "Une droite du plan est soulevée sans tourner ; elle reste parallèle au plan"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Droite parallèle à un plan",
+          "titleAr": "مستقيم مواز لمستوى",
+          "body": [
+            "Une droite est parallèle à un plan si elle est parallèle à \\blank[t15]{une} droite de ce plan."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Plans parallèles",
+          "titleAr": "مستويان متوازيان",
+          "body": [
+            "Si deux droites \\textbf{\\blank[t16]{sécantes}} d’un plan sont parallèles à un autre plan, alors les deux plans sont parallèles."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Deux plans parallèles coupés par un troisième",
+          "titleAr": "مستويان متوازيان يقطعهما مستوى ثالث",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "deuxplans",
+              "recit": true,
+              "aspect": 1.1633,
+              "legend": "Que trace un couteau dans deux plans parallèles ?",
+              "alt": "Deux plans parallèles coupés par un troisième ; les droites d’intersection sont parallèles"
+            },
+            "Les deux droites d’intersection sont dans un même \\blank[t17]{plan} et n’ont aucun point commun. Elles sont donc parallèles."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Théorème du toit",
+          "titleAr": "مبرهنة السقف",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "ex_toit",
+              "aspect": 1.1696,
+              "alt": "Une pyramide de sommet S ; la droite d’intersection des plans SAB et SCD passe par S et est parallèle à AB",
+              "caption": "Les plans $(SAB)$ et $(SCD)$ se coupent suivant la droite orange.",
+              "width": "340"
+            },
+            "Deux plans sécants contiennent deux droites parallèles, une chacun. Alors leur droite d’intersection est \\blank[t18]{parallèle} à ces deux droites."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "$SABCD$ est une pyramide dont la base $ABCD$ est un parallélogramme de centre $O$. $I$ est le milieu de $[SC]$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} la droite $(OI)$ est parallèle au plan $(SAB)$.",
+                "\\mot{determiner}{Déterminer} l’intersection des plans $(SAB)$ et $(SCD)$."
+              ]
+            }
+          ],
+          "but": "نبحث داخل المستوى $(SAB)$ عن مستقيم يوازي $(OI)$ بواسطة المنتصفات.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Chercher un triangle avec deux milieux",
+              "body": [
+                "Dans le triangle $SAC$, $O$ est le milieu de $[AC]$ et $I$ celui de $[SC]$. Donc $(OI)\\parallel\\blank[t19]{(SA)}$."
+              ]
+            },
+            {
+              "q": 1,
+              "titre": "Passer au plan",
+              "body": [
+                "$(SA)$ est une droite du plan $(SAB)$. Donc $(OI)$ est \\blank[t20]{parallèle} au plan $(SAB)$."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Trouver un point commun",
+              "body": [
+                "$S$ appartient aux deux plans. Il manque la direction de la droite d’intersection."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Utiliser le théorème du toit",
+              "body": [
+                "$(AB)\\parallel(CD)$, avec $(AB)$ dans $(SAB)$ et $(CD)$ dans $(SCD)$.",
+                "L’intersection est la droite passant par \\blank[t21]{$S$} et parallèle à $\\blank[t22]{(AB)}$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "court": "Orthogonalité",
+      "title": "Orthogonalité dans l’espace",
+      "titleAr": "التعامد في الفضاء",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Un maçon vérifie qu’un poteau est bien droit. Une seule équerre, posée d’un seul côté, ne suffit pas.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "mat",
+              "recit": true,
+              "aspect": 1.4337,
+              "legend": "Un angle droit suffit-il pour être vertical ?",
+              "alt": "Un mât perpendiculaire à une droite du sol peut pencher ; avec deux droites sécantes, il est vertical"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Droites orthogonales",
+          "titleAr": "مستقيمان متعامدان",
+          "body": [
+            "Deux droites de l’espace sont \\textbf{orthogonales} si leurs parallèles menées par un même point sont \\blank[t23]{perpendiculaires}."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Droite perpendiculaire à un plan",
+          "titleAr": "مستقيم عمودي على مستوى",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$\\text{Si }(d)\\text{ est orthogonale à \\textbf{deux droites \\blank[t24]{sécantes}} de }(P)\\text{, alors }(d)\\perp(P)$",
+              "encadre": true
+            },
+            "Dans ce cas, $(d)$ est orthogonale à \\blank[t25]{toutes} les droites du plan $(P)$.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "arete",
+              "recit": true,
+              "aspect": 0.9657,
+              "legend": "Que gagne-t-on avec $(AE)\\perp(ABC)$ ?",
+              "alt": "Dans un cube, l’arête AE est perpendiculaire à deux côtés de la face du bas, donc à la diagonale AC"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Montrer que deux droites sont orthogonales",
+          "titleAr": "طريقة : إثبات تعامد مستقيمين",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Choisir l’une des droites, et un plan qui contient l’autre.",
+                "Prouver que la première est orthogonale à deux droites \\blank[t26]{sécantes} de ce plan.",
+                "Conclure : elle est orthogonale à toutes les droites du plan."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "$SABCD$ est une pyramide. Sa base $ABCD$ est un carré de côté $3$. L’\\terme{aretelat}{arête latérale} $[SA]$ est perpendiculaire à la base, et $SA=4$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $(BC)$ est perpendiculaire au plan $(SAB)$.",
+                "En \\mot{deduire}{déduire} la nature du triangle $SBC$.",
+                "\\mot{calculer}{Calculer} $SB$, puis $SC$."
+              ]
+            }
+          ],
+          "but": "نثبت أن $(BC)$ عمودي على مستقيمين متقاطعين من المستوى $(SAB)$.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Trouver deux droites sécantes",
+              "body": [
+                "$ABCD$ est un carré : $(BC)\\perp(AB)$.",
+                "$(SA)$ est perpendiculaire à la base, et $(BC)$ est dans la base : $(BC)\\perp\\blank[t27]{(SA)}$.",
+                "$(AB)$ et $(SA)$ sont sécantes en \\blank[t28]{$A$} dans le plan $(SAB)$. Donc $(BC)\\perp(SAB)$."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Utiliser toutes les droites du plan",
+              "body": [
+                "$(SB)$ est une droite du plan $(SAB)$, donc $(BC)\\perp(SB)$. Le triangle $SBC$ est rectangle en \\blank[t29]{$B$}."
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Appliquer deux fois Pythagore",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "SB^2",
+                      "=",
+                      "SA^2+AB^2=16+9=25\\text{, donc }SB=\\blank[t30]{5}"
+                    ],
+                    [
+                      "",
+                      "SC^2",
+                      "=",
+                      "SB^2+BC^2=25+9=\\blank[t31]{34}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$SB=5$",
+                    "$SC=\\sqrt{34}\\approx5{,}8$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "court": "Volumes",
+      "title": "Volumes, agrandissement et réduction",
+      "titleAr": "الحجوم والتكبير والتصغير",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Un verre conique rempli à mi-hauteur paraît à moitié plein. Il est presque vide."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Volumes usuels",
+          "titleAr": "حجوم اعتيادية",
+          "body": [
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "prisme droit, cylindre",
+                  "$\\mathcal B\\times h$"
+                ],
+                [
+                  "pyramide, cône",
+                  "$\\blank[t32]{\\dfrac13}\\,\\mathcal B\\times h$"
+                ],
+                [
+                  "boule de rayon $r$",
+                  "$\\dfrac43\\pi r^{\\blank[t33]{3}}$"
+                ]
+              ],
+              "head": [
+                "Solide",
+                "Volume"
+              ]
+            },
+            "Ici, $\\mathcal B$ est l’aire de la base et $h$ la hauteur."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Agrandir ou réduire un solide",
+          "titleAr": "تكبير أو تصغير مجسم",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "tranche",
+              "recit": true,
+              "aspect": 1.1317,
+              "legend": "Couper à mi-hauteur : quelle part du volume reste en haut ?",
+              "alt": "Une pyramide coupée à mi-hauteur ; la petite pyramide a un volume huit fois plus petit"
+            },
+            "Dans une réduction ou un agrandissement de rapport $k$ :",
+            {
+              "t": "eq",
+              "text": "$\\text{longueurs}\\times k\\qquad\\text{aires}\\times\\blank[t34]{k^2}\\qquad\\text{volumes}\\times\\blank[t35]{k^3}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Une pyramide régulière a pour base un carré de côté $6$ cm. Sa hauteur mesure $4$ cm. On la coupe par le plan parallèle à la base, à mi-hauteur.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{calculer}{Calculer} son volume.",
+                "\\mot{calculer}{Calculer} le volume de la petite pyramide obtenue.",
+                "Quel est le volume du morceau du bas ?"
+              ]
+            }
+          ],
+          "but": "الهرم الصغير تصغير للهرم الكبير نسبته $\\dfrac12$.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Appliquer la formule",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "V",
+                      "=",
+                      "\\dfrac13\\times6^2\\times4=\\blank[t36]{48\\text{ cm}^3}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Trouver le rapport de réduction",
+              "body": [
+                "La petite pyramide est une réduction de rapport $k=\\blank[t37]{\\dfrac12}$. Son volume est multiplié par $k^3=\\blank[t38]{\\dfrac18}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$V'=\\dfrac{48}8=\\blank[t39]{6\\text{ cm}^3}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Soustraire",
+              "body": [
+                "Le morceau du bas a un volume de $48-6=\\blank[t40]{42}$ cm³ : sept fois celui du haut."
+              ]
+            }
+          ]
+        }
+      ],
+      "bilan": [
+        "Je sais déterminer un plan et l’intersection de deux plans. \\voir{a}",
+        "Je sais donner la position relative de deux droites, ou d’une droite et d’un plan. \\voir{b}",
+        "Je sais prouver qu’une droite est parallèle à un plan. \\voir{c}",
+        "Je sais utiliser le théorème du toit. \\voir{c}",
+        "Je sais prouver qu’une droite est perpendiculaire à un plan. \\voir{d}",
+        "Je sais calculer une longueur dans l’espace avec un triangle rectangle. \\voir{d}",
+        "Je sais calculer un volume et utiliser une réduction. \\voir{e}"
+      ]
     }
-  ],
-  "origine": "data/tronc-commun-sc/geometrie-espace/revisions/fiche_espace_cours.json"
+  ]
 }

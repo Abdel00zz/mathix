@@ -3,9 +3,10 @@
   "version": 1,
   "header": {
     "title": "Transformations du plan",
+    "titleAr": "التحويلات في المستوى",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "Tronc Commun Scientifique"
+    "context": "Tronc commun scientifique"
   },
   "accueil": {
     "intro": [
@@ -20,20 +21,131 @@
       "alt": "Poupées russes"
     }
   },
+  "lexique": [
+    {
+      "key": "image",
+      "term": "Image d’un point",
+      "arabic": "صورة نقطة",
+      "definition": "Le point obtenu en appliquant la transformation.",
+      "definitionAr": "النقطة المحصل عليها بتطبيق التحويل."
+    },
+    {
+      "key": "rapport",
+      "term": "Rapport",
+      "arabic": "نسبة التحاكي",
+      "definition": "Le réel non nul $k$ de l’homothétie.",
+      "definitionAr": "العدد الحقيقي غير المنعدم $k$ للتحاكي."
+    },
+    {
+      "key": "conserver",
+      "term": "Conserver",
+      "arabic": "الحفاظ على",
+      "definition": "Garder la même valeur ou la même propriété.",
+      "definitionAr": "الإبقاء على نفس القيمة أو نفس الخاصية."
+    }
+  ],
   "sections": [
     {
       "id": "a",
-      "title": "Homothétie",
-      "court": "Homothétie",
+      "court": "Translation et symétries",
+      "title": "Translation et symétries",
+      "titleAr": "الإزاحة والتماثل",
       "blocks": [
         {
           "type": "idee",
-          "title": "Définition",
           "body": [
-            "Soit $\\Omega$ un point et $k$ un réel non nul. L'homothétie $h$ de centre $\\Omega$ et de rapport $k$ transforme $M$ en $M'$ tel que :",
+            "Une \\textbf{transformation} associe à chaque point $M$ une \\terme{image}{image} $M'$. On la décrit par une égalité de vecteurs."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Translation",
+          "titleAr": "الإزاحة",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "translation",
+              "recit": true,
+              "aspect": 1.625,
+              "legend": "Que fait chaque point du drapeau ?",
+              "alt": "Un drapeau glisse ; chacun de ses points suit le même vecteur u"
+            },
+            "La translation de vecteur $\\overrightarrow{u}$ associe à $M$ le point $M'$ tel que :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\overrightarrow{\\Omega M'} = \\blank[a1]{k} \\overrightarrow{\\Omega M}$"
+              "text": "$\\blank[t1]{\\overrightarrow{MM'}}=\\overrightarrow{u}$",
+              "encadre": true
+            },
+            "Si $\\overrightarrow{u}=\\overrightarrow{AB}$, alors $ABM'M$ est un \\blank[t2]{parallélogramme}."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Symétrie centrale",
+          "titleAr": "التماثل المركزي",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "demitour",
+              "recit": true,
+              "aspect": 1.5,
+              "legend": "Où est l’image après un demi-tour ?",
+              "alt": "Un triangle tourne d’un demi-tour autour du point O, qui devient le milieu de chaque segment"
+            },
+            "La symétrie de centre $O$ associe à $M$ le point $M'$ tel que $O$ est le \\textbf{milieu} de $[MM']$ :",
+            {
+              "t": "eq",
+              "text": "$\\overrightarrow{OM'}=\\blank[t3]{-}\\,\\overrightarrow{OM}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Symétrie axiale",
+          "titleAr": "التماثل المحوري",
+          "body": [
+            "La symétrie d’axe $(D)$ associe à $M$ le point $M'$ tel que $(D)$ est la \\blank[t4]{médiatrice} de $[MM']$.",
+            "Les points de $(D)$ ne bougent pas."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "$ABCD$ est un parallélogramme de centre $O$. \\mot{determiner}{Déterminer} l’image :",
+            {
+              "t": "ol",
+              "items": [
+                "du point $D$ par la translation de vecteur $\\overrightarrow{AB}$ ;",
+                "du point $A$ par la symétrie de centre $O$ ;",
+                "de la droite $(AB)$ par la symétrie de centre $O$."
+              ]
+            }
+          ],
+          "but": "نترجم كل تحويل إلى مساواة متجهية، ثم نستعمل خاصيات متوازي الأضلاع.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Écrire l’égalité de vecteurs",
+              "body": [
+                "On cherche $M'$ tel que $\\overrightarrow{DM'}=\\overrightarrow{AB}$. Dans le parallélogramme, $\\overrightarrow{DC}=\\overrightarrow{AB}$ : l’image de $D$ est \\blank[t5]{$C$}."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Utiliser le milieu",
+              "body": [
+                "$O$ est le milieu de $[AC]$ : l’image de $A$ est \\blank[t6]{$C$}."
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Prendre deux points",
+              "body": [
+                "De même, l’image de $B$ est \\blank[t7]{$D$}. La droite $(AB)$ a donc pour image la droite $(CD)$."
+              ]
             }
           ]
         }
@@ -41,27 +153,520 @@
     },
     {
       "id": "b",
-      "title": "Propriétés de conservation",
-      "court": "Propriétés de conservation",
+      "court": "Homothétie",
+      "title": "Homothétie de centre $\\Omega$ et de rapport $k$",
+      "titleAr": "التحاكي",
       "blocks": [
         {
           "type": "idee",
-          "title": "Propriété",
           "body": [
-            "Une homothétie conserve :",
+            "Agrandir une photo avec deux doigts, projeter une ombre : tout s’éloigne d’un point fixe, dans le même rapport.",
             {
-              "t": "ul",
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "homothetie",
+              "recit": true,
+              "aspect": 1.4194,
+              "legend": "Que change le nombre $k$ ?",
+              "alt": "Un triangle et son image par une homothétie ; le rapport vaut 2, puis 0,5, puis −0,8"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Définition",
+          "titleAr": "تعريف",
+          "body": [
+            "Soit $\\Omega$ un point et $k$ un réel \\textbf{non \\blank[t8]{nul}}. L’homothétie de centre $\\Omega$ et de \\terme{rapport}{rapport} $k$ associe à $M$ le point $M'$ tel que :",
+            {
+              "t": "eq",
+              "text": "$\\overrightarrow{\\Omega M'}=\\blank[t9]{k}\\,\\overrightarrow{\\Omega M}$",
+              "encadre": true
+            },
+            "Les points $\\Omega$, $M$ et $M'$ sont toujours \\blank[t10]{alignés}."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Lire le rapport",
+          "titleAr": "قراءة النسبة",
+          "body": [
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "$k\\gt1$",
+                  "\\blank[t11]{agrandie}, du même côté"
+                ],
+                [
+                  "$0\\lt k\\lt1$",
+                  "\\blank[t12]{réduite}, du même côté"
+                ],
+                [
+                  "$k\\lt0$",
+                  "de l’autre côté de $\\Omega$"
+                ],
+                [
+                  "$k=-1$",
+                  "celle de la \\blank[t13]{symétrie} de centre $\\Omega$"
+                ]
+              ],
+              "head": [
+                "Rapport",
+                "L’image est…"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "$A$, $I$ et $B$ sont trois points alignés tels que $\\overrightarrow{AB}=4\\,\\overrightarrow{AI}$.",
+            {
+              "t": "ol",
               "items": [
-                "L'alignement des points",
-                "Le barycentre (et le milieu)",
-                "Le parallélisme et l'orthogonalité"
+                "\\mot{determiner}{Déterminer} le rapport de l’homothétie de centre $A$ qui envoie $I$ sur $B$.",
+                "\\mot{determiner}{Déterminer} le rapport de l’homothétie de centre $B$ qui envoie $I$ sur $A$."
+              ]
+            }
+          ],
+          "but": "نكتب متجهتين تنطلقان من المركز نفسه، ثم نقرأ المعامل.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Partir du centre",
+              "body": [
+                "Les vecteurs partent du centre $A$ : $\\overrightarrow{AB}=4\\,\\overrightarrow{AI}$. Le rapport est $\\blank[t14]{4}$."
               ]
             },
-            "Elle multiplie les distances par $\\blank[b1]{|k|}$ et les aires par $\\blank[b2]{k^2}$."
+            {
+              "q": 2,
+              "titre": "Changer de centre",
+              "body": [
+                "On exprime $\\overrightarrow{BI}$ avec le nouveau centre $B$, en passant par $A$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\overrightarrow{BI}",
+                      "=",
+                      "\\overrightarrow{BA}+\\overrightarrow{AI}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\overrightarrow{BA}+\\dfrac14\\,\\overrightarrow{AB}=\\blank[t15]{\\dfrac34}\\,\\overrightarrow{BA}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Isoler le vecteur de l’image",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\overrightarrow{BA}=\\blank[t16]{\\dfrac43}\\,\\overrightarrow{BI}$"
+                  ]
+                },
+                "Le rapport est $\\dfrac43$ : il dépasse $1$, car $A$ est plus loin de $B$ que $I$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "Le rapport n’est pas toujours une longueur : $\\Omega M'=\\blank[t17]{\\lvert k\\rvert}\\,\\Omega M$. Avec $k=-2$, la distance est multipliée par $2$."
           ]
         }
       ]
+    },
+    {
+      "id": "c",
+      "court": "Propriété caractéristique",
+      "title": "Propriété caractéristique : image d’un vecteur",
+      "titleAr": "الخاصية المميزة",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Pour comparer deux images $M'$ et $N'$, on voudrait une égalité où le centre n’apparaît plus.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "caracteristique",
+              "recit": true,
+              "aspect": 1.5116,
+              "legend": "Où est passé le centre ?",
+              "alt": "Deux points M et N et leurs images par une homothétie ; les vecteurs MN et M prime N prime sont colinéaires"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "$M'$ et $N'$ sont les images de $M$ et $N$.",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Translation",
+                  "text": "$\\overrightarrow{M'N'}=\\blank[t18]{\\overrightarrow{MN}}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Symétrie centrale",
+                  "text": "$\\overrightarrow{M'N'}=\\blank[t19]{-\\overrightarrow{MN}}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Homothétie de rapport $k$",
+                  "text": "$\\overrightarrow{M'N'}=\\blank[t20]{k\\,\\overrightarrow{MN}}$",
+                  "encadre": true
+                }
+              ]
+            },
+            "Dans les trois cas, la droite $(M'N')$ est \\blank[t21]{parallèle} à $(MN)$, ou confondue avec elle."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Reconnaître une transformation",
+          "titleAr": "طريقة : التعرف على تحويل",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Chercher un point fixe : une égalité $\\overrightarrow{MM'}=\\dots$ devient $\\overrightarrow{0}$ pour ce point.",
+                "L’appeler $\\Omega$, puis écrire $\\overrightarrow{\\Omega M'}=\\overrightarrow{\\Omega M}+\\overrightarrow{MM'}$.",
+                "Lire le coefficient. Sans point fixe, chercher une translation."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "$A$ et $B$ sont deux points distincts. \\mot{determiner}{Déterminer} la nature de la transformation qui associe à $M$ le point $M'$ dans chaque cas.",
+            {
+              "t": "ol",
+              "items": [
+                "$\\overrightarrow{MM'}=\\dfrac13\\,\\overrightarrow{MA}$",
+                "$\\overrightarrow{MM'}=\\overrightarrow{MA}+\\overrightarrow{MB}$",
+                "$\\overrightarrow{MM'}=\\overrightarrow{MA}-\\overrightarrow{MB}$"
+              ]
+            }
+          ],
+          "but": "نبحث عن نقطة صامدة، ثم نكتب $\\overrightarrow{\\Omega M'}$ بدلالة $\\overrightarrow{\\Omega M}$.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Partir du point $A$",
+              "body": [
+                "Le point $A$ est fixe. On calcule $\\overrightarrow{AM'}$ en passant par $M$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\overrightarrow{AM'}",
+                      "=",
+                      "\\overrightarrow{AM}+\\dfrac13\\,\\overrightarrow{MA}=\\blank[t22]{\\dfrac23}\\,\\overrightarrow{AM}"
+                    ]
+                  ]
+                },
+                "C’est l’homothétie de centre $A$ et de rapport $\\dfrac23$."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Introduire le milieu",
+              "body": [
+                "Soit $I$ le milieu de $[AB]$. Alors $\\overrightarrow{MA}+\\overrightarrow{MB}=\\blank[t23]{2}\\,\\overrightarrow{MI}$, donc $\\overrightarrow{IM'}=\\overrightarrow{IM}+2\\,\\overrightarrow{MI}=-\\overrightarrow{IM}$.",
+                "C’est la \\blank[t24]{symétrie} de centre $I$."
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Reconnaître un vecteur constant",
+              "body": [
+                "$\\overrightarrow{MA}-\\overrightarrow{MB}=\\overrightarrow{MA}+\\overrightarrow{BM}=\\overrightarrow{BA}$ : ce vecteur ne dépend pas de $M$.",
+                "C’est la \\blank[t25]{translation} de vecteur $\\overrightarrow{BA}$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "court": "Images de figures",
+      "title": "Images de figures et propriétés conservées",
+      "titleAr": "صور الأشكال والخاصيات المحفوظة",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Un plan au centième garde les angles et les parallèles. Seules les tailles changent, et l’aire ne change pas comme les longueurs."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Images usuelles",
+          "titleAr": "صور اعتيادية",
+          "body": [
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "droite $(AB)$",
+                  "droite $(A'B')$, \\blank[t26]{parallèle} à $(AB)$"
+                ],
+                [
+                  "segment $[AB]$",
+                  "segment $[A'B']$, et $A'B'=\\lvert k\\rvert\\,AB$"
+                ],
+                [
+                  "cercle de centre $O$, de rayon $r$",
+                  "cercle de centre $O'$, de rayon $\\blank[t27]{\\lvert k\\rvert\\,r}$"
+                ],
+                [
+                  "milieu de $[AB]$",
+                  "milieu de $[A'B']$"
+                ]
+              ],
+              "head": [
+                "Figure",
+                "Image par une homothétie de rapport $k$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Propriétés conservées",
+          "titleAr": "الخاصيات المحفوظة",
+          "body": [
+            "Les symétries, les translations et les homothéties \\terme{conserver}{conservent} l’alignement, le parallélisme, les milieux et les mesures des \\blank[t28]{angles}.",
+            "Les symétries et les translations conservent aussi les distances."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Agrandir une aire",
+          "titleAr": "تكبير مساحة",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "aires",
+              "recit": true,
+              "aspect": 1.3488,
+              "legend": "Le côté triple : et l’aire ?",
+              "alt": "Un carré dont le côté est multiplié par trois contient neuf carrés de départ"
+            },
+            {
+              "t": "eq",
+              "text": "$\\text{longueurs}\\times\\lvert k\\rvert\\qquad\\text{aires}\\times\\blank[t29]{k^2}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "$ABC$ est un triangle avec $AB=3$, $AC=4$ et $BC=5$. On note $A'B'C'$ son image par une homothétie de rapport $-2$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{calculer}{Calculer} les côtés de $A'B'C'$.",
+                "\\mot{montrer}{Montrer que} $A'B'C'$ est rectangle.",
+                "\\mot{calculer}{Calculer} l’aire de $A'B'C'$ de deux façons."
+              ]
+            }
+          ],
+          "but": "الأطوال تضرب في $2$، أما المساحة فتضرب في $4$.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Multiplier par la valeur absolue",
+              "body": [
+                "Le rapport est $-2$ : chaque longueur est multipliée par $\\blank[t30]{2}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$A'B'=6$",
+                    "$A'C'=8$",
+                    "$B'C'=\\blank[t31]{10}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Conserver l’angle",
+              "body": [
+                "$3^2+4^2=25=5^2$ : le triangle $ABC$ est rectangle en \\blank[t32]{$A$}. L’homothétie conserve les angles, donc $A'B'C'$ est rectangle en $A'$."
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Comparer les deux calculs",
+              "body": [
+                "Avec les côtés : $\\dfrac{6\\times8}2=\\blank[t33]{24}$.",
+                "Avec le rapport : l’aire de $ABC$ vaut $\\dfrac{3\\times4}2=6$, et $6\\times(-2)^2=24$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "court": "Résoudre un problème",
+      "title": "Utiliser une transformation pour résoudre un problème",
+      "titleAr": "استعمال تحويل لحل مسألة",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Une transformation bien choisie remplace une longue démonstration. Il faut d’abord la reconnaître."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Choisir la transformation",
+          "titleAr": "اختيار التحويل",
+          "body": [
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "un parallélogramme, un vecteur constant",
+                  "une \\blank[t34]{translation}"
+                ],
+                [
+                  "un milieu, le centre d’un parallélogramme",
+                  "une symétrie \\blank[t35]{centrale}"
+                ],
+                [
+                  "une médiatrice, un triangle isocèle",
+                  "une symétrie axiale"
+                ],
+                [
+                  "deux droites parallèles et un point d’intersection",
+                  "une \\blank[t36]{homothétie}"
+                ]
+              ],
+              "head": [
+                "Je vois…",
+                "Je pense à…"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Déterminer un lieu de points",
+          "titleAr": "تحديد محل هندسي",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "lieu",
+              "recit": true,
+              "aspect": 1.5952,
+              "legend": "Quand $M$ tourne, que dessine $I$ ?",
+              "alt": "M parcourt un cercle ; le milieu I de [AM] trace un cercle deux fois plus petit"
+            },
+            "Soit $t$ la transformation telle que $t(M)=M'$. Quand $M$ parcourt une figure $F$, le point $M'$ parcourt $\\blank[t37]{t(F)}$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "$A$ est un point extérieur au cercle $(C)$ de centre $O$ et de rayon $3$. À tout point $M$ de $(C)$, on associe le milieu $I$ de $[AM]$.",
+            "\\mot{determiner}{Déterminer} l’ensemble des points $I$ quand $M$ parcourt $(C)$."
+          ],
+          "but": "نعبر عن $\\overrightarrow{AI}$ بدلالة $\\overrightarrow{AM}$، ثم نأخذ صورة الدائرة.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Relier $I$ et $M$",
+              "body": [
+                "$I$ est le milieu de $[AM]$, donc $\\overrightarrow{AI}=\\dfrac12\\,\\overrightarrow{AM}$. Le point $I$ est l’image de $M$ par l’homothétie de centre \\blank[t38]{$A$} et de rapport $\\blank[t39]{\\dfrac12}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Prendre l’image du cercle",
+              "body": [
+                "Le point $M$ parcourt $(C)$. Le point $I$ parcourt donc l’image de $(C)$ : c’est un cercle de rayon $\\dfrac12\\times3=\\blank[t40]{1{,}5}$.",
+                "Son centre est l’image de $O$, c’est-à-dire le milieu de $[AO]$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "$ABCD$ est un trapèze, avec $(AB)\\parallel(CD)$. Ses diagonales $[AC]$ et $[BD]$ se coupent en $O$. $I$ est le milieu de $[AB]$ et $J$ celui de $[CD]$.",
+            "\\mot{montrer}{Montrer que} $O$, $I$ et $J$ sont alignés.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "trapeze",
+              "recit": true,
+              "aspect": 1.4884,
+              "legend": "Comment envoyer $[AB]$ sur $[CD]$ ?",
+              "alt": "Le segment AB traverse O par une homothétie négative et devient CD ; son milieu I arrive en J"
+            }
+          ],
+          "but": "نبحث عن تحاك مركزه $O$ يحول $[AB]$ إلى $[CD]$، فيحول المنتصف إلى المنتصف.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Choisir l’homothétie",
+              "body": [
+                "Soit $h$ l’homothétie de centre $O$ qui envoie $A$ sur $C$. On note $k$ son rapport : il est \\blank[t41]{négatif}, car $O$ est entre $A$ et $C$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Trouver l’image de $B$",
+              "body": [
+                "L’image de $(AB)$ est la parallèle à $(AB)$ passant par $C$ : c’est \\blank[t42]{$(CD)$}. L’image de $(OB)$ est $(OB)$ elle-même, car elle passe par le centre.",
+                "L’image de $B$ est sur ces deux droites : c’est \\blank[t43]{$D$}."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure avec les milieux",
+              "body": [
+                "L’homothétie conserve les milieux : l’image de $I$ est $J$. Un point, son image et le centre sont alignés."
+              ]
+            }
+          ]
+        }
+      ],
+      "bilan": [
+        "Je sais construire l’image d’un point par une translation ou une symétrie. \\voir{a}",
+        "Je sais utiliser la définition d’une homothétie. \\voir{b}",
+        "Je sais trouver le rapport d’une homothétie. \\voir{b}",
+        "Je sais reconnaître une transformation à partir d’une égalité de vecteurs. \\voir{c}",
+        "Je sais trouver l’image d’une droite, d’un cercle ou d’un milieu. \\voir{d}",
+        "Je sais calculer une longueur ou une aire après une homothétie. \\voir{d}",
+        "Je sais choisir une transformation pour résoudre un problème. \\voir{e}"
+      ]
     }
-  ],
-  "origine": "data/tronc-commun-sc/transformations-plan/revisions/fiche_transformations_cours.json"
+  ]
 }

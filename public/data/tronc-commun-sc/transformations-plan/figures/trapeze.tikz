@@ -1,0 +1,12 @@
+%! vue -0.3:6.1 -0.7:3.6
+%! description {Un segment AB traverse le point O et devient le segment CD ; son milieu I arrive sur J}
+% etape {$(AB)\parallel(CD)$ et les diagonales se coupent en $O{.}$} : h=1, j=0 | o=1 1s
+% etape {Une homothétie de centre $O$ envoie $[AB]$ sur $[CD]{.}$} : h=-2 3.4s
+% etape {Le milieu $I$ arrive sur le milieu $J{.}$} : j=1 1s
+% bilan {$O{,}$ $I$ et $J$ sont \bleu{alignés}.} : k=1 0.8s
+\draw[thick] (2.3,3) -- (4.3,3) -- (5.8,0) -- (1.8,0) -- cycle; \draw[gray] (2.3,3) -- (5.8,0) (4.3,3) -- (1.8,0);
+\draw[orange,ultra thick] ({3.4667-1.1667*\h},{2+\h}) -- ({3.4667+.8333*\h},{2+\h});
+\fill[orange] ({3.4667-.1667*\h},{2+\h}) circle (2.8pt);
+\draw[blue,very thick,trace=\k] (3.2167,3.5) -- (3.9,-.6);
+\fill (3.4667,2) circle (2.4pt) node[right=4pt] {$O$}; \fill (3.3,3) circle (2.2pt); \node[above right] at (3.3,3) {$I$}; \fill[opacity=\j] (3.8,0) circle (2.2pt); \node[below left,opacity=\j] at (3.8,0) {$J$};
+\node[above] at (2.3,3) {$A$}; \node[above] at (4.3,3) {$B$}; \node[below] at (5.8,0) {$C$}; \node[below] at (1.8,0) {$D$};

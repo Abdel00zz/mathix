@@ -1,0 +1,16 @@
+%! vue -0.60:4.19 -0.99:3.97
+%! description {Dans un cube, l’arête AE est perpendiculaire à la face ABCD, donc à la diagonale AC}
+% etape {$(AE)$ est perpendiculaire à $\bleu{(AB)}$ et à $\bleu{(AD)}{.}$} : p=0, d=0 | a=1 1.4s
+% etape {Elle est donc perpendiculaire au \bleu{plan} $(ABC){.}$} : p=1 1s
+% etape {Donc aussi à la diagonale $\orange{(AC)}{,}$ sans autre calcul.} : d=1 1.4s
+% bilan {Le triangle $EAC$ est \textbf{rectangle} en $A{.}$} : k=1 0.8s
+\begin{tikzpicture}[3d view={25}{20},scale=2.7]
+\fill[blue!20,opacity=\p] (0,0,0) -- (1,0,0) -- (1,1,0) -- (0,1,0) -- cycle;
+\fill[orange!30,opacity={.7*\k}] (0,0,0) -- (1,1,0) -- (0,0,1) -- cycle;
+\draw[gray,dashed] (0,0,0) -- (0,1,0) -- (1,1,0) (0,1,0) -- (0,1,1);
+\draw[thick] (0,0,0) -- (1,0,0) -- (1,1,0) -- (1,1,1) -- (0,1,1) -- (0,0,1) -- (0,0,0) (0,0,1) -- (1,0,1) -- (1,0,0) (1,0,1) -- (1,1,1);
+\draw[line width=2.2pt] (0,0,0) -- (0,0,1);
+\draw[blue,line width=2pt,trace=\a] (0,0,0) -- (1,0,0); \draw[blue,line width=2pt,trace=\a] (0,0,0) -- (0,1,0);
+\draw[orange,line width=2pt,trace=\d] (0,0,0) -- (1,1,0); \draw[orange,very thick,trace=\k] (0,0,1) -- (1,1,0);
+\node[below left] at (0,0,0) {$A$}; \node[below] at (1,0,0) {$B$}; \node[right] at (1,1,0) {$C$}; \node[above left=1pt] at (0,1,0) {$D$}; \node[left] at (0,0,1) {$E$}; \node[below right=1pt] at (1,0,1) {$F$}; \node[above right] at (1,1,1) {$G$}; \node[above] at (0,1,1) {$H$};
+\end{tikzpicture}

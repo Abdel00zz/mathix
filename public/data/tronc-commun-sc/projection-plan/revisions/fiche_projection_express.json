@@ -3,9 +3,10 @@
   "version": 1,
   "header": {
     "title": "La projection dans le plan",
+    "titleAr": "الإسقاط في المستوى",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "Tronc Commun Scientifique"
+    "context": "Tronc commun scientifique"
   },
   "accueil": {
     "intro": [
@@ -20,37 +21,585 @@
       "alt": "Cadran solaire"
     }
   },
+  "lexique": [
+    {
+      "key": "invariant",
+      "term": "Point invariant",
+      "arabic": "نقطة صامدة",
+      "definition": "Un point confondu avec son image.",
+      "definitionAr": "نقطة تنطبق على صورتها."
+    },
+    {
+      "key": "colineaire",
+      "term": "Coefficient de colinéarité",
+      "arabic": "معامل الاستقامية",
+      "definition": "Le réel $k$ tel que $\\overrightarrow{u}=k\\,\\overrightarrow{v}$.",
+      "definitionAr": "العدد الحقيقي $k$ بحيث $\\overrightarrow{u}=k\\,\\overrightarrow{v}$."
+    }
+  ],
   "sections": [
     {
       "id": "a",
-      "title": "Projection sur une droite",
       "court": "Projection sur une droite",
+      "title": "Projection sur une droite parallèlement à une autre",
+      "titleAr": "الإسقاط على مستقيم بتواز مع مستقيم آخر",
       "blocks": [
         {
           "type": "idee",
-          "title": "Définition",
           "body": [
-            "Soit $(D)$ et $(\\Delta)$ deux droites sécantes.",
-            "La projection sur $(D)$ parallèlement à $(\\Delta)$ associe à tout point $M$ le point $M'$ intersection de $(D)$ et de la parallèle à $(\\Delta)$ passant par $M$."
+            "L’ombre d’un bâton suit la direction des rayons du Soleil, puis s’arrête au sol. Une projection fait la même chose.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "projeter",
+              "recit": true,
+              "aspect": 1.6092,
+              "legend": "Où tombe le point $M$ ?",
+              "alt": "Un point M glisse parallèlement à la droite Delta jusqu’à la droite D, où se trouve M prime"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Définition",
+          "titleAr": "تعريف",
+          "body": [
+            "Soit $(D)$ et $(\\Delta)$ deux droites \\textbf{\\blank[t1]{sécantes}}. La parallèle à $(\\Delta)$ passant par $M$ coupe $(D)$ en un point $M'$.",
+            {
+              "t": "eq",
+              "text": "$M'\\text{ est le projeté de }M\\text{ sur }(D)\\text{, parallèlement à }(\\Delta)$",
+              "encadre": true
+            },
+            {
+              "t": "ul",
+              "items": [
+                "Tout point de $(D)$ est \\terme{invariant}{invariant} : il est son propre projeté.",
+                "Deux points d’une même parallèle à $(\\Delta)$ ont le \\blank[t2]{même} projeté."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Projection orthogonale",
+          "titleAr": "الإسقاط العمودي",
+          "body": [
+            "Si $(\\Delta)$ est \\blank[t3]{perpendiculaire} à $(D)$, on dit que $M'$ est le \\textbf{projeté orthogonal} de $M$ sur $(D)$.",
+            "Dans ce cas, $MM'$ est la distance du point $M$ à la droite $(D)$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "$ABCD$ est un parallélogramme. On considère la projection $p$ sur $(AB)$, parallèlement à $(BC)$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{determiner}{Déterminer} les projetés de $A$ et de $B$.",
+                "\\mot{determiner}{Déterminer} les projetés de $C$ et de $D$."
+              ]
+            }
+          ],
+          "but": "ننطلق من كل نقطة بتواز مع $(BC)$ إلى أن نصل إلى المستقيم $(AB)$.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Regarder si le point est sur la droite",
+              "body": [
+                "$A$ et $B$ appartiennent à $(AB)$. Ils sont donc \\blank[t4]{invariants} : $p(A)=A$ et $p(B)=B$."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Suivre la direction de $(BC)$",
+              "body": [
+                "La parallèle à $(BC)$ passant par $C$ est $(BC)$ elle-même. Elle coupe $(AB)$ en $B$, donc $p(C)=\\blank[t5]{B}$.",
+                "La parallèle à $(BC)$ passant par $D$ est $(AD)$, car $ABCD$ est un parallélogramme. Donc $p(D)=\\blank[t6]{A}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "Une projection ne conserve pas les longueurs.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "longueurs",
+              "recit": true,
+              "aspect": 1.7838,
+              "legend": "Deux bâtons égaux ont-ils des ombres égales ?",
+              "alt": "Deux segments de même longueur, dans deux directions différentes ; leurs projetés n’ont pas la même longueur"
+            }
           ]
         }
       ]
     },
     {
       "id": "b",
-      "title": "Théorème de Thalès et vecteurs",
-      "court": "Théorème de Thalès et vecteurs",
+      "court": "Coefficient de colinéarité",
+      "title": "Conservation du coefficient de colinéarité",
+      "titleAr": "الحفاظ على معامل استقامية متجهتين",
       "blocks": [
         {
           "type": "idee",
-          "title": "Théorème",
           "body": [
-            "La projection conserve le coefficient de colinéarité.",
-            "Si $\\overrightarrow{AB} = k \\overrightarrow{CD}$, alors leurs projetés vérifient $\\overrightarrow{A'B'} = k \\overrightarrow{C'D'}$."
+            "Une projection change les longueurs. Pourtant, un point placé au milieu reste au milieu. Pourquoi ?",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "coefficient",
+              "recit": true,
+              "aspect": 1.4651,
+              "legend": "Que devient un partage quand on le projette ?",
+              "alt": "Un segment partagé en cinq parts égales ; son projeté est lui aussi partagé en cinq parts égales"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Théorème",
+          "titleAr": "مبرهنة",
+          "body": [
+            "Soit $A'$, $B'$, $C'$, $D'$ les projetés de $A$, $B$, $C$, $D$, avec $(AB)$ et $(CD)$ non parallèles à $(\\Delta)$.",
+            {
+              "t": "eq",
+              "text": "$\\text{Si }\\ \\overrightarrow{AB}=k\\,\\overrightarrow{CD}\\text{, alors }\\ \\overrightarrow{A'B'}=\\blank[t7]{k}\\,\\overrightarrow{C'D'}$",
+              "encadre": true
+            },
+            "La projection conserve le \\terme{colineaire}{coefficient de colinéarité} de deux vecteurs."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Projeté du milieu",
+          "titleAr": "مسقط المنتصف",
+          "body": [
+            "$I$ est le milieu de $[AB]$ quand $\\overrightarrow{AI}=\\blank[t8]{\\dfrac12}\\,\\overrightarrow{AB}$. La projection conserve ce coefficient.",
+            {
+              "t": "eq",
+              "text": "$\\text{Le projeté du milieu de }[AB]\\text{ est le milieu de }[A'B']$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "$C$ est le point tel que $\\overrightarrow{AC}=\\dfrac25\\,\\overrightarrow{AB}$. On projette $A$, $B$ et $C$ sur $(D)$, et on mesure $A'B'=15$ cm.",
+            "\\mot{calculer}{Calculer} $A'C'$, puis $C'B'$."
+          ],
+          "but": "الإسقاط يحافظ على المعامل $\\dfrac25$، فنستعمله مع المسافة $A'B'$.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Conserver le coefficient",
+              "body": [
+                "La projection conserve le \\blank[t9]{coefficient} de colinéarité : $\\overrightarrow{A'C'}=\\dfrac25\\,\\overrightarrow{A'B'}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Passer aux longueurs",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "A'C'",
+                      "=",
+                      "\\dfrac25\\times15=\\blank[t10]{6\\text{ cm}}"
+                    ],
+                    [
+                      "",
+                      "C'B'",
+                      "=",
+                      "15-A'C'=\\blank[t11]{9\\text{ cm}}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Partager un segment en trois parts égales",
+          "titleAr": "طريقة : تقسيم قطعة إلى ثلاثة أجزاء متقايسة",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Tracer une demi-droite d’origine $A$, autre que $[AB)$.",
+                "Y reporter trois fois la \\blank[t12]{même} longueur au compas.",
+                "Joindre le dernier point à $B$, puis tracer les parallèles à cette droite."
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "tiers",
+              "recit": true,
+              "aspect": 1.65,
+              "legend": "Comment couper $[AB]$ en trois sans règle graduée ?",
+              "alt": "Trois reports égaux sur une demi-droite, puis des parallèles qui coupent AB en trois parts égales"
+            }
           ]
         }
       ]
+    },
+    {
+      "id": "c",
+      "court": "Théorème de Thalès",
+      "title": "Théorème de Thalès",
+      "titleAr": "مبرهنة طاليس",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "On connaît Thalès avec des longueurs. Avec des vecteurs, une seule phrase suffit, même si $M$ sort du segment.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "thales",
+              "recit": true,
+              "aspect": 1.3626,
+              "legend": "Que devient $N$ quand $M$ glisse ?",
+              "alt": "Une parallèle à BC glisse ; le même rapport k se lit sur les deux côtés du triangle"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Énoncé avec des vecteurs",
+          "titleAr": "صيغة المتجهات",
+          "body": [
+            "$ABC$ est un triangle et $M$ un point de $(AB)$. La parallèle à $(BC)$ passant par $M$ coupe $(AC)$ en $N$.",
+            {
+              "t": "eq",
+              "text": "$\\text{Si }\\ \\overrightarrow{AM}=k\\,\\overrightarrow{AB}\\text{, alors }\\ \\overrightarrow{AN}=\\blank[t13]{k\\,\\overrightarrow{AC}}\\ \\text{ et }\\ \\overrightarrow{MN}=\\blank[t14]{k\\,\\overrightarrow{BC}}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Énoncé avec des longueurs",
+          "titleAr": "صيغة المسافات",
+          "body": [
+            "$M$ est sur $(AB)$, $N$ est sur $(AC)$ et $(MN)$ est \\blank[t15]{parallèle} à $(BC)$. Alors :",
+            {
+              "t": "eq",
+              "text": "$\\dfrac{AM}{AB}=\\dfrac{AN}{AC}=\\dfrac{MN}{BC}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "titleAr": "برهان",
+          "body": [
+            "On projette sur $(AC)$, parallèlement à $(BC)$. Le projeté de $A$ est $A$, celui de $B$ est \\blank[t16]{$C$}, celui de $M$ est $N$.",
+            "L’égalité $\\overrightarrow{AM}=k\\,\\overrightarrow{AB}$ devient donc $\\overrightarrow{AN}=k\\,\\overrightarrow{AC}$. Ensuite, on calcule $\\overrightarrow{MN}$.",
+            {
+              "t": "calc",
+              "rows": [
+                [
+                  "",
+                  "\\overrightarrow{MN}",
+                  "=",
+                  "\\overrightarrow{AN}-\\overrightarrow{AM}"
+                ],
+                [
+                  "",
+                  "",
+                  "=",
+                  "k\\left(\\overrightarrow{AC}-\\overrightarrow{AB}\\right)=k\\,\\overrightarrow{BC}"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "$ABC$ est un triangle avec $AB=9$, $AC=12$ et $BC=15$. $M$ est le point de $[AB]$ tel que $AM=6$. La parallèle à $(BC)$ passant par $M$ coupe $(AC)$ en $N$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{calculer}{Calculer} $AN$ et $MN$.",
+                "\\mot{comparer}{Comparer} les périmètres des triangles $AMN$ et $ABC$."
+              ]
+            }
+          ],
+          "but": "نحسب أولا النسبة $\\dfrac{AM}{AB}$، ثم نضرب فيها كل ضلع.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Calculer le rapport",
+              "body": [
+                "$(MN)$ est parallèle à $(BC)$ : on applique le théorème de Thalès. Le rapport est $k=\\dfrac{AM}{AB}=\\dfrac69=\\blank[t17]{\\dfrac23}$."
+              ]
+            },
+            {
+              "q": 1,
+              "titre": "Multiplier chaque côté",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "AN",
+                      "=",
+                      "\\dfrac23\\times12=\\blank[t18]{8}"
+                    ],
+                    [
+                      "",
+                      "MN",
+                      "=",
+                      "\\dfrac23\\times15=\\blank[t19]{10}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Comparer les totaux",
+              "body": [
+                "Le périmètre de $AMN$ vaut $6+8+10=24$. Celui de $ABC$ vaut $9+12+15=36$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\dfrac{24}{36}=\\blank[t20]{\\dfrac23}$"
+                  ]
+                },
+                "Le périmètre est multiplié par le même rapport que les côtés."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "$ABC$ est un triangle. $M$ est le point tel que $\\overrightarrow{AM}=-\\dfrac12\\,\\overrightarrow{AB}$. La parallèle à $(BC)$ passant par $M$ coupe $(AC)$ en $N$.",
+            "\\mot{exprimer}{Exprimer} $\\overrightarrow{AN}$, puis $\\overrightarrow{BC}$ en fonction de $\\overrightarrow{MN}$."
+          ],
+          "but": "المعامل سالب: النقطة $M$ توجد في الجهة الأخرى من $A$، لكن المبرهنة تبقى صالحة.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Placer le point $M$",
+              "body": [
+                "Le coefficient est \\blank[t21]{négatif} : $M$ est de l’autre côté de $A$, hors du segment $[AB]$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Appliquer le théorème",
+              "body": [
+                "Le même coefficient passe sur l’autre côté : $\\overrightarrow{AN}=\\blank[t22]{-\\dfrac12}\\,\\overrightarrow{AC}$ et $\\overrightarrow{MN}=-\\dfrac12\\,\\overrightarrow{BC}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Isoler le vecteur demandé",
+              "body": [
+                "On multiplie les deux membres par $-2$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\overrightarrow{BC}=\\blank[t23]{-2}\\,\\overrightarrow{MN}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "court": "Réciproque",
+      "title": "Réciproque du théorème de Thalès",
+      "titleAr": "عكس مبرهنة طاليس",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "On veut maintenant l’inverse : prouver que deux droites sont parallèles, sans mesurer aucun angle."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Énoncé",
+          "titleAr": "نص المبرهنة العكسية",
+          "body": [
+            "$ABC$ est un triangle, $M$ est un point de $(AB)$ et $N$ un point de $(AC)$, distincts de $A$.",
+            {
+              "t": "eq",
+              "text": "$\\text{Si }\\ \\overrightarrow{AM}=k\\,\\overrightarrow{AB}\\ \\text{ et }\\ \\overrightarrow{AN}=\\blank[t24]{k}\\,\\overrightarrow{AC}\\text{, alors }(MN)\\parallel(BC)$",
+              "encadre": true
+            },
+            "Avec des longueurs : si $\\dfrac{AM}{AB}=\\dfrac{AN}{AC}$ et si les points sont dans le \\textbf{même \\blank[t25]{ordre}}, alors $(MN)\\parallel(BC)$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "L’égalité des rapports ne suffit pas.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "ordre",
+              "recit": true,
+              "aspect": 1.5309,
+              "legend": "Rapports égaux, mais pas de parallèles ?",
+              "alt": "M est au tiers de AB et N du mauvais côté de A ; une fois N replacé, MN est parallèle à BC"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "$ABCD$ est un quadrilatère. Ses diagonales $[AC]$ et $[BD]$ se coupent en $O$, avec $OA=3$, $OB=4$, $OC=6$ et $OD=8$.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "diagonales",
+              "aspect": 1.5676,
+              "alt": "Un quadrilatère ABCD dont les diagonales se coupent en O, avec OA=3, OB=4, OC=6 et OD=8",
+              "width": "340"
+            },
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $(AB)$ et $(CD)$ sont parallèles.",
+                "\\mot{comparer}{Comparer} $AB$ et $CD$."
+              ]
+            }
+          ],
+          "but": "نقارن النسبتين $\\dfrac{OA}{OC}$ و $\\dfrac{OB}{OD}$، ثم نتحقق من ترتيب النقط.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Comparer les deux rapports",
+              "body": [
+                "$\\dfrac{OA}{OC}=\\dfrac36=\\dfrac12$ et $\\dfrac{OB}{OD}=\\dfrac48=\\blank[t26]{\\dfrac12}$ : les rapports sont égaux."
+              ]
+            },
+            {
+              "q": 1,
+              "titre": "Vérifier l’ordre des points",
+              "body": [
+                "$O$ appartient au segment $[AC]$ et au segment \\blank[t27]{$[BD]$}. L’ordre est le même.",
+                "D’après la réciproque du théorème de Thalès dans le triangle $OCD$, $(AB)$ est parallèle à $(CD)$."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Revenir au théorème direct",
+              "body": [
+                "Les droites sont parallèles, donc $\\dfrac{AB}{CD}=\\dfrac{OA}{OC}=\\dfrac12$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$CD=\\blank[t28]{2}\\,AB$"
+                  ]
+                },
+                "Le quadrilatère $ABCD$ est un trapèze."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Choisir le bon outil",
+          "titleAr": "اختيار الأداة المناسبة",
+          "body": [
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "une parallèle donnée, une longueur à trouver",
+                  "le théorème de Thalès \\blank[t29]{direct}"
+                ],
+                [
+                  "deux rapports égaux, un parallélisme à prouver",
+                  "la \\blank[t30]{réciproque}"
+                ],
+                [
+                  "un milieu et une parallèle",
+                  "la projection conserve le milieu"
+                ],
+                [
+                  "un segment à partager",
+                  "un report au compas, puis des parallèles"
+                ]
+              ],
+              "head": [
+                "Je vois…",
+                "Je pense à…"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "$ABC$ est un triangle, $I$ est le milieu de $[AB]$ et $J$ celui de $[AC]$. La droite passant par $J$ et parallèle à $(AB)$ coupe $(BC)$ en $K$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $(IJ)$ est parallèle à $(BC)$.",
+                "\\mot{montrer}{Montrer que} $K$ est le milieu de $[BC]$.",
+                "Quelle est la nature du quadrilatère $IJKB$ ?"
+              ]
+            }
+          ],
+          "but": "نختار الأداة في كل سؤال: العكسية للتوازي، والإسقاط للمنتصف.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Traduire les milieux",
+              "body": [
+                "$\\overrightarrow{AI}=\\dfrac12\\,\\overrightarrow{AB}$ et $\\overrightarrow{AJ}=\\dfrac12\\,\\overrightarrow{AC}$ : le coefficient est le même. D’après la \\blank[t31]{réciproque} du théorème de Thalès, $(IJ)\\parallel(BC)$."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Projeter sur $(BC)$",
+              "body": [
+                "On projette sur $(BC)$, parallèlement à $(AB)$. Le projeté de $A$ est $B$, celui de $C$ est $C$, celui de $J$ est \\blank[t32]{$K$}.",
+                "$J$ est le milieu de $[AC]$, donc son projeté $K$ est le milieu de $[BC]$."
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Rassembler les parallèles",
+              "body": [
+                "$(IJ)\\parallel(BK)$ et $(JK)\\parallel(IB)$. Le quadrilatère $IJKB$ est un \\blank[t33]{parallélogramme}."
+              ]
+            }
+          ]
+        }
+      ],
+      "bilan": [
+        "Je sais construire le projeté d’un point sur une droite. \\voir{a}",
+        "Je sais utiliser la conservation du coefficient et du milieu. \\voir{b}",
+        "Je sais partager un segment en parts égales. \\voir{b}",
+        "Je sais calculer une longueur avec le théorème de Thalès. \\voir{c}",
+        "Je sais écrire le théorème de Thalès avec des vecteurs. \\voir{c}",
+        "Je sais prouver que deux droites sont parallèles avec la réciproque. \\voir{d}"
+      ]
     }
-  ],
-  "origine": "data/tronc-commun-sc/projection-plan/revisions/fiche_projection_cours.json"
+  ]
 }
