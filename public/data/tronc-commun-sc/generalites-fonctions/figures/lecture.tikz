@@ -1,0 +1,5 @@
+%! vue -3.3:2.7 -1.9:2.9
+%! description {Une courbe coupe l’axe en −2 et 1 ; la droite y = −1 la coupe en deux points}
+\draw[gray!30] (-3,-1.5) grid[step=.5] (2.5,2.5); \draw[gray,->] (-3.2,0) -- (2.65,0); \draw[gray,->] (0,-1.8) -- (0,2.8);
+\draw[orange,very thick] (-3.1,-1) -- (2.5,-1); \draw[blue,very thick] plot[variable=\t,domain=-2.52:1.52,samples=60] ({\t},{-\t*\t-\t+2});
+\fill (-2,0) circle (2.6pt) (1,0) circle (2.6pt); \node[above left] at (-2,0) {$-2$}; \node[above right] at (1,0) {$1$}; \node[orange,below] at (-1.2,-1) {$y=-1$}; \node[blue,right] at (.35,1.75) {$\mathcal C_f$};

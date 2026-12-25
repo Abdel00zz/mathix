@@ -1,0 +1,9 @@
+%! vue -0.7:5.5 -0.65:3.9
+%! description {Deux nombres a et b sur l’axe horizontal ; leurs inverses se lisent sur l’axe vertical dans l’ordre contraire}
+% etape {Deux nombres positifs, $\bleu{a}$ avant $\orange{b}{.}$} : u=0, v=0
+% etape {On monte à la courbe des inverses…} : u=1 1.2s
+% etape {…et on lit $\bleu{\dfrac1a}$ et $\orange{\dfrac1b}{.}$} : v=1 1.3s
+% bilan {Le plus petit a \textbf{le plus grand} inverse.} : v=1
+\draw[gray,->] (-.4,0) -- (5.4,0); \draw[gray,->] (0,-.4) -- (0,3.8); \draw[very thick] plot[variable=\t,domain=.82:5.2,samples=50] ({\t},{3/\t});
+\draw[blue,thick,opacity={\u>0}] (1.15,0) -- (1.15,{2.609*\u}); \draw[orange,thick,opacity={\u>0}] (3.2,0) -- (3.2,{.9375*\u}); \draw[blue,thick,->,opacity={\v>0}] (1.15,2.609) -- ({1.15*(1-\v)},2.609); \draw[orange,thick,->,opacity={\v>0}] (3.2,.9375) -- ({3.2*(1-\v)},.9375);
+\fill[blue] (1.15,0) circle (3pt); \fill[orange] (3.2,0) circle (3pt); \node[blue,below] at (1.15,-.04) {$a$}; \node[orange,below] at (3.2,-.04) {$b$}; \node[blue,left,opacity=\v] at (-.03,2.609) {$\dfrac1a$}; \node[orange,left,opacity=\v] at (-.03,.9375) {$\dfrac1b$};

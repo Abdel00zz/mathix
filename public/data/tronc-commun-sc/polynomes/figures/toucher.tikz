@@ -1,0 +1,9 @@
+%! vue -2.7:3.5 -2.3:2.6
+%! description {Un point parcourt la courbe d’un polynôme et s’allume quand il touche l’axe}
+%! calcule y = .36*(\x+1.6)*(\x-.5)*(\x-2.3)
+% etape {On calcule $P(x)$ en avançant sur l’axe.} : x=-2.1
+% etape {La hauteur s’annule : c’est \orange{une racine}.} : x=-1.6 1.2s
+% etape {On continue : \orange{une autre}…} : x=.5 2.4s
+% bilan {Les racines sont là où la courbe \textbf{touche l’axe}.} : x=2.3 2.2s
+\draw[gray,->] (-2.6,0) -- (3.4,0); \draw[gray,->] (0,-2.2) -- (0,2.5); \draw[very thick] plot[variable=\t,domain=-2.3:3,samples=70] ({\t},{.36*(\t+1.6)*(\t-.5)*(\t-2.3)});
+\draw[blue,line width=2.4pt] (\x,0) -- (\x,\y); \fill[orange,opacity={\x>-1.62}] (-1.6,0) circle (3.6pt); \fill[orange,opacity={\x>.48}] (.5,0) circle (3.6pt); \fill[orange,opacity={\x>2.28}] (2.3,0) circle (3.6pt); \fill[blue] (\x,\y) circle (2.8pt);

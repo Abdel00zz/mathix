@@ -1,0 +1,11 @@
+%! vue -0.6:5.8 -1.4:3.9
+%! description {Une parabole monte : elle coupe l’axe en deux points, puis un seul, puis aucun}
+%! calcule r = sqrt(max(0-\h,0)/.6)
+% etape {Les solutions de $ax^2+bx+c=0$ sont les points de \textbf{l’axe}.} : h=-1.2
+% etape {La courbe monte : les deux points se rapprochent.} : h=-.25 2s
+% etape {Ils se rejoignent : \textbf{un seul} point.} : h=0 1.2s
+% etape {Puis la courbe ne touche plus l’axe.} : h=.8 1.6s
+% bilan {Deux, une ou aucune solution : \textbf{un nombre} suffit à le savoir.} : h=-1.2 2.2s
+\draw[gray,->] (-.4,0) -- (5.7,0); \node[gray,below] at (5.55,0) {$x$};
+\draw[blue,very thick] plot[variable=\t,domain=.35:4.95,samples=50] ({\t},{.6*(\t-2.65)^2+\h});
+\fill[orange,opacity={\h<=.001}] ({2.65-\r},0) circle (3.4pt) ({2.65+\r},0) circle (3.4pt);

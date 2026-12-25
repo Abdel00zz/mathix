@@ -1,0 +1,10 @@
+%! vue -1.2:5.4 -0.9:3.4
+%! description {Une force tire un objet de côté ; seule son ombre sur le sol le fait avancer}
+%! calcule X = 3*cos(\a)
+%! calcule Y = 3*sin(\a)
+% etape {On tire avec une force $\orange{F}$, un peu vers le haut.} : a=62, o=0
+% etape {Seule son \bleu{ombre} sur le sol fait avancer.} : o=1 .9s
+% etape {Plus on baisse le bras, plus l’ombre \textbf{grandit}.} : a=18 2.2s
+% bilan {À la verticale, l’ombre est nulle : on n’avance \textbf{pas}.} : a=90 2.6s | a=40 1.6s
+\draw[thick] (-1,0) -- (5.2,0); \foreach \i in {0,...,15} {\draw[gray] ({-1+.4*\i},0) -- ({-1.18+.4*\i},-.2);} 
+\draw[gray,dashed,opacity=\o] (\X,\Y) -- (\X,0); \draw[blue,line width=4pt,opacity={\o*(\X>.12)}] (0,0) -- (\X,0); \draw[orange,line width=2.4pt,->] (0,0) -- (\X,\Y); \fill (0,0) circle (3.6pt); \node[orange,above left] at ({\X*.62},{\Y*.62+.06}) {$F$}; \draw[gray] (.75,0) arc (0:\a:.75);

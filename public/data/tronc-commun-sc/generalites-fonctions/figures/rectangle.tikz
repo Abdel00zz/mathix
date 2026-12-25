@@ -1,0 +1,8 @@
+%! vue -0.5:5.9 -0.55:4
+%! description {Un point parcourt l’hyperbole : le rectangle qu’il dessine garde la même aire}
+%! calcule y = 2.6/\x
+% etape {$M$ est sur la courbe de $\dfrac ax$ : son rectangle a pour aire $\bleu{a}{.}$} : x=1.6
+% etape {$M$ avance : plus \textbf{large}, donc moins \textbf{haut}.} : x=4.6 2.6s
+% bilan {L’aire reste la même : $M$ s’approche de l’axe \textbf{sans le toucher}.} : x=.75 2.6s | x=2.2 1.8s
+\fill[blue!16] (0,0) rectangle (\x,\y); \draw[blue,thick] (\x,0) -- (\x,\y) -- (0,\y); \draw[gray,->] (-.4,0) -- (5.8,0); \draw[gray,->] (0,-.4) -- (0,3.9);
+\draw[very thick] plot[variable=\t,domain=.69:5.6,samples=60] ({\t},{2.6/\t}); \fill (\x,\y) circle (3pt); \node[above right] at (\x,\y) {$M$}; \node[blue] at ({\x/2},{\y/2}) {$a$};

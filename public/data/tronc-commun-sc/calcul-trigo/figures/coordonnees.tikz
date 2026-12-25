@@ -1,0 +1,18 @@
+%! vue -3.6:3.6 -3.5:3.5
+%! description {Un point M tourne sur le cercle trigonométrique ; son abscisse est cos x, son ordonnée est sin x}
+%! calcule c = cos(a)
+%! calcule s = sin(a)
+% etape {$M$ avance de l’angle $x$ sur le cercle de rayon $1{.}$} : a=0, p=0, q=0 | a=50 1.6s
+% etape {Son abscisse est \bleu{$\cos x${.}}} : p=1 .9s
+% etape {Son ordonnée est \orange{$\sin x${.}}} : q=1 .9s
+% etape {À gauche de $O$, le cosinus devient \textbf{négatif}.} : a=140 2.4s
+% bilan {$M$ tourne : ses deux coordonnées changent.} : a=230 2s | a=410 3s
+\begin{tikzpicture}[scale=2.5]
+\draw[gray,->] (-1.3,0) -- (1.4,0); \draw[gray,->] (0,-1.3) -- (0,1.35); \draw[very thick] (0,0) circle (1);
+\fill[gray!25] (0,0) -- (.22,0) arc (0:{mod(\a,360)}:.22) -- cycle; \draw[thick] (0,0) -- (\c,\s);
+\draw[blue,dashed,opacity=\p] (\c,\s) -- (\c,0); \draw[orange,dashed,opacity=\q] (\c,\s) -- (0,\s);
+\draw[blue,line width=3pt,opacity=\p] (0,0) -- (\c,0); \draw[orange,line width=3pt,opacity=\q] (0,0) -- (0,\s);
+\fill (\c,\s) circle (2.2pt); \node at ({1.16*\c},{1.16*\s}) {$M$};
+\node[blue,opacity=\p] at ({\c/2},{-.13*sign(\s+.001)}) {$\cos x$}; \node[orange,opacity=\q] at ({-.22*sign(\c+.001)},{\s/2}) {$\sin x$};
+\node[below right] at (.98,0) {$I$};
+\end{tikzpicture}

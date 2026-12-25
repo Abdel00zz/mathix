@@ -1,0 +1,14 @@
+%! vue -3.1:3.6 -2.85:3.35
+%! description {Un triangle ABC inscrit dans un cercle ; A glisse jusqu’à ce que BA′ soit un diamètre}
+%! calcule A = 100-61.2*\u
+% etape {$A$ est sur le cercle ; il voit $[BC]$ sous l’angle $\bleu{\widehat A}{.}$} : u=0, d=0
+% etape {$A$ glisse sur l’arc : l’angle \textbf{ne change pas}.} : u=1 2.6s
+% etape {$[BA]$ passe par $O$ : le triangle est \textbf{rectangle en $C$}.} : d=1 .9s
+% bilan {$\sin\bleu{\widehat A}=\dfrac{\orange{BC}}{\text{diamètre}}$, où que soit $A{.}$} : d=1
+\begin{tikzpicture}[scale=2.4]
+\draw[thick] (0,0) circle (1); \fill (0,0) circle (1.4pt); \node[above left] at (0,0) {$O$};
+\fill[blue!22] ({cos(\A)},{sin(\A)}) -- ({cos(\A)+.3*cos(atan2(-.6266-sin(\A),-.7793-cos(\A)))},{sin(\A)+.3*sin(atan2(-.6266-sin(\A),-.7793-cos(\A)))}) -- ({cos(\A)+.3*cos(atan2(-.6266-sin(\A),.7793-cos(\A)))},{sin(\A)+.3*sin(atan2(-.6266-sin(\A),.7793-cos(\A)))}) -- cycle;
+\draw[orange,line width=2.6pt] (-.7793,-.6266) -- (.7793,-.6266); \draw[very thick] (-.7793,-.6266) -- ({cos(\A)},{sin(\A)}) -- (.7793,-.6266);
+\draw[opacity=\d] (.6593,-.6266) -- (.6593,-.5066) -- (.7793,-.5066);
+\fill ({cos(\A)},{sin(\A)}) circle (2.2pt); \node at ({1.14*cos(\A)},{1.14*sin(\A)}) {$A$}; \node[below left] at (-.76,-.6) {$B$}; \node[below right] at (.76,-.6) {$C$};
+\end{tikzpicture}

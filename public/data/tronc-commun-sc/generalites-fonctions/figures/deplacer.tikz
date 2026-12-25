@@ -1,0 +1,10 @@
+%! vue -2.7:4.2 -2.1:3.4
+%! description {La parabole y = a x² glisse sans se déformer jusqu’au sommet W(alpha ; beta)}
+% etape {On part de $y=ax^2$ : le sommet est en $O{.}$} : u=0, v=0
+% etape {On la fait glisser de $\bleu{\alpha}$ vers la droite…} : u=1 1.5s
+% etape {…puis de $\orange{\beta}$ vers le haut ou vers le bas.} : v=1 1.5s
+% bilan {Même forme : seul \textbf{le sommet} a changé de place.} : v=1
+\draw[gray,->] (-2.6,0) -- (4.1,0); \draw[gray,->] (0,-2) -- (0,3.3);
+\begin{scope} \clip (-2.7,-2.1) rectangle (4.2,3.25); \draw[gray,thick,dashed] plot[variable=\t,domain=-2.4:2.4,samples=40] ({\t},{.8*\t*\t}); \draw[blue,very thick] plot[variable=\t,domain=-2.6:2.6,samples=40] ({\t+1.8*\u},{.8*\t*\t-1.3*\v}); \end{scope}
+\draw[blue,thick,->,opacity={\u>.02}] (0,0) -- ({1.8*\u},0); \draw[orange,thick,->,opacity={\v>.02}] (1.8,0) -- (1.8,{-1.3*\v}); \fill ({1.8*\u},{-1.3*\v}) circle (3pt);
+\node[blue,above,opacity=\u] at (.95,.02) {$\alpha$}; \node[orange,right,opacity=\v] at (1.83,-.6) {$\beta$}; \node[below right,opacity=\v] at (1.85,-1.35) {$W$};

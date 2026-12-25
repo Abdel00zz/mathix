@@ -1,0 +1,9 @@
+%! vue -2.6:5.2 -2.2:4.2
+%! description {L’hyperbole y = c/x glisse : son centre passe de l’origine au point de coordonnées 1,4 et 1,2}
+% etape {Les deux axes guident la courbe de $\dfrac{\gamma}{x}{.}$} : u=0
+% etape {On la fait glisser : les deux \orange{guides} la suivent.} : u=1 2.2s
+% bilan {Le \textbf{centre} est au croisement des deux \orange{guides}.} : u=1
+\draw[gray,->] (-2.5,0) -- (5.1,0); \draw[gray,->] (0,-2.1) -- (0,4.1);
+\draw[orange,thick,dashed] ({1.4*\u},-2.1) -- ({1.4*\u},4.1) (-2.5,{1.2*\u}) -- (5.1,{1.2*\u});
+\begin{scope} \clip (-2.5,-2.1) rectangle (5.1,4.05); \draw[blue,very thick] plot[variable=\t,domain=.3:5,samples=60] ({\t+1.4*\u},{.95/\t+1.2*\u}); \draw[blue,very thick] plot[variable=\t,domain=-4.2:-.27,samples=60] ({\t+1.4*\u},{.95/\t+1.2*\u}); \end{scope}
+\fill[orange] ({1.4*\u},{1.2*\u}) circle (3pt); \node[orange,opacity=\u] at (1.72,-1.8) {$\alpha$}; \node[orange,opacity=\u] at (4.85,1.48) {$\beta$};

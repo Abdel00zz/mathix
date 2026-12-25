@@ -1,0 +1,11 @@
+%! vue -0.55:6.2 -0.6:3.9
+%! description {Un vecteur AB glisse sans tourner ni changer de longueur jusqu’en DC : ABCD est un parallélogramme}
+%! calcule x = 1.6*\u
+%! calcule y = 2.4*\u
+% etape {Une flèche va de $A$ à $B{.}$} : u=0, d=0, p=0
+% etape {Elle glisse \textbf{sans tourner} et garde sa longueur.} : u=1 2.2s
+% etape {C’est le même vecteur, posé en $D{.}$} : d=1 .8s
+% bilan {$\overrightarrow{AB}=\overrightarrow{DC}$ : un \textbf{parallélogramme}.} : p=1 1s
+\fill[blue!10,opacity=\p] (0,0) -- (3.6,.6) -- (5.2,3) -- (1.6,2.4) -- cycle; \draw[gray,dashed,opacity=\u] (0,0) -- (\x,\y) (3.6,.6) -- ({3.6+\x},{.6+\y});
+\draw[very thick,->] (0,0) -- (3.6,.6); \draw[blue,line width=2.2pt,->,opacity={\u>0}] (\x,\y) -- ({3.6+\x},{.6+\y});
+\node[below left] at (0,0) {$A$}; \node[below right] at (3.6,.6) {$B$}; \node[above left,opacity=\d] at (1.6,2.4) {$D$}; \node[above right,opacity=\d] at (5.2,3) {$C$};

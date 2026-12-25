@@ -1,0 +1,14 @@
+%! vue -0.55:6.5 -0.9:3.25
+%! description {La diagonale d’un carré de côté 1 est rabattue sur la droite graduée ; elle tombe entre 1,4 et 1,5}
+%! calcule t = 45*(1-\u)
+% etape {Un carré de côté $1$ : sa diagonale mesure $\orange{\sqrt2}{.}$} : u=0, z=0
+% etape {On la rabat sur la droite graduée.} : u=1 2.2s
+% etape {Elle tombe entre $1{,}4$ et $1{,}5${.}} : z=1 .8s
+% bilan {Aucune fraction ne donne \textbf{exactement} ce point.} : z=1
+\begin{tikzpicture}[scale=2.9]
+\draw[gray,->] (-.15,0) -- (2.2,0); \draw[thick,fill=blue!10] (0,0) rectangle (1,1);
+\draw[orange,dashed] ({1.41421*cos(45)},{1.41421*sin(45)}) arc (45:\t:1.41421); \draw[orange,line width=2.4pt] (0,0) -- ({1.41421*cos(\t)},{1.41421*sin(\t)});
+\foreach \i in {0,1,2} {\draw[thick] (\i,.05) -- (\i,-.05); \node[below=3pt] at (\i,-.02) {$\i$};}
+\draw[blue,opacity=\z] (1.4,.06) -- (1.4,-.06) (1.5,.06) -- (1.5,-.06); \node[blue,below,opacity=\z] at (1.27,-.05) {$1{,}4$}; \node[blue,below,opacity=\z] at (1.63,-.05) {$1{,}5$};
+\fill[orange] ({1.41421*cos(\t)},{1.41421*sin(\t)}) circle (2pt);
+\end{tikzpicture}

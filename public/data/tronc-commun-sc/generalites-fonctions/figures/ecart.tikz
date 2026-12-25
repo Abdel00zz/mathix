@@ -1,0 +1,11 @@
+%! vue -0.6:5.7 -0.7:4
+%! description {Deux courbes ; un trait vertical mesure l’écart entre elles, bleu puis orange}
+%! calcule f = .42*(\x-2.4)^2+.8
+%! calcule g = .35*\x+.75
+% etape {À chaque $x$, on compare les deux hauteurs.} : x=.35
+% etape {Ici $\bleu{f}$ est \textbf{au-dessus} de $g{.}$} : x=.9 1s
+% etape {Après le premier croisement, elle passe \orange{au-dessous}.} : x=2.6 2.2s
+% bilan {L’ordre change seulement \textbf{aux croisements}.} : x=4.75 2.4s
+\draw[gray,->] (-.4,0) -- (5.6,0); \draw[gray,->] (0,-.4) -- (0,3.9); \draw[blue,very thick] plot[variable=\t,domain=0:5.05,samples=50] ({\t},{.42*(\t-2.4)^2+.8}); \draw[very thick] (0,.75) -- (5.4,2.64);
+\draw[blue,line width=3pt,opacity={\f>=\g}] (\x,\g) -- (\x,\f); \draw[orange,line width=3pt,opacity={\f<\g}] (\x,\f) -- (\x,\g); \draw[gray,dashed] (\x,0) -- (\x,{min(\f,\g)}); \fill (\x,0) circle (2.4pt);
+\node[below] at (\x,-.03) {$x$}; \node[blue,above right] at (.25,2.8) {$\mathcal C_f$}; \node[above left] at (3.5,1.98) {$\mathcal C_g$};

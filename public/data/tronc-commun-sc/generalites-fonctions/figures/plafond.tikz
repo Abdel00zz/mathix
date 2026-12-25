@@ -1,0 +1,8 @@
+%! vue -0.6:6 -0.55:3.9
+%! description {Une droite horizontale descend jusqu’à toucher la courbe en son point le plus haut}
+% etape {On fait descendre une ligne horizontale.} : h=3.7, p=0
+% etape {Elle s’arrête au \textbf{premier} point touché.} : h=2.6 2s | p=1 .5s
+% bilan {La courbe reste \textbf{en dessous} : c’est un maximum.} : p=1
+\draw[gray,->] (-.4,0) -- (5.9,0); \draw[gray,->] (0,-.4) -- (0,3.8); \draw[very thick] plot[variable=\t,domain=.2:5.6,samples=60] ({\t},{2.6-.32*(\t-2.7)^2*(1+.18*(\t-2.7))});
+\draw[orange,very thick] (-.2,\h) -- (5.7,\h); \draw[gray,dashed,opacity=\p] (2.7,0) -- (2.7,2.6); \fill[orange,opacity=\p] (2.7,2.6) circle (3.4pt);
+\node[below,opacity=\p] at (2.7,-.03) {$a$}; \node[orange,above right,opacity=\p] at (4.4,2.6) {$f(a)$};

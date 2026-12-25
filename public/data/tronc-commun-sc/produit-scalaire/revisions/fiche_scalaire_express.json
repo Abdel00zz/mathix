@@ -3,9 +3,10 @@
   "version": 1,
   "header": {
     "title": "Le produit scalaire",
+    "titleAr": "الجداء السلمي",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "Tronc Commun Scientifique"
+    "context": "Tronc commun scientifique"
   },
   "accueil": {
     "intro": [
@@ -20,68 +21,99 @@
       "alt": "Kitesurf"
     }
   },
+  "lexique": [
+    {
+      "key": "norme",
+      "term": "Norme",
+      "arabic": "منظم",
+      "definition": "La longueur d’un vecteur : si $\\vec u=\\vv{AB}$, alors $\\Vert\\vec u\\Vert=AB$.",
+      "definitionAr": "طول متجهة : إذا كان $\\vec u=\\vv{AB}$ فإن $\\Vert\\vec u\\Vert=AB$."
+    },
+    {
+      "key": "projete",
+      "term": "Projeté orthogonal",
+      "arabic": "المسقط العمودي",
+      "definition": "Le pied de la perpendiculaire menée depuis un point.",
+      "definitionAr": "موقع العمودي المار من نقطة على مستقيم."
+    },
+    {
+      "key": "orthogonaux",
+      "term": "Vecteurs orthogonaux",
+      "arabic": "متجهتان متعامدتان",
+      "definition": "Vecteurs de directions perpendiculaires, ou l’un des deux est nul.",
+      "definitionAr": "متجهتان اتجاهاهما متعامدان، أو إحداهما منعدمة."
+    }
+  ],
   "sections": [
     {
       "id": "a",
-      "title": "Définition et projection orthogonale",
-      "court": "Définition et projection orthogonale",
+      "court": "Définition",
+      "title": "Définition et projeté orthogonal",
+      "titleAr": "التعريف والمسقط العمودي",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "rang": 1,
           "body": [
-            "Le produit scalaire relie la norme de deux vecteurs et l'angle qui les sépare. Pour le calculer visuellement, on utilise la technique de la projection orthogonale."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Définition du produit scalaire",
-          "body": [
-            "Le \\textbf{produit scalaire} de deux vecteurs $\\overrightarrow{u}$ et $\\overrightarrow{v}$, noté $\\overrightarrow{u} \\cdot \\overrightarrow{v}$, est un nombre réel.",
-            "Si $\\overrightarrow{u} = \\overrightarrow{0}$ ou $\\overrightarrow{v} = \\overrightarrow{0}$, alors $\\overrightarrow{u} \\cdot \\overrightarrow{v} = 0$.",
-            "Si les vecteurs sont non nuls, en notant $\\alpha$ l'angle orienté entre eux :",
+            "On tire une caisse avec une corde. La force est la même, mais la caisse avance plus ou moins vite.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\overrightarrow{u} \\cdot \\overrightarrow{v} = ||\\overrightarrow{u}|| \\times ||\\overrightarrow{v}|| \\times \\cos(\\alpha)}$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "tirer",
+              "recit": true,
+              "aspect": 1.5349,
+              "legend": "Quelle partie de la force fait avancer ?",
+              "alt": "Une force penchée tire un objet ; seule sa projection sur le sol le fait avancer"
             }
           ]
         },
         {
+          "type": "idee",
+          "rang": 2,
+          "title": "Définition",
+          "titleAr": "تعريف",
+          "body": [
+            "$\\vec u$ et $\\vec v$ sont deux vecteurs non nuls, et $\\alpha$ est l’angle entre eux.",
+            {
+              "t": "eq",
+              "text": "$\\vec u\\cdot\\vec v=\\Vert\\vec u\\Vert\\times\\Vert\\vec v\\Vert\\times\\cos\\alpha$",
+              "encadre": true
+            },
+            "Si l’un des vecteurs est nul, le produit scalaire est $0$. Le résultat est toujours \\textbf{un nombre}, jamais un vecteur."
+          ]
+        },
+        {
           "type": "application",
+          "rang": 3,
           "enonce": [
-            "Calculons $\\overrightarrow{u} \\cdot \\overrightarrow{v}$ sachant que $||\\overrightarrow{u}|| = 4$, $||\\overrightarrow{v}|| = 3$ et l'angle entre les deux est de $\\dfrac{\\pi}{3}$."
+            "$\\Vert\\vec u\\Vert=4$, $\\Vert\\vec v\\Vert=3$ et l’angle entre $\\vec u$ et $\\vec v$ mesure $\\dfrac\\pi3$. \\mot{calculer}{Calculer} $\\vec u\\cdot\\vec v$."
           ],
+          "but": "نطبق التعريف مباشرة.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Appliquer la définition",
               "body": [
-                "On applique directement la formule avec le cosinus de l'angle :",
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "\\overrightarrow{u} \\cdot \\overrightarrow{v}",
+                      "\\vec u\\cdot\\vec v",
                       "=",
-                      "||\\overrightarrow{u}|| \\times \\blank[a1]{||\\overrightarrow{v}||} \\times \\cos\\left(\\frac{\\pi}{3}\\right)"
+                      "\\Vert\\vec u\\Vert\\times\\blank[a1]{\\Vert\\vec v\\Vert}\\times\\cos\\dfrac\\pi3"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "4 \\times 3 \\times \\blank[a2]{\\frac{1}{2}}"
+                      "4\\times3\\times\\blank[a2]{\\dfrac12}"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "12 \\times \\blank[a3]{\\frac{1}{2}}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[a4]{6}"
+                      "12\\times\\blank[a3]{\\dfrac12}=\\blank[a4]{6}"
                     ]
                   ]
                 }
@@ -91,74 +123,82 @@
         },
         {
           "type": "idee",
-          "title": "Expression par projection orthogonale",
+          "rang": 4,
+          "title": "Avec le projeté orthogonal",
+          "titleAr": "باستعمال المسقط العمودي",
           "body": [
-            "Si on cherche à calculer $\\overrightarrow{AB} \\cdot \\overrightarrow{AC}$, on trace $H$, le projeté orthogonal de $C$ sur la droite $(AB)$.",
-            "Le produit scalaire se calcule en utilisant uniquement des vecteurs alignés sur la même droite :",
+            "$H$ est le \\terme{projete}{projeté orthogonal} de $C$ sur la droite $(AB)$. On remplace $C$ par $H$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\overrightarrow{AB} \\cdot \\overrightarrow{AC} = \\overrightarrow{AB} \\cdot \\overrightarrow{AH}}$"
+              "text": "$\\vv{AB}\\cdot\\vv{AC}=\\vv{AB}\\cdot\\vv{AH}$",
+              "encadre": true
             },
             {
               "t": "figure",
-              "kind": "media",
-              "src": "/images/revision/projection-orthogonale.svg",
-              "alt": "Projection orthogonale : C est relié à H par une perpendiculaire à AB.",
-              "caption": "H est le projeté orthogonal de C sur (AB). Ici, les vecteurs AB et AH ont le même sens."
+              "kind": "tikz",
+              "ref": "ombre",
+              "recit": true,
+              "aspect": 2,
+              "legend": "Quand le produit change-t-il de signe ?",
+              "alt": "Le point C tourne autour de A ; son projeté H passe de l’autre côté de A"
             }
           ]
         },
         {
           "type": "cadre",
-          "title": "Méthode : Déterminer le signe d’un produit scalaire",
+          "rang": 5,
+          "title": "Méthode : Calculer avec le projeté",
+          "titleAr": "طريقة : الحساب باستعمال المسقط",
           "body": [
-            "On projette orthogonalement une extrémité sur la ligne de l'autre vecteur. On observe ensuite le sens des deux vecteurs obtenus sur cette ligne.",
             {
-              "t": "ul",
+              "t": "ol",
               "items": [
-                "S'ils ont le \\textbf{même sens}, le produit scalaire est positif : on multiplie les longueurs ($AB \\times AH$)",
-                "S'ils sont de \\textbf{sens contraire}, le produit scalaire est négatif : on ajoute un moins ($-AB \\times AH$)"
+                "Placer $H$, le projeté de $C$ sur $(AB)$.",
+                "$H$ du même côté que $B$ : le résultat est $AB\\times AH$.",
+                "$H$ de l’autre côté de $A$ : le résultat est $-AB\\times AH$."
               ]
             }
           ]
         },
         {
           "type": "application",
+          "rang": 6,
           "enonce": [
-            "Soit un triangle $ABC$ tel que $AB = 5$. Le \\mot{projete}{projeté orthogonal} $H$ de $C$ sur $(AB)$ appartient au segment $[AB]$ et $AH = 2$. Calculons $\\overrightarrow{AB} \\cdot \\overrightarrow{AC}$."
+            "$ABC$ est un triangle tel que $AB=5$. Le \\mot{projete}{projeté orthogonal} $H$ de $C$ sur $(AB)$ est sur le segment $[AB]$, et $AH=2$. \\mot{calculer}{Calculer} $\\vv{AB}\\cdot\\vv{AC}$."
           ],
+          "but": "نعوض النقطة $C$ بمسقطها $H$.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Regarder les sens",
               "body": [
-                "On utilise le projeté $H$. Les vecteurs $\\overrightarrow{AB}$ et $\\overrightarrow{AH}$ ont le \\blank[a5]{même sens}.",
-                "On applique la règle de la méthode (produit positif) :",
+                "$\\vv{AB}$ et $\\vv{AH}$ sont de \\blank[a5]{même sens} : le résultat est positif."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Calculer",
+              "body": [
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "\\overrightarrow{AB} \\cdot \\overrightarrow{AC}",
+                      "\\vv{AB}\\cdot\\vv{AC}",
                       "=",
-                      "\\overrightarrow{AB} \\cdot \\blank[a6]{\\overrightarrow{AH}}"
+                      "\\vv{AB}\\cdot\\blank[a6]{\\vv{AH}}"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "AB \\times \\blank[a7]{AH}"
+                      "AB\\times\\blank[a7]{AH}"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "5 \\times 2"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[a8]{10}"
+                      "5\\times2=\\blank[a8]{10}"
                     ]
                   ]
                 }
@@ -170,83 +210,94 @@
     },
     {
       "id": "b",
-      "title": "Propriétés algébriques et orthogonalité",
-      "court": "Propriétés algébriques et orthogonalité",
+      "court": "Propriétés",
+      "title": "Propriétés et orthogonalité",
+      "titleAr": "الخاصيات والتعامد",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "rang": 7,
           "body": [
-            "Le produit scalaire fonctionne presque comme la multiplication classique en algèbre : on peut développer des expressions et utiliser des identités remarquables."
+            "On calcule avec les vecteurs presque comme avec les nombres : on développe, on utilise les identités remarquables."
           ]
         },
         {
           "type": "idee",
-          "title": "Propriétés algébriques",
+          "rang": 8,
+          "title": "Règles de calcul",
+          "titleAr": "قواعد الحساب",
           "body": [
-            "Les règles de calcul s'appliquent de manière naturelle :",
             {
               "t": "ul",
               "items": [
-                "$\\overrightarrow{u} \\cdot \\overrightarrow{v} = \\overrightarrow{v} \\cdot \\overrightarrow{u}$ (symétrie)",
-                "$\\overrightarrow{u} \\cdot (\\overrightarrow{v} + \\overrightarrow{w}) = \\overrightarrow{u} \\cdot \\overrightarrow{v} + \\overrightarrow{u} \\cdot \\overrightarrow{w}$ (développement)",
-                "$(\\overrightarrow{u} + \\overrightarrow{v})^2 = \\overrightarrow{u}^2 + 2\\overrightarrow{u}\\cdot\\overrightarrow{v} + \\overrightarrow{v}^2$ (identité remarquable)"
+                "$\\vec u\\cdot\\vec v=\\vec v\\cdot\\vec u$",
+                "$\\vec u\\cdot(\\vec v+\\vec w)=\\vec u\\cdot\\vec v+\\vec u\\cdot\\vec w$",
+                "$(k\\vec u)\\cdot\\vec v=k\\,(\\vec u\\cdot\\vec v)$"
               ]
             },
-            "De plus, le produit scalaire d'un vecteur par lui-même donne le carré de sa norme :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\overrightarrow{u}^2 = \\overrightarrow{u} \\cdot \\overrightarrow{u} = ||\\overrightarrow{u}||^2}$"
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Carré scalaire",
+                  "text": "$\\vec u^2=\\vec u\\cdot\\vec u=\\Vert\\vec u\\Vert^2$",
+                  "encadre": true
+                },
+                {
+                  "label": "Identité",
+                  "text": "$(\\vec u+\\vec v)^2=\\vec u^2+2\\,\\vec u\\cdot\\vec v+\\vec v^2$",
+                  "encadre": true
+                }
+              ]
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Calcul à l’aide de trois longueurs",
+          "rang": 9,
+          "title": "Avec les trois longueurs",
+          "titleAr": "باستعمال الأطوال الثلاثة",
           "body": [
-            "Si on ne connaît aucun angle ni projeté, mais uniquement les trois longueurs du triangle, on utilise cette formule :",
+            "On développe $BC^2=(\\vv{AC}-\\vv{AB})^2$, puis on isole le produit scalaire :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\overrightarrow{AB} \\cdot \\overrightarrow{AC} = \\frac{1}{2}(AB^2 + AC^2 - BC^2)}$"
+              "text": "$\\vv{AB}\\cdot\\vv{AC}=\\dfrac12\\left(AB^2+AC^2-BC^2\\right)$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "application",
+          "rang": 10,
           "enonce": [
-            "Dans un triangle $ABC$, on donne $AB = 4$, $AC = 5$ et $BC = 6$. Calculons $\\overrightarrow{AB} \\cdot \\overrightarrow{AC}$."
+            "$ABC$ est un triangle tel que $AB=4$, $AC=5$ et $BC=6$. \\mot{calculer}{Calculer} $\\vv{AB}\\cdot\\vv{AC}$."
           ],
+          "but": "نعرف ثلاثة أطوال ولا نعرف أي زاوية.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Utiliser les trois longueurs",
               "body": [
-                "On utilise la formule des trois longueurs car on ne connaît aucun angle :",
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "\\overrightarrow{AB} \\cdot \\overrightarrow{AC}",
+                      "\\vv{AB}\\cdot\\vv{AC}",
                       "=",
-                      "\\frac{1}{2}(AB^2 + AC^2 - \\blank[b1]{BC^2})"
+                      "\\dfrac12\\left(AB^2+AC^2-\\blank[b1]{BC^2}\\right)"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "\\frac{1}{2}(\\blank[b2]{16} + 25 - \\blank[b3]{36})"
+                      "\\dfrac12(\\blank[b2]{16}+25-\\blank[b3]{36})"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "\\frac{1}{2}(\\blank[b4]{5})"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[b5]{2.5}"
+                      "\\dfrac12\\times\\blank[b4]{5}=\\blank[b5]{2{,}5}"
                     ]
                   ]
                 }
@@ -256,109 +307,119 @@
         },
         {
           "type": "idee",
+          "rang": 11,
           "title": "Vecteurs orthogonaux",
+          "titleAr": "متجهتان متعامدتان",
           "body": [
-            "C'est l'application la plus importante. Deux vecteurs $\\overrightarrow{u}$ et $\\overrightarrow{v}$ sont \\textbf{orthogonaux} (leurs directions sont perpendiculaires) si et seulement si leur produit scalaire est nul :",
+            "Deux vecteurs sont \\terme{orthogonaux}{orthogonaux} quand leur produit scalaire est nul.",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\overrightarrow{u} \\perp \\overrightarrow{v} \\iff \\overrightarrow{u} \\cdot \\overrightarrow{v} = 0}$"
+              "text": "$\\vec u\\perp\\vec v\\iff\\vec u\\cdot\\vec v=0$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "application",
+          "rang": 12,
           "enonce": [
-            "Soient $\\overrightarrow{u}$ et $\\overrightarrow{v}$ deux vecteurs de même \\mot{norme}{norme}, soit $||\\overrightarrow{u}|| = ||\\overrightarrow{v}||$. Montrons que les vecteurs $\\overrightarrow{u} + \\overrightarrow{v}$ et $\\overrightarrow{u} - \\overrightarrow{v}$ sont orthogonaux."
+            "$\\vec u$ et $\\vec v$ ont la même \\mot{norme}{norme}. \\mot{montrer}{Montrer} que $\\vec u+\\vec v$ et $\\vec u-\\vec v$ sont \\mot{orthogonal}{orthogonaux}."
           ],
+          "but": "نحسب جداءهما السلمي ونبين أنه منعدم.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Développer",
               "body": [
-                "On développe leur produit scalaire avec l'identité remarquable :",
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "(\\overrightarrow{u} + \\overrightarrow{v}) \\cdot (\\overrightarrow{u} - \\overrightarrow{v})",
+                      "(\\vec u+\\vec v)\\cdot(\\vec u-\\vec v)",
                       "=",
-                      "\\overrightarrow{u}^2 - \\blank[b6]{\\overrightarrow{v}^2}"
+                      "\\vec u^2-\\blank[b6]{\\vec v^2}"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "||\\overrightarrow{u}||^2 - \\blank[b7]{||\\overrightarrow{v}||^2}"
+                      "\\Vert\\vec u\\Vert^2-\\blank[b7]{\\Vert\\vec v\\Vert^2}"
                     ]
                   ]
-                },
-                "Puisque les normes sont égales, la soustraction donne \\blank[b8]{0}.",
-                "Le produit scalaire est nul, les deux vecteurs sont donc \\blank[b9]{\\text{orthogonaux}}."
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Utiliser l’égalité des normes",
+              "body": [
+                "Les normes sont égales, donc le résultat est $\\blank[b8]{0}$. Les vecteurs sont \\blank[b9]{orthogonaux}.",
+                "On retrouve ainsi que les diagonales d’un losange sont perpendiculaires."
               ]
             }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "rang": 101,
+          "body": [
+            "$\\vec u\\cdot\\vec v=0$ ne veut pas dire que l’un des vecteurs est nul. Deux vecteurs non nuls peuvent être orthogonaux."
           ]
         }
       ]
     },
     {
       "id": "c",
+      "court": "Triangles",
       "title": "Relations métriques dans un triangle",
-      "court": "Relations métriques dans un triangle",
+      "titleAr": "العلاقات المترية في مثلث",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "rang": 13,
           "body": [
-            "Grâce au produit scalaire, le théorème de Pythagore s'étend à tous les triangles, même s'ils ne sont pas rectangles. On obtient des formules générales pour relier les côtés, les angles et les médianes."
+            "Pour mesurer la largeur d’un lac, on se place en $A$ : on mesure $AB$, $AC$ et l’angle. Il reste à trouver $BC$.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "charniere",
+              "recit": true,
+              "aspect": 1.36,
+              "legend": "Que devient $BC$ quand l’angle change ?",
+              "alt": "Un triangle dont l’angle A se ferme puis s’ouvre : le côté opposé raccourcit puis s’allonge"
+            }
           ]
         },
         {
           "type": "idee",
+          "rang": 14,
           "title": "Théorème d’Al-Kashi",
+          "titleAr": "مبرهنة الكاشي",
           "body": [
-            "Dans un triangle $ABC$ quelconque, la longueur au carré d'un côté dépend des deux autres côtés et de l'angle opposé (loi des cosinus) :",
+            "Dans tout triangle $ABC$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{BC^2 = AB^2 + AC^2 - 2AB \\times AC \\times \\cos(\\widehat{A})}$"
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Théorème de la médiane",
-          "body": [
-            "Soit deux points $A$ et $B$, et $I$ le milieu du segment $[AB]$. Pour n'importe quel point $M$ du plan, la distance à ce milieu est donnée par :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{MA^2 + MB^2 = 2MI^2 + \\frac{AB^2}{2}}$"
-            }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Choisir un théorème",
-          "body": [
-            "Face à un triangle quelconque, lisez les données et l'objectif de la question pour faire le bon choix :",
-            {
-              "t": "ul",
-              "items": [
-                "Si vous connaissez deux longueurs, un angle, et cherchez le \\textbf{troisième côté} $\\Rightarrow$ utiliser \\textbf{Al Kashi}",
-                "Si vous connaissez trois longueurs et cherchez un \\textbf{angle} $\\Rightarrow$ utiliser \\textbf{Al Kashi}",
-                "Si l'énoncé cite un \\textbf{milieu} ou utilise la lettre $I$ au centre d'un segment $\\Rightarrow$ appliquer le \\textbf{théorème de la médiane}"
-              ]
-            }
+              "text": "$BC^2=AB^2+AC^2-2\\,AB\\times AC\\cos\\widehat A$",
+              "encadre": true
+            },
+            "Si $\\widehat A$ est droit, son cosinus est nul : on retrouve Pythagore."
           ]
         },
         {
           "type": "application",
+          "rang": 17,
           "enonce": [
-            "Dans le triangle $ABC$, on a $AB = 3$, $AC = 8$ et l'angle $\\widehat{A} = 60^\\circ$. Calculons la longueur $BC$."
+            "$AB=3$, $AC=8$ et $\\widehat A=60^\\circ$. \\mot{calculer}{Calculer} $BC$."
           ],
+          "but": "نعرف ضلعين والزاوية المحصورة بينهما.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Appliquer Al-Kashi",
               "body": [
-                "On cherche un côté opposé à un angle connu, on applique le théorème d'Al Kashi :",
                 {
                   "t": "calc",
                   "rows": [
@@ -366,56 +427,180 @@
                       "",
                       "BC^2",
                       "=",
-                      "AB^2 + AC^2 - 2 \\times AB \\times AC \\times \\blank[c1]{\\cos(\\widehat{A})}"
+                      "AB^2+AC^2-2\\,AB\\times AC\\times\\blank[c1]{\\cos\\widehat A}"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "3^2 + 8^2 - 2 \\times 3 \\times 8 \\times \\blank[c2]{\\cos(60^\\circ)}"
+                      "9+64-48\\times\\blank[c2]{\\cos60^\\circ}"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "9 + 64 - 48 \\times \\blank[c3]{\\frac{1}{2}}"
+                      "73-48\\times\\blank[c3]{\\dfrac12}"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "73 - \\blank[c4]{24}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[c5]{49}"
+                      "73-\\blank[c4]{24}=\\blank[c5]{49}"
                     ]
                   ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
+                "Une longueur est positive, donc :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$BC=\\blank[t1]{7}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 102,
+          "enonce": [
+            "$AB=5$, $AC=8$ et $BC=7$. \\mot{calculer}{Calculer} l’angle $\\widehat A$."
+          ],
+          "but": "نعرف الأضلاع الثلاثة ونبحث عن زاوية.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Isoler le cosinus",
+              "body": [
+                "$49=25+64-80\\cos\\widehat A$, donc $80\\cos\\widehat A=\\blank[t2]{40}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Reconnaître l’angle",
+              "body": [
+                "$\\cos\\widehat A=\\blank[t3]{\\dfrac12}$, donc :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\widehat A=\\blank[t4]{60}^\\circ$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 15,
+          "title": "Théorème de la médiane",
+          "titleAr": "مبرهنة المتوسط",
+          "body": [
+            "$I$ est le milieu de $[AB]$, et $M$ est un point quelconque du plan.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "mediane",
+              "recit": true,
+              "aspect": 1.4091,
+              "legend": "Qu’est-ce qui ne change pas ?",
+              "alt": "Le point M tourne autour du milieu I ; la somme des carrés de MA et MB reste la même"
+            },
+            {
+              "t": "eq",
+              "text": "$MA^2+MB^2=2\\,MI^2+\\dfrac{AB^2}2$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 103,
+          "enonce": [
+            "$MAB$ est un triangle tel que $MA=5$, $MB=7$ et $AB=6$. $I$ est le milieu de $[AB]$. \\mot{calculer}{Calculer} $MI$."
+          ],
+          "but": "نطبق مبرهنة المتوسط في المثلث $MAB$.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Remplacer",
+              "body": [
+                {
+                  "t": "eq",
+                  "text": "$25+49=2\\,MI^2+\\dfrac{36}2$"
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Isoler $MI^2$",
+              "body": [
+                "$2\\,MI^2=74-18=\\blank[t5]{56}$, donc $MI^2=\\blank[t6]{28}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$MI=\\sqrt{28}=\\blank[t7]{2\\sqrt7}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Dans un triangle rectangle",
+          "titleAr": "في مثلث قائم الزاوية",
+          "rang": 104,
+          "body": [
+            "$ABC$ est rectangle en $A$, et $H$ est le projeté orthogonal de $A$ sur $(BC)$.",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Côté de l’angle droit",
+                  "text": "$BA^2=BH\\times BC$",
+                  "encadre": true
                 },
-                "Puisque $BC$ est une distance positive, on conclut que $BC = \\sqrt{49} = 7$."
+                {
+                  "label": "Hauteur",
+                  "text": "$AH^2=HB\\times HC$",
+                  "encadre": true
+                }
               ]
             }
           ]
         },
         {
           "type": "cadre",
-          "title": "L’essentiel sur les relations métriques",
+          "rang": 16,
+          "title": "Méthode : Choisir le bon outil",
+          "titleAr": "طريقة : اختيار الأداة المناسبة",
           "body": [
             {
               "t": "ul",
               "items": [
-                "\\textbf{Al Kashi} : $BC^2 = AB^2 + AC^2 - 2AB \\cdot AC \\cos A$",
-                "\\textbf{Théorème de la médiane} ($I$ milieu de $[AB]$) : $MA^2 + MB^2 = 2MI^2 + \\frac{AB^2}{2}$",
-                "\\textbf{Aire du triangle} : $S = \\frac{1}{2}bc \\sin A$",
-                "\\textbf{Loi des sinus} : $\\frac{\\sin A}{a} = \\frac{\\sin B}{b} = \\frac{\\sin C}{c} = \\frac{2S}{abc}$"
+                "Deux côtés et leur angle, ou trois côtés : Al-Kashi.",
+                "Un \\textbf{milieu} dans l’énoncé : théorème de la médiane.",
+                "Un \\textbf{angle droit} et une hauteur : relations du triangle rectangle."
               ]
             }
           ]
         }
+      ],
+      "bilan": [
+        "Je sais calculer avec la définition. \\voir{a}",
+        "Je sais calculer avec le projeté orthogonal. \\voir{a}",
+        "Je sais développer un produit scalaire. \\voir{b}",
+        "Je sais montrer que deux vecteurs sont orthogonaux. \\voir{b}",
+        "Je sais utiliser Al-Kashi pour un côté ou pour un angle. \\voir{c}",
+        "Je sais utiliser le théorème de la médiane. \\voir{c}"
       ]
     }
-  ],
-  "origine": "data/tronc-commun-sc/produit-scalaire/revisions/fiche_scalaire_cours.json"
+  ]
 }

@@ -1,0 +1,8 @@
+%! vue -2.6:2.9 -1.6:3.4
+%! description {Deux courbes se rapprochent jusqu’à se confondre quand leurs coefficients deviennent égaux}
+% etape {Deux polynômes, $\bleu{P}$ et $\orange{Q}$, deux courbes.} : u=0
+% etape {Elles se croisent parfois : cela ne suffit \textbf{pas}.} : u=.35 1.6s
+% etape {On rend les coefficients égaux, un par un…} : u=1 2.2s
+% bilan {Mêmes coefficients : les courbes se \textbf{superposent}.} : u=1
+\draw[gray,->] (-2.5,0) -- (2.85,0); \draw[gray,->] (0,-1.5) -- (0,3.3);
+\begin{scope} \clip (-2.5,-1.5) rectangle (2.8,3.25); \draw[blue!45,line width=4pt] plot[variable=\t,domain=-2.4:2.5,samples=60] ({\t},{.3*\t*\t*\t-.8*\t+1}); \draw[orange,very thick] plot[variable=\t,domain=-2.4:2.5,samples=60] ({\t},{(.3*\u)*\t*\t*\t+.5*(1-\u)*\t*\t+(-.8*\u+.35*(1-\u))*\t+(1-1.6*(1-\u))}); \end{scope}

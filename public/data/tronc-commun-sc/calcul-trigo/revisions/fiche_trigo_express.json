@@ -2,10 +2,11 @@
   "format": "express",
   "version": 1,
   "header": {
-    "title": "Trigonométrie",
+    "title": "Calcul trigonométrique",
+    "titleAr": "الحساب المثلثي",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "Tronc Commun Scientifique"
+    "context": "Tronc commun scientifique"
   },
   "accueil": {
     "intro": [
@@ -20,63 +21,149 @@
       "alt": "Table de mixage"
     }
   },
+  "lexique": [
+    {
+      "key": "radian",
+      "term": "Radian",
+      "arabic": "راديان",
+      "definition": "L’angle au centre qui découpe un arc de longueur $1$ sur un cercle de rayon $1$.",
+      "definitionAr": "زاوية مركزية تحصر قوسا طوله $1$ على دائرة شعاعها $1$."
+    },
+    {
+      "key": "cercletrigo",
+      "term": "Cercle trigonométrique",
+      "arabic": "الدائرة المثلثية",
+      "definition": "Cercle de centre $O$ et de rayon $1$, muni d’une origine et du sens direct.",
+      "definitionAr": "دائرة مركزها $O$ وشعاعها $1$، لها أصل ومنحى موجب."
+    },
+    {
+      "key": "sensdirect",
+      "term": "Sens direct",
+      "arabic": "المنحى الموجب",
+      "definition": "Le sens contraire de celui des aiguilles d’une montre.",
+      "definitionAr": "المنحى المعاكس لدوران عقارب الساعة."
+    },
+    {
+      "key": "principale",
+      "term": "Abscisse curviligne principale",
+      "arabic": "الأفصول المنحني الرئيسي",
+      "definition": "La seule abscisse curviligne du point qui appartient à $\\left]-\\pi\\,;\\pi\\right]$.",
+      "definitionAr": "الأفصول المنحني الوحيد للنقطة الذي ينتمي إلى $\\left]-\\pi\\,;\\pi\\right]$."
+    }
+  ],
   "sections": [
     {
       "id": "a",
+      "court": "Radian",
       "title": "Cercle trigonométrique et radian",
-      "court": "Cercle trigonométrique et radian",
+      "titleAr": "الدائرة المثلثية والراديان",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "rang": 1,
           "body": [
-            "Pour étudier les angles de façon plus mathématique, on abandonne souvent les degrés pour une nouvelle unité de mesure : le radian, qui est directement lié à la longueur d'un arc sur un cercle de rayon 1."
+            "Le degré est un choix ancien : $360$ parts. Le radian mesure un angle par la \\textbf{longueur} de son arc.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "enrouler",
+              "recit": true,
+              "aspect": 0.8302,
+              "legend": "Quel angle fait-on avec un fil de longueur $1$ ?",
+              "alt": "Un fil posé contre un cercle de rayon 1 s’enroule dessus ; la longueur de l’arc mesure l’angle"
+            }
           ]
         },
         {
           "type": "idee",
+          "rang": 2,
           "title": "Définitions",
+          "titleAr": "تعاريف",
           "body": [
-            "Le \\textbf{cercle trigonométrique} est un cercle de centre $O$ et de rayon $R=1$, muni d'un sens de parcours : le sens \\textbf{direct} (inverse des aiguilles d'une montre).",
-            "Le \\textbf{radian} (rad) est la mesure d'un angle au centre qui intercepte un arc de longueur 1 sur ce cercle. Un tour complet du cercle ($360^\\circ$) correspond au périmètre $2\\pi \\times 1 = 2\\pi$ radians."
+            "Le \\terme{cercletrigo}{cercle trigonométrique} a pour centre $O$ et pour rayon $1$. On le parcourt dans le \\terme{sensdirect}{sens direct}.",
+            "Un angle mesure $1$ \\terme{radian}{radian} quand il découpe un arc de longueur $1$. Un tour complet mesure donc $2\\pi$ radians."
           ]
         },
         {
           "type": "idee",
+          "rang": 3,
           "title": "Relation entre degrés et radians",
+          "titleAr": "العلاقة بين الدرجة والراديان",
           "body": [
-            "Les mesures en degrés et en radians sont strictement proportionnelles. À $180^\\circ$ correspond $\\pi$ radians.",
-            "Si $x$ est la mesure en radians et $y$ la mesure en degrés, on a :",
+            "Les deux mesures sont proportionnelles, et $180^\\circ$ correspond à $\\pi$ radians.",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\frac{x}{\\pi} = \\frac{y}{180}}$"
+              "text": "$\\dfrac x\\pi=\\dfrac y{180}\\quad(x\\text{ en radians, }y\\text{ en degrés})$",
+              "encadre": true
+            },
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "Radians",
+                  "$0$",
+                  "$\\dfrac\\pi6$",
+                  "$\\dfrac\\pi4$",
+                  "$\\dfrac\\pi3$",
+                  "$\\dfrac\\pi2$",
+                  "$\\pi$"
+                ]
+              ],
+              "head": [
+                "Degrés",
+                "$0$",
+                "$30$",
+                "$45$",
+                "$60$",
+                "$90$",
+                "$180$"
+              ]
             }
           ]
         },
         {
           "type": "cadre",
-          "title": "Méthode : Convertir une mesure d’angle",
+          "rang": 4,
+          "title": "Méthode : Convertir une mesure d’angle",
+          "titleAr": "طريقة : تحويل قياس زاوية",
           "body": [
-            "On utilise la formule de proportionnalité avec un produit en croix.",
-            "Pour passer en radians, on multiplie l'angle en degrés par $\\pi$ et on divise par $180$, puis on simplifie la fraction au maximum.",
-            "Pour passer en degrés, on remplace simplement $\\pi$ par $180$ dans l'expression et on calcule."
+            {
+              "t": "ol",
+              "items": [
+                "Vers les radians : multiplier par $\\dfrac\\pi{180}$, puis simplifier.",
+                "Vers les degrés : remplacer $\\pi$ par $180^\\circ$, puis calculer."
+              ]
+            }
           ]
         },
         {
           "type": "application",
+          "rang": 5,
           "enonce": [
-            "Exprimons l'angle de $135^\\circ$ en radians."
+            "\\mot{exprimer}{Exprimer} $135^\\circ$ en radians."
           ],
+          "but": "نكتب التناسب بين القياسين، ثم نختزل الكسر.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Écrire la proportion",
               "body": [
+                "Soit $x$ la mesure en radians.",
                 {
-                  "t": "ul",
-                  "items": [
-                    "Soit $x$ la mesure cherchée en radians. En appliquant la règle, on écrit l'égalité : $\\frac{x}{\\pi} = \\frac{\\blank[a1]{135}}{180}$.",
-                    "On isole $x$ pour obtenir $x = \\frac{135\\pi}{180}$.",
-                    "En simplifiant la fraction (on peut diviser par $\\blank[a2]{45}$ en haut et en bas), on trouve finalement $x = \\blank[a3]{\\frac{3\\pi}{4}}$ rad."
+                  "t": "eq",
+                  "text": "$\\dfrac x\\pi=\\dfrac{\\blank[a1]{135}}{180}$"
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Simplifier la fraction",
+              "body": [
+                "$x=\\dfrac{135\\pi}{180}$. On divise en haut et en bas par $\\blank[a2]{45}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$x=\\blank[a3]{\\dfrac{3\\pi}4}\\text{ rad}$"
                   ]
                 }
               ]
@@ -85,39 +172,67 @@
         },
         {
           "type": "idee",
+          "rang": 6,
           "title": "Abscisse curviligne principale",
+          "titleAr": "الأفصول المنحني الرئيسي",
           "body": [
-            "Sur le cercle trigonométrique, un point peut être atteint en faisant plusieurs tours. S'il correspond à l'angle $\\alpha$, il correspond aussi à $\\alpha + 2k\\pi$ (avec $k \\in \\mathbb{Z}$). Toutes ces valeurs sont ses \\textbf{abscisses curvilignes}.",
-            "Parmi toutes ces valeurs, il y en a exactement une qui tombe dans l'intervalle $]-\\pi ; \\pi]$. C'est ce qu'on appelle l'\\textbf{abscisse curviligne principale}."
+            "Un point repéré par $\\alpha$ l’est aussi par $\\alpha+2k\\pi$, avec $k\\in\\mathbb Z$ : on ajoute des tours complets. Ce sont ses \\textbf{abscisses curvilignes}.",
+            "Une seule appartient à $\\left]-\\pi\\,;\\pi\\right]$ : c’est la \\terme{principale}{principale}."
           ]
         },
         {
           "type": "cadre",
-          "title": "Méthode : Déterminer l’abscisse curviligne principale",
+          "rang": 7,
+          "title": "Méthode : Trouver l’abscisse principale",
+          "titleAr": "طريقة : تحديد الأفصول المنحني الرئيسي",
           "body": [
-            "On cherche à extraire les \"tours complets\" de la fraction.",
-            "Écrire le numérateur de la fraction comme le multiple du dénominateur le plus proche.",
-            "Séparer la fraction en deux : un nombre pair de $\\pi$ (qui représente des tours complets $2k\\pi$) et un reste.",
-            "Le reste est l'abscisse principale si et seulement s'il appartient à $]-\\pi ; \\pi]$."
+            {
+              "t": "ol",
+              "items": [
+                "Écrire le numérateur avec un multiple proche du dénominateur.",
+                "Séparer un nombre \\textbf{pair} de $\\pi$ : ce sont les tours complets.",
+                "Vérifier que le reste appartient à $\\left]-\\pi\\,;\\pi\\right]$."
+              ]
+            }
           ]
         },
         {
           "type": "application",
+          "rang": 8,
           "enonce": [
-            "Déterminons l'\\mot{abscisse}{abscisse} curviligne principale de $\\displaystyle\\frac{21\\pi}{4}$."
+            "\\mot{determiner}{Déterminer} l’abscisse curviligne principale du point d’abscisse $\\dfrac{21\\pi}4$."
           ],
+          "but": "نفصل عددا زوجيا من $\\pi$ عن الباقي.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Isoler des tours complets",
               "body": [
+                "On choisit $24$, car $\\dfrac{24\\pi}4=6\\pi$ et $6$ est pair.",
                 {
-                  "t": "ul",
-                  "items": [
-                    "On décompose $21\\pi$ en cherchant un multiple de 4 proche. Le plus adapté est $24\\pi$, mais un nombre pair de $\\pi$ après division s'obtient avec $16\\pi$ ou $24\\pi$. Prenons $24\\pi$ : $\\frac{21\\pi}{4} = \\frac{24\\pi - 3\\pi}{4}$.",
-                    "On sépare : $\\frac{24\\pi}{4} - \\blank[a4]{\\frac{3\\pi}{4}} = 6\\pi - \\frac{3\\pi}{4}$.",
-                    "Puisque $6\\pi$ correspond à 3 tours complets, l'abscisse principale est $\\blank[a5]{-\\frac{3\\pi}{4}}$ car elle est bien située dans l'intervalle $\\blank[a6]{]-\\pi, \\pi]}$."
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\dfrac{21\\pi}4",
+                      "=",
+                      "\\dfrac{24\\pi-3\\pi}4"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "6\\pi-\\blank[a4]{\\dfrac{3\\pi}4}"
+                    ]
                   ]
                 }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Vérifier l’intervalle",
+              "body": [
+                "$6\\pi$ correspond à trois tours : on les enlève. L’abscisse principale est $\\blank[a5]{-\\dfrac{3\\pi}4}$, car elle appartient à $\\blank[a6]{\\left]-\\pi\\,;\\pi\\right]}$."
               ]
             }
           ]
@@ -126,134 +241,274 @@
     },
     {
       "id": "b",
-      "title": "Cosinus, sinus et tangente",
-      "court": "Cosinus, sinus et tangente",
+      "court": "Cosinus et sinus",
+      "title": "Lignes trigonométriques d’un nombre réel",
+      "titleAr": "النسب المثلثية لعدد حقيقي",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "rang": 9,
           "body": [
-            "On repère désormais un point sur le cercle par son abscisse curviligne $x$. Ses coordonnées dans le plan géométrique vont nous donner directement son cosinus et son sinus."
+            "Au collège, l’angle restait aigu. Sur le cercle, il peut prendre toutes les valeurs, même négatives.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "coordonnees",
+              "recit": true,
+              "aspect": 1.0286,
+              "legend": "Que lit-on sur les axes quand $M$ tourne ?",
+              "alt": "Un point tourne sur le cercle trigonométrique ; ses projections sur les axes donnent le cosinus et le sinus"
+            }
           ]
         },
         {
           "type": "idee",
+          "rang": 10,
           "title": "Définition sur le cercle trigonométrique",
+          "titleAr": "تعريف على الدائرة المثلثية",
           "body": [
-            "Soit un point $M$ sur le cercle trigonométrique associé à l'abscisse curviligne $x$.",
+            "Soit $M$ le point du cercle d’abscisse curviligne $x$.",
             {
-              "t": "ul",
+              "t": "lignes",
               "items": [
-                "L'abscisse du point $M$ (sur l'axe horizontal) est le \\textbf{cosinus} de $x$, noté $\\cos x$",
-                "L'ordonnée du point $M$ (sur l'axe vertical) est le \\textbf{sinus} de $x$, noté $\\sin x$",
-                "L'intersection de la droite $(OM)$ avec l'axe des tangentes (droite verticale passant par $x=1$) donne la \\textbf{tangente} de $x$, notée $\\tan x$ (définie si $x \\neq \\frac{\\pi}{2} + k\\pi$)"
+                {
+                  "label": "Cosinus",
+                  "text": "$\\cos x$ : l’abscisse de $M$"
+                },
+                {
+                  "label": "Sinus",
+                  "text": "$\\sin x$ : l’ordonnée de $M$"
+                },
+                {
+                  "label": "Tangente",
+                  "text": "$\\tan x=\\dfrac{\\sin x}{\\cos x}$, si $x\\ne\\dfrac\\pi2+k\\pi$",
+                  "encadre": true
+                }
               ]
             }
           ]
         },
         {
           "type": "idee",
+          "rang": 11,
           "title": "Valeurs remarquables",
+          "titleAr": "قيم اعتيادية",
           "body": [
-            "Il faut mémoriser ce tableau fondamental pour le premier quadrant :",
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "$\\cos x$",
+                  "$1$",
+                  "$\\dfrac{\\sqrt3}2$",
+                  "$\\dfrac{\\sqrt2}2$",
+                  "$\\dfrac12$",
+                  "$0$"
+                ],
+                [
+                  "$\\sin x$",
+                  "$0$",
+                  "$\\dfrac12$",
+                  "$\\dfrac{\\sqrt2}2$",
+                  "$\\dfrac{\\sqrt3}2$",
+                  "$1$"
+                ],
+                [
+                  "$\\tan x$",
+                  "$0$",
+                  "$\\dfrac{\\sqrt3}3$",
+                  "$1$",
+                  "$\\sqrt3$",
+                  "$\\Vert$"
+                ]
+              ],
+              "head": [
+                "$x$",
+                "$0$",
+                "$\\dfrac\\pi6$",
+                "$\\dfrac\\pi4$",
+                "$\\dfrac\\pi3$",
+                "$\\dfrac\\pi2$"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 12,
+          "enonce": [
+            "\\mot{calculer}{Calculer} $A=\\cos\\dfrac\\pi3+\\sin\\dfrac\\pi6$."
+          ],
+          "but": "نقرأ القيمتين في جدول القيم الاعتيادية.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Lire le tableau",
+              "body": [
+                "$\\cos\\dfrac\\pi3=\\blank[b1]{\\dfrac12}$ et $\\sin\\dfrac\\pi6=\\blank[b2]{\\dfrac12}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Additionner",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$A=\\blank[b3]{1}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 13,
+          "title": "Relations fondamentales",
+          "titleAr": "علاقات أساسية",
+          "body": [
+            "Pour tout réel $x$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|c|c|c|c|c|c|}\\hline x & 0 & \\frac{\\pi}{6} & \\frac{\\pi}{4} & \\frac{\\pi}{3} & \\frac{\\pi}{2} \\\\\\hline \\cos x & 1 & \\frac{\\sqrt{3}}{2} & \\frac{\\sqrt{2}}{2} & \\frac{1}{2} & 0 \\\\\\hline \\sin x & 0 & \\frac{1}{2} & \\frac{\\sqrt{2}}{2} & \\frac{\\sqrt{3}}{2} & 1 \\\\\\hline \\end{array}$"
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Calculons l'expression $A = \\cos\\left(\\dfrac{\\pi}{3}\\right) + \\sin\\left(\\dfrac{\\pi}{6}\\right)$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "ul",
-                  "items": [
-                    "On lit directement les valeurs dans le tableau de référence.",
-                    "On a $\\cos\\left(\\frac{\\pi}{3}\\right) = \\blank[b1]{\\frac{1}{2}}$ et $\\sin\\left(\\frac{\\pi}{6}\\right) = \\blank[b2]{\\frac{1}{2}}$.",
-                    "On additionne les deux résultats : $A = \\frac{1}{2} + \\frac{1}{2} = \\blank[b3]{1}$."
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Relations fondamentales",
-          "body": [
-            "Pour tout nombre réel $x$, on a les relations suivantes :",
+              "text": "$\\cos^2x+\\sin^2x=1$",
+              "encadre": true
+            },
             {
               "t": "ul",
               "items": [
-                "$\\displaystyle \\boxed{\\cos^2 x + \\sin^2 x = 1}$",
-                "$-1 \\leq \\cos x \\leq 1$ et $-1 \\leq \\sin x \\leq 1$",
-                "$\\tan x = \\displaystyle\\frac{\\sin x}{\\cos x}$ (si $\\cos x \\neq 0$)",
-                "$1 + \\tan^2 x = \\displaystyle\\frac{1}{\\cos^2 x}$"
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Déterminons $\\sin x$ sachant que $\\cos x = \\dfrac{4}{5}$ et que $x \\in \\left[0, \\dfrac{\\pi}{2}\\right]$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "ul",
-                  "items": [
-                    "On utilise la formule fondamentale : $\\sin^2 x = 1 - \\cos^2 x$.",
-                    "On remplace par la valeur donnée : $\\sin^2 x = 1 - \\left(\\blank[b4]{\\frac{4}{5}}\\right)^2 = 1 - \\frac{16}{25} = \\blank[b5]{\\frac{9}{25}}$.",
-                    "L'angle $x$ appartient au premier quadrant $\\left[0, \\frac{\\pi}{2}\\right]$, zone où le sinus est strictement $\\blank[b6]{\\text{positif}}$.",
-                    "On prend donc la racine carrée positive : $\\sin x = \\blank[b7]{\\frac{3}{5}}$."
-                  ]
-                }
+                "$-1\\le\\cos x\\le1$ et $-1\\le\\sin x\\le1$.",
+                "$1+\\tan^2x=\\dfrac1{\\cos^2x}$, si $\\cos x\\ne0$."
               ]
             }
           ]
         },
         {
           "type": "idee",
+          "rang": 15,
           "title": "Signe du cosinus et du sinus",
+          "titleAr": "إشارة جيب التمام والجيب",
           "body": [
-            "Le cercle est divisé en quatre quadrants qui déterminent les signes :",
             {
-              "t": "ul",
-              "items": [
-                "\\textbf{1er quadrant} $\\left[0, \\frac{\\pi}{2}\\right]$ : $\\cos x > 0$ et $\\sin x > 0$",
-                "\\textbf{2ème quadrant} $\\left[\\frac{\\pi}{2}, \\pi\\right]$ : $\\cos x < 0$ et $\\sin x > 0$",
-                "\\textbf{3ème quadrant} $\\left[\\pi, \\frac{3\\pi}{2}\\right]$ : $\\cos x < 0$ et $\\sin x < 0$",
-                "\\textbf{4ème quadrant} $\\left[\\frac{-\\pi}{2}, 0\\right]$ : $\\cos x > 0$ et $\\sin x < 0$"
+              "t": "table",
+              "rows": [
+                [
+                  "$\\cos x$",
+                  "$+$",
+                  "$-$",
+                  "$-$",
+                  "$+$"
+                ],
+                [
+                  "$\\sin x$",
+                  "$+$",
+                  "$+$",
+                  "$-$",
+                  "$-$"
+                ]
+              ],
+              "head": [
+                "$x$ dans",
+                "$\\left]0\\,;\\dfrac\\pi2\\right[$",
+                "$\\left]\\dfrac\\pi2\\,;\\pi\\right[$",
+                "$\\left]\\pi\\,;\\dfrac{3\\pi}2\\right[$",
+                "$\\left]\\dfrac{3\\pi}2\\,;2\\pi\\right[$"
               ]
             }
           ]
         },
         {
           "type": "application",
+          "rang": 14,
           "enonce": [
-            "Déterminons les signes de $\\cos\\left(\\dfrac{4\\pi}{3}\\right)$ et $\\sin\\left(\\dfrac{5\\pi}{6}\\right)$."
+            "$x\\in\\left[0\\,;\\dfrac\\pi2\\right]$ et $\\cos x=\\dfrac45$. \\mot{calculer}{Calculer} $\\sin x$."
           ],
+          "but": "نستعمل العلاقة $\\cos^2x+\\sin^2x=1$، ثم نحدد الإشارة.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Utiliser la relation fondamentale",
               "body": [
                 {
-                  "t": "ul",
-                  "items": [
-                    "L'angle $\\frac{4\\pi}{3}$ se situe dans le 3ème quadrant (entre $\\pi$ et $\\frac{3\\pi}{2}$), donc on peut affirmer que $\\cos\\left(\\frac{4\\pi}{3}\\right) \\blank[b8]{< 0}$.",
-                    "L'angle $\\frac{5\\pi}{6}$ se situe dans le 2ème quadrant (entre $\\frac{\\pi}{2}$ et $\\pi$), donc on sait que $\\sin\\left(\\frac{5\\pi}{6}\\right) \\blank[b9]{> 0}$.",
-                    "De plus, $\\tan\\left(\\frac{4\\pi}{3}\\right)$ qui est le quotient d'un sinus négatif et d'un cosinus négatif sera $\\blank[b10]{> 0}$."
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\sin^2x",
+                      "=",
+                      "1-\\left(\\blank[b4]{\\dfrac45}\\right)^2"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[b5]{\\dfrac9{25}}"
+                    ]
                   ]
                 }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Choisir le signe",
+              "body": [
+                "Sur $\\left[0\\,;\\dfrac\\pi2\\right]$, le sinus est \\blank[b6]{$\\text{positif}$}.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\sin x=\\blank[b7]{\\dfrac35}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 16,
+          "enonce": [
+            "\\mot{determiner}{Déterminer} le signe de $\\cos\\dfrac{4\\pi}3$, de $\\sin\\dfrac{5\\pi}6$ et de $\\tan\\dfrac{4\\pi}3$."
+          ],
+          "but": "نحدد الربع الذي توجد فيه كل نقطة.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Placer les deux points",
+              "body": [
+                "$\\pi\\lt\\dfrac{4\\pi}3\\lt\\dfrac{3\\pi}2$ : le point est en bas à gauche, donc $\\cos\\dfrac{4\\pi}3\\blank[b8]{\\lt0}$.",
+                "$\\dfrac\\pi2\\lt\\dfrac{5\\pi}6\\lt\\pi$ : le point est en haut à gauche, donc $\\sin\\dfrac{5\\pi}6\\blank[b9]{\\gt0}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Diviser les signes",
+              "body": [
+                "$\\sin\\dfrac{4\\pi}3$ et $\\cos\\dfrac{4\\pi}3$ sont tous deux négatifs, donc $\\tan\\dfrac{4\\pi}3\\blank[b10]{\\gt0}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Courbes du sinus et du cosinus",
+          "titleAr": "منحنيا الجيب وجيب التمام",
+          "rang": 101,
+          "body": [
+            "La hauteur du point qui tourne dessine la courbe du sinus.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "vague",
+              "recit": true,
+              "aspect": 2.5946,
+              "legend": "D’où vient la vague ?",
+              "alt": "Un point tourne sur un cercle et sa hauteur, reportée à droite, dessine la courbe du sinus"
+            },
+            {
+              "t": "ul",
+              "items": [
+                "Tous les $\\blank[t1]{2\\pi}$, les deux courbes recommencent : $\\sin(x+2\\pi)=\\sin x$.",
+                "La courbe du cosinus est celle du sinus, décalée de $\\dfrac\\pi2$ vers la gauche."
               ]
             }
           ]
@@ -262,57 +517,116 @@
     },
     {
       "id": "c",
-      "title": "Angles associés",
       "court": "Angles associés",
+      "title": "Angles associés",
+      "titleAr": "الزوايا المرتبطة",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "rang": 17,
           "body": [
-            "Le cercle trigonométrique possède de nombreuses symétries. Celles-ci permettent de calculer le cosinus et le sinus de n'importe quel angle en le ramenant à un angle du premier quadrant."
+            "On connaît le cosinus de $\\dfrac\\pi6$. Les symétries du cercle donnent aussitôt celui de trois autres angles.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "symetries",
+              "recit": true,
+              "aspect": 1.1029,
+              "legend": "Quels points ont les mêmes coordonnées, au signe près ?",
+              "alt": "Un point d’angle x et ses images par trois symétries forment un rectangle"
+            }
           ]
         },
         {
           "type": "idee",
+          "rang": 18,
           "title": "Formules des angles associés",
+          "titleAr": "صيغ الزوايا المرتبطة",
           "body": [
-            "Il faut visualiser les symétries sur le cercle pour retenir ces égalités :",
             {
-              "t": "ul",
+              "t": "table",
+              "rows": [
+                [
+                  "$-x$",
+                  "$\\cos x$",
+                  "$-\\sin x$"
+                ],
+                [
+                  "$\\pi-x$",
+                  "$-\\cos x$",
+                  "$\\sin x$"
+                ],
+                [
+                  "$\\pi+x$",
+                  "$-\\cos x$",
+                  "$-\\sin x$"
+                ],
+                [
+                  "$\\dfrac\\pi2-x$",
+                  "$\\sin x$",
+                  "$\\cos x$"
+                ],
+                [
+                  "$\\dfrac\\pi2+x$",
+                  "$-\\sin x$",
+                  "$\\cos x$"
+                ]
+              ],
+              "head": [
+                "angle",
+                "cosinus",
+                "sinus"
+              ]
+            },
+            "Avec $\\dfrac\\pi2$, le cosinus et le sinus \\textbf{échangent} leurs rôles."
+          ]
+        },
+        {
+          "type": "cadre",
+          "rang": 19,
+          "title": "Méthode : Retrouver une formule",
+          "titleAr": "طريقة : استرجاع صيغة",
+          "body": [
+            {
+              "t": "ol",
               "items": [
-                "\\textbf{Angles opposés (symétrie axe horizontal)} : $\\cos(-x) = \\cos x$ et $\\sin(-x) = -\\sin x$",
-                "\\textbf{Demi-tour (symétrie centrale)} : $\\cos(x+\\pi) = -\\cos x$ et $\\sin(x+\\pi) = -\\sin x$",
-                "\\textbf{Symétrie axe vertical} : $\\cos(\\pi-x) = -\\cos x$ et $\\sin(\\pi-x) = \\sin x$",
-                "\\textbf{Angles complémentaires} : $\\cos\\left(\\frac{\\pi}{2}-x\\right) = \\sin x$ et $\\sin\\left(\\frac{\\pi}{2}-x\\right) = \\cos x$",
-                "\\textbf{Quart de tour} : $\\cos\\left(x+\\frac{\\pi}{2}\\right) = -\\sin x$ et $\\sin\\left(x+\\frac{\\pi}{2}\\right) = \\cos x$"
+                "Placer un point $x$ petit, en haut à droite du cercle.",
+                "Placer l’autre angle, puis comparer les longueurs.",
+                "Lire les signes sur les axes."
               ]
             }
           ]
         },
         {
-          "type": "cadre",
-          "title": "Méthode : Simplifier une expression trigonométrique",
-          "body": [
-            "Observer chaque terme de l'expression et identifier à quelle formule d'angle associé il correspond (ex: $\\pi - x$, $\\frac{\\pi}{2} + x$).",
-            "Remplacer chaque terme par son expression simplifiée en utilisant uniquement $x$.",
-            "Regrouper les $\\cos x$ ensemble et les $\\sin x$ ensemble, puis effectuer les additions et soustractions pour réduire l'expression au maximum."
-          ]
-        },
-        {
           "type": "application",
+          "rang": 20,
           "enonce": [
-            "Simplifions l'expression $A = \\cos(\\pi + x) + \\cos(\\pi - x) + \\sin(-x)$."
+            "\\mot{simplifier}{Simplifier} $A=\\cos(\\pi+x)+\\cos(\\pi-x)+\\sin(-x)$."
           ],
+          "but": "نبسط كل حد باستعمال التماثل المناسب.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Traiter chaque terme",
               "body": [
                 {
                   "t": "ul",
                   "items": [
-                    "On traite chaque terme séparément avec les formules de symétrie : $\\cos(\\pi + x)$ devient $\\blank[c1]{-\\cos x}$, le terme $\\cos(\\pi - x)$ devient $\\blank[c2]{-\\cos x}$, et enfin $\\sin(-x)$ se simplifie en $\\blank[c3]{-\\sin x}$.",
-                    "On rassemble tout : $A = -\\cos x - \\cos x - \\sin x$.",
-                    "Le résultat final simplifié est $A = \\blank[c4]{-2\\cos x - \\sin x}$."
+                    "$\\cos(\\pi+x)=\\blank[c1]{-\\cos x}$",
+                    "$\\cos(\\pi-x)=\\blank[c2]{-\\cos x}$",
+                    "$\\sin(-x)=\\blank[c3]{-\\sin x}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Réduire",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$A=\\blank[c4]{-2\\cos x-\\sin x}$"
                   ]
                 }
               ]
@@ -321,19 +635,38 @@
         },
         {
           "type": "application",
+          "rang": 21,
           "enonce": [
-            "Calculons la \\mot{exacte}{valeur exacte} de $\\cos\\left(\\dfrac{5\\pi}{4}\\right)$."
+            "\\mot{calculer}{Calculer} la \\mot{exacte}{valeur exacte} de $\\cos\\dfrac{5\\pi}4$."
           ],
+          "but": "نكتب الزاوية على شكل $\\pi+x$ حيث $x$ زاوية اعتيادية.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Faire apparaître $\\pi$",
+              "body": [
+                "$\\dfrac{5\\pi}4=\\pi+\\blank[c5]{\\dfrac\\pi4}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Appliquer la formule",
               "body": [
                 {
-                  "t": "ul",
-                  "items": [
-                    "On décompose la fraction astucieusement pour faire apparaître $\\pi$ : $\\frac{5\\pi}{4} = \\pi + \\blank[c5]{\\frac{\\pi}{4}}$.",
-                    "On utilise la formule du demi-tour $\\cos(\\pi + x) = -\\cos x$, ce qui nous donne $\\cos\\left(\\pi + \\frac{\\pi}{4}\\right) = \\blank[c6]{-\\cos\\left(\\frac{\\pi}{4}\\right)}$.",
-                    "D'après le tableau des valeurs remarquables, on obtient le résultat $\\blank[c7]{-\\frac{\\sqrt{2}}{2}}$."
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\cos\\left(\\pi+\\dfrac\\pi4\\right)",
+                      "=",
+                      "\\blank[c6]{-\\cos\\dfrac\\pi4}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[c7]{-\\dfrac{\\sqrt2}2}"
+                    ]
                   ]
                 }
               ]
@@ -344,43 +677,71 @@
     },
     {
       "id": "d",
-      "title": "Équations trigonométriques élémentaires",
-      "court": "Équations trigonométriques élémentaires",
+      "court": "Équations",
+      "title": "Équations trigonométriques",
+      "titleAr": "المعادلات المثلثية",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "rang": 22,
           "body": [
-            "On cherche maintenant à trouver tous les angles $x$ qui correspondent à une valeur de cosinus, sinus ou tangente donnée. Le cercle montre qu'il y a souvent une infinité de solutions à cause des tours complets."
+            "Quels angles ont pour cosinus $\\dfrac12$ ? Sur le cercle, on voit deux points. Avec les tours, il y a une infinité d’angles.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "solutions",
+              "recit": true,
+              "aspect": 1.0588,
+              "legend": "Combien de points ont la même abscisse ?",
+              "alt": "Une droite verticale coupe le cercle en deux points symétriques par rapport à l’axe horizontal"
+            }
           ]
         },
         {
           "type": "idee",
+          "rang": 23,
           "title": "Équation $\\cos x=a$",
+          "titleAr": "المعادلة $\\cos x=a$",
           "body": [
-            "Si $a \\notin [-1, 1]$, l'équation n'a aucune solution ($S = \\emptyset$).",
-            "Si $a \\in [-1, 1]$, on cherche d'abord un angle $\\alpha$ tel que $\\cos(\\alpha) = a$. L'équation s'écrit alors $\\cos x = \\cos \\alpha$, et les solutions sont :",
+            {
+              "t": "ul",
+              "items": [
+                "Si $a\\lt-1$ ou $a\\gt1$, il n’y a aucune solution.",
+                "Sinon, on choisit $\\alpha$ tel que $\\cos\\alpha=a$. Avec $k\\in\\mathbb Z$ :"
+              ]
+            },
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{x = \\alpha + 2k\\pi \\quad \\text{ou} \\quad x = -\\alpha + 2k\\pi \\quad \\text{avec } k \\in \\mathbb{Z}}$"
+              "text": "$x=\\alpha+2k\\pi\\quad\\text{ou}\\quad x=-\\alpha+2k\\pi$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "application",
+          "rang": 24,
           "enonce": [
-            "Résolvons l'\\mot{equation}{équation} $\\cos x = \\dfrac{1}{2}$ dans $\\mathbb{R}$."
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ l’équation $\\cos x=\\dfrac12$."
           ],
+          "but": "نبحث عن زاوية اعتيادية جيب تمامها $\\dfrac12$.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Reconnaître une valeur remarquable",
               "body": [
+                "$\\dfrac12=\\cos\\left(\\blank[d1]{\\dfrac\\pi3}\\right)$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Écrire les deux familles",
+              "body": [
+                "Avec $k\\in\\mathbb Z$ :",
                 {
-                  "t": "ul",
-                  "items": [
-                    "On sait d'après le cours que $\\frac{1}{2} = \\cos\\left(\\blank[d1]{\\frac{\\pi}{3}}\\right)$.",
-                    "L'équation devient donc $\\cos x = \\cos\\left(\\frac{\\pi}{3}\\right)$.",
-                    "En appliquant le théorème, on trouve les deux familles de solutions : $x = \\frac{\\pi}{3} + \\blank[d2]{2k\\pi}$ ou bien $x = \\blank[d3]{-\\frac{\\pi}{3}} + 2k\\pi$ (avec $k \\in \\mathbb{Z}$)."
+                  "t": "resultat",
+                  "parts": [
+                    "$x=\\dfrac\\pi3+\\blank[d2]{2k\\pi}$",
+                    "$x=\\blank[d3]{-\\dfrac\\pi3}+2k\\pi$"
                   ]
                 }
               ]
@@ -389,31 +750,42 @@
         },
         {
           "type": "idee",
+          "rang": 25,
           "title": "Équation $\\sin x=a$",
+          "titleAr": "المعادلة $\\sin x=a$",
           "body": [
-            "Si $a \\notin [-1, 1]$, l'équation n'a aucune solution.",
-            "Si $a \\in [-1, 1]$, on cherche un angle $\\alpha$ tel que $\\sin(\\alpha) = a$. L'équation devient $\\sin x = \\sin \\alpha$, avec pour solutions :",
+            "Si $-1\\le a\\le1$, on choisit $\\alpha$ tel que $\\sin\\alpha=a$. Les deux points sont symétriques par rapport à l’axe vertical. Avec $k\\in\\mathbb Z$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{x = \\alpha + 2k\\pi \\quad \\text{ou} \\quad x = \\pi - \\alpha + 2k\\pi \\quad \\text{avec } k \\in \\mathbb{Z}}$"
+              "text": "$x=\\alpha+2k\\pi\\quad\\text{ou}\\quad x=\\pi-\\alpha+2k\\pi$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "application",
+          "rang": 26,
           "enonce": [
-            "Résolvons l'\\mot{equation}{équation} $\\sin x = \\dfrac{\\sqrt{2}}{2}$ dans $\\mathbb{R}$."
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ l’équation $\\sin x=\\dfrac{\\sqrt2}2$."
           ],
+          "but": "نستعمل التماثل بالنسبة لمحور الأراتيب للحصول على الحل الثاني.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Reconnaître une valeur remarquable",
               "body": [
+                "$\\dfrac{\\sqrt2}2=\\sin\\left(\\blank[d4]{\\dfrac\\pi4}\\right)$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Écrire les deux familles",
+              "body": [
+                "La première est $x=\\dfrac\\pi4+2k\\pi$. La seconde part de $\\pi-\\dfrac\\pi4$ :",
                 {
-                  "t": "ul",
-                  "items": [
-                    "La valeur remarquable donne $\\frac{\\sqrt{2}}{2} = \\sin\\left(\\blank[d4]{\\frac{\\pi}{4}}\\right)$.",
-                    "Les solutions s'écrivent $x = \\frac{\\pi}{4} + 2k\\pi$ ou $x = \\pi - \\frac{\\pi}{4} + 2k\\pi$.",
-                    "Après réduction au même dénominateur, la deuxième solution se simplifie en $x = \\blank[d5]{\\frac{3\\pi}{4}} + \\blank[d6]{2k\\pi}$."
+                  "t": "resultat",
+                  "parts": [
+                    "$x=\\blank[d5]{\\dfrac{3\\pi}4}+\\blank[d6]{2k\\pi}$"
                   ]
                 }
               ]
@@ -422,30 +794,181 @@
         },
         {
           "type": "idee",
+          "rang": 27,
           "title": "Équation $\\tan x=a$",
+          "titleAr": "المعادلة $\\tan x=a$",
           "body": [
-            "Pour tout réel $a$, on cherche un angle $\\alpha$ tel que $\\tan(\\alpha) = a$. L'équation s'écrit $\\tan x = \\tan \\alpha$.",
-            "À la différence de cos et sin, il n'y a qu'une seule famille de solutions (qui se répète tous les demi-tours) :",
+            "Pour tout réel $a$, il existe $\\alpha$ tel que $\\tan\\alpha=a$. Les solutions reviennent à chaque \\textbf{demi-tour} :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{x = \\alpha + k\\pi \\quad \\text{avec } k \\in \\mathbb{Z}}$"
+              "text": "$x=\\alpha+k\\pi\\quad(k\\in\\mathbb Z)$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "application",
+          "rang": 28,
           "enonce": [
-            "Résolvons l'\\mot{equation}{équation} $\\tan x = 1$ dans $\\mathbb{R}$."
+            "\\mot{resoudre}{Résoudre} l’équation $\\tan x=1$."
           ],
+          "but": "حلول معادلة الظل تتكرر كل نصف دورة.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Reconnaître une valeur remarquable",
+              "body": [
+                "$1=\\tan\\left(\\blank[d7]{\\dfrac\\pi4}\\right)$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Écrire les solutions",
               "body": [
                 {
-                  "t": "ul",
-                  "items": [
-                    "On identifie la valeur remarquable : $1 = \\tan\\left(\\blank[d7]{\\frac{\\pi}{4}}\\right)$.",
-                    "Il suffit d'appliquer la formule directe de la tangente, ce qui donne l'unique famille de solutions : $x = \\frac{\\pi}{4} + \\blank[d8]{k\\pi}$ avec $k \\in \\blank[d9]{\\mathbb{Z}}$."
+                  "t": "resultat",
+                  "parts": [
+                    "$x=\\dfrac\\pi4+\\blank[d8]{k\\pi}\\quad\\left(k\\in\\blank[d9]{\\mathbb Z}\\right)$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "rang": 102,
+          "body": [
+            "$\\cos x=\\dfrac12$ a \\textbf{deux} familles de solutions. Écrire seulement $x=\\dfrac\\pi3+2k\\pi$ en oublie une."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "court": "Inéquations",
+      "title": "Inéquations trigonométriques",
+      "titleAr": "المتراجحات المثلثية",
+      "blocks": [
+        {
+          "type": "idee",
+          "rang": 29,
+          "body": [
+            "Une cabine de grande roue est au-dessus d’un mur pendant une partie du tour. Quelle partie ?",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "arc",
+              "recit": true,
+              "aspect": 1.0588,
+              "legend": "Quand le point est-il assez haut ?",
+              "alt": "Un point parcourt le cercle ; l’arc situé au-dessus d’une hauteur donnée se colorie"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "rang": 30,
+          "title": "Méthode : Résoudre une inéquation sur le cercle",
+          "titleAr": "طريقة : حل متراجحة على الدائرة المثلثية",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Résoudre l’\\textbf{équation} : on obtient les points limites.",
+                "Placer ces points sur le cercle.",
+                "Colorier l’arc qui convient : axe vertical pour $\\sin$, horizontal pour $\\cos$.",
+                "Lire l’arc dans le sens direct, avec les angles de l’intervalle demandé."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 31,
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $\\left[0\\,;2\\pi\\right]$ l’inéquation $\\sin x\\ge\\dfrac12$."
+          ],
+          "but": "نحدد أولا النقطتين الحديتين، ثم القوس الموجود فوقهما.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Trouver les points limites",
+              "body": [
+                "$\\sin x=\\dfrac12$ pour $x=\\dfrac\\pi6$ et $x=\\blank[e1]{\\dfrac{5\\pi}6}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Choisir l’arc",
+              "body": [
+                "On veut les points assez hauts : c’est l’arc du dessus.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\blank[e2]{\\left[\\dfrac\\pi6\\,;\\dfrac{5\\pi}6\\right]}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 32,
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $\\left]-\\pi\\,;\\pi\\right]$ l’inéquation $\\cos x\\ge\\dfrac{\\sqrt2}2$."
+          ],
+          "but": "نبحث عن النقط الموجودة على اليمين.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Trouver les points limites",
+              "body": [
+                "$\\cos x=\\dfrac{\\sqrt2}2$ pour $x=\\dfrac\\pi4$ et $x=\\blank[e3]{-\\dfrac\\pi4}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Choisir l’arc",
+              "body": [
+                "On veut les points assez à droite : l’arc contient l’origine $I$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\blank[e4]{\\left[-\\dfrac\\pi4\\,;\\dfrac\\pi4\\right]}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 33,
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $\\left]-\\dfrac\\pi2\\,;\\dfrac\\pi2\\right[$ l’inéquation $\\tan x\\ge1$."
+          ],
+          "but": "الظل غير معرف في $\\dfrac\\pi2$ : ننتبه إلى المجال.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Trouver le point limite",
+              "body": [
+                "$\\tan x=1$ pour $x=\\blank[e5]{\\dfrac\\pi4}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Suivre la tangente",
+              "body": [
+                "La tangente grandit jusqu’à la valeur interdite $\\blank[e6]{\\dfrac\\pi2}$, qui est exclue.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\blank[e7]{\\left[\\dfrac\\pi4\\,;\\dfrac\\pi2\\right[}$"
                   ]
                 }
               ]
@@ -455,92 +978,136 @@
       ]
     },
     {
-      "id": "e",
-      "title": "Inéquations trigonométriques élémentaires",
-      "court": "Inéquations trigonométriques élémentaires",
+      "id": "f",
+      "court": "Loi des sinus",
+      "title": "Angles inscrits et loi des sinus",
+      "titleAr": "الزوايا المحيطية وقاعدة الجيوب",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "rang": 103,
           "body": [
-            "Résoudre une inéquation trigonométrique demande de visualiser les zones sur le cercle. C'est un exercice très visuel qui repose entièrement sur le placement correct des points."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Résoudre une inéquation sur le cercle trigonométrique",
-          "body": [
-            "Commencer par résoudre \\textbf{l'équation correspondante} (l'égalité) pour trouver les points limites.",
-            "Placer ces points limites précisément sur le cercle trigonométrique.",
-            "Colorier sur l'axe concerné (horizontal pour cos, vertical pour sin) la zone qui respecte l'inégalité (ex: supérieur à $\\frac{1}{2}$).",
-            "En déduire et surligner l'\\textbf{arc de cercle} correspondant, puis lire l'intervalle solution en respectant le domaine d'étude donné."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Résolvons l'\\mot{inequation}{inéquation} $\\sin x \\ge \\dfrac{1}{2}$ dans l'\\mot{intervalle}{intervalle} $[0, 2\\pi]$."
-          ],
-          "etapes": [
+            "Un photographe se déplace sur un cercle. Il voit toujours le monument sous le même angle : cela permet de mesurer sans s’approcher.",
             {
-              "q": 0,
-              "body": [
-                {
-                  "t": "ul",
-                  "items": [
-                    "L'égalité $\\sin x = \\frac{1}{2}$ nous donne les deux points frontières sur l'intervalle $[0, 2\\pi]$ qui sont $\\frac{\\pi}{6}$ et $\\blank[e1]{\\frac{5\\pi}{6}}$.",
-                    "L'axe des sinus étant l'axe \\textbf{vertical}, on cherche les angles dont l'ordonnée est au-dessus de $\\frac{1}{2}$.",
-                    "On parcourt le cercle et on relève l'arc qui relie ces deux valeurs par le haut. L'ensemble des solutions est $S = \\blank[e2]{\\left[\\frac{\\pi}{6}, \\frac{5\\pi}{6}\\right]}$."
-                  ]
-                }
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "sinus",
+              "recit": true,
+              "aspect": 1.0806,
+              "legend": "Que devient l’angle quand $A$ glisse sur l’arc ?",
+              "alt": "Un sommet A glisse sur un arc de cercle ; l’angle en A reste le même jusqu’à obtenir un triangle rectangle"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Angles inscrits",
+          "titleAr": "الزوايا المحيطية",
+          "rang": 104,
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Deux angles inscrits qui interceptent le même arc sont \\blank[t2]{égaux}.",
+                "Un angle inscrit est la \\blank[t3]{moitié} de l’angle au centre qui intercepte le même arc."
               ]
             }
           ]
         },
         {
-          "type": "application",
-          "enonce": [
-            "Résolvons l'\\mot{inequation}{inéquation} $\\cos x \\ge \\dfrac{\\sqrt{2}}{2}$ sur l'\\mot{intervalle}{intervalle} $]-\\pi, \\pi]$."
-          ],
-          "etapes": [
+          "type": "idee",
+          "title": "Loi des sinus",
+          "titleAr": "قاعدة الجيوب",
+          "rang": 105,
+          "body": [
+            "Dans un triangle $ABC$, on pose $BC=a$, $CA=b$ et $AB=c$. $R$ est le rayon du cercle circonscrit et $S$ l’aire du triangle.",
             {
-              "q": 0,
-              "body": [
-                {
-                  "t": "ul",
-                  "items": [
-                    "La résolution de l'égalité nous donne sur cet intervalle les angles $\\frac{\\pi}{4}$ et $\\blank[e3]{-\\frac{\\pi}{4}}$.",
-                    "On se place sur l'axe des cosinus, c'est-à-dire l'axe \\textbf{horizontal}. L'inégalité nous demande de regarder la zone à droite de $\\frac{\\sqrt{2}}{2}$.",
-                    "La partie du cercle correspondante est l'arc contenant le point zéro. L'ensemble des solutions est donc $S = \\blank[e4]{\\left[-\\frac{\\pi}{4}, \\frac{\\pi}{4}\\right]}$."
-                  ]
-                }
-              ]
+              "t": "eq",
+              "text": "$\\dfrac a{\\sin\\widehat A}=\\dfrac b{\\sin\\widehat B}=\\dfrac c{\\sin\\widehat C}=\\blank[t4]{2R}$",
+              "encadre": true
+            },
+            {
+              "t": "eq",
+              "text": "$S=\\dfrac12\\,b\\,c\\,\\sin\\widehat A$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "application",
+          "rang": 106,
           "enonce": [
-            "Résolvons l'\\mot{inequation}{inéquation} $\\tan x \\ge 1$ sur l'\\mot{intervalle}{intervalle} $]-\\frac{\\pi}{2}, \\frac{\\pi}{2}[$."
+            "$ABC$ est un triangle tel que $BC=6$, $\\widehat A=45^\\circ$ et $\\widehat B=60^\\circ$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{calculer}{Calculer} $AC$.",
+                "\\mot{calculer}{Calculer} le rayon $R$ du cercle circonscrit."
+              ]
+            }
           ],
+          "but": "نطبق قاعدة الجيوب بين الضلعين والزاويتين المقابلتين لهما.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Associer chaque côté à l’angle opposé",
+              "body": [
+                "$BC$ est opposé à $\\widehat A$, et $AC$ est opposé à \\blank[t5]{$\\widehat B$}.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\dfrac{AC}{\\sin60^\\circ}",
+                      "=",
+                      "\\dfrac6{\\sin45^\\circ}"
+                    ],
+                    [
+                      "",
+                      "AC",
+                      "=",
+                      "6\\times\\dfrac{\\sqrt3}{\\sqrt2}=\\blank[t6]{3\\sqrt6}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Utiliser le diamètre",
               "body": [
                 {
-                  "t": "ul",
-                  "items": [
-                    "L'équation $\\tan x = 1$ admet pour solution $x = \\blank[e5]{\\frac{\\pi}{4}}$ dans ce domaine.",
-                    "On trace la droite des tangentes et on s'intéresse à la partie supérieure à $1$. L'arc de cercle associé commence à $\\frac{\\pi}{4}$ et monte vers la valeur interdite.",
-                    "La borne supérieure de notre arc est cette valeur interdite, soit $\\blank[e6]{\\frac{\\pi}{2}}$. L'ensemble des solutions est donc $S = \\blank[e7]{\\left[\\frac{\\pi}{4}, \\frac{\\pi}{2}\\right[}$."
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2R",
+                      "=",
+                      "\\dfrac6{\\sin45^\\circ}=6\\sqrt2"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$R=\\blank[t7]{3\\sqrt2}$"
                   ]
                 }
               ]
             }
           ]
         }
+      ],
+      "bilan": [
+        "Je sais convertir des degrés en radians. \\voir{a}",
+        "Je sais trouver une abscisse curviligne principale. \\voir{a}",
+        "Je sais lire un cosinus et un sinus sur le cercle, avec leurs signes. \\voir{b}",
+        "Je sais utiliser $\\cos^2x+\\sin^2x=1$. \\voir{b}",
+        "Je sais retrouver les formules des angles associés. \\voir{c}",
+        "Je sais résoudre une équation trigonométrique. \\voir{d}",
+        "Je sais résoudre une inéquation avec le cercle. \\voir{e}",
+        "Je sais utiliser la loi des sinus dans un triangle. \\voir{f}"
       ]
     }
-  ],
-  "origine": "data/tronc-commun-sc/calcul-trigo/revisions/fiche_trigo_cours.json"
+  ]
 }

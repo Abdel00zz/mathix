@@ -1,0 +1,11 @@
+%! vue -0.6:5.9 -1.6:3.2
+%! description {Un nombre x avance sur l’axe ; la hauteur de la parabole au-dessus de x est positive, puis négative, puis positive}
+%! calcule y = .7*(\x-1.5)*(\x-4)
+% etape {Pour chaque $x$, on regarde la \textbf{hauteur} de la courbe.} : x=.35
+% etape {Avant la première racine : hauteur \bleu{positive}.} : x=1.4 1.6s ~ lineaire
+% etape {Entre les racines : hauteur \orange{négative}.} : x=3.9 2.4s ~ lineaire
+% bilan {Après la seconde racine : \bleu{positive} de nouveau.} : x=5.1 1.4s ~ lineaire
+\fill[blue!12] (.2,0) rectangle ({min(\x,1.5)},2.9); \fill[orange!22] (1.5,-1.4) rectangle ({borne(\x,1.5,4)},0); \fill[blue!12,opacity={\x>4}] (4,0) rectangle ({max(\x,4)},2.9);
+\draw[gray,->] (-.4,0) -- (5.75,0); \draw[thick] plot[variable=\t,domain=.18:5.3,samples=60] ({\t},{.7*(\t-1.5)*(\t-4)});
+\draw[line width=2.6pt,blue,opacity={\y>=0}] (\x,0) -- (\x,\y); \draw[line width=2.6pt,orange,opacity={\y<0}] (\x,0) -- (\x,\y); \fill (\x,0) circle (2.6pt) (\x,\y) circle (2.6pt);
+\node[blue] at (.75,.4) {$+$}; \node[orange,opacity={\x>2}] at (2.75,-.4) {$-$}; \node[blue,opacity={\x>4.2}] at (4.72,.4) {$+$}; \node[below left] at (1.5,0) {$x_1$}; \node[below right] at (4,0) {$x_2$};

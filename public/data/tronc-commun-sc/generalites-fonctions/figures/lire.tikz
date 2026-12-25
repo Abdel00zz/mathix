@@ -1,0 +1,11 @@
+%! vue -0.75:5.7 -0.65:4
+%! description {On part de x sur l’axe horizontal, on monte à la courbe, puis on lit f(x) sur l’axe vertical}
+%! calcule y = .16*\x*\x+.7
+% etape {On choisit un nombre $\bleu{x}$ sur l’axe horizontal.} : x=3.6, u=0, v=0
+% etape {On monte jusqu’à la courbe…} : u=1 1s
+% etape {…puis on lit $\orange{f(x)}$ sur l’axe vertical.} : v=1 1.1s
+% bilan {Un nombre $\bleu{x}$ donne \textbf{un seul} nombre $\orange{f(x)}{.}$} : x=1.4 1.8s | x=4 2.2s
+\draw[gray,->] (-.4,0) -- (5.6,0); \draw[gray,->] (0,-.4) -- (0,3.9); \draw[very thick] plot[variable=\t,domain=-.3:4.4,samples=40] ({\t},{.16*\t*\t+.7});
+\draw[blue,thick,->,opacity={\u>0}] (\x,0) -- (\x,{\y*\u}); \draw[orange,thick,->,opacity={\v>0}] (\x,\y) -- ({\x*(1-\v)},\y);
+\fill[blue] (\x,0) circle (2.8pt); \fill[opacity={\u>.98}] (\x,\y) circle (2.8pt); \fill[orange,opacity={\v>.98}] (0,\y) circle (2.8pt);
+\node[blue,below] at (\x,-.05) {$x$}; \node[orange,left,opacity={\v>.98}] at (-.05,\y) {$f(x)$};

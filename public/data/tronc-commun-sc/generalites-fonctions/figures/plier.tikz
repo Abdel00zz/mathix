@@ -1,0 +1,12 @@
+%! vue -3:3 -2.2:2.6
+%! description {Une demi-courbe est repliée le long de l’axe vertical, puis une autre tourne d’un demi-tour autour de l’origine}
+% etape {On connaît la courbe seulement à droite.} : p=0, q=0, i=0
+% etape {Fonction \bleu{paire} : on \textbf{replie} le long de l’axe vertical.} : p=1 2s
+% etape {Fonction \orange{impaire} : même moitié à droite…} : i=1 .8s
+% etape {…mais on fait un \textbf{demi-tour} autour de $O{.}$} : q=1 2s
+% bilan {La moitié de la courbe suffit : la \textbf{symétrie} donne l’autre.} : q=1
+\draw[gray,->] (-2.9,0) -- (2.95,0); \draw[gray,->] (0,-2.1) -- (0,2.5);
+\draw[blue,very thick,opacity={1-\i}] plot[variable=\t,domain=0:2.6,samples=40] ({\t*(1-2*\p)},{.09*\t*\t*\t*\t-.62*\t*\t+.9}); 
+\draw[orange,very thick,opacity={\i}] plot[variable=\t,domain=0:2.6,samples=40] ({cos(180*\q)*\t-sin(180*\q)*(.24*\t*\t*\t-.95*\t)},{sin(180*\q)*\t+cos(180*\q)*(.24*\t*\t*\t-.95*\t)});
+\draw[very thick,opacity={1-\i}] plot[variable=\t,domain=0:2.6,samples=40] ({\t},{.09*\t*\t*\t*\t-.62*\t*\t+.9}); \draw[very thick,opacity=\i] plot[variable=\t,domain=0:2.6,samples=40] ({\t},{.24*\t*\t*\t-.95*\t});
+\node[below right] at (0,0) {$O$};

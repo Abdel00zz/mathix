@@ -3,9 +3,10 @@
   "version": 1,
   "header": {
     "title": "La droite dans le plan",
+    "titleAr": "المستقيم في المستوى",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "Tronc Commun"
+    "context": "Tronc commun scientifique"
   },
   "accueil": {
     "intro": [
@@ -20,101 +21,130 @@
       "alt": "Pixels d’un écran"
     }
   },
-  "sections": [
+  "lexique": [
     {
-      "id": "a",
-      "title": "Coordonnées et géométrie",
-      "court": "Coordonnées et géométrie",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Avez-vous déjà imaginé pouvoir traduire des figures géométriques en équations mathématiques ? La géométrie analytique marque une véritable révolution : elle unifie l'algèbre et la géométrie en associant des coordonnées aux points et des équations aux droites.",
-            "\\textbf{Pourquoi étudier ce chapitre ?} Ce pont entre deux mondes mathématiques est \\textbf{fondamental} pour modéliser l'espace qui nous entoure. Historiquement, c'est René Descartes qui a eu cette idée de génie au XVIIe siècle, ouvrant la voie à la physique moderne et à l'informatique.",
-            "Dans ce chapitre, vous apprendrez à :",
-            {
-              "t": "ul",
-              "items": [
-                "\\textbf{Repérer} des points et des vecteurs dans un plan cartésien.",
-                "\\textbf{Calculer} des distances, des milieux et tester la colinéarité avec le déterminant.",
-                "\\textbf{Déterminer} et utiliser les équations cartésiennes de droites pour résoudre des problèmes d'intersection et de parallélisme."
-              ]
-            },
-            "\\textbf{Difficultés possibles :} La principale difficulté réside dans la rigueur des calculs algébriques (signes, fractions) et la confusion entre les différentes formules.",
-            "\\textbf{Comment bien maîtriser ?} Pour réussir, il faut \\textbf{pratiquer} régulièrement, toujours faire un petit schéma au brouillon pour visualiser la situation, et bien mémoriser les formules clés. Cette approche permet de transformer des problèmes géométriques complexes en simples calculs algébriques !"
-          ]
-        }
-      ]
+      "key": "repere",
+      "term": "Repère",
+      "arabic": "معلم",
+      "definition": "Un point $O$ et deux vecteurs non colinéaires $\\vec i$ et $\\vec j$.",
+      "definitionAr": "نقطة $O$ ومتجهتان غير مستقيميتين $\\vec i$ و $\\vec j$."
     },
     {
+      "key": "determinant",
+      "term": "Déterminant",
+      "arabic": "محددة",
+      "definition": "Le nombre $xy'-x'y$ associé à deux vecteurs.",
+      "definitionAr": "العدد $xy'-x'y$ المرتبط بمتجهتين."
+    },
+    {
+      "key": "directeur",
+      "term": "Vecteur directeur",
+      "arabic": "متجهة موجهة",
+      "definition": "Un vecteur non nul qui donne la direction de la droite.",
+      "definitionAr": "متجهة غير منعدمة تحدد اتجاه المستقيم."
+    }
+  ],
+  "sections": [
+    {
       "id": "b",
+      "court": "Repère",
       "title": "Repère du plan",
-      "court": "Repère du plan",
+      "titleAr": "معلم في المستوى",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "rang": 2,
           "body": [
-            "Un repère permet de localiser précisément chaque point du plan par deux nombres : ses coordonnées. C'est le GPS des mathématiques !"
+            "« Trois rues à droite, puis deux vers le haut » : deux nombres suffisent pour retrouver un endroit.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "reperer",
+              "recit": true,
+              "aspect": 1.2784,
+              "legend": "Comment aller de $O$ à $M$ avec $\\vec i$ et $\\vec j$ ?",
+              "alt": "Un vecteur OM se décompose en x fois i, puis y fois j"
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Définition d’un repère",
+          "rang": 3,
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
-            "Soient $O$, $I$ et $J$ trois points \\blank[b1]{non alignés} du plan $(P)$.",
-            "On pose $\\overrightarrow{i} = \\overrightarrow{OI}$ et $\\overrightarrow{j} = \\overrightarrow{OJ}$",
-            "Le triplet $(O, \\overrightarrow{i}, \\overrightarrow{j})$ est appelé \\blank[b2]{repère} du plan $(P)$ où :",
+            "$O$, $I$ et $J$ sont trois points \\blank[b1]{non alignés}. On pose $\\vec i=\\overrightarrow{OI}$ et $\\vec j=\\overrightarrow{OJ}$.",
+            "Le triplet $(O\\,;\\vec i\\,,\\vec j)$ est un \\blank[b2]{repère} du plan.",
             {
               "t": "ul",
               "items": [
-                "$O$ est l'\\blank[b3]{origine} du repère",
-                "$(\\overrightarrow{i}, \\overrightarrow{j})$ est une \\blank[b4]{base} du plan",
-                "La droite $(OI)$ est l'axe des \\blank[b5]{abscisses}",
-                "La droite $(OJ)$ est l'axe des \\blank[b6]{ordonnées}"
+                "$O$ est l’\\blank[b3]{origine}, et $(\\vec i\\,,\\vec j)$ est une \\blank[b4]{base}.",
+                "$(OI)$ est l’axe des \\blank[b5]{abscisses}, $(OJ)$ est l’axe des \\blank[b6]{ordonnées}."
               ]
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Repère orthonormé",
+          "rang": 4,
+          "title": "Repères particuliers",
+          "titleAr": "معالم خاصة",
           "body": [
-            "Le repère $(O, \\overrightarrow{i}, \\overrightarrow{j})$ est :",
-            "• \\blank[b7]{Orthogonal} si $\\overrightarrow{i} \\perp \\overrightarrow{j}$",
-            "• \\blank[b8]{Orthonormé} si $\\overrightarrow{i} \\perp \\overrightarrow{j}$ et $\\|\\overrightarrow{i}\\| = \\|\\overrightarrow{j}\\| = 1$"
+            {
+              "t": "ul",
+              "items": [
+                "Le repère est \\blank[b7]{orthogonal} quand $\\vec i\\perp\\vec j$.",
+                "Il est \\blank[b8]{orthonormé} quand, de plus, $\\left\\|\\vec i\\right\\|=\\left\\|\\vec j\\right\\|=1$."
+              ]
+            }
           ]
         },
         {
           "type": "idee",
+          "rang": 5,
           "title": "Coordonnées d’un point",
+          "titleAr": "إحداثيتا نقطة",
           "body": [
-            "Pour tout point $M$ du plan $(P)$, il existe un \\blank[b9]{unique} couple $(x, y) \\in \\mathbb{R}^2$ tel que :",
+            "Pour chaque point $M$, il existe un \\blank[b9]{unique} couple $(x\\,;y)$ tel que :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\overrightarrow{OM} = x\\overrightarrow{i} + y\\overrightarrow{j}$"
+              "text": "$\\overrightarrow{OM}=x\\vec i+y\\vec j$",
+              "encadre": true
             },
-            "Le couple $(x, y)$ est appelé les \\blank[b10]{coordonnées} de $M$.",
-            "• $x$ est l'\\blank[b11]{abscisse} de $M$",
-            "• $y$ est l'\\blank[b12]{ordonnée} de $M$",
-            "On note : $M(x, y)$ ou $M\\begin{pmatrix}x\\\\y\\end{pmatrix}$"
+            "Ce sont les \\blank[b10]{coordonnées} de $M$. On écrit $M(x\\,;y)$ : $x$ est l’\\blank[b11]{abscisse}, $y$ est l’\\blank[b12]{ordonnée}."
           ]
         },
         {
           "type": "application",
+          "rang": 6,
           "enonce": [
-            "Dans le repère $(O, \\overrightarrow{i}, \\overrightarrow{j})$ :"
+            "$ABCD$ est un parallélogramme de centre $K$. On choisit le \\mot{repere}{repère} $(A\\,;\\overrightarrow{AB}\\,,\\overrightarrow{AD})$.",
+            "\\mot{determiner}{Déterminer} les coordonnées de $B$, $C$ et $K$."
           ],
+          "but": "نكتب كل متجهة بدلالة $\\overrightarrow{AB}$ و $\\overrightarrow{AD}$.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Partir de l’origine $A$",
               "body": [
                 {
                   "t": "ul",
                   "items": [
-                    "Si $A(2, 3)$, cela signifie que $\\overrightarrow{OA} = 2\\overrightarrow{i} + 3\\overrightarrow{j}$.",
-                    "Géométriquement : partir de $O$, avancer de 2 unités selon $\\overrightarrow{i}$, puis de 3 unités selon $\\overrightarrow{j}$ pour arriver en $A$."
+                    "$\\overrightarrow{AB}=1\\overrightarrow{AB}+0\\overrightarrow{AD}$, donc $B\\blank[t1]{(1\\,;0)}$.",
+                    "$\\overrightarrow{AC}=\\overrightarrow{AB}+\\overrightarrow{AD}$, donc $C\\blank[t2]{(1\\,;1)}$."
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Utiliser le centre",
+              "body": [
+                "$K$ est le milieu de $[AC]$ : $\\overrightarrow{AK}=\\dfrac12\\overrightarrow{AC}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$K\\blank[t3]{\\left(\\dfrac12\\,;\\dfrac12\\right)}$"
                   ]
                 }
               ]
@@ -125,55 +155,117 @@
     },
     {
       "id": "c",
-      "title": "Coordonnées d’un vecteur",
       "court": "Coordonnées d’un vecteur",
+      "title": "Coordonnées d’un vecteur",
+      "titleAr": "إحداثيتا متجهة",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "rang": 7,
           "body": [
-            "Les coordonnées permettent de calculer facilement les opérations vectorielles. Addition de vecteurs, multiplication par un scalaire, milieu d'un segment : tout devient calcul !"
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Opérations sur les coordonnées",
-          "body": [
-            "Soient $\\overrightarrow{u}\\begin{pmatrix}x\\\\y\\end{pmatrix}$ et $\\overrightarrow{v}\\begin{pmatrix}x'\\\\y'\\end{pmatrix}$ deux vecteurs, et $k \\in \\mathbb{R}$.",
-            "\\textbf{Somme :} $\\overrightarrow{u} + \\overrightarrow{v} = \\begin{pmatrix}\\blank[c1]{x + x'}\\\\\\blank[c2]{y + y'}\\end{pmatrix}$",
-            "\\textbf{Multiplication par un scalaire :} $k\\overrightarrow{u} = \\begin{pmatrix}\\blank[c3]{kx}\\\\\\blank[c4]{ky}\\end{pmatrix}$",
-            "\\textbf{Vecteur $\\overrightarrow{AB}$ :} Si $A(x_A, y_A)$ et $B(x_B, y_B)$, alors :",
+            "Avec des coordonnées, on n’a plus besoin de dessiner : on calcule.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\overrightarrow{AB} = \\begin{pmatrix}x_B - \\blank[c5]{x_A}\\\\y_B - y_A\\end{pmatrix}$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "reperelu",
+              "aspect": 1.4872,
+              "alt": "Un vecteur AB et ses deux écarts : 3 vers la gauche et 2 vers le haut",
+              "caption": "De $A$ à $B$ : $-3$ en abscisse, $+2$ en ordonnée"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Coordonnées du milieu d’un segment",
+          "rang": 8,
+          "title": "Opérations",
+          "titleAr": "العمليات",
           "body": [
-            "Si $I$ est le milieu de $[AB]$ avec $A(x_A, y_A)$ et $B(x_B, y_B)$, alors :",
+            "$\\vec u(x\\,;y)$ et $\\vec v(x'\\,;y')$ sont deux vecteurs, $k$ est un réel.",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Somme",
+                  "text": "$\\vec u+\\vec v\\ \\left(\\blank[c1]{x+x'}\\,;\\blank[c2]{y+y'}\\right)$",
+                  "encadre": true
+                },
+                {
+                  "label": "Produit",
+                  "text": "$k\\vec u\\ \\left(\\blank[c3]{kx}\\,;\\blank[c4]{ky}\\right)$",
+                  "encadre": true
+                },
+                {
+                  "label": "Vecteur $\\overrightarrow{AB}$",
+                  "text": "$\\overrightarrow{AB}\\ \\left(x_B-\\blank[c5]{x_A}\\,;y_B-y_A\\right)$",
+                  "encadre": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 9,
+          "title": "Milieu d’un segment",
+          "titleAr": "منتصف قطعة",
+          "body": [
+            "$I$ est le milieu de $[AB]$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle I\\left(\\displaystyle\\frac{x_A + \\blank[c6]{x_B}}{2}; \\displaystyle\\frac{y_A + y_B}{\\blank[c7]{2}}\\right)$"
+              "text": "$I\\left(\\dfrac{x_A+\\blank[c6]{x_B}}2\\,;\\dfrac{y_A+y_B}{\\blank[c7]{2}}\\right)$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "application",
+          "rang": 10,
           "enonce": [
-            "Calculons $\\overrightarrow{AB}$ et le milieu de $[AB]$ avec $A(1, 3)$ et $B(-2, 5)$ :"
+            "$A(1\\,;3)$ et $B(-2\\,;5)$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{calculer}{Calculer} les coordonnées de $\\overrightarrow{AB}$.",
+                "\\mot{calculer}{Calculer} les coordonnées du milieu $I$ de $[AB]$.",
+                "\\mot{determiner}{Déterminer} $D$ tel que $\\overrightarrow{AD}=2\\overrightarrow{AB}$."
+              ]
+            }
           ],
+          "but": "إحداثيات النهاية ناقص إحداثيات البداية.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Arrivée moins départ",
               "body": [
                 {
-                  "t": "ul",
-                  "items": [
-                    "\\textbf{Vecteur :} $\\overrightarrow{AB} = \\begin{pmatrix}-2 - 1\\\\5 - 3\\end{pmatrix} = \\begin{pmatrix}-3\\\\2\\end{pmatrix}$",
-                    "\\textbf{Milieu :} $I\\left(\\displaystyle\\frac{1 + (-2)}{2}; \\displaystyle\\frac{3 + 5}{2}\\right) = I\\left(-\\displaystyle\\frac{1}{2}; 4\\right)$"
+                  "t": "resultat",
+                  "parts": [
+                    "$\\overrightarrow{AB}(-2-1\\,;5-3)=\\blank[t4]{(-3\\,;2)}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Prendre la moyenne",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$I\\left(\\dfrac{1-2}2\\,;\\dfrac{3+5}2\\right)=\\blank[t5]{\\left(-\\dfrac12\\,;4\\right)}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Traduire l’égalité",
+              "body": [
+                "$x_D-1=2\\times(-3)$ et $y_D-3=2\\times2$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$D\\blank[t6]{(-5\\,;7)}$"
                   ]
                 }
               ]
@@ -182,241 +274,555 @@
         },
         {
           "type": "idee",
+          "rang": 11,
           "title": "Remarque",
+          "titleAr": "ملاحظة",
           "body": [
-            "Pour calculer $\\overrightarrow{AB}$, on soustrait les coordonnées de $A$ à celles de $B$ : « arrivée moins départ »."
+            "Pour $\\overrightarrow{AB}$, on soustrait : « arrivée moins départ ». Pour le milieu, on \\textbf{ajoute}, puis on divise par $2$."
           ]
         }
       ]
     },
     {
       "id": "d",
-      "title": "Déterminant et colinéarité",
-      "court": "Déterminant et colinéarité",
+      "court": "Déterminant",
+      "title": "Condition de colinéarité de deux vecteurs",
+      "titleAr": "شرط استقامية متجهتين",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "rang": 12,
           "body": [
-            "Le déterminant est un outil algébrique puissant qui permet de tester si deux vecteurs sont colinéaires (ont la même direction). C'est essentiel pour étudier l'alignement de points et le parallélisme de droites."
+            "Deux flèches ont-elles la même direction ? Un seul nombre répond.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "aire",
+              "recit": true,
+              "aspect": 1.2766,
+              "legend": "Que devient ce parallélogramme quand $\\vec v$ rejoint $\\vec u$ ?",
+              "alt": "Le parallélogramme construit sur deux vecteurs s’aplatit quand leurs directions se confondent"
+            }
           ]
         },
         {
           "type": "idee",
+          "rang": 13,
           "title": "Déterminant de deux vecteurs",
+          "titleAr": "محددة متجهتين",
           "body": [
-            "Soient $\\overrightarrow{u}\\begin{pmatrix}x\\\\y\\end{pmatrix}$ et $\\overrightarrow{v}\\begin{pmatrix}x'\\\\y'\\end{pmatrix}$ deux vecteurs.",
-            "Le \\blank[d1]{déterminant} de $\\overrightarrow{u}$ et $\\overrightarrow{v}$ est le nombre :",
+            "Le \\blank[d1]{déterminant} de $\\vec u(x\\,;y)$ et $\\vec v(x'\\,;y')$ est le nombre :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\det(\\overrightarrow{u}, \\overrightarrow{v}) = xy' - \\blank[d2]{x'y}$"
-            },
-            "On note aussi : $\\begin{vmatrix}x & x'\\\\y & y'\\end{vmatrix} = xy' - x'y$"
+              "text": "$\\det(\\vec u\\,,\\vec v)=\\begin{vmatrix}x&x'\\\\y&y'\\end{vmatrix}=xy'-\\blank[d2]{x'y}$",
+              "encadre": true
+            }
           ]
         },
         {
           "type": "idee",
+          "rang": 14,
           "title": "Condition de colinéarité",
+          "titleAr": "شرط الاستقامية",
           "body": [
-            "Deux vecteurs $\\overrightarrow{u}$ et $\\overrightarrow{v}$ sont \\blank[d3]{colinéaires} si et seulement si :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\det(\\overrightarrow{u}, \\overrightarrow{v}) = \\blank[d4]{0}$"
-            },
-            "Autrement dit : $xy' - x'y = 0$"
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Testons si $\\overrightarrow{u}\\begin{pmatrix}2\\\\3\\end{pmatrix}$ et $\\overrightarrow{v}\\begin{pmatrix}4\\\\6\\end{pmatrix}$ sont \\mot{colineaires}{colinéaires} :"
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "ul",
-                  "items": [
-                    "On calcule le déterminant : $\\det(\\overrightarrow{u}, \\overrightarrow{v}) = 2 \\times 6 - 4 \\times 3 = 12 - 12 = 0$",
-                    "Le déterminant est nul, donc $\\overrightarrow{u}$ et $\\overrightarrow{v}$ sont colinéaires.",
-                    "En effet, on remarque que : $\\overrightarrow{v} = 2\\overrightarrow{u}$"
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Vérifions si les points $A(1, 2)$, $B(3, 5)$ et $C(5, 8)$ sont alignés :"
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "ul",
-                  "items": [
-                    "On calcule les coordonnées des vecteurs : $\\overrightarrow{AB}\\begin{pmatrix}2\\\\3\\end{pmatrix}$ et $\\overrightarrow{AC}\\begin{pmatrix}4\\\\6\\end{pmatrix}$",
-                    "On calcule leur déterminant : $\\det(\\overrightarrow{AB}, \\overrightarrow{AC}) = 2 \\times 6 - 4 \\times 3 = 0$",
-                    "Le déterminant est nul, donc les vecteurs sont colinéaires.",
-                    "Conclusion : les points $A$, $B$ et $C$ sont alignés."
-                  ]
-                }
-              ]
+              "text": "$\\vec u\\text{ et }\\vec v\\text{ sont }\\blank[d3]{\\text{colinéaires}}\\iff\\det(\\vec u\\,,\\vec v)=\\blank[d4]{0}$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "rang": 17,
+          "title": "Alignement de trois points",
+          "titleAr": "استقامية ثلاث نقط",
           "body": [
-            "Trois points $A$, $B$, $C$ sont alignés si et seulement si $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$ sont colinéaires, c'est-à-dire si $\\det(\\overrightarrow{AB}, \\overrightarrow{AC}) = 0$."
+            "$A$, $B$ et $C$ sont alignés quand $\\det(\\overrightarrow{AB}\\,,\\overrightarrow{AC})=0$."
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 15,
+          "enonce": [
+            "Dans chaque cas, les vecteurs sont-ils \\mot{colineaires}{colinéaires} ?",
+            {
+              "t": "ol",
+              "items": [
+                "$\\vec u(2\\,;3)$ et $\\vec v(4\\,;6)$",
+                "$\\vec u(3\\,;-2)$ et $\\vec v(5\\,;-3)$"
+              ]
+            }
+          ],
+          "but": "نحسب المحددة ونقارنها بالصفر.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Calculer le déterminant",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\det(\\vec u\\,,\\vec v)=2\\times6-4\\times3=\\blank[t7]{0}$"
+                  ]
+                },
+                "Les vecteurs sont colinéaires : on voit d’ailleurs que $\\vec v=\\blank[t8]{2}\\vec u$."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Surveiller les signes",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\det(\\vec u\\,,\\vec v)",
+                      "=",
+                      "3\\times(-3)-5\\times(-2)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "-9+10=\\blank[t9]{1}"
+                    ]
+                  ]
+                },
+                "Le déterminant n’est pas nul : ils ne sont pas colinéaires."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 16,
+          "enonce": [
+            "$A(1\\,;2)$, $B(3\\,;5)$ et $C(m\\,;8)$, où $m$ est un réel. \\mot{determiner}{Déterminer} $m$ pour que les trois points soient alignés."
+          ],
+          "but": "نحسب المحددة بدلالة $m$ ثم نحل معادلة.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Écrire deux vecteurs issus de $A$",
+              "body": [
+                "$\\overrightarrow{AB}(2\\,;3)$ et $\\overrightarrow{AC}(\\blank[t10]{m-1}\\,;6)$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Annuler le déterminant",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "2\\times6-3(m-1)=0"
+                    ],
+                    [
+                      "",
+                      "\\iff",
+                      "",
+                      "15-3m=0"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$m=\\blank[t11]{5}$"
+                  ]
+                }
+              ]
+            }
           ]
         }
       ]
     },
     {
       "id": "e",
-      "title": "Norme d’un vecteur et distance",
-      "court": "Norme d’un vecteur et distance",
+      "court": "Distance",
+      "title": "Distance de deux points",
+      "titleAr": "المسافة بين نقطتين",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "rang": 18,
           "body": [
-            "La norme d'un vecteur mesure sa longueur. Dans un repère orthonormé, on utilise le théorème de Pythagore pour calculer distances et longueurs."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Norme d’un vecteur",
-          "body": [
-            "Dans un repère orthonormé, la norme du vecteur $\\overrightarrow{u}\\begin{pmatrix}x\\\\y\\end{pmatrix}$ est :",
+            "Sur une carte quadrillée, quelle est la distance à vol d’oiseau ? Le repère doit être \\textbf{orthonormé}.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\|\\overrightarrow{u}\\| = \\sqrt{x^{\\blank[e1]{2}} + y^2}$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "pythagore",
+              "recit": true,
+              "aspect": 1.3958,
+              "legend": "Quel triangle se cache derrière $[AB]$ ?",
+              "alt": "Le segment AB est l’hypoténuse d’un triangle rectangle dont les côtés sont les écarts des coordonnées"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Distance de deux points",
+          "rang": 19,
+          "title": "Norme d’un vecteur",
+          "titleAr": "منظم متجهة",
           "body": [
-            "La distance entre $A(x_A, y_A)$ et $B(x_B, y_B)$ est :",
+            "Dans un repère orthonormé, si $\\vec u(x\\,;y)$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle AB = \\|\\overrightarrow{AB}\\| = \\sqrt{(x_B - x_A)^2 + (y_B - \\blank[e2]{y_A})^2}$"
+              "text": "$\\left\\|\\vec u\\right\\|=\\sqrt{x^{\\blank[e1]{2}}+y^2}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 20,
+          "title": "Distance de deux points",
+          "titleAr": "المسافة بين نقطتين",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$AB=\\sqrt{(x_B-x_A)^2+(y_B-\\blank[e2]{y_A})^2}$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "application",
+          "rang": 21,
           "enonce": [
-            "Calculons la \\mot{distance}{distance} entre $A(1, 2)$ et $B(4, 6)$ :"
+            "$A(1\\,;2)$, $B(4\\,;6)$ et $C(8\\,;3)$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{calculer}{Calculer} les \\mot{distance}{distances} $AB$, $BC$ et $AC$.",
+                "\\mot{determiner}{Déterminer} la nature du triangle $ABC$."
+              ]
+            }
           ],
+          "but": "نحسب الأطوال الثلاثة، ثم نستعمل عكس مبرهنة فيثاغورس.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Appliquer la formule",
               "body": [
                 {
-                  "t": "ul",
-                  "items": [
-                    "On applique la formule de la distance : $AB = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}$",
-                    "On remplace par les coordonnées : $AB = \\sqrt{(4-1)^2 + (6-2)^2}$",
-                    "On calcule : $AB = \\sqrt{3^2 + 4^2} = \\sqrt{9 + 16} = \\sqrt{25} = 5$"
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "AB",
+                      "=",
+                      "\\sqrt{3^2+4^2}=\\sqrt{25}=\\blank[t12]{5}"
+                    ],
+                    [
+                      "",
+                      "BC",
+                      "=",
+                      "\\sqrt{4^2+(-3)^2}=\\blank[t13]{5}"
+                    ],
+                    [
+                      "",
+                      "AC",
+                      "=",
+                      "\\sqrt{7^2+1^2}=\\sqrt{50}=\\blank[t14]{5\\sqrt2}"
+                    ]
                   ]
                 }
               ]
+            },
+            {
+              "q": 2,
+              "titre": "Comparer les longueurs",
+              "body": [
+                "$AB=BC$ : le triangle est isocèle en $B$.",
+                "$AB^2+BC^2=25+25=\\blank[t15]{50}=AC^2$ : il est aussi rectangle en $B$."
+              ]
             }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "La formule de la distance provient du théorème de Pythagore appliqué au triangle rectangle formé par les projections horizontale et verticale du segment $[AB]$."
           ]
         }
       ]
     },
     {
       "id": "f",
-      "title": "Équations de droites",
-      "court": "Équations de droites",
+      "court": "Équation d’une droite",
+      "title": "Équations d’une droite",
+      "titleAr": "معادلات مستقيم",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "rang": 23,
           "body": [
-            "Une droite peut être décrite par une équation reliant les coordonnées $x$ et $y$ de ses points. Cette équation cartésienne est la signature algébrique de la droite."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Vecteur directeur d’une droite",
-          "body": [
-            "Soit $(D)$ une droite passant par un point $A$.",
-            "Tout vecteur \\blank[f1]{non nul} et \\blank[f2]{colinéaire} avec $\\overrightarrow{AB}$ (où $B \\in (D)$, $B \\neq A$) est appelé vecteur directeur de $(D)$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Équation cartésienne d’une droite",
-          "body": [
-            "Toute droite $(D)$ du plan a une équation de la forme :",
+            "Comment décrire tous les points d’une droite, alors qu’ils sont en nombre infini ? Un point et une direction suffisent.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle ax + by + c = 0$"
-            },
-            "où $a, b, c \\in \\mathbb{R}$ avec $(a, b) \\neq (0, 0)$.",
-            "Un vecteur directeur de $(D)$ est $\\overrightarrow{u}\\begin{pmatrix}\\blank[f3]{-b}\\\\\\blank[f4]{a}\\end{pmatrix}$"
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Déterminer une équation de droite",
-          "body": [
-            "Si $(D)$ passe par $A(x_0, y_0)$ et a pour vecteur directeur $\\overrightarrow{u}\\begin{pmatrix}\\alpha\\\\\\beta\\end{pmatrix}$, alors :",
-            "Une équation cartésienne de $(D)$ est :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle -\\beta(x - x_0) + \\alpha(y - y_0) = 0$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "parcourir",
+              "recit": true,
+              "aspect": 1.3696,
+              "legend": "Que fait $M$ quand $t$ change ?",
+              "alt": "Un point M parcourt une droite ; le vecteur AM est t fois le vecteur directeur"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Condition de parallélisme",
+          "rang": 24,
+          "title": "Vecteur directeur",
+          "titleAr": "متجهة موجهة",
           "body": [
-            "Deux droites $(D)$ et $(D')$ de vecteurs directeurs $\\overrightarrow{u}$ et $\\overrightarrow{u'}$ sont \\blank[f5]{parallèles} si et seulement si :",
+            "$\\vec u$ est un \\terme{directeur}{vecteur directeur} de $(AB)$ quand il est \\blank[f1]{non nul} et \\blank[f2]{colinéaire} à $\\overrightarrow{AB}$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Représentation paramétrique",
+          "titleAr": "تمثيل بارامتري",
+          "rang": 101,
+          "body": [
+            "$(D)$ passe par $A(x_0\\,;y_0)$ et a pour vecteur directeur $\\vec u(\\alpha\\,;\\beta)$. Un point $M(x\\,;y)$ est sur $(D)$ quand $\\overrightarrow{AM}=t\\,\\vec u$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\overrightarrow{u} \\text{ et } \\overrightarrow{u'} \\text{ sont } \\blank[f6]{colinéaires}$"
-            },
-            "C'est-à-dire : $\\det(\\overrightarrow{u}, \\overrightarrow{u'}) = 0$"
+              "text": "$\\begin{cases}x=x_0+\\blank[t16]{\\alpha}t\\\\y=y_0+\\blank[t17]{\\beta}t\\end{cases}\\quad(t\\in\\mathbb R)$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 25,
+          "title": "Équation cartésienne",
+          "titleAr": "معادلة ديكارتية",
+          "body": [
+            "Toute droite a une équation de la forme $ax+by+c=0$, avec $(a\\,;b)\\ne(0\\,;0)$.",
+            {
+              "t": "eq",
+              "text": "$\\vec u\\,\\left(\\blank[f3]{-b}\\,;\\blank[f4]{a}\\right)\\text{ est un vecteur directeur}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "rang": 26,
+          "title": "Méthode : Trouver une équation cartésienne",
+          "titleAr": "طريقة : تحديد معادلة ديكارتية",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Prendre un point quelconque $M(x\\,;y)$ et écrire $\\overrightarrow{AM}$.",
+                "Écrire que $\\det(\\overrightarrow{AM}\\,,\\vec u)=0$.",
+                "Développer, réduire, puis vérifier avec les coordonnées de $A$."
+              ]
+            }
           ]
         },
         {
           "type": "application",
+          "rang": 28,
           "enonce": [
-            "Trouvons l'\\mot{equation}{équation} de la droite $(D)$ passant par $A(2, 1)$ et de \\mot{directeur}{vecteur directeur} $\\overrightarrow{u}\\begin{pmatrix}3\\\\-2\\end{pmatrix}$ :"
+            "$(D)$ passe par $A(2\\,;1)$ et a pour \\mot{directeur}{vecteur directeur} $\\vec u(3\\,;-2)$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{donner}{Donner} une représentation paramétrique de $(D)$.",
+                "\\mot{determiner}{Déterminer} une équation cartésienne de $(D)$.",
+                "Le point $E(-4\\,;5)$ appartient-il à $(D)$ ?"
+              ]
+            }
           ],
+          "but": "نكتب أن المتجهتين $\\overrightarrow{AM}$ و $\\vec u$ مستقيميتان.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Utiliser le point et la direction",
               "body": [
                 {
-                  "t": "ul",
-                  "items": [
-                    "\\textbf{Méthode :} Un point $M(x, y) \\in (D)$ si et seulement si $\\overrightarrow{AM}$ et $\\overrightarrow{u}$ sont colinéaires.",
-                    "On exprime le vecteur $\\overrightarrow{AM}$ : $\\overrightarrow{AM}\\begin{pmatrix}x-2\\\\y-1\\end{pmatrix}$",
-                    "La colinéarité se traduit par un déterminant nul : $\\det(\\overrightarrow{AM}, \\overrightarrow{u}) = 0$",
-                    "On calcule le déterminant : $(x-2)(-2) - (y-1)(3) = 0$",
-                    "On développe : $-2x + 4 - 3y + 3 = 0$",
-                    "On simplifie pour obtenir l'équation cartésienne : $-2x - 3y + 7 = 0$ (ou $2x + 3y - 7 = 0$)"
+                  "t": "resultat",
+                  "parts": [
+                    "$\\begin{cases}x=2+3t\\\\y=\\blank[t18]{1-2t}\\end{cases}\\quad(t\\in\\mathbb R)$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Annuler le déterminant",
+              "body": [
+                "$\\overrightarrow{AM}(x-2\\,;y-1)$ et $\\vec u(3\\,;-2)$ sont colinéaires.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "-2(x-2)-3(y-1)=0"
+                    ],
+                    [
+                      "",
+                      "\\iff",
+                      "",
+                      "-2x-3y+\\blank[t19]{7}=0"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$(D):2x+3y-7=0$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Remplacer les coordonnées",
+              "body": [
+                "$2\\times(-4)+3\\times5-7=\\blank[t20]{0}$, donc $E$ appartient à $(D)$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Équation réduite",
+          "titleAr": "المعادلة المختصرة",
+          "rang": 102,
+          "body": [
+            "Une droite qui n’est pas parallèle à l’axe des ordonnées s’écrit $y=mx+p$.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "pente",
+              "recit": true,
+              "aspect": 1.3125,
+              "legend": "À quoi servent $m$ et $p$ ?",
+              "alt": "Une droite pivote autour d’un point de l’axe des ordonnées quand son coefficient directeur change"
+            },
+            {
+              "t": "ul",
+              "items": [
+                "$m$ est le \\textbf{coefficient directeur} et $\\vec u(1\\,;\\blank[t21]{m})$ est un vecteur directeur.",
+                "Une droite parallèle à l’axe des ordonnées s’écrit $x=c$ : elle n’a pas de coefficient directeur."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "court": "Positions relatives",
+      "title": "Positions relatives de deux droites",
+      "titleAr": "الوضع النسبي لمستقيمين",
+      "blocks": [
+        {
+          "type": "idee",
+          "rang": 103,
+          "body": [
+            "Deux navires suivent deux droites. Leurs routes se croisent-elles ? On compare d’abord les directions.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "croisement",
+              "aspect": 1.6667,
+              "alt": "Deux droites sécantes et une droite parallèle à la première",
+              "caption": "Même direction, ou un seul point commun"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 27,
+          "title": "Condition de parallélisme",
+          "titleAr": "شرط التوازي",
+          "body": [
+            "$\\vec u$ et $\\vec{u'}$ sont des vecteurs directeurs de $(D)$ et $(D')$.",
+            {
+              "t": "eq",
+              "text": "$(D)\\text{ et }(D')\\text{ sont }\\blank[f5]{\\text{parallèles}}\\iff\\vec u\\text{ et }\\vec{u'}\\text{ sont }\\blank[f6]{\\text{colinéaires}}$",
+              "encadre": true
+            },
+            {
+              "t": "ul",
+              "items": [
+                "Avec $ax+by+c=0$ et $a'x+b'y+c'=0$ : parallèles équivaut à $ab'-a'b=\\blank[t22]{0}$.",
+                "Avec $y=mx+p$ et $y=m'x+p'$ : parallèles équivaut à $\\blank[t23]{m=m'}$.",
+                "Dans un repère orthonormé, $y=mx+p$ et $y=m'x+p'$ sont perpendiculaires quand $mm'=-1$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 104,
+          "enonce": [
+            "$(D):2x+3y-7=0$ et $(\\Delta):x-y+4=0$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer} que $(D)$ et $(\\Delta)$ sont sécantes.",
+                "\\mot{determiner}{Déterminer} leur point d’intersection.",
+                "\\mot{donner}{Donner} une équation de la parallèle à $(D)$ qui passe par $O$."
+              ]
+            }
+          ],
+          "but": "نحسب العدد $ab'-a'b$ أولا، ثم نحل النظمة.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Comparer les directions",
+              "body": [
+                "$ab'-a'b=2\\times(-1)-1\\times3=\\blank[t24]{-5}\\ne0$ : les droites sont sécantes."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Résoudre le système",
+              "body": [
+                "$(\\Delta)$ donne $y=x+4$. On remplace dans l’équation de $(D)$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "2x+3(x+4)-7=0"
+                    ],
+                    [
+                      "",
+                      "\\iff",
+                      "",
+                      "5x=-5"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$x=\\blank[t25]{-1}$",
+                    "$y=\\blank[t26]{3}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Garder $a$ et $b$",
+              "body": [
+                "Une parallèle s’écrit $2x+3y+c=0$. Elle passe par $O(0\\,;0)$, donc $c=\\blank[t27]{0}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$2x+3y=0$"
                   ]
                 }
               ]
@@ -424,14 +830,24 @@
           ]
         },
         {
-          "type": "idee",
-          "title": "Remarque",
+          "type": "cadre",
+          "rang": 29,
+          "title": "Attention",
+          "titleAr": "انتبه",
           "body": [
-            "Si une droite a pour équation $ax + by + c = 0$, alors un vecteur directeur est $\\overrightarrow{u}\\begin{pmatrix}-b\\\\a\\end{pmatrix}$. Attention : il existe une infinité de vecteurs directeurs (tous les vecteurs colinéaires à $\\overrightarrow{u}$)."
+            "Une droite a une infinité d’équations : $2x+3y-7=0$ et $4x+6y-14=0$ décrivent la même droite. Compare les \\textbf{rapports}, pas les nombres."
           ]
         }
+      ],
+      "bilan": [
+        "Je sais lire et écrire des coordonnées dans un repère. \\voir{b}",
+        "Je sais calculer les coordonnées d’un vecteur et d’un milieu. \\voir{c}",
+        "Je sais utiliser le déterminant pour prouver un alignement. \\voir{d}",
+        "Je sais calculer une distance. \\voir{e}",
+        "Je sais écrire une représentation paramétrique et une équation cartésienne. \\voir{f}",
+        "Je sais lire le coefficient directeur d’une droite. \\voir{f}",
+        "Je sais étudier la position de deux droites. \\voir{g}"
       ]
     }
-  ],
-  "origine": "data/tronc-commun-sc/droite-plan/revisions/fiche_droite_cours.json"
+  ]
 }

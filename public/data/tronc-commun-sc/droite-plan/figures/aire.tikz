@@ -1,0 +1,11 @@
+%! vue -0.6:5.4 -0.6:4.1
+%! description {Le parallélogramme construit sur deux vecteurs s’aplatit quand ils deviennent colinéaires}
+%! calcule t = 68-49.4*\u
+%! calcule X = 2.7*cos(\t)
+%! calcule Y = 2.7*sin(\t)
+% etape {Deux vecteurs $\vec u$ et $\orange{\vec v}$ forment un parallélogramme.} : u=0
+% etape {$\orange{\vec v}$ tourne vers $\vec u$ : le parallélogramme \textbf{s’aplatit}.} : u=.65 2s
+% bilan {Mêmes directions : \textbf{plus d’aire} du tout.} : u=1 1.4s
+\fill[blue!16] (0,0) -- (3,1.01) -- ({3+\X},{1.01+\Y}) -- (\X,\Y) -- cycle; \draw[gray,dashed] (3,1.01) -- ({3+\X},{1.01+\Y}) -- (\X,\Y);
+\draw[very thick,->] (0,0) -- (3,1.01); \draw[orange,very thick,->] (0,0) -- (\X,\Y); \fill (0,0) circle (2pt);
+\node[below right] at (1.6,.45) {$\vec u$}; \node[orange,above left] at ({.55*\X},{.55*\Y+.05}) {$\vec v$};

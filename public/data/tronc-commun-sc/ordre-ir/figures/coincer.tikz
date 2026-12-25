@@ -1,0 +1,11 @@
+%! vue -0.8:5.8 -0.75:4
+%! description {Un rectangle de côtés x et y est coincé entre un petit et un grand rectangle}
+%! calcule X = 3.9+.65*sin(\s)
+%! calcule Y = 2.35+.45*sin(1.7*\s)
+% etape {On ne connaît pas $x$ et $y$ : seulement leurs \textbf{encadrements}.} : s=0, g=0
+% etape {L’aire dépasse celle du \bleu{petit} rectangle…} : g=1 .8s | s=220 2s ~ lineaire
+% etape {…et ne dépasse pas celle du \orange{grand}.} : g=2 .8s | s=400 1.8s ~ lineaire
+% bilan {L’aire $xy$ est \textbf{coincée} entre les deux.} : s=540 1.6s ~ lineaire
+\fill[gray!18] (0,0) rectangle (\X,\Y); \draw[orange,very thick,dashed,opacity={\g-1}] (0,0) rectangle (4.7,2.95); \fill[blue!22,opacity={min(\g,1)}] (0,0) rectangle (3.1,1.75); \draw[blue,very thick,opacity={min(\g,1)}] (0,0) rectangle (3.1,1.75); \draw[very thick] (0,0) rectangle (\X,\Y);
+\draw[gray,->] (0,0) -- (5.6,0); \draw[gray,->] (0,0) -- (0,3.8);
+\node[blue,below] at (3.1,-.02) {$a$}; \node[orange,below] at (4.7,-.02) {$b$}; \node[below] at (\X,-.02) {$x$}; \node[blue,left] at (0,1.75) {$c$}; \node[orange,left] at (0,2.95) {$d$}; \node[left] at (0,\Y) {$y$};

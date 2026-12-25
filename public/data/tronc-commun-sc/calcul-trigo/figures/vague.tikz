@@ -1,0 +1,13 @@
+%! vue -2.6:7 -1.75:1.95
+%! description {Un point tourne sur un cercle ; sa hauteur, reportée au fil de l’angle, dessine une vague}
+% etape {Le point tourne. On suit sa \orange{hauteur}.} : a=0, g=0 | a=80 1.6s
+% etape {On reporte cette hauteur à droite, au-dessus de l’angle.} : g=1 .6s | a=200 2.2s
+% etape {Après un tour, la courbe a fait \textbf{une vague}.} : a=360 2.4s
+% bilan {Un tour de plus : la vague \textbf{recommence}, identique.} : a=450 1.6s ~ lineaire
+\draw[gray,->] (-2.5,0) -- (6.95,0); \draw[gray] (1.2,-1.5) -- (1.2,1.6);
+\draw[very thick] (-1.1,0) circle (1.25); \draw[thick] (-1.1,0) -- ({-1.1+1.25*cos(\a)},{1.25*sin(\a)});
+\draw[blue,very thick,opacity=\g] plot[variable=\t,domain=0:\a,samples=90] ({1.2+\t/80},{1.25*sin(\t)});
+\draw[orange,dashed,opacity=\g] ({-1.1+1.25*cos(\a)},{1.25*sin(\a)}) -- ({1.2+\a/80},{1.25*sin(\a)});
+\draw[orange,line width=2.6pt] ({-1.1+1.25*cos(\a)},0) -- ({-1.1+1.25*cos(\a)},{1.25*sin(\a)});
+\fill ({-1.1+1.25*cos(\a)},{1.25*sin(\a)}) circle (3pt); \fill[blue,opacity=\g] ({1.2+\a/80},{1.25*sin(\a)}) circle (3pt);
+\draw (3.45,.07) -- (3.45,-.07) (5.7,.07) -- (5.7,-.07); \node[below left] at (3.45,-.05) {$\pi$}; \node[below right] at (5.7,-.05) {$2\pi$};

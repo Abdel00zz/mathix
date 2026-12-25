@@ -1,0 +1,9 @@
+%! vue -0.3:6.4 -2.35:1.35
+%! description {Un bloc de degré 3 est coupé en un facteur de degré 1 et un bloc de degré 2, puis en trois facteurs}
+% etape {On connaît une racine $\bleu{\alpha}$ : on peut couper.} : a=0, b=0
+% etape {Il sort un facteur $\bleu{x-\alpha}$ ; il reste un \textbf{degré} $\textbf{2}{.}$} : a=1 1.3s
+% etape {On recommence avec le morceau qui reste.} : b=1 1.3s
+% bilan {À la fin, chaque facteur montre \textbf{une racine}.} : b=1
+\draw[very thick,rounded corners=4pt,fill=gray!14] (0,.45) rectangle (6,1.15); \node at (3,.8) {$P(x)$, degré $3$};
+\begin{scope}[opacity=\a] \draw[gray] (1,.4) -- (1,-.05) (4.1,.4) -- (4.1,-.05); \draw[blue,very thick,rounded corners=4pt,fill=blue!14] (0,-.8) rectangle (1.95,-.1); \draw[very thick,rounded corners=4pt,fill=gray!14] (2.15,-.8) rectangle (6,-.1); \node[blue] at (.97,-.45) {$x-\alpha$}; \node at (4.07,-.45) {degré $2$}; \end{scope}
+\begin{scope}[opacity=\b] \draw[gray] (3.1,-.85) -- (3.1,-1.3) (5,-.85) -- (5,-1.3) (.97,-.85) -- (.97,-1.3); \draw[blue,very thick,rounded corners=4pt,fill=blue!14] (0,-2.05) rectangle (1.95,-1.35); \draw[orange,very thick,rounded corners=4pt,fill=orange!16] (2.15,-2.05) rectangle (3.98,-1.35) (4.17,-2.05) rectangle (6,-1.35); \node[blue] at (.97,-1.7) {$x-\alpha$}; \node[orange] at (3.06,-1.7) {$x-\beta$}; \node[orange] at (5.08,-1.7) {$x-\gamma$}; \end{scope}

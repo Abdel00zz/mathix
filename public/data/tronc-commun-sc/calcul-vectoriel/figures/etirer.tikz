@@ -1,0 +1,10 @@
+%! vue -3.4:5.5 -1.55:2.55
+%! description {Un vecteur u et son multiple k u, quand k passe de 1 à 2 puis à −1,2}
+% etape {On part de $\bleu{\vec u}{.}$} : k=1
+% etape {$k=2$ : deux fois \textbf{plus long}, même sens.} : k=2 1.6s
+% etape {$k$ passe par zéro : le vecteur s’annule…} : k=0 2s
+% etape {…puis \textbf{change de sens}.} : k=-1.2 1.8s
+% bilan {La direction reste la même : tout est sur \textbf{une droite}.} : k=2 2.4s | k=-1.2 2.4s
+\draw[gray,dashed] (-3.1,-1.033) -- (5.3,1.767);
+\draw[orange!55,line width=4.5pt,->] (0,0) -- ({2.4*\k},{.8*\k}); \draw[blue,very thick,->] (0,0) -- (2.4,.8);
+\fill (0,0) circle (2.4pt); \node[blue,below right] at (1.5,.42) {$\vec u$}; \node[orange] at (.6,2.1) {$k=\num[precision=1]{\k}$}; \node[orange,above=4pt,opacity={abs(\k)>.35}] at ({2.4*\k},{.8*\k}) {$k\,\vec u$};

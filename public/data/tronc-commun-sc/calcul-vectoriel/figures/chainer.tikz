@@ -1,0 +1,12 @@
+%! vue -0.6:5.7 -0.6:4
+%! description {Deux vecteurs mis bout à bout, puis placés à la même origine : les deux constructions donnent la même somme}
+% etape {On suit $\bleu{\vec u}$, de $A$ à $B{.}$} : a=0, b=0, s=0, g=0 | a=1 1s
+% etape {Puis on suit $\orange{\vec v}$, de $B$ à $C{.}$} : b=1 1s
+% etape {Le chemin direct va de $A$ à $C$ : c’est \textbf{la somme}.} : s=1 1.1s
+% etape {On peut aussi faire partir $\orange{\vec v}$ de $A{.}$} : g=1 1.8s
+% bilan {La somme est alors une \textbf{diagonale}.} : g=1
+\draw[blue,very thick,->,opacity={\a>0}] (0,0) -- ({3.5*\a},{.5*\a}); \draw[orange,very thick,->,opacity={\b>0}] (3.5,.5) -- ({3.5+1.3*\b},{.5+2.6*\b});
+\draw[orange,very thick,->,opacity={\g>0}] ({3.5-3.5*\g},{.5-.5*\g}) -- ({4.8-3.5*\g},{3.1-.5*\g}); \draw[gray,dashed,opacity={\g>.98}] (1.3,2.6) -- (4.8,3.1);
+\draw[line width=2.4pt,->,opacity={\s>0}] (0,0) -- ({4.8*\s},{3.1*\s});
+\node[blue] at (1.9,-.1) {$\vec u$}; \node[orange,opacity=\b] at (4.55,1.7) {$\vec v$}; \node[opacity=\s] at (2.05,1.9) {$\vec u+\vec v$};
+\node[below left] at (0,0) {$A$}; \node[below right,opacity=\a] at (3.5,.5) {$B$}; \node[above right,opacity=\b] at (4.8,3.1) {$C$};

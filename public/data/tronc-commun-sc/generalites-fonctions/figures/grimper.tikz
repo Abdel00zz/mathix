@@ -1,0 +1,12 @@
+%! vue -0.6:6.2 -0.6:3.7
+%! description {Deux points d’une courbe ; la flèche verticale monte puis descend selon l’endroit}
+%! calcule y = 3-.3*(\a-2.9)^2
+%! calcule z = 3-.3*(\a-1.8)^2
+% etape {On avance de $x_1$ à $x_2$ : la courbe \bleu{monte}.} : a=.5
+% etape {$f(x_1)\lt f(x_2)$ : l’ordre est \textbf{conservé}.} : a=1.5 1.8s
+% etape {Plus loin, elle \orange{descend} : l’ordre est \textbf{inversé}.} : a=3.6 2.4s
+% bilan {On compare toujours deux points, $x_1$ avant $x_2{.}$} : a=4.2 1s
+\draw[gray,->] (-.4,0) -- (6.05,0); \draw[gray,->] (0,-.4) -- (0,3.6); \draw[very thick] plot[variable=\t,domain=.1:5.8,samples=50] ({\t},{3-.3*(\t-2.9)^2});
+\draw[gray,dashed] (\a,0) -- (\a,\y) -- ({\a+1.1},\y) ({\a+1.1},0) -- ({\a+1.1},{min(\y,\z)});
+\draw[blue,line width=2.6pt,->,opacity={\z>\y+.06}] ({\a+1.1},\y) -- ({\a+1.1},\z); \draw[orange,line width=2.6pt,->,opacity={\z<\y-.06}] ({\a+1.1},\y) -- ({\a+1.1},\z);
+\fill (\a,\y) circle (2.6pt) ({\a+1.1},\z) circle (2.6pt); \node[below] at (\a,-.02) {$x_1$}; \node[below] at ({\a+1.1},-.02) {$x_2$};

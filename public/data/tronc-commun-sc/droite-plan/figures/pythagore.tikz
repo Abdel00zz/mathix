@@ -1,0 +1,10 @@
+%! vue -0.6:6.1 -0.7:4.1
+%! description {La distance AB est l’hypoténuse d’un triangle rectangle dont les côtés sont les écarts des coordonnées}
+% etape {On cherche la distance de $A$ à $B{.}$} : h=0, v=0, r=0
+% etape {On avance de l’écart des \bleu{abscisses}…} : h=1 1.2s
+% etape {…puis de l’écart des \orange{ordonnées}.} : v=1 1.2s
+% bilan {L’angle est droit : on reconnaît \textbf{Pythagore}.} : r=1 .8s
+\draw[gray,->] (-.4,0) -- (5.5,0); \draw[gray,->] (0,-.4) -- (0,4);
+\draw[blue,line width=2.4pt,opacity={\h>0}] (1,.8) -- ({1+3.4*\h},.8); \draw[orange,line width=2.4pt,opacity={\v>0}] (4.4,.8) -- (4.4,{.8+2.5*\v});
+\draw[opacity=\r] (4.15,.8) -- (4.15,1.05) -- (4.4,1.05); \draw[very thick] (1,.8) -- (4.4,3.3); \fill (1,.8) circle (2.6pt) (4.4,3.3) circle (2.6pt);
+\node[above left] at (1,.8) {$A$}; \node[above right] at (4.4,3.3) {$B$}; \node[blue,opacity=\h] at (2.7,.42) {$x_B-x_A$}; \node[orange,right,opacity=\v] at (4.42,2) {$y_B-y_A$};

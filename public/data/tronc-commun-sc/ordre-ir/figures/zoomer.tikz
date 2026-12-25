@@ -1,0 +1,9 @@
+%! vue -0.3:6.4 -2.35:1.25
+%! description {On agrandit la droite graduée autour de racine de 2 : entre 1 et 2, entre 1,4 et 1,5, puis entre 1,41 et 1,42}
+% etape {$\orange{\sqrt2}$ est entre $1$ et $2{.}$} : a=0, b=0
+% etape {On agrandit : il est entre $1{,}4$ et $1{,}5${.}} : a=1 1.4s
+% etape {On agrandit encore : entre $1{,}41$ et $1{,}42${.}} : b=1 1.4s
+% bilan {À chaque zoom, l’encadrement est \textbf{dix fois} plus fin.} : b=1
+\begin{scope} \draw[thick] (0,.6) -- (6,.6); \foreach \i in {0,...,10} {\draw (.6*\i,.68) -- (.6*\i,.52);} \node[above] at (0,.66) {$1$}; \node[above] at (6,.66) {$2$}; \fill[orange] (2.485,.6) circle (3pt); \end{scope}
+\begin{scope}[opacity=\a] \fill[blue!10] (2.4,.5) -- (3,.5) -- (6,-.6) -- (0,-.6) -- cycle; \draw[thick] (0,-.7) -- (6,-.7); \foreach \i in {0,...,10} {\draw (.6*\i,-.62) -- (.6*\i,-.78);} \node[above left] at (.35,-.62) {$1{,}4$}; \node[above right] at (5.65,-.62) {$1{,}5$}; \fill[orange] (.853,-.7) circle (3pt); \end{scope}
+\begin{scope}[opacity=\b] \fill[blue!10] (.6,-.8) -- (1.2,-.8) -- (6,-1.85) -- (0,-1.85) -- cycle; \draw[thick] (0,-1.95) -- (6,-1.95); \foreach \i in {0,...,10} {\draw (.6*\i,-1.87) -- (.6*\i,-2.03);} \node[above left] at (.45,-1.86) {$1{,}41$}; \node[above right] at (5.5,-1.86) {$1{,}42$}; \fill[orange] (2.528,-1.95) circle (3pt); \end{scope}

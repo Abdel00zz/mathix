@@ -1,0 +1,11 @@
+%! vue -3.2:4.7 -0.85:3.1
+%! description {Le point C tourne autour de A ; son projeté H passe de l’autre côté de A et le signe change}
+%! calcule X = 2.6*cos(\a)
+%! calcule Y = 2.6*sin(\a)
+% etape {$H$ est l’ombre de $C$ sur la droite $(AB){.}$} : a=40
+% etape {$H$ du côté de $B$ : produit \bleu{positif}.} : a=62 1.5s
+% etape {$H$ de l’autre côté : produit \orange{négatif}.} : a=140 2.4s
+% bilan {Entre les deux, $H=A$ : le produit est \textbf{nul}.} : a=90 1.8s
+\draw[gray] (-3.1,0) -- (4.6,0); \draw[gray!60] (2.6,0) arc (0:180:2.6); \draw[very thick,->] (0,0) -- (3.9,0); \draw[thick,->] (0,0) -- (\X,\Y); \draw[gray,dashed] (\X,\Y) -- (\X,0);
+\draw[blue,line width=4pt,opacity={\X>.1}] (0,0) -- (\X,0); \draw[orange,line width=4pt,opacity={\X<-.1}] (0,0) -- (\X,0); \fill (0,0) circle (2.6pt) (\X,\Y) circle (2.6pt); \fill (\X,0) circle (2.4pt);
+\node[below] at (0,-.06) {$A$}; \node[below] at (3.9,-.06) {$B$}; \node[above] at (\X,{\Y+.05}) {$C$}; \node[below,opacity={abs(\X)>.42}] at (\X,-.06) {$H$};

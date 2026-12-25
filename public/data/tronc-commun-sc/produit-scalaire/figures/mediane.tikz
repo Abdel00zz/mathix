@@ -1,0 +1,9 @@
+%! vue -0.7:5.5 -0.6:3.8
+%! description {Un point M se déplace ; la somme des carrés de MA et MB ne dépend que de la distance MI}
+%! calcule X = 2.4+2.6*cos(\a)
+%! calcule Y = 2.6*sin(\a)
+% etape {$I$ est le milieu de $[AB]{.}$ On relie $M$ aux trois points.} : a=65
+% etape {$M$ tourne autour de $I$ : $MA$ et $MB$ changent…} : a=125 2.4s
+% bilan {…mais $MA^2+MB^2$ ne change \textbf{pas} : seule $MI$ compte.} : a=50 2.8s
+\draw[gray!60,dashed] (5,0) arc (0:180:2.6); \draw[very thick] (0.4,0) -- (4.4,0); \draw[orange,very thick] (.4,0) -- (\X,\Y) -- (4.4,0); \draw[blue,line width=2.6pt] (2.4,0) -- (\X,\Y);
+\fill (.4,0) circle (2.4pt) (4.4,0) circle (2.4pt) (2.4,0) circle (2.4pt) (\X,\Y) circle (2.8pt); \node[below] at (.4,-.05) {$A$}; \node[below] at (4.4,-.05) {$B$}; \node[below] at (2.4,-.05) {$I$}; \node[above] at (\X,{\Y+.05}) {$M$};

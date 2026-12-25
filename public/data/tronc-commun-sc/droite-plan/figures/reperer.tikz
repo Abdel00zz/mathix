@@ -1,0 +1,11 @@
+%! vue -0.6:5.6 -0.75:4.1
+%! description {Le vecteur OM se décompose en x fois i plus y fois j dans un repère oblique}
+% etape {Deux vecteurs $\vec i$ et $\vec j$, non colinéaires, partent de $O{.}$} : a=0, b=0, m=0
+% etape {Pour aller en $M$ : on avance de $\bleu{x}$ fois $\vec i$…} : m=1 .5s | a=1 1.3s
+% etape {…puis de $\orange{y}$ fois $\vec j{.}$} : b=1 1.3s
+% bilan {Un seul chemin : le couple $(\bleu{x}\,;\orange{y})$ est \textbf{unique}.} : b=1
+\draw[gray,->] (-.4,0) -- (5.5,0); \draw[gray,->] (-.13,-.4) -- (1.33,4);
+\draw[blue,line width=2.6pt,->,opacity={\a>0}] (0,0) -- ({3.3*\a},0); \draw[orange,line width=2.6pt,->,opacity={\b>0}] (3.3,0) -- ({3.3+\b},{3*\b});
+\draw[gray,dashed,opacity=\b] (1,3) -- (4.3,3); \draw[thick,opacity=\b] (0,0) -- (4.3,3);
+\draw[very thick,->] (0,0) -- (1.1,0); \draw[very thick,->] (0,0) -- (.4,1.2); \fill[opacity=\m] (4.3,3) circle (2.6pt); \fill (0,0) circle (2pt);
+\node[above right,opacity=\m] at (4.3,3) {$M$}; \node[below] at (.55,-.02) {$\vec i$}; \node[left] at (.22,.75) {$\vec j$}; \node[blue,opacity=\a] at (2.5,-.35) {$x\,\vec i$}; \node[orange,right,opacity=\b] at (3.95,1.6) {$y\,\vec j$}; \node[below left] at (0,0) {$O$};

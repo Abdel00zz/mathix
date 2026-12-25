@@ -1,0 +1,10 @@
+%! vue -0.7:5.6 -0.7:4.1
+%! description {Une droite pivote autour de (0 ; p) : son coefficient directeur m change}
+% etape {La droite coupe l’axe des ordonnées à la hauteur $\orange{p}{.}$} : m=.4
+% etape {$1$ pas à droite : on monte de $\bleu{m}{.}$} : m=.9 1.6s
+% etape {Quand $\bleu{m}$ devient négatif, la droite \textbf{descend}.} : m=-.35 2.2s
+% bilan {$\bleu{m}$ règle la pente, $\orange{p}$ règle la hauteur.} : m=.6 1.8s
+\draw[gray,->] (-.5,0) -- (5.5,0); \draw[gray,->] (0,-.5) -- (0,4);
+\begin{scope} \clip (-.5,-.3) rectangle (5.4,3.9); \draw[very thick] (-.5,{1.6-.5*\m}) -- (5.4,{1.6+5.4*\m}); \end{scope}
+\draw[gray] (1.2,{1.6+1.2*\m}) -- (2.6,{1.6+1.2*\m}); \draw[blue,line width=2.4pt] (2.6,{1.6+1.2*\m}) -- (2.6,{1.6+2.6*\m});
+\fill[orange] (0,1.6) circle (2.8pt); \node[orange,left] at (0,1.6) {$p$}; \node[blue,right] at (2.65,{1.6+1.85*\m}) {$m$}; \node[gray] at (1.9,{1.6+1.2*\m-.24*sign(\m)}) {$1$}; \node[blue] at (4.4,.5) {$m=\num[precision=2]{\m}$};

@@ -1,0 +1,10 @@
+%! vue -0.6:5.7 -0.6:4
+%! description {Un point M parcourt une droite : le vecteur AM reste un multiple du vecteur directeur u}
+% etape {Une droite passe par $A$ ; $\bleu{\vec u}$ donne sa direction.} : t=0, m=0
+% etape {$M$ avance : $\overrightarrow{AM}=\orange{t}\,\bleu{\vec u}{.}$} : m=1 .4s | t=2.2 2.4s ~ lineaire
+% etape {$\orange{t}$ négatif : $M$ passe de l’autre côté.} : t=-.9 2.6s
+% bilan {Chaque réel $\orange{t}$ donne \textbf{un seul} point de la droite.} : t=1.7 2.4s
+\draw[gray,->] (-.4,0) -- (5.6,0); \draw[gray,->] (0,-.4) -- (0,3.9); \draw[thick] (.1,.42) -- (5.4,3.6);
+\draw[orange,line width=4pt,opacity=\m] (1.9,1.5) -- ({1.9+1.45*\t},{1.5+.87*\t}); \draw[blue,line width=2.2pt,->] (1.9,1.5) -- (3.35,2.37);
+\fill (1.9,1.5) circle (2.6pt); \fill[orange,opacity=\m] ({1.9+1.45*\t},{1.5+.87*\t}) circle (3pt);
+\node[above left] at (1.9,1.5) {$A$}; \node[blue,below right] at (2.6,1.95) {$\vec u$}; \node[orange,above,opacity={\m*(abs(\t)>.25)}] at ({1.75+1.45*\t},{1.6+.87*\t}) {$M$}; \node[orange,opacity=\m] at (1.2,3.4) {$t=\num[precision=1]{\t}$};

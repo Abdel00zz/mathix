@@ -1,0 +1,10 @@
+%! vue -0.4:7.2 -1.15:4.6
+%! description {Des colonnes de hauteurs 8, 4, 2, 1, un demi, un quart : chaque pas à droite divise par 2}
+% etape {De $2^3$ à $2^2$, puis $2^1$ : on divise par $2{.}$} : n=3
+% etape {On continue : un pas de plus vers la droite.} : n=4 1.2s
+% etape {Rien n’oblige à s’arrêter : on divise encore.} : n=6 2s
+% bilan {La \textbf{même règle} donne un sens à $2^0$ et à $2^{-1}{.}$} : n=6
+\draw[thick] (-.2,0) -- (7,0);
+\foreach \i/\h/\x in {1/8/3,2/4/2,3/2/1,4/1/0,5/.5/-1,6/.25/-2} {\fill[blue!38,opacity={borne(\n-\i+1,0,1)}] ({1.12*\i-.95},0) rectangle ({1.12*\i-.2},{.52*\h}); \node[below,opacity={borne(\n-\i+1,0,1)}] at ({1.12*\i-.57},-.05) {$2^{\x}$};}
+\foreach \i in {1,2,3,4,5} {\draw[orange,->,opacity={borne(\n-\i,0,1)}] ({1.12*\i-.45},-.78) to[bend right=30] ({1.12*\i+.4},-.78);}
+\node[orange] at (4.6,2.6) {$\div2$ à chaque pas};

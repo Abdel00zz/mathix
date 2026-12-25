@@ -1,0 +1,8 @@
+%! vue -0.3:6.6 -1.35:2
+%! description {La virgule de 52400 glisse de quatre rangs vers la gauche ; un compteur suit l’exposant}
+% etape {La virgule de $52\,400$ est cachée à la fin.} : u=0
+% etape {Elle glisse jusqu’après le \textbf{premier} chiffre.} : u=4 3s ~ lineaire
+% bilan {Chaque rang franchi compte dans \textbf{l’exposant}.} : u=4
+\foreach \c [count=\i] in {5,2,4,0,0} {\draw[gray,rounded corners=2pt] ({1.1*\i-1.05},.2) rectangle ({1.1*\i-.15},1.5); \node[scale=1.5] at ({1.1*\i-.6},.85) {$\c$};}
+\fill[orange] ({5.45-1.1*\u},.2) circle (3.4pt); \draw[orange,very thick] ({5.45-1.1*\u},.2) -- ({5.37-1.1*\u},-.05);
+\draw[blue,thick,->,opacity={\u>.1}] (5.45,-.35) -- ({5.45-1.1*\u},-.35); \node[blue] at (2.7,-.95) {$\num[precision=0]{\u}$ rangs};

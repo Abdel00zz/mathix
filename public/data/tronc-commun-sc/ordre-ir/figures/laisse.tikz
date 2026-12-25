@@ -1,0 +1,9 @@
+%! vue -0.4:6.6 -0.95:1.5
+%! description {Un point x se déplace sur une droite graduée ; sa distance à a reste au plus r dans la zone bleue}
+% etape {$|x-a|$ est la \textbf{distance} de $x$ à $a{.}$} : x=4.2, z=0
+% etape {$x$ peut être d’un côté… ou de l’autre.} : x=1.9 2s
+% etape {À distance au plus $\bleu{r}$ : $x$ reste dans \bleu{la zone}.} : z=1 .9s | x=1.5 .8s | x=4.7 2.2s
+% bilan {Trop loin d’un côté ou de l’autre : $|x-a|\gt r{.}$} : x=5.6 1.2s | x=.6 2.6s
+\fill[blue!20,opacity=\z] (1.5,-.16) rectangle (4.7,.16); \draw[thick,->] (-.3,0) -- (6.5,0); \draw[blue,line width=3pt,opacity=\z] (1.5,0) -- (4.7,0); \draw[blue,thick,opacity=\z] (1.5,.2) -- (1.5,-.2) (4.7,.2) -- (4.7,-.2);
+\draw[orange,<->,thick,opacity={abs(\x-3.1)>.25}] (3.1,.62) -- (\x,.62); \draw[gray,dashed] (3.1,0) -- (3.1,.75) (\x,0) -- (\x,.75); \fill (3.1,0) circle (3pt); \fill[orange] (\x,0) circle (3.4pt);
+\node[below] at (3.1,-.2) {$a$}; \node[blue,below,opacity=\z] at (1.5,-.2) {$a-r$}; \node[blue,below,opacity=\z] at (4.7,-.2) {$a+r$}; \node[orange,above,opacity={abs(\x-3.1)>.7}] at ({(\x+3.1)/2},.62) {$|x-a|$};

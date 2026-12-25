@@ -1,0 +1,9 @@
+%! vue -0.9:5.6 -0.75:4.35
+%! description {Un rectangle partagé en 4 colonnes et 3 lignes : la partie commune compte 6 cases sur 12}
+% etape {Une plaque : on en garde les $\bleu{\dfrac34}{.}$} : a=0, b=0 | a=1 1.2s
+% etape {De cette partie, on prend les $\orange{\dfrac23}{.}$} : b=1 1.4s
+% etape {La plaque compte $4\times3$ cases, la partie prise en compte $3\times2{.}$} : b=1
+% bilan {On multiplie \textbf{en haut} et \textbf{en bas}.} : b=1
+\fill[blue!22,opacity=\a] (0,0) rectangle (3.6,3.6); \fill[orange!70,opacity={\b>0}] (0,0) rectangle (3.6,{2.4*\b});
+\draw[gray,opacity=\b] (0,1.2) -- (4.8,1.2) (0,2.4) -- (4.8,2.4); \draw[gray] (1.2,0) -- (1.2,3.6) (2.4,0) -- (2.4,3.6) (3.6,0) -- (3.6,3.6); \draw[very thick] (0,0) rectangle (4.8,3.6);
+\draw[blue,<->,opacity=\a] (0,3.85) -- (3.6,3.85); \node[blue,above,opacity=\a] at (1.8,3.85) {$3$ sur $4$}; \draw[orange,<->,opacity=\b] (-.25,0) -- (-.25,2.4); \node[orange,rotate=90,above,opacity=\b] at (-.27,1.2) {$2$ sur $3$};

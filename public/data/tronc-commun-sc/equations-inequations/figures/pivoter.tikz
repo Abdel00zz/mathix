@@ -1,0 +1,10 @@
+%! vue -0.5:5.7 -0.5:3.8
+%! description {Deux droites se coupent en un point ; l’une pivote jusqu’à devenir parallèle à l’autre}
+%! calcule x = 1.4/(1.05-\m)
+% etape {Chaque équation est une droite. Le couple cherché est sur \textbf{les deux}.} : m=.25, c=1
+% etape {Une droite pivote : le point commun s’éloigne…} : m=.72 2.2s
+% etape {…et disparaît quand les directions sont \textbf{égales}.} : m=1.05 1.4s | c=0 .3s
+% bilan {Directions différentes : \textbf{un seul} couple solution.} : m=.25 2s | c=1 .3s
+\draw[gray,->] (-.4,0) -- (5.6,0); \draw[gray,->] (0,-.4) -- (0,3.7);
+\begin{scope} \clip (-.4,-.4) rectangle (5.6,3.7); \draw[very thick] (-.4,-.12) -- (3.5,{.3+1.05*3.5}); \draw[blue,very thick] (-.4,{1.7-.4*\m}) -- (5.6,{1.7+5.6*\m}); \end{scope}
+\fill[orange,opacity={\c*(\m<1)}] ({min(\x,9)},{.3+1.05*min(\x,9)}) circle (3.4pt);

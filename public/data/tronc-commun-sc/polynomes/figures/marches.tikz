@@ -1,0 +1,9 @@
+%! vue -0.6:6.2 -1.05:3.1
+%! description {Les termes d’un polynôme sont rangés du plus petit exposant au plus grand sur les marches d’un escalier}
+% etape {Chaque marche porte une \textbf{puissance} de $x{.}$} : u=0, v=0
+% etape {On pose les termes : $\bleu{2x^3+5x-4}{.}$} : u=1 1.5s
+% etape {Aucun terme en $x^2$ : son coefficient est $\orange{0}{.}$} : v=1 .8s
+% bilan {Le \textbf{degré} est la plus haute marche occupée.} : v=1
+\foreach \i in {0,...,3} { \fill[gray!18] ({1.4*\i},0) rectangle ({1.4*\i+1.4},{.45*(\i+1)}); \draw[gray] ({1.4*\i},0) rectangle ({1.4*\i+1.4},{.45*(\i+1)}); }
+\node[gray] at (.7,-.35) {$1$}; \node[gray] at (2.1,-.35) {$x$}; \node[gray] at (3.5,-.35) {$x^2$}; \node[gray] at (4.9,-.35) {$x^3$};
+\begin{scope}[opacity=\u] \node[blue] at (.7,{1.75-\u}) {$-4$}; \node[blue] at (2.1,{2.2-\u}) {$5$}; \node[blue] at (4.9,{3.1-\u}) {$2$}; \end{scope} \node[orange,opacity=\v] at (3.5,1.65) {$0$};
