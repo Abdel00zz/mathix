@@ -1,0 +1,12 @@
+% la tour de Hanoï : u(n+1) = 2 u(n) + 1
+%! vue -1.4:7.4 -0.9:3
+%! calcule xp = 3*\a+3*\c
+%! calcule yp = 2*sin(180*\a)+2*sin(180*\c)
+% etape {$n$ petits disques passent sur le piquet \textbf{du milieu}.} : a=1 2s
+% etape {Le grand disque passe à droite : \orange{un} déplacement.} : b=1 2s
+% etape {Les $n$ petits disques le rejoignent.} : c=1 2s
+% bilan {$u_{n+1}=\bleu{u_n}+\orange{1}+\bleu{u_n}$} : p=1 1s
+\foreach \x in {0,3,6} \draw[gray,line width=3pt] (\x,0) -- (\x,1.9);
+\draw[line width=3pt] (-1.3,0) -- (7.3,0);
+\begin{scope}[shift={(6*\b,{1.9*sin(180*\b)})}] \draw[fill=orange!55,draw=orange,rounded corners=3pt] (-1.1,.06) rectangle (1.1,.42); \end{scope}
+\begin{scope}[shift={(\xp,{\yp-.36*\a+.36*\c})}] \draw[fill=blue!18,draw=blue,rounded corners=3pt] (-.85,.42) rectangle (.85,.78); \draw[fill=blue!18,draw=blue,rounded corners=3pt] (-.6,.78) rectangle (.6,1.14); \draw[fill=blue!18,draw=blue,rounded corners=3pt] (-.35,1.14) rectangle (.35,1.5); \end{scope}

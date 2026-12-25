@@ -1,0 +1,10 @@
+% chaque écart est au plus la moitié du précédent
+%! vue -0.8:7.6 -0.7:3.5
+% etape {L’écart au nombre $\ell$, terme après terme.} : a=1 1.6s
+% etape {Chaque écart est \textbf{plus petit que la moitié} du précédent.} : b=1 1.8s
+% bilan {Il reste donc sous $\orange{\left(\frac12\right)^n}{.}$} : c=1 1.6s
+\draw[->,gray] (-.3,0) -- (7.4,0) node[below] {$n$}; \draw[->,gray] (-.3,0) -- (-.3,3.4);
+\foreach \k/\h in {0/2.8,1/1.12,2/.47,3/.2,4/.09,5/.04} { \draw[blue,line width=7pt,opacity=\a] ({.3+1.2*\k},0) -- ({.3+1.2*\k},\h); \node[gray,scale=.8,below=2pt] at ({.3+1.2*\k},0) {$\k$}; }
+\foreach \k/\h in {0/2.8,1/1.12,2/.47} { \draw[gray,dashed,opacity=\b] ({.3+1.2*\k},{\h/2}) -- ({1.7+1.2*\k},{\h/2}); }
+\draw[orange,very thick,trace=\c] plot[domain=0:5.5,samples=60] ({.3+1.2*\x},{3*2^(-\x)});
+\foreach \k in {0,1,2,3,4,5} \fill[orange,opacity=\c] ({.3+1.2*\k},{3*2^(-\k)}) circle (2.4pt);

@@ -2,15 +2,16 @@
   "format": "express",
   "version": 1,
   "header": {
-    "title": "Les suites numériques",
+    "title": "Suites numériques",
+    "titleAr": "المتتاليات العددية",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "1ère Bac Sciences Mathématiques"
+    "context": "1re bac Sciences mathématiques"
   },
   "accueil": {
     "intro": [
       "Dans de bonnes conditions, cette bactérie se coupe en deux toutes les vingt minutes. Après une heure, une seule en donne $8$. Et après une nuit ?",
-      "Étape après étape, une liste de nombres apparaît : c’est une suite. On va apprendre à la prévoir, et à savoir si elle s’arrête de grandir."
+      "Étape après étape, une liste de nombres apparaît : c’est une suite. On apprend ici à la calculer, à l’encadrer et à l’additionner."
     ],
     "portrait": {
       "photo": true,
@@ -20,82 +21,122 @@
       "alt": "Bactéries Escherichia coli"
     }
   },
+  "lexique": [
+    {
+      "key": "recurrence",
+      "term": "Relation de récurrence",
+      "arabic": "علاقة ترجعية",
+      "definition": "Égalité qui donne un terme à partir du précédent.",
+      "definitionAr": "علاقة تعطي حدا بدلالة الحد الذي قبله."
+    },
+    {
+      "key": "raison",
+      "term": "Raison",
+      "arabic": "الأساس",
+      "definition": "Nombre fixe que l’on ajoute, ou par lequel on multiplie, à chaque rang.",
+      "definitionAr": "العدد الثابت الذي نضيفه أو نضرب فيه عند كل رتبة."
+    },
+    {
+      "key": "majorant",
+      "term": "Majorant",
+      "arabic": "عدد كابر",
+      "definition": "Nombre fixe que les termes ne dépassent jamais.",
+      "definitionAr": "عدد ثابت لا تتجاوزه الحدود أبدا."
+    },
+    {
+      "key": "auxiliaire",
+      "term": "Suite auxiliaire",
+      "arabic": "متتالية مساعدة",
+      "definition": "Suite plus simple, construite à partir de la première.",
+      "definitionAr": "متتالية أبسط ننشئها انطلاقا من المتتالية الأولى."
+    }
+  ],
   "sections": [
     {
       "id": "a",
+      "court": "Définition",
       "title": "Définition d’une suite numérique",
-      "court": "Définition d’une suite numérique",
+      "titleAr": "تعريف متتالية عددية",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Une suite numérique décrit une évolution à temps discret. On la définit soit directement en fonction de $n$, soit par une relation qui relie deux termes successifs."
+            "On note chaque soir le nombre de pas de la journée. Le jour $0$ donne $u_0$, le jour $1$ donne $u_1$."
           ]
         },
         {
           "type": "idee",
-          "title": "Notion de suite",
+          "title": "Deux façons de donner une suite",
+          "titleAr": "طريقتان لتحديد متتالية",
           "body": [
-            "Une \\textbf{suite numérique} $(u_n)$ est une application d'un ensemble d'entiers naturels $\\mathbb{I} \\subset \\mathbb{N}$ vers $\\mathbb{R}$.",
-            "À chaque entier $n$ on associe un unique réel noté $u_n$.",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle u : \\begin{cases}\\mathbb{I} \\to \\mathbb{R}\\\\ n \\mapsto u_n\\end{cases}$"
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Modes de définition d’une suite",
-          "body": [
-            "Deux écritures sont essentielles :",
+            "Une suite associe à chaque entier $n$ un réel $u_n$, son terme de rang $n$.",
             {
               "t": "ul",
               "items": [
-                "\\textbf{Formule explicite :} le terme dépend directement de $n$, par exemple $u_n = f(n)$.",
-                "\\textbf{Relation de récurrence :} le terme $u_{n+1}$ dépend d'un terme précédent, par exemple $u_{n+1} = f(u_n)$, avec un terme initial donné."
+                "Par une formule : $u_n=f(\\blank[t1]{n})$. On calcule $u_{100}$ directement.",
+                "Par une \\terme{recurrence}{relation de récurrence} : $u_0$ et $u_{n+1}=f(\\blank[t2]{u_n})$."
               ]
             },
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\text{Formule explicite : } u_n = f(n) \\quad ; \\quad \\text{Récurrence : } u_{n+1} = f(u_n)}$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "escalier",
+              "recit": true,
+              "aspect": 1.0317,
+              "legend": "Que devient la suite $u_{n+1}=\\dfrac12u_n+2$ ?",
+              "alt": "Un escalier monte entre la droite y=x/2+2 et la droite y=x"
             }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "Le terme $u_{n+1}$ n’est pas le nombre $u_n+1$ : on remplace $n$ par \\blank[t3]{$n+1$} dans la formule."
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Soit $u_0=1$ et $u_{n+1}=\\sqrt{1+u_n^2}$. Calculons les premiers termes."
+            {
+              "t": "ol",
+              "items": [
+                "Soit $u_n=n^2-3n$. \\mot{calculer}{Calculer} $u_{n+1}$ en fonction de $n$.",
+                "Soit $v_0=2$ et $v_{n+1}=5v_n-7$. \\mot{calculer}{Calculer} $v_1$, $v_2$ et $v_3$."
+              ]
+            }
           ],
+          "but": "في السؤال الأول نعوض $n$ بـ $n+1$.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Remplacer puis développer",
               "body": [
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "u_1",
+                      "u_{n+1}",
                       "=",
-                      "\\sqrt{1+1^2}=\\blank[a1]{\\sqrt{2}}"
-                    ],
-                    [
-                      "",
-                      "u_2",
-                      "=",
-                      "\\sqrt{1+(\\sqrt{2})^2}=\\blank[a2]{\\sqrt{3}}"
-                    ],
-                    [
-                      "",
-                      "u_3",
-                      "=",
-                      "\\sqrt{1+3}=\\blank[a3]{2}"
+                      "(n+1)^2-3(n+1) = n^2-n-\\blank[t4]{2}"
                     ]
                   ]
-                },
-                "En observant les résultats, on conjecture : $u_n=\\blank[a4]{\\sqrt{n+1}}$."
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Avancer d’un rang à chaque fois",
+              "body": [
+                "$v_1=5\\times2-7=3$, puis $v_2=\\blank[t5]{8}$ et $v_3=\\blank[t6]{33}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$v_3=33$"
+                  ]
+                }
               ]
             }
           ]
@@ -104,70 +145,121 @@
     },
     {
       "id": "b",
-      "title": "Raisonnement par récurrence",
-      "court": "Raisonnement par récurrence",
+      "court": "Suite bornée",
+      "title": "Suite majorée, minorée, bornée",
+      "titleAr": "متتالية مكبورة، مصغورة، محدودة",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Après avoir défini des suites, on doit souvent prouver une formule vraie pour tout entier. L'outil central est le raisonnement par récurrence."
+            "Le niveau d’un barrage varie chaque jour. L’ingénieur veut deux niveaux qu’il ne franchira jamais.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "bornes",
+              "recit": true,
+              "aspect": 1.9302,
+              "legend": "Les termes restent-ils entre deux niveaux ?",
+              "alt": "Des points dispersés restent entre une droite haute y=M et une droite basse y=m"
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Principe de récurrence",
+          "title": "Définitions",
+          "titleAr": "تعاريف",
           "body": [
-            "Pour démontrer une propriété $P(n)$ pour tout $n \\ge n_0$, on suit trois étapes :",
             {
-              "t": "ol",
+              "t": "ul",
               "items": [
-                "\\textbf{Initialisation :} vérifier $P(n_0)$.",
-                "\\textbf{Hérédité :} supposer $P(n)$ vraie et démontrer $P(n+1)$.",
-                "\\textbf{Conclusion :} en déduire que $P(n)$ est vraie pour tout $n\\ge n_0$."
+                "Majorée par $M$ : pour tout $n$, $u_n\\blank[t7]{\\le} M$.",
+                "Minorée par $m$ : pour tout $n$, $u_n\\ge m$.",
+                "Bornée : majorée \\blank[t8]{et} minorée."
               ]
             },
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{P(n_0)\\ \\text{vraie et}\\ \\forall n\\ge n_0,\\ P(n)\\Rightarrow P(n+1)\\ \\Longrightarrow\\ \\forall n\\ge n_0,\\ P(n)}$"
+              "text": "$(u_n)$ bornée $\\iff$ il existe $k\\ge0$ tel que $\\blank[t9]{\\lvert u_n\\rvert}\\le k$ pour tout $n$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "Un \\terme{majorant}{majorant} ne dépend pas de \\blank[t10]{$n$}. L’inégalité $\\sqrt n\\le n$ ne prouve pas que $(\\sqrt n)$ est majorée."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Raisonnement par récurrence",
+          "titleAr": "البرهان بالترجع",
+          "body": [
+            "Il y a une infinité de rangs à vérifier. Deux étapes suffisent pourtant.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "dominos",
+              "recit": true,
+              "aspect": 2.2222,
+              "legend": "Pourquoi deux vérifications suffisent-elles ?",
+              "alt": "Un premier domino tombe et pousse le suivant, puis tous tombent"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : démontrer par récurrence",
+          "titleAr": "مرحلتا البرهان",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Initialisation : la propriété est vraie au \\blank[t11]{premier} rang.",
+                "Hérédité : si elle est vraie au rang $n$, elle l’est au rang $\\blank[t12]{n+1}$."
+              ]
             }
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Montrons que $(1+a)^n\\ge 1+na$ pour $a>0$ et $n\\in\\mathbb{N}$."
+            "Soit $v_0=\\dfrac83$ et $v_{n+1}=5-\\dfrac{25}{4v_n}$. \\mot{montrer}{Montrer que} pour tout $n\\in\\mathbb N$, $v_n\\ge\\dfrac52$."
           ],
+          "but": "نستعمل البرهان بالترجع وندرس إشارة الفرق.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Vérifier le premier rang",
               "body": [
-                "Supposons l'hérédité : $(1+a)^n\\ge 1+na$. Alors",
+                "$v_0=\\dfrac83$ et $\\dfrac83\\ge\\dfrac52$ : c’est vrai."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Passer du rang $n$ au rang suivant",
+              "body": [
+                "On suppose $v_n\\ge\\dfrac52$. On calcule l’écart :",
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "(1+a)^{n+1}",
+                      "v_{n+1}-\\dfrac52",
                       "=",
-                      "(1+a)^n(1+a)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "\\ge",
-                      "\\blank[b1]{(1+na)(1+a)}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "1+(n+1)a+\\blank[b2]{na^2}"
+                      "\\dfrac52-\\dfrac{25}{4v_n} = \\dfrac{5(\\blank[t13]{2v_n-5})}{4v_n}"
                     ]
                   ]
                 },
-                "Comme $na^2\\ge 0$, on obtient bien $(1+a)^{n+1}\\ge 1+(n+1)a$.",
-                "Les deux points clés sont donc : substitution par l'hypothèse puis positivité de \\blank[b3]{na^2}."
+                "L’hypothèse donne un numérateur positif. De plus $v_n>\\blank[t14]{0}$ : l’écart est positif.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "Pour tout $n\\in\\mathbb N$, $v_n\\ge\\dfrac52$."
+                  ]
+                }
               ]
             }
           ]
@@ -176,79 +268,84 @@
     },
     {
       "id": "c",
-      "title": "Suites arithmétiques",
-      "court": "Suites arithmétiques",
+      "court": "Monotonie",
+      "title": "Monotonie d’une suite",
+      "titleAr": "رتابة متتالية",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Une suite arithmétique avance avec un écart constant entre deux termes consécutifs."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Définition",
-          "body": [
-            "La suite $(u_n)$ est \\textbf{arithmétique} de raison $r$ si, pour tout $n$, la différence entre deux termes successifs est constante :",
+            "Un sportif compare chaque semaine à la précédente. Il n’a pas besoin de toutes les comparer entre elles.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle u_{n+1}-u_n=r$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "sens",
+              "recit": true,
+              "aspect": 2.0455,
+              "legend": "Comment savoir si une suite monte ?",
+              "alt": "Des barres montent, l’écart positif est en bleu ; à droite des barres descendent, l’écart négatif est en orange"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Terme général et somme",
+          "title": "Signe de la différence",
+          "titleAr": "إشارة الفرق",
           "body": [
-            "Pour une suite arithmétique de raison $r$ :",
             {
               "t": "ul",
               "items": [
-                "\\textbf{Terme général :} $u_n=u_p+(n-p)r$, donc en particulier $u_n=u_0+nr$.",
-                "\\textbf{Somme :} $\\displaystyle\\sum_{k=p}^{n}u_k=\\frac{n-p+1}{2}(u_p+u_n)$."
+                "$u_{n+1}-u_n\\ge0$ pour tout $n$ : la suite est \\blank[t15]{croissante}.",
+                "$u_{n+1}-u_n\\le0$ pour tout $n$ : la suite est \\blank[t16]{décroissante}."
               ]
-            },
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{u_n=u_0+nr \\quad ; \\quad \\sum_{k=p}^{n}u_k=\\frac{n-p+1}{2}(u_p+u_n)}$"
             }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : comparer un quotient à $1$",
+          "titleAr": "مقارنة خارج بالعدد 1",
+          "body": [
+            "Si tous les termes sont \\blank[t17]{strictement positifs}, on peut comparer $\\dfrac{u_{n+1}}{u_n}$ à $1$."
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Calculons \\textbf{$S_n=1+3+5+\\cdots+(2n-1)$}."
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{etudier}{Étudier} la monotonie de $(v_n)$, avec $v_n\\ge\\dfrac52$ et $v_{n+1}=5-\\dfrac{25}{4v_n}$.",
+                "\\mot{etudier}{Étudier} la monotonie de $w_n=\\dfrac{3^n}n$ pour $n\\ge1$."
+              ]
+            }
           ],
+          "but": "ندرس إشارة الفرق في الأولى والخارج في الثانية.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Factoriser la différence",
               "body": [
-                "C'est une suite arithmétique de premier terme $1$, raison $2$ et dernier terme $2n-1$.",
+                "$v_{n+1}-v_n=\\dfrac{-4v_n^2+20v_n-25}{4v_n}=-\\dfrac{(\\blank[t18]{2v_n-5})^2}{4v_n}\\le0$.",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "S_n",
-                      "=",
-                      "\\text{nombre de termes}\\times\\frac{\\text{premier}+\\text{dernier}}{2}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[c1]{n}\\times\\frac{1+(2n-1)}{2}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "n\\times\\frac{2n}{2}=\\blank[c2]{n^2}"
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "$(v_n)$ est décroissante."
                   ]
-                },
-                "On retient donc : la somme des $n$ premiers impairs vaut \\blank[c3]{n^2}."
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Comparer le quotient à $1$",
+              "body": [
+                "$\\dfrac{w_{n+1}}{w_n}=\\dfrac{\\blank[t19]{3n}}{n+1}$, et $3n\\ge n+1$ dès que $n\\ge1$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$(w_n)$ est croissante."
+                  ]
+                }
               ]
             }
           ]
@@ -257,79 +354,99 @@
     },
     {
       "id": "d",
-      "title": "Suites géométriques",
-      "court": "Suites géométriques",
+      "court": "Suite arithmétique",
+      "title": "Suite arithmétique",
+      "titleAr": "المتتالية الحسابية",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Une suite géométrique avance avec un rapport constant entre deux termes consécutifs."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Définition",
-          "body": [
-            "La suite $(u_n)$ est \\textbf{géométrique} de raison $q$ si, pour tout $n$ :",
+            "Un taxi ajoute le même prix à chaque kilomètre. Le compteur avance toujours du même pas.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle u_{n+1}=q\\,u_n$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "pas",
+              "recit": true,
+              "aspect": 1.5111,
+              "legend": "Quelle différence entre ajouter et multiplier ?",
+              "alt": "Des barres montent d’un pas constant, puis d’autres barres sont multipliées par le même nombre"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Terme général et somme",
+          "title": "Définition et terme général",
+          "titleAr": "التعريف والحد العام",
           "body": [
-            "Pour une suite géométrique de raison $q$ :",
             {
-              "t": "ul",
-              "items": [
-                "\\textbf{Terme général :} $u_n=u_p\\,q^{n-p}$, donc en particulier $u_n=u_0\\,q^n$.",
-                "\\textbf{Somme} ($q\\neq 1$) : $\\displaystyle\\sum_{k=p}^{n}u_k=u_p\\,\\frac{1-q^{n-p+1}}{1-q}$."
-              ]
+              "t": "eq",
+              "text": "$u_{n+1}=u_n+r$ avec $r$ \\blank[t20]{constant}",
+              "encadre": true
             },
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{u_n=u_0q^n \\quad ; \\quad \\sum_{k=p}^{n}u_k=u_p\\frac{1-q^{n-p+1}}{1-q}\\ (q\\neq 1)}$"
-            }
+              "text": "Pour tous $n$ et $p{,}\\ u_n=u_p+(\\blank[t21]{n-p})r$",
+              "encadre": true
+            },
+            "Le nombre $r$ est la \\terme{raison}{raison}."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : prouver qu’une suite est arithmétique",
+          "titleAr": "إثبات أن متتالية حسابية",
+          "body": [
+            "On calcule \\blank[t22]{$u_{n+1}-u_n$} et on vérifie que le résultat ne dépend pas de $n$."
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Un nénuphar double sa surface chaque jour : $u_{n+1}=2u_n$ et $u_0=1$. \\mot{calculer}{Calculer} $S_{10}=\\sum_{k=0}^{10}u_k$."
+            "Soit $u_0=1$, $u_{n+1}=\\dfrac{u_n}{u_n+1}$ et $v_n=\\dfrac1{u_n}$, avec $u_n>0$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $(v_n)$ est arithmétique.",
+                "\\mot{determiner}{Déterminer} $u_n$ en fonction de $n$."
+              ]
+            }
           ],
+          "but": "نحسب فرق حدين متتابعين للمتتالية المساعدة.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Exprimer $v_{n+1}$ avec $v_n$",
               "body": [
-                "On utilise la somme géométrique avec $q=2$ :",
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "S_{10}",
+                      "v_{n+1}",
                       "=",
-                      "u_0\\,\\frac{1-2^{11}}{1-2}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "1\\times\\frac{1-\\blank[d1]{2048}}{-1}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[d2]{2047}\\ \\text{m}^2"
+                      "\\dfrac{u_n+1}{u_n} = 1+\\blank[t23]{v_n}"
                     ]
                   ]
                 },
-                "Le nombre total cumulé est donc \\blank[d3]{2047} m^2."
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$(v_n)$ est arithmétique de raison $1$ et de premier terme $v_0=1$."
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Revenir à $u_n$",
+              "body": [
+                "$v_n=1+n$ et $u_n=\\dfrac1{\\blank[t24]{v_n}}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$u_n=\\dfrac1{n+1}$"
+                  ]
+                }
               ]
             }
           ]
@@ -338,77 +455,69 @@
     },
     {
       "id": "e",
-      "title": "Suite monotone et suite bornée",
-      "court": "Suite monotone et suite bornée",
+      "court": "Somme arithmétique",
+      "title": "Somme de termes d’une suite arithmétique",
+      "titleAr": "مجموع حدود متتالية حسابية",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Avant de parler de convergence, on étudie souvent le sens de variation et les bornes d'une suite."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Monotonie d’une suite",
-          "body": [
-            "On étudie le signe de $u_{n+1}-u_n$ :",
+            "Un théâtre a $20$ sièges au premier rang, puis deux de plus à chaque rang. Combien de places au total ?",
             {
-              "t": "ul",
-              "items": [
-                "si $\\forall n,\\ u_{n+1}-u_n\\ge 0$, la suite est croissante ;",
-                "si $\\forall n,\\ u_{n+1}-u_n\\le 0$, la suite est décroissante."
-              ]
-            },
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\text{signe de }(u_{n+1}-u_n)\\ \\Longrightarrow\\ \\text{monotonie de }(u_n)}$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "gauss",
+              "recit": true,
+              "aspect": 1.2952,
+              "legend": "Comment additionner sans tout écrire ?",
+              "alt": "Des bâtons croissants et les mêmes retournés forment un rectangle"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Suite majorée, minorée, bornée",
+          "title": "Formule",
+          "titleAr": "صيغة",
           "body": [
-            "Une suite est \\textbf{majorée} s'il existe $M\\in\\mathbb{R}$ tel que $u_n\\le M$ pour tout $n$.",
-            "Une suite est \\textbf{minorée} s'il existe $m\\in\\mathbb{R}$ tel que $u_n\\ge m$ pour tout $n$.",
-            "Elle est \\textbf{bornée} si elle est à la fois majorée et minorée, ce qui équivaut à l'existence d'un réel $K>0$ tel que $|u_n|\\le K$."
+            {
+              "t": "eq",
+              "text": "$u_p+\\cdots+u_n=\\dfrac{(\\blank[t25]{n-p+1})(u_p+u_n)}2$",
+              "encadre": true
+            },
+            "On multiplie le nombre de termes par la \\blank[t26]{moyenne} du premier et du dernier.",
+            {
+              "t": "eq",
+              "text": "$1+2+\\cdots+n=\\dfrac{n(\\blank[t27]{n+1})}2$",
+              "encadre": true
+            },
+            "Le symbole $\\displaystyle\\sum_{k=p}^nu_k$ désigne la somme $u_p+u_{p+1}+\\cdots+u_n$."
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Étudions \\textbf{la monotonie} de $u_n=\\dfrac{2n+1}{n+3}$."
+            "\\mot{calculer}{Calculer} $S=15+21+27+\\cdots+603$."
           ],
+          "but": "نحدد الأساس ثم عدد الحدود.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Compter les termes",
               "body": [
+                "La raison est $6$. Le nombre de termes est $\\dfrac{603-15}6+1=\\blank[t28]{99}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Appliquer la formule",
+              "body": [
+                "$S=\\dfrac{99\\times(15+603)}2=99\\times\\blank[t29]{309}$.",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "u_{n+1}-u_n",
-                      "=",
-                      "\\frac{2n+3}{n+4}-\\frac{2n+1}{n+3}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\frac{(2n+3)(n+3)-(2n+1)(n+4)}{(n+4)(n+3)}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\frac{\\blank[e1]{5}}{(n+4)(n+3)}"
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "$S=30\\,591$"
                   ]
-                },
-                "Le numérateur est positif et le dénominateur aussi, donc $u_{n+1}-u_n>0$.",
-                "La suite est \\blank[e2]{strictement\\ croissante}. On retient le signe positif de \\blank[e3]{u_{n+1}-u_n}."
+                }
               ]
             }
           ]
@@ -417,56 +526,147 @@
     },
     {
       "id": "f",
-      "title": "Symbole de sommation $\\Sigma$",
-      "court": "Symbole de sommation $\\Sigma$",
+      "court": "Suite géométrique",
+      "title": "Suite géométrique",
+      "titleAr": "المتتالية الهندسية",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Le symbole $\\Sigma$ compacte l'écriture des sommes. Ses règles permettent de transformer une somme compliquée en expression simple."
+            "Une photo réduite à $80\\,\\%$, puis encore à $80\\,\\%$, devient vite minuscule. À chaque pas, on multiplie.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "raison",
+              "aspect": 1.3559,
+              "alt": "Les barres des puissances de q ; un curseur règle q entre -1,2 et 1,3",
+              "caption": "Réglez $q$ : quand les barres changent-elles de sens ?",
+              "width": "90%"
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Signification du symbole $\\Sigma$",
+          "title": "Définition et terme général",
+          "titleAr": "التعريف والحد العام",
           "body": [
-            "La notation",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\sum_{k=p}^{n}u_k$"
+              "text": "$u_{n+1}=\\blank[t30]{q}\\times u_n$ avec $q$ constant",
+              "encadre": true
             },
-            "signifie la somme des termes $u_p+u_{p+1}+\\cdots+u_n$."
+            {
+              "t": "eq",
+              "text": "Pour tous $n$ et $p{,}\\ u_n=u_p\\times q^{\\blank[t31]{n-p}}$ avec $q\\ne0$",
+              "encadre": true
+            }
           ]
         },
         {
-          "type": "idee",
-          "title": "Règles de calcul sur les sommes",
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
           "body": [
+            "Pour $q\\lt0$, les termes changent de \\blank[t32]{signe} à chaque rang : la suite n’est pas monotone."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $(u_n)$ géométrique avec $u_5=2$, $u_7=\\dfrac1{18}$ et $q\\lt0$. \\mot{determiner}{Déterminer} $q$, puis $u_n$."
+          ],
+          "but": "نربط بين الحدين بواسطة الأساس.",
+          "etapes": [
             {
-              "t": "ul",
-              "items": [
-                "\\textbf{Linéarité :} $\\sum(\\alpha u_k+v_k)=\\alpha\\sum u_k+\\sum v_k$.",
-                "\\textbf{Relation de Chasles :} $\\sum_{k=p}^{n}u_k=\\sum_{k=p}^{m}u_k+\\sum_{k=m+1}^{n}u_k$."
+              "q": 0,
+              "titre": "Relier les deux termes",
+              "body": [
+                "$u_7=u_5\\times q^{\\blank[t33]{2}}$, donc $q^2=\\dfrac1{36}$."
               ]
             },
             {
+              "q": 0,
+              "titre": "Choisir le signe",
+              "body": [
+                "$q\\lt0$, donc $q=\\blank[t34]{-\\dfrac16}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$u_n=2\\times\\left(-\\dfrac16\\right)^{n-5}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "court": "Somme géométrique",
+      "title": "Somme de termes d’une suite géométrique",
+      "titleAr": "مجموع حدود متتالية هندسية",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Un message est envoyé à trois amis. Chacun le transmet à trois autres. Combien de personnes l’ont reçu après dix étapes ?",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "decale",
+              "recit": true,
+              "aspect": 2.3784,
+              "legend": "Comment faire disparaître presque tout ?",
+              "alt": "Deux rangées de termes, S et qS décalée d’un rang ; les termes communs s’effacent"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Formule",
+          "titleAr": "صيغة",
+          "body": [
+            {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\sum(\\alpha u_k+v_k)=\\alpha\\sum u_k+\\sum v_k}$"
+              "text": "$1+q+\\cdots+q^n=\\dfrac{1-q^{\\blank[t35]{n+1}}}{1-q}$ avec $q\\ne1$",
+              "encadre": true
+            },
+            {
+              "t": "eq",
+              "text": "$u_p+\\cdots+u_n=\\blank[t36]{u_p}\\times\\dfrac{1-q^{n-p+1}}{1-q}$",
+              "encadre": true
+            },
+            "L’exposant $n-p+1$ est le \\blank[t37]{nombre de termes}. Pour $q=1$, la somme vaut $(n-p+1)u_p$.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "somme-geom",
+              "recit": true,
+              "aspect": 1.42,
+              "legend": "La somme $\\dfrac12+\\dfrac14+\\dfrac18+\\cdots$ dépasse-t-elle $1$ ?",
+              "alt": "Un carré se remplit par moitiés successives ; il reste toujours un petit coin vide"
             }
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Calculons \\textbf{$S=\\sum_{k=1}^{n}\\dfrac{1}{k(k+1)}$}."
+            "\\mot{calculer}{Calculer} $S=1+\\dfrac25+\\dfrac4{25}+\\cdots+\\dfrac{256}{390625}$."
           ],
+          "but": "نكتب الحد الأخير على شكل قوة للأساس.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Reconnaître la suite",
               "body": [
-                "On décompose : $\\dfrac{1}{k(k+1)}=\\blank[f1]{\\dfrac{1}{k}-\\dfrac{1}{k+1}}$.",
-                "La somme devient télescopique :",
+                "La raison est $\\dfrac25$. Le dernier terme est $\\left(\\dfrac25\\right)^{\\blank[t38]{8}}$ : il y a $9$ termes."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Appliquer la formule",
+              "body": [
                 {
                   "t": "calc",
                   "rows": [
@@ -474,20 +674,98 @@
                       "",
                       "S",
                       "=",
-                      "\\left(1-\\frac12\\right)+\\left(\\frac12-\\frac13\\right)+\\cdots+\\left(\\frac1n-\\frac1{n+1}\\right)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "1-\\blank[f2]{\\frac{1}{n+1}}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[f3]{\\frac{n}{n+1}}"
+                      "\\dfrac{1-\\left(\\frac25\\right)^9}{1-\\frac25}"
                     ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\dfrac{\\blank[t39]{5}}3\\left(1-\\left(\\dfrac25\\right)^9\\right)$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "court": "Suite auxiliaire",
+      "title": "Utiliser une suite auxiliaire",
+      "titleAr": "استعمال متتالية مساعدة",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Un malade prend une dose chaque jour, et son corps en élimine une partie. La quantité ne suit ni une somme simple, ni un produit simple.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "dose",
+              "recit": true,
+              "aspect": 1.5,
+              "legend": "Où se cache la suite géométrique ?",
+              "alt": "Des tiges mesurent l’écart entre chaque terme et une droite horizontale y=c ; ces écarts forment une suite géométrique"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : suite $u_{n+1}=au_n+b$ avec $a\\ne1$",
+          "titleAr": "المتتالية المرتبطة بدالة تآلفية",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "On résout $c=ac+b$.",
+                "On pose $v_n=\\blank[t40]{u_n-c}$.",
+                "$(v_n)$ est géométrique de raison $\\blank[t41]{a}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $u_0=2$ et $u_{n+1}=\\dfrac12u_n+3$. \\mot{determiner}{Déterminer} $u_n$ en fonction de $n$."
+          ],
+          "but": "نبحث أولا عن العدد الثابت، ثم نطرحه من الحدود.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Trouver le nombre fixe",
+              "body": [
+                "$c=\\dfrac12c+3$ donne $c=\\blank[t42]{6}$. On pose $v_n=u_n-6$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Reconnaître la raison",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "v_{n+1}",
+                      "=",
+                      "\\dfrac12u_n-3 = \\blank[t43]{\\dfrac12}v_n"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Revenir à $u_n$",
+              "body": [
+                "$v_0=\\blank[t44]{-4}$, donc $v_n=-4\\left(\\dfrac12\\right)^n$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$u_n=6-4\\left(\\dfrac12\\right)^n$"
                   ]
                 }
               ]
@@ -497,30 +775,41 @@
         {
           "type": "application",
           "enonce": [
-            "\\textbf{Rappelons deux sommes usuelles}."
+            "Soit $u_0=0$ et $u_{n+1}=\\dfrac{2u_n+1}{u_n+2}$, avec $u_n\\ge0$. On pose $v_n=\\dfrac{u_n-1}{u_n+1}$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $(v_n)$ est géométrique.",
+                "\\mot{determiner}{Déterminer} $u_n$."
+              ]
+            }
           ],
+          "but": "نعوض $u_{n+1}$ ثم نوحد المقامات.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Remplacer $u_{n+1}$ et simplifier",
               "body": [
+                "$u_{n+1}-1=\\dfrac{u_n-1}{u_n+2}$ et $u_{n+1}+1=\\dfrac{\\blank[t45]{3}(u_n+1)}{u_n+2}$.",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\sum_{k=1}^{n}k",
-                      "=",
-                      "\\blank[f4]{\\frac{n(n+1)}{2}}"
-                    ],
-                    [
-                      "",
-                      "\\sum_{k=1}^{n}k^2",
-                      "=",
-                      "\\blank[f5]{\\frac{n(n+1)(2n+1)}{6}}"
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "$v_{n+1}=\\dfrac13v_n$ avec $v_0=-1$"
                   ]
-                },
-                "Ces deux formules servent très souvent pour les exercices de \\blank[f6]{suites} et de sommes."
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Isoler $u_n$",
+              "body": [
+                "$u_n=\\dfrac{1+v_n}{\\blank[t46]{1-v_n}}$ et $v_n=-\\dfrac1{3^n}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$u_n=\\dfrac{3^n-1}{3^n+1}$"
+                  ]
+                }
               ]
             }
           ]
@@ -528,24 +817,99 @@
       ]
     },
     {
-      "id": "g",
-      "title": "Synthèse",
-      "court": "Synthèse",
+      "id": "i",
+      "court": "Majorer un écart",
+      "title": "Majorer un écart par une suite géométrique",
+      "titleAr": "تأطير فرق بمتتالية هندسية",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "On a vu les quatre piliers du chapitre : définition des suites, récurrence, suites arithmétiques et géométriques, puis calcul de sommes. La réussite dépend surtout de la bonne identification de la structure de la suite."
+            "Une calculatrice cherche $\\sqrt2$ par essais successifs. Combien d’essais faut-il pour être sûr des décimales ?",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "ecart",
+              "recit": true,
+              "aspect": 2,
+              "legend": "De combien l’erreur diminue-t-elle à chaque pas ?",
+              "alt": "Des barres dont chacune est plus petite que la moitié de la précédente, sous une courbe décroissante"
+            }
           ]
         },
         {
-          "type": "cadre",
-          "title": "En résumé",
+          "type": "idee",
+          "title": "D’un rang au suivant, puis à tous les rangs",
+          "titleAr": "من رتبة إلى التي تليها",
           "body": [
-            "Pour avancer vite en exercice : identifier le type de suite, écrire la bonne formule, vérifier les indices, puis contrôler le résultat avec le sens de variation. En récurrence, garder toujours la structure \\textbf{initialisation - hérédité - conclusion}. Avec cette discipline, la majorité des questions de suites devient systématique."
+            "Soit $0\\lt k\\lt1$ et $\\ell$ un réel.",
+            {
+              "t": "eq",
+              "text": "Si $\\lvert u_{n+1}-\\ell\\rvert\\le k\\,\\lvert u_n-\\ell\\rvert$ pour tout $n{,}$ alors $\\lvert u_n-\\ell\\rvert\\le\\blank[t47]{k^n}\\,\\lvert u_0-\\ell\\rvert$",
+              "encadre": true
+            },
+            "On le démontre par \\blank[t48]{récurrence}."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $x_0=\\dfrac32$ et $x_{n+1}=\\dfrac12\\left(x_n+\\dfrac2{x_n}\\right)$, avec $x_n>\\sqrt2$.",
+            "\\mot{montrer}{Montrer que} pour tout $n\\in\\mathbb N$, $0\\lt x_n-\\sqrt2\\le\\left(\\dfrac12\\right)^n$."
+          ],
+          "but": "نعمل الفرق ثم نقارنه بنصف الفرق السابق.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Factoriser l’écart",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x_{n+1}-\\sqrt2",
+                      "=",
+                      "\\dfrac{(x_n-\\sqrt2)^{\\blank[t49]{2}}}{2x_n}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Comparer à la moitié",
+              "body": [
+                "$0\\lt x_n-\\sqrt2\\lt x_n$, donc $\\dfrac{x_n-\\sqrt2}{2x_n}\\lt\\blank[t50]{\\dfrac12}$.",
+                "Donc $x_{n+1}-\\sqrt2\\le\\dfrac12(x_n-\\sqrt2)$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Descendre jusqu’au rang $0$",
+              "body": [
+                "$x_n-\\sqrt2\\le\\left(\\dfrac12\\right)^n(x_0-\\sqrt2)$ et $x_0-\\sqrt2\\lt\\blank[t51]{1}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$0\\lt x_n-\\sqrt2\\le\\left(\\dfrac12\\right)^n$"
+                  ]
+                }
+              ]
+            }
           ]
         }
+      ],
+      "bilan": [
+        "Je sais calculer les termes d’une suite, et $u_{n+1}$ en fonction de $n$. \\voir{a}",
+        "Je sais montrer par récurrence qu’une suite est bornée. \\voir{b}",
+        "Je sais étudier la monotonie avec une différence ou un quotient. \\voir{c}",
+        "Je sais reconnaître une suite arithmétique et trouver $u_n$. \\voir{d}",
+        "Je sais additionner les termes d’une suite arithmétique. \\voir{e}",
+        "Je sais reconnaître une suite géométrique et trouver $u_n$. \\voir{f}",
+        "Je sais additionner les termes d’une suite géométrique. \\voir{g}",
+        "Je sais utiliser une suite auxiliaire. \\voir{h}",
+        "Je sais majorer un écart rang après rang. \\voir{i}"
       ]
     }
   ]

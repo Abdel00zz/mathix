@@ -1,0 +1,18 @@
+% chaque terme remplit la moitié du vide
+%! vue -0.5:6.6 -0.5:4.5
+% etape {Un carré d’aire $1{.}$ On en remplit la moitié.} : | g=1 1s | a=1 1s
+% etape {Puis la moitié du reste. Et encore.} : b=1 0.9s | c=1 0.9s | d=1 0.8s
+% etape {Il reste toujours un vide égal au dernier morceau.} : e=1 0.6s | f=1 0.6s
+% bilan {La somme s’approche de $\bleu{1}{.}$} : p=1 1s
+\fill[blue!30,opacity=\a] (0,0) rectangle (2,4);
+\fill[blue!22,opacity=\b] (2,0) rectangle (4,2);
+\fill[blue!30,opacity=\c] (2,2) rectangle (3,4);
+\fill[blue!22,opacity=\d] (3,2) rectangle (4,3);
+\fill[blue!30,opacity=\e] (3,3) rectangle (3.5,4);
+\fill[blue!22,opacity=\f] (3.5,3) rectangle (4,3.5);
+\draw[thick,trace=\g] (0,0) rectangle (4,4);
+\node[opacity=\a] at (1,2) {$\frac12$};
+\node[opacity=\b] at (3,1) {$\frac14$};
+\node[opacity=\c] at (2.5,3) {$\frac18$};
+\node[opacity=\d,font=\small] at (3.5,2.5) {$\frac1{16}$};
+\node[right=4pt,blue,opacity=\f] at (4.1,3.75) {reste $\frac1{64}$};

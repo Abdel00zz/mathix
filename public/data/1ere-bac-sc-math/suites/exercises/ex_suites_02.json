@@ -1,38 +1,47 @@
 {
   "id": "ex-analyse-suite-homographique",
   "theme": "suites",
-  "difficulty": "facile",
-  "topic": "Analyse",
-  "requiresRedaction": true,
+  "difficulty": "moyen",
+  "topic": "Suite homographique qui décroît vite",
+  "context": "Soit $\\alpha$ un réel positif et $(u_n)$ la suite définie par $u_0=\\alpha$ et, pour tout $n\\in\\mathbb N$, $u_{n+1}=\\dfrac{3u_n}{21+u_n}$.",
   "questions": [
     {
       "id": "q1",
-      "content": "Déterminer les valeurs de $\\alpha$ pour que la suite $(u_n)_{n \\in \\mathbb{N}}$ soit constante",
-      "hint": "Rappel de cours : Une suite est constante si $u_{n+1} = u_n$ pour tout $n$. Résolvez l'équation algébrique $x = \\frac{3x}{x+21}$ pour trouver les valeurs possibles de l'initialisation."
+      "content": "Pour quelle valeur de $\\alpha$ la suite $(u_n)$ est-elle constante ?"
     },
     {
       "id": "q2",
-      "content": "On pose : $\\alpha = 1$",
+      "content": "On suppose maintenant que $\\alpha=1$.",
       "subQuestions": [
         {
-          "id": "sq2a",
-          "content": "Montrer que $0 < u_n \\quad \\forall n \\in \\mathbb{N}$",
-          "hint": "Raisonnement par récurrence. Pour l'hérédité, observez que si $u_n > 0$, alors le numérateur et le dénominateur de $u_{n+1}$ sont strictement positifs."
+          "id": "q2a",
+          "content": "Montrer que pour tout $n\\in\\mathbb N$, $u_n>0$."
         },
         {
-          "id": "sq2b",
-          "content": "Montrer que $u_{n+1} \\le \\frac{1}{7} u_n \\quad \\forall n \\in \\mathbb{N}$",
-          "hint": "Transformation suggérée : Exprimez le rapport $\\frac{u_{n+1}}{u_n}$ (qui vaut $\\frac{3}{u_n+21}$). Utilisez ensuite le résultat précédent ($u_n > 0$) pour majorer cette fraction. Remarquez que $u_n + 21 > 21$."
+          "id": "q2b",
+          "content": "Montrer que pour tout $n\\in\\mathbb N$, $u_{n+1}\\le\\dfrac17u_n$."
         },
         {
-          "id": "sq2c",
-          "content": "Déduire que la suite $(u_n)$ est décroissante",
-          "hint": "Piste de réflexion : Vous avez montré que $u_{n+1} \\le k \\cdot u_n$ avec $k = 1/7 < 1$. Puisque $u_n$ est positif, quel est l'effet de la multiplication par un nombre inférieur à 1 ?"
+          "id": "q2c",
+          "content": "En déduire que $(u_n)$ est décroissante."
         },
         {
-          "id": "sq2d",
-          "content": "Montrer que $u_n \\le \\left(\\frac{1}{7}\\right)^n \\quad \\forall n \\in \\mathbb{N}$",
-          "hint": "Méthode : Procédez par itération des inégalités (cascade) ou par récurrence. Si $u_1 \\le \\frac{1}{7}u_0$, $u_2 \\le \\frac{1}{7}u_1$, etc., on peut borner $u_n$ en fonction de $u_0$ (qui vaut 1)."
+          "id": "q2d",
+          "content": "Montrer que pour tout $n\\in\\mathbb N$, $u_n\\le\\left(\\dfrac17\\right)^n$."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "On pose $v_n=1+\\dfrac{18}{u_n}$.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Montrer que $(v_n)$ est géométrique de raison $7$."
+        },
+        {
+          "id": "q3b",
+          "content": "En déduire que $u_n=\\dfrac{18}{19\\times7^n-1}$, puis retrouver le résultat de la question 2.d)."
         }
       ]
     }

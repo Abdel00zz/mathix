@@ -1,0 +1,10 @@
+% S - qS : presque tout s'annule
+%! vue -1.5:7.3 -1.6:2.1
+% etape {On écrit la somme $S{.}$} : a=1 1.2s
+% etape {On multiplie par $q$ : tout se \bleu{décale} d’un rang.} : b=1 0.4s | d=1 1.8s
+% etape {On soustrait : les termes communs \textbf{s’en vont}.} : e=1 1.6s
+% bilan {$S-qS=\bleu{1}-\orange{q^5}{.}$} : p=1 1s
+\node[opacity=\a] at (-.9,1.2) {$S$}; \node[opacity=\b] at (-.9,0) {$qS$};
+\foreach \k/\t in {0/1,1/q,2/{q^2},3/{q^3},4/{q^4}} { \draw[fill=blue!12,draw=blue,opacity={\a*(1-.88*\e*(\k>0))}] ({1.15*\k},.85) rectangle ({1.15*\k+.95},1.55); \node[opacity={\a*(1-.88*\e*(\k>0))}] at ({1.15*\k+.475},1.2) {$\t$}; }
+\foreach \k/\t in {1/q,2/{q^2},3/{q^3},4/{q^4},5/{q^5}} { \draw[fill=orange!14,draw=orange,opacity={\b*(1-.88*\e*(\k<5))}] ({1.15*(\k-1+\d)},-.35) rectangle ({1.15*(\k-1+\d)+.95},.35); \node[opacity={\b*(1-.88*\e*(\k<5))}] at ({1.15*(\k-1+\d)+.475},0) {$\t$}; }
+\draw[blue,line width=1.6pt,opacity=\p] (0,.85) rectangle (.95,1.55); \draw[orange,line width=1.6pt,opacity=\p] (5.75,-.35) rectangle (6.7,.35);

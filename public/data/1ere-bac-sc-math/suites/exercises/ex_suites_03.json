@@ -1,46 +1,36 @@
 {
   "id": "ex-analyse-suite-homographique-arithmetique-min",
   "theme": "suites",
-  "difficulty": "facile",
-  "topic": "Analyse",
-  "requiresRedaction": true,
+  "difficulty": "moyen",
+  "topic": "Suite homographique à paramètres",
+  "context": "Soient $a$ et $b$ deux réels tels que $0\\lt b\\lt a$. Soit $(u_n)$ la suite définie par $u_0=b$ et, pour tout $n\\in\\mathbb N$, $u_{n+1}=\\dfrac{a^2}{2a-u_n}$.",
   "questions": [
     {
       "id": "q1",
-      "content": "",
-      "subQuestions": [
-        {
-          "id": "sq1a",
-          "content": "Vérifier que $\\displaystyle u_{n+1} - a = \\frac{a(u_n - a)}{a + (a - u_n)} \\quad (\\forall n \\in \\mathbb{N})$",
-          "hint": "Remplacez $u_{n+1}$ par sa définition et réduisez au même dénominateur. Remarquez que le dénominateur $2a - u_n$ peut s'écrire $a + (a - u_n)$ pour correspondre à la forme demandée."
-        },
-        {
-          "id": "sq1b",
-          "content": "Montrer que $(\\forall n \\in \\mathbb{N}) \\quad u_n < a$",
-          "hint": "Utilisez un raisonnement par \\textbf{\\textcolor{blue}{récurrence}}. Pour l'hérédité, exploitez l'égalité prouvée en 1.a) pour étudier le signe de $u_{n+1} - a$, en sachant que $u_n - a < 0$."
-        }
-      ]
+      "content": "Montrer par récurrence que pour tout $n\\in\\mathbb N$, $u_n\\lt a$.",
+      "hint": "Vérifiez que $u_{n+1}-a=\\dfrac{a(u_n-a)}{2a-u_n}$."
     },
     {
       "id": "q2",
-      "content": "Montrer que $(u_n)_n$ est une suite croissante",
-      "hint": "Calculez la différence $u_{n+1} - u_n$. Au numérateur, identifiez une \\textbf{\\textcolor{blue}{identité remarquable}} du type $(a-u_n)^2$. Le signe du dénominateur se déduit de la question 1.b)."
+      "content": "Montrer que $(u_n)$ est croissante."
     },
     {
       "id": "q3",
-      "content": "On pose $\\displaystyle v_n = \\frac{a}{a - u_n}$ pour tout entier naturel $n$",
+      "content": "On pose $v_n=\\dfrac a{a-u_n}$.",
       "subQuestions": [
         {
-          "id": "sq3a",
-          "content": "Montrer que $(v_n)_n$ est une suite arithmétique puis calculer $u_n$ en fonction de $n$ ; $b$ et $a$",
-          "hint": "Calculez $v_{n+1} - v_n$ pour trouver la raison constante de la suite. Exprimez ensuite $v_n$ en fonction de $n$, puis inversez la relation pour isoler $u_n$."
+          "id": "q3a",
+          "content": "Montrer que $(v_n)$ est arithmétique de raison $1$."
         },
         {
-          "id": "sq3b",
-          "content": "Déterminer la somme $\\displaystyle S_n = \\sum_{k=0}^{n} \\frac{1}{a - u_k}$ en fonction de $n$ ; $b$ et $a$",
-          "hint": "Observez le lien entre le terme de la somme et $v_k$ : on a $\\frac{1}{a - u_k} = \\frac{1}{a} v_k$. Utilisez la formule de la \\textbf{\\textcolor{blue}{somme des termes d'une suite arithmétique}}."
+          "id": "q3b",
+          "content": "En déduire $u_n$ en fonction de $n$, $a$ et $b$."
         }
       ]
+    },
+    {
+      "id": "q4",
+      "content": "Calculer $S_n=\\displaystyle\\sum_{k=0}^n\\dfrac1{a-u_k}$ en fonction de $n$, $a$ et $b$."
     }
   ]
 }

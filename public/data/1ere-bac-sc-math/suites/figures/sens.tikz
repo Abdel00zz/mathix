@@ -1,0 +1,9 @@
+% le signe de u(n+1)-u(n)
+%! vue -0.8:8.2 -0.8:3.6
+% etape {On compare chaque terme au \textbf{suivant}.} : a=1 1.4s
+% etape {L’écart est \bleu{positif} : la suite monte.} : b=1 1.6s
+% bilan {Écart \orange{négatif} : la suite descend.} : c=1 1.2s | d=1 1.4s
+\draw[->,gray] (-.3,0) -- (3.7,0) node[below] {$n$}; \draw[->,gray] (-.3,0) -- (-.3,3.3);
+\draw[->,gray,opacity=\c] (4.3,0) -- (8,0) node[below] {$n$}; \draw[->,gray,opacity=\c] (4.3,0) -- (4.3,3.3);
+\foreach \k/\h in {0/.6,1/1.5,2/2.15,3/2.6,4/2.9} { \draw[line width=6pt,gray!50,opacity=\a] ({.1+.75*\k},0) -- ({.1+.75*\k},\h); \draw[line width=6pt,gray!50,opacity=\c] ({4.7+.75*\k},0) -- ({4.7+.75*\k},{3.5-\h}); }
+\foreach \k/\h/\s in {0/.6/1.5,1/1.5/2.15,2/2.15/2.6,3/2.6/2.9} { \draw[gray,dashed,opacity=\b] ({.1+.75*\k},\h) -- ({.85+.75*\k},\h); \draw[blue,line width=6pt,opacity=\b] ({.85+.75*\k},\h) -- ({.85+.75*\k},\s); \draw[gray,dashed,opacity=\d] ({4.7+.75*\k},{3.5-\h}) -- ({5.45+.75*\k},{3.5-\h}); \draw[orange,line width=6pt,opacity=\d] ({5.45+.75*\k},{3.5-\h}) -- ({5.45+.75*\k},{3.5-\s}); }

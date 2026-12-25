@@ -1,0 +1,11 @@
+% tous les termes entre deux droites
+%! vue -0.9:7.4 -0.6:3.7
+% etape {Les termes montent et descendent.} : a=1 1.8s
+% etape {Aucun ne dépasse $\orange{M}{.}$ La suite est \orange{majorée}.} : m=1 1.4s
+% etape {Aucun ne passe sous $\bleu{m}{.}$ Elle est \bleu{minorée}.} : n=1 1.4s
+% bilan {Majorée et minorée : la suite est \textbf{bornée}.} : b=1 1s
+\fill[gray!14,opacity=\b] (-.1,.7) rectangle (7,3.1);
+\draw[->,gray] (-.1,0) -- (7.2,0) node[below] {$n$}; \draw[->,gray] (-.1,-.3) -- (-.1,3.6);
+\draw[orange,very thick,trace=\m] (-.1,3.1) -- (7,3.1); \node[orange,left=2pt,opacity=\m] at (-.1,3.1) {$M$};
+\draw[blue,very thick,trace=\n] (-.1,.7) -- (7,.7); \node[blue,left=2pt,opacity=\n] at (-.1,.7) {$m$};
+\foreach \k in {0,...,13} \fill[opacity=\a] ({.35+.48*\k},{1.9+1.05*cos(97*\k)*(1-.01*\k)}) circle (2.4pt);
