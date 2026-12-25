@@ -1,0 +1,11 @@
+% quadrillage 6 x 4 ; un chemin ; un second passant par C(2 ; 2)
+%! vue -0.75:4.35 -0.7:3.2
+% etape {Un trajet : \bleu{6 pas à droite, 4 vers le haut}.} : u=0, v=0, o=1 | u=1 2.4s
+% bilan {Et s'il faut passer par \orange{$C$} ?} : o=0.25 0.4s | v=1 2.4s
+\begin{tikzpicture}[scale=.62]
+\draw[gray!60] (0,0) grid (6,4);
+\draw[blue,line width=2.2pt,trace=\u,opacity=\o] (0,0) -- (1,0) -- (1,1) -- (3,1) -- (3,2) -- (4,2) -- (4,3) -- (6,3) -- (6,4);
+\draw[orange,line width=2.2pt,trace=\v] (0,0) -- (0,1) -- (1,1) -- (1,2) -- (2,2) -- (4,2) -- (4,4) -- (6,4);
+\fill (0,0) circle (3.4pt); \fill (6,4) circle (3.4pt); \fill[orange] (2,2) circle (3.4pt);
+\node[below left] at (0,0) {$A$}; \node[above right] at (6,4) {$B$}; \node[orange,above right] at (2,2) {$C$};
+\end{tikzpicture}

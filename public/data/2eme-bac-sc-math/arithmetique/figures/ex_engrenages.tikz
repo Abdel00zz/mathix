@@ -1,0 +1,16 @@
+% deux roues de 8 et 5 dents ; repères rouges alignés au départ ; reviennent ensemble après 5 tours de la grande
+%! vue -3.05:3.2 -2:2.05
+%! calcule b = -\a*8/5
+% etape {Deux repères face à face : \bleu{8 dents} et \orange{5 dents}.} : a=0
+% etape {Un tour de la grande : les repères \orange{se manquent}.} : a=360 3s ~ lineaire
+% bilan {Cinq tours contre huit : ils se retrouvent.} : a=1800 7s
+\begin{tikzpicture}[scale=1]
+\begin{scope}[shift={(-1.15,0)},rotate=\a]
+\foreach \k in {0,...,7} \draw[blue,thick,fill=blue!18,rotate={45*\k+22.5}] (1.42,-.24) -- (1.78,-.14) -- (1.78,.14) -- (1.42,.24);
+\draw[blue,thick,fill=blue!18] (0,0) circle (1.48); \draw[red,line width=2pt] (.75,0) -- (1.42,0); \fill (0,0) circle (2.4pt);
+\end{scope}
+\begin{scope}[shift={(1.52,0)},rotate=\b]
+\foreach \k in {0,...,4} \draw[orange,thick,fill=orange!20,rotate={72*\k+180}] (.86,-.24) -- (1.2,-.14) -- (1.2,.14) -- (.86,.24);
+\draw[orange,thick,fill=orange!20] (0,0) circle (.92); \draw[red,line width=2pt] (-.86,0) -- (-.35,0); \fill (0,0) circle (2.4pt);
+\end{scope}
+\end{tikzpicture}

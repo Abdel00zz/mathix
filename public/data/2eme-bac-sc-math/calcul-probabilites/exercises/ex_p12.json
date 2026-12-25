@@ -1,0 +1,56 @@
+{
+  "id": "ex-calcul-probabilites-p12",
+  "theme": "calcul-probabilites",
+  "difficulty": "difficile",
+  "topic": "Probabilités - Compter les poissons d'un lac",
+  "context": "Un lac contient $N$ poissons, avec $N$ inconnu. On en pêche $40$, on les marque et on les relâche. Plus tard, on en pêche $30$ simultanément : $5$ sont marqués. Pour $N\\geq65$, on note $p_N$ la probabilité de cet événement.",
+  "questions": [
+    {
+      "id": "q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Pourquoi suppose-t-on $N\\geq65$ ?",
+          "hint": "Combien de poissons différents a-t-on vus ?"
+        },
+        {
+          "id": "q1b",
+          "content": "Montrer que $p_N=\\dfrac{C_{40}^5\\,C_{N-40}^{25}}{C_N^{30}}$.",
+          "hint": "Tirage simultané : $5$ marqués et $25$ non marqués."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que $\\dfrac{p_N}{p_{N-1}}=\\dfrac{(N-40)(N-30)}{N(N-65)}$ pour $N\\geq66$.",
+          "hint": "$\\dfrac{C_n^k}{C_{n-1}^k}=\\dfrac{n}{n-k}$."
+        },
+        {
+          "id": "q2b",
+          "content": "En déduire que $p_N\\geq p_{N-1}$ si et seulement si $N\\leq240$.",
+          "hint": "Développez ; le terme en $N^2$ disparaît."
+        },
+        {
+          "id": "q2c",
+          "content": "Quelles valeurs de $N$ rendent l'observation la plus probable ? On choisit l'une d'elles comme estimation.",
+          "hint": "$p_{240}=p_{239}$."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "Retrouver $240$ par une simple règle de trois. Quelle hypothèse fait-on ?",
+      "hint": "La proportion de poissons marqués est la même dans le lac et dans la pêche."
+    },
+    {
+      "id": "q4",
+      "content": "On suppose que $N=240$ et que l'on pêche $30$ fois un seul poisson, avec remise. Donner la loi du nombre de poissons marqués, son espérance et sa variance.",
+      "hint": "Loi binomiale de paramètres $30$ et $\\dfrac16$."
+    }
+  ]
+}

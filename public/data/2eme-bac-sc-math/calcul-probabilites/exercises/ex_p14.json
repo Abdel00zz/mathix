@@ -1,0 +1,65 @@
+{
+  "id": "ex-calcul-probabilites-p14",
+  "theme": "calcul-probabilites",
+  "difficulty": "difficile",
+  "topic": "Probabilités - La ruine du joueur",
+  "context": "Un joueur possède $k$ pièces. À chaque partie, il gagne une pièce avec la probabilité $p$ ou en perd une avec la probabilité $q=1-p$, où $0<p<1$. Il s'arrête quand il a $N$ pièces ou quand il est ruiné. On note $g_k$ la probabilité qu'il atteigne $N$ en partant de $k$.",
+  "media": {
+    "src": "data/2eme-bac-sc-math/calcul-probabilites/figures/ex_marche.tikz",
+    "position": "right",
+    "width": "44%",
+    "aspect": 1.423,
+    "recit": true,
+    "alt": "Fortune d'un joueur qui part de 4 pièces et finit par atteindre 8",
+    "caption": "L'exemple $k=4$ et $N=8$"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Que valent $g_0$ et $g_N$ ? Montrer que $g_k=p\\,g_{k+1}+q\\,g_{k-1}$ pour $1\\leq k\\leq N-1$.",
+          "hint": "Raisonnez sur le résultat de la première partie."
+        },
+        {
+          "id": "q1b",
+          "content": "En déduire que $g_{k+1}-g_k=\\dfrac qp\\left(g_k-g_{k-1}\\right)$.",
+          "hint": "$g_k=(p+q)\\,g_k$."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "On suppose $p=\\dfrac12$. Montrer que $g_k=\\dfrac kN$.",
+      "hint": "La suite est arithmétique."
+    },
+    {
+      "id": "q3",
+      "content": "On suppose $p\\neq\\dfrac12$ et on pose $r=\\dfrac qp$. Montrer que $g_k=\\dfrac{1-r^k}{1-r^N}$.",
+      "hint": "Somme géométrique des différences ; utilisez $g_N=1$."
+    },
+    {
+      "id": "q4",
+      "content": "À la roulette, on gagne une pièce avec la probabilité $\\dfrac{18}{37}$.",
+      "subQuestions": [
+        {
+          "id": "q4a",
+          "content": "Calculer $r$, puis la probabilité de doubler sa fortune en partant de $10$ pièces, et en partant de $50$ pièces.",
+          "hint": "Avec $N=2k$, $g_k=\\dfrac{1}{1+r^k}$."
+        },
+        {
+          "id": "q4b",
+          "content": "Avec $50$ pièces en poche, vaut-il mieux jouer pièce par pièce ou tout miser en une fois pour doubler ? Expliquer.",
+          "hint": "Comparez avec $\\dfrac{18}{37}$."
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "content": "Un casino a une fortune illimitée. Que devient $g_k$ quand $N$ tend vers $+\\infty$, selon les valeurs de $p$ ?",
+      "hint": "Distinguez $r>1$, $r=1$ et $r<1$."
+    }
+  ]
+}

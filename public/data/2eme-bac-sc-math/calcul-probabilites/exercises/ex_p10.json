@@ -1,0 +1,59 @@
+{
+  "id": "ex-calcul-probabilites-p10",
+  "theme": "calcul-probabilites",
+  "difficulty": "moyen",
+  "topic": "Probabilités - Deviner un nombre à partir d'un maximum",
+  "context": "Une urne contient $N$ boules numérotées de $1$ à $N$. On tire $n$ boules successivement avec remise. On note $X$ le plus grand numéro obtenu.",
+  "media": {
+    "src": "data/2eme-bac-sc-math/calcul-probabilites/figures/ex_repartition.tikz",
+    "position": "right",
+    "width": "44%",
+    "aspect": 1.395,
+    "alt": "Fonction de répartition en escalier dont les marches grandissent jusqu'à 1",
+    "caption": "Le cas $N=6$ et $n=2$ : le plus grand de deux dés"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "On lance deux dés ($N=6$, $n=2$).",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Lire $P(X\\leq4)$ sur la figure sous forme de carré, puis calculer $P(X=5)$.",
+          "hint": "$F(5)-F(4)$."
+        },
+        {
+          "id": "q1b",
+          "content": "Calculer $E(X)$.",
+          "hint": "$P(X=k)=\\dfrac{2k-1}{36}$."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "Dans le cas général :",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "montrer que $P(X\\leq k)=\\left(\\dfrac kN\\right)^n$ pour tout $k\\in\\{1,\\dots,N\\}$ ;",
+          "hint": "Toutes les boules doivent porter un numéro inférieur ou égal à $k$."
+        },
+        {
+          "id": "q2b",
+          "content": "en déduire que $E(X)=N-\\displaystyle\\sum_{k=1}^{N-1}\\left(\\dfrac kN\\right)^n$.",
+          "hint": "$E(X)=\\displaystyle\\sum k\\left(P(X\\leq k)-P(X\\leq k-1)\\right)$ ; regroupez les termes."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "On fixe $n$. Montrer que $\\displaystyle\\lim_{N\\to+\\infty}\\dfrac{E(X)}{N}=\\dfrac{n}{n+1}$.",
+      "hint": "Reconnaissez une somme de Riemann de $x\\mapsto x^n$."
+    },
+    {
+      "id": "q4",
+      "content": "Les taxis d'une ville sont numérotés de $1$ à $N$. En une heure, on en voit $4$ au hasard ; le plus grand numéro est $360$. Proposer une estimation de $N$.",
+      "hint": "$360\\approx\\dfrac45N$."
+    }
+  ]
+}

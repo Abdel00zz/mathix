@@ -1,0 +1,56 @@
+{
+  "id": "ex-calcul-probabilites-p13",
+  "theme": "calcul-probabilites",
+  "difficulty": "difficile",
+  "topic": "Probabilités - Des lettres dans les mauvaises enveloppes",
+  "context": "On place au hasard $n$ lettres dans $n$ enveloppes déjà adressées, une par enveloppe. On note $D_n$ le nombre de rangements où aucune lettre n'est à sa place, et $p_n=\\dfrac{D_n}{n!}$. On pose $D_0=1$.",
+  "questions": [
+    {
+      "id": "q1",
+      "content": "Déterminer $D_1$, $D_2$ et $D_3$.",
+      "hint": "Écrivez les permutations de trois lettres."
+    },
+    {
+      "id": "q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que $D_n=(n-1)(D_{n-1}+D_{n-2})$ pour tout $n\\geq2$.",
+          "hint": "La lettre $1$ va dans l'enveloppe $k$ : la lettre $k$ va-t-elle dans l'enveloppe $1$ ?"
+        },
+        {
+          "id": "q2b",
+          "content": "En déduire que $D_n-nD_{n-1}=(-1)^n$, puis que $p_n-p_{n-1}=\\dfrac{(-1)^n}{n!}$ pour $n\\geq1$.",
+          "hint": "Posez $w_n=D_n-nD_{n-1}$."
+        },
+        {
+          "id": "q2c",
+          "content": "En déduire $p_n$ sous forme d'une somme et calculer $p_6$.",
+          "hint": "Additionnez les différences."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "On admet que $\\displaystyle\\sum_{k=0}^n\\dfrac{(-1)^k}{k!}$ tend vers $e^{-1}$. La probabilité qu'aucune lettre ne soit à sa place change-t-elle beaucoup entre $10$ et $1\\,000$ lettres ?",
+      "hint": "L'erreur est inférieure à $\\dfrac{1}{(n+1)!}$."
+    },
+    {
+      "id": "q4",
+      "content": "On note $X$ le nombre de lettres bien placées.",
+      "subQuestions": [
+        {
+          "id": "q4a",
+          "content": "Montrer que $P(X=k)=\\dfrac{C_n^kD_{n-k}}{n!}$.",
+          "hint": "Choisissez les lettres bien placées."
+        },
+        {
+          "id": "q4b",
+          "content": "Montrer que $E(X)=1$, quel que soit $n\\geq1$.",
+          "hint": "$k\\,C_n^k=n\\,C_{n-1}^{k-1}$ et $\\displaystyle\\sum_{j=0}^{n-1}C_{n-1}^jD_{n-1-j}=(n-1)!$."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "ex-calcul-probabilites-p11",
+  "theme": "calcul-probabilites",
+  "difficulty": "difficile",
+  "topic": "Probabilités - La fourmi et la matrice",
+  "context": "Une fourmi se déplace sur les sommets d'un triangle $ABC$. À chaque instant, elle quitte son sommet et rejoint l'un des deux autres avec la même probabilité. À l'instant $0$, elle est en $A$. On note $a_n$, $b_n$, $c_n$ les probabilités qu'elle soit en $A$, $B$, $C$ à l'instant $n$, et $U_n=\\begin{pmatrix}a_n\\\\b_n\\\\c_n\\end{pmatrix}$.",
+  "media": {
+    "src": "data/2eme-bac-sc-math/calcul-probabilites/figures/ex_fourmi.tikz",
+    "position": "right",
+    "width": "40%",
+    "aspect": 1.27,
+    "recit": true,
+    "alt": "Un point se déplace d'un sommet à l'autre d'un triangle",
+    "caption": "Oublie-t-elle son point de départ ?"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Montrer que $U_{n+1}=MU_n$ avec $M=\\dfrac12\\begin{pmatrix}0&1&1\\\\1&0&1\\\\1&1&0\\end{pmatrix}$.",
+          "hint": "Probabilités totales."
+        },
+        {
+          "id": "q1b",
+          "content": "En déduire que $U_n=M^nU_0$.",
+          "hint": "Récurrence."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "On note $I$ la matrice unité et $J$ la matrice dont tous les coefficients valent $1$.",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Exprimer $M$ avec $I$ et $J$, et calculer $J^2$.",
+          "hint": "$M=\\dfrac12(J-I)$."
+        },
+        {
+          "id": "q2b",
+          "content": "Montrer par récurrence que $M^n=\\left(-\\dfrac12\\right)^nI+\\dfrac13\\left(1-\\left(-\\dfrac12\\right)^n\\right)J$.",
+          "hint": "Multipliez par $M$ et utilisez $J^2=3J$."
+        },
+        {
+          "id": "q2c",
+          "content": "En déduire $a_n$, $b_n$ et $c_n$, puis leurs limites. Interpréter.",
+          "hint": "Première colonne de $M^n$."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "À partir de quel instant la probabilité d'être en $A$ est-elle comprise entre $0{,}333$ et $0{,}334$ ?",
+      "hint": "Étudiez l'écart à $\\dfrac13$ ; attention à son signe."
+    },
+    {
+      "id": "q4",
+      "content": "Sachant que la fourmi est en $A$ à l'instant $4$, quelle est la probabilité qu'elle ait été en $B$ à l'instant $3$ ?",
+      "hint": "Bayes ; la réponse se devine aussi par symétrie."
+    }
+  ]
+}

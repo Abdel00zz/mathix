@@ -1,0 +1,8 @@
+% pont : A-C en haut, B-D en bas, E entre les deux nœuds
+%! vue -2.75:2.75 -1.5:1.55
+\begin{tikzpicture}[scale=1]
+\draw[thick] (-2.6,0) -- (-1.9,0) (1.9,0) -- (2.6,0) (-1.9,0) -- (0,1.1) -- (1.9,0) -- (0,-1.1) -- cycle (0,1.1) -- (0,-1.1);
+\foreach \x/\y/\n in {-.95/.55/A, .95/.55/C, -.95/-.55/B, .95/-.55/D} { \draw[blue,thick,fill=blue!15,rounded corners=2pt] (\x-.27,\y-.23) rectangle (\x+.27,\y+.23); \node at (\x,\y) {$\n$}; }
+\draw[orange,thick,fill=orange!22,rounded corners=2pt] (-.27,-.23) rectangle (.27,.23); \node at (0,0) {$E$};
+\fill (0,1.1) circle (2pt); \fill (0,-1.1) circle (2pt); \fill (-1.9,0) circle (2pt); \fill (1.9,0) circle (2pt);
+\end{tikzpicture}

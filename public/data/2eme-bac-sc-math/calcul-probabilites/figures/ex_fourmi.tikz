@@ -1,0 +1,12 @@
+% fourmi sur un triangle : à chaque instant, un des deux autres sommets (1/2, 1/2)
+%! vue -2.35:2.35 -1.35:2.35
+% etape {La fourmi est en \orange{$A$}. Elle quitte toujours son sommet.} : p=0, q=1.732, d=1
+% etape {Un trajet possible…} : p=1 0.9s, q=0 0.9s, d=0 0.3s | p=-1 0.9s | p=1 0.9s, q=0 0.9s
+% bilan {Après beaucoup de pas, où se trouve-t-elle ?} : p=0 0.9s, q=1.732 0.9s, d=1 0.6s
+\begin{tikzpicture}[scale=1]
+\draw[thick] (0,1.732) -- (-1,0) -- (1,0) -- cycle;
+\draw[blue,thick,->,opacity=\d] (.18,1.75) -- (1.13,.12) node[midway,right] {$\frac12$}; \draw[blue,thick,->,opacity=\d] (-.18,1.75) -- (-1.13,.12) node[midway,left] {$\frac12$};
+\foreach \x/\y in {0/1.732, -1/0, 1/0} \fill (\x,\y) circle (2pt);
+\fill[orange] (\p,\q) circle (4.5pt);
+\node[above] at (0,1.85) {$A$}; \node[below left] at (-1,-.05) {$B$}; \node[below right] at (1,-.05) {$C$};
+\end{tikzpicture}

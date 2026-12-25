@@ -1,0 +1,62 @@
+{
+  "id": "ex-arithmetique-p13",
+  "theme": "arithmetique",
+  "difficulty": "difficile",
+  "topic": "Arithmétique - Envoyer un secret avec une clé publique",
+  "context": "Une personne choisit deux nombres premiers distincts $p$ et $q$ et pose $n=pq$ et $\\varphi=(p-1)(q-1)$. Elle choisit $e$ premier avec $\\varphi$, publie $(n\\,;e)$, et garde secret l'entier $d$ tel que $ed\\equiv1\\,[\\varphi]$. !fig ex_rsa bottom | Le message m est élevé à la puissance e pour donner c, puis c est élevé à la puissance d et redonne m | Le principe du chiffrement RSA",
+  "questions": [
+    {
+      "id": "t0",
+      "type": "text",
+      "content": "Un message est un entier $m$ tel que $0\\leq m<n$. On envoie $c$, reste de $m^e$ modulo $n$. Pour le lire, on calcule le reste de $c^d$ modulo $n$."
+    },
+    {
+      "id": "q1",
+      "content": "On prend $p=5$, $q=11$ et $e=7$.",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Calculer $d$ avec l'algorithme d'Euclide.",
+          "hint": "$7d\\equiv1\\,[40]$."
+        },
+        {
+          "id": "q1b",
+          "content": "Chiffrer $m=8$, puis vérifier le déchiffrement.",
+          "hint": "Carrés successifs : $8^2$, $8^4$, …"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "On revient au cas général.",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que $m^{ed}\\equiv m\\,[p]$ pour tout entier $m$.",
+          "hint": "Séparez les cas $p\\mid m$ et $p\\nmid m$ ; $ed=1+k(p-1)(q-1)$."
+        },
+        {
+          "id": "q2b",
+          "content": "En déduire que $m^{ed}\\equiv m\\,[n]$ et conclure.",
+          "hint": "$p$ et $q$ sont premiers entre eux."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "La sécurité repose sur la difficulté de factoriser $n$.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Montrer que connaître $n$ et $\\varphi$ suffit pour retrouver $p$ et $q$.",
+          "hint": "$p+q=n+1-\\varphi$."
+        },
+        {
+          "id": "q3b",
+          "content": "Retrouver $p$ et $q$ lorsque $n=2021$ et $\\varphi=1932$.",
+          "hint": "Équation $X^2-90X+2021=0$."
+        }
+      ]
+    }
+  ]
+}

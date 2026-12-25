@@ -1,0 +1,6 @@
+% trois dés : chaque nombre figure sur deux faces
+%! vue -2.95:2.95 -1.6:1.95
+\begin{tikzpicture}[scale=1]
+\foreach \x/\n/\a/\b/\c in {-2/A/2/4/9, 0/B/1/6/8, 2/C/3/5/7} { \node at (\x,1.6) {$\n$}; \foreach \y/\v in {.85/\a, 0/\b, -.85/\c} { \draw[blue,thick,fill=blue!12,rounded corners=3pt] (\x-.36,\y-.36) rectangle (\x+.36,\y+.36); \node at (\x,\y) {$\v$}; } }
+\draw[orange,very thick,->] (-1.45,1.6) -- (-.55,1.6); \draw[orange,very thick,->] (.55,1.6) -- (1.45,1.6);
+\end{tikzpicture}

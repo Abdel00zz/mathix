@@ -1,0 +1,7 @@
+% F(k) = (k/6)^2 : maximum de deux dés
+%! vue -0.95:4.7 -0.7:3.35
+\begin{tikzpicture}[x=.55cm,y=2.65cm]
+\draw[->,darkgray] (-.4,0) -- (8,0) node[below] {$x$}; \draw[->,darkgray] (0,-.06) -- (0,1.2) node[left] {$F(x)$}; \draw[gray,dashed] (0,1) -- (6,1);
+\foreach \k in {1,...,6} { \draw[blue,line width=1.8pt] (\k,{\k*\k/36}) -- (\k+1,{\k*\k/36}); \draw[gray,dashed] (\k,{(\k-1)*(\k-1)/36}) -- (\k,{\k*\k/36}); \fill[blue] (\k,{\k*\k/36}) circle (1.8pt); \node[below] at (\k,-.01) {$\k$}; }
+\draw[blue,line width=1.8pt] (-.4,0) -- (1,0); \node[left] at (0,1) {$1$};
+\end{tikzpicture}
