@@ -1,0 +1,10 @@
+%! vue -3.6:3.7 -1.9:1.9
+%! description {La courbe du cosinus et une parabole se confondent près de zéro}
+% etape {Voici $\bleu{\cos x}{.}$} : s=1, b=0 | a=1 1.4s
+% etape {Et la parabole $\orange{1-\frac{x^2}2}{.}$} : b=1 1.4s
+% etape {On s’approche du sommet.} : s=3 3s
+% bilan {Près de $0{,}$ elles se confondent : $1-\cos x\approx\frac{x^2}2$} : p=1 1s
+\draw[gray,->] (-3.4,1.3) -- (3.5,1.3); \draw[gray,->] (0,-1.7) -- (0,1.75);
+\draw[orange,line width=4pt,opacity=.55,trace=\b] plot[domain=-2.55:2.55,samples=60] (\x,{1.3-min(2.95,.5*\x*\x)});
+\draw[blue,very thick,trace=\a] plot[domain=-3.3:3.3,samples=100] (\x,{1.3-\s*\s*(1-cos(deg(\x/\s)))});
+\node[above right] at (0,1.3) {$1$};

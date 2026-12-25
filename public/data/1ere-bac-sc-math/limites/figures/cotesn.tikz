@@ -1,0 +1,7 @@
+%! vue -2.6:2.6 -2.5:2.9
+%! description {Un polygone régulier inscrit dans un cercle ; on règle son nombre de côtés}
+%! curseur n = 6 [3:24:1] {$n$}
+\draw[gray!60] (0,0) circle (2.2); \fill[blue!12] (0,0) circle (.01);
+\foreach \k in {0,...,23} { \draw[blue,very thick] ({2.2*cos(360*min(\k,\n)/\n)},{2.2*sin(360*min(\k,\n)/\n)}) -- ({2.2*cos(360*min(\k+1,\n)/\n)},{2.2*sin(360*min(\k+1,\n)/\n)}); }
+\draw[gray] (0,0) -- (2.2,0) (0,0) -- ({2.2*cos(360/\n)},{2.2*sin(360/\n)}); \draw[orange,thick] (.6,0) arc (0:{360/\n}:.6); \node[orange] at ({.95*cos(180/\n)},{.95*sin(180/\n)}) {$x$};
+\node at (0,2.65) {aire $\approx\num[precision=3]{\n/2*sin(360/\n)}$};

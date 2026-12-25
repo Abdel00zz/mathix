@@ -2,45 +2,32 @@
   "id": "ex_22",
   "theme": "limites",
   "difficulty": "difficile",
-  "topic": "Limites de fonctions",
-  "context": "On considère la fonction $f$ définie par : $f(x) = \\sqrt{x^2 - 2x\\cos(x) + 1}$.",
-  "requiresRedaction": true,
+  "topic": "Un produit de cosinus",
+  "context": "Pour $n\\in\\mathbb N^*$, on pose $P_n(x)=\\cos x\\cos(2x)\\cdots\\cos(nx)$ et on cherche $\\ell_n=\\displaystyle\\lim_{x\\to0}\\dfrac{1-P_n(x)}{x^2}$.",
   "questions": [
     {
       "id": "q1",
-      "content": "Déterminer $D_f$ l'ensemble de définition de la fonction $f$."
+      "content": "Soit $k\\in\\mathbb N^*$. Montrer que $\\displaystyle\\lim_{x\\to0}\\dfrac{1-\\cos(kx)}{x^2}=\\dfrac{k^2}2$."
     },
     {
       "id": "q2",
-      "content": "",
-      "subQuestions": [
-        {
-          "id": "sq2a",
-          "content": "Montrer que : $(\\forall x \\in \\mathbb{R}^*), \\quad \\left|\\dfrac{\\cos x}{x}\\right| \\le \\dfrac{1}{|x|}$",
-          "hint": "Utilisez l'encadrement fondamental $-1 \\le \\cos x \\le 1$ et divisez l'inégalité par $|x|$."
-        },
-        {
-          "id": "sq2b",
-          "content": "En déduire la limite de $f$ en $+\\infty$ et en $-\\infty$.",
-          "hint": "Factorisez par $x^2$ à l'intérieur de la racine en rappelant que $\\sqrt{x^2} = |x|$. Utilisez le résultat précédent et le théorème des gendarmes pour trouver la limite de $\\frac{\\cos x}{x}$."
-        }
-      ]
+      "content": "Vérifier que $1-\\cos x\\cos(2x)=(1-\\cos x)+\\cos x\\,(1-\\cos(2x))$. En déduire $\\ell_2$."
     },
     {
       "id": "q3",
-      "content": "",
-      "subQuestions": [
-        {
-          "id": "sq3a",
-          "content": "Montrer que : $(\\forall x \\in \\mathbb{R}^+), \\quad |x - \\cos x| \\le f(x) \\le x + 1$.",
-          "hint": "Comparez les carrés des expressions car les termes sont positifs. Pour $f(x) \\le x+1$, étudiez le signe de $(x+1)^2 - f(x)^2$. Pour la minoration, utilisez l'identité $\\sin^2 x + \\cos^2 x = 1$."
-        },
-        {
-          "id": "sq3b",
-          "content": "En déduire $\\displaystyle\\lim_{x \\to +\\infty} \\frac{f(x)}{x}$.",
-          "hint": "Divisez l'encadrement de la question précédente par $x$ (positif en $+\\infty$) et appliquez le théorème des gendarmes aux bornes."
-        }
-      ]
+      "content": "Montrer que $1-P_{n+1}(x)=(1-P_n(x))+P_n(x)\\left(1-\\cos((n+1)x)\\right)$."
+    },
+    {
+      "id": "q4",
+      "content": "En déduire que si $\\ell_n$ existe, alors $\\ell_{n+1}$ existe et $\\ell_{n+1}=\\ell_n+\\dfrac{(n+1)^2}2$."
+    },
+    {
+      "id": "q5",
+      "content": "Montrer par récurrence que $\\ell_n=\\dfrac{n(n+1)(2n+1)}{12}$ pour tout $n\\in\\mathbb N^*$."
+    },
+    {
+      "id": "q6",
+      "content": "Pour quel entier $n$ a-t-on $\\ell_n=\\dfrac{55}2$ ?"
     }
   ]
 }

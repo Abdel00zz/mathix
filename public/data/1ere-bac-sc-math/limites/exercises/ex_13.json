@@ -1,46 +1,41 @@
 {
   "id": "ex_13",
   "theme": "limites",
-  "difficulty": "moyen",
-  "topic": "Limites de fonctions",
-  "context": "On considère la fonction $f$ définie par : $f(x) = \\sqrt{x^2 - 2x\\cos(x) + 1}$.",
-  "requiresRedaction": true,
+  "difficulty": "difficile",
+  "topic": "Une racine entre deux droites",
+  "context": "Soit $f$ la fonction définie par $f(x)=\\sqrt{x^2-2x\\cos x+1}$.",
   "questions": [
     {
       "id": "q1",
-      "content": "Déterminer $D_f$ l'ensemble de définition de la fonction $f$."
+      "content": "Vérifier que $x^2-2x\\cos x+1=(x-\\cos x)^2+\\sin^2x$. En déduire l’ensemble de définition de $f$."
     },
     {
       "id": "q2",
-      "content": "",
+      "content": "On s’intéresse au comportement de $f$ à l’infini.",
       "subQuestions": [
         {
-          "id": "sq2a",
-          "content": "Montrer que : $(\\forall x \\in \\mathbb{R}^*), \\quad \\left|\\dfrac{\\cos x}{x}\\right| \\le \\dfrac{1}{|x|}$",
-          "hint": "Utilisez l'encadrement fondamental $-1 \\le \\cos x \\le 1$ et divisez l'inégalité par $|x|$."
+          "id": "q2a",
+          "content": "Montrer que $\\left|\\dfrac{\\cos x}x\\right|\\le\\dfrac1{|x|}$ pour tout $x\\ne0$."
         },
         {
-          "id": "sq2b",
-          "content": "En déduire la limite de $f$ en $+\\infty$ et en $-\\infty$.",
-          "hint": "Factorisez par $x^2$ à l'intérieur de la racine en rappelant que $\\sqrt{x^2} = |x|$. Utilisez le résultat précédent et le théorème des gendarmes pour trouver la limite de $\\frac{\\cos x}{x}$."
+          "id": "q2b",
+          "content": "En déduire les limites de $f$ en $+\\infty$ et en $-\\infty$.",
+          "hint": "On met $x^2$ en facteur sous la racine."
         }
       ]
     },
     {
       "id": "q3",
-      "content": "",
-      "subQuestions": [
-        {
-          "id": "sq3a",
-          "content": "Montrer que : $(\\forall x \\in \\mathbb{R}^+), \\quad |x - \\cos x| \\le f(x) \\le x + 1$.",
-          "hint": "Comparez les carrés des expressions car les termes sont positifs. Pour $f(x) \\le x+1$, étudiez le signe de $(x+1)^2 - f(x)^2$. Pour la minoration, utilisez l'identité $\\sin^2 x + \\cos^2 x = 1$."
-        },
-        {
-          "id": "sq3b",
-          "content": "En déduire $\\displaystyle\\lim_{x \\to +\\infty} \\frac{f(x)}{x}$.",
-          "hint": "Divisez l'encadrement de la question précédente par $x$ (positif en $+\\infty$) et appliquez le théorème des gendarmes aux bornes."
-        }
-      ]
+      "content": "Montrer que $|x-\\cos x|\\le f(x)\\le x+1$ pour tout $x\\ge0$."
+    },
+    {
+      "id": "q4",
+      "content": "En déduire $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{f(x)}x$."
+    },
+    {
+      "id": "q5",
+      "content": "Montrer que $f(x)-x=\\dfrac{1-2x\\cos x}{f(x)+x}$ pour $x>0$. La fonction $x\\mapsto f(x)-x$ a-t-elle une limite en $+\\infty$ ?",
+      "hint": "On compare les valeurs en $2k\\pi$ et en $(2k+1)\\pi$ quand $k$ est grand."
     }
   ]
 }

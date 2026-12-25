@@ -1,0 +1,6 @@
+%! vue -0.95:5.4 -0.75:5.4
+%! description {Prix d’un parking en fonction du temps : une courbe en escalier}
+\draw[gray,->] (-.2,0) -- (5.2,0); \draw[gray,->] (0,-.2) -- (0,5.2);
+\foreach \k in {1,...,4} { \draw[gray!50] (\k,0) -- (\k,4.9) (0,{1.1*\k}) -- (4.9,{1.1*\k}); \draw[blue,line width=2.4pt] ({\k-1},{1.1*\k}) -- (\k,{1.1*\k}); \fill[blue] (\k,{1.1*\k}) circle (3pt); \draw[blue,fill=white] ({\k-1},{1.1*\k}) circle (3pt); \node[below] at (\k,-.02) {$\k$}; }
+\foreach \k/\h in {1/5,2/10,3/15,4/20} { \node[left] at (-.05,{1.1*\k}) {$\h$}; }
+\node[below left] at (5.3,-.05) {$t$}; \node[right] at (.05,5.1) {DH};

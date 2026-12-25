@@ -1,0 +1,11 @@
+%! vue -0.75:4.9 -0.85:4.5
+%! description {Une droite horizontale monte ; près du point a la courbe la dépasse toujours}
+%! calcule d = sqrt(.35/k)
+% etape {On choisit une hauteur $\orange{A}{.}$} : k=1, a=0, b=0 | a=1 1s
+% etape {Assez près de $a{,}$ la courbe passe \bleu{au-dessus}.} : b=1 1s
+% etape {On monte la barre : la courbe la dépasse encore.} : k=3.2 2.8s
+% bilan {Aucune barre ne l’arrête : $\lim\limits_{x\to a}f(x)=+\infty$} : p=1 1s
+\fill[blue!16,opacity=\b] ({2.2-\d},0) rectangle ({2.2+\d},4.2);
+\draw[gray,->] (-.3,0) -- (4.7,0); \draw[gray,->] (0,-.3) -- (0,4.3); \draw[gray,dashed] (2.2,0) -- (2.2,4.2);
+\draw[very thick] plot[domain=.1:1.91,samples=60] (\x,{.35/((\x-2.2)*(\x-2.2))}); \draw[very thick] plot[domain=2.49:4.5,samples=60] (\x,{.35/((\x-2.2)*(\x-2.2))});
+\draw[orange,very thick,trace=\a] (0,\k) -- (4.5,\k); \node[orange,left,opacity=\a] at (-.03,\k) {$A$}; \node[below] at (2.2,-.06) {$a$};

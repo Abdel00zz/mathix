@@ -1,0 +1,10 @@
+%! vue -9.3:9.6 -5.6:7.2
+%! description {Courbe en trois morceaux, avec deux asymptotes verticales x = -3 et x = 4 et une asymptote horizontale y = 1}
+\draw[gray!35] (-9,-5) grid (9,6.6);
+\draw[gray,->] (-9.1,0) -- (9.4,0); \draw[gray,->] (0,-5.4) -- (0,7);
+\draw[orange,thick,dashed] (-3,-5.4) -- (-3,6.8) (4,-5.4) -- (4,6.8) (-9,1) -- (9,1);
+\draw[blue,very thick] plot[domain=-9:-3.375,samples=70] (\x,{1-2/(\x+3)-2/(\x-4)});
+\draw[blue,very thick] plot[domain=-2.66:3.655,samples=90] (\x,{1-2/(\x+3)-2/(\x-4)});
+\draw[blue,very thick] plot[domain=4.32:9,samples=70] (\x,{1-2/(\x+3)-2/(\x-4)});
+\node[below left] at (-3,0) {$-3$}; \node[below left] at (4,0) {$4$}; \node[below left] at (0,0) {$O$}; \node[above right] at (0,1) {$1$};
+\node[orange] at (-2.1,6.2) {$d_1$}; \node[orange] at (4.9,6.2) {$d_2$}; \node[orange] at (8.4,1.7) {$d_3$}; \node[blue] at (-4.9,3.6) {$\mathcal C_f$};

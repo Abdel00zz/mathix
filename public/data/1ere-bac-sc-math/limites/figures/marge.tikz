@@ -1,0 +1,14 @@
+%! vue -0.75:4.75 -0.85:4.4
+%! description {Une bande horizontale étroite autour de la limite impose une bande verticale étroite autour du point}
+%! calcule d = sqrt(2*(2+m))-2
+% etape {On exige que $f(x)$ reste à moins de $\orange{\varepsilon}$ de $\ell{.}$} : m=1.1, a=0, b=0 | a=1 1s
+% etape {Il suffit que $x$ reste \bleu{assez près} de $a{.}$} : b=1 1s
+% etape {On est plus exigeant : la marge $\orange{\varepsilon}$ diminue.} : m=.35 2.4s
+% bilan {Il y a \textbf{toujours} une réponse : la limite est $\ell{.}$} : m=.15 1.6s
+\fill[orange!22,opacity=\a] (0,{2-\m}) rectangle (4.3,{2+\m}); \fill[blue!16,opacity=\b] ({2-\d},0) rectangle ({2+\d},4);
+\draw[gray,->] (-.3,0) -- (4.6,0); \draw[gray,->] (0,-.3) -- (0,4.2);
+\draw[very thick] plot[domain=0:2.85,samples=50] (\x,{\x*\x/2});
+\draw[blue,line width=3pt,opacity=\b] plot[domain={2-\d}:{2+\d},samples=20] (\x,{\x*\x/2});
+\draw[gray,dashed] (2,0) -- (2,2) -- (0,2); \fill (2,2) circle (2.8pt);
+\node[left] at (-.03,2) {$\ell$}; \node[below] at (2,-.06) {$a$}; \node[orange,opacity=\a] at (3.95,{2+\m+.22}) {$\varepsilon$};
+\draw[orange,<->,opacity=\a] (3.6,2) -- (3.6,{2+\m});

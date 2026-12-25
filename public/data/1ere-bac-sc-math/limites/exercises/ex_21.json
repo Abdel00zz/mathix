@@ -2,31 +2,43 @@
   "id": "ex_21",
   "theme": "limites",
   "difficulty": "difficile",
-  "topic": "Limites de fonctions",
-  "context": "Soit $f$ la fonction définie sur $\\mathbb{R}^*$ par : $f(x) = x^2 \\sin\\left(\\frac{1}{x}\\right)$.",
-  "sessionDate": "2026-01-28T20:00:00.000Z",
-  "requiresRedaction": true,
+  "topic": "Une solution qui s’enfuit à l’infini",
+  "context": "Soit $m$ un réel non nul avec $m>-1$. On étudie l’équation $(E_m)$ : $mx^2+2x-1=0$.",
+  "media": {
+    "src": "data/1ere-bac-sc-math/limites/figures/fuite.tikz",
+    "position": "right",
+    "width": "45",
+    "aspect": 1.694,
+    "recit": true,
+    "alt": "Une parabole s’aplatit et devient une droite ; une racine se stabilise, l’autre part vers la gauche",
+    "caption": "Que deviennent les deux solutions quand $m$ tend vers $0$ ?"
+  },
   "questions": [
     {
       "id": "q1",
-      "content": "",
-      "subQuestions": [
-        {
-          "id": "sq1a",
-          "content": "Montrer que : $(\\forall x \\in [-1; 1] - \\{0\\}); |f(x)| \\le |x|$.",
-          "hint": "Partez de l'encadrement $|\\sin t| \\le 1$. En posant $t = 1/x$, montrez que $|f(x)| \\le x^2$. Sur l'intervalle $[-1; 1]$, comparez $x^2$ et $|x|$ pour conclure."
-        },
-        {
-          "id": "sq1b",
-          "content": "En déduire $\\displaystyle\\lim_{x \\to 0} f(x)$.",
-          "hint": "L'inégalité $|f(x)| \\le |x|$ équivaut à $-|x| \\le f(x) \\le |x|$. Calculez les limites des membres de gauche et de droite en 0 pour conclure."
-        }
-      ]
+      "content": "Montrer que $(E_m)$ a deux solutions distinctes. On note $x_1=\\dfrac{-1+\\sqrt{1+m}}m$ et $x_2=\\dfrac{-1-\\sqrt{1+m}}m$."
     },
     {
       "id": "q2",
-      "content": "Montrer que : $\\displaystyle\\lim_{x \\to +\\infty} f(x) = +\\infty$.",
-      "hint": "Posez $t = \\frac{1}{x}$. Quand $x \\to +\\infty$, $t \\to 0$. Réécrivez l'expression en fonction de $t$ pour faire apparaître la limite usuelle $\\frac{\\sin t}{t}$."
+      "content": "Résoudre l’équation $(E_0)$ : $2x-1=0$."
+    },
+    {
+      "id": "q3",
+      "content": "Calculer $\\displaystyle\\lim_{m\\to0}x_1$. Comparer avec la question précédente.",
+      "hint": "On utilise la quantité conjuguée."
+    },
+    {
+      "id": "q4",
+      "content": "Calculer les limites de $x_2$ à droite et à gauche de $0$."
+    },
+    {
+      "id": "q5",
+      "content": "Vérifier que $x_1x_2=-\\dfrac1m$. Ce résultat est-il cohérent avec les limites trouvées ?"
+    },
+    {
+      "id": "q6",
+      "content": "Calculer $\\displaystyle\\lim_{m\\to0}\\left(x_2+\\dfrac2m\\right)$.",
+      "hint": "Que vaut $x_1+x_2$ ?"
     }
   ]
 }
