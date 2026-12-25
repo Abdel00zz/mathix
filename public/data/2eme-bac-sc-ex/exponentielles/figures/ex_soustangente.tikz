@@ -1,0 +1,16 @@
+% tangente à exp en a : coupe l'axe en a-1
+%! vue -2.7:3 -0.95:3.55
+%! calcule p = exp(\a)
+% etape {La \orange{tangente} en $M$ coupe l'axe en $T{.}$} : a=.3, h=0, b=0 | t=1 0.9s
+% etape {$H$ est le pied de $M$. On déplace $M{.}$} : h=1 0.5s | a=1.05 1.6s | a=-.7 2.4s
+% bilan {$TH$ reste-t-elle \bleu{la même} ? Conjecture.} : a=.6 1.6s | b=1 0.6s
+\begin{tikzpicture}[x=1.2cm,y=1.05cm]
+\draw[->,darkgray] (-2.1,0) -- (2.2,0) node[above] {$x$};
+\draw[->,darkgray] (0,-.4) -- (0,3.3) node[left] {$y$};
+\draw[very thick,domain=-2:1.15,samples=70] plot (\x,{exp(\x)});
+\draw[orange,thick,opacity=\t] ({\a-1.12},{-.12*\p}) -- ({\a+.2},{1.2*\p});
+\draw[gray,dashed,opacity=\h] (\a,0) -- (\a,\p);
+\draw[blue,line width=2.2pt,opacity=\b] ({\a-1},0) -- (\a,0);
+\fill (\a,\p) circle (2.4pt) node[left] {$M$}; \fill[opacity=\t] ({\a-1},0) circle (2.2pt); \node[below,opacity=\t] at ({\a-1},-.05) {$T$};
+\fill[opacity=\h] (\a,0) circle (2.2pt); \node[below,opacity=\h] at (\a,-.05) {$H$};
+\end{tikzpicture}

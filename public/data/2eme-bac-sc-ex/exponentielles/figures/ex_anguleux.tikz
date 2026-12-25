@@ -1,0 +1,11 @@
+% f(x) = x/(1+e^(1/x)) : demi-tangentes de pentes 1 et 0 en O
+%! vue -2.95:3.35 -2.55:1.75
+\begin{tikzpicture}[x=1.1cm,y=1.1cm]
+\draw[->,darkgray] (-2.5,0) -- (2.85,0) node[below] {$x$};
+\draw[->,darkgray] (0,-2.1) -- (0,1.45) node[left] {$y$};
+\draw[gray,thick,dashed] (-2.4,-1.45) -- (2.6,1.05);
+\draw[orange,thick] (0,0) -- (-1.1,-1.1); \draw[orange,thick] (0,0) -- (1.1,0);
+\draw[blue,very thick,domain=-2.4:-.05,samples=70] plot (\x,{\x/(1+exp(1/\x))});
+\draw[blue,very thick,domain=.05:2.6,samples=70] plot (\x,{\x/(1+exp(1/\x))});
+\fill (0,0) circle (2.4pt); \node[above left] at (0,0) {$O$}; \node[blue] at (-2.25,-1.75) {$\mathcal{C}$};
+\end{tikzpicture}

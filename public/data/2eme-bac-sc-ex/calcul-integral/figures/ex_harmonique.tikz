@@ -1,0 +1,14 @@
+% rectangles 1/k (au-dessus) et 1/(k+1) (au-dessous) de y = 1/x
+%! vue -0.75:5.5 -0.8:3.5
+% etape {Rectangles \orange{trop grands} : leur aire dépasse celle sous la courbe.} : b=0 | a=1 1s
+% etape {Rectangles \bleu{trop petits} : l'aire est en dessous.} : a=.25 0.6s, b=1 1.2s
+% bilan {L'aire sous la courbe est \textbf{coincée} entre les deux.} : a=.8 0.8s
+\begin{tikzpicture}[x=.95cm,y=2.7cm]
+\foreach \k in {1,2,3,4} \filldraw[fill=orange!22,draw=orange,thick,opacity=\a] (\k,0) rectangle ({\k+1},{1/\k});
+\foreach \k in {1,2,3,4} \filldraw[fill=blue!18,draw=blue,thick,opacity=\b] (\k,0) rectangle ({\k+1},{1/(\k+1)});
+\draw[->,darkgray] (-.3,0) -- (5.6,0) node[below] {$x$};
+\draw[->,darkgray] (0,-.1) -- (0,1.22) node[left] {$y$};
+\draw[very thick,domain=.86:5.35,samples=80] plot (\x,{1/\x});
+\foreach \k in {1,2,3,4,5} \node[below,scale=.88] at (\k,0) {$\k$};
+\node[left] at (0,1) {$1$}; \draw[dashed,gray] (0,1) -- (1,1);
+\end{tikzpicture}

@@ -1,0 +1,70 @@
+{
+  "id": "ex-exponentielles-p04",
+  "theme": "exponentielles",
+  "difficulty": "facile",
+  "topic": "Analyse - De la limite en 0 à une somme de rectangles",
+  "context": "Soit $\\varphi$ la fonction définie sur $\\mathbb{R}$ par $\\varphi(x)=\\dfrac{e^x-1}{x}$ si $x\\neq0$ et $\\varphi(0)=1$.",
+  "questions": [
+    {
+      "id": "q1",
+      "content": "Montrer que $\\varphi$ est continue en $0$, puis calculer ses limites en $-\\infty$ et en $+\\infty$.",
+      "hint": "En $0$, reconnaissez un taux d'accroissement."
+    },
+    {
+      "id": "q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que, pour $x\\neq0$ : $\\varphi'(x)=\\dfrac{k(x)}{x^2}$, avec $k(x)=(x-1)e^x+1$.",
+          "hint": "Dérivée d'un quotient."
+        },
+        {
+          "id": "q2b",
+          "content": "Étudier les variations de $k$, puis en déduire que $\\varphi$ est croissante sur $\\mathbb{R}$.",
+          "hint": "$k'(x)=xe^x$ : quel est le minimum de $k$ ?"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "Pour $n\\in\\mathbb{N}^*$, on pose $v_n=n\\left(e^{\\frac1n}-1\\right)$.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Montrer que $(v_n)$ est décroissante et calculer sa limite.",
+          "hint": "$v_n=\\varphi\\left(\\dfrac1n\\right)$."
+        },
+        {
+          "id": "q3b",
+          "content": "Pour $a>0$, calculer $\\displaystyle\\lim_{n\\to+\\infty}n\\left(a^{\\frac1n}-1\\right)$.",
+          "hint": "$a^{\\frac1n}=e^{\\frac{\\ln a}{n}}$."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "media": {
+        "src": "data/2eme-bac-sc-ex/exponentielles/figures/ex_rectangles.tikz",
+        "position": "right",
+        "width": "44%",
+        "aspect": 1.086,
+        "alt": "Quatre rectangles de même largeur placés sous la courbe de l'exponentielle entre 0 et 1",
+        "caption": "Le cas $n=4$"
+      },
+      "content": "On découpe $[0\\,;1]$ en $n$ intervalles égaux et on construit $n$ rectangles sous la courbe de l'exponentielle.",
+      "subQuestions": [
+        {
+          "id": "q4a",
+          "content": "Montrer que l'aire totale des rectangles est $S_n=\\dfrac1n\\left(1+e^{\\frac1n}+e^{\\frac2n}+\\cdots+e^{\\frac{n-1}{n}}\\right)$, puis que $S_n=\\dfrac{e-1}{\\varphi\\left(\\frac1n\\right)}$.",
+          "hint": "Somme des termes d'une suite géométrique de raison $e^{\\frac1n}$."
+        },
+        {
+          "id": "q4b",
+          "content": "Calculer $\\displaystyle\\lim_{n\\to+\\infty}S_n$. Que semble représenter ce nombre ?",
+          "hint": "Plus $n$ est grand, mieux les rectangles remplissent la zone sous la courbe."
+        }
+      ]
+    }
+  ]
+}

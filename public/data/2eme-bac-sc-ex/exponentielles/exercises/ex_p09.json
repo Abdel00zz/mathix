@@ -1,0 +1,65 @@
+{
+  "id": "ex-exponentielles-p09",
+  "theme": "exponentielles",
+  "difficulty": "moyen",
+  "topic": "Analyse - Des termes qui tendent vers 0, une somme sans limite",
+  "context": "Soit $(u_n)$ la suite définie par $u_0=1$ et $u_{n+1}=u_ne^{-u_n}$ pour tout $n\\in\\mathbb{N}$.",
+  "media": {
+    "src": "data/2eme-bac-sc-ex/exponentielles/figures/ex_suite.tikz",
+    "position": "right",
+    "width": "46%",
+    "aspect": 1.064,
+    "recit": true,
+    "alt": "Construction en escalier des premiers termes de la suite, qui descendent vers 0",
+    "caption": "Vers quoi descendent les termes ?"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "Montrer par récurrence que $0<u_n\\leq1$, puis que $(u_n)$ est décroissante.",
+      "hint": "$e^{-u_n}<1$ dès que $u_n>0$."
+    },
+    {
+      "id": "q2",
+      "content": "En déduire que $(u_n)$ converge et déterminer sa limite.",
+      "hint": "La limite vérifie $\\ell=\\ell e^{-\\ell}$."
+    },
+    {
+      "id": "q3",
+      "content": "On pose $S_n=u_0+u_1+\\cdots+u_n$.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Montrer que $u_{n+1}=e^{-S_n}$ pour tout $n\\in\\mathbb{N}$.",
+          "hint": "Par récurrence, ou en multipliant les égalités $u_{k+1}=u_ke^{-u_k}$."
+        },
+        {
+          "id": "q3b",
+          "content": "En déduire $\\displaystyle\\lim_{n\\to+\\infty}S_n$. Que remarque-t-on ?",
+          "hint": "$S_n=-\\ln u_{n+1}$."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "content": "On veut savoir à quelle vitesse $(u_n)$ tend vers $0$.",
+      "subQuestions": [
+        {
+          "id": "q4a",
+          "content": "En utilisant $e^x\\geq1+x$, montrer que $\\dfrac{1}{u_{n+1}}\\geq\\dfrac{1}{u_n}+1$.",
+          "hint": "$\\dfrac{1}{u_{n+1}}=\\dfrac{e^{u_n}}{u_n}$."
+        },
+        {
+          "id": "q4b",
+          "content": "En déduire que $u_n\\leq\\dfrac{1}{n+1}$ pour tout $n\\in\\mathbb{N}$.",
+          "hint": "Récurrence, ou somme télescopique."
+        },
+        {
+          "id": "q4c",
+          "content": "À partir de quel rang est-on certain que $u_n\\leq10^{-3}$ ?",
+          "hint": "Une condition suffisante se lit dans l'inégalité précédente."
+        }
+      ]
+    }
+  ]
+}

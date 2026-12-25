@@ -1,0 +1,11 @@
+% u(n+1) = u(n) e^(-u(n)), u0 = 1
+%! vue -0.75:5.1 -0.8:4.7
+% etape {On part de $u_0=1$ : la courbe donne $u_1{.}$} : u=0 | u=1 1.4s
+% etape {La droite $y=x$ ramène $u_1$ sur l'axe.} : u=2 1.6s
+% bilan {Les termes descendent vers $0$, de plus en plus \orange{lentement}.} : u=6 3s
+\begin{tikzpicture}[x=4.2cm,y=4.2cm]
+\draw[->,darkgray] (-.1,0) -- (1.17,0) node[below] {$x$};
+\draw[->,darkgray] (0,-.1) -- (0,1.08) node[left] {$y$};
+\escalier[termes=6,avance=\u]{\x*exp(-\x)}{0:1.1}{1}
+\node[gray,left] at (.86,.92) {$y=x$};
+\end{tikzpicture}

@@ -1,0 +1,10 @@
+% f(x) = x³-4x entre -2 et 2
+%! vue -2.9:3.2 -2.35:2.45
+\begin{tikzpicture}[x=1.05cm,y=.6cm]
+\fill[blue!14] (-2,0) -- plot[domain=-2:0,samples=50] (\x,{\x*\x*\x-4*\x}) -- cycle;
+\fill[orange!22] (0,0) -- plot[domain=0:2,samples=50] (\x,{\x*\x*\x-4*\x}) -- cycle;
+\draw[->,darkgray] (-2.6,0) -- (2.75,0) node[below] {$x$};
+\draw[->,darkgray] (0,-3.6) -- (0,3.8) node[left] {$y$};
+\draw[very thick,domain=-2.35:2.35,samples=90] plot (\x,{\x*\x*\x-4*\x});
+\node[below left] at (-2,0) {$-2$}; \node[below right] at (2,0) {$2$}; \node[below left] at (0,0) {$O$};
+\end{tikzpicture}

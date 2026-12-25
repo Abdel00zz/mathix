@@ -1,0 +1,11 @@
+% f(x) = x + x e^-x, asymptote y = x, tangente parallèle au point d'abscisse 1
+%! vue -1.6:5.3 -1.75:4.15
+\begin{tikzpicture}[x=.9cm,y=.9cm]
+\draw[->,darkgray] (-1.6,0) -- (4.7,0) node[below] {$x$};
+\draw[->,darkgray] (0,-1.8) -- (0,4.4) node[left] {$y$};
+\draw[gray,thick,dashed] (-1.5,-1.5) -- (4.2,4.2);
+\draw[orange,thick] (-.45,-.0821) -- (3.1,3.4679);
+\draw[blue,very thick,domain=-.62:4.15,samples=80] plot (\x,{\x+\x*exp(-\x)});
+\draw[dashed,gray] (1,0) -- (1,1.3679); \fill (1,1.3679) circle (2.2pt);
+\node[below] at (1,0) {$1$}; \node[blue] at (-.95,-1.55) {$\mathcal{C}$}; \node[right] at (3.3,2.75) {$(\Delta):y=x$};
+\end{tikzpicture}

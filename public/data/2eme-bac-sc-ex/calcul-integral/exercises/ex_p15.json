@@ -1,0 +1,61 @@
+{
+  "id": "ex-calcul-integral-p15",
+  "theme": "calcul-integral",
+  "difficulty": "difficile",
+  "topic": "Analyse - Des intégrales pour approcher $e$",
+  "context": "Pour tout $n\\in\\mathbb{N}$, on pose $I_n=\\dfrac{1}{n!}\\displaystyle\\int_0^1(1-x)^ne^x\\,dx$.",
+  "questions": [
+    {
+      "id": "q1",
+      "content": "Calculer $I_0$.",
+      "hint": "$(1-x)^0=1$."
+    },
+    {
+      "id": "q2",
+      "content": "À l'aide d'une intégration par parties, montrer que $I_{n+1}=I_n-\\dfrac{1}{(n+1)!}$.",
+      "hint": "Dérivez $(1-x)^{n+1}$ et intégrez $e^x$."
+    },
+    {
+      "id": "q3",
+      "content": "En déduire que, pour tout $n\\in\\mathbb{N}$ : $e=1+\\dfrac{1}{1!}+\\dfrac{1}{2!}+\\cdots+\\dfrac{1}{n!}+I_n$.",
+      "hint": "Récurrence, ou somme télescopique."
+    },
+    {
+      "id": "q4",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q4a",
+          "content": "Montrer que $0<I_n\\leq\\dfrac{e}{(n+1)!}$.",
+          "hint": "Majorez $e^x$ par $e$ sur $[0\\,;1]$, puis calculez l'intégrale restante."
+        },
+        {
+          "id": "q4b",
+          "content": "En déduire $\\displaystyle\\lim_{n\\to+\\infty}\\left(1+\\dfrac{1}{1!}+\\cdots+\\dfrac{1}{n!}\\right)$.",
+          "hint": "$(n+1)!\\geq n+1$."
+        },
+        {
+          "id": "q4c",
+          "content": "Combien de termes suffisent pour obtenir $e$ à $10^{-6}$ près ?",
+          "hint": "Cherchez le premier $n$ tel que $(n+1)!\\geq3\\times10^6$."
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "content": "On suppose que $e=\\dfrac pq$, où $p$ et $q$ sont deux entiers strictement positifs, et on choisit un entier $n\\geq q$ avec $n\\geq2$.",
+      "subQuestions": [
+        {
+          "id": "q5a",
+          "content": "Montrer que $n!\\,I_n$ est un entier strictement positif.",
+          "hint": "$n!\\,e$ et tous les $\\dfrac{n!}{k!}$ avec $k\\leq n$ sont des entiers."
+        },
+        {
+          "id": "q5b",
+          "content": "Montrer que $n!\\,I_n<1$ et conclure.",
+          "hint": "Utilisez 4.a) avec $e<3$ : $\\dfrac{e}{n+1}<1$."
+        }
+      ]
+    }
+  ]
+}

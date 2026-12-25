@@ -1,0 +1,16 @@
+% rectangle inscrit sous exp(-x²) : aire 2x e^(-x²), maximale en x = 0,7071
+%! vue -2.95:2.95 -1.45:2.75
+%! calcule h = 2.2*exp(-(\u)^2)
+% etape {Le sommet $M$ glisse : le rectangle change.} : u=.25, f=0 | u=1.45 2.2s
+% etape {Trop large ou trop étroit : l'aire est \orange{petite}.} : u=.25 2.2s
+% bilan {Un réglage donne l'aire \bleu{la plus grande}. Lequel ?} : u=.7071 1.6s | f=1 0.6s
+\begin{tikzpicture}[x=1.25cm]
+\filldraw[fill=blue!16,draw=blue,thick] (-\u,0) rectangle (\u,\h);
+\draw[->,darkgray] (-2.2,0) -- (2.25,0) node[below] {$x$};
+\draw[->,darkgray] (0,-.3) -- (0,2.65) node[left] {$y$};
+\draw[very thick,domain=-2.1:2.1,samples=90] plot (\x,{2.2*exp(-\x*\x)});
+\fill (\u,\h) circle (2.4pt) node[above right] {$M$};
+\fill[gray!45] (-1.2,-1.05) rectangle (1.2,-.85);
+\fill[blue] (-1.2,-1.05) rectangle ({-1.2+2.4*(2*\u*exp(-(\u)^2))/.8578},-.85);
+\node[left,scale=.9] at (-1.25,-.95) {aire};
+\end{tikzpicture}

@@ -1,0 +1,14 @@
+% aire entre y = x + x e^-x et y = x, de 0 à l
+%! vue -0.8:5.1 -0.8:4
+%! calcule q = \l+\l*exp(-\l)
+% etape {On colorie entre la courbe et la droite, \bleu{jusqu'à $\lambda$}.} : l=.01 | l=1.2 1.6s
+% etape {On repousse $\lambda$ vers la droite.} : l=2.4 1.6s
+% bilan {La bande s'amincit : l'aire \orange{reste-t-elle bornée} ?} : l=4.1 2.2s
+\begin{tikzpicture}[x=1cm,y=.8cm]
+\fill[blue!20] (0,0) -- plot[domain=0:\l,samples=60] (\x,{\x+\x*exp(-\x)}) -- (\l,\l) -- cycle;
+\draw[->,darkgray] (-.3,0) -- (4.75,0) node[below] {$x$};
+\draw[->,darkgray] (0,-.4) -- (0,4.7) node[left] {$y$};
+\draw[thick,gray] (-.3,-.3) -- (4.5,4.5);
+\draw[very thick,domain=-.2:4.4,samples=70] plot (\x,{\x+\x*exp(-\x)});
+\draw[dashed,gray] (\l,0) -- (\l,\q); \node[below] at (\l,0) {$\lambda$};
+\end{tikzpicture}

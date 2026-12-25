@@ -1,0 +1,56 @@
+{
+  "id": "ex-calcul-integral-p12",
+  "theme": "calcul-integral",
+  "difficulty": "moyen",
+  "topic": "Analyse - Une somme alternée qui tend vers $\\ln2$",
+  "context": "Pour tout $n\\in\\mathbb{N}$, on pose $u_n=\\displaystyle\\int_0^1\\dfrac{x^n}{1+x}\\,dx$.",
+  "questions": [
+    {
+      "id": "q1",
+      "content": "Calculer $u_0$ et montrer que $u_n+u_{n+1}=\\dfrac{1}{n+1}$. En déduire $u_1$ et $u_2$.",
+      "hint": "Additionnez : $1+x$ se simplifie."
+    },
+    {
+      "id": "q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que $(u_n)$ est décroissante.",
+          "hint": "Sur $[0\\,;1]$, comparez $x^{n+1}$ et $x^n$."
+        },
+        {
+          "id": "q2b",
+          "content": "En déduire que $\\dfrac{1}{2(n+1)}\\leq u_n\\leq\\dfrac{1}{n+1}$, puis la limite de $(u_n)$.",
+          "hint": "$2u_n\\geq u_n+u_{n+1}$."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "On pose $T_n=1-\\dfrac12+\\dfrac13-\\cdots+\\dfrac{(-1)^{n-1}}{n}$ pour $n\\geq1$.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Montrer que, pour $x\\in[0\\,;1]$ : $1-x+x^2-\\cdots+(-x)^{n-1}=\\dfrac{1}{1+x}-\\dfrac{(-x)^n}{1+x}$.",
+          "hint": "Somme géométrique de raison $-x$."
+        },
+        {
+          "id": "q3b",
+          "content": "En intégrant sur $[0\\,;1]$, montrer que $T_n=\\ln2-(-1)^nu_n$.",
+          "hint": "$\\displaystyle\\int_0^1(-x)^k\\,dx=\\dfrac{(-1)^k}{k+1}$."
+        },
+        {
+          "id": "q3c",
+          "content": "En déduire $\\displaystyle\\lim_{n\\to+\\infty}T_n$. Combien de termes suffisent pour obtenir $\\ln2$ à $10^{-3}$ près ?",
+          "hint": "$|T_n-\\ln2|=u_n\\leq\\dfrac{1}{n+1}$."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "content": "Calculer $\\displaystyle\\lim_{n\\to+\\infty}nu_n$.",
+      "hint": "Encadrez : $u_n+u_{n+1}\\leq2u_n\\leq u_{n-1}+u_n$."
+    }
+  ]
+}

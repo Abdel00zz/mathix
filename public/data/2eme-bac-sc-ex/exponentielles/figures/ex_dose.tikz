@@ -1,0 +1,10 @@
+% C(t) = 20(e^-t - e^-2t), seuil d'efficacité 3,2
+%! vue -1.05:5.6 -0.75:3.45
+\begin{tikzpicture}[x=1.15cm,y=.52cm]
+\draw[->,darkgray] (-.2,0) -- (4.5,0) node[below] {$t$ (h)};
+\draw[->,darkgray] (0,-.5) -- (0,5.9) node[right] {$C$ (mg/L)};
+\fill[blue!13] (.2231,0) -- plot[domain=.2231:1.6094,samples=40] (\x,{20*(exp(-\x)-exp(-2*\x))}) -- (1.6094,0) -- cycle;
+\draw[blue,very thick,domain=0:4.2,samples=90] plot (\x,{20*(exp(-\x)-exp(-2*\x))});
+\draw[orange,thick,dashed] (0,3.2) -- (4.2,3.2) node[above left,scale=.9] {seuil efficace};
+\node[left] at (0,3.2) {$3{,}2$};
+\end{tikzpicture}

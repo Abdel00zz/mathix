@@ -1,0 +1,13 @@
+% f(x) = (x²-x-1)e^x et la droite y = m ; f(-2) = 0,677 ; f(1) = -2,718
+%! vue -4.65:2.8 -3.1:2.2
+% etape {$m=1{,}5$ : la droite coupe la courbe \textbf{une} fois.} : m=1.5, p=0, q=0
+% etape {$m=0{,}4$ : \orange{trois} points communs.} : m=.4 1.6s | p=1 0.5s
+% bilan {$m=-1{,}5$ : plus que \bleu{deux}. Et plus bas ?} : p=0 0.3s | m=-1.5 1.8s | q=1 0.5s
+\begin{tikzpicture}[x=.9cm]
+\draw[->,darkgray] (-5,0) -- (2.85,0) node[below] {$x$};
+\draw[->,darkgray] (0,-2.95) -- (0,2) node[left] {$y$};
+\draw[very thick,domain=-4.9:1.81,samples=130] plot (\x,{(\x*\x-\x-1)*exp(\x)});
+\draw[blue,thick] (-4.9,\m) -- (2.6,\m); \node[blue,above] at (-4.2,\m) {$y=m$};
+\foreach \k in {-3.1706,-1.0686,1.6697} \fill[orange,opacity=\p] (\k,.4) circle (2.5pt);
+\foreach \k in {.2443,1.4486} \fill[orange,opacity=\q] (\k,-1.5) circle (2.5pt);
+\end{tikzpicture}

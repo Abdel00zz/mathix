@@ -1,0 +1,10 @@
+% 4 rectangles de largeur 1/4 sous la courbe de exp sur [0;1]
+%! vue -0.65:4.4 -0.9:3.75
+\begin{tikzpicture}[x=3.4cm,y=1.2cm]
+\foreach \k in {0,1,2,3} \filldraw[fill=blue!15,draw=blue,thick] ({\k/4},0) rectangle ({(\k+1)/4},{exp(\k/4)});
+\draw[->,darkgray] (-.1,0) -- (1.22,0) node[below] {$x$};
+\draw[->,darkgray] (0,-.25) -- (0,2.95) node[left] {$y$};
+\draw[very thick,domain=-.08:1.05,samples=50] plot (\x,{exp(\x)});
+\node[left] at (-.02,1.12) {$1$}; \node[below] at (1,0) {$1$};
+\node[below] at (.25,0) {$\frac1n$}; \node[below] at (.5,0) {$\frac2n$};
+\end{tikzpicture}

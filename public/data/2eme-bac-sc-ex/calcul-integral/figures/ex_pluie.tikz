@@ -1,0 +1,11 @@
+% intensité de la pluie : 2t, puis 4, puis 12-2t
+%! vue -0.95:5.75 -0.8:3.35
+\begin{tikzpicture}[x=.75cm,y=.62cm]
+\fill[blue!13] (0,0) -- (2,4) -- (4,4) -- (6,0) -- cycle;
+\draw[gray!40,very thin] (0,0) grid (6,4);
+\draw[->,darkgray] (-.3,0) -- (6.8,0) node[below] {$t$ (h)};
+\draw[->,darkgray] (0,-.4) -- (0,4.9) node[right] {$r$ (mm/h)};
+\draw[blue,very thick] (0,0) -- (2,4) -- (4,4) -- (6,0);
+\foreach \k in {2,4,6} \node[below,scale=.88] at (\k,0) {$\k$};
+\foreach \k in {2,4} \node[left,scale=.88] at (0,\k) {$\k$};
+\end{tikzpicture}

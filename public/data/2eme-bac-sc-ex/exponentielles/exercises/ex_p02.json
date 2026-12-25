@@ -1,0 +1,59 @@
+{
+  "id": "ex-exponentielles-p02",
+  "theme": "exponentielles",
+  "difficulty": "facile",
+  "topic": "Analyse - Pendant combien de temps un médicament agit-il ?",
+  "context": "Après une prise, la concentration d'un médicament dans le sang, en mg/L, est modélisée par $C(t)=20\\left(e^{-t}-e^{-2t}\\right)$, où $t\\geq0$ est le temps en heures. Le médicament est efficace lorsque $C(t)\\geq3{,}2$ et dangereux au-delà de $6$ mg/L.",
+  "media": {
+    "src": "data/2eme-bac-sc-ex/exponentielles/figures/ex_dose.tikz",
+    "position": "right",
+    "width": "46%",
+    "aspect": 1.583,
+    "alt": "Courbe de concentration qui monte puis redescend, avec le seuil d'efficacité 3,2",
+    "caption": "La zone bleue est la période d'efficacité."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "Calculer $C(0)$ et $\\displaystyle\\lim_{t\\to+\\infty}C(t)$. Interpréter.",
+      "hint": "Quelle concentration avant l'absorption ? et longtemps après ?"
+    },
+    {
+      "id": "q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que $C'(t)=20e^{-t}\\left(2e^{-t}-1\\right)$.",
+          "hint": "$\\left(e^{-2t}\\right)'=-2e^{-2t}$ et $e^{-2t}=e^{-t}\\times e^{-t}$."
+        },
+        {
+          "id": "q2b",
+          "content": "À quel instant la concentration est-elle maximale ? Quelle est cette concentration ?",
+          "hint": "Résolvez $2e^{-t}-1=0$."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "On pose $X=e^{-t}$.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Montrer que $C(t)=3{,}2$ équivaut à $X^2-X+0{,}16=0$, puis résoudre cette équation.",
+          "hint": "$e^{-2t}=X^2$ ; divisez par $20$."
+        },
+        {
+          "id": "q3b",
+          "content": "En déduire la durée exacte pendant laquelle le médicament est efficace. En donner une valeur en heures et minutes.",
+          "hint": "Revenez à $t=-\\ln X$ ; la différence des deux instants se simplifie."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "content": "Le patient court-il un danger ? Justifier de deux façons.",
+      "hint": "Utilisez le maximum, puis le discriminant de l'équation $C(t)=6$."
+    }
+  ]
+}

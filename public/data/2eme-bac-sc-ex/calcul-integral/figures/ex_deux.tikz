@@ -1,0 +1,13 @@
+% ln x / x et (ln x)²/x, de part et d'autre de e
+%! vue -0.7:5.6 -1.15:3
+\begin{tikzpicture}[x=.88cm,y=4.8cm]
+\fill[blue!18] (1,0) -- plot[domain=1:2.71828,samples=50] (\x,{ln(\x)/\x}) -- plot[domain=2.71828:1,samples=50] (\x,{ln(\x)*ln(\x)/\x}) -- cycle;
+\fill[orange!26] (2.71828,.36788) -- plot[domain=2.71828:4.4817,samples=50] (\x,{ln(\x)*ln(\x)/\x}) -- plot[domain=4.4817:2.71828,samples=50] (\x,{ln(\x)/\x}) -- cycle;
+\draw[->,darkgray] (-.3,0) -- (6,0) node[below] {$x$};
+\draw[->,darkgray] (0,-.2) -- (0,.6) node[left] {$y$};
+\draw[blue,very thick,domain=.86:5.7,samples=100] plot (\x,{ln(\x)/\x});
+\draw[very thick,domain=.55:5.7,samples=120] plot (\x,{ln(\x)*ln(\x)/\x});
+\draw[dashed,gray] (2.71828,0) -- (2.71828,.36788) (4.4817,0) -- (4.4817,.502);
+\node[below] at (2.71828,0) {$e$}; \node[below] at (4.4817,0) {$t$}; \node[below right] at (1,0) {$1$};
+\node[blue] at (5.45,.24) {$\Gamma_1$}; \node at (5.45,.6) {$\Gamma_2$};
+\end{tikzpicture}
