@@ -1,0 +1,15 @@
+% rectangle d'aire 5 : le côté devient la moyenne des deux côtés
+%! vue -0.75:3.35 -0.62:2.62
+%! calcule h = 5/\w
+% etape {Un rectangle d'aire $5$ : côtés $3$ et $\frac53{.}$} : w=3, a=1, b=0, c=0
+% etape {Nouveau côté : \bleu{la moyenne}, $\frac73{.}$ L'aire reste $5{.}$} : a=0 0.3s | w=2.33333 1.6s | b=1 0.4s
+% bilan {On recommence : le rectangle devient presque un \orange{carré}.} : b=0 0.3s | w=2.2380952 1.4s | c=1 0.5s
+\begin{tikzpicture}
+\fill[blue!10] (0,0) rectangle (\w,\h);
+\draw[gray,dashed] (0,0) rectangle (2.23607,2.23607);
+\draw[blue,very thick] (0,0) rectangle (\w,\h);
+\node at (1.1,.8) {aire $5$};
+\node[below=2pt,opacity=\a] at (1.5,0) {$3$}; \node[left=2pt,opacity=\a] at (0,.83) {$\frac53$};
+\node[below=2pt,opacity=\b] at (1.17,0) {$\frac73$}; \node[left=2pt,opacity=\b] at (0,1.07) {$\frac{15}{7}$};
+\node[orange,below=2pt,opacity=\c] at (1.12,0) {$\approx\sqrt5$}; \node[orange,left=2pt,opacity=\c] at (0,1.12) {$\approx\sqrt5$};
+\end{tikzpicture}

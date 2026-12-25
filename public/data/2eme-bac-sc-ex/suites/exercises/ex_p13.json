@@ -1,0 +1,76 @@
+{
+  "id": "ex-suites-p13",
+  "theme": "suites",
+  "difficulty": "difficile",
+  "topic": "Analyse - Le nombre d'or par deux chemins",
+  "context": "On appelle nombre d'or la solution positive $\\varphi$ de l'équation $x^2=x+1$. On l'approche ici de deux façons : avec des racines carrées, puis avec des fractions.",
+  "media": {
+    "src": "data/2eme-bac-sc-ex/suites/figures/ex_or.tikz",
+    "position": "right",
+    "width": "48%",
+    "aspect": 1.568,
+    "recit": true,
+    "alt": "Des carrés de côtés 1, 1, 2, 3, 5, 8 accolés forment un rectangle dont le rapport des côtés s'approche du nombre d'or",
+    "caption": "Combien vaut longueur ÷ largeur quand on ajoute un carré ?"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Calculer $\\varphi$ et vérifier que $\\varphi=\\sqrt{1+\\varphi}$ et $\\varphi=1+\\dfrac1\\varphi$.",
+          "hint": "Partez de $\\varphi^2=\\varphi+1$ : prenez la racine carrée, ou divisez par $\\varphi$."
+        },
+        {
+          "id": "q1b",
+          "content": "Montrer que $1{,}6<\\varphi<1{,}7$.",
+          "hint": "Encadrez $\\sqrt5$ entre deux décimaux et vérifiez en élevant au carré."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "Soit $(u_n)$ la suite définie par $u_0=1$ et $u_{n+1}=\\sqrt{1+u_n}$.",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que $1\\leq u_n\\leq\\varphi$ pour tout $n\\in\\mathbb{N}$.",
+          "hint": "$\\varphi=\\sqrt{1+\\varphi}$ permet de passer du rang $n$ au rang $n+1$."
+        },
+        {
+          "id": "q2b",
+          "content": "Montrer que $(u_n)$ est croissante et converge vers $\\varphi$.",
+          "hint": "Montrez par récurrence que $u_n\\leq u_{n+1}$, en utilisant la croissance de $x\\mapsto\\sqrt{1+x}$."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "Soit $(r_n)$ la suite définie par $r_0=1$ et $r_{n+1}=1+\\dfrac{1}{r_n}$.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Calculer $r_1,r_2,r_3,r_4$ sous forme de fractions. Reconnaître les longueurs de la figure.",
+          "hint": "Regardez le numérateur et le dénominateur : ce sont deux nombres qui se suivent dans la liste $1,1,2,3,5,8\\dots$"
+        },
+        {
+          "id": "q3b",
+          "content": "Montrer que $r_n\\geq 1$ pour tout $n\\in\\mathbb{N}$, puis que $|r_{n+1}-\\varphi|\\leq\\dfrac{1}{\\varphi}|r_n-\\varphi|$.",
+          "hint": "Écrivez $r_{n+1}-\\varphi=\\dfrac{1}{r_n}-\\dfrac1\\varphi$ et réduisez au même dénominateur."
+        },
+        {
+          "id": "q3c",
+          "content": "En déduire que $|r_n-\\varphi|\\leq\\left(\\dfrac1\\varphi\\right)^n$ et la limite de $(r_n)$.",
+          "hint": "Vérifiez le rang $0$, puis faites une récurrence."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "content": "La suite $(r_n)$ n'est pas monotone. Montrer que $r_{n+1}-\\varphi$ et $r_n-\\varphi$ sont de signes contraires, et expliquer ce que cela signifie pour l'encadrement de $\\varphi$ par deux termes consécutifs.",
+      "hint": "Reprenez l'expression de $r_{n+1}-\\varphi$ trouvée en 3.b) et étudiez son signe."
+    }
+  ]
+}

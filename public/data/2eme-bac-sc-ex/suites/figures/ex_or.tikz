@@ -1,0 +1,16 @@
+% carrés de Fibonacci accolés ; rapport des côtés
+%! vue -0.2:6.7 -0.2:4.2
+% etape {Deux carrés de côté $1{,}$ puis un carré de côté $2{.}$} : a=0, b=0, c=0, d=0, e=0, f=0 | a=1 0.6s | b=1 0.8s
+% etape {Chaque nouveau carré s'appuie sur le grand côté du rectangle.} : c=1 0.9s | d=1 0.9s
+% bilan {Le carré de côté $8$ donne un rectangle \bleu{$13$ sur $8$}.} : e=1 1s | f=1 0.5s
+\begin{tikzpicture}[x=.5cm,y=.5cm]
+\begin{scope}[opacity=\a]
+\filldraw[fill=blue!16,thick] (8,2) rectangle (9,3); \filldraw[fill=blue!8,thick] (9,2) rectangle (10,3);
+\node[scale=.8] at (8.5,2.5) {$1$}; \node[scale=.8] at (9.5,2.5) {$1$};
+\end{scope}
+\begin{scope}[opacity=\b]\filldraw[fill=blue!12,thick] (8,0) rectangle (10,2); \node at (9,1) {$2$};\end{scope}
+\begin{scope}[opacity=\c]\filldraw[fill=blue!8,thick] (10,0) rectangle (13,3); \node at (11.5,1.5) {$3$};\end{scope}
+\begin{scope}[opacity=\d]\filldraw[fill=blue!16,thick] (8,3) rectangle (13,8); \node at (10.5,5.5) {$5$};\end{scope}
+\begin{scope}[opacity=\e]\filldraw[fill=blue!8,thick] (0,0) rectangle (8,8); \node at (4,4) {$8$};\end{scope}
+\draw[blue,line width=1.6pt,opacity=\f] (0,0) rectangle (13,8);
+\end{tikzpicture}

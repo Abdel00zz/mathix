@@ -1,0 +1,13 @@
+% polygones inscrits à 6, 12, 24 côtés
+%! vue -1.85:1.85 -1.8:1.8
+% etape {$6$ côtés : le polygone laisse des \orange{vides} près du cercle.} : a=1, b=0, c=0
+% etape {On double : $12$ côtés.} : b=1 1.2s
+% bilan {$24$ côtés : l'écart se voit à peine.} : a=.25 0.4s | b=.25 0.4s | c=1 1.2s
+\begin{tikzpicture}[x=1.65cm,y=1.65cm]
+\filldraw[fill=orange!18,draw=black,thick] (0,0) circle (1);
+\filldraw[fill=white,draw=gray,thick,opacity=\a] (0:1) \foreach \k in {60,120,...,300} { -- (\k:1)} -- cycle;
+\draw[blue,very thick,opacity=\b] (0:1) \foreach \k in {30,60,...,330} { -- (\k:1)} -- cycle;
+\filldraw[fill=white,draw=blue,very thick,opacity=\c] (0:1) \foreach \k in {15,30,...,345} { -- (\k:1)} -- cycle;
+\fill (0,0) circle (1.6pt) node[below left] {$O$};
+\draw[gray,dashed] (0,0) -- (0:1) node[midway,below] {$1$};
+\end{tikzpicture}

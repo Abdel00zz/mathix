@@ -1,0 +1,67 @@
+{
+  "id": "ex-suites-p06",
+  "theme": "suites",
+  "difficulty": "moyen",
+  "topic": "Analyse - Quand le rang entre dans la relation",
+  "context": "On considère la suite $(u_n)$ définie par $u_0=1$ et, pour tout $n\\in\\mathbb{N}$ : $$u_{n+1}=\\dfrac12u_n+n+1$$",
+  "questions": [
+    {
+      "id": "q1",
+      "content": "Calculer $u_1$, $u_2$ et $u_3$. La suite $(u_n)$ est-elle géométrique ? arithmétique ?",
+      "hint": "Trois termes suffisent pour prouver qu'une suite n'est pas d'un type donné : comparez les différences, puis les quotients."
+    },
+    {
+      "id": "q2",
+      "content": "On cherche une suite de la forme $w_n=an+b$, avec $a$ et $b$ réels, qui vérifie la même relation : $w_{n+1}=\\dfrac12w_n+n+1$.",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que cela équivaut à : pour tout $n\\in\\mathbb{N}$, $\\left(\\dfrac a2-1\\right)n+a+\\dfrac b2-1=0$.",
+          "hint": "Remplacez $w_{n+1}$ par $a(n+1)+b$ et regroupez les termes en $n$."
+        },
+        {
+          "id": "q2b",
+          "content": "En déduire $a$ et $b$.",
+          "hint": "L'égalité est vraie pour tout $n$ : prenez $n=0$, puis $n=1$."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "Pour tout $n\\in\\mathbb{N}$, on pose $v_n=u_n-2n+2$.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Montrer que $(v_n)$ est géométrique ; préciser sa raison et $v_0$.",
+          "hint": "$v_n$ est la différence $u_n-w_n$ : soustrayez les deux relations de récurrence."
+        },
+        {
+          "id": "q3b",
+          "content": "Exprimer $u_n$ en fonction de $n$.",
+          "hint": "Écrivez $v_n$ en fonction de $n$, puis isolez $u_n$."
+        },
+        {
+          "id": "q3c",
+          "content": "Calculer $\\displaystyle\\lim_{n\\to+\\infty}u_n$ et $\\displaystyle\\lim_{n\\to+\\infty}(u_n-2n+2)$. Que peut-on dire de $u_n$ pour les grandes valeurs de $n$ ?",
+          "hint": "Quand $v_n$ devient négligeable, à quelle expression très simple $u_n$ ressemble-t-il ?"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "content": "Pour tout $n\\in\\mathbb{N}$, on pose $T_n=u_0+u_1+\\dots+u_n$.",
+      "subQuestions": [
+        {
+          "id": "q4a",
+          "content": "Montrer que $T_n=6\\left(1-\\dfrac{1}{2^{n+1}}\\right)+(n+1)(n-2)$.",
+          "hint": "Coupez $u_k$ en deux morceaux : l'un donne une somme géométrique, l'autre une somme arithmétique."
+        },
+        {
+          "id": "q4b",
+          "content": "Calculer $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{T_n}{n^2}$.",
+          "hint": "Divisez chaque morceau par $n^2$ avant de passer à la limite."
+        }
+      ]
+    }
+  ]
+}

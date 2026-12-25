@@ -1,0 +1,87 @@
+{
+  "id": "ex-suites-p14",
+  "theme": "suites",
+  "difficulty": "difficile",
+  "topic": "Analyse - Approcher π avec des polygones",
+  "context": "On inscrit dans un cercle de rayon $1$ un hexagone régulier, puis on double le nombre de côtés : $12$, $24$, $48\\dots$ Le polygone obtenu au rang $n$ a $6\\times2^n$ côtés. On note $\\alpha_n=\\dfrac{\\pi}{6\\times 2^n}$ la moitié de l'angle au centre qui intercepte un côté, $c_n=\\cos\\alpha_n$ et $p_n$ le demi-périmètre du polygone.",
+  "media": {
+    "src": "data/2eme-bac-sc-ex/suites/figures/ex_polygone.tikz",
+    "position": "right",
+    "width": "42%",
+    "aspect": 1.028,
+    "recit": true,
+    "alt": "Un hexagone régulier inscrit dans un cercle, puis un polygone à 12 côtés et à 24 côtés, de plus en plus proches du cercle",
+    "caption": "De combien le périmètre change-t-il quand on double les côtés ?"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Montrer qu'un côté du polygone de rang $n$ mesure $2\\sin\\alpha_n$, puis que $p_n=6\\times2^n\\sin\\alpha_n$.",
+          "hint": "Le triangle formé par le centre et un côté est isocèle : tracez sa hauteur."
+        },
+        {
+          "id": "q1b",
+          "content": "Calculer $p_0$ et $c_0$.",
+          "hint": "Au rang $0$, $\\alpha_0=\\dfrac\\pi6$."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "On rappelle que $1+\\cos(2x)=2\\cos^2x$ et $\\sin(2x)=2\\sin x\\cos x$.",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que, pour tout $n\\in\\mathbb{N}$ : $c_{n+1}=\\sqrt{\\dfrac{1+c_n}{2}}$.",
+          "hint": "$\\alpha_n=2\\alpha_{n+1}$ ; vérifiez le signe de $\\cos\\alpha_{n+1}$ avant de prendre la racine."
+        },
+        {
+          "id": "q2b",
+          "content": "Montrer que, pour tout $n\\in\\mathbb{N}$ : $p_{n+1}=\\dfrac{p_n}{c_{n+1}}$.",
+          "hint": "Exprimez $\\sin\\alpha_n$ à l'aide de $\\sin\\alpha_{n+1}$ et $\\cos\\alpha_{n+1}$."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Déduire de 2.b) que la suite $(p_n)$ est strictement croissante.",
+          "hint": "Un cosinus d'un angle aigu non nul est strictement compris entre $0$ et $1$."
+        },
+        {
+          "id": "q3b",
+          "content": "En utilisant $\\sin x\\leq x$ pour $x\\geq 0$, montrer que $p_n\\leq\\pi$ pour tout $n\\in\\mathbb{N}$. Que peut-on conclure ?",
+          "hint": "Remplacez $x$ par $\\alpha_n$ : le facteur $6\\times2^n$ se simplifie."
+        },
+        {
+          "id": "q3c",
+          "content": "Calculer $\\displaystyle\\lim_{n\\to+\\infty}\\alpha_n$ puis, en écrivant $p_n=\\pi\\times\\dfrac{\\sin\\alpha_n}{\\alpha_n}$, déterminer $\\displaystyle\\lim_{n\\to+\\infty}p_n$.",
+          "hint": "Limite usuelle : $\\displaystyle\\lim_{x\\to 0}\\dfrac{\\sin x}{x}$."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "content": "On a obtenu $\\pi$ sans jamais utiliser sa valeur dans les calculs.",
+      "subQuestions": [
+        {
+          "id": "q4a",
+          "content": "Avec la calculatrice et les seules relations de la question 2, compléter jusqu'au rang $3$ un tableau donnant $c_n$ et $p_n$ (arrondis à $10^{-4}$).",
+          "hint": "Commencez par $c_0$ et $p_0$ ; à chaque rang, calculez d'abord $c_{n+1}$, puis $p_{n+1}$."
+        },
+        {
+          "id": "q4b",
+          "content": "Montrer que $p_n\\leq\\pi\\leq\\dfrac{p_n}{c_n}$ et en déduire un encadrement de $\\pi$ au rang $3$. On admet que $x\\leq\\tan x$ pour $x\\in\\left[0\\,;\\dfrac\\pi2\\right[$.",
+          "hint": "$\\dfrac{p_n}{c_n}=6\\times2^n\\tan\\alpha_n$ : comparez $\\tan\\alpha_n$ et $\\alpha_n$."
+        }
+      ]
+    }
+  ]
+}

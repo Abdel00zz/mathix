@@ -1,0 +1,67 @@
+{
+  "id": "ex-suites-p07",
+  "theme": "suites",
+  "difficulty": "moyen",
+  "topic": "Analyse - Relation entre trois termes consécutifs",
+  "context": "On considère la suite $(u_n)$ définie par $u_0=0$, $u_1=1$ et, pour tout $n\\in\\mathbb{N}$ : $$u_{n+2}=\\dfrac23u_{n+1}-\\dfrac19u_n$$ Pour tout $n\\in\\mathbb{N}$, on pose $v_n=u_{n+1}-\\dfrac13u_n$ et $w_n=3^nu_n$.",
+  "questions": [
+    {
+      "id": "q1",
+      "content": "Calculer $u_2$ et $u_3$, puis $v_0$, $v_1$, $w_0$, $w_1$, $w_2$ et $w_3$. Quelles conjectures peut-on faire sur $(v_n)$ et $(w_n)$ ?",
+      "hint": "Comparez les quotients pour l'une des suites, les différences pour l'autre."
+    },
+    {
+      "id": "q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que $(v_n)$ est géométrique de raison $\\dfrac13$.",
+          "hint": "Dans $v_{n+1}=u_{n+2}-\\dfrac13u_{n+1}$, remplacez $u_{n+2}$ et factorisez par $\\dfrac13$."
+        },
+        {
+          "id": "q2b",
+          "content": "Exprimer $v_n$ en fonction de $n$.",
+          "hint": "Le premier terme a été calculé à la question 1."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Montrer que, pour tout $n\\in\\mathbb{N}$ : $w_{n+1}-w_n=3^{n+1}v_n$.",
+          "hint": "Mettez $3^{n+1}$ en facteur : $3^n=\\dfrac{3^{n+1}}{3}$."
+        },
+        {
+          "id": "q3b",
+          "content": "En déduire que $(w_n)$ est arithmétique, puis que $u_n=\\dfrac{n}{3^{n-1}}$ pour tout $n\\in\\mathbb{N}$.",
+          "hint": "Remplacez $v_n$ par son expression : les puissances de $3$ se simplifient."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "content": "On veut la limite de $(u_n)$ sans théorème sur les puissances comparées.",
+      "subQuestions": [
+        {
+          "id": "q4a",
+          "content": "Montrer que, pour tout $n\\geq 1$ : $0<u_{n+1}\\leq\\dfrac23u_n$.",
+          "hint": "Calculez le quotient $\\dfrac{u_{n+1}}{u_n}$ avec la formule, puis majorez $\\dfrac{n+1}{n}$."
+        },
+        {
+          "id": "q4b",
+          "content": "En déduire que, pour tout $n\\geq 1$ : $0<u_n\\leq\\left(\\dfrac23\\right)^{n-1}$, puis la limite de $(u_n)$.",
+          "hint": "Faites une récurrence qui commence au rang $1$, puis encadrez."
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "content": "On pose $S_n=u_0+u_1+\\dots+u_n$. En additionnant les égalités $v_k=u_{k+1}-\\dfrac13u_k$ pour $k$ de $0$ à $n$, exprimer $S_n$ en fonction de $u_{n+1}$ et de $n$, puis calculer $\\displaystyle\\lim_{n\\to+\\infty}S_n$.",
+      "hint": "La somme des $u_{k+1}$ de $k=0$ à $n$ vaut $S_n+u_{n+1}-u_0$."
+    }
+  ]
+}

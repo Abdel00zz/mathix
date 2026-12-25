@@ -1,0 +1,76 @@
+{
+  "id": "ex-suites-p09",
+  "theme": "suites",
+  "difficulty": "moyen",
+  "topic": "Analyse - La méthode de Héron",
+  "context": "Pour construire un carré d'aire $5$, on part d'un rectangle d'aire $5$ et on le « corrige » : si un côté mesure $x$, l'autre mesure $\\dfrac5x$ ; le côté suivant est la moyenne des deux. On définit ainsi $u_0=3$ et, pour tout $n\\in\\mathbb{N}$ : $$u_{n+1}=\\dfrac12\\left(u_n+\\dfrac{5}{u_n}\\right)$$",
+  "media": {
+    "src": "data/2eme-bac-sc-ex/suites/figures/ex_heron.tikz",
+    "position": "right",
+    "width": "40%",
+    "aspect": 1.265,
+    "recit": true,
+    "alt": "Un rectangle d'aire 5 et de côté 3 se rapproche d'un carré d'aire 5 quand on remplace son côté par la moyenne des deux côtés",
+    "caption": "L'aire reste égale à $5$ : vers quelle figure va-t-on ?"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Calculer $u_1$ et $u_2$ sous forme de fractions irréductibles, puis donner une valeur approchée de $u_2$ à $10^{-4}$ près.",
+          "hint": "Gardez les fractions exactes jusqu'au bout ; la calculatrice ne sert qu'à la fin."
+        },
+        {
+          "id": "q1b",
+          "content": "Expliquer pourquoi, si la suite $(u_n)$ converge vers un réel $\\ell>0$, alors $\\ell=\\sqrt5$.",
+          "hint": "Passez à la limite dans la relation de récurrence, puis multipliez par $2\\ell$."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que $u_n>0$ pour tout $n\\in\\mathbb{N}$, puis que $u_{n+1}-\\sqrt5=\\dfrac{(u_n-\\sqrt5)^2}{2u_n}$.",
+          "hint": "Mettez au même dénominateur : le numérateur est une identité remarquable, car $5=(\\sqrt5)^2$."
+        },
+        {
+          "id": "q2b",
+          "content": "En déduire que $u_n\\geq\\sqrt5$ pour tout $n\\in\\mathbb{N}$.",
+          "hint": "Un carré divisé par un nombre positif : quel est son signe ? Vérifiez aussi le rang $0$."
+        },
+        {
+          "id": "q2c",
+          "content": "Montrer que $(u_n)$ est décroissante, puis conclure sur sa limite.",
+          "hint": "$u_{n+1}-u_n=\\dfrac{5-u_n^2}{2u_n}$ : utilisez la question précédente."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "On étudie la vitesse. On pose $e_n=u_n-\\sqrt5$.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Montrer que, pour tout $n\\in\\mathbb{N}$ : $0\\leq e_{n+1}\\leq\\dfrac12e_n$, puis que $0\\leq e_n\\leq\\left(\\dfrac12\\right)^n$.",
+          "hint": "Dans $e_{n+1}=\\dfrac{e_n}{2u_n}\\times e_n$, comparez $e_n$ et $u_n$. Vérifiez que $e_0\\leq 1$."
+        },
+        {
+          "id": "q3b",
+          "content": "Montrer aussi que $e_{n+1}\\leq\\dfrac{e_n^2}{4}$ pour tout $n\\in\\mathbb{N}$.",
+          "hint": "$u_n\\geq\\sqrt5$ et $\\sqrt5>2$ : minorez le dénominateur."
+        },
+        {
+          "id": "q3c",
+          "content": "Sachant que $e_1\\leq 0{,}1$, montrer que $u_3$ donne $\\sqrt5$ avec une erreur inférieure à $2\\times10^{-6}$. Combien de rangs faudrait-il avec la majoration de la question a) ?",
+          "hint": "Appliquez deux fois l'inégalité avec le carré, puis cherchez $n$ tel que $\\left(\\dfrac12\\right)^n\\leq 2\\times10^{-6}$."
+        }
+      ]
+    }
+  ]
+}

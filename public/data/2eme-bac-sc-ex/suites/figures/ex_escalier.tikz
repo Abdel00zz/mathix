@@ -1,0 +1,13 @@
+% f(x) = racine(2x+3) et y = x : l'escalier depuis 0
+%! vue -0.7:4.1 -0.75:3.7
+% etape {On part de $u_0=0$ : la courbe donne $u_1{.}$} : u=0 | u=1 1.4s
+% etape {La droite $y=x$ ramène $u_1$ sur l'axe, et on recommence.} : u=2 1.6s | u=3 1.4s
+% bilan {Les marches se resserrent vers le \orange{point d'intersection}.} : u=5 2s | p=1 0.6s
+\begin{tikzpicture}
+\draw[->,darkgray] (-.4,0) -- (3.9,0) node[below] {$x$};
+\draw[->,darkgray] (0,-.4) -- (0,3.5) node[left] {$y$};
+\escalier[termes=5,avance=\u]{sqrt(2*\x+3)}{0:3.4}{0}
+\node[gray,below right] at (1.35,1.35) {$y=x$};
+\node[above left] at (2.05,2.68) {$\mathcal{C}_f$};
+\fill[orange,opacity=\p] (3,3) circle (2.8pt);
+\end{tikzpicture}

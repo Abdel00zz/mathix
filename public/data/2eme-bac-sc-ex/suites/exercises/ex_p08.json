@@ -1,0 +1,75 @@
+{
+  "id": "ex-suites-p08",
+  "theme": "suites",
+  "difficulty": "moyen",
+  "topic": "Analyse - Lecture graphique et formule cachée",
+  "context": "Soit $a$ un réel de $]0\\,;1[$. On considère la suite $(u_n)$ définie par $u_0=a$ et, pour tout $n\\in\\mathbb{N}$, $u_{n+1}=u_n(2-u_n)$. La figure montre la courbe de $f:x\\mapsto x(2-x)$ et la droite $y=x$ sur $[0\\,;1]$.",
+  "media": {
+    "src": "data/2eme-bac-sc-ex/suites/figures/ex_logistique.tikz",
+    "position": "right",
+    "width": "42%",
+    "aspect": 1.006,
+    "alt": "Parabole d'équation y = x(2 − x) et droite y = x sur l'intervalle de 0 à 1, avec le point de départ a = 0,125 sur l'axe",
+    "caption": "Courbe de $f$ et droite $y=x$ ; ici $a=0{,}125$."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "On prend $a=\\dfrac18$.",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Reproduire la figure et construire sur l'axe des abscisses les points d'abscisses $u_1$, $u_2$ et $u_3$, sans calcul.",
+          "hint": "Depuis $u_0$, montez à la courbe pour lire $f(u_0)$, puis rejoignez la droite $y=x$ pour ramener cette valeur sur l'axe des abscisses."
+        },
+        {
+          "id": "q1b",
+          "content": "Que peut-on conjecturer sur le sens de variation et sur la limite de $(u_n)$ ?",
+          "hint": "Observez l'ordre des points construits et l'endroit où ils s'accumulent."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "On revient au cas général, $a\\in\\,]0\\,;1[$.",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que, pour tout réel $x$ : $1-f(x)=(1-x)^2$.",
+          "hint": "Développez les deux membres, ou reconnaissez une identité remarquable dans $1-2x+x^2$."
+        },
+        {
+          "id": "q2b",
+          "content": "En déduire par récurrence que $0<u_n<1$ pour tout $n\\in\\mathbb{N}$.",
+          "hint": "Si $0<1-u_n<1$, que dire de son carré ?"
+        },
+        {
+          "id": "q2c",
+          "content": "Montrer que $(u_n)$ est croissante et convergente, puis déterminer sa limite.",
+          "hint": "Factorisez $u_{n+1}-u_n$. Pour la limite, deux valeurs sont possibles : une seule est compatible avec le sens de variation."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "Pour tout $n\\in\\mathbb{N}$, on pose $d_n=1-u_n$.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Exprimer $d_{n+1}$ en fonction de $d_n$, puis montrer que $d_n=(1-a)^{2^n}$.",
+          "hint": "À chaque étape on élève au carré : comment change l'exposant ?"
+        },
+        {
+          "id": "q3b",
+          "content": "En déduire $u_n$ en fonction de $n$ et de $a$, et retrouver la limite.",
+          "hint": "$2^n$ est un entier qui tend vers $+\\infty$ ; comparez $(1-a)^{2^n}$ à $(1-a)^n$."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "content": "Avec $a=\\dfrac18$, un élève affirme : « La distance à $1$ est inférieure à $10^{-3}$ dès le rang $6$. » A-t-il raison ?",
+      "hint": "Calculez $\\left(\\dfrac78\\right)^{32}$ et $\\left(\\dfrac78\\right)^{64}$ avec la calculatrice."
+    }
+  ]
+}

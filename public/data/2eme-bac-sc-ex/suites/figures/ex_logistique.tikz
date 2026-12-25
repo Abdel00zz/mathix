@@ -1,0 +1,12 @@
+% f(x) = x(2-x) et y = x sur [0;1], départ a = 1/8 (figure fixe à compléter)
+%! vue -0.6:4.3 -0.62:4.25
+\begin{tikzpicture}[x=3.6cm,y=3.6cm]
+\draw[gray!35,very thin,step=.125] (0,0) grid (1,1);
+\draw[->,darkgray] (-.06,0) -- (1.16,0) node[below] {$x$};
+\draw[->,darkgray] (0,-.06) -- (0,1.16) node[left] {$y$};
+\draw[gray] (0,0) -- (1.06,1.06) node[pos=.62,below right=-1pt] {$y=x$};
+\draw[thick,domain=0:1.06,samples=60] plot (\x,{\x*(2-\x)});
+\node[above left] at (.5,.74) {$\mathcal{C}_f$};
+\fill[blue] (.125,0) circle (2.4pt) node[blue,below=2pt] {$u_0$};
+\node[below=2pt] at (1,0) {$1$}; \node[left=2pt] at (0,1) {$1$}; \node[below left] at (0,0) {$O$};
+\end{tikzpicture}

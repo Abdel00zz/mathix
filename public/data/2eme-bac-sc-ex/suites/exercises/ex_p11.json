@@ -1,0 +1,82 @@
+{
+  "id": "ex-suites-p11",
+  "theme": "suites",
+  "difficulty": "difficile",
+  "topic": "Analyse - Une suite qui grandit lentement",
+  "context": "On considère la suite $(u_n)$ définie par $u_0=1$ et, pour tout $n\\in\\mathbb{N}$ : $$u_{n+1}=u_n+\\dfrac{1}{u_n}$$ Les accroissements deviennent de plus en plus petits : la suite est-elle pour autant convergente ?",
+  "questions": [
+    {
+      "id": "q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Montrer que $u_n>0$ pour tout $n\\in\\mathbb{N}$, puis que $(u_n)$ est strictement croissante.",
+          "hint": "La différence $u_{n+1}-u_n$ est donnée par l'énoncé."
+        },
+        {
+          "id": "q1b",
+          "content": "On suppose que $(u_n)$ converge vers un réel $\\ell$. Montrer que $\\ell\\geq 1$, puis aboutir à une contradiction.",
+          "hint": "Passez à la limite dans la relation de récurrence."
+        },
+        {
+          "id": "q1c",
+          "content": "En déduire $\\displaystyle\\lim_{n\\to+\\infty}u_n$.",
+          "hint": "Une suite croissante n'a que deux comportements possibles."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "On cherche l'ordre de grandeur de $u_n$. Pour tout $n\\in\\mathbb{N}$, on pose $s_n=u_n^2$.",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que $s_{n+1}=s_n+2+\\dfrac{1}{s_n}$ pour tout $n\\in\\mathbb{N}$.",
+          "hint": "Élevez la relation de récurrence au carré : le double produit est très simple."
+        },
+        {
+          "id": "q2b",
+          "content": "En déduire que $s_n\\geq 2n+1$ pour tout $n\\in\\mathbb{N}$.",
+          "hint": "À chaque étape, on ajoute au moins $2$."
+        },
+        {
+          "id": "q2c",
+          "content": "Retrouver ainsi la limite de $(u_n)$.",
+          "hint": "Une minoration par une suite qui tend vers $+\\infty$ suffit."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Montrer que, pour tout $n\\geq 1$ : $s_n=2n+1+\\displaystyle\\sum_{k=0}^{n-1}\\dfrac{1}{s_k}$.",
+          "hint": "Écrivez l'égalité de 2.a) pour $k=0,1,\\dots,n-1$, puis additionnez : les termes se compensent."
+        },
+        {
+          "id": "q3b",
+          "content": "Montrer que, pour tout $k\\geq 1$ : $\\dfrac{1}{2k+1}\\leq\\dfrac{1}{\\sqrt k+\\sqrt{k-1}}=\\sqrt k-\\sqrt{k-1}$.",
+          "hint": "Comparez les dénominateurs : $\\sqrt k\\leq k$ et $\\sqrt{k-1}\\leq k$."
+        },
+        {
+          "id": "q3c",
+          "content": "En déduire que, pour tout $n\\geq 1$ : $2n+1\\leq s_n\\leq 2n+2+\\sqrt n$.",
+          "hint": "Isolez le terme $k=0$ de la somme, puis additionnez les inégalités précédentes."
+        },
+        {
+          "id": "q3d",
+          "content": "Calculer $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{u_n}{\\sqrt n}$.",
+          "hint": "Encadrez d'abord $\\dfrac{s_n}{n}$, puis prenez la racine carrée."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "content": "Sans calculer tous les termes, donner un encadrement de $u_{5000}$ d'amplitude inférieure à $0{,}4$.",
+      "hint": "Encadrez $s_{5000}$ avec 3.c), puis prenez les racines carrées."
+    }
+  ]
+}
