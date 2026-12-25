@@ -1,0 +1,13 @@
+% puissance d'un point : MA x MB constant quand la sécante tourne ; M=(-2.6,0), cercle centre 0 rayon 1.5
+%! vue -3.1:1.95 -1.85:1.85
+%! calcule h = 2.6*sin(a)
+%! calcule k = sqrt(2.25-h^2)
+%! calcule u = 2.6*cos(a)-k
+%! calcule v = 2.6*cos(a)+k
+% etape {Une droite passe par $M$ et coupe le \bleu{cercle}.} : a=26
+% etape {Elle tourne autour de $M$…} : a=-20 3s
+% bilan {…$MA\times MB$ ne change pas !} : a=15 1.8s
+\begin{tikzpicture}
+\draw[blue,very thick] (0,0) circle (1.5); \draw[orange,very thick] (-2.6,0) -- ({-2.6+1.1*\v*cos(\a)},{1.1*\v*sin(\a)}); \draw[gray,dashed] (-2.6,0) -- (0,0); \fill (0,0) circle (2.4pt); \fill (-2.6,0) circle (3.4pt); \fill[orange] ({-2.6+\u*cos(\a)},{\u*sin(\a)}) circle (3.4pt); \fill[orange] ({-2.6+\v*cos(\a)},{\v*sin(\a)}) circle (3.4pt);
+\node[left] at (-2.6,0) {$M$}; \node[below] at (0,0) {$O$}; \node[above left] at ({-2.6+\u*cos(\a)},{\u*sin(\a)+.05}) {$A$}; \node[above] at ({-2.6+\v*cos(\a)},{\v*sin(\a)+.08}) {$B$};
+\end{tikzpicture}

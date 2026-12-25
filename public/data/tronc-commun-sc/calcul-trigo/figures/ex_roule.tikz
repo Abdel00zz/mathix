@@ -1,0 +1,10 @@
+% une roue roule sans glisser : distance = rayon x angle (radians)
+%! vue -1.05:4.75 -0.6:2
+%! calcule x = 0.75*t
+% etape {La roue \bleu{roule} sans glisser.} : t=0
+% etape {Chaque morceau d'arc se pose sur le sol…} : t=4.2 3.4s ~ lineaire
+% bilan {…la \orange{distance} est égale à la longueur de l'arc.} : t=2.4 1.8s
+\begin{tikzpicture}
+\draw[thick] (-.9,0) -- (4.6,0); \draw[orange,line width=3pt] (0,0) -- (\x,0); \draw[blue,very thick] (\x,.75) circle (.75); \draw[thick] (\x,.75) -- (\x,0) (\x,.75) -- ({\x-.75*sin(\t r)},{.75-.75*cos(\t r)}); \draw[orange,line width=3pt] plot[domain=0:\t,samples=60,variable=\s] ({\x-.75*sin(\s r)},{.75-.75*cos(\s r)});
+\fill ({\x-.75*sin(\t r)},{.75-.75*cos(\t r)}) circle (3pt); \fill (\x,.75) circle (2pt);
+\end{tikzpicture}

@@ -1,0 +1,11 @@
+% grande roue : centre à 12 m, rayon 10 m, départ en I (à droite)
+%! vue -2.05:3.05 -0.5:4.35
+%! calcule h = 2.2+1.8*sin(a)
+%! calcule p = 1.8*cos(a)
+% etape {La nacelle part à droite, au niveau du \textbf{centre}.} : a=0
+% etape {Elle tourne : on suit sa \orange{hauteur}.} : a=150 3s ~ lineaire
+% bilan {À quel angle est-elle à $17$ m du sol ?} : a=390 3.4s ~ lineaire
+\begin{tikzpicture}
+\draw[thick] (-1.9,0) -- (2.9,0); \draw[gray,thick] (-.45,0) -- (0,2.2) -- (.45,0); \draw[blue,very thick] (0,2.2) circle (1.8); \draw[gray,dashed] (0,2.2) -- (1.8,2.2); \draw[thick] (0,2.2) -- (\p,\h); \draw[orange,very thick] (2.5,0) -- (2.5,\h); \draw[orange,dashed] (\p,\h) -- (2.5,\h);
+\fill (0,2.2) circle (2.4pt); \fill[blue] (\p,\h) circle (4.4pt); \node[above left] at (0,2.2) {$O$}; \node[right] at (2.5,1) {$h$};
+\end{tikzpicture}

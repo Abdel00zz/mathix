@@ -1,0 +1,11 @@
+% deux remorqueurs, angle a entre les câbles, résultante
+%! vue -0.75:4.75 -1.8:1.8
+%! calcule p = 2.1*cos(a/2)
+%! calcule q = 2.1*sin(a/2)
+% etape {Deux remorqueurs tirent un navire.} : a=100
+% etape {Ils se rapprochent : la \orange{résultante} grandit…} : a=30 2.4s
+% bilan {…les forces, elles, n'ont pas changé.} : a=60 1.4s
+\begin{tikzpicture}
+\draw[gray,dashed] (\p,\q) -- ({2*\p},0) -- (\p,{-\q}); \draw[->,orange,line width=2.6pt] (0,0) -- ({2*\p},0); \draw[->,blue,very thick] (0,0) -- (\p,\q); \draw[->,blue,very thick] (0,0) -- (\p,{-\q}); \draw[thick,fill=gray!24] (0,0) -- (-.3,.22) -- (-.65,.22) -- (-.65,-.22) -- (-.3,-.22) -- cycle;
+\node[above] at (\p,\q) {$\vec F_1$}; \node[below] at (\p,{-\q}) {$\vec F_2$};
+\end{tikzpicture}

@@ -1,0 +1,9 @@
+% carré, M sur la diagonale, (DM) perpendiculaire à (PQ)
+%! vue -0.6:3.75 -0.6:3.75
+% etape {$M$ se déplace sur la diagonale $[AC]{.}$} : t=0.3
+% etape {On compare $(DM)$ et $(PQ)$…} : t=0.8 2.6s
+% bilan {…elles semblent toujours \orange{perpendiculaires}.} : t=0.62 1.2s
+\begin{tikzpicture}[scale=3.2]
+\draw[very thick] (0,0) rectangle (1,1); \draw[gray] (0,0) -- (1,1); \draw[gray,dashed] (\t,0) -- (\t,\t) -- (1,\t); \draw[blue,very thick] (0,1) -- (\t,\t); \draw[orange,very thick] (\t,0) -- (1,\t); \fill (\t,\t) circle (1.2pt); \fill (\t,0) circle (1pt); \fill (1,\t) circle (1pt);
+\node[below left] at (0,0) {$A$}; \node[below right] at (1,0) {$B$}; \node[above right] at (1,1) {$C$}; \node[above left] at (0,1) {$D$}; \node[above right] at (\t,\t) {$M$}; \node[below] at (\t,0) {$P$}; \node[right] at (1,\t) {$Q$};
+\end{tikzpicture}

@@ -1,0 +1,11 @@
+% marée : h(t) = 5 + 3 cos(pi t/6), cercle tournant et niveau
+%! vue -1.95:3.2 -1.9:1.9
+%! calcule y = 1.5*cos(a)
+%! calcule x = 1.5*sin(a)
+% etape {À minuit, la mer est \textbf{haute}.} : a=0
+% etape {Un tour de cercle dure $12$ heures…} : a=220 3.6s ~ lineaire
+% bilan {…quand le bateau peut-il \orange{sortir} du port ?} : a=300 1.4s ~ lineaire
+\begin{tikzpicture}
+\draw[gray] (-1.75,0) -- (1.75,0) (0,-1.75) -- (0,1.75); \draw[thick] (0,0) circle (1.5); \draw[orange,thick,dashed] (-1.75,-.75) -- (3,-.75); \draw[thick] (0,0) -- (\x,\y); \draw[gray,dashed] (\x,\y) -- (2.1,\y);
+\fill[blue!28] (2.1,-1.75) rectangle (3,\y); \draw[blue,very thick] (2.1,\y) -- (3,\y); \draw[thick] (2.1,1.75) -- (2.1,-1.75) -- (3,-1.75) -- (3,1.75); \fill[blue] (\x,\y) circle (4pt);
+\end{tikzpicture}

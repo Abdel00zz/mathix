@@ -1,0 +1,12 @@
+% effectifs cumulés du temps de trajet (40 élèves) ; médiane 22,5
+%! vue -0.75:4.75 -1.05:3.4
+%! calcule y = 0.07*(16+1.6*(t-20))
+%! calcule x = 0.085*t
+% etape {La courbe des \bleu{effectifs cumulés} de $40$ élèves.} : t=22.5, u=0, v=0
+% etape {On part de la \textbf{moitié} : $20$ élèves…} : u=1 1.1s
+% bilan {…et on descend lire la \orange{médiane}.} : v=1 1.1s
+\begin{tikzpicture}
+\draw[gray!45,very thin] (0,0.70) -- (4.4,0.70); \node[left] at (0,0.70) {$10$}; \draw[gray!45,very thin] (0,1.40) -- (4.4,1.40); \node[left] at (0,1.40) {$20$}; \draw[gray!45,very thin] (0,2.10) -- (4.4,2.10); \node[left] at (0,2.10) {$30$}; \draw[gray!45,very thin] (0,2.80) -- (4.4,2.80); \node[left] at (0,2.80) {$40$}; 
+\draw[->] (0,0) -- (4.6,0); \draw[->] (0,0) -- (0,3.2); \draw[blue,very thick] (0.000,0.000) -- (0.850,0.420) -- (1.700,1.120) -- (2.550,2.240) -- (3.400,2.590) -- (4.250,2.800); \fill[blue] (0.000,0.000) circle (2.4pt); \node[below] at (0.000,0) {$0$}; \fill[blue] (0.850,0.420) circle (2.4pt); \node[below] at (0.850,0) {$10$}; \fill[blue] (1.700,1.120) circle (2.4pt); \node[below] at (1.700,0) {$20$}; \fill[blue] (2.550,2.240) circle (2.4pt); \node[below] at (2.550,0) {$30$}; \fill[blue] (3.400,2.590) circle (2.4pt); \node[below] at (3.400,0) {$40$}; \fill[blue] (4.250,2.800) circle (2.4pt); \node[below] at (4.250,0) {$50$}; 
+\draw[orange,very thick,->] (0,1.40) -- ({\u*\x},1.40); \draw[orange,very thick,->] (\x,1.40) -- (\x,{1.40-\v*1.40}); \node[below] at (2.2,-.45) {temps (min)};
+\end{tikzpicture}

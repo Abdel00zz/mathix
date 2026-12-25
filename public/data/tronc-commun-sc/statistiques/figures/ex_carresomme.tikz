@@ -1,0 +1,9 @@
+% somme des carrés des écarts à a pour 1, 2, 6 : 3(a-3)² + 14
+%! vue -0.6:4.6 -0.75:3.65
+%! calcule y = 0.055*(3*(a-3)^2+14)
+% etape {On mesure les écarts entre les données et un nombre \orange{$a{.}$}} : a=0.6
+% etape {On déplace $a$ et on suit la \bleu{somme des carrés}…} : a=6 3s ~ lineaire
+% bilan {…pour quelle valeur de $a$ est-elle minimale ?} : a=4.4 1.2s
+\begin{tikzpicture}[x=.62cm,y=1cm]
+\draw[->] (-.3,0) -- (7,0) node[below] {$a$}; \draw[->] (0,-.2) -- (0,3.5); \draw[blue!45,thick] plot[domain=0:6.4,samples=60] (\x,{.055*(3*(\x-3)^2+14)}); \draw[gray,dashed] (\a,0) -- (\a,\y); \fill[blue] (\a,\y) circle (4pt); \fill[orange] (\a,0) circle (4pt); \foreach \x in {1,2,6} {\fill (\x,0) circle (2.8pt); \node[below] at (\x,0) {$\x$};}
+\end{tikzpicture}
