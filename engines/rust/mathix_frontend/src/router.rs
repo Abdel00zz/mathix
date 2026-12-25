@@ -7,7 +7,8 @@ use crate::html::{format_class_name, url_decode};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Route {
-    Login { mode: String },
+    /// Connexion ou inscription : l'étape est dans `App::login`.
+    Login,
     RolePicker,
     Dashboard { class_id: String, tab: String },
     Cadre { class_id: String },
@@ -67,21 +68,13 @@ pub fn parse_route(
     let _ = is_admin;
 
     if let Some(first) = segs.first().map(|s| s.as_str()) {
-        if matches!(first, "connexion" | "login") {
-            let mode = if query.get("mode").map(String::as_str) == Some("register") {
-                "register"
-            } else {
-                "login"
-            };
-            return Route::Login { mode: mode.into() };
-        }
-        if matches!(first, "inscription" | "register") {
-            return Route::Login { mode: "register".into() };
+        if matches!(first, "connexion" | "login" | "inscription" | "register") {
+            return Route::Login;
         }
     }
 
     if require_login && (segs.is_empty() || segs[0] != "eleve" || segs.len() <= 2) {
-        return Route::Login { mode: "login".into() };
+        return Route::Login;
     }
 
     if segs.is_empty() {
@@ -165,7 +158,7 @@ pub fn parse_route(
 impl Route {
     pub fn view_type(&self) -> &'static str {
         match self {
-            Route::Login { .. } => "login",
+            Route::Login => "login",
             Route::RolePicker => "classes",
             Route::Dashboard { .. } | Route::Cadre { .. } => "learn",
             Route::Revision { .. } => "les",
@@ -184,13 +177,7 @@ impl Route {
     pub fn document_title(&self, is_ar: bool) -> String {
         if is_ar {
             return match self {
-                Route::Login { mode } => {
-                    if mode == "register" {
-                        "Mathix — إنشاء حساب".into()
-                    } else {
-                        "Mathix — تسجيل الدخول".into()
-                    }
-                }
+                Route::Login => "Mathix — تسجيل الدخول".into(),
                 Route::RolePicker => "Mathix — اختيار المستوى".into(),
                 Route::Dashboard { class_id, .. } => format!("Mathix — {}", format_class_name(class_id)),
                 Route::Cadre { .. } => "Mathix — الإطار المرجعي".into(),
@@ -205,13 +192,7 @@ impl Route {
             };
         }
         match self {
-            Route::Login { mode } => {
-                if mode == "register" {
-                    "Mathix — Créer un compte".into()
-                } else {
-                    "Mathix — Connexion".into()
-                }
-            }
+            Route::Login => "Mathix — Connexion".into(),
             Route::RolePicker => "Mathix — Choisir une classe".into(),
             Route::Dashboard { class_id, .. } => format!("Mathix — {}", format_class_name(class_id)),
             Route::Cadre { .. } => "Mathix — Cadre référentiel".into(),
@@ -228,13 +209,7 @@ impl Route {
 
     pub fn canonical_hash(&self) -> String {
         match self {
-            Route::Login { mode } => {
-                if mode == "register" {
-                    "#/connexion?mode=register".into()
-                } else {
-                    "#/connexion".into()
-                }
-            }
+            Route::Login => "#/connexion".into(),
             Route::RolePicker => "#/eleve".into(),
             Route::Dashboard { class_id, tab } => {
                 if tab == "cours" || tab.is_empty() {

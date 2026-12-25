@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
-import { hashPasscode, normalizePhone, verifyAdminRequest, verifyStudentRequest } from './_auth.js';
+import { hashPasscode, readPhone, studentIdentity, verifyAdminRequest } from './_auth.js';
 import { canonicalStringify, ADMIN_WRITE_NS, isPlainObject, isValidStudentId } from './_crdt.js';
-import { extractFirebaseToken, verifyFirebaseIdToken } from './_firebase.js';
 import {
   adminDeleteUser,
   adminSetStudentPassword,
@@ -129,9 +128,7 @@ export default async function handler(req, res) {
         });
       }
 
-      const rawFbToken = extractFirebaseToken(req);
-      const fbUser = rawFbToken ? await verifyFirebaseIdToken(rawFbToken) : null;
-      const phoneUser = fbUser ? null : await verifyStudentRequest(req);
+      const { fbUser, phoneUser } = await studentIdentity(req);
       const readableId = fbUser || phoneUser || isAnonymousDeviceId(studentId) ? studentId : '';
       const snap = await getStudentSyncSnapshot(readableId, { sincePub: since, sinceSt: stSince, fbUser, phoneUser });
       const activeUid = fbUser?.uid || phoneUser?.uid || null;
@@ -174,10 +171,9 @@ export default async function handler(req, res) {
           if (adminAction === 'user-set-password') {
             const r = await adminSetStudentPassword({
               accountId: body?.accountId,
-              phone: body?.phone,
+              phones: readPhone(body?.phone).candidates,
               newPassword: body?.newPassword,
               hashFn: hashPasscode,
-              normalizePhoneFn: normalizePhone,
             });
             if (!r.ok) throw Object.assign(new Error(r.error || 'Modification impossible'), { statusCode: r.status || 400 });
             return { ok: true, backend: 'vercel', persistence: persistenceMode, scope: 'admin', ...(opId ? { opId } : {}) };
@@ -201,9 +197,7 @@ export default async function handler(req, res) {
         return res.status(200).json(result);
       }
 
-      const rawFbToken = extractFirebaseToken(req, body);
-      const fbUser = rawFbToken ? await verifyFirebaseIdToken(rawFbToken) : null;
-      const phoneUser = fbUser ? null : await verifyStudentRequest(req);
+      const { fbUser, phoneUser } = await studentIdentity(req, body);
       const studentId = fbUser?.uid || phoneUser?.uid || String(body?.studentId || '').trim();
       if (!fbUser && !phoneUser && !isValidStudentId(studentId)) {
         return res.status(400).json({ ok: false, error: 'Identifiant élève invalide' });
@@ -217,6 +211,7 @@ export default async function handler(req, res) {
           fbUser,
           phoneUser,
           reset: Boolean(body?.reset),
+          resetAt: typeof body?.resetAt === 'number' ? body.resetAt : null,
         });
         const sincePub = Math.max(0, Number(body?.sincePub) || 0);
         const pubSnap = sincePub < merged.pubRev

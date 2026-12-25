@@ -1,11 +1,12 @@
 //! Couche d'authentification et de sécurité cryptographique 100 % Rust (`mathix_backend::auth`).
 //!
 //! - Vérification à temps constant du code administrateur (SHA-256 ou hash scrypt `ADMIN_PASSCODE_HASH`).
-//! - Jetons Bearer HMAC-SHA256 sans état (TTL 4 h Admin, 7 j Élève), rotation automatique
-//!   des anciennes clés dérivées publiques, révocation JTI avec purge d'expiration.
-//! - Comptes élèves téléphone (`normalize_phone` Maroc/international → `st-p-<sha256_16>`,
-//!   hachage `scrypt` N=16384, r=8, p=1, dklen=32 compatible octet par octet avec les comptes existants).
-//! - Protection anti-force-brute par IP (fenêtre glissante 5 min, 6 essais max, verrouillage 15 min).
+//! - Jetons Bearer HMAC-SHA256 sans état (4 h pour la console ; élèves : `json_engine::account`),
+//!   rotation automatique des anciennes clés dérivées publiques, révocation JTI avec purge.
+//! - Comptes élèves téléphone (`st-p-<sha256_16>` du numéro international, hachage `scrypt`
+//!   N=16384, r=8, p=1, dklen=32 compatible octet par octet avec les comptes existants).
+//! - Protection anti-force-brute (fenêtre glissante 5 min, verrouillage 15 min) : par adresse pour
+//!   la console, par numéro pour les élèves, car une salle partage souvent la même adresse.
 
 use std::collections::HashMap;
 use std::sync::RwLock;
@@ -21,6 +22,7 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;
 
+use json_engine::account::{LOOKUPS_PER_ADDRESS, SESSION_TTL_MS, TRIES_PER_ADDRESS, TRIES_PER_PHONE};
 use json_engine::exercise::{is_forbidden_key, sanitize_str};
 
 type HmacSha256 = Hmac<Sha256>;
@@ -28,7 +30,6 @@ type HmacSha256 = Hmac<Sha256>;
 const EXCLUSIVE_ADMIN_SHA256_HEX: &str =
     "7e071fd9b023ed8f18458a73613a0834f6220bd5cc50357ba3493c6040a9ea8c";
 pub const ADMIN_TOKEN_TTL_MS: u64 = 4 * 60 * 60 * 1000;
-pub const STUDENT_TOKEN_TTL_MS: u64 = 7 * 24 * 60 * 60 * 1000;
 pub const STUDENT_COOKIE_NAME: &str = "mathix_student_session";
 
 const RATE_WINDOW_MS: u64 = 5 * 60 * 1000;
@@ -92,6 +93,23 @@ pub struct StudentAccount {
     pub created_at: u64,
     #[serde(rename = "updatedAt", default)]
     pub updated_at: u64,
+    /// Dernier changement de mot de passe : ferme les sessions ouvertes avant.
+    #[serde(rename = "passwordAt", default)]
+    pub password_at: u64,
+}
+
+impl StudentAccount {
+    pub fn public_json(&self) -> Value {
+        VerifiedStudent {
+            uid: self.student_id.clone(),
+            phone: self.phone.clone(),
+            first_name: self.first_name.clone(),
+            last_name: self.last_name.clone(),
+            name: String::new(),
+            exp: 0,
+        }
+        .to_public_json()
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -176,43 +194,76 @@ impl AuthGuard {
         "local".to_string()
     }
 
-    pub fn check_rate_limit(&self, headers: &HeaderMap) -> Result<usize, u64> {
-        let ip = Self::client_ip(headers);
+    /// Secondes d'attente si ce compteur est bloqué.
+    fn locked(&self, bucket: &str) -> Option<u64> {
         let now = now_ms();
         let mut map = self.rate_state.write().unwrap();
-        let entry = map.entry(ip).or_default();
-        if entry.locked_until > now {
-            return Err(((entry.locked_until - now).saturating_add(999) / 1000).max(1));
-        }
-        entry.locked_until = 0;
-        entry.failures.retain(|&t| now.saturating_sub(t) < RATE_WINDOW_MS);
-        if entry.failures.len() >= RATE_MAX_ATTEMPTS {
+        map.retain(|_, e| {
+            if e.locked_until <= now {
+                if e.locked_until > 0 {
+                    e.failures.clear();
+                    e.locked_until = 0;
+                }
+                e.failures.retain(|&t| now.saturating_sub(t) < RATE_WINDOW_MS);
+            }
+            e.locked_until > 0 || !e.failures.is_empty()
+        });
+        let until = map.get(bucket)?.locked_until;
+        (until > now).then(|| (until - now).div_ceil(1000).max(1))
+    }
+
+    fn fail(&self, bucket: String, max: usize) -> (usize, Option<u64>) {
+        let now = now_ms();
+        let mut map = self.rate_state.write().unwrap();
+        let entry = map.entry(bucket).or_default();
+        entry.failures.push(now);
+        let left = max.saturating_sub(entry.failures.len());
+        if left == 0 {
             entry.locked_until = now + RATE_LOCKOUT_MS;
-            return Err(RATE_LOCKOUT_MS / 1000);
         }
-        Ok(RATE_MAX_ATTEMPTS - entry.failures.len())
+        (left, (left == 0).then_some(RATE_LOCKOUT_MS / 1000))
+    }
+
+    fn console(headers: &HeaderMap) -> String {
+        format!("console:{}", Self::client_ip(headers))
+    }
+
+    pub fn check_rate_limit(&self, headers: &HeaderMap) -> Result<(), u64> {
+        self.locked(&Self::console(headers)).map_or(Ok(()), Err)
     }
 
     pub fn record_failure(&self, headers: &HeaderMap) -> (usize, Option<u64>) {
-        let ip = Self::client_ip(headers);
-        let now = now_ms();
-        let mut map = self.rate_state.write().unwrap();
-        let entry = map.entry(ip).or_default();
-        entry.failures.retain(|&t| now.saturating_sub(t) < RATE_WINDOW_MS);
-        entry.failures.push(now);
-        let retry_after = if entry.failures.len() >= RATE_MAX_ATTEMPTS {
-            entry.locked_until = now + RATE_LOCKOUT_MS;
-            Some(RATE_LOCKOUT_MS / 1000)
-        } else {
-            None
-        };
-        let rem = RATE_MAX_ATTEMPTS.saturating_sub(entry.failures.len());
-        (rem, retry_after)
+        self.fail(Self::console(headers), RATE_MAX_ATTEMPTS)
     }
 
     pub fn clear_failures(&self, headers: &HeaderMap) {
-        let ip = Self::client_ip(headers);
-        self.rate_state.write().unwrap().remove(&ip);
+        self.rate_state.write().unwrap().remove(&Self::console(headers));
+    }
+
+    /// Élèves : le numéro d'abord, puis un plafond large pour l'adresse de la salle.
+    pub fn check_student(&self, headers: &HeaderMap, phone: &str) -> Result<(), u64> {
+        self.locked(&format!("eleve:{phone}"))
+            .or_else(|| self.locked(&format!("salle:{}", Self::client_ip(headers))))
+            .map_or(Ok(()), Err)
+    }
+
+    pub fn fail_student(&self, headers: &HeaderMap, phone: &str) -> (usize, Option<u64>) {
+        let (left, retry) = self.fail(format!("eleve:{phone}"), TRIES_PER_PHONE);
+        let (_, room) = self.fail(format!("salle:{}", Self::client_ip(headers)), TRIES_PER_ADDRESS);
+        (left, retry.or(room))
+    }
+
+    /// Compte une recherche de numéro ; secondes d'attente si l'adresse en a trop fait.
+    pub fn count_lookup(&self, headers: &HeaderMap) -> Result<(), u64> {
+        let bucket = format!("recherche:{}", Self::client_ip(headers));
+        if let Some(retry) = self.locked(&bucket) {
+            return Err(retry);
+        }
+        self.fail(bucket, LOOKUPS_PER_ADDRESS + 1).1.map_or(Ok(()), Err)
+    }
+
+    pub fn clear_student(&self, phone: &str) {
+        self.rate_state.write().unwrap().remove(&format!("eleve:{phone}"));
     }
 
     pub fn revoke_jti(&self, jti: &str, exp: u64) {
@@ -300,35 +351,8 @@ pub fn verify_admin_passcode_raw(passcode: &str) -> bool {
     candidate.as_slice().ct_eq(&expected).into()
 }
 
-pub fn normalize_phone(raw: &str) -> Option<(String, String)> {
-    let s = raw.trim();
-    if s.is_empty() {
-        return None;
-    }
-    let mut cleaned: String = s
-        .chars()
-        .filter(|c| c.is_ascii_digit() || *c == '+')
-        .collect();
-    if let Some(rest) = cleaned.strip_prefix("00") {
-        cleaned = format!("+{rest}");
-    }
-    let mut digits: String = cleaned.chars().filter(|c| c.is_ascii_digit()).collect();
-    if cleaned.starts_with('+') {
-        if digits.starts_with("2120") && digits.len() == 13 {
-            digits = format!("212{}", &digits[4..]);
-        }
-    } else if digits.starts_with('0') && digits.len() == 10 {
-        digits = format!("212{}", &digits[1..]);
-    } else if digits.starts_with("2120") && digits.len() == 13 {
-        digits = format!("212{}", &digits[4..]);
-    }
-    if !(8..=15).contains(&digits.len()) {
-        return None;
-    }
-    let normalized = format!("+{digits}");
-    let digest = hex::encode(Sha256::digest(normalized.as_bytes()));
-    let student_id = format!("st-p-{}", &digest[..16]);
-    Some((normalized, student_id))
+pub fn student_id_of_phone(e164: &str) -> String {
+    format!("st-p-{}", &hex::encode(Sha256::digest(e164.as_bytes()))[..16])
 }
 
 fn sign_hmac(secret: &str, payload_b64: &str) -> String {
@@ -354,7 +378,7 @@ pub fn issue_admin_token(secret: &str) -> (String, u64) {
 
 pub fn issue_student_token(secret: &str, account: &StudentAccount) -> (String, u64) {
     let iat = now_ms();
-    let exp = iat + STUDENT_TOKEN_TTL_MS;
+    let exp = iat + SESSION_TTL_MS;
     let jti = random_hex(16);
     let display_name = format!("{} {}", account.first_name, account.last_name)
         .trim()
@@ -362,6 +386,7 @@ pub fn issue_student_token(secret: &str, account: &StudentAccount) -> (String, u
     let payload = json!({
         "role": "student",
         "sub": account.student_id,
+        "provider": "phone",
         "phone": account.phone,
         "firstName": account.first_name,
         "lastName": account.last_name,

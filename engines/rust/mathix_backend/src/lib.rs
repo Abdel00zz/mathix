@@ -17,6 +17,7 @@ pub mod http_static;
 pub mod media;
 mod replay;
 pub mod store;
+mod student_auth;
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -31,15 +32,14 @@ use axum::Router;
 use serde_json::{json, Value};
 
 use crate::auth::{
-    build_student_cookie_header, decode_admin_headers, decode_student_headers, hash_passcode,
-    is_anonymous_device_id, is_valid_student_id, issue_admin_token, issue_student_token,
-    normalize_phone, now_ms, verify_admin_passcode_raw, verify_scrypt, AuthGuard, StudentAccount,
+    build_student_cookie_header, decode_admin_headers, decode_student_headers,
+    is_anonymous_device_id, is_valid_student_id, issue_admin_token, now_ms,
+    verify_admin_passcode_raw, AuthGuard,
 };
 use crate::engine::EngineHub;
 use crate::http_static::{serve_static_request, StaticFiles};
 use crate::media::MediaStore;
 use crate::store::{StoreState, ADMIN_WRITE_NS};
-use json_engine::exercise::sanitize_str;
 
 const MAX_BODY_BYTES: usize = 2 * 1024 * 1024;
 
@@ -298,34 +298,7 @@ fn auth_request(
     match method {
         Method::GET => {
             if query_scope == "student" {
-                if let Some((_, st)) = decode_student_headers(&headers, &secret, &state.auth_guard) {
-                    return json_response(
-                        StatusCode::OK,
-                        &json!({
-                            "ok": true,
-                            "backend": "rust",
-                            "persistence": persistence,
-                            "scope": "student",
-                            "authenticated": true,
-                            "expiresAt": st.exp,
-                            "user": st.to_public_json(),
-                        }),
-                        &[],
-                    );
-                }
-                return json_response(
-                    StatusCode::OK,
-                    &json!({
-                        "ok": true,
-                        "backend": "rust",
-                        "persistence": persistence,
-                        "scope": "student",
-                        "authenticated": false,
-                        "expiresAt": null,
-                        "user": null,
-                    }),
-                    &[],
-                );
+                return student_auth::resume(&state, &headers, &secret);
             }
 
             let admin_payload = decode_admin_headers(&headers, &secret, &state.auth_guard);
@@ -348,19 +321,6 @@ fn auth_request(
             )
         }
         Method::POST => {
-            if let Err(retry_sec) = state.auth_guard.check_rate_limit(&headers) {
-                let mins = retry_sec.div_ceil(60).max(1);
-                return json_response(
-                    StatusCode::TOO_MANY_REQUESTS,
-                    &json!({
-                        "ok": false,
-                        "error": format!("Accès temporairement bloqué. Réessayez dans {mins} min."),
-                        "retryAfterSec": retry_sec,
-                    }),
-                    &[],
-                );
-            }
-
             let body = match parse_json_bytes(&body_bytes) {
                 Ok(v) => v,
                 Err(resp) => return resp,
@@ -381,191 +341,19 @@ fn auth_request(
                 .unwrap_or("login");
 
             if scope == "student" {
-                let phone_raw = body.get("phone").and_then(Value::as_str).unwrap_or("");
-                let password = body.get("password").and_then(Value::as_str).unwrap_or("");
+                return student_auth::post(&state, &headers, &secret, &body, action);
+            }
 
-                if action == "register" {
-                    let Some((norm_phone, student_id)) = normalize_phone(phone_raw) else {
-                        return json_response(
-                            StatusCode::BAD_REQUEST,
-                            &json!({
-                                "ok": false,
-                                "error": "Numéro de téléphone invalide (ex. 06 12 34 56 78).",
-                            }),
-                            &[],
-                        );
-                    };
-                    let fn_clean = sanitize_str(
-                        body.get("firstName").and_then(Value::as_str).unwrap_or(""),
-                        60,
-                    );
-                    let ln_clean = sanitize_str(
-                        body.get("lastName").and_then(Value::as_str).unwrap_or(""),
-                        60,
-                    );
-                    if fn_clean.chars().count() < 2 || ln_clean.chars().count() < 2 {
-                        return json_response(
-                            StatusCode::BAD_REQUEST,
-                            &json!({
-                                "ok": false,
-                                "error": "Saisissez votre prénom et votre nom (2 caractères min.).",
-                            }),
-                            &[],
-                        );
-                    }
-                    if !(6..=128).contains(&password.len()) {
-                        return json_response(
-                            StatusCode::BAD_REQUEST,
-                            &json!({
-                                "ok": false,
-                                "error": "Choisissez un mot de passe d’au moins 6 caractères.",
-                            }),
-                            &[],
-                        );
-                    }
-                    let unique_chars: std::collections::HashSet<char> = password.chars().collect();
-                    if unique_chars.len() < 3 {
-                        return json_response(
-                            StatusCode::BAD_REQUEST,
-                            &json!({
-                                "ok": false,
-                                "error": "Mot de passe trop répétitif : utilisez au moins 3 caractères différents.",
-                            }),
-                            &[],
-                        );
-                    }
-                    let class_id = sanitize_str(
-                        body.get("classId").and_then(Value::as_str).unwrap_or(""),
-                        60,
-                    );
-                    let (salt, hash) = hash_passcode(password, None);
-                    let now = now_ms();
-                    let account = StudentAccount {
-                        student_id,
-                        phone: norm_phone,
-                        first_name: fn_clean,
-                        last_name: ln_clean,
-                        class_id,
-                        salt,
-                        hash,
-                        created_at: now,
-                        updated_at: now,
-                    };
-                    let Ok(saved) = state.store.create_student_account(account) else {
-                        return json_response(
-                            StatusCode::CONFLICT,
-                            &json!({
-                                "ok": false,
-                                "error": "Un compte existe déjà avec ce numéro. Connectez-vous avec votre mot de passe.",
-                            }),
-                            &[],
-                        );
-                    };
-                    state.auth_guard.clear_failures(&headers);
-                    let (token, exp) = issue_student_token(&secret, &saved);
-                    let cookie = build_student_cookie_header(&headers, &token, 7 * 24 * 60 * 60);
-                    let disp = format!("{} {}", saved.first_name, saved.last_name)
-                        .trim()
-                        .to_string();
-                    state.store.append_event(
-                        "student-register",
-                        &format!("Nouveau compte élève ({disp})"),
-                        "eleve",
-                    );
-                    let user_json = json!({
-                        "uid": saved.student_id,
-                        "phone": saved.phone,
-                        "email": "",
-                        "provider": "phone",
-                        "firstName": saved.first_name,
-                        "lastName": saved.last_name,
-                        "displayName": disp,
-                        "photoURL": "",
-                    });
-                    return json_response(
-                        StatusCode::OK,
-                        &json!({
-                            "ok": true,
-                            "backend": "rust",
-                            "persistence": persistence,
-                            "scope": "student",
-                            "token": token,
-                            "expiresAt": exp,
-                            "user": user_json,
-                        }),
-                        &[("Set-Cookie", cookie)],
-                    );
-                }
-
-                // Connexion élève téléphone
-                let Some((norm_phone, _)) = normalize_phone(phone_raw) else {
-                    return json_response(
-                        StatusCode::BAD_REQUEST,
-                        &json!({
-                            "ok": false,
-                            "error": "Numéro de téléphone et mot de passe requis.",
-                        }),
-                        &[],
-                    );
-                };
-                if password.is_empty() {
-                    return json_response(
-                        StatusCode::BAD_REQUEST,
-                        &json!({
-                            "ok": false,
-                            "error": "Numéro de téléphone et mot de passe requis.",
-                        }),
-                        &[],
-                    );
-                }
-                let account_opt = state.store.get_student_account_by_phone(&norm_phone);
-                let Some(acc) = account_opt.filter(|a| verify_scrypt(password, &a.salt, &a.hash))
-                else {
-                    let (rem, retry_opt) = state.auth_guard.record_failure(&headers);
-                    let mut err = json!({
-                        "ok": false,
-                        "error": "Numéro de téléphone ou mot de passe incorrect.",
-                        "remainingAttempts": rem,
-                    });
-                    if let Some(r) = retry_opt {
-                        err["retryAfterSec"] = json!(r);
-                    }
-                    return json_response(StatusCode::UNAUTHORIZED, &err, &[]);
-                };
-
-                state.auth_guard.clear_failures(&headers);
-                let (token, exp) = issue_student_token(&secret, &acc);
-                let cookie = build_student_cookie_header(&headers, &token, 7 * 24 * 60 * 60);
-                let disp = format!("{} {}", acc.first_name, acc.last_name)
-                    .trim()
-                    .to_string();
-                state.store.append_event(
-                    "student-login",
-                    &format!("Connexion élève ({disp})"),
-                    "eleve",
-                );
-                let user_json = json!({
-                    "uid": acc.student_id,
-                    "phone": acc.phone,
-                    "email": "",
-                    "provider": "phone",
-                    "firstName": acc.first_name,
-                    "lastName": acc.last_name,
-                    "displayName": if disp.is_empty() { acc.phone } else { disp },
-                    "photoURL": "",
-                });
+            if let Err(retry_sec) = state.auth_guard.check_rate_limit(&headers) {
+                let mins = retry_sec.div_ceil(60).max(1);
                 return json_response(
-                    StatusCode::OK,
+                    StatusCode::TOO_MANY_REQUESTS,
                     &json!({
-                        "ok": true,
-                        "backend": "rust",
-                        "persistence": persistence,
-                        "scope": "student",
-                        "token": token,
-                        "expiresAt": exp,
-                        "user": user_json,
+                        "ok": false,
+                        "error": format!("Accès temporairement bloqué. Réessayez dans {mins} min."),
+                        "retryAfterSec": retry_sec,
                     }),
-                    &[("Set-Cookie", cookie)],
+                    &[],
                 );
             }
 
@@ -971,9 +759,13 @@ fn sync_request(
 
             state.replay.run(&format!("student:{student_id}"), &body, || {
                 let reset = body.get("reset").and_then(Value::as_bool).unwrap_or(false);
+                // Appareil synchronisé avant une remise à zéro faite ailleurs : il ne la défait pas.
+                let stale = body["resetAt"].as_u64().is_some_and(|t| t < state.store.student_reset_at(student_id));
+                let profile_only = json!({ "profile": namespaces["profile"] });
+                let namespaces = if stale { &profile_only } else { &namespaces };
                 let merged = match state.store.merge_student_sync(
                     student_id,
-                    &namespaces,
+                    namespaces,
                     &events,
                     phone_user.as_ref(),
                     reset,
@@ -1247,6 +1039,7 @@ pub fn resolve_project_root() -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::auth::{hash_passcode, student_id_of_phone, verify_scrypt, StudentAccount};
     use crate::http_static::resolve_static_path;
 
     fn test_state() -> Arc<BackendState> {
@@ -1343,7 +1136,8 @@ mod tests {
         let state = test_state();
 
         // 1. Inscription compte élève téléphone -> création compte + annuaire Admin + dossier CRDT
-        let (norm_phone, student_id) = normalize_phone("06 12 34 56 78").unwrap();
+        let norm_phone = json_engine::account::parse_phone("06 12 34 56 78").unwrap().e164;
+        let student_id = student_id_of_phone(&norm_phone);
         let (salt, hash) = hash_passcode("Secret123!", None);
         let acc = StudentAccount {
             student_id: student_id.clone(),
@@ -1355,6 +1149,7 @@ mod tests {
             hash: hash.clone(),
             created_at: 1000,
             updated_at: 1000,
+            password_at: 0,
         };
         assert!(verify_scrypt("Secret123!", &salt, &hash));
         state.store.create_student_account(acc).unwrap();

@@ -6,26 +6,34 @@
  *    (aucun code en clair exposé dans les bundles clients JS ou WASM).
  *  - Jetons Bearer HMAC-SHA256 sans état (TTL 4 h), conservés uniquement en mémoire JS
  *    côté client (jamais dans localStorage / sessionStorage).
- *  - Limitation anti-force-brute par adresse IP (fenêtre glissante 5 min).
+ *  - Limitation anti-force-brute (fenêtre glissante 5 min) : par adresse pour la console, par
+ *    numéro pour les élèves, car toute une salle partage souvent la même adresse.
+ *  - Les règles des comptes élèves (numéro, mot de passe, durée de session, messages) sont
+ *    écrites une seule fois, en Rust : `json_engine/src/account.rs`.
  */
 
 import crypto from 'node:crypto';
 import {
   createStudentAccount,
+  findStudentAccount,
   getOrCreateTokenSecret,
-  getStudentAccountByPhone,
+  getStudentAccountById,
   isDistributedJtiRevoked,
   revokeDistributedJti,
   rotateTokenSecret,
+  studentIdOfPhone,
 } from './_store.js';
 import { sanitizeStr } from './_crdt.js';
+import { extractFirebaseToken, verifyFirebaseIdToken } from './_firebase.js';
+import { run } from './_json-engine.js';
+
+const RULES = run({ op: 'account-rules' });
 
 const EXCLUSIVE_ADMIN_SHA256 = Buffer.from(
   '7e071fd9b023ed8f18458a73613a0834f6220bd5cc50357ba3493c6040a9ea8c',
   'hex'
 );
 const TOKEN_TTL_MS = 4 * 60 * 60 * 1000;
-const STUDENT_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const STUDENT_COOKIE_NAME = 'mathix_student_session';
 const RATE_WINDOW_MS = 5 * 60 * 1000;
 const RATE_LOCKOUT_MS = 15 * 60 * 1000;
@@ -40,44 +48,69 @@ function clientIp(req) {
   return req.socket?.remoteAddress || 'local';
 }
 
-export function checkAuthRateLimit(req) {
-  const ip = clientIp(req);
+function rateEntry(bucket) {
   const now = Date.now();
-  const entry = rateState.get(ip) || { failures: [], lockedUntil: 0 };
-  if (entry.lockedUntil > now) {
-    return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((entry.lockedUntil - now) / 1000)) };
+  const entry = rateState.get(bucket) || { failures: [], lockedUntil: 0 };
+  if (entry.lockedUntil && entry.lockedUntil <= now) {
+    entry.lockedUntil = 0;
+    entry.failures = [];
   }
-  entry.lockedUntil = 0;
   entry.failures = entry.failures.filter((t) => now - t < RATE_WINDOW_MS);
-  if (entry.failures.length >= RATE_MAX_ATTEMPTS) {
-    entry.lockedUntil = now + RATE_LOCKOUT_MS;
-    rateState.set(ip, entry);
-    return { allowed: false, retryAfterSec: Math.ceil(RATE_LOCKOUT_MS / 1000) };
-  }
-  rateState.set(ip, entry);
-  return { allowed: true, remainingAttempts: RATE_MAX_ATTEMPTS - entry.failures.length };
+  rateState.set(bucket, entry);
+  if (rateState.size > 5000) for (const [k, e] of rateState) if (!e.failures.length && !e.lockedUntil) rateState.delete(k);
+  return entry;
 }
 
-export function recordAuthFailure(req) {
+/** Compteurs d'une tentative : l'adresse seule (console) ou le numéro puis l'adresse (élèves). */
+function rateBuckets(req, phone = '') {
   const ip = clientIp(req);
+  return phone
+    ? [[`eleve:${phone}`, RULES.triesPerPhone], [`salle:${ip}`, RULES.triesPerAddress]]
+    : [[`console:${ip}`, RATE_MAX_ATTEMPTS]];
+}
+
+export function checkAuthRateLimit(req, phone = '') {
   const now = Date.now();
-  const entry = rateState.get(ip) || { failures: [], lockedUntil: 0 };
-  entry.failures = entry.failures.filter((t) => now - t < RATE_WINDOW_MS);
-  entry.failures.push(now);
+  let remainingAttempts = Infinity;
+  for (const [bucket, max] of rateBuckets(req, phone)) {
+    const entry = rateEntry(bucket);
+    if (entry.lockedUntil > now) {
+      return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((entry.lockedUntil - now) / 1000)) };
+    }
+    remainingAttempts = Math.min(remainingAttempts, max - entry.failures.length);
+  }
+  return { allowed: true, remainingAttempts };
+}
+
+/** Compte une recherche de numéro ; rend les secondes d'attente si l'adresse en a trop fait. */
+export function countLookup(req) {
+  const now = Date.now();
+  const entry = rateEntry(`recherche:${clientIp(req)}`);
+  if (!entry.lockedUntil) {
+    entry.failures.push(now);
+    if (entry.failures.length > RULES.lookupsPerAddress) entry.lockedUntil = now + RATE_LOCKOUT_MS;
+  }
+  return entry.lockedUntil ? Math.ceil((entry.lockedUntil - now) / 1000) : 0;
+}
+
+export function recordAuthFailure(req, phone = '') {
+  const now = Date.now();
+  let remainingAttempts = Infinity;
   let retryAfterSec = null;
-  if (entry.failures.length >= RATE_MAX_ATTEMPTS) {
-    entry.lockedUntil = now + RATE_LOCKOUT_MS;
-    retryAfterSec = Math.ceil(RATE_LOCKOUT_MS / 1000);
+  for (const [bucket, max] of rateBuckets(req, phone)) {
+    const entry = rateEntry(bucket);
+    entry.failures.push(now);
+    if (entry.failures.length >= max) {
+      entry.lockedUntil = now + RATE_LOCKOUT_MS;
+      retryAfterSec = Math.ceil(RATE_LOCKOUT_MS / 1000);
+    }
+    remainingAttempts = Math.min(remainingAttempts, Math.max(0, max - entry.failures.length));
   }
-  rateState.set(ip, entry);
-  return {
-    remainingAttempts: Math.max(0, RATE_MAX_ATTEMPTS - entry.failures.length),
-    retryAfterSec,
-  };
+  return { remainingAttempts, retryAfterSec };
 }
 
-export function clearAuthFailures(req) {
-  rateState.delete(clientIp(req));
+export function clearAuthFailures(req, phone = '') {
+  rateState.delete(rateBuckets(req, phone)[0][0]);
 }
 
 function pruneRevoked(now) {
@@ -147,8 +180,9 @@ async function decodeVerifiedPayload(req) {
   const parts = token.split('.');
   if (parts.length !== 2) return null;
   const [payloadB64, sigB64] = parts;
+  // Hors du `try` : une panne de lecture de la clé n'est pas un jeton refusé.
+  const secret = await resolveSigningSecret();
   try {
-    const secret = await resolveSigningSecret();
     const expectedSig = crypto.createHmac('sha256', secret).update(payloadB64).digest('base64url');
     const a = Buffer.from(sigB64);
     const b = Buffer.from(expectedSig);
@@ -176,29 +210,7 @@ export async function verifyAdminRequest(req) {
   return Boolean(await decodeVerifiedPayload(req));
 }
 
-/* ── Authentification Élève (Téléphone + Nom + Prénom + Mot de passe) ───── */
-
-export function normalizePhone(raw) {
-  const s = String(raw || '').trim();
-  if (!s) return null;
-  let cleaned = s.replace(/[^\d+]/g, '');
-  if (cleaned.startsWith('00')) cleaned = '+' + cleaned.slice(2);
-  let digits = cleaned.replace(/\D/g, '');
-  if (cleaned.startsWith('+')) {
-    if (digits.startsWith('2120') && digits.length === 13) {
-      digits = '212' + digits.slice(4);
-    }
-  } else if (digits.startsWith('0') && digits.length === 10) {
-    digits = '212' + digits.slice(1);
-  } else if (digits.startsWith('2120') && digits.length === 13) {
-    digits = '212' + digits.slice(4);
-  }
-  if (digits.length < 8 || digits.length > 15) return null;
-  const normalized = '+' + digits;
-  const hash = crypto.createHash('sha256').update(normalized).digest('hex').slice(0, 16);
-  const studentId = `st-p-${hash}`;
-  return { normalized, studentId };
-}
+/* ── Comptes élèves ─────────────────────────────────────────────────────── */
 
 function parseCookies(req) {
   const raw = req.headers?.cookie || req.headers?.Cookie || '';
@@ -236,26 +248,39 @@ function extractStudentToken(req) {
   return /^[A-Za-z0-9._-]{16,1024}$/.test(tok) ? tok : '';
 }
 
-async function issueStudentToken(account) {
+/** Ouvre une session : même jeton pour un compte téléphone et pour un compte Google. */
+async function issueStudentToken(user) {
   const secret = await resolveSigningSecret();
   const iat = Date.now();
-  const exp = iat + STUDENT_TOKEN_TTL_MS;
-  const jti = crypto.randomBytes(16).toString('hex');
-  const displayName = `${account.firstName || ''} ${account.lastName || ''}`.trim();
+  const exp = iat + RULES.sessionTtlMs;
   const payload = b64url(JSON.stringify({
     role: 'student',
-    sub: account.studentId,
-    phone: account.phone,
-    firstName: account.firstName || '',
-    lastName: account.lastName || '',
-    name: displayName,
+    sub: user.uid,
+    provider: user.provider,
+    phone: user.phone || '',
+    email: user.email || '',
+    picture: user.photoURL || '',
+    firstName: user.firstName || '',
+    lastName: user.lastName || '',
+    name: user.displayName || '',
     iat,
     exp,
-    jti,
+    jti: crypto.randomBytes(16).toString('hex'),
   }));
   const sig = crypto.createHmac('sha256', secret).update(payload).digest('base64url');
   return { token: `${payload}.${sig}`, expiresAt: exp };
 }
+
+const accountUser = (account) => ({
+  uid: account.studentId,
+  provider: 'phone',
+  phone: account.phone,
+  email: '',
+  photoURL: '',
+  firstName: account.firstName || '',
+  lastName: account.lastName || '',
+  displayName: `${account.firstName || ''} ${account.lastName || ''}`.trim() || account.phone,
+});
 
 async function decodeVerifiedStudentPayload(req) {
   const token = extractStudentToken(req);
@@ -263,8 +288,9 @@ async function decodeVerifiedStudentPayload(req) {
   const parts = token.split('.');
   if (parts.length !== 2) return null;
   const [payloadB64, sigB64] = parts;
+  // Hors du `try` : une panne de lecture de la clé n'est pas un jeton refusé.
+  const secret = await resolveSigningSecret();
   try {
-    const secret = await resolveSigningSecret();
     const expectedSig = crypto.createHmac('sha256', secret).update(payloadB64).digest('base64url');
     const a = Buffer.from(sigB64);
     const b = Buffer.from(expectedSig);
@@ -288,47 +314,56 @@ async function decodeVerifiedStudentPayload(req) {
   }
 }
 
-function toPublicStudentUser(payload) {
-  if (!payload) return null;
-  const firstName = sanitizeStr(payload.firstName || '', 60);
-  const lastName = sanitizeStr(payload.lastName || '', 60);
-  const displayName = sanitizeStr(payload.name || `${firstName} ${lastName}`.trim(), 120);
-  return {
-    uid: payload.sub,
-    phone: sanitizeStr(payload.phone || '', 40),
-    email: '',
-    provider: 'phone',
-    firstName,
-    lastName,
-    displayName: displayName || payload.phone || 'Élève',
-    photoURL: '',
-  };
-}
-
+/** Élève de la session en cours, ou `null`. `rawToken` vide : le serveur écrit en son nom. */
 export async function verifyStudentRequest(req) {
-  const payload = await decodeVerifiedStudentPayload(req);
-  if (!payload) return null;
+  const p = await decodeVerifiedStudentPayload(req);
+  if (!p) return null;
+  const clean = (v, n) => sanitizeStr(String(v || ''), n);
   return {
-    uid: String(payload.sub),
-    phone: String(payload.phone || ''),
-    firstName: String(payload.firstName || ''),
-    lastName: String(payload.lastName || ''),
-    name: String(payload.name || `${payload.firstName || ''} ${payload.lastName || ''}`.trim()),
-    exp: payload.exp,
+    uid: String(p.sub),
+    provider: p.provider === 'google' ? 'google' : 'phone',
+    phone: clean(p.phone, 40),
+    email: clean(p.email, 160),
+    photoURL: clean(p.picture, 512),
+    firstName: clean(p.firstName, 60),
+    lastName: clean(p.lastName, 60),
+    displayName: clean(p.name, 120) || clean(p.phone, 40) || 'Élève',
+    iat: Number(p.iat) || 0,
+    exp: p.exp,
   };
 }
 
-export async function getStudentAuthStatus(req) {
-  const payload = await decodeVerifiedStudentPayload(req);
-  if (!payload) {
-    return { scope: 'student', authenticated: false, expiresAt: null, user: null };
+/** Identité d'une synchronisation : session du site d'abord, jeton Google ensuite. */
+export async function studentIdentity(req, body) {
+  const session = await verifyStudentRequest(req);
+  if (session?.provider === 'phone') return { fbUser: null, phoneUser: { ...session, name: session.displayName } };
+  if (session) {
+    return {
+      fbUser: { uid: session.uid, email: session.email, name: session.displayName, picture: session.photoURL, rawToken: '' },
+      phoneUser: null,
+    };
   }
-  return {
-    scope: 'student',
-    authenticated: true,
-    expiresAt: typeof payload.exp === 'number' ? payload.exp : null,
-    user: toPublicStudentUser(payload),
-  };
+  const token = extractFirebaseToken(req, body);
+  return { fbUser: token ? await verifyFirebaseIdToken(token) : null, phoneUser: null };
+}
+
+const publicUser = ({ iat, exp, ...user }) => user;
+
+/** État de la session au démarrage ; une session de plus d'un jour est prolongée. */
+export async function resumeStudentSession(req) {
+  const user = await verifyStudentRequest(req);
+  if (!user) return { user: null, expiresAt: null, issued: null };
+  const { step } = run({ op: 'account-session', iat: user.iat, exp: user.exp, now: Date.now() });
+  if (step !== 'renew') return { user: publicUser(user), expiresAt: user.exp, issued: null };
+  let current = publicUser(user);
+  if (user.provider === 'phone') {
+    const account = await getStudentAccountById(user.uid);
+    // Compte supprimé, ou mot de passe changé depuis l'ouverture de la session.
+    if (!account || Number(account.passwordAt) > user.iat) return { user: null, expiresAt: null, issued: null };
+    current = accountUser(account);
+  }
+  const issued = await issueStudentToken(current);
+  return { user: current, expiresAt: issued.expiresAt, issued };
 }
 
 export async function revokeStudentRequest(req) {
@@ -343,73 +378,79 @@ export async function revokeStudentRequest(req) {
   return true;
 }
 
-export async function registerStudentPhone({ phone, firstName, lastName, password, classId } = {}) {
-  const norm = normalizePhone(phone);
-  if (!norm) {
-    return { ok: false, status: 400, error: 'Numéro de téléphone invalide (ex. 06 12 34 56 78).' };
-  }
-  const fn = sanitizeStr(String(firstName || ''), 60);
-  const ln = sanitizeStr(String(lastName || ''), 60);
-  if (fn.length < 2 || ln.length < 2) {
-    return { ok: false, status: 400, error: 'Saisissez votre prénom et votre nom (2 caractères min.).' };
-  }
-  const pass = String(password || '');
-  if (pass.length < 6 || pass.length > 128) {
-    return { ok: false, status: 400, error: 'Choisissez un mot de passe d’au moins 6 caractères.' };
-  }
-  if (new Set(pass).size < 3) {
-    return { ok: false, status: 400, error: 'Mot de passe trop répétitif : utilisez au moins 3 caractères différents.' };
-  }
+const refuse = (status, code) => ({ ok: false, status, code });
 
-  const { salt, hash } = hashPasscode(pass);
-  const now = Date.now();
-  const record = {
-    studentId: norm.studentId,
-    phone: norm.normalized,
-    firstName: fn,
-    lastName: ln,
-    classId: sanitizeStr(String(classId || ''), 60),
-    salt,
-    hash,
-    createdAt: now,
-    updatedAt: now,
-  };
-  const created = await createStudentAccount(record);
-  if (!created.ok) {
-    return {
-      ok: false,
-      status: 409,
-      error: 'Un compte existe déjà avec ce numéro. Connectez-vous avec votre mot de passe.',
-    };
-  }
-  const issued = await issueStudentToken(record);
-  const user = toPublicStudentUser({
-    sub: record.studentId,
-    phone: record.phone,
-    firstName: record.firstName,
-    lastName: record.lastName,
-  });
-  return { ok: true, ...issued, user };
+/** Numéro d'une demande : `phone` sert aussi de clé au compteur d'essais. */
+export const readPhone = (raw) => run({ op: 'account-phone', phone: String(raw || '').slice(0, 40) });
+
+export const accountMessage = (code, lang, minutes = 0) =>
+  run({ op: 'account-message', code, lang: lang === 'ar' ? 'ar' : 'fr', minutes }).message;
+
+/** Première étape : ce numéro a-t-il déjà un compte ? */
+export async function lookupStudentPhone(num) {
+  if (!num.phone) return refuse(400, 'phone-invalid');
+  const account = await findStudentAccount(num.candidates);
+  if (!account && !num.registrable) return refuse(400, 'phone-invalid');
+  return { ok: true, exists: Boolean(account), phone: account?.phone || num.phone };
 }
 
-export async function authenticateStudentPhone({ phone, password } = {}) {
-  const norm = normalizePhone(phone);
+export async function authenticateStudentPhone(num, password) {
+  if (!num.phone) return refuse(400, 'phone-invalid');
   const pass = String(password || '');
-  if (!norm || !pass) {
-    return { ok: false, status: 400, error: 'Numéro de téléphone et mot de passe requis.' };
+  if (!pass) return refuse(400, 'password-required');
+  const account = await findStudentAccount(num.candidates);
+  if (!account) return refuse(404, 'no-account');
+  if (!verifyScrypt(pass, account.salt, account.hash)) return refuse(401, 'password-wrong');
+  const user = accountUser(account);
+  return { ok: true, created: false, user, ...(await issueStudentToken(user)) };
+}
+
+export async function registerStudentPhone(num, { firstName, lastName, password, classId } = {}) {
+  if (!num.phone) return refuse(400, 'phone-invalid');
+  const pass = String(password || '');
+  const existing = await findStudentAccount(num.candidates);
+  if (!existing) {
+    if (!num.registrable) return refuse(400, 'phone-invalid');
+    const checked = run({ op: 'account-register', firstName: String(firstName || ''), lastName: String(lastName || ''), password: pass });
+    if (checked.code) return refuse(400, checked.code);
+    const now = Date.now();
+    const record = {
+      studentId: studentIdOfPhone(num.phone),
+      phone: num.phone,
+      firstName: checked.firstName,
+      lastName: checked.lastName,
+      classId: sanitizeStr(String(classId || ''), 60),
+      ...hashPasscode(pass),
+      createdAt: now,
+      updatedAt: now,
+    };
+    if ((await createStudentAccount(record)).ok) {
+      const user = accountUser(record);
+      return { ok: true, created: true, user, ...(await issueStudentToken(user)) };
+    }
   }
-  const account = await getStudentAccountByPhone(norm.normalized);
-  if (!account || !verifyScrypt(pass, account.salt, account.hash)) {
-    return { ok: false, status: 401, error: 'Numéro de téléphone ou mot de passe incorrect.' };
-  }
-  const issued = await issueStudentToken(account);
-  const user = toPublicStudentUser({
-    sub: account.studentId,
-    phone: account.phone,
-    firstName: account.firstName,
-    lastName: account.lastName,
-  });
-  return { ok: true, ...issued, user };
+  // Demande répétée (réponse perdue, double appui) : le bon mot de passe ouvre le compte.
+  const back = await authenticateStudentPhone(num, pass);
+  return back.ok ? back : refuse(409, 'exists');
+}
+
+/** Échange la preuve donnée par Google contre une session du site : Google n'est plus appelé ensuite. */
+export async function authenticateStudentGoogle(req, body) {
+  const token = extractFirebaseToken(req, body);
+  const fb = token ? await verifyFirebaseIdToken(token) : null;
+  if (!fb) return refuse(401, 'google-failed');
+  const [firstName = '', ...rest] = fb.name.trim().split(/\s+/);
+  const user = {
+    uid: fb.uid,
+    provider: 'google',
+    phone: '',
+    email: fb.email,
+    photoURL: fb.picture,
+    firstName,
+    lastName: rest.join(' '),
+    displayName: fb.name || fb.email || 'Élève',
+  };
+  return { ok: true, created: false, user, ...(await issueStudentToken(user)) };
 }
 
 export async function revokeAdminRequest(req) {

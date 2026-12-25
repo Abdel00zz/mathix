@@ -1,14 +1,19 @@
 import {
+  accountMessage,
   authenticateAdminPasscode,
+  authenticateStudentGoogle,
   authenticateStudentPhone,
   buildStudentCookieHeader,
   checkAuthRateLimit,
   clearAuthFailures,
+  countLookup,
   getAuthStatus,
-  getStudentAuthStatus,
+  lookupStudentPhone,
+  readPhone,
   recordAuthFailure,
   refreshAdminToken,
   registerStudentPhone,
+  resumeStudentSession,
   revokeAdminRequest,
   revokeStudentRequest,
 } from './_auth.js';
@@ -19,6 +24,61 @@ import {
   setCommonHeaders,
 } from './_store.js';
 
+const sessionCookie = (req, issued) =>
+  buildStudentCookieHeader(req, issued.token, (issued.expiresAt - Date.now()) / 1000);
+
+/**
+ * Demandes d'un élève : `lookup` (ce numéro a-t-il un compte ?), `login`, `register`, `google`.
+ * Chaque refus porte un `code` stable ; l'écran affiche le message dans la langue de l'élève.
+ */
+async function studentPost(req, res, body, action) {
+  const num = action === 'google' ? { phone: '' } : readPhone(body?.phone);
+  const fail = (status, code, extra = {}) => {
+    const minutes = Math.ceil((extra.retryAfterSec || 0) / 60);
+    return res.status(status).json({ ok: false, code, minutes, error: accountMessage(code, body?.lang, minutes), ...extra });
+  };
+  const key = num.phone || 'google';
+  const rl = checkAuthRateLimit(req, key);
+  if (!rl.allowed) return fail(429, 'locked', { retryAfterSec: rl.retryAfterSec });
+
+  if (action === 'lookup') {
+    const retryAfterSec = countLookup(req);
+    if (retryAfterSec) return fail(429, 'locked', { retryAfterSec });
+    const found = await lookupStudentPhone(num);
+    if (!found.ok) return fail(found.status, found.code);
+    return res.status(200).json({ ok: true, scope: 'student', exists: found.exists, phone: found.phone });
+  }
+
+  const result = action === 'google' ? await authenticateStudentGoogle(req, body)
+    : action === 'register' ? await registerStudentPhone(num, body || {})
+      : await authenticateStudentPhone(num, body?.password);
+
+  if (!result.ok) {
+    if (result.code !== 'password-wrong' && result.code !== 'exists') return fail(result.status, result.code);
+    const count = recordAuthFailure(req, key);
+    if (count.retryAfterSec) return fail(429, 'locked', { retryAfterSec: count.retryAfterSec });
+    return fail(result.status, result.code, { remainingAttempts: count.remainingAttempts });
+  }
+
+  clearAuthFailures(req, key);
+  res.setHeader('Set-Cookie', sessionCookie(req, result));
+  await appendEvent(
+    result.created ? 'student-register' : 'student-login',
+    `${result.created ? 'Nouveau compte élève' : 'Connexion élève'} (${result.user.displayName})`,
+    'eleve'
+  );
+  return res.status(200).json({
+    ok: true,
+    backend: 'vercel',
+    persistence: persistenceMode,
+    scope: 'student',
+    created: result.created,
+    token: result.token,
+    expiresAt: result.expiresAt,
+    user: result.user,
+  });
+}
+
 export default async function handler(req, res) {
   setCommonHeaders(res);
   res.setHeader('Cache-Control', 'no-store');
@@ -28,12 +88,16 @@ export default async function handler(req, res) {
 
     if (req.method === 'GET') {
       if (queryScope === 'student') {
-        const st = await getStudentAuthStatus(req);
+        const { user, expiresAt, issued } = await resumeStudentSession(req);
+        if (issued) res.setHeader('Set-Cookie', sessionCookie(req, issued));
         return res.status(200).json({
           ok: true,
           backend: 'vercel',
           persistence: persistenceMode,
-          ...st,
+          scope: 'student',
+          authenticated: Boolean(user),
+          expiresAt,
+          user,
         });
       }
       const status = await getAuthStatus(req);
@@ -46,6 +110,11 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
+      const body = await parseJsonBody(req);
+      const scope = String(body?.scope || queryScope || 'admin');
+      const action = String(body?.action || 'login');
+      if (scope === 'student') return await studentPost(req, res, body, action);
+
       const rl = checkAuthRateLimit(req);
       if (!rl.allowed) {
         const mins = Math.ceil((rl.retryAfterSec || 60) / 60);
@@ -53,62 +122,6 @@ export default async function handler(req, res) {
           ok: false,
           error: `Accès temporairement bloqué. Réessayez dans ${mins} min.`,
           retryAfterSec: rl.retryAfterSec,
-        });
-      }
-
-      const body = await parseJsonBody(req);
-      const scope = String(body?.scope || queryScope || 'admin');
-      const action = String(body?.action || 'login');
-
-      if (scope === 'student') {
-        const result = action === 'register'
-          ? await registerStudentPhone({
-              phone: body?.phone,
-              firstName: body?.firstName,
-              lastName: body?.lastName,
-              password: body?.password,
-              classId: body?.classId,
-            })
-          : await authenticateStudentPhone({
-              phone: body?.phone,
-              password: body?.password,
-            });
-
-        if (!result.ok) {
-          if (result.status === 401) {
-            const fail = recordAuthFailure(req);
-            const bodyErr = {
-              ok: false,
-              error: result.error || 'Authentification refusée.',
-              remainingAttempts: fail.remainingAttempts,
-            };
-            if (fail.retryAfterSec) bodyErr.retryAfterSec = fail.retryAfterSec;
-            return res.status(401).json(bodyErr);
-          }
-          return res.status(result.status || 400).json({
-            ok: false,
-            error: result.error || 'Vérifiez vos informations.',
-          });
-        }
-
-        clearAuthFailures(req);
-        res.setHeader('Set-Cookie', buildStudentCookieHeader(req, result.token, 7 * 24 * 60 * 60));
-        await appendEvent(
-          action === 'register' ? 'student-register' : 'student-login',
-          action === 'register'
-            ? `Nouveau compte élève (${result.user?.displayName || 'Téléphone'})`
-            : `Connexion élève (${result.user?.displayName || 'Téléphone'})`,
-          'eleve'
-        );
-
-        return res.status(200).json({
-          ok: true,
-          backend: 'vercel',
-          persistence: persistenceMode,
-          scope: 'student',
-          token: result.token,
-          expiresAt: result.expiresAt,
-          user: result.user,
         });
       }
 

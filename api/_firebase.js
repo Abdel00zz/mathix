@@ -369,6 +369,21 @@ export async function fsSetDoc(docPath, data, { userToken = '', mergeFields = nu
   return fromFirestoreDoc(await res.json());
 }
 
+/** Crée un document. Rend `false` s'il existe déjà : deux créations simultanées ne s'écrasent pas. */
+export async function fsCreateDoc(docPath, data) {
+  const headers = await buildAuthHeaders('');
+  const url = withApiKey(`${getFsBase()}/${docPath}?currentDocument.exists=false`, headers);
+  const res = await fetch(url, {
+    method: 'PATCH',
+    headers,
+    body: JSON.stringify({ fields: toFirestoreFields(data) }),
+  });
+  if (res.ok) return true;
+  const txt = await res.text().catch(() => '');
+  if (res.status === 409 || /ALREADY_EXISTS|FAILED_PRECONDITION/.test(txt)) return false;
+  throw new Error(`Firestore CREATE HTTP ${res.status}: ${txt.slice(0, 180)}`);
+}
+
 /**
  * Requête optimisée pour le tableau de bord Admin : ne projette QUE le champ `summary`
  * des 60 élèves les plus récents (divise par ~15 la taille transférée).

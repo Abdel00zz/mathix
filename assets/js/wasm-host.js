@@ -2,17 +2,6 @@
 // All routing, state, rendering, LaTeX preprocessing, quiz grading, and studio logic live in Rust WASM.
 
 import {
-  getActiveGoogleUid,
-  getFreshFirebaseIdToken,
-  initStudentFirebase,
-  readPublicPlatformDirect,
-  scheduleDirectFirestoreWrite,
-  setDirectWriteGate,
-  triggerGoogleSignIn,
-  triggerGoogleSignOut,
-  writeStudentFirestoreDirect,
-} from './firebase-client.js';
-import {
   handlePwaButton,
   initOfflineKit,
   outboxClear,
@@ -167,6 +156,7 @@ const inFlightFetches = new Map();
 let adminToken = null;
 let adminTokenExpiresAt = 0;
 let studentToken = null;
+let sessionPending = false;
 let activeStudentUid = null;
 let lastSyncRev = 0;
 let lastStRev = 0;
@@ -175,12 +165,6 @@ let syncPollId = null;
 let pushTimerId = null;
 let pullInFlight = false;
 let pushInFlight = false;
-// Envoi `/api/sync` en cours : l'écriture Firestore directe l'attend pour ne pas
-// valider sa transaction pendant que le serveur réécrit le même document.
-let pushSettled = Promise.resolve();
-let settlePush = null;
-// Plafond de 8 s : un serveur muet ne doit jamais bloquer la sauvegarde directe.
-setDirectWriteGate(() => Promise.race([pushSettled, new Promise((r) => setTimeout(r, 8000))]));
 let pushRetryNeeded = false;
 // Envoi refusé (401/403) : la file attend la reconnexion de l'élève pour repartir.
 let authBlockedPush = false;
@@ -191,7 +175,7 @@ const pendingNamespaces = new Map();
 const ackedNamespaces = new Map();
 const pendingEvents = [];
 const sentEventKeys = new Set();
-let lastSettingsAuth = { googleUser: null, studentUser: null };
+let lastSettingsAuth = { account: null, expired: false };
 let settingsLookBefore = null;
 let storageFullWarned = false;
 
@@ -221,33 +205,29 @@ function renderSettingsGoogleBox(lang) {
   const gBox = document.getElementById('set-google-box');
   if (!gBox) return;
   const isAr = lang === 'ar';
-  const gu = lastSettingsAuth.googleUser;
-  const su = lastSettingsAuth.studentUser;
-  const active = (gu && gu.uid ? gu : null) || (su && su.uid ? su : null);
-  if (active) {
-    const isPhone = active.provider === 'phone' || (!!active.phone && !active.email);
-    const label = active.displayName || active.phone || active.email || (isAr ? 'حساب التلميذ' : 'Compte élève');
-    const sub = isPhone
-      ? `${isAr ? 'الهاتف' : 'Téléphone'} · ${active.phone || (isAr ? 'متزامن' : 'Synchronisé')}`
-      : active.email && active.displayName
-        ? active.email
-        : isAr ? 'متزامن عبر الإنترنت' : 'Synchronisé en ligne';
-    const outLbl = isAr ? 'خروج' : 'Déconnexion';
-    gBox.innerHTML =
-      '<span class="set-avatar" aria-hidden="true"></span>' +
-      '<div class="set-row__text"><span class="set-row__title ar-auto"></span><span class="set-row__sub ar-auto"></span></div>' +
-      `<button type="button" class="btn sm ar-auto" data-action="student-logout">${outLbl}</button>`;
-    gBox.querySelector('.set-avatar').textContent = (Array.from(String(label).trim())[0] || '•').toUpperCase();
-    gBox.querySelector('.set-row__title').textContent = label;
-    gBox.querySelector('.set-row__sub').textContent = sub;
-  } else {
-    const titleTxt = isAr ? 'حساب التلميذ' : 'Compte élève';
-    const subTxt = isAr ? 'الهاتف أو Google لحفظ تقدمك' : 'Téléphone ou Google, pour garder votre progression';
-    const btnTxt = isAr ? 'تسجيل الدخول' : 'Se connecter';
-    gBox.innerHTML =
-      `<div class="set-row__text"><span class="set-row__title ar-auto">${titleTxt}</span><span class="set-row__sub ar-auto">${subTxt}</span></div>` +
-      `<button type="button" class="btn sm ar-auto" data-action="go-login">${btnTxt}</button>`;
+  const { account, expired } = lastSettingsAuth;
+  let title = isAr ? 'حساب التلميذ' : 'Compte élève';
+  let sub = isAr ? 'الهاتف أو Google لحفظ تقدمك' : 'Téléphone ou Google, pour garder votre progression';
+  if (account) {
+    title = account.displayName || account.phone || account.email || title;
+    sub = expired
+      ? isAr ? 'انتهت الجلسة' : 'Session terminée'
+      : account.phone || account.email || (isAr ? 'متزامن عبر الإنترنت' : 'Synchronisé en ligne');
   }
+  const [action, label] = !account
+    ? ['go-login', isAr ? 'تسجيل الدخول' : 'Se connecter']
+    : expired
+      ? ['go-login', isAr ? 'سجل الدخول' : 'Se reconnecter']
+      : ['student-logout', isAr ? 'خروج' : 'Déconnexion'];
+  gBox.innerHTML =
+    (account ? '<span class="set-avatar" aria-hidden="true"></span>' : '') +
+    '<div class="set-row__text"><span class="set-row__title ar-auto"></span><span class="set-row__sub ar-auto"></span></div>' +
+    `<button type="button" class="btn sm ar-auto" data-action="${action}">${label}</button>`;
+  if (account) gBox.querySelector('.set-avatar').textContent = (Array.from(title.trim())[0] || '•').toUpperCase();
+  gBox.querySelector('.set-row__title').textContent = title;
+  const subEl = gBox.querySelector('.set-row__sub');
+  subEl.textContent = sub;
+  if (account?.phone && !expired) subEl.dir = 'ltr';
 }
 
 function syncStudentDialogsLang(isAr) {
@@ -458,22 +438,13 @@ function apiUrl(path) {
 
 function getEffectiveStudentId() {
   if (IS_ADMIN) return '';
-  return getActiveGoogleUid() || activeStudentUid || STUDENT_ID;
+  return activeStudentUid || STUDENT_ID;
 }
 
 function authHeaders(extra = {}) {
   const h = { ...extra };
   if (IS_ADMIN && adminToken) h.Authorization = `Bearer ${adminToken}`;
   else if (!IS_ADMIN && studentToken) h.Authorization = `Bearer ${studentToken}`;
-  return h;
-}
-
-async function buildStudentOrAdminHeaders(extra = {}) {
-  const h = authHeaders(extra);
-  if (!IS_ADMIN) {
-    const fbTok = await getFreshFirebaseIdToken();
-    if (fbTok) h['X-Firebase-Token'] = fbTok;
-  }
   return h;
 }
 
@@ -514,9 +485,6 @@ function queueCloudFromStorage(key, rawValue) {
       pendingNamespaces.set(ns, parsed);
       const urgent = ns === 'overrides' || ns === 'config' || ns === 'users';
       scheduleCloudPush(urgent ? 250 : 2800);
-      if (!IS_ADMIN) {
-        scheduleDirectFirestoreWrite(3500);
-      }
     }
   } catch {}
 }
@@ -545,7 +513,7 @@ function persistOutbox({ immediate = false } = {}) {
     const events = pendingEvents.slice(0, 20);
     const ownerId = getOutboxOwnerId();
     const studentId = IS_ADMIN ? '' : ownerId;
-    const anonymous = !IS_ADMIN && !studentToken && !getActiveGoogleUid() && /^st-[0-9a-f]{16}$/.test(studentId);
+    const anonymous = !IS_ADMIN && !activeStudentUid && /^st-[0-9a-f]{16}$/.test(studentId);
     outboxSave(OUTBOX_SCOPE, {
       ownerId,
       opId: activeInFlightBatch?.opId || retryBatch?.opId || '',
@@ -622,7 +590,7 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
   const effStudentId = getEffectiveStudentId();
   const body = IS_ADMIN
     ? { scope: 'admin', opId, namespaces, events }
-    : { scope: 'student', opId, studentId: effStudentId, sincePub, namespaces, events };
+    : { scope: 'student', opId, studentId: effStudentId, sincePub, resetAt: knownResetAt(), namespaces, events };
   const serialized = JSON.stringify(body);
   // Chrome/Edge rejettent silencieusement `keepalive: true` au-delà de 64 Ko
   const safeKeepalive = Boolean(keepalive && serialized.length < 58000);
@@ -631,10 +599,8 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
   persistOutbox({ immediate: true });
 
   pushInFlight = true;
-  settlePush?.();
-  ({ promise: pushSettled, resolve: settlePush } = Promise.withResolvers());
   try {
-    const headers = await buildStudentOrAdminHeaders({ 'Content-Type': 'application/json' });
+    const headers = authHeaders({ 'Content-Type': 'application/json' });
     const res = await fetch(apiUrl('api/sync'), {
       method: 'POST',
       headers,
@@ -653,8 +619,8 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
           adminToken = null;
           adminTokenExpiresAt = 0;
           send({ op: 'auth-result', ok: false, error: 'Session expirée. Reconnectez-vous.' });
-        } else if (notifyError) {
-          showToast('Session expirée : reconnectez-vous pour synchroniser vos progrès.', 'warn');
+        } else {
+          checkStudentSession();
         }
         return false;
       }
@@ -706,8 +672,6 @@ async function flushCloudPush({ keepalive = false, notifyError = false } = {}) {
     return false;
   } finally {
     pushInFlight = false;
-    settlePush?.();
-    settlePush = null;
     if (pushRetryNeeded || (pendingNamespaces.size > 0 && !keepalive)) {
       const hadRetry = pushRetryNeeded;
       pushRetryNeeded = false;
@@ -736,7 +700,7 @@ async function pullCloudSync({ force = false, manual = false } = {}) {
       qs.set('studentId', getEffectiveStudentId());
       qs.set('stSince', String(force ? 0 : lastStRev));
     }
-    const headers = await buildStudentOrAdminHeaders();
+    const headers = authHeaders();
     const res = await fetch(`${apiUrl('api/sync')}?${qs.toString()}`, {
       method: 'GET',
       headers,
@@ -877,78 +841,152 @@ async function runAuthRefresh(manual = false) {
   }
 }
 
-async function runStudentPhoneAuth({ action, phone, firstName, lastName, password, classId }) {
-  if (IS_ADMIN || location.protocol === 'file:') {
-    send({
-      op: 'student-phone-auth-result',
-      ok: false,
-      error: 'Connexion par téléphone disponible uniquement sur le serveur de l’application.',
-    });
-    return;
-  }
+/** Demande au serveur des comptes. Rend toujours un `code` en cas de refus. */
+async function askAccount(method, body) {
+  if (location.protocol === 'file:' || navigator.onLine === false) return { ok: false, code: 'offline' };
   try {
     const res = await fetch(apiUrl('api/auth?scope=student'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        scope: 'student',
-        action: action || 'login',
-        phone,
-        firstName,
-        lastName,
-        password,
-        classId,
-      }),
+      method,
+      headers: authHeaders(body ? { 'Content-Type': 'application/json' } : {}),
+      body: body && JSON.stringify({ scope: 'student', ...body }),
       cache: 'no-store',
+      signal: AbortSignal.timeout?.(20_000),
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.ok || !data.user) {
-      send({
-        op: 'student-phone-auth-result',
-        ok: false,
-        error: data.error || 'Numéro ou mot de passe incorrect.',
-      });
-      return;
-    }
-    studentToken = data.token || null;
-    activeStudentUid = data.user.uid || null;
-    lastSyncRev = 0;
-    lastStRev = 0;
-    send({
-      op: 'student-phone-auth-result',
-      ok: true,
-      user: data.user,
-    });
-    resumeBlockedPush();
+    return res.ok && data.ok ? data : { ok: false, code: data.code || 'server', minutes: data.minutes };
   } catch {
-    send({
-      op: 'student-phone-auth-result',
-      ok: false,
-      error: 'Serveur d’authentification inaccessible.',
-    });
+    return { ok: false, code: navigator.onLine === false ? 'offline' : 'server' };
   }
 }
 
-async function runStudentSessionRestore() {
-  if (IS_ADMIN || location.protocol === 'file:') return;
+/** Le compte connecté change : la file d'envoi de l'élève précédent ne part pas sous ce nom. */
+function setStudentUid(uid) {
+  if (activeStudentUid && activeStudentUid !== uid) {
+    pendingNamespaces.clear();
+    pendingEvents.length = 0;
+    retryBatch = null;
+    persistOutbox({ immediate: true });
+  }
+  if (activeStudentUid !== uid) {
+    ackedNamespaces.clear();
+    lastStRev = 0;
+  }
+  activeStudentUid = uid;
+}
+
+async function openStudentAccount(data, extra = {}) {
+  studentToken = data.token || null;
+  setStudentUid(data.user.uid);
+  await send({ op: 'account-result', ok: true, user: data.user, created: !!data.created, ...extra });
+  authBlockedPush = false;
+  pushFailureCount = 0;
+  if (pendingNamespaces.size || pendingEvents.length) scheduleCloudPush(600);
+}
+
+async function runAccountRequest({ type, ...request }) {
+  const data = await askAccount('POST', request);
+  if (data.user?.uid) await openStudentAccount(data);
+  else send({ op: 'account-result', ...data });
+}
+
+// Module Google : fichier du site, chargé quand l'écran de connexion s'ouvre pour que la
+// fenêtre parte directement du clic. Un échec de chargement n'est pas gardé en mémoire.
+let googleModule = null;
+function loadGoogle() {
+  googleModule ??= import(__ENTREE_G__).catch((err) => {
+    googleModule = null;
+    throw err;
+  });
+  return googleModule;
+}
+
+async function runGoogleSignIn() {
+  const refuse = (code) => send({ op: 'account-result', ok: false, code });
+  // Google refuse les navigateurs intégrés aux applications (Facebook, Instagram, TikTok…).
+  if (/FBAN|FBAV|Instagram|musical_ly|TikTok|Snapchat|; wv\)/i.test(navigator.userAgent)) return refuse('google-app');
+  // La fenêtre de Google met l'app en arrière-plan : aucun remplacement pendant ce temps.
+  holdUpdate(10 * 60 * 1000);
+  let result;
   try {
-    const res = await fetch(apiUrl('api/auth?scope=student'), {
-      headers: authHeaders(),
-      cache: 'no-store',
-    });
-    if (!res.ok) return;
-    const data = await res.json().catch(() => ({}));
-    if (data?.authenticated && data.user?.uid) {
-      activeStudentUid = data.user.uid;
-      send({
-        op: 'student-phone-auth-result',
-        ok: true,
-        silent: true,
-        user: data.user,
-      });
-      resumeBlockedPush();
+    result = await (await loadGoogle()).ouvrir(document.documentElement.lang === 'ar' ? 'ar' : 'fr');
+  } catch {
+    return refuse(navigator.onLine === false ? 'offline' : 'google-failed');
+  }
+  if (!result.preuve) return refuse(result.code);
+  return runAccountRequest({ action: 'google', firebaseIdToken: result.preuve });
+}
+
+let sessionCheck = null;
+/**
+ * Demande au serveur qui est connecté. Seule une réponse claire change quelque chose :
+ * une panne ou l'absence de réseau laisse l'élève connecté et retente au retour du réseau.
+ */
+function checkStudentSession() {
+  if (IS_ADMIN || location.protocol === 'file:') return null;
+  sessionCheck ??= (async () => {
+    let data = await askAccount('GET');
+    sessionPending = !data.ok;
+    if (!data.ok) return;
+    if (!data.user && storedAccount()?.provider === 'google') {
+      // Compte Google ouvert par une ancienne version : on l'échange une fois, sans rien demander.
+      const token = await loadGoogle().then((g) => g.reprendre()).catch(() => null);
+      if (token) data = await askAccount('POST', { action: 'google', firebaseIdToken: token });
     }
-  } catch {}
+    if (data.user?.uid) await openStudentAccount(data, { silent: true });
+    else if (activeStudentUid) await send({ op: 'account-result', ok: false, silent: true, code: 'session-expired' });
+  })().finally(() => {
+    sessionCheck = null;
+  });
+  return sessionCheck;
+}
+
+function storedAccount() {
+  try {
+    const user = JSON.parse(localStorage.getItem('mathplus:student-user') || 'null');
+    return user?.uid ? user : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Remise à zéro déjà connue ici ; `undefined` si ce compte n'a jamais été synchronisé. */
+function knownResetAt() {
+  try {
+    const raw = localStorage.getItem('mathplus:reset-at');
+    return raw === null ? undefined : Number(raw) || 0;
+  } catch {
+    return undefined;
+  }
+}
+
+// Même étape redessinée (langue, couleurs) : ce que l'élève a déjà écrit reste.
+function captureLogin(root) {
+  const page = root.querySelector?.('#login-page');
+  return page && { step: page.dataset.step, values: Object.fromEntries(new FormData(page.querySelector('.login-form'))) };
+}
+function restoreLogin(root, saved) {
+  const page = root.querySelector?.('#login-page');
+  if (!saved || page?.dataset.step !== saved.step) return;
+  for (const input of page.querySelectorAll('.login-form input')) if (saved.values[input.name]) input.value = saved.values[input.name];
+}
+
+/** Message et bouton de l'écran de connexion, sans reconstruire la page. */
+function applyLoginStatus({ busy, error, field }) {
+  const page = document.getElementById('login-page');
+  if (!page) return;
+  const err = page.querySelector('#login-err');
+  err.textContent = error || '';
+  err.hidden = !error;
+  page.querySelector('.login-form').toggleAttribute('aria-busy', !!busy);
+  for (const btn of page.querySelectorAll('.login-submit, .login-google')) btn.disabled = !!busy;
+  for (const input of page.querySelectorAll('.login-form input')) input.removeAttribute('aria-invalid');
+  if (busy || !error) return;
+  const names = field === 'firstName' ? ['firstName', 'lastName'] : [field];
+  const inputs = names.map((n) => page.querySelector(`input[name="${n}"]`)).filter(Boolean);
+  const target = inputs.find((i) => i.value.trim().length < 2) || inputs[0];
+  target?.setAttribute('aria-invalid', 'true');
+  target?.focus();
+  if (target?.type === 'password') target.select();
 }
 
 async function fetchHealth() {
@@ -1389,8 +1427,8 @@ function markUserActivity() {
 
 // ── Scène de la page de connexion ──
 // Connexion : lignes de crête (scène « ridges ») ; inscription : rosace (« rings »).
-// Fondu enchaîné entre les deux quand on change d'onglet (moteur : stage.js).
-const loginStage = { m: -1, mode: null, introAt: null, stop: null };
+// Fondu enchaîné entre les deux quand on change d'étape (moteur : stage.js).
+const loginStage = { m: -1, step: null, introAt: null, stop: null };
 function mountLoginStage(root = document) {
   const page = root.querySelector?.('#login-page') || (root.id === 'login-page' ? root : null);
   if (!page) return;
@@ -1410,23 +1448,20 @@ function mountLoginStage(root = document) {
     page.style.setProperty('--lg-el', `${Math.round(introEl)}ms`);
   }
 
-  // Onglets : la pastille glisse depuis l'ancienne position (le DOM est reconstruit).
-  const prevMode = loginStage.mode;
-  loginStage.mode = mode;
-  if (prevMode && prevMode !== mode && !reduce) {
-    const pill = page.querySelector('.login-pill');
-    const rtl = getComputedStyle(page).direction === 'rtl';
-    const shift = (to) => (to === 'register' ? (rtl ? '-100%' : '100%') : '0%');
-    pill?.animate([{ transform: `translateX(${shift(prevMode)})` }, { transform: `translateX(${shift(mode)})` }], {
-      duration: 460,
-      easing: 'cubic-bezier(.5, 1.3, .4, 1)',
-    });
-    for (const el of page.querySelectorAll('.login-title, .login-lead, .login-submit > span')) {
+  // Changement d'étape : le titre et le texte se remplacent en douceur.
+  const step = page.dataset.step;
+  if (loginStage.step && loginStage.step !== step && !reduce) {
+    for (const el of page.querySelectorAll('.login-title, .login-lead, .login-form')) {
       el.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], {
         duration: 320,
         easing: 'cubic-bezier(.22, 1, .36, 1)',
       });
     }
+  }
+  loginStage.step = step;
+  // La fenêtre de Google doit partir du clic : son module est prêt avant.
+  if (page.querySelector('.login-google') && location.protocol !== 'file:') {
+    (window.requestIdleCallback || setTimeout)(() => loadGoogle().catch(() => {}));
   }
 
   const target = mode === 'register' ? 1 : 0;
@@ -1558,6 +1593,7 @@ function startCloudHeartbeat() {
     if (IS_ADMIN && adminToken && adminTokenExpiresAt > 0 && adminTokenExpiresAt - Date.now() < 30 * 60 * 1000) {
       runAuthRefresh(false);
     }
+    if (sessionPending) checkStudentSession();
     if (pendingNamespaces.size > 0 || pendingEvents.length > 0) {
       flushCloudPush({ keepalive: false });
       return;
@@ -2513,7 +2549,7 @@ function deferZoneMath(zones) {
 // Fiche « Révision express » : KaTeX avec les macros de l'app, événements vers le moteur.
 const EXPRESS_HOST = {
   send: (payload) => send(payload),
-  profileId: () => activeStudentUid || getActiveGoogleUid() || '',
+  profileId: () => activeStudentUid || '',
   tex(tex, display = false) {
     if (typeof window.katex === 'undefined') return null;
     try {
@@ -4089,6 +4125,7 @@ function runEffects(effects) {
           if (navKind === 'none') quickNavAt = -1e9;
           releaseLoader(target, { hold: navKind === 'none' && !quick, pret: imagesPretes });
           const typing = navKind === 'none' ? captureTyping(target) : null;
+          const login = captureLogin(target);
           const scrolls = navKind === 'none' ? captureScrollKeys(target) : null;
           const prevXpSec = IS_ADMIN && navKind === 'none' ? studioReadExpressSection(target.querySelector('.st-pane--preview')) : null;
           target.innerHTML = e.html || '';
@@ -4112,6 +4149,7 @@ function runEffects(effects) {
           syncLessonScrollUI();
           syncQuizMotion();
           markStepProgress(target);
+          restoreLogin(target, login);
           mountLoginStage(target);
           mountLoaders(target);
           pleinEcran();
@@ -4451,47 +4489,32 @@ function runEffects(effects) {
       }
       case 'cloud-sync-now': {
         (async () => {
-          if (!IS_ADMIN && getActiveGoogleUid()) {
-            await writeStudentFirestoreDirect({ stRevHint: lastStRev, force: false });
-          }
           await flushCloudPush({ keepalive: false });
           await pullCloudSync({ force: true, manual: true });
         })();
         break;
       }
-      case 'student-phone-auth': {
-        runStudentPhoneAuth(e);
+      case 'account-request': {
+        runAccountRequest(e);
         break;
       }
-      case 'student-logout': {
-        if (!IS_ADMIN) {
-          const setDlg = document.getElementById('set');
-          if (setDlg?.open) setDlg.close('cancel');
-          const headers = authHeaders();
-          studentToken = null;
-          activeStudentUid = null;
-          lastStRev = 0;
-          retryBatch = null;
-          pendingNamespaces.clear();
-          if (location.protocol !== 'file:') {
-            fetch(apiUrl('api/auth?scope=student'), { method: 'DELETE', headers, cache: 'no-store' }).catch(() => {});
-          }
-          if (getActiveGoogleUid()) {
-            triggerGoogleSignOut({ onToast: showToast });
-          } else {
-            showToast('Déconnecté (données locales conservées)', 'ok');
-          }
+      case 'account-google': {
+        runGoogleSignIn();
+        break;
+      }
+      case 'login-status': {
+        applyLoginStatus(e);
+        break;
+      }
+      case 'account-logout': {
+        const google = e.provider === 'google';
+        const token = authHeaders();
+        studentToken = null;
+        setStudentUid(null);
+        if (location.protocol !== 'file:') {
+          fetch(apiUrl('api/auth?scope=student'), { method: 'DELETE', headers: token, cache: 'no-store' }).catch(() => {});
         }
-        break;
-      }
-      case 'firebase-google-login': {
-        // La fenêtre de Google met l'app en arrière-plan : aucun remplacement pendant ce temps.
-        holdUpdate(10 * 60 * 1000);
-        if (!IS_ADMIN) triggerGoogleSignIn({ onToast: showToast });
-        break;
-      }
-      case 'firebase-google-logout': {
-        if (!IS_ADMIN) triggerGoogleSignOut({ onToast: showToast });
+        if (google) loadGoogle().then((g) => g.fermer()).catch(() => {});
         break;
       }
       case 'cloud-reset': {
@@ -4499,9 +4522,8 @@ function runEffects(effects) {
           (async () => {
             retryBatch = null;
             pendingNamespaces.clear();
-            await writeStudentFirestoreDirect({ stRevHint: lastStRev, force: true, reset: true });
-            const headers = await buildStudentOrAdminHeaders({ 'Content-Type': 'application/json' });
-            await fetch(apiUrl('api/sync'), {
+            const headers = authHeaders({ 'Content-Type': 'application/json' });
+            const res = await fetch(apiUrl('api/sync'), {
               method: 'POST',
               headers,
               body: JSON.stringify({
@@ -4511,7 +4533,9 @@ function runEffects(effects) {
                 namespaces: {},
               }),
               cache: 'no-store',
-            }).catch(() => {});
+            }).catch(() => null);
+            const data = res?.ok ? await res.json().catch(() => null) : null;
+            if (data?.student) send({ op: 'cloud-sync-apply', student: data.student });
           })();
         }
         break;
@@ -4709,10 +4733,7 @@ function runEffects(effects) {
         const r = form.querySelector(`input[name="th"][value="${th}"]`);
         if (r) r.checked = true;
         const lang = p.lang === 'ar' ? 'ar' : 'fr';
-        lastSettingsAuth = {
-          googleUser: e.googleUser || null,
-          studentUser: e.studentUser || null,
-        };
+        lastSettingsAuth = { account: e.account || null, expired: !!e.sessionExpired };
         syncStudentDialogsLang(lang === 'ar');
         const clsSel = document.getElementById('set-class-select');
         if (clsSel instanceof HTMLSelectElement) {
@@ -6010,6 +6031,11 @@ function bindEvents() {
 
   window.addEventListener('storage', (ev) => {
     if (ev.key && ev.key.startsWith('mathplus:')) {
+      // Entrée ou sortie dans un autre onglet : celui-ci change de compte avec lui.
+      if (ev.key === 'mathplus:student-user' && !IS_ADMIN) {
+        studentToken = null;
+        setStudentUid(storedAccount()?.uid || null);
+      }
       send({ op: 'storage-sync', key: ev.key, value: ev.newValue });
     }
   });
@@ -6045,6 +6071,7 @@ function bindEvents() {
   });
 
   window.addEventListener('online', () => {
+    if (sessionPending) checkStudentSession();
     flushCloudPush({ keepalive: false }).finally(() => pullCloudSync({ force: false, manual: false }));
   });
 }
@@ -6101,48 +6128,12 @@ async function boot() {
   await send(initPayload);
 
   if (!IS_ADMIN) {
-    try {
-      const cachedSu = storage['mathplus:student-user'] ? JSON.parse(storage['mathplus:student-user']) : null;
-      if (cachedSu?.uid) activeStudentUid = String(cachedSu.uid);
-    } catch {}
+    activeStudentUid = storedAccount()?.uid || null;
     restoreOutbox();
-    runStudentSessionRestore();
-    // Initialise Firebase Auth (Google Élève) + lecture/écriture directe Firestore
-    initStudentFirebase({
-      syncEngine: send,
-      onAuthState: (user) => {
-        send({ op: 'student-auth-state', user });
-      },
-      onStudentMerged: (data) => {
-        if (typeof data.stRev === 'number') lastStRev = Math.max(lastStRev, data.stRev);
-        if (typeof data.pubRev === 'number') lastSyncRev = Math.max(lastSyncRev, data.pubRev);
-        send({
-          op: 'cloud-sync-apply',
-          overrides: data.overrides,
-          config: data.config,
-          student: data.student,
-          manual: false,
-        });
-        // Rafraîchit le résumé dans Redis / Admin via /api/sync
-        flushCloudPush({ keepalive: false });
-      },
-      onToast: showToast,
-    });
+    checkStudentSession();
     // Premier pull immédiat non bloquant + heartbeat visible-only (publications Studio en temps réel)
     (async () => {
       await pullCloudSync({ force: true, manual: false });
-      if (lastSyncRev === 0) {
-        const pub = await readPublicPlatformDirect({ force: false });
-        if (pub?.exists && pub.pubRev > lastSyncRev) {
-          lastSyncRev = pub.pubRev;
-          send({
-            op: 'cloud-sync-apply',
-            overrides: pub.overrides,
-            config: pub.config,
-            manual: false,
-          });
-        }
-      }
       startCloudHeartbeat();
     })();
   }

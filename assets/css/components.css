@@ -2906,39 +2906,6 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
 }
 .login-card { --planche: var(--lg-sheet); --marge: var(--lg-stage); }
 
-.login-tabs {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin-bottom: 16px;
-  background: var(--lg-field);
-  box-shadow: var(--lg-creux);
-}
-.login-pill {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: 50%;
-  background: var(--lg-sheet);
-  box-shadow: var(--lg-pose);
-}
-.login-screen[data-mode="register"] .login-pill { transform: translateX(100%); }
-:root[dir="rtl"] .login-screen[data-mode="register"] .login-pill { transform: translateX(-100%); }
-.login-tab {
-  position: relative;
-  z-index: 1;
-  min-height: 44px;
-  padding: 6px 2px;
-  white-space: nowrap;
-  border: 0;
-  background: none;
-  font: 500 14px var(--sans);
-  color: var(--lg-mut);
-  cursor: pointer;
-  transition: color .3s;
-}
-.login-tab[aria-selected="true"] { color: var(--lg-ink); font-weight: 600; }
-
 .login-err {
   margin: 0 0 14px;
   padding: 9px 12px;
@@ -2946,12 +2913,47 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   color: light-dark(#a51d1d, #ff8a8a);
   font-size: 13.5px;
   font-weight: 500;
+  text-wrap: pretty;
 }
+.login-err[hidden] { display: none; }
+
+/* Numéro déjà donné : rappelé avec « Changer » sur les écrans suivants. */
+.login-who {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding-inline: 13px 5px;
+  background: var(--lg-field);
+  box-shadow: var(--lg-creux);
+}
+.login-who input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.login-who-num { font: 600 16px var(--sans); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.login-link {
+  padding: 11px 8px;
+  border: 0;
+  background: none;
+  color: var(--lg-acc);
+  font: 600 13.5px var(--sans);
+  cursor: pointer;
+}
+.login-help { margin-top: 5px; text-align: center; }
+.login-help > summary { width: max-content; margin-inline: auto; list-style: none; }
+.login-help > summary::-webkit-details-marker { display: none; }
+.login-help > p { margin: 0 0 10px; color: var(--lg-mut); font-size: 13px; line-height: 1.45; text-wrap: pretty; }
 
 .login-form { display: grid; gap: 11px; }
 .login-name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .login-fld { display: grid; gap: 5px; min-width: 0; }
-.login-fld > span:first-child { font-size: 12.5px; font-weight: 600; color: var(--lg-ink); }
+.login-fld > :is(span, label):first-child { font-size: 12.5px; font-weight: 600; color: var(--lg-ink); }
 .login-fld input {
   -webkit-appearance: none;
   appearance: none;
@@ -2972,6 +2974,7 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   background: var(--lg-sheet);
   box-shadow: inset 0 0 0 1.5px var(--lg-acc), 0 0 0 3px var(--lg-focus);
 }
+.login-fld input[aria-invalid] { box-shadow: inset 0 0 0 1.5px var(--lg-red); }
 .login-pass { position: relative; display: block; }
 .login-pass input { padding-inline-end: 50px; }
 .login-eye {
@@ -3020,6 +3023,16 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
 .login-submit:is(:active, :disabled) { color: var(--lg-cta-on, #fff); }
 .login-submit:active:not(:disabled) { transform: scale(.985); }
 .login-submit:disabled { cursor: progress; }
+/* Attente : une barre court au bas du bouton, le texte ne change pas. */
+.login-submit::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, currentcolor, transparent);
+  opacity: 0;
+}
+.login-form[aria-busy] .login-submit::after { opacity: .85; }
 
 .login-sep {
   margin: 7px 0;
@@ -3046,6 +3059,8 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   transition: transform .2s, background-color .2s;
 }
 .login-google:active { transform: scale(.98); }
+.login-google:disabled { opacity: .55; cursor: progress; }
+.login-google.is-first { box-shadow: inset 0 0 0 1.5px var(--lg-acc); }
 .login-guest {
   display: block;
   width: max-content;
@@ -3057,7 +3072,7 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   font: 500 13.5px var(--sans);
   cursor: pointer;
 }
-:is(.login-tab, .login-eye, .login-submit, .login-google, .login-guest):focus-visible {
+:is(.login-link, .login-eye, .login-submit, .login-google, .login-guest):focus-visible {
   outline: 2px solid var(--lg-acc);
   outline-offset: 2px;
 }
@@ -3120,10 +3135,10 @@ table.data tr:hover td { background: light-dark(rgba(15, 23, 42, 0.025), rgba(25
   .login-screen.is-intro .mx-glyph-dot { animation: mx-drop .9s calc(1.15s - var(--lg-el, 0ms)) cubic-bezier(.3, 0, .3, 1) both; }
   .login-screen.is-intro .login-eyebrow { animation: mx-tag 1.1s calc(1.25s - var(--lg-el, 0ms)) ease-out both; }
   .login-screen.is-intro .login-card { animation: lg-rise .7s calc(.25s - var(--lg-el, 0ms)) cubic-bezier(.2, .8, .2, 1) both; }
-  .login-screen:not(.is-intro) .login-name-row { animation: lg-reveal .45s cubic-bezier(.22, 1, .36, 1) both; }
+  .login-form[aria-busy] .login-submit::after { animation: lg-attente 1.1s ease-in-out infinite; }
 }
 @keyframes lg-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-@keyframes lg-reveal { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes lg-attente { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 
 @media (max-width: 480px) {
   .google-auth-btn span {

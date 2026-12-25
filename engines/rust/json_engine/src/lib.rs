@@ -5,9 +5,11 @@
 //! - [`helpers`]     : validation de champs, comptage math, normalisation et `excerpt` UTF-8 sûr.
 //! - [`schemas`]     : validation des 5 schémas (`manifest`, `class`, `exercise`, `quiz`, `revision`).
 //! - [`index_stats`] : indexation structurelle et agrégation statistique.
+//! - [`account`]     : comptes élèves (numéro, inscription, session, messages).
 //! - [`catalogue`]   : listes d'une classe (manifestes, problèmes) reprises de ses fichiers.
 //! - [`studio`]      : détection de type, audit qualité, diff structuré et formatage Studio Admin.
 
+pub mod account;
 pub mod catalogue;
 pub mod domain;
 pub mod exercise;
@@ -62,6 +64,7 @@ pub fn dispatch(input: &str) -> String {
             "engine": "json",
             "merged": pedagogy::merge_signals_value(parsed.get("local"), parsed.get("remote")),
         }).to_string(),
+        _ if op.starts_with("account-") => return account::op_account(op, &parsed).to_string(),
         "merge-progress" => return exercise::op_merge_progress(&parsed).to_string(),
         "merge-overrides" => return exercise::op_merge_overrides(&parsed).to_string(),
         "summarize-student" => {

@@ -10,6 +10,7 @@
  *                           - `students/{uid}`       (1 doc CRDT par élève connecté via Google Auth)
  */
 
+import { createHash } from 'node:crypto';
 import {
   STUDENT_NS,
   VALID_NS,
@@ -22,6 +23,7 @@ import {
   summarizeStudent,
 } from './_crdt.js';
 import {
+  fsCreateDoc,
   fsDeleteDoc,
   fsGetDoc,
   fsQueryStudentSummaries,
@@ -59,6 +61,7 @@ const K_EVENTS = `${P}events`;
 const K_STUDENTS_META = `${P}students_meta`;
 const K_ST_REV = `${P}st_rev`;
 const K_STUDENT_ACCOUNTS = `${P}student_accounts`;
+const K_ACCOUNTS = `${P}accounts`;
 const K_TOKEN_SECRET = `${P}token_secret`;
 
 const MAX_EVENTS = 200;
@@ -247,98 +250,117 @@ export async function pingStore() {
   };
 }
 
-/* ── Comptes élèves (Téléphone + Nom + Prénom + Mot de passe) ───────────── */
+/* ── Comptes élèves (téléphone + mot de passe) ─────────────────────────────
+ * Un document par compte : `student_accounts/{studentId}`, créé seulement s'il n'existe pas.
+ * L'ancien stockage rangeait tous les comptes dans un champ de `platform_admin/state`, relu puis
+ * réécrit en entier : deux inscriptions simultanées en perdaient une. On le lit encore, et un
+ * compte retrouvé là passe dans son propre document à la première modification.
+ * Une panne de lecture ou d'écriture remonte toujours : « compte introuvable » doit être vrai.
+ */
 
-async function readStudentAccountsMap({ force = false } = {}) {
-  if (getKvConfig().enabled) {
-    const raw = await kvCmd(['GET', K_STUDENT_ACCOUNTS]);
-    const parsed = safeJsonParse(raw, null);
-    if (isPlainObject(parsed)) {
-      mem.studentAccounts = parsed;
-      return parsed;
-    }
-  }
+const accountPath = (studentId) => `student_accounts/${studentId}`;
+export const studentIdOfPhone = (phone) =>
+  `st-p-${createHash('sha256').update(phone).digest('hex').slice(0, 16)}`;
+
+async function legacyAccounts() {
   if (isServiceAccountConfigured()) {
-    const st = await readFirestoreAdminState({ force });
-    if (isPlainObject(st?.studentAccounts)) {
-      mem.studentAccounts = { ...(mem.studentAccounts || {}), ...st.studentAccounts };
-      return mem.studentAccounts;
-    }
+    const state = await fsGetDoc('platform_admin/state');
+    return isPlainObject(state?.studentAccounts) ? state.studentAccounts : {};
   }
-  return isPlainObject(mem.studentAccounts) ? mem.studentAccounts : {};
+  if (getKvConfig().enabled) return safeJsonParse(await kvCmd(['GET', K_STUDENT_ACCOUNTS]), {}) || {};
+  return {};
 }
 
-export async function getStudentAccountByPhone(normalizedPhone) {
-  if (!normalizedPhone) return null;
-  const map = await readStudentAccountsMap({ force: false });
-  if (isPlainObject(map[normalizedPhone])) return map[normalizedPhone];
-  // Force-refresh once if not in L1 cache (multi-instance / cold start safety)
-  const fresh = await readStudentAccountsMap({ force: true });
-  return isPlainObject(fresh[normalizedPhone]) ? fresh[normalizedPhone] : null;
+async function readAccount(studentId) {
+  if (isServiceAccountConfigured()) return fsGetDoc(accountPath(studentId));
+  if (getKvConfig().enabled) return safeJsonParse(await kvCmd(['HGET', K_ACCOUNTS, studentId]), null);
+  return mem.studentAccounts[studentId] || null;
 }
 
+async function writeAccount(record) {
+  const id = record.studentId;
+  if (isServiceAccountConfigured()) await fsSetDoc(accountPath(id), record);
+  else if (getKvConfig().enabled) await kvCmd(['HSET', K_ACCOUNTS, id, JSON.stringify(record)]);
+  else mem.studentAccounts[id] = record;
+  return record;
+}
+
+/** Cherche un compte par ses écritures possibles du numéro (la forme actuelle d'abord). */
+export async function findStudentAccount(phones) {
+  for (const phone of phones) {
+    const found = await readAccount(studentIdOfPhone(phone));
+    if (found) return found;
+  }
+  const old = await legacyAccounts();
+  for (const phone of phones) if (isPlainObject(old[phone])) return old[phone];
+  return null;
+}
+
+export async function getStudentAccountById(studentId) {
+  if (!/^st-p-[0-9a-f]{16}$/.test(String(studentId || ''))) return null;
+  const found = await readAccount(studentId);
+  if (found) return found;
+  return Object.values(await legacyAccounts()).find((rec) => rec?.studentId === studentId) || null;
+}
+
+/** Crée le compte ; `ok: false` seulement si le numéro en a déjà un. */
 export async function createStudentAccount(record) {
-  const phone = record?.phone;
-  if (!phone) return { ok: false, reason: 'invalid' };
-  const map = { ...(await readStudentAccountsMap({ force: true })) };
-  if (isPlainObject(map[phone])) {
-    return { ok: false, reason: 'duplicate' };
+  const { studentId, phone } = record;
+  let created;
+  if (isServiceAccountConfigured()) created = await fsCreateDoc(accountPath(studentId), record);
+  else if (getKvConfig().enabled) created = Number(await kvCmd(['HSETNX', K_ACCOUNTS, studentId, JSON.stringify(record)])) === 1;
+  else {
+    created = !mem.studentAccounts[studentId];
+    if (created) mem.studentAccounts[studentId] = record;
   }
-  map[phone] = record;
-  mem.studentAccounts = map;
+  if (!created) return { ok: false };
 
-  if (getKvConfig().enabled) {
-    await kvCmd(['SET', K_STUDENT_ACCOUNTS, JSON.stringify(map)]);
-  }
-  if (isServiceAccountConfigured()) {
-    await patchFirestoreAdminState({ studentAccounts: map }).catch(() => {});
-  }
-
-  // Enregistre aussi le profil élève initial et l'annuaire utilisateurs Admin
-  const studentId = record.studentId;
-  if (studentId) {
-    await mergeStudentSync(
-      studentId,
-      {
-        profile: {
-          firstName: record.firstName || '',
-          lastName: record.lastName || '',
-          phone,
-          authProvider: 'phone',
-          ...(record.classId ? { classId: record.classId } : {}),
-        },
-      },
-      [],
-      {
-        phoneUser: {
-          uid: studentId,
-          phone,
-          firstName: record.firstName || '',
-          lastName: record.lastName || '',
-          name: `${record.firstName || ''} ${record.lastName || ''}`.trim(),
-        },
-      }
-    ).catch(() => {});
-
-    const curUsers = await getNamespace('users').catch(() => []);
-    const list = Array.isArray(curUsers) ? [...curUsers] : [];
-    const idx = list.findIndex((u) => u && (u.id === studentId || u.phone === phone));
+  // Le compte existe : le dossier et l'annuaire se complètent aussi à la première synchronisation.
+  const name = `${record.firstName} ${record.lastName}`.trim();
+  await mergeStudentSync(
+    studentId,
+    { profile: { firstName: record.firstName, lastName: record.lastName, phone, authProvider: 'phone',
+      ...(record.classId ? { classId: record.classId } : {}) } },
+    [],
+    { phoneUser: { uid: studentId, phone, firstName: record.firstName, lastName: record.lastName, name } }
+  ).catch(() => {});
+  await patchUsers((list) => {
     const entry = {
-      id: studentId,
-      name: `${record.firstName || ''} ${record.lastName || ''}`.trim() || phone,
-      phone,
-      classId: sanitizeStr(record.classId || '', 60),
-      role: 'student',
-      status: 'approved',
-      authProvider: 'phone',
-      createdAt: record.createdAt || Date.now(),
+      id: studentId, name: name || phone, phone, classId: record.classId || '', role: 'student',
+      status: 'approved', authProvider: 'phone', createdAt: record.createdAt,
     };
+    const idx = list.findIndex((u) => u && (u.id === studentId || u.phone === phone));
     if (idx >= 0) list[idx] = { ...list[idx], ...entry };
     else list.unshift(entry);
-    await setNamespaceValue('users', list, { bumpPubRev: false }).catch(() => {});
-  }
+  }).catch(() => {});
+  return { ok: true };
+}
 
-  return { ok: true, account: record };
+/** Modifie l'annuaire à partir d'une lecture fraîche ; une lecture ratée n'écrit rien. */
+async function patchUsers(change) {
+  const fresh = isServiceAccountConfigured()
+    ? (await fsGetDoc('platform_admin/state'))?.users
+    : await getNamespace('users');
+  const list = Array.isArray(fresh) ? [...fresh] : [];
+  change(list);
+  await setNamespaceValue('users', list, { bumpPubRev: false });
+}
+
+async function deleteStudentAccount(studentId) {
+  const account = await getStudentAccountById(studentId);
+  if (!account) return;
+  if (isServiceAccountConfigured()) {
+    await fsDeleteDoc(accountPath(studentId));
+    // Un champ cité dans le masque et absent des données est effacé, sans toucher aux autres.
+    await fsSetDoc('platform_admin/state', {}, { mergeFields: [`studentAccounts.\`${account.phone}\``] });
+  } else if (getKvConfig().enabled) {
+    await kvCmd(['HDEL', K_ACCOUNTS, studentId]);
+    const old = await legacyAccounts();
+    if (old[account.phone]) {
+      delete old[account.phone];
+      await kvCmd(['SET', K_STUDENT_ACCOUNTS, JSON.stringify(old)]);
+    }
+  } else delete mem.studentAccounts[studentId];
 }
 
 export async function getOrCreateTokenSecret(generatorFn) {
@@ -353,13 +375,15 @@ export async function getOrCreateTokenSecret(generatorFn) {
     return typeof finalVal === 'string' && finalVal.length >= 32 ? finalVal : candidate;
   }
   if (isServiceAccountConfigured()) {
-    const st = await readFirestoreAdminState({ force: false });
+    if (mem.tokenSecret) return mem.tokenSecret;
+    // Lecture directe : une panne remonte. En créer une autre fermerait toutes les sessions.
+    const st = await fsGetDoc('platform_admin/state');
     if (typeof st?.tokenSecret === 'string' && st.tokenSecret.length >= 32) {
       mem.tokenSecret = st.tokenSecret;
       return st.tokenSecret;
     }
     const candidate = generatorFn();
-    await patchFirestoreAdminState({ tokenSecret: candidate }).catch(() => {});
+    await patchFirestoreAdminState({ tokenSecret: candidate });
     mem.tokenSecret = candidate;
     return candidate;
   }
@@ -590,34 +614,29 @@ async function getStudentRecord(studentId, fbUser = null, phoneUser = null) {
     'progress-core': {},
   };
 
+  // Une lecture ratée remonte : repartir d'un dossier vide effacerait celui de l'élève.
   if (fbUser?.uid && isFirestoreConfigured()) {
-    try {
-      const fsDoc = await fsGetDoc(`students/${fbUser.uid}`, { userToken: fbUser.rawToken });
-      const parsed = fromFirestoreStudentDoc(fsDoc);
-      if (parsed) {
-        return {
-          ...empty,
-          ...parsed,
-          email: fbUser.email || parsed.email,
-          displayName: fbUser.name || parsed.displayName,
-          photoURL: fbUser.picture || parsed.photoURL,
-        };
-      }
-    } catch {}
+    const parsed = fromFirestoreStudentDoc(await fsGetDoc(`students/${fbUser.uid}`, { userToken: fbUser.rawToken }));
+    if (parsed) {
+      return {
+        ...empty,
+        ...parsed,
+        email: fbUser.email || parsed.email,
+        displayName: fbUser.name || parsed.displayName,
+        photoURL: fbUser.picture || parsed.photoURL,
+      };
+    }
   } else if (phoneUser?.uid && isServiceAccountConfigured()) {
-    try {
-      const fsDoc = await fsGetDoc(`students/${phoneUser.uid}`);
-      const parsed = fromFirestoreStudentDoc(fsDoc);
-      if (parsed) {
-        return {
-          ...empty,
-          ...parsed,
-          phone: phoneUser.phone || parsed.phone,
-          authProvider: 'phone',
-          displayName: phoneUser.name || parsed.displayName,
-        };
-      }
-    } catch {}
+    const parsed = fromFirestoreStudentDoc(await fsGetDoc(`students/${phoneUser.uid}`));
+    if (parsed) {
+      return {
+        ...empty,
+        ...parsed,
+        phone: phoneUser.phone || parsed.phone,
+        authProvider: 'phone',
+        displayName: phoneUser.name || parsed.displayName,
+      };
+    }
   }
 
   if (!isValidStudentId(effectiveUid)) return empty;
@@ -628,7 +647,7 @@ async function getStudentRecord(studentId, fbUser = null, phoneUser = null) {
   return mem.students[effectiveUid] ? { ...empty, ...mem.students[effectiveUid] } : empty;
 }
 
-export async function mergeStudentSync(studentId, namespaces = {}, events = [], { fbUser = null, phoneUser = null, reset = false } = {}) {
+export async function mergeStudentSync(studentId, namespaces = {}, events = [], { fbUser = null, phoneUser = null, reset = false, resetAt = null } = {}) {
   const authActor = fbUser || phoneUser;
   const effectiveId = authActor?.uid || studentId;
   if (!fbUser?.uid && !isValidStudentId(effectiveId)) {
@@ -675,8 +694,10 @@ export async function mergeStudentSync(studentId, namespaces = {}, events = [], 
 
   let updated = reset ? 4 : 0;
   if (!reset && isPlainObject(namespaces)) {
+    // Appareil synchronisé avant une remise à zéro faite ailleurs : il ne la défait pas.
+    const stale = Number.isFinite(resetAt) && resetAt < (Number(current.resetAt) || 0);
     for (const [ns, val] of Object.entries(namespaces)) {
-      if (!STUDENT_NS.has(ns) || !isPlainObject(val)) continue;
+      if (!STUDENT_NS.has(ns) || !isPlainObject(val) || (stale && ns !== 'profile')) continue;
       next[ns] = mergeProgress(ns, current[ns], val);
       updated += 1;
     }
@@ -1399,31 +1420,17 @@ export async function adminUpdateUser({ accountId, patch = {} } = {}) {
 
   await setNamespaceValue('users', list, { bumpPubRev: false });
 
-  // Synchronise aussi `studentAccounts` (comptes téléphone) si présent
+  // Reporte la classe et le nom sur le compte téléphone, s'il y en a un.
   if (cleanPatch.classId !== undefined || cleanPatch.name) {
-    const accounts = { ...(await readStudentAccountsMap({ force: false })) };
-    let accChanged = false;
-    for (const [ph, rec] of Object.entries(accounts)) {
-      if (rec && rec.studentId === uid) {
-        const nextRec = { ...rec, updatedAt: Date.now() };
-        if (cleanPatch.classId !== undefined) nextRec.classId = cleanPatch.classId;
-        if (cleanPatch.name) {
-          const parts = cleanPatch.name.split(/\s+/);
-          nextRec.firstName = parts[0] || nextRec.firstName || '';
-          nextRec.lastName = parts.slice(1).join(' ') || nextRec.lastName || '';
-        }
-        accounts[ph] = nextRec;
-        accChanged = true;
-      }
-    }
-    if (accChanged) {
-      mem.studentAccounts = accounts;
-      if (getKvConfig().enabled) {
-        await kvCmd(['SET', K_STUDENT_ACCOUNTS, JSON.stringify(accounts)]).catch(() => {});
-      }
-      if (isServiceAccountConfigured()) {
-        await patchFirestoreAdminState({ studentAccounts: accounts }).catch(() => {});
-      }
+    const account = await getStudentAccountById(uid);
+    if (account) {
+      const [first, ...rest] = String(cleanPatch.name || '').split(/\s+/);
+      await writeAccount({
+        ...account,
+        ...(cleanPatch.classId !== undefined ? { classId: cleanPatch.classId } : {}),
+        ...(cleanPatch.name ? { firstName: first || account.firstName, lastName: rest.join(' ') || account.lastName } : {}),
+        updatedAt: Date.now(),
+      });
     }
   }
 
@@ -1463,55 +1470,23 @@ export async function adminUpdateUser({ accountId, patch = {} } = {}) {
 /**
  * Réinitialise ou définit le mot de passe d'un compte élève téléphone (hash scrypt salé).
  */
-export async function adminSetStudentPassword({
-  accountId,
-  phone,
-  newPassword,
-  hashFn,
-  normalizePhoneFn,
-} = {}) {
+export async function adminSetStudentPassword({ accountId, phones = [], newPassword, hashFn } = {}) {
   const pass = String(newPassword || '');
   if (pass.length < 6 || pass.length > 128) {
     return { ok: false, status: 400, error: 'Le mot de passe doit contenir au moins 6 caractères.' };
   }
-  const accounts = { ...(await readStudentAccountsMap({ force: true })) };
-  let targetKey = null;
-
-  for (const [ph, rec] of Object.entries(accounts)) {
-    if (rec && rec.studentId === accountId) {
-      targetKey = ph;
-      break;
-    }
-  }
-  if (!targetKey && phone && typeof normalizePhoneFn === 'function') {
-    const norm = normalizePhoneFn(phone);
-    if (norm && accounts[norm.normalized]) {
-      targetKey = norm.normalized;
-    }
-  }
-  if (!targetKey) {
+  const account = (await getStudentAccountById(accountId)) || (await findStudentAccount(phones));
+  if (!account) {
     return {
       ok: false,
       status: 404,
       error: 'Aucun compte téléphone associé à cet utilisateur (les comptes Google se gèrent via Google).',
     };
   }
-
-  const { salt, hash } = hashFn(pass);
-  accounts[targetKey] = {
-    ...accounts[targetKey],
-    salt,
-    hash,
-    updatedAt: Date.now(),
-  };
-  mem.studentAccounts = accounts;
-  if (getKvConfig().enabled) {
-    await kvCmd(['SET', K_STUDENT_ACCOUNTS, JSON.stringify(accounts)]).catch(() => {});
-  }
-  if (isServiceAccountConfigured()) {
-    await patchFirestoreAdminState({ studentAccounts: accounts }).catch(() => {});
-  }
-  await appendEvent('user-password', `Mot de passe réinitialisé pour ${targetKey}`, 'admin');
+  const now = Date.now();
+  // `passwordAt` ferme les sessions ouvertes avec l'ancien mot de passe.
+  await writeAccount({ ...account, ...hashFn(pass), passwordAt: now, updatedAt: now });
+  await appendEvent('user-password', `Mot de passe réinitialisé pour ${account.phone}`, 'admin');
   return { ok: true };
 }
 
@@ -1524,28 +1499,11 @@ export async function adminDeleteUser({ accountId } = {}) {
     return { ok: false, status: 400, error: 'Identifiant compte invalide' };
   }
 
-  const curUsers = await getNamespace('users').catch(() => []);
-  const list = Array.isArray(curUsers) ? curUsers.filter((u) => u && u.id !== uid) : [];
-  await setNamespaceValue('users', list, { bumpPubRev: false });
-
-  // Supprime l'éventuel compte téléphone
-  const accounts = { ...(await readStudentAccountsMap({ force: true })) };
-  let accDeleted = false;
-  for (const [ph, rec] of Object.entries(accounts)) {
-    if (rec && rec.studentId === uid) {
-      delete accounts[ph];
-      accDeleted = true;
-    }
-  }
-  if (accDeleted) {
-    mem.studentAccounts = accounts;
-    if (getKvConfig().enabled) {
-      await kvCmd(['SET', K_STUDENT_ACCOUNTS, JSON.stringify(accounts)]).catch(() => {});
-    }
-    if (isServiceAccountConfigured()) {
-      await patchFirestoreAdminState({ studentAccounts: accounts }).catch(() => {});
-    }
-  }
+  await patchUsers((list) => {
+    const kept = list.filter((u) => u && u.id !== uid);
+    list.splice(0, list.length, ...kept);
+  });
+  await deleteStudentAccount(uid);
 
   // Nettoie les caches et le document cloud élève
   delete mem.students[uid];
@@ -1565,7 +1523,7 @@ export async function adminDeleteUser({ accountId } = {}) {
   }
 
   await appendEvent('user-delete', `Compte ${uid} supprimé`, 'admin');
-  return { ok: true, users: list };
+  return { ok: true };
 }
 
 /* ── Utilitaires HTTP communs ────────────────────────────────────────────── */

@@ -16,14 +16,14 @@ use crate::App;
 fn guest_app() -> App {
     let mut app = App::new();
     let _ = app.store.set_profile_field("loginSkipped", json!(true));
-    let _ = app.store.set_student_user(Some(json!({
+    let _ = app.store.sign_in(json!({
         "uid": "st-test-01",
         "phone": "+212600000001",
         "firstName": "Amina",
         "lastName": "Test",
         "displayName": "Amina Test",
         "provider": "phone"
-    })));
+    }));
     app
 }
 
@@ -48,7 +48,7 @@ fn login_screen_gates_entry_until_google_or_guest() {
         "session": {},
         "now": 1000
     }));
-    assert_eq!(app.current_route, Route::Login { mode: "login".into() });
+    assert_eq!(app.current_route, Route::Login);
     assert!(!app.current_route.has_sidebar());
     let effs = res["effects"].as_array().unwrap();
     let sync = effs.iter().find(|e| e["type"] == "sync-shell").unwrap();
@@ -58,19 +58,12 @@ fn login_screen_gates_entry_until_google_or_guest() {
     assert!(html.contains("login-screen"));
     assert!(html.contains(&data_action(Action::StudentPhoneSubmit)));
     assert!(html.contains(r#"name="phone""#));
-    assert!(html.contains(r#"name="password""#));
+    assert!(!html.contains(r#"name="password""#), "le mot de passe vient après le numéro");
     assert!(html.contains(&data_action(Action::StudentGoogleLogin)));
     assert!(html.contains(&data_action(Action::StudentContinueGuest)));
 
-    // Switch to register mode -> Prénom & Nom fields appear
-    let reg = app.handle("event", &json!({ "action": "login-mode", "data": { "mode": "register" }, "now": 1200 }));
-    assert_eq!(app.current_route, Route::Login { mode: "register".into() });
-    let reg_html = reg["effects"].as_array().unwrap().iter().find(|e| e["type"] == "mount").unwrap()["html"].as_str().unwrap();
-    assert!(reg_html.contains(r#"name="firstName""#));
-    assert!(reg_html.contains(r#"name="lastName""#));
-
-    // Phone auth result signs in and redirects away from Route::Login
-    let ph_ok = app.handle("student-phone-auth-result", &json!({
+    // Le compte connecté ouvre le choix de la classe.
+    let ph_ok = app.handle("account-result", &json!({
         "ok": true,
         "user": {
             "uid": "st-p-1234",
@@ -89,7 +82,7 @@ fn login_screen_gates_entry_until_google_or_guest() {
 
     // Logout returns cleanly to Route::Login with sidebar disabled
     let out = app.handle("event", &json!({ "action": "student-logout", "data": {}, "now": 2000 }));
-    assert_eq!(app.current_route, Route::Login { mode: "login".into() });
+    assert_eq!(app.current_route, Route::Login);
     assert_eq!(
         out["effects"].as_array().unwrap().iter().find(|e| e["type"] == "sync-shell").unwrap()["hasSb"],
         json!(false)
@@ -130,7 +123,7 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
     assert!(html.contains("login-wordmark"), "login brand container missing: {html}");
     assert!(html.contains(r#"class="mx-glyph" role="img" aria-label="Mathix""#), "login must show the engraved brand mark: {html}");
     assert!(html.contains(r#"id="login-stage""#) && html.contains("mx-cv--ridges") && html.contains("mx-cv--rings"), "login brand stage canvases missing: {html}");
-    assert!(html.contains(r#"<h2 class="login-title ar-auto">Bon retour</h2>"#), "login title missing: {html}");
+    assert!(html.contains(r#"<h2 class="login-title ar-auto">Connexion ou inscription</h2>"#), "login title missing: {html}");
     assert!(!html.contains("mx-wordmark") && !html.contains("mx-alpha"), "Mαthix text wordmark must be gone: {html}");
     assert!(!html.contains("/public/assets/aistudio/"), "login must not reference an untracked image asset: {html}");
     assert!(!html.contains("mx-wordmark--kinetic") && !html.contains("mx-i-probe"), "kinetic wordmark must be removed: {html}");
@@ -145,12 +138,10 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
         hero_pos < wordmark_pos && wordmark_pos < card_pos,
         "app logo must appear inside login-hero strictly above login-card"
     );
-    assert!(
-        html.contains("Connectez-vous à Mathix pour retrouver tous vos cours, quiz, exercices et scores."),
-        "login lead must name the app: {html}"
-    );
 
-    let reg_res = app.handle("event", &json!({ "action": "login-mode", "data": { "mode": "register" }, "now": 1100 }));
+    // Un numéro nouveau mène à la création du compte.
+    app.handle("event", &json!({ "action": "student-phone-submit", "data": { "phone": "0612345678" }, "now": 1050 }));
+    let reg_res = app.handle("account-result", &json!({ "ok": true, "exists": false, "phone": "+212612345678" }));
     let reg_html = reg_res["effects"]
         .as_array()
         .unwrap()
@@ -160,10 +151,6 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
         .as_str()
         .unwrap();
     assert!(reg_html.contains(r#"class="login-card" data-mode="register""#), "login-card data-mode=register missing: {reg_html}");
-    assert!(
-        reg_html.contains("Débloquez tous les chapitres et sauvegardez vos scores, où que vous soyez."),
-        "register lead must stay concise: {reg_html}"
-    );
     assert!(reg_html.contains(r#"class="mx-lang-capsule""#), "Futuristic FR/AR lang capsule missing on login: {reg_html}");
     assert!(reg_html.contains(&format!(r#"{} data-lang="ar""#, data_action(Action::SetLang))), "Arabic capsule pill missing: {reg_html}");
 
@@ -176,7 +163,7 @@ fn login_screen_omits_welcome_label_and_logo_uses_mathix_badge() {
         .unwrap()["html"]
         .as_str()
         .unwrap();
-    assert!(ar_html.contains("افتح جميع الفصول واحفظ نتائجك أينما كنت.") && ar_html.contains("أنشئ حسابك"), "Arabic register title and lead missing after set-lang: {ar_html}");
+    assert!(ar_html.contains("هذا الرقم جديد.") && ar_html.contains("أنشئ حسابك"), "Arabic register title and lead missing after set-lang: {ar_html}");
     assert!(ar_res["effects"].as_array().unwrap().iter().any(|e| {
         e["type"] == "sync-shell" && e["lang"] == "ar" && e["palette"] == "manuscrit"
     }));
@@ -298,7 +285,7 @@ fn guest_access_allows_any_class_with_flexible_max_one_full_chapter_per_class() 
 
     // Clicking Examens tab as guest redirects to login with a real toast message
     let ex_tab = app.handle("event", &json!({ "action": "dash-tab", "data": { "tab": "examens" }, "now": 1200 }));
-    assert_eq!(app.current_route, Route::Login { mode: "login".into() });
+    assert_eq!(app.current_route, Route::Login);
     assert!(ex_tab["effects"]
         .as_array()
         .unwrap()
@@ -346,7 +333,7 @@ fn guest_access_allows_any_class_with_flexible_max_one_full_chapter_per_class() 
     let _ = app.handle("hashchange", &json!({
         "hash": "#/eleve/2eme-bac-sc-math/revision/suites-numeriques/data/2eme-bac-sc-math/limites-continuite/rev1.json"
     }));
-    assert_eq!(app.current_route, Route::Login { mode: "login".into() });
+    assert_eq!(app.current_route, Route::Login);
 
     // Returning to 2eme-bac dashboard shows Offert badge & tooltip on Suites numériques and locks other chapters
     let dash_after = app.handle("hashchange", &json!({ "hash": "#/eleve/2eme-bac-sc-math" }));
@@ -369,7 +356,7 @@ fn guest_access_allows_any_class_with_flexible_max_one_full_chapter_per_class() 
     let blk = app.handle("hashchange", &json!({
         "hash": "#/eleve/2eme-bac-sc-math/revision/limites-continuite/data/2eme-bac-sc-math/limites-continuite/rev1.json"
     }));
-    assert_eq!(app.current_route, Route::Login { mode: "login".into() });
+    assert_eq!(app.current_route, Route::Login);
     assert!(blk["effects"]
         .as_array()
         .unwrap()
@@ -431,10 +418,10 @@ fn guest_access_allows_any_class_with_flexible_max_one_full_chapter_per_class() 
     let _ = app.handle("hashchange", &json!({
         "hash": "#/eleve/1ere-bac-sc-math/revision/logique/data/1ere-bac-sc-math/logique/rev1.json"
     }));
-    assert_eq!(app.current_route, Route::Login { mode: "login".into() });
+    assert_eq!(app.current_route, Route::Login);
 
     // Signing in unlocks all chapters across all classes immediately
-    let _ = app.store.set_student_user(Some(json!({ "uid": "st-99", "provider": "phone" })));
+    let _ = app.store.sign_in(json!({ "uid": "st-99", "provider": "phone" }));
     let _ = app.handle("hashchange", &json!({
         "hash": "#/eleve/2eme-bac-sc-math/revision/limites-continuite/data/2eme-bac-sc-math/limites-continuite/rev1.json"
     }));
@@ -495,9 +482,9 @@ fn admin_announcement_emits_native_notify_to_matching_student() {
 
 #[test]
 fn route_parsing_student() {
-    assert_eq!(parse_route("#/connexion", false, None, false), Route::Login { mode: "login".into() });
-    assert_eq!(parse_route("#/inscription", false, None, false), Route::Login { mode: "register".into() });
-    assert_eq!(parse_route("#/eleve", false, None, true), Route::Login { mode: "login".into() });
+    assert_eq!(parse_route("#/connexion", false, None, false), Route::Login);
+    assert_eq!(parse_route("#/inscription", false, None, false), Route::Login);
+    assert_eq!(parse_route("#/eleve", false, None, true), Route::Login);
     assert_eq!(parse_route("#/eleve", false, None, false), Route::RolePicker);
     assert_eq!(
         parse_route("#/eleve/2eme-bac-sc-math?tab=problemes", false, None, false),
@@ -2175,11 +2162,12 @@ fn revision_does_not_remount_on_cloud_sync_auth_storage_or_unrelated_fetch() {
         "cloud-sync-apply must never remount an open revision sheet and collapse <details>"
     );
 
-    // 2. Async Firebase auth resolution -> MUST NOT remount #app
-    let auth_res = app.handle("student-auth-state", &json!({ "user": null, "now": 5000 }));
+    // 2. Session vérifiée après coup, valable ou terminée -> MUST NOT remount #app
+    app.handle("account-result", &json!({ "ok": true, "silent": true, "user": { "uid": "st-test-01" }, "now": 4900 }));
+    let auth_res = app.handle("account-result", &json!({ "ok": false, "silent": true, "code": "session-expired", "now": 5000 }));
     assert!(
         !auth_res["effects"].as_array().unwrap().iter().any(|e| e["type"] == "mount"),
-        "student-auth-state must never remount an open revision sheet"
+        "account-result must never remount an open revision sheet"
     );
 
     // 3. Cross-tab storage-sync -> MUST NOT remount #app
@@ -2677,38 +2665,4 @@ fn view_state_survives_a_silent_update() {
     assert!(!partial.dash_state.oly_asc);
     // État illisible : démarrage normal.
     assert_eq!(init(json!("?")).dash_state, init(Value::Null).dash_state);
-}
-
-#[test]
-fn firestore_uses_shared_progress_rules_and_respects_reset() {
-    let mut app = App::new();
-    let mut request = json!({
-        "device": {
-            "profile": {"firstName": "Inès", "school": ""},
-            "progressQuiz": {"c": {"history": [{"at": 1}]}},
-            "progressExercises": {"c": {"exercises": {"e": {"evaluated": "easy"}}}}
-        },
-        "stored": {
-            "profile": {"firstName": "Ancien", "school": "Lycée"},
-            "progressQuiz": {"c": {"history": [{"at": 2}]}},
-            "progressCore": {"masteredSkills": {"bac": ["a"]}}
-        }
-    });
-    let merged = app.handle("merge-firestore", &request);
-    let state = &merged["merged"];
-    assert_eq!(state["profile"], json!({"firstName": "Inès", "school": "Lycée"}));
-    assert_eq!(state["progressQuiz"]["c"]["history"].as_array().unwrap().len(), 2);
-    assert_eq!(state["progressQuiz"]["c"]["isSubmitted"], true);
-    assert_eq!(state["progressExercises"]["c"]["exercises"]["e"]["correctionsViewed"], false);
-    assert_eq!(state["progressCore"]["masteredSkills"]["bac"], json!(["a"]));
-    request["stored"]["resetAt"] = json!(20);
-    request["stored"]["progressQuiz"] = json!({});
-    let reset = app.handle("merge-firestore", &request);
-    assert_eq!(reset["merged"]["progressQuiz"], json!({}));
-    assert_eq!(reset["merged"]["progressExercises"], json!({}));
-    request["signIn"] = json!(true);
-    let guest = app.handle("merge-firestore", &request);
-    assert_eq!(guest["merged"]["progressQuiz"]["c"]["isSubmitted"], true);
-    request["device"]["resetAt"] = json!(10);
-    assert_eq!(app.handle("merge-firestore", &request)["merged"]["progressQuiz"], json!({}));
 }

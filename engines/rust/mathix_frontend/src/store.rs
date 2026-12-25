@@ -1,5 +1,6 @@
 //! Client-side state store (localStorage namespaces, progressive unlock, CRDT merge, backup/restore).
 
+use crate::account::valid_account;
 use serde_json::{json, Map, Value};
 
 pub const KEY_PROFILE: &str = "mathplus:profile";
@@ -18,8 +19,16 @@ pub const KEY_SB_COLLAPSED: &str = "mathplus:sb-collapsed";
 /// Réglages de la fenêtre d'impression (cet appareil seulement).
 pub const KEY_PRINT: &str = "mathplus:print";
 pub const KEY_MUTED: &str = "mathplus:muted";
+/// Ancien compte Google, relu une dernière fois puis effacé.
 pub const KEY_GOOGLE_USER: &str = "mathplus:google-user";
-pub const KEY_STUDENT_USER: &str = "mathplus:student-user";
+/// Compte connecté, par téléphone ou par Google.
+pub const KEY_ACCOUNT: &str = "mathplus:student-user";
+/// Compte à qui appartient la progression de cet appareil (absent : invité).
+pub const KEY_OWNER: &str = "mathplus:owner";
+/// Progression des derniers comptes sortis de cet appareil.
+pub const KEY_ARCHIVE: &str = "mathplus:archive";
+/// Dernière remise à zéro connue du compte.
+pub const KEY_RESET_AT: &str = "mathplus:reset-at";
 pub const KEY_GUEST_QUOTA: &str = "mathplus:guest-quota";
 
 pub const QUIZ_UNLOCK_THRESHOLD: u64 = 10;
@@ -55,8 +64,12 @@ pub struct Store {
     pub activity: Value,
     pub history: Value,
     pub students_summary: Value,
-    pub google_user: Option<Value>,
-    pub student_user: Option<Value>,
+    pub account: Option<Value>,
+    pub session_expired: bool,
+    pub owner: String,
+    pub archive: Value,
+    /// `None` tant que ce compte n'a jamais été synchronisé ici.
+    pub reset_at: Option<u64>,
     pub guest_quota: Value,
     pub muted: bool,
     pub sb_collapsed: Option<bool>,
@@ -101,8 +114,11 @@ impl Store {
             activity: json!([]),
             history: json!({}),
             students_summary: json!([]),
-            google_user: None,
-            student_user: None,
+            account: None,
+            session_expired: false,
+            owner: String::new(),
+            archive: json!({}),
+            reset_at: None,
             guest_quota: json!({ "v": 1, "chapters": {} }),
             muted: false,
             sb_collapsed: None,
@@ -155,16 +171,22 @@ impl Store {
         if let Some(s) = storage.get(KEY_SB_COLLAPSED).and_then(Value::as_str) {
             self.sb_collapsed = Some(s == "1" || s == "true");
         }
-        if let Some(s) = storage.get(KEY_GOOGLE_USER).and_then(Value::as_str)
-            && let Ok(v) = serde_json::from_str::<Value>(s)
-                && v.get("uid").and_then(Value::as_str).map(|u| !u.is_empty()).unwrap_or(false) {
-                    self.google_user = Some(v);
-                }
-        if let Some(s) = storage.get(KEY_STUDENT_USER).and_then(Value::as_str)
-            && let Ok(v) = serde_json::from_str::<Value>(s)
-                && v.get("uid").and_then(Value::as_str).map(|u| !u.is_empty()).unwrap_or(false) {
-                    self.student_user = Some(v);
-                }
+        let parsed = |key: &str| {
+            storage.get(key).and_then(Value::as_str).and_then(|s| serde_json::from_str::<Value>(s).ok())
+        };
+        let old_google = parsed(KEY_GOOGLE_USER).and_then(valid_account);
+        migrated |= old_google.is_some();
+        if let Some(account) = old_google.or_else(|| parsed(KEY_ACCOUNT).and_then(valid_account)) {
+            self.account = Some(account);
+        }
+        self.owner = match (storage.get(KEY_OWNER).and_then(Value::as_str), &self.account) {
+            (Some(owner), _) => owner.into(),
+            // Appareil d'avant la séparation par compte : ses données sont celles du compte connecté.
+            (None, Some(account)) => account["uid"].as_str().unwrap_or("").into(),
+            (None, None) => String::new(),
+        };
+        self.archive = parsed(KEY_ARCHIVE).filter(Value::is_object).unwrap_or_else(|| json!({}));
+        self.reset_at = storage.get(KEY_RESET_AT).and_then(Value::as_str).and_then(|s| s.parse().ok());
         if let Some(s) = storage.get(KEY_GUEST_QUOTA).and_then(Value::as_str)
             && let Ok(v) = serde_json::from_str::<Value>(s)
                 && v.is_object() {
@@ -174,17 +196,28 @@ impl Store {
     }
 
     pub fn apply_storage_sync(&mut self, key: &str, raw_val: Option<&str>) {
-        if key == KEY_GOOGLE_USER {
-            self.google_user = raw_val
-                .and_then(|s| serde_json::from_str::<Value>(s).ok())
-                .filter(|v| v.get("uid").and_then(Value::as_str).map(|u| !u.is_empty()).unwrap_or(false));
-            return;
-        }
-        if key == KEY_STUDENT_USER {
-            self.student_user = raw_val
-                .and_then(|s| serde_json::from_str::<Value>(s).ok())
-                .filter(|v| v.get("uid").and_then(Value::as_str).map(|u| !u.is_empty()).unwrap_or(false));
-            return;
+        match key {
+            KEY_ACCOUNT => {
+                self.account = raw_val.and_then(|s| serde_json::from_str(s).ok()).and_then(valid_account);
+                self.session_expired = false;
+                return;
+            }
+            KEY_OWNER => {
+                self.owner = raw_val.unwrap_or("").into();
+                return;
+            }
+            KEY_RESET_AT => {
+                self.reset_at = raw_val.and_then(|s| s.parse().ok());
+                return;
+            }
+            KEY_ARCHIVE => {
+                self.archive = raw_val
+                    .and_then(|s| serde_json::from_str(s).ok())
+                    .filter(Value::is_object)
+                    .unwrap_or_else(|| json!({}));
+                return;
+            }
+            _ => {}
         }
         let Some(s) = raw_val else { return };
         match key {
@@ -373,7 +406,7 @@ impl Store {
     }
 
     pub fn active_user(&self) -> Option<&Value> {
-        self.google_user.as_ref().or(self.student_user.as_ref())
+        self.account.as_ref()
     }
 
     pub fn is_authenticated(&self) -> bool {
@@ -705,78 +738,6 @@ impl Store {
             .unwrap_or(false)
     }
 
-    pub fn set_google_user(&mut self, user: Option<Value>) -> Vec<Value> {
-        let valid_user = user.filter(|u| {
-            u.get("uid")
-                .and_then(Value::as_str)
-                .map(|s| !s.is_empty())
-                .unwrap_or(false)
-        });
-        let mut effs = Vec::new();
-        if let Some(ref u) = valid_user {
-            let cur_fn = self.first_name().trim().to_string();
-            let cur_ln = self.profile.get("lastName").and_then(Value::as_str).unwrap_or("").trim().to_string();
-            if cur_fn.is_empty() && cur_ln.is_empty()
-                && let Some(dn) = u.get("displayName").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty()) {
-                    let mut parts = dn.split_whitespace();
-                    let first = parts.next().unwrap_or("");
-                    let rest: String = parts.collect::<Vec<_>>().join(" ");
-                    if let Some(m) = self.profile.as_object_mut() {
-                        m.insert("firstName".into(), json!(first));
-                        if !rest.is_empty() {
-                            m.insert("lastName".into(), json!(rest));
-                        }
-                    }
-                    effs.push(storage_effect(KEY_PROFILE, &self.profile));
-                }
-        }
-        self.google_user = valid_user;
-        effs
-    }
-
-    pub fn set_student_user(&mut self, user: Option<Value>) -> Vec<Value> {
-        let valid_user = user.filter(|u| {
-            u.get("uid")
-                .and_then(Value::as_str)
-                .map(|s| !s.is_empty())
-                .unwrap_or(false)
-        });
-        let mut effs = Vec::new();
-        if let Some(ref u) = valid_user {
-            let serialized = u.to_string();
-            effs.push(storage_str_effect(KEY_STUDENT_USER, Some(&serialized), false));
-            let mut prof_changed = false;
-            if let Some(m) = self.profile.as_object_mut() {
-                if let Some(fn_s) = u.get("firstName").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty())
-                    && m.get("firstName").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
-                        m.insert("firstName".into(), json!(fn_s));
-                        prof_changed = true;
-                    }
-                if let Some(ln_s) = u.get("lastName").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty())
-                    && m.get("lastName").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
-                        m.insert("lastName".into(), json!(ln_s));
-                        prof_changed = true;
-                    }
-                if let Some(ph_s) = u.get("phone").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty())
-                    && m.get("phone").and_then(Value::as_str).unwrap_or("") != ph_s {
-                        m.insert("phone".into(), json!(ph_s));
-                        prof_changed = true;
-                    }
-                if m.get("authProvider").and_then(Value::as_str) != Some("phone") {
-                    m.insert("authProvider".into(), json!("phone"));
-                    prof_changed = true;
-                }
-            }
-            if prof_changed {
-                effs.push(storage_effect(KEY_PROFILE, &self.profile));
-            }
-        } else if self.student_user.is_some() {
-            effs.push(storage_str_effect(KEY_STUDENT_USER, None, false));
-        }
-        self.student_user = valid_user;
-        effs
-    }
-
     pub fn apply_cloud_student(&mut self, payload: &Value) -> (bool, Vec<Value>) {
         let mut changed = false;
         let mut effs = Vec::new();
@@ -835,6 +796,24 @@ impl Store {
                     effs.push(storage_effect_cloud(KEY_PROFILE, &self.profile));
                     changed = true;
                 }
+            }
+            // Compte remis à zéro depuis un autre appareil : l'ancienne progression d'ici s'efface.
+            let remote_reset = st.get("resetAt").and_then(Value::as_u64).unwrap_or(0);
+            if self.reset_at != Some(remote_reset) {
+                if self.reset_at.is_some_and(|known| known < remote_reset) {
+                    for (key, current) in [
+                        (KEY_REVISION, &mut self.revision),
+                        (KEY_QUIZ, &mut self.quiz),
+                        (KEY_EXERCISES, &mut self.exercises),
+                        (KEY_CORE, &mut self.core),
+                    ] {
+                        *current = json!({});
+                        effs.push(storage_effect_cloud(key, current));
+                    }
+                    changed = true;
+                }
+                self.reset_at = Some(remote_reset);
+                effs.push(self.reset_at_effect());
             }
             // Fusion par élève : la progression du poste n'est jamais perdue. Si le serveur
             // est en retard (progression faite en invité, hors ligne ou session expirée),

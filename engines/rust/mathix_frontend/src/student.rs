@@ -215,8 +215,7 @@ impl App {
     }
 
     pub(crate) fn redirect_guest_to_login(&mut self, msg: &str, effs: &mut Vec<Value>, with_transition: bool) {
-        self.login_error = None;
-        self.student_auth_loading = false;
+        self.login = Default::default();
         effs.push(json!({ "type": "toast", "message": msg, "tone": "info" }));
         self.navigate_to("#/connexion", effs, with_transition);
         effs.push(json!({ "type": "set-hash", "hash": "#/connexion", "silent": true }));
@@ -1061,33 +1060,21 @@ impl App {
                         "type": "open-settings",
                         "profile": self.store.profile,
                         "muted": self.store.muted,
-                        "googleUser": self.store.google_user,
-                        "studentUser": self.store.student_user,
+                        "account": self.store.account,
+                        "sessionExpired": self.store.session_expired,
                         "currentClassId": cur_cid,
                         "classes": classes_meta
                     }));
                 }
             }
-            Action::LoginMode => {
+            Action::GoLogin
+            | Action::LoginChangePhone
+            | Action::StudentPhoneSubmit
+            | Action::StudentGoogleLogin
+            | Action::StudentLogout
+            | Action::StudentContinueGuest => {
                 if !self.is_admin {
-                    let mode = if data["mode"].as_str() == Some("register") { "register" } else { "login" };
-                    self.login_error = None;
-                    self.student_auth_loading = false;
-                    self.current_route = Route::Login { mode: mode.into() };
-                    let h = self.current_route.canonical_hash();
-                    self.current_hash = h.clone();
-                    effs.push(json!({ "type": "set-hash", "hash": h, "silent": true }));
-                    self.push_shell_sync(&mut effs);
-                    self.render_current_route(&mut effs, "none");
-                }
-            }
-            Action::GoLogin => {
-                if !self.is_admin {
-                    self.login_error = None;
-                    self.student_auth_loading = false;
-                    effs.push(json!({ "type": "dialog", "selector": "#set", "open": false }));
-                    self.navigate_to("#/connexion", &mut effs, true);
-                    effs.push(json!({ "type": "set-hash", "hash": "#/connexion", "silent": true }));
+                    self.on_account_action(action, data, &mut effs);
                 }
             }
             Action::RequireAccount => {
@@ -1123,76 +1110,6 @@ impl App {
                     };
                     effs.push(json!({ "type": "sound", "name": "tap" }));
                     self.redirect_guest_to_login(&msg, &mut effs, true);
-                }
-            }
-            Action::StudentPhoneSubmit => {
-                if !self.is_admin {
-                    let mode = match &self.current_route {
-                        Route::Login { mode } => mode.as_str(),
-                        _ => data["mode"].as_str().unwrap_or("login"),
-                    };
-                    let action = if mode == "register" { "register" } else { "login" };
-                    let phone = data["phone"].as_str().unwrap_or("").trim();
-                    let first_name = data["firstName"].as_str().unwrap_or("").trim();
-                    let last_name = data["lastName"].as_str().unwrap_or("").trim();
-                    let password = data["password"].as_str().unwrap_or("");
-                    if phone.is_empty()
-                        || password.is_empty()
-                        || (action == "register" && (first_name.len() < 2 || last_name.len() < 2))
-                    {
-                        self.login_error = Some(if action == "register" {
-                            "Complétez votre prénom, nom, numéro de téléphone et mot de passe.".into()
-                        } else {
-                            "Saisissez votre numéro de téléphone et votre mot de passe.".into()
-                        });
-                        self.render_current_route(&mut effs, "none");
-                    } else {
-                        self.login_error = None;
-                        self.student_auth_loading = true;
-                        self.render_current_route(&mut effs, "none");
-                        effs.push(json!({
-                            "type": "student-phone-auth",
-                            "action": action,
-                            "phone": phone,
-                            "firstName": first_name,
-                            "lastName": last_name,
-                            "password": password,
-                            "classId": self.store.class_id().unwrap_or("")
-                        }));
-                    }
-                }
-            }
-            Action::StudentGoogleLogin => {
-                if !self.is_admin {
-                    effs.push(json!({ "type": "firebase-google-login" }));
-                }
-            }
-            Action::StudentLogout => {
-                if !self.is_admin {
-                    self.login_error = None;
-                    self.student_auth_loading = false;
-                    effs.push(self.store.set_profile_field("loginSkipped", json!(false)));
-                    let mut se = self.store.set_student_user(None);
-                    effs.append(&mut se);
-                    let mut ge = self.store.set_google_user(None);
-                    effs.append(&mut ge);
-                    effs.push(json!({ "type": "student-logout" }));
-                    self.navigate_to("#/connexion", &mut effs, true);
-                    effs.push(json!({ "type": "set-hash", "hash": "#/connexion", "silent": true }));
-                }
-            }
-            Action::StudentContinueGuest => {
-                if !self.is_admin {
-                    self.login_error = None;
-                    self.student_auth_loading = false;
-                    effs.push(self.store.set_profile_field("loginSkipped", json!(true)));
-                    let target = self
-                        .store
-                        .class_id()
-                        .map(|cid| format!("#/eleve/{cid}"))
-                        .unwrap_or_else(|| "#/eleve".to_string());
-                    self.navigate_to(&target, &mut effs, true);
-                    effs.push(json!({ "type": "set-hash", "hash": target, "silent": true }));
                 }
             }
             Action::SetPalette => {

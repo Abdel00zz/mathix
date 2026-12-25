@@ -1332,7 +1332,7 @@ mod tests {
             ]
         });
         let mut store = Store::new();
-        let _ = store.set_student_user(Some(json!({ "uid": "st-1", "provider": "phone" })));
+        let _ = store.sign_in(json!({ "uid": "st-1", "provider": "phone" }));
         assert_eq!(pick_smart_exercise_path(&man, "c", "ch", &store).as_deref(), Some("p1.json"));
 
         let mut p1 = serde_json::Map::new();

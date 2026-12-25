@@ -12,42 +12,6 @@ use crate::views::exercise::pick_smart_exercise_path;
 use crate::views::admin::audit_classes_local;
 use crate::App;
 
-/// Firebase conserve les noms camelCase. Comme pour /api/sync, le document
-/// existant est la base et les valeurs du poste sont les modifications entrantes.
-pub(crate) fn merge_firestore(req: &Value) -> Value {
-    let device = &req["device"];
-    let stored = &req["stored"];
-    let device_reset = device["resetAt"].as_u64().unwrap_or_default();
-    let stored_reset = stored["resetAt"].as_u64().unwrap_or_default();
-    // À la connexion, un poste sans date de remise à zéro peut avoir des
-    // exercices invité à importer. En transaction, la date distante fait foi.
-    let prefer_stored = stored_reset > device_reset
-        && (device_reset > 0 || req["signIn"] != true);
-    let (base, incoming) = if prefer_stored { (device, stored) } else { (stored, device) };
-    let mut state = json!({});
-    for (field, namespace) in [
-        ("profile", "profile"),
-        ("progressRevision", "progress-revision"),
-        ("progressQuiz", "progress-quiz"),
-        ("progressExercises", "progress-exercises"),
-        ("progressCore", "progress-core"),
-    ] {
-        // Un appareil antérieur à la remise à zéro ne doit pas restaurer ses scores.
-        if field != "profile" && prefer_stored {
-            state[field] = stored[field].as_object().cloned().unwrap_or_default().into();
-            continue;
-        }
-        let mut result = json_engine::exercise::op_merge_progress(&json!({
-            "namespace": namespace, "local": base[field], "remote": incoming[field],
-        }));
-        if !result["merged"].is_object() {
-            return json!({ "ok": false, "error": "Fusion de progression impossible" });
-        }
-        state[field] = result["merged"].take();
-    }
-    json!({ "ok": true, "merged": state })
-}
-
 impl App {
     pub(crate) fn push_shell_sync(&self, effs: &mut Vec<Value>) {
         let dark = self.is_dark();
@@ -482,14 +446,14 @@ impl App {
         }
         if overrides_changed && !self.is_admin {
             self.reload_active_route_for_overrides();
-            if !matches!(self.current_route, Route::Login { .. }) {
+            if !matches!(self.current_route, Route::Login) {
                 self.render_current_route(&mut effs, "none");
             }
             return json!({ "ok": true, "effects": effs });
         }
         let allow_rerender = !matches!(
             self.current_route,
-            Route::Login { .. }
+            Route::Login
                 | Route::Revision { .. }
                 | Route::Quiz { .. }
                 | Route::Concours { .. }
@@ -540,13 +504,13 @@ impl App {
             }
         } else if overrides_changed {
             // Une publication Studio a changé : toujours rafraîchir le contenu actif (Révision, Quiz, Exercice, Dashboard)
-            !matches!(self.current_route, Route::Login { .. })
+            !matches!(self.current_route, Route::Login)
         } else {
             // Ne jamais remonter le DOM sur une fiche de révision, un exercice, un examen, un quiz ou la connexion
             // lors d'une simple synchro de progression afin de ne jamais refermer les blocs <details> ouverts.
             !matches!(
                 self.current_route,
-                Route::Login { .. }
+                Route::Login
                     | Route::Revision { .. }
                     | Route::Quiz { .. }
                     | Route::Concours { .. }
@@ -576,96 +540,6 @@ impl App {
             effs.push(json!({ "type": "toast", "message": msg, "tone": "ok" }));
         }
         json!({ "ok": true, "changed": changed, "effects": effs })
-    }
-
-    pub(crate) fn op_student_auth_state(&mut self, req: &Value) -> Value {
-        if self.is_admin {
-            return json!({ "ok": true, "effects": [] });
-        }
-        let mut effs = Vec::new();
-        let user = req.get("user").cloned().filter(|v| v.is_object());
-        let signed_in = user.is_some();
-        let mut prof_effs = self.store.set_google_user(user);
-        effs.append(&mut prof_effs);
-        if signed_in {
-            self.login_error = None;
-            if matches!(self.current_route, Route::Login { .. }) {
-                let target = self
-                    .store
-                    .class_id()
-                    .map(|cid| format!("#/eleve/{cid}"))
-                    .unwrap_or_else(|| "#/eleve".to_string());
-                self.navigate_to(&target, &mut effs, true);
-                effs.push(json!({ "type": "set-hash", "hash": target, "silent": true }));
-                return json!({ "ok": true, "effects": effs });
-            }
-        }
-        if !matches!(
-            self.current_route,
-            Route::Login { .. }
-                | Route::Revision { .. }
-                | Route::Quiz { .. }
-                | Route::Concours { .. }
-                | Route::ExerciseDetail { .. }
-                | Route::ExamDetail { .. }
-        ) {
-            self.push_shell_sync(&mut effs);
-            self.render_current_route(&mut effs, "none");
-        }
-        json!({ "ok": true, "effects": effs })
-    }
-
-    pub(crate) fn op_student_phone_auth_result(&mut self, req: &Value) -> Value {
-        if self.is_admin {
-            return json!({ "ok": true, "effects": [] });
-        }
-        let mut effs = Vec::new();
-        self.student_auth_loading = false;
-        let ok = req["ok"].as_bool().unwrap_or(false);
-        let silent = req["silent"].as_bool().unwrap_or(false);
-        if ok {
-            self.login_error = None;
-            let user = req.get("user").cloned().filter(|v| v.is_object());
-            let mut user_effs = self.store.set_student_user(user);
-            effs.append(&mut user_effs);
-            effs.push(self.store.set_profile_field("loginSkipped", json!(false)));
-            effs.push(json!({ "type": "cloud-sync-pull", "force": true }));
-            if !silent {
-                effs.push(json!({ "type": "toast", "message": "Connecté avec succès", "tone": "ok" }));
-            }
-            if matches!(self.current_route, Route::Login { .. }) {
-                let target = self
-                    .store
-                    .class_id()
-                    .map(|cid| format!("#/eleve/{cid}"))
-                    .unwrap_or_else(|| "#/eleve".to_string());
-                self.navigate_to(&target, &mut effs, !silent);
-                effs.push(json!({ "type": "set-hash", "hash": target, "silent": true }));
-            } else if !matches!(
-                self.current_route,
-                Route::Revision { .. }
-                    | Route::Quiz { .. }
-                    | Route::Concours { .. }
-                    | Route::ExerciseDetail { .. }
-                    | Route::ExamDetail { .. }
-            ) {
-                self.push_shell_sync(&mut effs);
-                self.render_current_route(&mut effs, "none");
-            }
-        } else if !silent {
-            self.login_error = Some(
-                req["error"]
-                    .as_str()
-                    .unwrap_or("Vérifiez votre numéro et votre mot de passe.")
-                    .to_string(),
-            );
-            if matches!(self.current_route, Route::Login { .. }) {
-                self.render_current_route(&mut effs, "none");
-            } else if let Some(msg) = self.login_error.as_deref() {
-                effs.push(json!({ "type": "toast", "message": msg, "tone": "err" }));
-            }
-        }
-        json!({ "ok": true, "effects": effs })
     }
 
     pub(crate) fn op_file_import(&mut self, req: &Value) -> Value {

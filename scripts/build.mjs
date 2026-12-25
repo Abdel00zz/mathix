@@ -60,13 +60,28 @@ await esbuild.build({
 });
 const atelierV = crypto.createHash('sha256').update(fs.readFileSync('assets/min/atelier-tikz.min.js')).digest('hex').slice(0, 10);
 
+// Entrée avec Google : hébergée par le site, chargée seulement par l'écran de connexion.
+await esbuild.build({
+  entryPoints: ['assets/js/entree-g.js'],
+  bundle: true,
+  format: 'esm',
+  minify: true,
+  legalComments: 'none',
+  outfile: 'assets/min/entree-g.min.js',
+});
+const entreeV = crypto.createHash('sha256').update(fs.readFileSync('assets/min/entree-g.min.js')).digest('hex').slice(0, 10);
+
 await esbuild.build({
   entryPoints: ['assets/js/wasm-host.js'],
   bundle: true,
   format: 'esm',
   minify: true,
-  external: ['https://www.gstatic.com/*', '/assets/min/*'],
-  define: { __MATHS_V__, __ATELIER_TIKZ__: JSON.stringify(`/assets/min/atelier-tikz.min.js?v=${atelierV}`) },
+  external: ['/assets/min/*'],
+  define: {
+    __MATHS_V__,
+    __ATELIER_TIKZ__: JSON.stringify(`/assets/min/atelier-tikz.min.js?v=${atelierV}`),
+    __ENTREE_G__: JSON.stringify(`/assets/min/entree-g.min.js?v=${entreeV}`),
+  },
   outfile: 'assets/min/host.min.js',
 });
 
@@ -86,7 +101,7 @@ await esbuild.build({
   outfile: 'assets/min/fleck-worklet.js',
 });
 
-for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min/express-static.min.js', 'assets/min/atelier-tikz.min.js', 'vendor/mathix-tikz/mathix-tikz.js', 'assets/min/fleck-worklet.js']) {
+for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min/express-static.min.js', 'assets/min/atelier-tikz.min.js', 'assets/min/entree-g.min.js', 'vendor/mathix-tikz/mathix-tikz.js', 'assets/min/fleck-worklet.js']) {
   const kb = (fs.statSync(f).size / 1024).toFixed(1);
   console.log(`  ✓ ${f} (${kb} KB)`);
 }

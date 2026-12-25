@@ -60,6 +60,7 @@ test('HTTP élève, administration, ressources, API et cache', async (t) => {
   }
   if (!process.env.MATHIX_TEST_BASE_URL) {
     await t.test('Contrats de synchronisation en mémoire', () => checkSync(base, passcode));
+    await t.test('Comptes élèves : inscription, retour, session', () => checkAccounts(base, passcode));
     const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
     for (const { source, destination, permanent } of config.redirects) {
       const prefix = source.split('(')[0];
@@ -218,10 +219,95 @@ async function checkSync(base, passcode) {
   assert.equal(cleared.stRev, 3);
   assert.deepEqual(cleared.student['progress-quiz'], {});
   assert.deepEqual(await request('sync', reset), cleared);
+  // Un appareil resté sur l'état d'avant ne défait pas la remise à zéro ; un nouvel appareil apporte son travail.
+  const late = await request('sync', { ...body, opId: 'op_lot2_000003', events: [], resetAt: 0 });
+  assert.deepEqual(late.student['progress-quiz'], {});
+  const fresh = await request('sync', { ...body, opId: 'op_lot2_000004', events: [], resetAt: late.student.resetAt });
+  assert.equal(fresh.student['progress-quiz'].c.answeredPct, 50);
   const admin = { scope: 'admin', opId: body.opId, namespaces: { config: { freeMode: true } },
     events: [{ type: 'admin', message: 'Publication de test' }] };
   const publication = await request('sync', admin, token);
   assert.equal(publication.opId, body.opId);
   assert.deepEqual(await request('sync', admin, token), publication);
   assert.equal((await journal()).filter(e => e.message === 'Publication de test').length, 1);
+}
+
+async function checkAccounts(base, passcode) {
+  const ask = async (body, headers = {}) => {
+    const res = await fetch(`${base}/api/auth`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...headers },
+      body: JSON.stringify({ scope: 'student', ...body }),
+    });
+    return { status: res.status, cookie: res.headers.get('set-cookie') || '', ...(await res.json()) };
+  };
+  const phone = '06 11 22 33 44';
+  const signup = { action: 'register', phone, firstName: 'Aya', lastName: 'Bennani', password: 'algebre7' };
+
+  // Le numéro décide du chemin.
+  assert.equal((await ask({ action: 'lookup', phone })).exists, false);
+  assert.equal((await ask({ action: 'lookup', phone: '0611' })).code, 'phone-invalid');
+  assert.equal((await ask({ action: 'login', phone, password: 'algebre7' })).code, 'no-account');
+  assert.equal((await ask({ ...signup, password: 'abc' })).code, 'password-short');
+  assert.equal((await ask({ ...signup, firstName: 'A' })).code, 'name-short');
+
+  // Deux appuis simultanés : un seul compte, deux sessions valables.
+  const [a, b] = await Promise.all([ask(signup), ask(signup)]);
+  assert.deepEqual([a.status, b.status], [200, 200]);
+  assert.equal(a.user.uid, b.user.uid);
+  assert.equal([a, b].filter((r) => r.created).length, 1);
+  assert.equal(a.user.displayName, 'Aya Bennani');
+  assert.match(a.cookie, /HttpOnly/);
+  assert.match(a.cookie, /Max-Age=155\d{5}/);
+
+  // Le même numéro écrit autrement retrouve le même compte.
+  const found = await ask({ action: 'lookup', phone: '+212 (0)6 11 22 33 44' });
+  assert.equal(found.exists, true);
+  assert.equal('firstName' in found || 'user' in found, false);
+  assert.equal((await ask({ action: 'login', phone: '٠٦١١٢٢٣٣٤٤', password: 'algebre7' })).user.uid, a.user.uid);
+  assert.equal((await ask({ ...signup, password: 'autre-code' })).code, 'exists');
+
+  // La session du navigateur suffit pour reprendre et synchroniser.
+  const cookie = a.cookie.split(';')[0];
+  const session = await (await fetch(`${base}/api/auth?scope=student`, { headers: { cookie } })).json();
+  assert.equal(session.user.uid, a.user.uid);
+  const synced = await fetch(`${base}/api/sync`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', cookie },
+    body: JSON.stringify({ scope: 'student', studentId: 'st-0123456789abcdef', namespaces: { 'progress-quiz': { c: { answeredPct: 40 } } } }),
+  });
+  assert.equal((await synced.json()).student.uid, a.user.uid);
+
+  // Un élève bloqué ne bloque pas son voisin de classe, à la même adresse.
+  const other = { action: 'register', phone: '0655667788', firstName: 'Adam', lastName: 'Tazi', password: 'geometrie3' };
+  assert.equal((await ask(other)).status, 200);
+  let last;
+  for (let i = 0; i < 6; i += 1) last = await ask({ action: 'login', phone, password: 'faux-code', lang: 'ar' });
+  assert.equal(last.code, 'locked');
+  assert.match(last.error, /[\u0600-\u06ff]/);
+  assert.equal((await ask({ action: 'login', phone, password: 'algebre7' })).code, 'locked');
+  assert.equal((await ask({ ...other, action: 'login' })).status, 200);
+
+  // Un robot ne peut pas sonder les numéros ; se connecter reste possible.
+  const probes = await Promise.all(Array.from({ length: 210 }, (_, i) => ask({ action: 'lookup', phone: `06${20000000 + i}` })));
+  assert.ok(probes.some((r) => r.status === 200) && probes.some((r) => r.code === 'locked'));
+  assert.equal((await ask({ ...other, action: 'login' })).status, 200);
+
+  // Sortie : la session ne sert plus.
+  await fetch(`${base}/api/auth?scope=student`, { method: 'DELETE', headers: { cookie } });
+  const closed = await (await fetch(`${base}/api/auth?scope=student`, { headers: { cookie } })).json();
+  assert.equal(closed.authenticated, false);
+
+  // Mot de passe oublié : l'enseignant en pose un nouveau depuis l'administration.
+  const { token } = await (await fetch(`${base}/api/auth`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ passcode }),
+  })).json();
+  const changed = await fetch(`${base}/api/sync`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+    body: JSON.stringify({ scope: 'admin', adminAction: 'user-set-password', accountId: '', phone: '655667788', newPassword: 'nouveau-code' }),
+  });
+  assert.equal(changed.status, 200, await changed.text());
+  assert.equal((await ask({ ...other, action: 'login' })).code, 'password-wrong');
+  assert.equal((await ask({ ...other, action: 'login', password: 'nouveau-code' })).status, 200);
 }

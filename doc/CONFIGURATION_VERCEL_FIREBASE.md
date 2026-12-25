@@ -14,10 +14,22 @@ Comptez environ 20 minutes. Suivez les étapes dans l'ordre et cochez au fur et 
 ## Vue d'ensemble
 
 ```
-Navigateur ──(connexion Google, SDK Firebase)──► Firebase Auth + Firestore
-    │                                                ▲
-    └──(/api/sync, /api/auth…)──► Vercel Functions ──┘  (compte de service)
+Navigateur ──(/api/auth, /api/sync)──► Vercel Functions ──(compte de service)──► Firestore
+    └──(bouton Google seulement)──► fenêtre Google ──► preuve d'identité ──► /api/auth
 ```
+
+Le navigateur ne parle jamais directement à Firestore. Google n'est appelé que lorsque l'élève appuie sur « Continuer avec Google » : le serveur échange alors la preuve d'identité contre la session du site. Un bloqueur de publicité peut donc gêner ce bouton, jamais la connexion par téléphone ni la sauvegarde.
+
+### Connexion des élèves
+
+| Étape | Ce que fait le serveur (`/api/auth`, portée `student`) |
+|---|---|
+| L'élève écrit son numéro | `lookup` : le numéro a-t-il déjà un compte ? |
+| Oui | L'écran demande seulement le mot de passe : `login` |
+| Non | L'écran demande le prénom, le nom et un mot de passe : `register` |
+| Google | `google` : première fois ou retour, c'est le même bouton |
+
+La session dure 180 jours et se prolonge à chaque visite. Elle s'arrête si l'élève se déconnecte, si son mot de passe est changé ou si son compte est supprimé. Une panne du serveur ou du réseau ne déconnecte personne. Les règles (numéros marocains, mots de passe, durées, essais permis, messages en français et en arabe) sont écrites une seule fois, dans `engines/rust/json_engine/src/account.rs`.
 
 Le site fonctionne sans configuration particulière, mais **la progression des comptes « téléphone » n'est conservée durablement que si les fonctions Vercel disposent d'un stockage**. Deux possibilités :
 
@@ -210,8 +222,7 @@ Puis un test réel :
 | Symptôme | Cause probable | Solution |
 |---|---|---|
 | `auth/unauthorized-domain` à la connexion | Domaine absent de la liste | Étape 2.2 |
-| La fenêtre Google se ferme sans rien faire | Fenêtre bloquée par le navigateur | Autorisez les fenêtres pop-up ; l'app bascule sinon en redirection |
-| `PERMISSION_DENIED` dans la console du navigateur | Règles non déployées ou anciennes | Étape 2.3 |
+| La fenêtre Google se ferme sans rien faire | Fenêtre bloquée par le navigateur ou par une extension | Autorisez les fenêtres pop-up pour le site, ou entrez avec le numéro de téléphone |
 | `/api/health` → `"firestore": "direct-client+user-jwt"` | Variables absentes, ou pas de redéploiement | Étapes 3.2 et 3.4 |
 | `/api/health` → `"ok": false`, `firestoreReachable: false` | Clé mal collée, révoquée, ou mauvais projet | Recollez `FIREBASE_PRIVATE_KEY` en entier (avec les lignes BEGIN/END), vérifiez `FIREBASE_CLIENT_EMAIL`, redéployez |
 | Erreur `invalid_grant` dans les logs Vercel | Clé supprimée, ou horloge du jeton invalide | Générez une nouvelle clé (étape 2.4) |

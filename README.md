@@ -90,7 +90,7 @@ mathix/
 │   └── auth.js · sync.js · media.js · events.js · health.js
 ├── assets/
 │   ├── css/                   # 15 feuilles modulaires (tokens → studio)
-│   ├── js/                    # wasm-host.js (pont WASM), offline.js (PWA), firebase-client.js
+│   ├── js/                    # wasm-host.js (pont WASM), offline.js (PWA), entree-g.js (bouton Google)
 │   └── min/                   # Bundles esbuild de production
 ├── engines/
 │   ├── *.wasm                 # math_engine, json_engine, mathix_app (élève), mathix_admin

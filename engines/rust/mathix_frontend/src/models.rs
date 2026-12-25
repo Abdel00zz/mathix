@@ -424,14 +424,5 @@ mod tests {
         assert!(html.contains("&lt;script&gt;"));
         assert!(!html.contains("\" onclick=\""));
 
-        let login_html = crate::views::role::render_login_screen(
-            "login",
-            Some("<img src=x onerror=alert(1)>"),
-            false,
-            false,
-            false,
-        );
-        assert!(!login_html.contains("<img src=x"));
-        assert!(login_html.contains("&lt;img src=x"));
     }
 }

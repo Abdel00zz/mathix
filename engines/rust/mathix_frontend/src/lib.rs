@@ -4,6 +4,7 @@
 //! - Features par défaut → `engines/mathix_app.wasm` (SPA Élève, zéro code admin)
 //! - `--features admin` → `engines/mathix_admin.wasm` (Console Admin + Studio éditorial)
 
+mod account;
 pub mod actions;
 #[cfg(feature = "admin")]
 mod admin_ops;
@@ -34,7 +35,7 @@ use crate::actions::Action;
 use crate::html::{format_class_short, loader_page};
 use crate::orientation::{orientation_class_path, ORIENTATION_INDEX_PATH};
 use crate::router::{classify_transition, parse_route, Route};
-use crate::store::{storage_effect, Store, KEY_PRINT, KEY_PROFILE};
+use crate::store::{storage_effect, Store, KEY_PRINT, KEY_PROFILE, storage_str_effect, KEY_ACCOUNT, KEY_GOOGLE_USER, KEY_OWNER};
 use crate::views::dashboard::{render_cadre_view, render_dashboard, DashboardData, DashboardState};
 use crate::views::exercise::{
     pick_smart_exercise_path, render_exam_detail, render_exercise_detail, render_exercise_list,
@@ -44,7 +45,8 @@ use crate::views::modals::OrientationModalState;
 use crate::views::print_state::PrintStudioState;
 use crate::views::quiz::{render_quiz_view, QuizState};
 use crate::views::revision::{render_revision_view, RevisionState};
-use crate::views::role::{needs_login_screen, render_login_screen, render_role_picker};
+use crate::views::login::{needs_login_screen, render_login_screen};
+use crate::views::role::render_role_picker;
 
 #[cfg(feature = "admin")]
 use crate::views::admin::{
@@ -109,8 +111,7 @@ pub struct App {
     pub orient_state: OrientationModalState,
     pub help_open: bool,
     pub reset_armed: bool,
-    pub login_error: Option<String>,
-    pub student_auth_loading: bool,
+    pub login: account::LoginState,
     pub now_ms: u64,
     #[cfg(feature = "admin")]
     pub admin_state: AdminState,
@@ -150,8 +151,7 @@ impl App {
             orient_state: OrientationModalState::default(),
             help_open: false,
             reset_armed: false,
-            login_error: None,
-            student_auth_loading: false,
+            login: account::LoginState::default(),
             now_ms: 0,
             #[cfg(feature = "admin")]
             admin_state: AdminState {
@@ -180,16 +180,8 @@ impl App {
             "tick" => self.op_tick(req),
             "scroll" => self.op_scroll(req),
             "storage-sync" => self.op_storage_sync(req),
-            "merge-firestore" => sync::merge_firestore(req),
-            "summarize-student" => json!({
-                "ok": true,
-                "summary": json_engine::exercise::summarize_student_record(
-                    req["studentId"].as_str().unwrap_or_default(), &req["record"]
-                ),
-            }),
             "cloud-sync-apply" => self.op_cloud_sync_apply(req),
-            "student-auth-state" => self.op_student_auth_state(req),
-            "student-phone-auth-result" => self.op_student_phone_auth_result(req),
+            "account-result" => self.op_account_result(req),
             #[cfg(feature = "admin")]
             "auth-status" => self.op_auth_status(req),
             #[cfg(feature = "admin")]
@@ -451,6 +443,14 @@ impl App {
         if profile_migrated {
             effs.push(storage_effect(KEY_PROFILE, &self.store.profile));
         }
+        // Compte d'une ancienne version : rangé une fois pour toutes au même endroit.
+        if let Some(account) = &self.store.account
+            && (req["storage"][KEY_OWNER].is_null() || req["storage"][KEY_GOOGLE_USER].is_string())
+        {
+            effs.push(storage_str_effect(KEY_ACCOUNT, Some(&account.to_string()), false));
+            effs.push(storage_str_effect(KEY_OWNER, Some(&self.store.owner), false));
+            effs.push(storage_str_effect(KEY_GOOGLE_USER, None, false));
+        }
         if !self.is_admin {
             Self::push_sidebar_icons(&mut effs);
         }
@@ -484,13 +484,16 @@ impl App {
         let prev_route = self.current_route.clone();
         let require_login = !self.is_admin && needs_login_screen(&self.store);
         let mut route = parse_route(raw_hash, self.is_admin, self.store.class_id(), require_login);
+        // Déjà connecté : l'écran de connexion n'a rien à demander.
+        if route == Route::Login && self.store.account.is_some() && !self.store.session_expired {
+            route = parse_route("", self.is_admin, self.store.class_id(), false);
+        }
 
         // Enforce intelligent per-class guest quota (max 1 chapter/class: revision, quiz & exercises)
         if let Some(gate_msg) = self.guest_gate_route(&route) {
-            self.login_error = None;
-            self.student_auth_loading = false;
+            self.login = account::LoginState::default();
             effs.push(json!({ "type": "toast", "message": gate_msg, "tone": "info" }));
-            route = Route::Login { mode: "login".into() };
+            route = Route::Login;
         } else {
             self.maybe_claim_guest_route(&route, effs);
         }
@@ -549,7 +552,7 @@ impl App {
 
         // Route-specific state resets & required fetches
         match &route {
-            Route::Login { .. } => {
+            Route::Login => {
                 effs.push(json!({ "type": "timer", "active": false }));
                 if raw_hash.trim() != next_hash {
                     effs.push(json!({ "type": "set-hash", "hash": next_hash, "silent": true }));
@@ -852,13 +855,7 @@ impl App {
 
     pub(crate) fn render_route_html(&self) -> String {
         match &self.current_route {
-            Route::Login { mode } => render_login_screen(
-                mode,
-                self.login_error.as_deref(),
-                self.student_auth_loading,
-                self.is_dark(),
-                self.store.is_ar(),
-            ),
+            Route::Login => render_login_screen(&self.login, &self.store, self.is_dark()),
             Route::RolePicker => {
                 if self.classes.is_empty() {
                     if self.failed_paths.contains("data/manifest.json")

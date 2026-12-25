@@ -9,7 +9,7 @@
 
 ```text
                     ┌─────────────────────────── Navigateur ───────────────────────────┐
-  index.html ──► host.min.js (wasm-host.js + offline.js + firebase-client.js)          │
+  index.html ──► host.min.js (wasm-host.js + offline.js)                               │
   admin/     ──►        │  ▲  effets JSON (render, fetch, storage-set, toast…)         │
                         ▼  │                                                            │
                  mathix_app.wasm  /  mathix_admin.wasm  (Rust : routeur, état, vues,    │
@@ -199,7 +199,7 @@ engines/rust/
   json_engine/      schémas, CRDT, pédagogie, rétention, portfolio    (pur, testé)
   mathix_frontend/  routeur + état + vues (feature `admin`)          (WASM)
 api/                fonctions Vercel (Node) : auth, sync, media
-assets/js/          hôte navigateur : wasm-host (pont), offline (PWA), firebase-client
+assets/js/          hôte navigateur : wasm-host (pont), offline (PWA), entree-g (bouton Google)
 scripts/            build, build-rust, offline-packs, audit
 tests/              tests Node (corpus, fusion overrides)
 doc/                audits et plans ; doc/guides/ : guides de création des contenus

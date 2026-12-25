@@ -1,5 +1,6 @@
 //! Views module: Student views + feature-gated Admin/Studio views.
 
+pub mod login;
 pub mod role;
 pub mod dashboard;
 pub mod revision;

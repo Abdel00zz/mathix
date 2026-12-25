@@ -19,8 +19,9 @@ use serde_json::{json, Map, Value};
 
 use crate::auth::{
     hash_passcode, is_valid_admin_lookup_id, is_valid_student_id, legacy_derived_secret,
-    normalize_phone, now_ms, random_hex, StudentAccount, VerifiedStudent,
+    now_ms, random_hex, StudentAccount, VerifiedStudent,
 };
+use json_engine::account::Phone;
 use json_engine::exercise::{
     extract_chapter_sensor_slice, is_forbidden_key, is_override_tombstone,
     merge_overrides_with_ttl, merge_progress, sanitize_str, summarize_student_record,
@@ -254,16 +255,19 @@ impl StoreState {
         })
     }
 
-    pub fn get_student_account_by_phone(&self, normalized_phone: &str) -> Option<StudentAccount> {
-        if normalized_phone.is_empty() {
-            return None;
-        }
-        self.db
-            .read()
-            .unwrap()
-            .student_accounts
-            .get(normalized_phone)
-            .cloned()
+    pub fn find_student_account(&self, phone: &Phone) -> Option<StudentAccount> {
+        let db = self.db.read().unwrap();
+        phone.candidates().find_map(|p| db.student_accounts.get(p)).cloned()
+    }
+
+    pub fn get_student_account_by_id(&self, student_id: &str) -> Option<StudentAccount> {
+        let db = self.db.read().unwrap();
+        db.student_accounts.values().find(|a| a.student_id == student_id).cloned()
+    }
+
+    pub fn student_reset_at(&self, student_id: &str) -> u64 {
+        let db = self.db.read().unwrap();
+        db.students.get(student_id).and_then(|s| s["resetAt"].as_u64()).unwrap_or(0)
     }
 
     pub fn create_student_account(&self, record: StudentAccount) -> Result<StudentAccount, &'static str> {
@@ -1185,10 +1189,9 @@ impl StoreState {
                 .map(|(ph, _)| ph.clone());
             if key.is_none()
                 && !phone.is_empty()
-                && let Some((norm_ph, _)) = normalize_phone(phone)
-                && db.student_accounts.contains_key(&norm_ph)
+                && let Some(parsed) = json_engine::account::parse_phone(phone)
             {
-                key = Some(norm_ph);
+                key = parsed.candidates().find(|p| db.student_accounts.contains_key(*p)).map(str::to_string);
             }
             let Some(ph_key) = key else {
                 return Err((
@@ -1202,6 +1205,7 @@ impl StoreState {
                 acc.salt = salt;
                 acc.hash = hash;
                 acc.updated_at = now_ms();
+                acc.password_at = acc.updated_at;
             }
             db.rev += 1;
             self.persist_locked(&db);
