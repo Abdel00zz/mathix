@@ -1,0 +1,10 @@
+%! vue -3.8:3.9 -2.4:2.35
+%! description {Quand x fait un demi-tour, X = 2x fait un tour complet}
+% etape {À gauche, $x{.}$ À droite, $\bleu{X=2x}{,}$ deux fois plus rapide.} : x=0
+% etape {Quand $x$ va de $0$ à $\pi{,}$ $\bleu X$ fait \textbf{un tour entier}.} : x=180 4s ~ lineaire
+% bilan {On résout pour $\bleu X{,}$ sur \textbf{son} intervalle, puis on revient à $x{.}$} : p=1 1s
+\draw[thick] (-1.95,0) circle (1.5); \draw[thick] (1.95,0) circle (1.5); \draw[gray] (-3.6,0) -- (-.3,0) (.3,0) -- (3.6,0);
+\draw[orange,line width=4pt,opacity={\x>.5}] ({-1.95+1.5},0) arc (0:{max(.6,\x)}:1.5); \draw[blue,line width=4pt,opacity={\x>.5}] ({1.95+1.5},0) arc (0:{max(1,min(359.9,2*\x))}:1.5);
+\draw[thick] (-1.95,0) -- ({-1.95+1.5*cos(\x)},{1.5*sin(\x)}); \draw[thick] (1.95,0) -- ({1.95+1.5*cos(2*\x)},{1.5*sin(2*\x)});
+\fill[orange] ({-1.95+1.5*cos(\x)},{1.5*sin(\x)}) circle (4pt); \fill[blue,pulse=\p] ({1.95+1.5*cos(2*\x)},{1.5*sin(2*\x)}) circle (4pt);
+\node[orange,below] at (-1.95,-1.65) {$x$}; \node[blue,below] at (1.95,-1.65) {$X=2x$};

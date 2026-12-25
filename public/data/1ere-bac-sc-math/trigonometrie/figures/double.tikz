@@ -1,0 +1,14 @@
+%! vue -3.1:3.3 -0.95:3.3
+%! description {Dans un demi-cercle, l’angle au bord vaut a et l’angle au centre vaut 2a}
+% etape {L’angle au bord est $\bleu{a}$ ; l’angle au centre est $\orange{2a}{.}$} : t=0, u=0, v=0 | t=1 1.4s
+% etape {$AM=\bleu{2\cos a}{,}$ car le diamètre vaut $2{.}$} : u=1 1s
+% etape {La hauteur de $M$ se lit de deux façons.} : v=1 1s
+% bilan {$\orange{\sin(2a)}=\bleu{2\cos a}\times\bleu{\sin a}$} : p=1 1s
+\draw[gray] (-2.8,0) -- (2.9,0); \draw[thick] (2.5,0) arc (0:180:2.5);
+\draw[blue,very thick,trace=\t] (-2.5,0) -- (1.434,2.048); \draw[orange,very thick,trace=\t] (0,0) -- (1.434,2.048); \draw[gray,dashed,opacity=\u] (1.434,2.048) -- (2.5,0);
+\fill[blue!18,opacity=\t] (-2.5,0) -- (-1.5,0) arc (0:27.5:1) -- cycle; \fill[orange!22,opacity=\t] (0,0) -- (.6,0) arc (0:55:.6) -- cycle;
+\node[blue,opacity=\t] at (-1.2,.3) {$a$}; \node[orange,opacity=\t] at (.92,.42) {$2a$};
+\fill (0,0) circle (2.2pt) (-2.5,0) circle (2.2pt) (2.5,0) circle (2.2pt); \fill[opacity=\t] (1.434,2.048) circle (2.8pt);
+\node[below] at (-2.5,-.05) {$A$}; \node[below] at (0,-.05) {$O$}; \node[below] at (2.5,-.05) {$B$}; \node[opacity=\t] at (1.6,2.4) {$M$};
+\node[blue,opacity=\u] at (-1.05,1.3) {$2\cos a$}; \node[orange,opacity=\u] at (.45,1.1) {$1$};
+\draw[line width=3pt,trace=\v] (1.434,0) -- (1.434,2.048); \node[below,opacity=\v,pulse=\p] at (1.434,-.05) {$H$};

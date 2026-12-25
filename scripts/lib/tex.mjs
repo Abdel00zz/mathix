@@ -71,5 +71,10 @@ export function texErrors(where, text) {
 }
 
 const SIGNES = /[√∛²³⁴⁵⁶ⁿ⁻⁺¹⁰₀₁₂ₙλπθαβωμφΔ∩∪∈∉⊂∅ℝℕℤℚℂ𝒫∘×÷≤≥≠→↦∞∑∫⊥∥]|(?<![\p{L}’'])[a-zA-Z]\s*(?:[=+<>/]|\()\s*[a-zA-Z0-9(-]|(?<!\p{L})(?:ln|exp|sin|cos|tan)(?!\p{L})|\p{L}\^/u;
+// Une lettre seule est un nombre ou un point (« 2x », « nx », « la distance R ») ; « à », « a » et « y » sont des mots.
+const LETTRES = /(?<![\p{L}\d’'$-])(?:[b-xzB-XZ]|[a-zA-Z]\d|\d+[a-z]|n[xk])(?![\p{L}\d’'$])/u;
+const horsFormule = (t) => String(t).replace(/\$[^$]*\$/g, ' ');
 /** Vrai si un titre contient une formule écrite hors de `$…$` (« ax³ », « f + λ », « Z/nZ »). */
-export const formuleNue = (titre) => SIGNES.test(String(titre).replace(/\$[^$]*\$/g, ' '));
+export const formuleNue = (titre) => SIGNES.test(horsFormule(titre));
+/** Même règle pour la question d'une figure, avec les lettres seules (« Que fait 2x ? »). */
+export const formuleNueQuestion = (q) => formuleNue(q) || LETTRES.test(horsFormule(q));

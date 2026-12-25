@@ -1,0 +1,15 @@
+% deux ondes s'ajoutent : encore une onde
+%! vue -0.7:7.1 -2:2.1
+% etape {$\cos x$ et $\sin x$ : deux ondes.} : x=0 | g=1 0.8s | a=1 1.4s | b=1 1.4s
+% etape {On ajoute les hauteurs, pour chaque $x{.}$} : s=1 0.4s | x=6.28 4s
+% etape {La somme est encore une onde, plus haute et décalée.} : m=1 1s
+% bilan {$\cos x+\sin x=\bleu{\sqrt2}\cos\!\left(x-\frac\pi4\right)$} : p=1 1s
+\draw[->,gray,opacity=\g] (-.5,0) -- (6.9,0) node[above left=2pt] {$x$};
+\draw[->,gray,opacity=\g] (0,-1.8) -- (0,1.9);
+\draw[gray,trace=\a] plot[domain=0:6.283,samples=60] (\x,{cos(deg(\x))});
+\draw[gray,dashed,trace=\b] plot[domain=0:6.283,samples=60] (\x,{sin(deg(\x))});
+\draw[blue,very thick,opacity=\s] plot[domain=0:{max(.02,\x)},samples=70] (\x,{cos(deg(\x))+sin(deg(\x))});
+\fill[blue,opacity=\s] (\x,{cos(deg(\x))+sin(deg(\x))}) circle (2.6pt);
+\draw[blue,dashed,opacity=\m] (.785,0) -- (.785,1.414) -- (0,1.414);
+\node[blue,left=2pt,opacity=\m] at (0,1.414) {$\sqrt2$};
+\node[blue,below=2pt,opacity=\m] at (.785,0) {$\frac\pi4$};

@@ -1,0 +1,12 @@
+%! vue -3.3:3.9 -3.05:3.9
+%! description {Un point tourne sur le cercle ; son projeté sur une direction fixe est le plus loin quand il est aligné avec elle}
+%! calcule c = cos(x-30)
+% etape {Le vecteur $\bleu{\vec u(a;b)}$ est fixe, dans la direction $\bleu{\alpha}{.}$} : x=130, h=0 | t=1 1.2s
+% etape {$M$ est à l’angle $x{.}$ On le projette sur cette direction.} : h=1 1s
+% etape {$a\cos x+b\sin x$ est le produit $\vec u\cdot\vec{OM}{.}$} : x=80 2s
+% bilan {Il est \textbf{maximal} quand $M$ s’aligne : $x=\bleu{\alpha}{.}$} : x=30 1.8s
+\draw[gray,->] (-2.8,0) -- (3.6,0); \draw[gray,->] (0,-2.8) -- (0,3.4); \draw[thick] (0,0) circle (2.2);
+\draw[gray,dashed] (210:2.7) -- (30:3.8); \draw[blue,line width=2.4pt,->,trace=\t] (0,0) -- (30:3.6); \node[blue,opacity=\t] at (24:3.75) {$\vec u$};
+\draw[blue] (1,0) arc (0:30:1); \node[blue] at (15:1.3) {$\alpha$};
+\draw[thick] (0,0) -- (\x:2.2); \fill (\x:2.2) circle (3.2pt); \node at ({\x+9}:2.62) {$M$};
+\draw[orange,dashed,thick,opacity=\h] (\x:2.2) -- (30:{2.2*\c}); \draw[orange,line width=4pt,opacity=\h] (0,0) -- (30:{2.2*\c}); \fill[orange,opacity=\h] (30:{2.2*\c}) circle (3.2pt);

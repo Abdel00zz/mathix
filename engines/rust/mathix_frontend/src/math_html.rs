@@ -18,7 +18,42 @@ pub(crate) fn prepare_tex(tex: &str) -> String {
     let unwrapped = math_engine::structure::unwrap_boxed_blanks(tex);
     let (repaired, _) = math_engine::normalize::repair_line_break_brackets(&unwrapped);
     let spaced = space_stacked_cases(&repaired);
-    math_engine::preprocess::sanitize_math_bold(&spaced)
+    math_engine::preprocess::sanitize_math_bold(&coller_signe_intervalle(&spaced))
+}
+
+/// `]-\infty\,;2[` : KaTeX lit le crochet ouvrant tourné « ] » comme une fermeture et prend le
+/// signe qui suit pour une soustraction (« ] − ∞ »). Le signe est alors mis entre accolades.
+/// Un « ] » n'ouvre un intervalle qu'en tête, après un signe ou « \in », et suivi d'un « ; » puis d'un crochet.
+fn coller_signe_intervalle(tex: &str) -> std::borrow::Cow<'_, str> {
+    if !tex.contains("]-") && !tex.contains("]+") {
+        return std::borrow::Cow::Borrowed(tex);
+    }
+    let mut out = String::with_capacity(tex.len() + 8);
+    let mut reste = tex;
+    while let Some(p) = reste.find(']') {
+        let (avant, apres) = reste.split_at(p + 1);
+        out.push_str(avant);
+        reste = apres;
+        // Avant un crochet ouvrant : rien, une ponctuation, ou « \in », « \cup »… Sinon, il ferme.
+        let gauche = avant[..avant.len() - 1].trim_end();
+        let debut = gauche.is_empty() && out.len() == avant.len()
+            || gauche.ends_with(['=', '(', ',', '{', ':', '&', ';'])
+            || [r"\in", r"\notin", r"\cup", r"\cap", r"\setminus", r"\subset", r"\times", r"\quad"].iter().any(|m| gauche.ends_with(m));
+        let signe = reste.chars().next().filter(|c| matches!(c, '-' | '+'));
+        if let (Some(c), true) = (signe, debut) {
+            let ouvre = reste.split_once(';').is_some_and(|(g, d)| {
+                !g.contains(['[', ']', '=', '$']) && !g.contains("\\{") && d.find(['[', ']']).is_some_and(|k| !d[..k].contains([';', '=']))
+            });
+            if ouvre {
+                out.push('{');
+                out.push(c);
+                out.push('}');
+                reste = &reste[1..];
+            }
+        }
+    }
+    out.push_str(reste);
+    std::borrow::Cow::Owned(out)
 }
 
 /// Accolade `cases` dont les lignes portent des fractions en style display (`\dfrac`,
@@ -853,7 +888,24 @@ mod typo_tests {
 
 #[cfg(test)]
 mod cases_spacing_tests {
+    use super::coller_signe_intervalle;
     use super::space_stacked_cases;
+
+    #[test]
+    fn le_signe_colle_au_crochet_ouvrant() {
+        for (de, vers) in [
+            (r"]-\infty\,;2[", r"]{-}\infty\,;2["),
+            (r"x\in]-\pi;\pi]", r"x\in]{-}\pi;\pi]"),
+            (r"]-\infty;-1]\cup[1;+\infty[", r"]{-}\infty;-1]\cup[1;+\infty["),
+            (r"[0;1[\cup]+1;2]", r"[0;1[\cup]{+}1;2]"),
+        ] {
+            assert_eq!(coller_signe_intervalle(de), vers);
+            assert_eq!(coller_signe_intervalle(vers), vers, "deux passages donnent le même texte");
+        }
+        for fixe in [r"\left]-\infty\,;2\right[", r"[F(x)]-[G(x)]", r"[f(b)]-2", r"[0;3]-\{1;2\}", r"u[1]-x;y[2]=1", r"\left[x\right]-1;[2]"] {
+            assert_eq!(coller_signe_intervalle(fixe), fixe);
+        }
+    }
 
     #[test]
     fn stacked_fractions_in_cases_get_row_spacing() {

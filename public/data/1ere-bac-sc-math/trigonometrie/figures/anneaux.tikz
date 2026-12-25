@@ -1,0 +1,12 @@
+%! vue -3.6:3.7 -3.6:3.6
+%! description {Deux anneaux colorés donnent le signe de chaque facteur ; le produit est négatif quand un seul est colorié}
+% etape {L’anneau intérieur : $\bleu{2\cos x-1}$ est positif sur l’arc de droite.} : a=0, b=0, c=0 | a=1 1.4s
+% etape {L’anneau extérieur : $\orange{2\sin x+\sqrt2}$ est positif partout, sauf en bas.} : b=1 1.6s
+% etape {Le produit est négatif quand \textbf{un seul} anneau est colorié.} : c=1 1.2s
+% bilan {On lit l’ensemble des solutions en gris.} : p=1 1s
+\fill[gray!30,opacity=\c] (0,0) -- (60:1.45) arc (60:225:1.45) -- cycle; \fill[gray!30,opacity=\c] (0,0) -- (300:1.45) arc (300:315:1.45) -- cycle;
+\draw[gray,->] (-3.2,0) -- (3.4,0); \draw[gray,->] (0,-3.1) -- (0,3.3);
+\draw[gray!50,line width=1pt] (0,0) circle (1.75) (0,0) circle (2.35);
+\draw[blue,line width=7pt,trace=\a] (-60:1.75) arc (-60:60:1.75); \draw[orange,line width=7pt,trace=\b] (-45:2.35) arc (-45:225:2.35);
+\foreach \k in {60,-60}{ \draw[blue,dashed,opacity=\a] (0,0) -- (\k:2.8); } \foreach \k in {225,-45}{ \draw[orange,dashed,opacity=\b] (0,0) -- (\k:2.8); }
+\node[blue,opacity=\a] at (60:3.15) {$\frac\pi3$}; \node[blue,opacity=\a] at (-66:3.15) {$\frac{5\pi}3$}; \node[orange,opacity=\b] at (222:3.2) {$\frac{5\pi}4$}; \node[orange,opacity=\b] at (-41:3.2) {$\frac{7\pi}4$};

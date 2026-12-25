@@ -1,0 +1,19 @@
+%! vue -0.7:5.85 -0.75:4.2
+%! description {Deux triangles rectangles empilés : la hauteur totale est la somme de deux morceaux}
+% etape {Un premier angle $\bleu{a}{,}$ puis un second $\orange{b}$ au-dessus.} : t=0, u=0, v=0, w=0 | t=1 1.2s | u=1 1.2s
+% etape {L’hypoténuse vaut $1{.}$ Ses côtés valent $\cos b$ et $\sin b{.}$} : v=1 1s
+% etape {La hauteur a deux morceaux : $\bleu{\sin a\cos b}$ et $\orange{\cos a\sin b}{.}$} : w=1 1.2s
+% bilan {La hauteur totale est $\sin(a+b){.}$} : p=1 1s
+\draw[gray,->] (-.5,0) -- (5.4,0);
+\fill[blue!14,opacity=\t] (0,0) -- (3.007,0) -- (3.007,1.403) -- cycle;
+\fill[orange!16,opacity=\u] (0,0) -- (3.007,1.403) -- (2,3.464) -- cycle;
+\draw[thick,trace=\t] (3.007,0) -- (3.007,1.403) -- (0,0);
+\draw[thick,trace=\u] (3.007,1.403) -- (2,3.464);
+\draw[very thick,trace=\u] (0,0) -- (2,3.464);
+\draw[gray] (2.807,0) -- (2.807,.2) -- (3.007,.2); \draw[gray,opacity=\u] (2.826,1.318) -- (2.738,1.499) -- (2.919,1.583);
+\draw[blue,opacity=\t] (.9,0) arc (0:25:.9); \node[blue,opacity=\t] at (12.5:1.18) {$a$};
+\draw[orange,opacity=\u] (25:1.05) arc (25:60:1.05); \node[orange,opacity=\u] at (42.5:1.35) {$b$};
+\node[opacity=\v] at (.75,2.1) {$1$}; \node[opacity=\v] at (1.75,1.2) {$\cos b$}; \node[opacity=\v] at (2.98,2.6) {$\sin b$};
+\draw[gray,dashed,opacity=\w] (3.007,1.403) -- (4.1,1.403) (2,3.464) -- (4.1,3.464);
+\draw[blue,line width=3pt,trace=\w] (3.9,0) -- (3.9,1.403); \draw[orange,line width=3pt,trace=\w] (3.9,1.403) -- (3.9,3.464);
+\node[blue,right=3pt,opacity=\w,pulse=\p] at (3.95,.7) {$\sin a\cos b$}; \node[orange,right=3pt,opacity=\w,pulse=\p] at (3.95,2.43) {$\cos a\sin b$};

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { formuleNue, texErrors } from '../scripts/lib/tex.mjs';
+import { formuleNue, formuleNueQuestion, texErrors } from '../scripts/lib/tex.mjs';
 
 const DATA = path.resolve('public/data');
 const fiches = fs.readdirSync(DATA, { recursive: true })
@@ -61,7 +61,19 @@ test('une formule dans un titre s’écrit en LaTeX, et ce LaTeX est juste', () 
       for (const e of texErrors(f, t)) fautes.push(`${t} → ${e}`);
     }
   };
+  // La question posée au-dessus d'une figure se lit comme un titre.
+  assert.ok(formuleNueQuestion('Que fait 2x ?') && formuleNueQuestion('À la distance R ?') && !formuleNueQuestion('Que vaut $a+b$ ?') && !formuleNueQuestion('Y a-t-il un vecteur de trop ?'));
+  const figures = (f, o) => {
+    if (Array.isArray(o)) { for (const x of o) figures(f, x); return; }
+    if (!o || typeof o !== 'object') return;
+    if (o.t === 'figure' && o.legend) {
+      if (formuleNueQuestion(o.legend)) fautes.push(`${f}, figure ${o.ref} : ${o.legend}`);
+      for (const e of texErrors(f, o.legend)) fautes.push(`${o.legend} → ${e}`);
+    }
+    for (const x of Object.values(o)) figures(f, x);
+  };
   for (const { f, d } of fiches) {
+    figures(f, d.sections);
     voir(f, d.header);
     for (const s of d.sections) { voir(f, s); for (const b of s.blocks ?? []) { voir(f, b); for (const e of b.etapes ?? []) voir(f, e); } }
   }

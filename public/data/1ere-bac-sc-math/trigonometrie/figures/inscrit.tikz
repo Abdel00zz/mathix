@@ -1,0 +1,9 @@
+%! vue -3.2:3.3 -0.75:3.5
+%! description {Un rectangle change de forme dans un demi-cercle ; son aire est la plus grande pour un angle de 45 degrés}
+% etape {Un rectangle est posé dans un demi-cercle. Un seul angle $\orange{\theta}$ le fixe.} : a=20
+% etape {On ouvre l’angle : le rectangle devient haut et étroit.} : a=70 2.6s
+% bilan {Pour quel angle l’aire est-elle \textbf{maximale} ?} : a=45 2s
+\draw[thick] (-3,0) -- (3,0); \draw[thick] (2.7,0) arc (0:180:2.7);
+\draw[blue,thick,fill=blue!15] ({-2.7*cos(\a)},0) rectangle ({2.7*cos(\a)},{2.7*sin(\a)});
+\draw[orange,very thick] (0,0) -- (\a:2.7); \draw[orange,thick] (.7,0) arc (0:\a:.7); \node[orange] at ({\a/2}:1) {$\theta$};
+\fill (0,0) circle (2.4pt) (\a:2.7) circle (3pt); \node[below] at (0,-.05) {$O$}; \node at (\a:3.08) {$M$};

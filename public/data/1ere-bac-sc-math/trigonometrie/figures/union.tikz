@@ -1,0 +1,11 @@
+%! vue -3.6:3.7 -3.6:3.6
+%! description {Six points sur le cercle : deux annulent le premier facteur, quatre annulent le second}
+% etape {$\bleu{\cos x}\times\orange{\cos(2x)}=0$ : l’un des deux facteurs est nul.} : a=0, b=0
+% etape {$\bleu{\cos x=0}$ donne deux points.} : a=1 1.2s
+% etape {$\orange{\cos(2x)=0}$ en donne quatre.} : b=1 1.6s
+% bilan {On garde \textbf{tous} les points : c’est une réunion.} : p=1 1s
+\draw[gray,->] (-3.2,0) -- (3.4,0); \draw[gray,->] (0,-3.1) -- (0,3.3); \draw[thick] (0,0) circle (2.4);
+\draw[blue,thick,trace=\a] (0,0) -- (90:2.4); \draw[blue,thick,trace=\a] (0,0) -- (270:2.4);
+\foreach \k in {45,135,225,315}{ \draw[orange,thick,trace=\b] (0,0) -- (\k:2.4); \fill[orange,opacity=\b,pulse=\p] (\k:2.4) circle (3.6pt); }
+\fill[blue,opacity=\a,pulse=\p] (90:2.4) circle (3.6pt); \fill[blue,opacity=\a,pulse=\p] (270:2.4) circle (3.6pt);
+\node[blue,opacity=\a] at (.35,2.85) {$\frac\pi2$}; \node[orange,opacity=\b] at (45:2.95) {$\frac\pi4$};

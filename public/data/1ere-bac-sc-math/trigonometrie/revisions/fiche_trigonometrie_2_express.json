@@ -2,15 +2,16 @@
   "format": "express",
   "version": 1,
   "header": {
-    "title": "Trigonométrie",
+    "title": "Équations et inéquations trigonométriques",
+    "titleAr": "المعادلات والمتراجحات المثلثية",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "2Bac SM / CPGE"
+    "context": "1re bac Sciences mathématiques"
   },
   "accueil": {
     "intro": [
-      "Une note de musique est une vibration : elle monte, descend, et recommence. Sur l’écran d’un ingénieur du son, on voit une vague.",
-      "Cette vague sort du cercle trigonométrique. Voici les formules à connaître et la façon de les utiliser."
+      "Une note de musique est une vibration : elle monte, descend et recommence. L’ingénieur du son veut savoir quand elle dépasse un certain niveau.",
+      "C’est une inéquation trigonométrique. On la résout en regardant un point tourner sur un cercle."
     ],
     "portrait": {
       "photo": true,
@@ -20,58 +21,202 @@
       "alt": "Table de mixage"
     }
   },
+  "lexique": [
+    {
+      "key": "arcsol",
+      "term": "Arc solution",
+      "arabic": "قوس الحلول",
+      "definition": "Partie du cercle dont les points vérifient l’inéquation.",
+      "definitionAr": "جزء الدائرة الذي تحقق نقطه المتراجحة."
+    }
+  ],
   "sections": [
     {
       "id": "a",
-      "title": "Cercle trigonométrique",
-      "court": "Cercle trigonométrique",
+      "court": "Équations de base",
+      "title": "Équations élémentaires",
+      "titleAr": "المعادلات الأساسية",
       "blocks": [
         {
           "type": "idee",
-          "title": "Définition",
           "body": [
-            "Le \\textbf{cercle trigonométrique} est le cercle de centre $O$ et de rayon $1$, muni d'un sens de parcours \\blank[a1]{direct} (sens inverse des aiguilles d'une montre).",
-            "Sur ce cercle, tout point $M$ est repéré par un angle orienté $\\theta = (\\overrightarrow{OI}, \\overrightarrow{OM})$ appelé \\blank[a2]{mesure principale} si $\\theta \\in ]-\\pi, \\pi]$."
+            "Pour $\\cos x=\\dfrac12$, la calculatrice donne une seule réponse : $\\dfrac\\pi3$. Il en existe pourtant une infinité.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "solutions",
+              "recit": true,
+              "aspect": 1.0588,
+              "legend": "Quels points du cercle ont pour abscisse $a$ ?",
+              "alt": "Une droite verticale coupe le cercle en deux points d’angles opposés"
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Propriété",
+          "title": "Équation $\\cos x=\\cos\\alpha$",
+          "titleAr": "المعادلة $\\cos x=\\cos\\alpha$",
           "body": [
-            "Pour tout réel $\\theta$, il existe un unique point $M$ du cercle trigonométrique tel que $(\\overrightarrow{OI}, \\overrightarrow{OM}) = \\theta [2\\pi]$.",
-            "Deux réels $\\theta$ et $\\theta'$ déterminent le même point si et seulement si $\\blank[a3]{\\theta' = \\theta + 2k\\pi}$ avec $k \\in \\mathbb{Z}$."
+            {
+              "t": "eq",
+              "text": "$x=\\alpha+2k\\pi$ ou $x=\\blank[t1]{-\\alpha}+2k\\pi$, avec $k\\in\\mathbb Z$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Équations $\\sin x=\\sin\\alpha$ et $\\tan x=\\tan\\alpha$",
+          "titleAr": "المعادلتان $\\sin x=\\sin\\alpha$ و $\\tan x=\\tan\\alpha$",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "hauteur",
+              "recit": true,
+              "aspect": 1.0588,
+              "legend": "Quels points du cercle ont pour hauteur $a$ ?",
+              "alt": "Une droite horizontale coupe le cercle en deux points symétriques par rapport à l’axe vertical"
+            },
+            "Pour le sinus :",
+            {
+              "t": "eq",
+              "text": "$x=\\alpha+2k\\pi$ ou $x=\\blank[t2]{\\pi-\\alpha}+2k\\pi$",
+              "encadre": true
+            },
+            "Pour la tangente, une seule famille :",
+            {
+              "t": "eq",
+              "text": "$x=\\alpha+\\blank[t3]{k\\pi}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : un cosinus de chaque côté",
+          "titleAr": "جيب تمام في كل طرف",
+          "body": [
+            "Transformer un sinus en cosinus : $\\sin x=\\cos\\left(\\blank[t4]{\\dfrac\\pi2-x}\\right)$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ l’équation $\\cos(3x)=\\sin x$."
+          ],
+          "but": "نحول الجيب إلى جيب تمام.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Écrire deux cosinus",
+              "body": [
+                "$\\cos(3x)=\\cos\\left(\\dfrac\\pi2-x\\right)$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Traiter le premier cas",
+              "body": [
+                "$3x=\\dfrac\\pi2-x+2k\\pi$ donne $4x=\\dfrac\\pi2+2k\\pi$, donc $x=\\dfrac\\pi8+\\blank[t5]{\\dfrac{k\\pi}2}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Traiter le second cas",
+              "body": [
+                "$3x=-\\dfrac\\pi2+x+2k\\pi$ donne $\\blank[t6]{2x}=-\\dfrac\\pi2+2k\\pi$, donc $x=-\\dfrac\\pi4+k\\pi$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$x=\\dfrac\\pi8+\\dfrac{k\\pi}2$ ou $x=-\\dfrac\\pi4+k\\pi$, avec $k\\in\\mathbb Z$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "On divise \\textbf{aussi} le terme $2k\\pi$. Sinon, des solutions disparaissent."
           ]
         }
       ]
     },
     {
       "id": "b",
-      "title": "Cosinus, sinus et tangente",
-      "court": "Cosinus, sinus et tangente",
+      "court": "Dans un intervalle",
+      "title": "Solutions dans un intervalle",
+      "titleAr": "الحلول في مجال",
       "blocks": [
         {
           "type": "idee",
-          "title": "Définition",
           "body": [
-            "Soit $M(\\cos\\theta, \\sin\\theta)$ le point du cercle trigonométrique associé à l'angle $\\theta$.",
+            "Une équation a une infinité de solutions. Souvent, on ne veut que celles d’un seul tour.",
             {
-              "t": "ul",
-              "items": [
-                "Le \\textbf{cosinus} de $\\theta$ est \\blank[b1]{l'abscisse} du point $M$ : $\\cos\\theta = x_M$",
-                "Le \\textbf{sinus} de $\\theta$ est \\blank[b2]{l'ordonnée} du point $M$ : $\\sin\\theta = y_M$",
-                "La \\textbf{tangente} de $\\theta$ est définie pour $\\displaystyle\\theta \\neq \\frac{\\pi}{2} + k\\pi$ par : $\\displaystyle\\tan\\theta = \\blank[b3]{\\frac{\\sin\\theta}{\\cos\\theta}}$"
-              ]
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "polygone",
+              "recit": true,
+              "aspect": 1.0278,
+              "legend": "Combien de points pour une équation en $nx$ ?",
+              "alt": "Des points régulièrement espacés sur le cercle forment un polygone ; leur nombre suit le curseur"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Propriété : relation fondamentale",
+          "title": "Compter les points",
+          "titleAr": "عدد النقط",
           "body": [
-            "Pour tout réel $\\theta$ :",
+            "Les angles $\\alpha+\\dfrac{2k\\pi}n$ donnent \\blank[t7]{$n$} points sur le cercle. Ils forment un polygone régulier."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : choisir les valeurs de $k$",
+          "titleAr": "اختيار قيم $k$",
+          "body": [
+            "Essayer $k=0$, puis $1$, $2$… et $-1$, $-2$… On s’arrête dès que l’angle \\blank[t8]{sort} de l’intervalle."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $]-\\pi\\,;\\pi]$ l’équation $2\\cos\\left(2x+\\dfrac\\pi6\\right)=1$."
+          ],
+          "but": "نحل المعادلة في $\\mathbb R$ ثم نختار قيم $k$.",
+          "etapes": [
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\blank[b4]{\\cos^2\\theta + \\sin^2\\theta = 1}$"
+              "q": 0,
+              "titre": "Résoudre dans $\\mathbb R$",
+              "body": [
+                "$2x+\\dfrac\\pi6=\\pm\\blank[t9]{\\dfrac\\pi3}+2k\\pi$",
+                "Donc $x=\\dfrac\\pi{12}+k\\pi$ ou $x=-\\dfrac\\pi4+\\blank[t10]{k\\pi}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Choisir $k$ pour la première famille",
+              "body": [
+                "$k=0$ donne $\\dfrac\\pi{12}$ et $k=-1$ donne $\\blank[t11]{-\\dfrac{11\\pi}{12}}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Choisir $k$ pour la seconde famille",
+              "body": [
+                "$k=0$ donne $-\\dfrac\\pi4$ et $k=\\blank[t12]{1}$ donne $\\dfrac{3\\pi}4$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\left\\{-\\dfrac{11\\pi}{12}\\,;-\\dfrac\\pi4\\,;\\dfrac\\pi{12}\\,;\\dfrac{3\\pi}4\\right\\}$"
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -79,31 +224,78 @@
     },
     {
       "id": "c",
-      "title": "Valeurs remarquables",
-      "court": "Valeurs remarquables",
+      "court": "Second degré",
+      "title": "Équations du second degré en $\\cos x$ ou $\\sin x$",
+      "titleAr": "معادلات من الدرجة الثانية",
       "blocks": [
         {
           "type": "idee",
-          "title": "Théorème",
           "body": [
+            "$2\\cos^2x-5\\cos x+2=0$ ressemble à $2t^2-5t+2=0$, que l’on sait résoudre. Mais $t$ n’est pas libre.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|c|c|c|c|c|c|}\\hline \\theta & 0 & \\displaystyle\\frac{\\pi}{6} & \\displaystyle\\frac{\\pi}{4} & \\displaystyle\\frac{\\pi}{3} & \\displaystyle\\frac{\\pi}{2} \\\\\\hline \\cos\\theta & \\blank[c1]{1} & \\blank[c2]{\\displaystyle\\frac{\\sqrt{3}}{2}} & \\blank[c3]{\\displaystyle\\frac{\\sqrt{2}}{2}} & \\blank[c4]{\\displaystyle\\frac{1}{2}} & \\blank[c5]{0} \\\\\\hline \\sin\\theta & \\blank[c6]{0} & \\blank[c7]{\\displaystyle\\frac{1}{2}} & \\blank[c8]{\\displaystyle\\frac{\\sqrt{2}}{2}} & \\blank[c9]{\\displaystyle\\frac{\\sqrt{3}}{2}} & \\blank[c10]{1} \\\\\\hline \\tan\\theta & 0 & \\blank[c11]{\\displaystyle\\frac{\\sqrt{3}}{3}} & \\blank[c12]{1} & \\blank[c13]{\\sqrt{3}} & \\text{N.D.} \\\\\\hline\\end{array}$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "interdit",
+              "recit": true,
+              "aspect": 1.3874,
+              "legend": "Peut-on avoir $\\cos x=2$ ?",
+              "alt": "Une droite verticale glisse vers la droite et quitte le cercle"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "title": "Changer d’inconnue",
+          "titleAr": "تغيير المجهول",
           "body": [
-            "Astuce mnémotechnique pour $\\cos$ et $\\sin$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\cos: \\frac{\\sqrt{4}}{2}, \\frac{\\sqrt{3}}{2}, \\frac{\\sqrt{2}}{2}, \\frac{\\sqrt{1}}{2}, \\frac{\\sqrt{0}}{2}$"
+              "text": "On pose $t=\\cos x$, avec $\\blank[t13]{-1}\\le t\\le\\blank[t14]{1}$.",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : une seule lettre",
+          "titleAr": "مجهول واحد",
+          "body": [
+            "Écrire tout avec $\\cos x$, grâce à $\\sin^2x=\\blank[t15]{1-\\cos^2x}$. Résoudre en $t$. Rejeter les $t$ impossibles. Revenir à $x$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ l’équation $2\\sin^2x+5\\cos x-4=0$."
+          ],
+          "but": "نكتب كل شيء بدلالة $\\cos x$.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Garder seulement le cosinus",
+              "body": [
+                "$2(1-\\cos^2x)+5\\cos x-4=0$, donc $2\\cos^2x-5\\cos x+\\blank[t16]{2}=0$."
+              ]
             },
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\sin: \\frac{\\sqrt{0}}{2}, \\frac{\\sqrt{1}}{2}, \\frac{\\sqrt{2}}{2}, \\frac{\\sqrt{3}}{2}, \\frac{\\sqrt{4}}{2}$"
+              "q": 0,
+              "titre": "Résoudre en $t$",
+              "body": [
+                "$\\Delta=25-16=\\blank[t17]{9}$, donc $t=2$ ou $t=\\blank[t18]{\\dfrac12}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Revenir à $x$",
+              "body": [
+                "$\\cos x=2$ est \\blank[t19]{impossible}. Il reste $\\cos x=\\cos\\dfrac\\pi3$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$x=\\dfrac\\pi3+2k\\pi$ ou $x=-\\dfrac\\pi3+2k\\pi$, avec $k\\in\\mathbb Z$"
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -111,82 +303,151 @@
     },
     {
       "id": "d",
-      "title": "Angles associés",
-      "court": "Angles associés",
+      "court": "Équation produit",
+      "title": "Équations qui se factorisent",
+      "titleAr": "معادلات تعمل إلى جداء",
       "blocks": [
         {
           "type": "idee",
-          "title": "Théorème",
           "body": [
-            "Pour tout réel $\\theta$ :",
+            "$\\cos x+\\cos(3x)=0$ : une somme nulle ne dit rien de chaque terme. Un produit nul dit tout.",
             {
-              "t": "ol",
-              "items": [
-                "\\textbf{Angle opposé ($-\\theta$)} : (symétrie par rapport à l'axe des abscisses) — $\\cos(-\\theta) = \\blank[d1]{\\cos\\theta}$ (fonction \\blank[d2]{paire}) — $\\sin(-\\theta) = \\blank[d3]{-\\sin\\theta}$ (fonction \\blank[d4]{impaire}) — $\\tan(-\\theta) = \\blank[d5]{-\\tan\\theta}$ (fonction impaire)",
-                "\\textbf{Angle supplémentaire ($\\pi - \\theta$)} : (symétrie par rapport à l'axe des ordonnées) — $\\cos(\\pi - \\theta) = \\blank[d6]{-\\cos\\theta}$ — $\\sin(\\pi - \\theta) = \\blank[d7]{\\sin\\theta}$ — $\\tan(\\pi - \\theta) = \\blank[d8]{-\\tan\\theta}$",
-                "\\textbf{Angle complémentaire ($\\displaystyle\\frac{\\pi}{2} - \\theta$)} : (symétrie par rapport à la première bissectrice) — $\\displaystyle\\cos\\left(\\frac{\\pi}{2} - \\theta\\right) = \\blank[d9]{\\sin\\theta}$ (échange cos/sin) — $\\displaystyle\\sin\\left(\\frac{\\pi}{2} - \\theta\\right) = \\blank[d10]{\\cos\\theta}$ (échange sin/cos)",
-                "\\textbf{Translation de $\\pi$ ($\\theta + \\pi$)} : (symétrie par rapport au centre) — $\\cos(\\theta + \\pi) = \\blank[d11]{-\\cos\\theta}$ — $\\sin(\\theta + \\pi) = \\blank[d12]{-\\sin\\theta}$ — $\\tan(\\theta + \\pi) = \\blank[d13]{\\tan\\theta}$ (période de $\\tan$ : $\\blank[d14]{\\pi}$)",
-                "\\textbf{Translation de $\\displaystyle\\frac{\\pi}{2}$ ($\\displaystyle\\theta + \\frac{\\pi}{2}$)} : (rotation de 90°) — $\\displaystyle\\cos\\left(\\theta + \\frac{\\pi}{2}\\right) = \\blank[d15]{-\\sin\\theta}$ — $\\displaystyle\\sin\\left(\\theta + \\frac{\\pi}{2}\\right) = \\blank[d16]{\\cos\\theta}$"
-              ]
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "union",
+              "recit": true,
+              "aspect": 1.0139,
+              "legend": "Où sont les solutions d’un produit nul ?",
+              "alt": "Deux points bleus annulent le premier facteur, quatre points orange annulent le second"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "title": "Produit nul",
+          "titleAr": "جداء منعدم",
           "body": [
-            "\\textbf{Astuce :} Dessiner le cercle trigonométrique pour visualiser ces symétries aide énormément à retrouver les signes !"
+            {
+              "t": "eq",
+              "text": "$A(x)\\,B(x)=0\\iff A(x)=0$ \\blank[t20]{ou} $B(x)=0$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ l’équation $\\sin x+\\sin(2x)+\\sin(3x)=0$."
+          ],
+          "but": "نجمع $\\sin x$ و $\\sin(3x)$ لنحصل على عامل مشترك.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Factoriser",
+              "body": [
+                "$\\sin(3x)+\\sin x=2\\sin(2x)\\cos x$",
+                "L’équation devient $\\sin(2x)\\,(\\blank[t21]{2\\cos x+1})=0$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Annuler le premier facteur",
+              "body": [
+                "$2x=k\\pi$, donc $x=\\blank[t22]{\\dfrac{k\\pi}2}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Annuler le second facteur",
+              "body": [
+                "$\\cos x=\\blank[t23]{-\\dfrac12}=\\cos\\dfrac{2\\pi}3$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$x=\\dfrac{k\\pi}2$ ou $x=\\pm\\dfrac{2\\pi}3+2k\\pi$, avec $k\\in\\mathbb Z$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "Ne jamais diviser par $\\cos x$ : il peut être \\textbf{nul}. On le met en facteur."
           ]
         }
       ]
     },
     {
       "id": "e",
-      "title": "Formules d’addition",
-      "court": "Formules d’addition",
+      "court": "$a\\cos x+b\\sin x=c$",
+      "title": "Équation $a\\cos x+b\\sin x=c$",
+      "titleAr": "المعادلة $a\\cos x+b\\sin x=c$",
       "blocks": [
         {
           "type": "idee",
-          "title": "Théorème",
           "body": [
-            "Pour tous réels $a$ et $b$ :",
-            "\\textbf{Cosinus :}",
+            "Le point $M(\\cos x\\,;\\sin x)$ est sur le cercle. L’équation dit qu’il est aussi sur une droite.",
             {
-              "t": "ul",
-              "items": [
-                "$\\cos(a+b) = \\blank[e1]{\\cos a \\cos b - \\sin a \\sin b}$",
-                "$\\cos(a-b) = \\blank[e2]{\\cos a \\cos b + \\sin a \\sin b}$"
-              ]
-            },
-            "\\textbf{Sinus :}",
-            {
-              "t": "ul",
-              "items": [
-                "$\\sin(a+b) = \\blank[e3]{\\sin a \\cos b + \\cos a \\sin b}$",
-                "$\\sin(a-b) = \\blank[e4]{\\sin a \\cos b - \\cos a \\sin b}$"
-              ]
-            },
-            "\\textbf{Tangente :}",
-            {
-              "t": "ul",
-              "items": [
-                "$\\displaystyle\\tan(a+b) = \\blank[e5]{\\frac{\\tan a + \\tan b}{1 - \\tan a \\tan b}}$",
-                "$\\displaystyle\\tan(a-b) = \\blank[e6]{\\frac{\\tan a - \\tan b}{1 + \\tan a \\tan b}}$"
-              ]
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "droite",
+              "recit": true,
+              "aspect": 1,
+              "legend": "Combien de points communs ?",
+              "alt": "Une droite glisse dans un cercle : elle le coupe en deux points, en un point, ou l’évite"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "title": "Condition d’existence",
+          "titleAr": "شرط وجود الحلول",
           "body": [
-            "\\textbf{Astuce pour retenir :}",
+            "La distance de $O$ à la droite est $\\dfrac{|c|}{\\sqrt{a^2+b^2}}$. Elle ne doit pas dépasser \\blank[t24]{1}.",
             {
-              "t": "ul",
-              "items": [
-                "Pour $\\cos$ : même fonction, \\textbf{signe inverse} (+ devient -, - devient +)",
-                "Pour $\\sin$ : fonctions croisées, \\textbf{même signe} (+ reste +, - reste -)",
-                "Pour $\\tan$ : au dénominateur, \\textbf{signe inverse} du numérateur"
+              "t": "eq",
+              "text": "Il y a des solutions $\\iff \\blank[t25]{c^2}\\le a^2+b^2$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : un seul cosinus",
+          "titleAr": "جيب تمام واحد",
+          "body": [
+            "Écrire le membre de gauche $R\\cos(x-\\alpha)$, puis diviser par $\\blank[t26]{R}$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ l’équation $\\sqrt3\\cos x+\\sin x=\\sqrt2$."
+          ],
+          "but": "نكتب الطرف الأيسر على شكل جيب تمام واحد.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Transformer le membre de gauche",
+              "body": [
+                "$R=2$, $\\cos\\alpha=\\dfrac{\\sqrt3}2$ et $\\sin\\alpha=\\dfrac12$, donc $\\alpha=\\blank[t27]{\\dfrac\\pi6}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Résoudre",
+              "body": [
+                "$\\cos\\left(x-\\dfrac\\pi6\\right)=\\dfrac{\\sqrt2}2$, donc $x-\\dfrac\\pi6=\\pm\\blank[t28]{\\dfrac\\pi4}+2k\\pi$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$x=\\dfrac{5\\pi}{12}+2k\\pi$ ou $x=-\\dfrac\\pi{12}+2k\\pi$, avec $k\\in\\mathbb Z$"
+                  ]
+                }
               ]
             }
           ]
@@ -195,49 +456,87 @@
     },
     {
       "id": "f",
-      "title": "Formules de duplication",
-      "court": "Formules de duplication",
+      "court": "Inéquations de base",
+      "title": "Inéquations élémentaires",
+      "titleAr": "المتراجحات الأساسية",
       "blocks": [
         {
           "type": "idee",
-          "title": "Théorème",
           "body": [
-            "Pour tout réel $a$ :",
-            "\\textbf{Cosinus :}",
+            "Quand le son dépasse-t-il le niveau $a$ ? On ne cherche plus un point du cercle, mais tout un arc.",
             {
-              "t": "ul",
-              "items": [
-                "$\\cos(2a) = \\blank[f1]{\\cos^2 a - \\sin^2 a}$",
-                "$\\cos(2a) = \\blank[f2]{2\\cos^2 a - 1}$",
-                "$\\cos(2a) = \\blank[f3]{1 - 2\\sin^2 a}$"
-              ]
-            },
-            "\\textbf{Sinus :}",
-            {
-              "t": "ul",
-              "items": [
-                "$\\sin(2a) = \\blank[f4]{2\\sin a \\cos a}$"
-              ]
-            },
-            "\\textbf{Tangente :}",
-            {
-              "t": "ul",
-              "items": [
-                "$\\displaystyle\\tan(2a) = \\blank[f5]{\\frac{2\\tan a}{1 - \\tan^2 a}}$"
-              ]
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "arc",
+              "recit": true,
+              "aspect": 1.0588,
+              "legend": "Quand un point est-il assez haut ?",
+              "alt": "Un point parcourt le cercle ; l’arc situé au-dessus de la droite horizontale se colorie"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "title": "Lire l’arc solution",
+          "titleAr": "قراءة قوس الحلول",
           "body": [
-            "Ces formules permettent d'exprimer $\\cos^2 a$ et $\\sin^2 a$ en fonction de $\\cos(2a)$ :",
+            "Soit $\\alpha\\in\\left[0\\,;\\dfrac\\pi2\\right]$. Dans $[0\\,;2\\pi]$, l’\\terme{arcsol}{arc solution} se lit ainsi :",
+            {
+              "t": "eq",
+              "text": "$\\sin x\\ge\\sin\\alpha\\iff\\alpha\\le x\\le\\blank[t29]{\\pi-\\alpha}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Un arc coupé en deux",
+          "titleAr": "قوس مقطوع إلى جزأين",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "derouler",
+              "recit": true,
+              "aspect": 1.7471,
+              "legend": "Pourquoi trouve-t-on deux intervalles ?",
+              "alt": "Le cercle est coupé à l’angle 0 puis déroulé : l’arc colorié se retrouve aux deux bouts"
+            },
+            "Pour $\\cos x\\ge\\cos\\alpha$, avec $\\alpha\\in[0\\,;\\pi]$ :",
             {
               "t": "ul",
               "items": [
-                "$\\displaystyle\\cos^2 a = \\blank[f6]{\\frac{1 + \\cos(2a)}{2}}$",
-                "$\\displaystyle\\sin^2 a = \\blank[f7]{\\frac{1 - \\cos(2a)}{2}}$"
+                "dans $[-\\pi\\,;\\pi]$ : $[\\blank[t30]{-\\alpha}\\,;\\alpha]$ ;",
+                "dans $[0\\,;2\\pi]$ : $[0\\,;\\alpha]\\cup[\\blank[t31]{2\\pi-\\alpha}\\,;2\\pi]$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $[0\\,;2\\pi]$ l’inéquation $2\\sin x+\\sqrt2\\lt0$."
+          ],
+          "but": "نحدد النقطتين ثم نقرأ القوس الأسفل.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Trouver les deux points",
+              "body": [
+                "$\\sin x=-\\dfrac{\\sqrt2}2$ pour $x=\\dfrac{5\\pi}4$ et $x=\\blank[t32]{\\dfrac{7\\pi}4}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Lire l’arc",
+              "body": [
+                "On veut une hauteur \\textbf{plus petite} : c’est l’arc du \\blank[t33]{bas}, sans ses bouts.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\left]\\dfrac{5\\pi}4\\,;\\dfrac{7\\pi}4\\right[$"
+                  ]
+                }
               ]
             }
           ]
@@ -246,459 +545,186 @@
     },
     {
       "id": "g",
-      "title": "Transformation de produits et de sommes",
-      "court": "Transformation de produits et de sommes",
+      "court": "Signe d’un produit",
+      "title": "Signe d’un produit ou d’un quotient",
+      "titleAr": "إشارة جداء أو خارج",
       "blocks": [
         {
           "type": "idee",
-          "title": "Théorème : transformation de produits en sommes",
           "body": [
-            "Pour tous réels $p$ et $q$ :",
+            "$(2\\cos x-1)(2\\sin x+\\sqrt2)\\le0$ : chaque facteur change de signe à ses propres angles. Il faut tout suivre à la fois.",
             {
-              "t": "ul",
-              "items": [
-                "$\\displaystyle\\cos p \\cos q = \\blank[g1]{\\frac{1}{2}[\\cos(p-q) + \\cos(p+q)]}$",
-                "$\\displaystyle\\sin p \\sin q = \\blank[g2]{\\frac{1}{2}[\\cos(p-q) - \\cos(p+q)]}$",
-                "$\\displaystyle\\sin p \\cos q = \\blank[g3]{\\frac{1}{2}[\\sin(p+q) + \\sin(p-q)]}$"
-              ]
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "anneaux",
+              "recit": true,
+              "aspect": 1.0139,
+              "legend": "Où le produit est-il négatif ?",
+              "alt": "Deux anneaux colorés montrent où chaque facteur est positif ; les secteurs où un seul est colorié sont gris"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Théorème : transformation de sommes en produits",
+          "title": "Règle des signes",
+          "titleAr": "قاعدة الإشارات",
           "body": [
-            "Pour tous réels $a$ et $b$ :",
             {
-              "t": "ul",
-              "items": [
-                "$\\displaystyle\\cos a + \\cos b = \\blank[g4]{2\\cos\\left(\\frac{a+b}{2}\\right)\\cos\\left(\\frac{a-b}{2}\\right)}$",
-                "$\\displaystyle\\cos a - \\cos b = \\blank[g5]{-2\\sin\\left(\\frac{a+b}{2}\\right)\\sin\\left(\\frac{a-b}{2}\\right)}$",
-                "$\\displaystyle\\sin a + \\sin b = \\blank[g6]{2\\sin\\left(\\frac{a+b}{2}\\right)\\cos\\left(\\frac{a-b}{2}\\right)}$",
-                "$\\displaystyle\\sin a - \\sin b = \\blank[g7]{2\\cos\\left(\\frac{a+b}{2}\\right)\\sin\\left(\\frac{a-b}{2}\\right)}$"
+              "t": "eq",
+              "text": "Le produit est négatif quand les facteurs ont des signes \\blank[t34]{contraires}.",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : un anneau par facteur",
+          "titleAr": "حلقة لكل عامل",
+          "body": [
+            "Placer sur le cercle les angles qui annulent chaque facteur. Colorier où il est positif. Comparer les couleurs, arc par arc."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $[0\\,;2\\pi]$ l’inéquation $(2\\cos x-1)(2\\sin x+\\sqrt2)\\le0$."
+          ],
+          "but": "ندرس إشارة كل عامل على الدائرة.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Étudier le premier facteur",
+              "body": [
+                "Il est positif pour $x\\le\\dfrac\\pi3$ ou $x\\ge\\blank[t35]{\\dfrac{5\\pi}3}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Étudier le second facteur",
+              "body": [
+                "Il est négatif entre $\\dfrac{5\\pi}4$ et $\\blank[t36]{\\dfrac{7\\pi}4}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Comparer les signes",
+              "body": [
+                "De $\\dfrac\\pi3$ à $\\dfrac{5\\pi}4$, seul le \\blank[t37]{second} facteur est positif. De $\\dfrac{5\\pi}3$ à $\\dfrac{7\\pi}4$, seul le premier l’est.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\left[\\dfrac\\pi3\\,;\\dfrac{5\\pi}4\\right]\\cup\\left[\\dfrac{5\\pi}3\\,;\\dfrac{7\\pi}4\\right]$"
+                  ]
+                }
               ]
             }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "Dans un quotient, on \\textbf{retire} les angles qui annulent le dénominateur."
           ]
         }
       ]
     },
     {
       "id": "h",
-      "title": "Équations trigonométriques élémentaires",
-      "court": "Équations trigonométriques élémentaires",
+      "court": "Changement de variable",
+      "title": "Inéquations en $\\omega x+\\varphi$",
+      "titleAr": "متراجحات بدلالة $\\omega x+\\varphi$",
       "blocks": [
         {
           "type": "idee",
-          "title": "Théorème",
           "body": [
-            "Pour tout réel $a$ :",
+            "Dans $\\cos(2x)$, l’angle tourne deux fois plus vite que $x$. Son intervalle est donc deux fois plus long.",
             {
-              "t": "ol",
-              "items": [
-                "\\textbf{Équation} $\\cos x = \\cos a$ : Les solutions sont : $\\blank[h1]{x = a + 2k\\pi}$ ou $\\blank[h2]{x = -a + 2k\\pi}$ avec $k \\in \\mathbb{Z}$ \\emph{Interprétation :} Deux points sur le cercle ont même abscisse s'ils sont symétriques par rapport à l'axe $(Ox)$.",
-                "\\textbf{Équation} $\\sin x = \\sin a$ : Les solutions sont : $\\blank[h3]{x = a + 2k\\pi}$ ou $\\blank[h4]{x = \\pi - a + 2k\\pi}$ avec $k \\in \\mathbb{Z}$ \\emph{Interprétation :} Deux points sur le cercle ont même ordonnée s'ils sont symétriques par rapport à l'axe $(Oy)$.",
-                "\\textbf{Équation} $\\tan x = \\tan a$ : Les solutions sont : $\\blank[h5]{x = a + k\\pi}$ avec $k \\in \\mathbb{Z}$ \\emph{Interprétation :} $\\tan$ est \\blank[h6]{$\\pi$-périodique}."
-              ]
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "horloges",
+              "recit": true,
+              "aspect": 1.6211,
+              "legend": "Que fait $2x$ quand $x$ fait un demi-tour ?",
+              "alt": "Deux points tournent : l’angle x fait un demi-tour pendant que 2x fait un tour entier"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "\\textbf{Cas particuliers fondamentaux :}",
-            {
-              "t": "ul",
-              "items": [
-                "$\\cos x = 1 \\iff \\blank[h7]{x = 2k\\pi}$, $k \\in \\mathbb{Z}$",
-                "$\\cos x = -1 \\iff \\blank[h8]{x = \\pi + 2k\\pi}$, $k \\in \\mathbb{Z}$",
-                "$\\cos x = 0 \\iff \\blank[h9]{x = \\displaystyle\\frac{\\pi}{2} + k\\pi}$, $k \\in \\mathbb{Z}$",
-                "$\\sin x = 0 \\iff \\blank[h10]{x = k\\pi}$, $k \\in \\mathbb{Z}$",
-                "$\\sin x = 1 \\iff \\blank[h11]{x = \\displaystyle\\frac{\\pi}{2} + 2k\\pi}$, $k \\in \\mathbb{Z}$",
-                "$\\sin x = -1 \\iff \\blank[h12]{x = -\\displaystyle\\frac{\\pi}{2} + 2k\\pi}$, $k \\in \\mathbb{Z}$"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "i",
-      "title": "Inéquations trigonométriques",
-      "court": "Inéquations trigonométriques",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "Théorème",
-          "body": [
-            "\\textbf{Cadre :} Résolution sur l'intervalle $[0, 2\\pi]$.",
-            "Soit $a \\in [0, \\pi]$ pour les inéquations en cosinus, et $a \\in [0, \\pi]$ pour les inéquations en sinus.",
-            {
-              "t": "ol",
-              "items": [
-                "\\textbf{Inéquation} $\\cos x \\geq \\cos a$ (avec $a \\in [0, \\pi]$) : Solution : $\\blank[i1]{x \\in [0, a] \\cup [2\\pi - a, 2\\pi]}$ \\emph{Interprétation :} Arc du cercle où l'abscisse est supérieure à celle du point $M(a)$.",
-                "\\textbf{Inéquation} $\\cos x \\leq \\cos a$ (avec $a \\in [0, \\pi]$) : Solution : $\\blank[i2]{x \\in [a, 2\\pi - a]}$ \\emph{Interprétation :} Arc complémentaire (partie gauche du cercle).",
-                "\\textbf{Inéquation} $\\sin x \\geq \\sin a$ (avec $a \\in [0, \\pi]$) : Solution : $\\blank[i3]{x \\in [a, \\pi - a]}$ \\emph{Interprétation :} Arc du cercle où l'ordonnée est supérieure à celle du point $M(a)$.",
-                "\\textbf{Inéquation} $\\sin x \\leq \\sin a$ (avec $a \\in [0, \\pi]$) : Solution : $\\blank[i4]{x \\in [0, a] \\cup [\\pi - a, 2\\pi]}$ \\emph{Interprétation :} Arc complémentaire (partie basse du cercle)."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "\\textbf{Méthode impérative :} Toujours \\textbf{dessiner le cercle trigonométrique} et colorier les zones solutions. C'est la garantie de ne pas se tromper !"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "j",
-      "title": "Fonctions $\\cos$ et $\\sin$ : période, parité, variations",
-      "court": "Fonctions $\\cos$ et $\\sin$",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "Propriété : périodicité",
+          "title": "L’intervalle suit la variable",
+          "titleAr": "المجال يتبع المتغير",
           "body": [
             {
-              "t": "ul",
-              "items": [
-                "$\\cos(x + 2\\pi) = \\cos x$ : $\\cos$ est \\blank[j1]{$2\\pi$-périodique}",
-                "$\\sin(x + 2\\pi) = \\sin x$ : $\\sin$ est \\blank[j2]{$2\\pi$-périodique}",
-                "$\\tan(x + \\pi) = \\tan x$ : $\\tan$ est \\blank[j3]{$\\pi$-périodique}"
-              ]
+              "t": "eq",
+              "text": "Si $x\\in[0\\,;\\pi]$ et $X=2x+\\dfrac\\pi3$, alors $X\\in\\left[\\dfrac\\pi3\\,;\\blank[t38]{\\dfrac{7\\pi}3}\\right]$.",
+              "encadre": true
             }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Propriété : parité",
-          "body": [
-            {
-              "t": "ul",
-              "items": [
-                "$\\cos$ est une fonction \\blank[j4]{paire} : $\\cos(-x) = \\cos x$",
-                "$\\sin$ est une fonction \\blank[j5]{impaire} : $\\sin(-x) = -\\sin x$",
-                "$\\tan$ est une fonction \\blank[j6]{impaire} : $\\tan(-x) = -\\tan x$"
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Propriété : sens de variation",
-          "body": [
-            {
-              "t": "ul",
-              "items": [
-                "$\\cos$ est \\blank[j7]{strictement décroissante} sur $[0, \\pi]$",
-                "$\\sin$ est croissante sur $\\displaystyle[0, \\frac{\\pi}{2}]$ et décroissante sur $\\displaystyle[\\frac{\\pi}{2}, \\pi]$",
-                "$\\tan$ est \\blank[j8]{strictement croissante} sur $\\displaystyle]-\\frac{\\pi}{2}, \\frac{\\pi}{2}[$"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "k",
-      "title": "Calculer une expression trigonométrique",
-      "court": "Calculer une expression trigonométrique",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "\\textbf{Comment calculer une expression trigonométrique complexe ?}"
           ]
         },
         {
           "type": "cadre",
-          "title": "Méthode",
+          "title": "Méthode : quatre temps",
+          "titleAr": "أربع مراحل",
           "body": [
-            {
-              "t": "ol",
-              "items": [
-                "\\textbf{Observer l'angle} : Est-ce une valeur remarquable ? Peut-on le décomposer en somme/différence d'angles connus ? \\emph{Exemple :} $\\displaystyle\\frac{5\\pi}{12} = \\frac{\\pi}{4} + \\frac{\\pi}{6}$ ou $\\displaystyle\\frac{7\\pi}{12} = \\frac{\\pi}{3} + \\frac{\\pi}{4}$",
-                "\\textbf{Identifier les angles associés} : Chercher s'il s'agit d'un angle opposé, supplémentaire, complémentaire. \\emph{Exemple :} $\\displaystyle\\cos\\frac{5\\pi}{6} = \\cos(\\pi - \\frac{\\pi}{6}) = -\\cos\\frac{\\pi}{6}$",
-                "\\textbf{Choisir la formule appropriée} : — Si somme/différence : formules d'addition — Si angle double ($2x$) : formules de duplication — Si produit : formules de linéarisation — Toujours garder en tête : $\\cos^2\\theta + \\sin^2\\theta = 1$",
-                "\\textbf{Utiliser les valeurs remarquables} du tableau ($0, \\displaystyle\\frac{\\pi}{6}, \\frac{\\pi}{4}, \\frac{\\pi}{3}, \\frac{\\pi}{2}$).",
-                "\\textbf{Simplifier progressivement} : Réduire les fractions, factoriser si possible."
-              ]
-            }
+            "Poser $X$. Transformer l’\\blank[t39]{intervalle}. Résoudre pour $X$. Revenir à $x$."
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "\\mot{calculer}{Calculer} $\\displaystyle\\cos\\frac{5\\pi}{12}$ :"
+            "\\mot{resoudre}{Résoudre} dans $[0\\,;\\pi]$ l’inéquation $\\cos(2x)-\\sqrt3\\sin(2x)\\ge1$."
           ],
+          "but": "نكتب الطرف الأيسر بجيب تمام واحد ثم نغير المتغير.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Écrire un seul cosinus",
               "body": [
-                {
-                  "t": "ul",
-                  "items": [
-                    "\\textbf{Étape 1 :} Décomposition : $\\displaystyle\\frac{5\\pi}{12} = \\frac{3\\pi}{12} + \\frac{2\\pi}{12} = \\frac{\\pi}{4} + \\frac{\\pi}{6}$",
-                    "\\textbf{Étape 2 :} Formule d'addition du cosinus : $\\displaystyle \\cos(a+b) = \\cos a \\cos b - \\sin a \\sin b$",
-                    "\\textbf{Étape 3 :} Application : $\\displaystyle \\cos\\left(\\frac{\\pi}{4} + \\frac{\\pi}{6}\\right) = \\cos\\frac{\\pi}{4}\\cos\\frac{\\pi}{6} - \\sin\\frac{\\pi}{4}\\sin\\frac{\\pi}{6}$",
-                    "\\textbf{Étape 4 :} Valeurs remarquables : $\\displaystyle = \\frac{\\sqrt{2}}{2} \\times \\frac{\\sqrt{3}}{2} - \\frac{\\sqrt{2}}{2} \\times \\frac{1}{2}$",
-                    "\\textbf{Étape 5 :} Simplification : $\\displaystyle = \\frac{\\sqrt{6}}{4} - \\frac{\\sqrt{2}}{4} = \\frac{\\sqrt{6} - \\sqrt{2}}{4}$"
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "l",
-      "title": "Résoudre une équation trigonométrique",
-      "court": "Résoudre une équation trigonométrique",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "\\textbf{Résoudre une équation du type $\\cos x = a$, $\\sin x = a$ ou $\\tan x = a$.}"
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode",
-          "body": [
-            {
-              "t": "ol",
-              "items": [
-                "\\textbf{Vérifier l'existence de solutions} : — Pour $\\cos x = a$ ou $\\sin x = a$ : \\textbf{vérifier impérativement que} $|a| \\leq 1$ — Si $|a| > 1$ : \\textbf{aucune solution} (impossible géométriquement sur le cercle) — Pour $\\tan x = a$ : toujours possible (tangente non bornée)",
-                "\\textbf{Déterminer une solution particulière $\\alpha$} : — \\textbf{Cas 1 :} Si $a$ est une valeur remarquable ($0, \\pm\\displaystyle\\frac{1}{2}, \\pm\\frac{\\sqrt{2}}{2}, \\pm\\frac{\\sqrt{3}}{2}, \\pm 1$) : utiliser le tableau — \\textbf{Cas 2 :} Sinon, noter $\\alpha = \\arccos(a)$, $\\arcsin(a)$ ou $\\arctan(a)$",
-                "\\textbf{Écrire l'ensemble des solutions} avec la formule adaptée : — $\\cos x = \\cos\\alpha \\Rightarrow x = \\alpha + 2k\\pi$ \\textbf{ou} $x = -\\alpha + 2k\\pi$, $k \\in \\mathbb{Z}$ — $\\sin x = \\sin\\alpha \\Rightarrow x = \\alpha + 2k\\pi$ \\textbf{ou} $x = \\pi - \\alpha + 2k\\pi$, $k \\in \\mathbb{Z}$ — $\\tan x = \\tan\\alpha \\Rightarrow x = \\alpha + k\\pi$, $k \\in \\mathbb{Z}$",
-                "\\textbf{Restreindre au domaine demandé} : — Si domaine = $[0, 2\\pi]$ : tester $k = 0, 1, -1$ et garder les valeurs dans l'intervalle — Si domaine = $[-\\pi, \\pi]$ : même méthode"
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{resoudre}{Résoudre} $\\displaystyle\\cos x = \\frac{1}{2}$ sur $[0, 2\\pi]$ :"
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "ul",
-                  "items": [
-                    "\\textbf{Étape 1 :} $\\displaystyle|\\frac{1}{2}| \\leq 1$ (condition remplie, il y a des solutions)",
-                    "\\textbf{Étape 2 :} Valeur remarquable : $\\displaystyle\\cos\\frac{\\pi}{3} = \\frac{1}{2}$ donc $\\alpha = \\frac{\\pi}{3}$",
-                    "\\textbf{Étape 3 :} Solutions générales : $\\displaystyle x = \\frac{\\pi}{3} + 2k\\pi$ ou $\\displaystyle x = -\\frac{\\pi}{3} + 2k\\pi$",
-                    "\\textbf{Étape 4 :} Sur $[0, 2\\pi]$ avec $k=0$ : $\\displaystyle x = \\frac{\\pi}{3}$ et $\\displaystyle x = -\\frac{\\pi}{3} + 2\\pi = \\frac{5\\pi}{3}$",
-                    "\\textbf{Solution :} $\\displaystyle S = \\left\\{0, \\frac{\\pi}{3}, \\frac{5\\pi}{3}\\right\\}$"
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "m",
-      "title": "Résoudre une équation du second degré en $\\cos x$ ou $\\sin x$",
-      "court": "Équations du second degré",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "\\textbf{Résoudre une équation du type $a\\cos^2 x + b\\cos x + c = 0$ (ou avec $\\sin$).}"
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode",
-          "body": [
-            {
-              "t": "ol",
-              "items": [
-                "\\textbf{Poser un changement de variable} : Poser $t = \\cos x$ (ou $t = \\sin x$ selon l'équation). \\emph{Important :} Noter que $t$ doit vérifier $-1 \\leq t \\leq 1$.",
-                "\\textbf{Transformer en équation algébrique} : L'équation devient $at^2 + bt + c = 0$.",
-                "\\textbf{Résoudre l'équation du second degré} : — Calculer le discriminant : $\\Delta = b^2 - 4ac$ — Si $\\Delta < 0$ : pas de solution — Si $\\Delta \\geq 0$ : $\\displaystyle t_1 = \\frac{-b-\\sqrt{\\Delta}}{2a}$ et $\\displaystyle t_2 = \\frac{-b+\\sqrt{\\Delta}}{2a}$",
-                "\\textbf{Vérifier la validité géométrique} : Pour chaque solution $t_i$, vérifier que $|t_i| \\leq 1$. Si $|t_i| > 1$ : cette solution est \\textbf{rejetée} (impossible sur le cercle).",
-                "\\textbf{Revenir à l'inconnue $x$} : — Si $t_i$ est valide et $t_i = \\cos\\alpha$ : résoudre $\\cos x = \\cos\\alpha$ — Si $t_i$ est valide et $t_i = \\sin\\alpha$ : résoudre $\\sin x = \\sin\\alpha$",
-                "\\textbf{Rassembler toutes les solutions} sur le domaine demandé."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{resoudre}{Résoudre} $2\\cos^2 x - 3\\cos x + 1 = 0$ sur $[0, 2\\pi]$ :"
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "ul",
-                  "items": [
-                    "\\textbf{Étape 1 :} Changement de variable : $t = \\cos x$",
-                    "\\textbf{Étape 2 :} Équation : $2t^2 - 3t + 1 = 0$",
-                    "\\textbf{Étape 3 :} Factorisation : $(2t-1)(t-1) = 0$",
-                    "Solutions algébriques : $\\displaystyle t = \\frac{1}{2}$ ou $t = 1$",
-                    "\\textbf{Étape 4 :} Validation : $\\displaystyle|\\frac{1}{2}| \\leq 1$ et $|1| \\leq 1$ (les deux sont valides)",
-                    "\\textbf{Étape 5 :} Résolution trigonométrique : — $\\cos x = 1 \\Rightarrow x = 0$ (sur $[0, 2\\pi]$) — $\\displaystyle\\cos x = \\frac{1}{2} \\Rightarrow x = \\frac{\\pi}{3}$ ou $x = \\frac{5\\pi}{3}$",
-                    "\\textbf{Solution finale :} $\\displaystyle S = \\left\\{0, \\frac{\\pi}{3}, \\frac{5\\pi}{3}\\right\\}$"
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "n",
-      "title": "Linéariser une expression trigonométrique",
-      "court": "Linéariser une expression trigonométrique",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "\\textbf{Linéariser une expression du type $\\cos^n x$ ou $\\sin^n x$ ou $\\cos^p x \\sin^q x$.}"
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode",
-          "body": [
-            "\\textbf{Objectif :} Transformer une expression avec puissances en somme de $\\cos(kx)$ et $\\sin(kx)$ \\textbf{sans puissances}.",
-            "\\emph{Pourquoi ?} Pour calculer des intégrales ou résoudre certaines équations plus facilement.",
-            "\\textbf{Stratégie 1 : Formules de duplication (pour les carrés)}",
-            {
-              "t": "ul",
-              "items": [
-                "$\\displaystyle\\cos^2 x = \\frac{1 + \\cos(2x)}{2}$ (à apprendre par cœur)",
-                "$\\displaystyle\\sin^2 x = \\frac{1 - \\cos(2x)}{2}$ (à apprendre par cœur)"
+                "$2\\cos\\left(2x+\\dfrac\\pi3\\right)\\ge1$, donc $\\cos X\\ge\\blank[t40]{\\dfrac12}$."
               ]
             },
-            "\\textbf{Stratégie 2 : Décomposition pour exposants $\\geq 3$}",
-            {
-              "t": "ol",
-              "items": [
-                "Écrire $\\cos^n x = \\cos x \\times \\cos^{n-1} x$ (ou décomposer en produits de carrés)",
-                "Appliquer les formules de duplication aux carrés",
-                "Utiliser les formules produit → somme pour simplifier"
-              ]
-            },
-            "\\textbf{Stratégie 3 : Produits $\\cos^p x \\sin^q x$}",
-            {
-              "t": "ol",
-              "items": [
-                "Décomposer en carrés si $p$ ou $q$ sont pairs",
-                "Utiliser les formules produit → somme si $p=q=1$",
-                "Combiner les deux approches sinon"
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{lineariser}{Linéariser} $\\cos^3 x$ :"
-          ],
-          "etapes": [
             {
               "q": 0,
+              "titre": "Résoudre pour $X$ dans son intervalle",
               "body": [
+                "$X=\\dfrac\\pi3$ convient. Ensuite, il faut $\\dfrac{5\\pi}3\\le X\\le\\blank[t41]{\\dfrac{7\\pi}3}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Revenir à $x$",
+              "body": [
+                "$X=\\dfrac\\pi3$ donne $x=\\blank[t42]{0}$. L’arc donne $\\dfrac{2\\pi}3\\le x\\le\\pi$.",
                 {
-                  "t": "ul",
-                  "items": [
-                    "\\textbf{Étape 1 :} Décomposer : $\\cos^3 x = \\cos x \\cdot \\cos^2 x$",
-                    "\\textbf{Étape 2 :} Formule de duplication : $\\displaystyle\\cos^2 x = \\frac{1 + \\cos(2x)}{2}$",
-                    "Donc : $\\displaystyle\\cos^3 x = \\cos x \\cdot \\frac{1 + \\cos(2x)}{2} = \\frac{\\cos x + \\cos x \\cos(2x)}{2}$",
-                    "\\textbf{Étape 3 :} Formule produit → somme : $\\displaystyle \\cos x \\cos(2x) = \\frac{1}{2}[\\cos(3x) + \\cos x]$",
-                    "\\textbf{Étape 4 :} Substitution : $\\displaystyle \\cos^3 x = \\frac{\\cos x}{2} + \\frac{1}{4}[\\cos(3x) + \\cos x]$",
-                    "\\textbf{Étape 5 :} Simplification finale : $\\displaystyle \\cos^3 x = \\frac{\\cos x}{2} + \\frac{\\cos(3x)}{4} + \\frac{\\cos x}{4} = \\frac{3\\cos x + \\cos(3x)}{4}$"
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\{0\\}\\cup\\left[\\dfrac{2\\pi}3\\,;\\pi\\right]$"
                   ]
                 }
               ]
             }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "\\textbf{Vérification :} Pour $x=0$, $\\cos^3(0) = 1$ et $\\displaystyle\\frac{3\\times 1 + 1}{4} = 1$ (cohérent)"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "o",
-      "title": "Factoriser une somme trigonométrique",
-      "court": "Factoriser une somme trigonométrique",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "\\textbf{Transformer une somme/différence de sin/cos en produit (factorisation).}"
           ]
         },
         {
           "type": "cadre",
-          "title": "Méthode",
+          "title": "Attention",
+          "titleAr": "انتبه",
           "body": [
-            "\\textbf{Objectif :} Simplifier une expression ou résoudre une équation en factorisant.",
-            {
-              "t": "ol",
-              "items": [
-                "\\textbf{Identifier la forme} : Est-ce une somme ou une différence ? De cosinus ou de sinus ?",
-                "\\textbf{Choisir la formule appropriée} : \\textbf{Pour les sommes/différences de cosinus :} — $\\displaystyle\\cos a + \\cos b = 2\\cos\\left(\\frac{a+b}{2}\\right)\\cos\\left(\\frac{a-b}{2}\\right)$ — $\\displaystyle\\cos a - \\cos b = -2\\sin\\left(\\frac{a+b}{2}\\right)\\sin\\left(\\frac{a-b}{2}\\right)$ \\textbf{Pour les sommes/différences de sinus :} — $\\displaystyle\\sin a + \\sin b = 2\\sin\\left(\\frac{a+b}{2}\\right)\\cos\\left(\\frac{a-b}{2}\\right)$ — $\\displaystyle\\sin a - \\sin b = 2\\cos\\left(\\frac{a+b}{2}\\right)\\sin\\left(\\frac{a-b}{2}\\right)$",
-                "\\textbf{Calculer les demi-somme et demi-différence} : — Demi-somme : $\\displaystyle\\frac{a+b}{2}$ — Demi-différence : $\\displaystyle\\frac{a-b}{2}$",
-                "\\textbf{Simplifier} le résultat obtenu."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{factoriser}{Factoriser} $\\cos(5x) + \\cos(3x)$ :"
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "ul",
-                  "items": [
-                    "\\textbf{Étape 1 :} Il s'agit d'une somme de cosinus, donc appliquer : $\\displaystyle \\cos a + \\cos b = 2\\cos\\left(\\frac{a+b}{2}\\right)\\cos\\left(\\frac{a-b}{2}\\right)$",
-                    "\\textbf{Étape 2 :} Identifier $a = 5x$ et $b = 3x$",
-                    "\\textbf{Étape 3 :} Calculer : — Demi-somme : $\\displaystyle\\frac{5x+3x}{2} = \\frac{8x}{2} = 4x$ — Demi-différence : $\\displaystyle\\frac{5x-3x}{2} = \\frac{2x}{2} = x$",
-                    "\\textbf{Étape 4 :} Résultat : $\\displaystyle \\cos(5x) + \\cos(3x) = 2\\cos(4x)\\cos(x)$"
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "\\textbf{Utilité :} Cette factorisation est très utile pour résoudre des équations comme $\\cos(5x) + \\cos(3x) = 0$ qui devient $2\\cos(4x)\\cos(x) = 0$."
+            "Un point isolé peut être solution. On teste toujours les \\textbf{bouts} de l’intervalle."
           ]
         }
+      ],
+      "bilan": [
+        "Je sais résoudre $\\cos x=\\cos\\alpha$, $\\sin x=\\sin\\alpha$ et $\\tan x=\\tan\\alpha$. \\voir{a}",
+        "Je sais choisir les solutions d’un intervalle. \\voir{b}",
+        "Je sais me ramener à une équation du second degré. \\voir{c}",
+        "Je sais factoriser pour obtenir un produit nul. \\voir{d}",
+        "Je sais résoudre $a\\cos x+b\\sin x=c$. \\voir{e}",
+        "Je sais lire un arc solution dans deux intervalles différents. \\voir{f}",
+        "Je sais étudier le signe d’un produit sur le cercle. \\voir{g}",
+        "Je sais changer de variable dans une inéquation. \\voir{h}"
       ]
     }
   ]

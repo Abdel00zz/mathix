@@ -1,0 +1,10 @@
+%! vue -0.75:7.3 -0.75:3.9
+%! description {La hauteur de l’eau monte et descend ; les moments où elle dépasse 8 mètres sont coloriés}
+% etape {La mer monte et descend deux fois en $24$ heures.} : t=.05, s=0 | t=24 4s ~ lineaire
+% etape {Le bateau a besoin de $\orange{8}$ mètres d’eau.} : s=1 1.2s
+% bilan {À quelles heures peut-il entrer au port ?} : p=1 1s
+\draw[gray,->] (-.2,0) -- (6.95,0) node[below] {$t$}; \draw[gray,->] (0,-.2) -- (0,3.7);
+\draw[blue,very thick] plot[variable=\u,domain=0:\t,samples=110] ({.27*\u},{.33*(6+4*cos(30*\u-60))});
+\fill[blue] ({.27*\t},{.33*(6+4*cos(30*\t-60))}) circle (3.2pt);
+\draw[orange,thick,trace=\s] (0,2.64) -- (6.7,2.64); \node[orange,left,opacity=\s,pulse=\p] at (-.03,2.64) {$8$};
+\foreach \k in {6,12,18,24}{ \draw ({.27*\k},.06) -- ({.27*\k},-.06); \node[below] at ({.27*\k},-.08) {$\k$}; }

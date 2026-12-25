@@ -1,0 +1,9 @@
+%! vue -3.7:3.7 -3.6:3.6
+%! description {Les solutions d’une équation en nx forment un polygone régulier sur le cercle}
+%! curseur n = 3 [1:6:1] {$n$}
+\draw[gray,->] (-3.2,0) -- (3.4,0); \draw[gray,->] (0,-3.1) -- (0,3.3); \draw[thick] (0,0) circle (2.5);
+\draw[orange,dashed,thick] (0,0) -- (15:2.5);
+\foreach \k in {0,1,2,3,4,5}{
+\draw[blue,thick,opacity={\k<\n}] ({15+360*\k/\n}:2.5) -- ({15+360*(\k+1)/\n}:2.5);
+\fill[blue,opacity={\k<\n}] ({15+360*\k/\n}:2.5) circle (3.6pt); }
+\fill[orange] (15:2.5) circle (4pt); \node[orange,right] at (15:2.65) {$\alpha$};

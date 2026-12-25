@@ -305,6 +305,10 @@ question, sauf pour le titre d'une figure racontée.
 Une formule s'écrit en LaTeX dans tous les titres, français et arabes : « Fonctions $\sqrt{x+a}$ et
 $ax^3$ », jamais « √(x + a) et ax³ ». `check-revision.mjs` refuse une formule en texte simple.
 
+La question posée au-dessus d'une figure suit la même règle : « Que fait $2x$ quand $x$ fait un
+demi-tour ? », jamais « Que fait 2x ». Un intervalle s'écrit simplement `]-\infty\,;2[` : le moteur colle
+lui-même le signe au crochet.
+
 **Porte de sortie.** Lire seulement les titres : ils forment le sommaire d'un manuel, sans trou ni doublon.
 
 ---
