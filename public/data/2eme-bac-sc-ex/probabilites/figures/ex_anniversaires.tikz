@@ -1,0 +1,9 @@
+% probabilité que n personnes aient des anniversaires tous différents
+%! vue -0.85:5.55 -0.8:3.3
+\begin{tikzpicture}[x=.082cm,y=2.7cm]
+\draw[->,darkgray] (-3,0) -- (64,0) node[below] {$n$}; \draw[->,darkgray] (0,-.08) -- (0,1.16) node[right] {$p_n$};
+\draw[orange,thick,dashed] (0,.5) -- (62,.5);
+\draw[blue,very thick] plot[smooth] coordinates {(1,1.0000) (3,0.9918) (5,0.9729) (7,0.9438) (9,0.9054) (11,0.8589) (13,0.8056) (15,0.7471) (17,0.6850) (19,0.6209) (21,0.5563) (23,0.4927) (25,0.4313) (27,0.3731) (29,0.3190) (31,0.2695) (33,0.2250) (35,0.1856) (37,0.1513) (39,0.1218) (41,0.0968) (43,0.0761) (45,0.0590) (47,0.0452) (49,0.0342) (51,0.0256) (53,0.0189) (55,0.0137) (57,0.0099) (59,0.0070) (60,0.0059)};
+\foreach \k in {10,20,30,40,50,60} { \draw[gray] (\k,-.02) -- (\k,.02); \node[below,scale=.88] at (\k,-.01) {$\k$}; }
+\node[left,scale=.88] at (0,1) {$1$}; \node[left,scale=.88] at (0,.5) {$0{,}5$};
+\end{tikzpicture}

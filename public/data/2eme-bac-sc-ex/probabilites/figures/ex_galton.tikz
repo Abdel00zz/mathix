@@ -1,0 +1,13 @@
+% planche de Galton à 4 rangées ; la case k correspond à k déviations à droite
+%! vue -2.95:2.95 -4.2:0.85
+% etape {À chaque clou : \bleu{gauche ou droite}, une chance sur deux.} : a=0, b=0, o=1 | a=1 2.6s
+% etape {Trois fois à droite : la bille finit en case \bleu{$3$}.} : o=1 0.6s
+% bilan {Une autre bille. \orange{Combien de chemins} pour chaque case ?} : o=.22 0.4s, b=1 2.6s
+\begin{tikzpicture}
+\fill[gray] (0.000,-0.000) circle (2.6pt);\fill[gray] (-0.550,-0.720) circle (2.6pt);\fill[gray] (0.550,-0.720) circle (2.6pt);\fill[gray] (-1.100,-1.440) circle (2.6pt);\fill[gray] (0.000,-1.440) circle (2.6pt);\fill[gray] (1.100,-1.440) circle (2.6pt);\fill[gray] (-1.650,-2.160) circle (2.6pt);\fill[gray] (-0.550,-2.160) circle (2.6pt);\fill[gray] (0.550,-2.160) circle (2.6pt);\fill[gray] (1.650,-2.160) circle (2.6pt);
+\draw[gray] (-2.750,-2.75) -- (-2.750,-3.6);\draw[gray] (-1.650,-2.75) -- (-1.650,-3.6);\draw[gray] (-0.550,-2.75) -- (-0.550,-3.6);\draw[gray] (0.550,-2.75) -- (0.550,-3.6);\draw[gray] (1.650,-2.75) -- (1.650,-3.6);\draw[gray] (2.750,-2.75) -- (2.750,-3.6);
+\draw[gray] (-2.75,-3.6) -- (2.75,-3.6);
+\draw[blue,very thick,trace=\a,opacity=\o] (0.000,0.620) -- (0.000,0.120) -- (0.550,-0.600) -- (0.000,-1.320) -- (0.550,-2.040) -- (1.100,-2.760) -- (1.100,-3.450);
+\draw[orange,very thick,trace=\b] (0.000,0.620) -- (0.000,0.120) -- (-0.550,-0.600) -- (-1.100,-1.320) -- (-0.550,-2.040) -- (-1.100,-2.760) -- (-1.100,-3.450);
+\foreach \k in {0,1,2,3,4} \node[below] at ({-2.2+1.1*\k},-3.62) {$\k$};
+\end{tikzpicture}

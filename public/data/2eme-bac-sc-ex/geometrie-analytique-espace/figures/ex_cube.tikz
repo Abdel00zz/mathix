@@ -1,0 +1,12 @@
+% cube ABCDEFGH d'arête 1 : diagonale [AG], triangle BDE, point K
+%! vue -2.35:2.55 -1.75:2.6
+\begin{tikzpicture}[3d view={62}{20},scale=2.3,shift={(-.5,-.5,-.35)}]
+\coordinate (A) at (0,0,0); \coordinate (B) at (1,0,0); \coordinate (C) at (1,1,0); \coordinate (D) at (0,1,0);
+\coordinate (E) at (0,0,1); \coordinate (F) at (1,0,1); \coordinate (G) at (1,1,1); \coordinate (H) at (0,1,1);
+\filldraw[fill=blue!16,draw=blue,thick] (B) -- (D) -- (E) -- cycle;
+\draw[gray,dashed] (A) -- (D) (D) -- (C) (D) -- (H);
+\draw[thick] (A) -- (B) -- (F) -- (E) -- cycle; \draw[thick] (B) -- (C) -- (G) -- (F); \draw[thick] (E) -- (H) -- (G);
+\draw[orange,very thick] (A) -- (G); \fill[orange] (.3333,.3333,.3333) circle (1.1pt);
+\node[left] at (A) {$A$}; \node[below] at (B) {$B$}; \node[right] at (C) {$C$}; \node[above right=-1pt] at (D) {$D$};
+\node[left] at (E) {$E$}; \node[below right=-1pt] at (F) {$F$}; \node[above right] at (G) {$G$}; \node[above] at (H) {$H$}; \node[orange,right] at (.36,.33,.3) {$K$};
+\end{tikzpicture}

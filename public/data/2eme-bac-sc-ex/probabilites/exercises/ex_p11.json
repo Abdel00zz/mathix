@@ -1,0 +1,70 @@
+{
+  "id": "ex-probabilites-p11",
+  "theme": "probabilites",
+  "difficulty": "moyen",
+  "topic": "Probabilités - Deux anniversaires le même jour",
+  "context": "On suppose que les $365$ jours de l'année sont équiprobables pour une date d'anniversaire et que les dates de naissance sont indépendantes. On note $p_n$ la probabilité que $n$ personnes ($2\\leq n\\leq365$) aient toutes des anniversaires différents.",
+  "media": {
+    "src": "data/2eme-bac-sc-ex/probabilites/figures/ex_anniversaires.tikz",
+    "position": "right",
+    "width": "44%",
+    "aspect": 1.561,
+    "alt": "Courbe décroissante de p n qui coupe la hauteur 0,5 entre 20 et 30",
+    "caption": "$p_n$ en fonction de $n$"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Calculer $p_2$, puis $p_3$.",
+          "hint": "La deuxième personne évite un jour, la troisième en évite deux."
+        },
+        {
+          "id": "q1b",
+          "content": "Montrer que $p_n=\\left(1-\\dfrac{1}{365}\\right)\\left(1-\\dfrac{2}{365}\\right)\\cdots\\left(1-\\dfrac{n-1}{365}\\right)$.",
+          "hint": "Nombre d'arrangements divisé par $365^n$."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "En utilisant $1-x\\leq e^{-x}$, montrer que $p_n\\leq e^{-\\frac{n(n-1)}{730}}$.",
+          "hint": "$1+2+\\cdots+(n-1)=\\dfrac{n(n-1)}{2}$."
+        },
+        {
+          "id": "q2b",
+          "content": "En déduire que, dans un groupe de $23$ personnes, il y a plus d'une chance sur deux que deux personnes aient le même anniversaire.",
+          "hint": "$\\ln2\\approx0{,}693$ et $\\dfrac{23\\times22}{730}\\approx0{,}6932$ : comparez avec une calculatrice."
+        },
+        {
+          "id": "q2c",
+          "content": "Combien de personnes suffisent pour que cette probabilité dépasse $99\\,\\%$ ?",
+          "hint": "Cherchez $n$ tel que $n(n-1)\\geq730\\ln100$."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "Vous êtes dans une salle avec $n$ autres personnes.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Quelle est la probabilité que l'une d'elles au moins ait le même anniversaire que vous ?",
+          "hint": "Chacune évite votre jour avec la probabilité $\\dfrac{364}{365}$."
+        },
+        {
+          "id": "q3b",
+          "content": "Combien faut-il de personnes pour que cette probabilité dépasse $\\dfrac12$ ? Pourquoi est-ce beaucoup plus que $23$ ?",
+          "hint": "Dans un groupe de $23$, combien de paires peut-on former ?"
+        }
+      ]
+    }
+  ]
+}

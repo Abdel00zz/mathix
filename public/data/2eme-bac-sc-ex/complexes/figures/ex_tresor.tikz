@@ -1,0 +1,20 @@
+% arbres A et B, potence G quelconque ; T = milieu de [PQ]
+%! vue -4.35:4.5 -2.85:2.75
+%! calcule p = -1.5-\h
+%! calcule q = \g+1.5
+%! calcule r = 1.5+\h
+%! calcule s = 1.5-\g
+% etape {De $G$ à $A$, puis quart de tour à \orange{droite}, même distance.} : g=.6, h=-1.7, b=0, c=0, a=0 | a=1 1.6s
+% etape {De $G$ à $B$, puis quart de tour à \bleu{gauche}.} : b=1 1.6s | c=1 0.6s
+% bilan {On change de potence : le trésor $T$ bouge-t-il ?} : g=-.5, h=-2.1 2.2s | g=.9, h=-2.4 2.4s
+\begin{tikzpicture}[scale=.9]
+\draw[orange,very thick,trace=\a] (\g,\h) -- (-1.5,0) -- (\p,\q);
+\draw[blue,very thick,trace=\b] (\g,\h) -- (1.5,0) -- (\r,\s);
+\draw[dashed,gray,opacity=\c] (\p,\q) -- (\r,\s);
+\fill[green!45!black] (-1.5,0) circle (4.2pt); \fill[green!45!black] (1.5,0) circle (4.2pt);
+\node[above left] at (-1.55,.02) {$A$}; \node[above right] at (1.55,.02) {$B$};
+\fill (\g,\h) circle (3pt); \node[below] at (\g,{\h-.05}) {$G$};
+\fill[orange,opacity=\a] (\p,\q) circle (2.8pt); \node[left,opacity=\a] at (\p,\q) {$P$};
+\fill[blue,opacity=\b] (\r,\s) circle (2.8pt); \node[right,opacity=\b] at (\r,\s) {$Q$};
+\fill[opacity=\c] (0,1.5) circle (3.4pt); \node[above,opacity=\c] at (0,1.6) {$T$};
+\end{tikzpicture}

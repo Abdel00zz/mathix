@@ -1,0 +1,26 @@
+% z(n+1) = (1+i)/2 z(n) : points A0 … A8
+%! vue -1.55:4.85 -0.95:2.65
+% etape {De $A_0$, on tourne de $45°$ et on se rapproche de $O{.}$} : u=0, t=1 | u=1 1.3s
+% etape {On recommence : les triangles sont \bleu{semblables}.} : u=4 2.4s
+% bilan {La ligne brisée s'enroule : sa \orange{longueur} est-elle finie ?} : t=0 0.4s, u=8 2.4s
+\begin{tikzpicture}
+\draw[->,darkgray] (-1.4,0) -- (4.6,0); \draw[->,darkgray] (0,-.75) -- (0,2.45);
+\fill[blue!22,opacity={max(0,min(1,\u-0))*(.35+.65*\t)}] (0,0) -- (4.000,0.000) -- (2.000,2.000) -- cycle;
+\fill[blue!15,opacity={max(0,min(1,\u-1))*(.35+.65*\t)}] (0,0) -- (2.000,2.000) -- (0.000,2.000) -- cycle;
+\fill[blue!22,opacity={max(0,min(1,\u-2))*(.35+.65*\t)}] (0,0) -- (0.000,2.000) -- (-1.000,1.000) -- cycle;
+\fill[blue!15,opacity={max(0,min(1,\u-3))*(.35+.65*\t)}] (0,0) -- (-1.000,1.000) -- (-1.000,0.000) -- cycle;
+\fill[blue!22,opacity={max(0,min(1,\u-4))*(.35+.65*\t)}] (0,0) -- (-1.000,0.000) -- (-0.500,-0.500) -- cycle;
+\fill[blue!15,opacity={max(0,min(1,\u-5))*(.35+.65*\t)}] (0,0) -- (-0.500,-0.500) -- (0.000,-0.500) -- cycle;
+\fill[blue!22,opacity={max(0,min(1,\u-6))*(.35+.65*\t)}] (0,0) -- (0.000,-0.500) -- (0.250,-0.250) -- cycle;
+\fill[blue!15,opacity={max(0,min(1,\u-7))*(.35+.65*\t)}] (0,0) -- (0.250,-0.250) -- (0.250,0.000) -- cycle;
+\draw[orange,very thick,trace={max(0,min(1,\u-0))}] (4.000,0.000) -- (2.000,2.000);
+\draw[orange,very thick,trace={max(0,min(1,\u-1))}] (2.000,2.000) -- (0.000,2.000);
+\draw[orange,very thick,trace={max(0,min(1,\u-2))}] (0.000,2.000) -- (-1.000,1.000);
+\draw[orange,very thick,trace={max(0,min(1,\u-3))}] (-1.000,1.000) -- (-1.000,0.000);
+\draw[orange,very thick,trace={max(0,min(1,\u-4))}] (-1.000,0.000) -- (-0.500,-0.500);
+\draw[orange,very thick,trace={max(0,min(1,\u-5))}] (-0.500,-0.500) -- (0.000,-0.500);
+\draw[orange,very thick,trace={max(0,min(1,\u-6))}] (0.000,-0.500) -- (0.250,-0.250);
+\draw[orange,very thick,trace={max(0,min(1,\u-7))}] (0.250,-0.250) -- (0.250,0.000);
+\fill (0,0) circle (2pt) node[below left] {$O$}; \fill (4.000,0.000) circle (2.2pt) node[below] {$A_0$};
+\fill[opacity={min(1,\u)}] (2.000,2.000) circle (2.2pt) node[above right] {$A_1$}; \fill[opacity={max(0,min(1,\u-1))}] (0.000,2.000) circle (2.2pt) node[above left] {$A_2$};
+\end{tikzpicture}

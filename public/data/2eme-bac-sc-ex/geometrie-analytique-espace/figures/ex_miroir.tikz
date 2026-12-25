@@ -1,0 +1,13 @@
+% coupe : miroir horizontal, A à la hauteur 3, B à la hauteur 6, A' symétrique de A
+%! vue -2.75:3.3 -1.75:2.95
+%! calcule x = -2+4.4*\t
+% etape {La lumière va de $A$ à $B$ en passant \textbf{par le miroir}.} : t=.8, r=0 | t=.12 1.8s
+% etape {On trace $A'$, le \bleu{symétrique} de $A{.}$} : r=1 0.9s | t=.7 1.6s
+% bilan {$A'M+MB$ est minimal quand $A'$, $M$, $B$ sont \orange{alignés}.} : t=.3333 1.8s
+\begin{tikzpicture}
+\fill[gray!18] (-2.6,-.12) rectangle (3,0); \draw[thick] (-2.6,0) -- (3,0); \node[below] at (2.6,-.12) {$(P)$};
+\draw[blue,thick,dashed,opacity=\r] (-2,-1.2) -- (\x,0); \draw[gray,dashed,opacity=\r] (-2,1.2) -- (-2,-1.2);
+\draw[orange,very thick] (-2,1.2) -- (\x,0) -- (2.4,2.4);
+\fill (-2,1.2) circle (2.5pt); \fill (2.4,2.4) circle (2.5pt); \fill[orange] (\x,0) circle (2.5pt); \fill[blue,opacity=\r] (-2,-1.2) circle (2.5pt);
+\node[left] at (-2,1.25) {$A$}; \node[right] at (2.4,2.45) {$B$}; \node[above=2pt] at (\x,.02) {$M$}; \node[blue,left,opacity=\r] at (-2,-1.2) {$A'$};
+\end{tikzpicture}

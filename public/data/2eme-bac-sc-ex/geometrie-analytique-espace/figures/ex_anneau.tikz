@@ -1,0 +1,12 @@
+% sphères contenant le cercle x²+y²=4, z=0 : centre (0;0;m), rayon √(m²+4)
+%! vue -2.55:2.55 -1.45:3.4
+%! calcule r = .62*sqrt(\m*\m+4)
+% etape {Un \orange{anneau} et une bulle qui s'appuie dessus.} : m=0 | m=.6 1.4s
+% etape {On souffle : le centre \bleu{monte}, le rayon grandit.} : m=1.9 2.2s
+% bilan {Toutes ces sphères contiennent le \textbf{même} cercle.} : m=.3 1.8s | m=1.3 1.4s
+\begin{tikzpicture}
+\filldraw[fill=blue!9,draw=blue,thick] (0,{.62*\m}) circle (\r);
+\draw[gray,dashed] (0,-1.2) -- (0,3.25);
+\draw[orange,very thick] (0,0) ellipse (1.24 and .24);
+\fill[blue] (0,{.62*\m}) circle (2.4pt); \node[blue,right] at (.02,{.62*\m}) {$\Omega_m$}; \fill (0,0) circle (1.7pt); \node[left] at (0,-.02) {$O$};
+\end{tikzpicture}

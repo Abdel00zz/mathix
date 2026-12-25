@@ -1,0 +1,15 @@
+% D1 : (1,1,0)+t(1,0,1) ; D2 : (1,2,4)+s(0,1,1) ; HK le plus court en t=1, s=-2
+%! vue -2.6:3.05 -2.15:2.75
+%! calcule a = 1+\t
+%! calcule b = 4+\s
+%! calcule c = 2+\s
+% etape {$M$ sur une droite, $N$ sur l'autre : \orange{quelle distance} ?} : t=2.2, s=-.2, h=0
+% etape {On déplace les deux points.} : t=0, s=-3 2s | t=1.8 1.5s, s=-.8 1.5s
+% bilan {Au plus court, $(MN)$ est \bleu{perpendiculaire} aux deux.} : t=1, s=-2 2.2s | h=1 0.6s
+\begin{tikzpicture}[3d view={35}{18},scale=.82,shift={(-1.6,-.9,-1.6)}]
+\draw[very thick] (-.4,1,-1.4) -- (3.8,1,2.8); \draw[very thick] (1,-1.7,.3) -- (1,2.4,4.4);
+\draw[orange,very thick] (\a,1,\t) -- (1,\c,\b);
+\fill (\a,1,\t) circle (2.6pt); \fill (1,\c,\b) circle (2.6pt);
+\node[below right] at (\a,1,\t) {$M$}; \node[above left] at (1,\c,\b) {$N$};
+\node[right] at (3.8,1,2.8) {$(D_1)$}; \node[right] at (1,2.4,4.3) {$(D_2)$};
+\end{tikzpicture}

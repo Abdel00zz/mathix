@@ -1,0 +1,10 @@
+% urne qui s'enrichit : la couleur tirée est remise avec une nouvelle boule de même couleur
+%! vue -2.75:3.35 -1.35:2.5
+% etape {Une rouge, une noire. On tire : \textbf{rouge}.} : a=0, b=0, y=0 | y=1 1.2s
+% etape {On la remet, avec une nouvelle \textbf{rouge}.} : y=0 1s | a=1 0.8s
+% bilan {Nouveau tirage : noire. On ajoute une \textbf{noire}, et ainsi de suite.} : b=1 0.9s
+\begin{tikzpicture}
+\draw[very thick] (-1.7,1.15) -- (-1.7,-.75) -- (1.7,-.75) -- (1.7,1.15);
+\filldraw[fill=red!65,draw=black] (-1.2,{-.35+2.1*\y}) circle (.32); \filldraw[fill=black!75,draw=black] (-.4,-.35) circle (.32);
+\filldraw[fill=red!65,draw=black,opacity=\a] (.4,{-.35+1.6*(1-\a)}) circle (.32); \filldraw[fill=black!75,draw=black,opacity=\b] (1.2,{-.35+1.6*(1-\b)}) circle (.32);
+\end{tikzpicture}

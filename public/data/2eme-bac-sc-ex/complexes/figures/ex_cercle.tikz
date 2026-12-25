@@ -1,0 +1,16 @@
+% M voit [AB] sous un angle droit : cercle de diamètre [AB], A(4), B(2i)
+%! vue -1.1:4.85 -1.65:3.55
+%! calcule a = 2+2.236*cos(\t)
+%! calcule b = 1+2.236*sin(\t)
+% etape {$M$ voit $[AB]$ sous un \orange{angle droit}.} : t=60, c=0
+% etape {On déplace $M$ en gardant l'angle droit.} : t=130 1.6s | t=300 2.8s, c=1 2.8s
+% bilan {$M$ reste sur le \bleu{cercle de diamètre} $[AB]{.}$} : t=420 1.8s
+\begin{tikzpicture}
+\draw[->,darkgray] (-.9,0) -- (4.75,0); \draw[->,darkgray] (0,-1.5) -- (0,3.4);
+\draw[blue,thick,opacity=\c] (2,1) circle (2.236);
+\draw[gray,thick,dashed] (4,0) -- (0,2);
+\draw[orange,very thick] (4,0) -- (\a,\b) -- (0,2);
+\fill (4,0) circle (2.3pt); \node[below right=-1pt] at (4,0) {$A$};
+\fill (0,2) circle (2.3pt); \node[left] at (0,2.05) {$B$}; \fill[orange] (\a,\b) circle (2.8pt);
+\node at ({2+2.62*cos(\t)},{1+2.62*sin(\t)}) {$M$};
+\end{tikzpicture}

@@ -1,0 +1,76 @@
+{
+  "id": "ex-probabilites-p14",
+  "theme": "probabilites",
+  "difficulty": "difficile",
+  "topic": "Probabilités - L'urne qui s'enrichit",
+  "context": "Une urne contient une boule rouge et une boule noire. On répète l'opération suivante : tirer une boule au hasard, noter sa couleur, puis la remettre avec une nouvelle boule de la même couleur. On note $R_n$ le nombre de boules rouges dans l'urne après $n$ opérations ; ainsi $R_0=1$.",
+  "media": {
+    "src": "data/2eme-bac-sc-ex/probabilites/figures/ex_polya.tikz",
+    "position": "right",
+    "width": "38%",
+    "aspect": 1.584,
+    "recit": true,
+    "alt": "Une boule est tirée puis remise avec une nouvelle boule de la même couleur",
+    "caption": "Une couleur va-t-elle prendre l'avantage ?"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Combien l'urne contient-elle de boules après $n$ opérations ? Quelles sont les valeurs possibles de $R_n$ ?",
+          "hint": "Une boule de plus à chaque opération."
+        },
+        {
+          "id": "q1b",
+          "content": "Déterminer la loi de $R_1$, puis celle de $R_2$.",
+          "hint": "Un arbre ; attention, l'urne change à chaque étape."
+        },
+        {
+          "id": "q1c",
+          "content": "Quelle conjecture peut-on faire sur la loi de $R_n$ ?",
+          "hint": "Comparez les probabilités entre elles."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que, pour $1\\leq k\\leq n+2$ : $P(R_{n+1}=k)=\\dfrac{n+2-k}{n+2}P(R_n=k)+\\dfrac{k-1}{n+2}P(R_n=k-1)$.",
+          "hint": "Pour avoir $k$ rouges, on en avait déjà $k$ (et l'on tire une noire) ou $k-1$ (et l'on tire une rouge)."
+        },
+        {
+          "id": "q2b",
+          "content": "En déduire par récurrence que $P(R_n=k)=\\dfrac{1}{n+1}$ pour tout $k\\in\\{1\\,;2\\,;\\dots\\,;n+1\\}$.",
+          "hint": "Remplacez dans la relation : les numérateurs s'additionnent en $n+1$."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Calculer $E(R_n)$ et la proportion moyenne de boules rouges après $n$ opérations.",
+          "hint": "Somme des entiers de $1$ à $n+1$."
+        },
+        {
+          "id": "q3b",
+          "content": "Quelle est la probabilité de tirer une rouge à la $(n+1)$-ième opération ?",
+          "hint": "Probabilités totales : $\\displaystyle\\sum_{k=1}^{n+1}\\dfrac{k}{n+2}\\times\\dfrac{1}{n+1}$."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "content": "Les événements « rouge au premier tirage » et « rouge au deuxième tirage » sont-ils indépendants ? Commenter.",
+      "hint": "Calculez la probabilité conditionnelle."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+% coupe par le plan (R, Δ) : zone de rayon 15, distance 9, demi-corde 12
+%! vue -2.9:3.2 -2.6:2.6
+%! calcule x = .15*(3*\t-15)
+% etape {Un drone suit une droite \bleu{à vitesse constante}.} : t=0, d=0 | t=1 1.2s
+% etape {Il entre dans la zone, puis il en sort.} : t=9 3.4s ~lineaire
+% bilan {Le plus près du radar : en \orange{$H$}.} : d=1 0.8s | t=5 1.6s
+\begin{tikzpicture}
+\filldraw[fill=blue!8,draw=blue,thick] (0,0) circle (2.25);
+\draw[thick] (-2.6,1.35) -- (2.7,1.35); \node[below] at (2.72,1.32) {$(\Delta)$};
+\draw[orange,very thick,trace=\d] (0,0) -- (0,1.35); \fill[orange,opacity=\d] (0,1.35) circle (2.3pt); \node[orange,above,opacity=\d] at (0,1.52) {$H$};
+\fill (0,0) circle (2.5pt) node[below] {$R$}; \draw[dashed,gray] (0,0) -- (1.8,-1.35) node[midway,below left] {$15$};
+\fill (\x,1.35) circle (3.2pt);
+\end{tikzpicture}
