@@ -10,7 +10,7 @@
  *
  * --tout seul convertit en mémoire et affiche le rapport ; --ecrire écrit chaque fiche
  * express à côté de l'ancienne (`…_express.json`) et repointe les manifestes de
- * chapitre et de classe. Les anciennes fiches restent sur le disque.
+ * chapitre et de classe. Supprimez ensuite les anciennes : tests/revisions_conformes.test.mjs les refuse.
  *
  * Correspondance :
  *   - 1re section faite d'une seule introduction → accueil (intro, portrait du savant) ;
@@ -533,16 +533,11 @@ function runAll(write) {
       const man = fs.existsSync(mf) ? JSON.parse(fs.readFileSync(mf, 'utf8')) : null;
       let manChanged = false;
       for (const r of ch.revisions || []) {
-        // fiche déjà convertie : on repart de l'ancienne (champ `origine`), sinon on la laisse
-        let src = r.path, old = JSON.parse(fs.readFileSync('public/' + r.path, 'utf8'));
-        if (old.format === 'express') {
-          if (!old.origine || !fs.existsSync('public/' + old.origine)) continue;
-          src = old.origine; old = JSON.parse(fs.readFileSync('public/' + src, 'utf8'));
-        }
+        const src = r.path, old = JSON.parse(fs.readFileSync('public/' + src, 'utf8'));
+        if (old.format === 'express') continue; // déjà convertie
         const { doc, report } = convert(old, { title: ch.title });
         const errs = check(doc);
         const np = outPath(src);
-        doc.origine = src;
         tot.fiches++; tot.erreurs += errs.length;
         const nb = doc.sections.reduce((n, s) => n + s.blocks.length, 0);
         const trous = JSON.stringify(doc).match(/\\\\blank\[/g)?.length || 0;

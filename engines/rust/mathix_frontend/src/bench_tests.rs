@@ -64,7 +64,7 @@ fn bench(label: &str, hash: &str) {
 #[ignore]
 fn bench_render_pages() {
     bench("tableau de bord", "#/eleve/2eme-bac-sc-ex");
-    bench("fiche continuité", "#/eleve/2eme-bac-sc-ex/revision/continuite/data/2eme-bac-sc-ex/continuite/revisions/fiche_continuite_cours.json");
-    bench("fiche dérivation", "#/eleve/2eme-bac-sc-ex/revision/derivation-etude-fonctions/data/2eme-bac-sc-ex/derivation-etude-fonctions/revisions/fiche_derivation_etude_fonctions_cours.json");
-    bench("fiche suites", "#/eleve/2eme-bac-sc-ex/revision/suites/data/2eme-bac-sc-ex/suites/revisions/fiche_suites_cours.json");
+    bench("fiche continuité", "#/eleve/2eme-bac-sc-ex/revision/continuite/data/2eme-bac-sc-ex/continuite/revisions/fiche_continuite_express.json");
+    bench("fiche dérivation", "#/eleve/2eme-bac-sc-ex/revision/derivation-etude-fonctions/data/2eme-bac-sc-ex/derivation-etude-fonctions/revisions/fiche_derivation_express.json");
+    bench("fiche suites", "#/eleve/2eme-bac-sc-ex/revision/suites/data/2eme-bac-sc-ex/suites/revisions/fiche_suites_express.json");
 }
