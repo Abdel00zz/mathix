@@ -10,4 +10,4 @@ export { directives } from './directives.js';
 export { versLatex } from './latex.js';
 export { scenario, chronologie, ALLURES } from './animation.js';
 export { brancherCoeur, chargerCoeur, coeurPret } from './coeur.js';
-export const version = '3.0.0';
+export const version = '3.1.0';

@@ -2547,7 +2547,7 @@ async function ouvreAtelierTikz(btn) {
     });
   } catch (e) {
     console.warn('[atelier]', e);
-    showToast('Atelier TikZ indisponible : vérifiez la connexion, puis réessayez.', 'err');
+    showToast('Atelier des figures indisponible : vérifiez la connexion, puis réessayez.', 'err');
   } finally {
     btn.removeAttribute('aria-busy');
   }

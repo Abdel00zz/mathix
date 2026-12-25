@@ -85,14 +85,14 @@ export const SCENES = {
   } },
   /* \barres[avance=\u,marque={1}]{pile/12,face/18} : des barres qui poussent l'une après l'autre */
   barres: { o: ['avance', 'marque', 'hauteur', 'largeur', 'ecart', 'max', 'sans valeurs', 'decimales'], f(s) {
-    const L = coupe(s.arg(0), ',').map(x => coupe(x, '/')).map(q => ({ t: nu(q[0]).trim(), v: s.num(q.slice(1).join('/') || '0') })), H = s.opt('hauteur', 3.4), w = s.opt('largeur', 0.8), e = s.opt('ecart', 0.45), M = s.opt('max', Math.max(...L.map(x => Math.abs(x.v))) || 1), u = s.O.avance, q = new Set(coupe(s.txt('marque'), ',').map(x => +x)), R = [], D = Math.round(s.opt('decimales', 2));
+    const L = coupe(s.arg(0), ',').map(x => coupe(x, '/')).map(q => ({ t: nu(q[0]).trim(), v: s.num(q.slice(1).join('/') || '0') })), H = s.opt('hauteur', 3.4), w = s.opt('largeur', 0.6), e = s.opt('ecart', s.O.largeur ? 0.45 : 0.65), M = s.opt('max', Math.max(...L.map(x => Math.abs(x.v))) || 1), u = s.O.avance, q = new Set(coupe(s.txt('marque'), ',').map(x => +x)), R = [], D = Math.round(s.opt('decimales', 2));
     if (L.length > 60) throw new ErreurTikz('\\barres : 60 barres au plus');
     L.forEach((b, i) => {
       const x = i * (w + e), k = u ? `etale(${u},${i},${L.length})` : '1', h = N((H * b.v) / M), haut = `{${h}*${k}}`;
       R.push(`\\fill[blue!${q.has(i + 1) ? 70 : 24}${s.plus}] (${N(x)},0) rectangle (${N(x + w)},${haut});`, `\\node[below=2pt] at (${N(x + w / 2)},0) {${b.t}};`);
       if (!('sans valeurs' in s.O)) R.push(`\\node[above=1pt${u ? `,opacity={borne(4*${k}-3)}` : ''}] at (${N(x + w / 2)},${haut}) {$\\num[${D}]{${N(b.v)}}$};`);
     });
-    R.push(`\\draw[gray,thick] (${N(-e / 2)},0) -- (${N(L.length * (w + e) - e / 2)},0);`); return R.join('\n');
+    R.push(`\\draw[gray,semithick] (${N(-e / 2)},0) -- (${N(L.length * (w + e) - e / 2)},0);`); return R.join('\n');
   } },
   /* \reseau[marque={A-B,B-D}]{A-B/3,B-C,C-A,B-D} : un graphe rangé par ressorts, toujours de la même façon */
   reseau: { o: ['largeur', 'hauteur', 'marque', 'avance', 'oriente', 'noeud'], f(s) {

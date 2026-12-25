@@ -21,7 +21,7 @@ use crate::math_html::{french_spacing, prepare_tex, resolve_media_src, sanitize_
 
 /// Version de vendor/mathix-tikz : dans l'URL, pour qu'un navigateur ne garde jamais une ancienne
 /// réponse (/vendor/ est servi « immutable », y compris une erreur 404).
-pub(crate) const TIKZ_V: &str = "3.0.0";
+pub(crate) const TIKZ_V: &str = "3.1.0";
 
 pub(crate) fn tikz_url(root_prefix: &str) -> String {
     format!("{root_prefix}vendor/mathix-tikz/mathix-tikz.js?v={TIKZ_V}")

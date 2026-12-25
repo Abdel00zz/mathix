@@ -63,7 +63,7 @@ const TKZ_FCT = /\\tkz(?:Fct|AxeXY|AxeX|AxeY|Grid|DefPointByFct|DrawTangentLine|
 const PAQUETS = [['siunitx', /\\(?:qty|SI|unit|si|ang|num)\s*[[{]/], ['mhchem', /\\ce\s*\{/], ['systeme', /\\systeme\b/], ['polynom', /\\polylongdiv\b/], ['xlop', /\\opdiv\b/], ['physics', /\\(?:dv|pdv)\s*[[{]/], ['mathtools', /\\(?:prescript|smashoperator)\b/]];
 export function versLatex(code, valeurs = {}, points = {}, o = {}) {
   /* \x^2 vaut -(3^2) dans LaTeX quand \x = -3 : on ajoute les parenthèses, hors des formules $…$ */
-  let c = code.replace(/^[ \t]*%![^\n]*\n?/gm, '').trim();
+  let c = code.replace(/^[ \t]*%[!~][^\n]*\n?/gm, '').trim();
   if (o.equivalents && o.equivalents.size) c = remplace(c.replace(/(^|[^\\])%[^\n]*/g, '$1'), o.equivalents);
   c = c.split(/(\$(?!\()(?:\\.|[^$\\])*\$)/).map((s, i) => (i % 2 ? s : s.replace(/(^|[^(])\\([A-Za-z]+)\s*\^/g, (_, a, n) => (/^(?:pi|theta|circ)$/.test(n) ? `${a}\\${n}^` : `${a}(\\${n})^`)))).join('');
   c = c.replace(/\\num(?=\s*[[{])/g, '\\pgfmathprintnumber'); /* \num : raccourci du moteur */

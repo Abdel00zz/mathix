@@ -3,6 +3,7 @@
  * scripts/build-rust.mjs — compile l'ensemble des moteurs Rust/WASM de Mathix :
  *   1. engines/math_engine.wasm  (wasm32-unknown-unknown --release)
  *   2. engines/json_engine.wasm  (wasm32-unknown-unknown --release)
+ *   (+ engines/figure_engine.wasm et engines/rasm.wasm : figures et langage Rasm)
  *   3. engines/mathix_app.wasm   (SPA élève isolé)
  *   4. engines/mathix_admin.wasm (Console Admin + Studio éditorial)
  *
@@ -55,10 +56,10 @@ function runCargo(args) {
 }
 
 // 1. Moteurs WASM32 autonomes (comparaison des moteurs et intégration WASM indépendante du serveur Axum)
-runCargo(['build', '--release', '--target', 'wasm32-unknown-unknown', '-p', 'math_engine', '-p', 'json_engine', '-p', 'figure_engine']);
+runCargo(['build', '--release', '--target', 'wasm32-unknown-unknown', '-p', 'math_engine', '-p', 'json_engine', '-p', 'figure_engine', '-p', 'rasm']);
 
 const wasmOut = path.join(TARGET_DIR, 'wasm32-unknown-unknown', 'release');
-for (const name of ['math_engine.wasm', 'json_engine.wasm', 'figure_engine.wasm']) {
+for (const name of ['math_engine.wasm', 'json_engine.wasm', 'figure_engine.wasm', 'rasm.wasm']) {
   const src = path.join(wasmOut, name);
   const dst = path.join(ENGINES_DIR, name);
   fs.copyFileSync(src, dst);

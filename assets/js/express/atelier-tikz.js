@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Atelier TikZ du Studio : une fenêtre pour choisir une figure, lire et écrire
+   Atelier du Studio : une fenêtre pour choisir une figure, lire et écrire
    son code, la voir vivre comme chez l'élève, puis l'enregistrer dans la fiche.
+   Deux langages : Rasm (rasm.js), compilé en TikZ à chaque frappe, et TikZ lui-même.
 
    Chargé à la demande par wasm-host.js (bouton `data-atelier`). Rien n'est écrit
    dans la fiche avant le bouton principal ; fermer garde un brouillon.
@@ -10,6 +11,9 @@ import { verifie } from './tikz-verif.js';
 import { alleger } from './tikz-clarte.js';
 import { preparerMaths } from './maths.js';
 import { MODELES, BLOCS, AIDE, aEnregistrer } from './atelier-modeles.js';
+import { chargerRasm, compile, correction, emballe, programmeDe, tikzDe, vocabulaire } from './rasm.js';
+import { AIDE_RASM, BLOCS_RASM, NEUF, assistant, coloreRasm } from './atelier-rasm.js';
+import { MODELES_RASM } from './rasm-modeles.js';
 
 const ech = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const absolu = (u) => new URL(u, document.baseURI).href;
@@ -23,6 +27,7 @@ function charge(url) {
   moteur ??= Promise.all([
     import(/* @vite-ignore */ src),
     import(/* @vite-ignore */ src.replace('mathix-tikz.js', 'exemples.js')),
+    chargerRasm(src.replace('mathix-tikz.js', 'rasm.wasm')).catch((e) => console.warn('[atelier]', e)), // sans lui, TikZ reste utilisable
     preparerMaths('\\qty', src), // l'auteur peut écrire toutes les commandes dès l'ouverture
     document.getElementById('xp-tikz-css') ? null : new Promise((ok) => {
       const l = Object.assign(document.createElement('link'), { id: 'xp-tikz-css', rel: 'stylesheet', href: src.replace('mathix-tikz.js', 'mathix-tikz.css') });
@@ -66,7 +71,7 @@ function telecharge(nom, t) {
 }
 
 const HTML = `
-<header class="modal__header"><div><h2 class="modal__title" id="atl-t">Atelier TikZ</h2><p class="atl-sous"></p></div>
+<header class="modal__header"><div><h2 class="modal__title" id="atl-t">Atelier des figures</h2><p class="atl-sous"></p></div>
   <button type="button" class="ib close-x" data-a="ferme" aria-label="Fermer">${CROIX}</button></header>
 <div class="atl-corps">
   <nav class="atl-biblio" aria-label="Figures">
@@ -74,8 +79,9 @@ const HTML = `
     <div class="atl-liste"></div>
   </nav>
   <section class="atl-code" aria-label="Code de la figure">
-    <div class="atl-outils"><select class="atl-blocs" aria-label="Ajouter un élément"></select><button type="button" class="btn sm" data-a="retablir" hidden>Rétablir</button><button type="button" class="btn sm" data-a="copier">Copier le code</button></div>
-    <div class="atl-zone"><pre class="atl-ecran" aria-hidden="true"></pre><textarea class="atl-texte" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code TikZ" aria-describedby="atl-etat"></textarea></div>
+    <div class="atl-outils"><div class="st-seg atl-langue" role="group" aria-label="Langage"><button type="button" class="st-seg__b" data-langue="rasm">Rasm</button><button type="button" class="st-seg__b" data-langue="tikz">TikZ</button></div><select class="atl-blocs" aria-label="Ajouter un élément"></select><button type="button" class="btn sm" data-a="retablir" hidden>Rétablir</button><button type="button" class="btn sm" data-a="copier">Copier le code</button></div>
+    <div class="atl-zone"><pre class="atl-ecran" aria-hidden="true"></pre><textarea class="atl-texte" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code de la figure" aria-describedby="atl-etat"></textarea></div>
+    <div class="atl-idees" role="group" aria-label="Propositions" hidden></div>
     <div class="atl-etat" id="atl-etat" role="status"></div>
   </section>
   <section class="atl-vue" aria-label="Aperçu et export">
@@ -115,10 +121,14 @@ export async function ouvreAtelier(o) {
   q('.atl-sous').textContent = { insere: 'Choisissez une figure ou écrivez la vôtre, puis insérez-la.', modifie: 'Le code change ici ; la fiche, au moment de la mettre à jour.', voir: 'Aperçu et code d’une figure du chapitre.' }[o.mode];
   alt.value = o.alt || '';
 
-  let MT, EXEMPLES, source = null, boite = null, faute = 0, delai = 0, onglet = 'apercu', valide = false, garder = true, jeton = 0, io = null, taille = null, premiere = null, altEcrit = false;
+  let MT, EXEMPLES, source = null, boite = null, faute = 0, delai = 0, onglet = 'apercu', valide = false, garder = true, langue = 'tikz', compilee = null, initial = { langue: 'tikz', texte: '' }, V = null, jeton = 0, io = null, taille = null, premiere = null, altEcrit = false;
   const depart = { code: '', alt: alt.value };
   const tex = (s) => o.tex(s);
   const prepare = () => brancherFormules(MT, tex);
+  const textes = { rasm: '', tikz: '' }; // un langage à la fois ; l'autre garde son texte
+  /** La figure telle que la fiche l'enregistre : du TikZ, et le programme Rasm s'il y en a un. */
+  const complet = () => (langue === 'rasm' ? emballe(zone.value, compilee?.tikz || '') : zone.value);
+  const touche = () => langue !== initial.langue || zone.value !== initial.texte;
 
   /* ---------- fermeture ---------- */
   const modifie = () => !!source && (zone.value !== depart.code || alt.value !== depart.alt);
@@ -127,7 +137,7 @@ export async function ouvreAtelier(o) {
     io?.disconnect();
     taille?.disconnect();
     boite?._fig?.destroy();
-    if (o.mode !== 'voir' && source) brouillon.ecris(cle, garder && modifie() ? { source: { type: source.type, id: source.id }, depart: depart.code, code: zone.value, alt: alt.value } : null);
+    if (o.mode !== 'voir' && source) brouillon.ecris(cle, garder && modifie() ? { source: { type: source.type, id: source.id }, depart: depart.code, code: complet(), alt: alt.value } : null);
     dlg.remove();
     if (retour?.isConnected) retour.focus({ preventScroll: true });
   });
@@ -151,13 +161,15 @@ export async function ouvreAtelier(o) {
   prepare();
 
   /* ---------- catalogue ---------- */
+  try { V = vocabulaire(); } catch { q('.atl-langue').hidden = true; } // compilateur non chargé
   const groupes = [
     ['Figures du chapitre', o.figures.map((f) => ({ type: 'chapitre', id: f.id, titre: f.titre || f.id, url: f.url }))],
-    ['Modèles', MODELES.map((m) => ({ type: 'modele', ...m }))],
+    ['Animations en Rasm', V ? MODELES_RASM.map((m) => ({ type: 'rasm', ...m })) : []],
+    ['Modèles TikZ', MODELES.map((m) => ({ type: 'modele', ...m }))],
     ...[...new Set(EXEMPLES.map((e) => e.groupe))].map((g) => [`Galerie · ${g}`, EXEMPLES.filter((e) => e.groupe === g).map((e) => ({ type: 'galerie', id: e.id, titre: e.titre, code: e.code }))]),
   ].filter(([, l]) => l.length);
   const tout = groupes.flatMap(([, l]) => l);
-  const codeDe = async (f) => (f.code ??= await lisFichier(f.url));
+  const codeDe = async (f) => (f.code ??= f.programme ? emballe(f.programme, compile(f.programme).tikz) : await lisFichier(f.url));
   q('.atl-liste').innerHTML = groupes.map(([g, l]) => `<h3>${ech(g)}</h3><div class="atl-cartes">${l.map((f) => `<button type="button" class="atl-carte" data-n="${tout.indexOf(f)}" title="${ech(f.titre)}"><span class="atl-mini" inert></span><span>${ech(f.titre)}</span></button>`).join('')}</div>`).join('');
 
   /* Vignettes : dessinées une à une quand elles arrivent à l'écran, puis figées. */
@@ -190,7 +202,7 @@ export async function ouvreAtelier(o) {
 
   /* ---------- éditeur ---------- */
   function peins() {
-    ecran.innerHTML = zone.value.split('\n').map((l, i) => `<span class="ln${faute === i + 1 ? ' faux' : ''}" data-n="${i + 1}">${colore(l) || '\u200b'}</span>`).join('');
+    ecran.innerHTML = zone.value.split('\n').map((l, i) => `<span class="ln${faute === i + 1 ? ' faux' : ''}" data-n="${i + 1}">${(langue === 'rasm' ? coloreRasm(l, V, compilee?.avis.filter((a) => a.ligne === i + 1)) : colore(l)) || '\u200b'}</span>`).join('');
     zone.style.height = 'auto';
     zone.style.height = `${Math.max(ecran.offsetHeight, zone.scrollHeight)}px`;
   }
@@ -216,24 +228,34 @@ export async function ouvreAtelier(o) {
     if (F && !F.message.hidden) return dis(F.message.textContent, true);
     if (R.ignores.length) return dis(`Options non reconnues, donc sans effet : ${R.ignores.join(', ')}`, true);
     if (hors.length) return dis(`Étiquette coupée par le cadre : ${hors.slice(0, 3).join(', ')}`, true);
-    const lourd = alleger(R, zone.value)[0], barrees = F?.lisibilite?.()?.barrees;
+    const avis = compilee?.avis[0];
+    if (avis) return dis(`Figure correcte · conseil, ligne ${avis.ligne} : ${avis.texte} ${avis.aide}`);
+    const lourd = alleger(R, R.code)[0], barrees = F?.lisibilite?.()?.barrees;
     const conseil = barrees ? `${nb(barrees, 'étiquette')} encore sur un trait` : lourd;
     if (conseil) return dis(`Figure correcte · conseil : ${conseil}`);
     const n = D.reglages.length + D.points.length + (D.rotation ? 1 : 0);
-    return dis(`Figure correcte · ${n ? nb(n, 'réglage') : 'fixe'}${R.C.trou.length ? ` · ${nb(R.C.trou.length, 'trou')} de la fiche` : ''}`);
+    return dis(`Figure correcte · ${[R.C.etape?.length && nb(R.C.etape.length, 'étape'), n && nb(n, 'réglage')].filter(Boolean).join(', ') || 'fixe'}${R.C.trou.length ? ` · ${nb(R.C.trou.length, 'trou')} de la fiche` : ''}`);
   }
 
   /** Remonte la figure ; les réglages déjà bougés gardent leur valeur si leur ligne n'a pas changé. */
   function dessine() {
-    const code = zone.value, R = verifie(MT, code);
-    faute = R.erreurs[0]?.ligne || 0;
+    compilee = langue === 'rasm' ? compile(zone.value) : null;
+    const code = compilee ? compilee.tikz : zone.value, grave = compilee?.avis.find((a) => a.grave);
+    const R = grave ? { erreurs: [{ ligne: grave.ligne, message: `${grave.texte} ${grave.aide}` }], C: { trou: [] } } : verifie(MT, code);
+    R.code = code;
+    faute = (compilee && !grave ? 0 : R.erreurs[0]?.ligne) || 0;
     valide = !R.erreurs.length;
     valider.disabled = !valide;
     boite?.classList.toggle('perimee', !valide);
     peins();
     note();
     q('.atl-trous').hidden = !R.C.trou.length;
-    if (!valide) { dis(`${faute ? `Ligne ${faute} : ` : ''}${R.erreurs[0].message}`, true); return; }
+    if (!valide) {
+      dis(`${faute ? `Ligne ${faute} : ` : ''}${R.erreurs[0].message}`, true);
+      const c = grave && correction(zone.value, grave);
+      if (c) etat.append(' ', Object.assign(document.createElement('button'), { type: 'button', className: 'btn sm', textContent: `Écrire « ${c[2]} »`, onclick: () => { zone.focus(); zone.setSelectionRange(c[0], c[1]); ecris(c[2]); } }));
+      return;
+    }
     const vieux = boite?._fig?.figure, garde = {};
     if (vieux?.D && boite.classList.contains('manipulee')) {
       const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -255,8 +277,31 @@ export async function ouvreAtelier(o) {
   function note() {
     const n = q('.atl-note');
     if (o.mode === 'voir' || !source) { n.textContent = ''; return; }
-    n.textContent = source.type === 'chapitre' && zone.value === source.code ? `Fichier du chapitre « ${source.id} »` : 'Le code sera écrit dans la fiche';
-    bouton('retablir').hidden = zone.value === source.code;
+    n.textContent = source.type === 'chapitre' && !touche() ? `Fichier du chapitre « ${source.id} »` : 'Le code sera écrit dans la fiche';
+    bouton('retablir').hidden = !touche();
+  }
+
+  /** Un code enregistré : son langage et le texte que l'auteur avait sous les yeux. */
+  const lis = (code) => { const p = V ? programmeDe(code) : null; return p === null ? { langue: 'tikz', texte: tikzDe(code) } : { langue: 'rasm', texte: p }; };
+  /** Passe dans un langage avec ce texte : coloration, blocs et aide suivent. */
+  function parle(l, texte) {
+    langue = l;
+    textes[l] = texte;
+    zone.value = texte;
+    dlg.querySelectorAll('[data-langue]').forEach((b) => { const s = b.dataset.langue === l; b.setAttribute('aria-pressed', String(s)); b.classList.toggle('is-on', s); });
+    menus();
+    idees.cache();
+  }
+  /** De Rasm à TikZ : le code compilé. De TikZ à Rasm : le programme d'où il vient, ou un nouveau. */
+  function change(l) {
+    if (l === langue) return;
+    if (l === 'tikz' && !compilee?.juste && !textes.tikz) { dis('Corrigez d’abord le programme : le TikZ vient de lui.', true); return; }
+    textes[langue] = zone.value;
+    if (l === 'tikz') { if (compilee?.juste) textes.tikz = compilee.tikz; parle('tikz', textes.tikz); dessine(); return; }
+    const suit = textes.rasm && tikzDe(compile(textes.rasm).tikz) === textes.tikz.trimEnd();
+    parle('rasm', textes.rasm || NEUF);
+    dessine();
+    if (!suit) setTimeout(() => dis('Rasm ne relit pas le TikZ : voici un programme à part. Votre code TikZ reste sous « TikZ ».'), 200);
   }
 
   async function prends(f, code) {
@@ -267,9 +312,13 @@ export async function ouvreAtelier(o) {
     premiere ??= f;
     boite?._fig?.destroy();
     boite = null;
-    zone.value = code ?? c;
+    const complete = code ?? c, lu = lis(complete);
+    initial = lis(c);
+    textes.rasm = '';
+    textes.tikz = tikzDe(complete);
+    parle(lu.langue, lu.texte);
     // Le texte alternatif suit la figure choisie, sauf si l'auteur l'a écrit lui-même.
-    if (!altEcrit) alt.value = (f === premiere && o.alt) || /^%!\s*description\s*\{(.*)\}\s*$/m.exec(zone.value)?.[1] || (f.type === 'fiche' ? '' : f.titre);
+    if (!altEcrit) alt.value = (f === premiere && o.alt) || /^%!\s*description\s*\{(.*)\}\s*$/m.exec(complete)?.[1] || (f.type === 'fiche' ? '' : f.titre);
     dlg.querySelectorAll('.atl-carte').forEach((b) => { if (tout[b.dataset.n] === f) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     q('.atl-zone').scrollTop = 0;
     dessine();
@@ -293,7 +342,7 @@ export async function ouvreAtelier(o) {
     clearTimeout(delai);
     dessine();
     if (!valide) { zone.focus(); return; }
-    const v = JSON.stringify(aEnregistrer(source, zone.value, alt.value.trim()));
+    const v = JSON.stringify(aEnregistrer(source, touche() ? complet() : source.code, alt.value.trim()));
     garder = false;
     dlg.close();
     if (o.mode === 'modifie' || o.ptr === '/accueil/figure') o.envoie('studio-xp-set', { ptr: o.ptr, fmt: 'merge', val: v, rr: '1' });
@@ -301,9 +350,27 @@ export async function ouvreAtelier(o) {
   }
 
   /* ---------- événements ---------- */
-  q('.atl-blocs').innerHTML = `<option value="">Ajouter…</option>${BLOCS.map((b, i) => `<option value="${i}">${ech(b[0])}</option>`).join('')}`;
+  const aide = (L) => L.map(([t, l]) => `<h3>${ech(t)}</h3><dl>${l.map(([a, b, ex]) => `<dt>${ex ? `<button type="button" class="atl-ex" data-ex="${ech(ex)}" title="Ajouter cet exemple"><code>${ech(a)}</code></button>` : `<code>${ech(a)}</code>`}</dt><dd>${ech(b)}</dd>`).join('')}</dl>`).join('');
+  let blocs = [];
+  function menus() {
+    const r = langue === 'rasm';
+    blocs = r ? BLOCS_RASM(V) : BLOCS.map((b) => ['', ...b]);
+    const g = [...new Set(blocs.map((b) => b[0]))], o = (b) => `<option value="${blocs.indexOf(b)}">${ech(b[1])}</option>`;
+    q('.atl-blocs').innerHTML = `<option value="">Ajouter…</option>${g.map((n) => { const l = blocs.filter((b) => b[0] === n).map(o).join(''); return n ? `<optgroup label="${ech(n)}">${l}</optgroup>` : l; }).join('')}`;
+    q('.atl-aide').innerHTML = aide(r ? AIDE_RASM(V) : AIDE);
+  }
+  /** Ajoute des lignes sous celle du curseur, sans perdre l'annulation du navigateur. */
+  function ajoute(t) {
+    const fin = zone.value.indexOf('\n', zone.selectionEnd), p = fin < 0 ? zone.value.length : fin;
+    zone.focus();
+    zone.setSelectionRange(p, p);
+    ecris(`${p && zone.value[p - 1] !== '\n' ? '\n' : ''}${t}`);
+  }
+  const idees = assistant({ zone, boite: q('.atl-idees'), ecris, actif: () => langue === 'rasm', vocabulaire: V });
   q('.atl-blocs').addEventListener('change', (e) => {
-    const b = BLOCS[e.target.value];
+    const n0 = e.target.value;
+    if (langue === 'rasm') { e.target.value = ''; if (blocs[n0]) ajoute(blocs[n0][2]); return; }
+    const b = BLOCS[n0];
     e.target.value = '';
     if (!b) return;
     // Les réglages vont après la dernière commande d'en-tête ; un tracé, là où est le curseur.
@@ -314,11 +381,16 @@ export async function ouvreAtelier(o) {
     zone.setSelectionRange(p, p);
     ecris(`${n >= L.length && zone.value ? '\n' : ''}${b[1]}${n >= L.length ? '' : '\n'}`);
   });
-  q('.atl-aide').innerHTML = AIDE.map(([t, l]) => `<h3>${ech(t)}</h3><dl>${l.map(([a, b]) => `<dt><code>${ech(a)}</code></dt><dd>${ech(b)}</dd>`).join('')}</dl>`).join('');
   alt.addEventListener('input', () => { altEcrit = alt.value.trim() !== ''; });
-  zone.addEventListener('input', () => { peins(); clearTimeout(delai); delai = setTimeout(dessine, 220); });
+  zone.addEventListener('input', () => { peins(); clearTimeout(delai); delai = setTimeout(dessine, 220); idees.suit(); });
+  for (const e of ['click', 'keyup']) zone.addEventListener(e, (x) => { if (e === 'click' || /^(?:Arrow|Home|End)/.test(x.key)) idees.suit(); });
   zone.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); ecris('  '); }
+    if (e.key === 'Tab' && !e.shiftKey && idees.accepte()) { e.preventDefault(); return; }
+    if (e.key === 'Enter' && langue === 'rasm' && !e.ctrlKey && !e.metaKey && !e.shiftKey) { // garde le retrait, et l'ouvre après « : »
+      const l = zone.value.slice(0, zone.selectionStart).split('\n').pop(), t = /^\s*/.exec(l)[0] + (/:\s*$/.test(l) ? '    ' : '');
+      if (t) { e.preventDefault(); ecris(`\n${t}`); return; }
+    }
+    if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); ecris(langue === 'rasm' ? '    ' : '  '); }
     if (e.key === 'Escape') { e.preventDefault(); etat.tabIndex = -1; etat.focus(); } // quitte le champ ; une seconde fois ferme
   });
   let largeur = 0;
@@ -345,6 +417,10 @@ export async function ouvreAtelier(o) {
   dlg.addEventListener('click', (e) => {
     const c = e.target.closest('.atl-carte');
     if (c) { prends(tout[c.dataset.n]); return; }
+    const lg = e.target.closest('[data-langue]');
+    if (lg) { change(lg.dataset.langue); return; }
+    const ex = e.target.closest('[data-ex]');
+    if (ex) { ajoute(ex.dataset.ex); return; }
     const t = e.target.closest('[data-onglet]');
     if (t) { montre(t.dataset.onglet); return; }
     const b = e.target.closest('button[data-a]');
@@ -355,11 +431,12 @@ export async function ouvreAtelier(o) {
     else if (b.dataset.a === 'copier') copie(b, zone.value);
     else if (b.dataset.a === 'copier-tex') copie(b, q('.atl-tex').textContent);
     else if (b.dataset.a === 'tex') telecharge(`${nom}.tex`, q('.atl-tex').textContent);
-    else if (b.dataset.a === 'tikz') telecharge(`${nom}.tikz`, `${zone.value}\n`);
-    else if (b.dataset.a === 'retablir') { zone.focus(); zone.select(); ecris(source.code); }
+    else if (b.dataset.a === 'tikz') telecharge(`${nom}.tikz`, `${complet()}\n`);
+    else if (b.dataset.a === 'retablir') { if (langue !== initial.langue) { parle(initial.langue, initial.texte); dessine(); } else { zone.focus(); zone.select(); ecris(initial.texte); } }
     else if (b.dataset.a === 'tester') {
-      const R = verifie(MT, zone.value, { complet: true, max: 1500 }), x = R.erreurs[0];
-      if (x) { faute = x.ligne; peins(); dis(`${x.etat} : ${x.message}`, true); } else dis(`${nb(R.essais, 'état')} testé${R.essais > 1 ? 's' : ''}, aucune erreur`);
+      if (!valide) return;
+      const R = verifie(MT, compilee ? compilee.tikz : zone.value, { complet: true, max: 1500 }), x = R.erreurs[0];
+      if (x) { faute = compilee ? 0 : x.ligne; peins(); dis(`${x.etat} : ${x.message}`, true); } else dis(`${nb(R.essais, 'état')} testé${R.essais > 1 ? 's' : ''}, aucune erreur`);
     }
   });
 
@@ -370,7 +447,7 @@ export async function ouvreAtelier(o) {
   const fiche = { type: 'fiche', id: o.ref || 'figure', titre: 'Figure de la fiche', code: o.code || '' };
   const chapitre = o.ref ? tout.find((f) => f.type === 'chapitre' && f.id === o.ref) : null;
   if (chapitre || o.code) await prends(chapitre || fiche, o.code || undefined);
-  else await prends(tout.find((f) => f.type === 'modele'));
+  else await prends(tout.find((f) => f.type === (V ? 'rasm' : 'modele')));
   if (!dlg.isConnected) return;
   Object.assign(depart, { code: zone.value, alt: alt.value });
   if (vieux && vieux.depart === depart.code) { // même figure qu'à la fermeture

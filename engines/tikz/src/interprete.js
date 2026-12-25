@@ -6,7 +6,8 @@
      etat.js      valeurs de départ, variables, journal des lectures
      textes.js    texte des étiquettes        styles.js   options et styles
      points.js    coordonnées et ancres       chemin.js   un chemin en construction
-     trace.js     du chemin à l'image         noeuds.js   nœuds, matrices, angles */
+     trace.js     du chemin à l'image         finition.js pointes, accolades
+     noeuds.js    nœuds, matrices, angles */
 import { ID, f2, a2, unionBoite } from './geometrie.js';
 import { possede, FOURNIS, STYLE, vide, Env, Suivi, greffe } from './etat.js';
 import { Chemin } from './chemin.js';
@@ -22,6 +23,7 @@ import { Textes } from './textes.js';
 import { Styles } from './styles.js';
 import { Points } from './points.js';
 import { Trace } from './trace.js';
+import { Finition } from './finition.js';
 import { Noeuds } from './noeuds.js';
 
 export class Interprete {
@@ -267,4 +269,4 @@ export class Interprete {
   }
 }
 
-greffe(Interprete, Textes, Styles, Points, Trace, Noeuds);
+greffe(Interprete, Textes, Styles, Points, Trace, Finition, Noeuds);

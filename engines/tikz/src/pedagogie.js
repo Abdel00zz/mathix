@@ -42,7 +42,7 @@ export const PEDAGOGIE = {
     const S = L.reduce((a, z) => a + z.v, 0), n = Math.round(s.opt('pris', 0)); if (!(S > 0) || L.some(z => !(z.v > 0))) throw new ErreurTikz('\\bande : des parts positives');
     let x = 0; const X = [0]; for (const z of L) X.push((x += (z.v / S) * W));
     L.forEach((z, i) => { if (i < n) R.push(`\\fill[blue!28${s.plus}${monte(u, i)}] (${N(X[i])},0) rectangle (${N(X[i + 1])},${N(H)});`); });
-    R.push(`\\draw[thick] (0,0) rectangle (${N(W)},${N(H)});`); if (L.length > 1) R.push(`\\draw ${X.slice(1, -1).map(z => `(${N(z)},0) -- (${N(z)},${N(H)})`).join(' ')};`);
+    if (L.length > 1) R.push(`\\draw[darkgray,line width=.35pt] ${X.slice(1, -1).map(z => `(${N(z)},0) -- (${N(z)},${N(H)})`).join(' ')};`); R.push(`\\draw[semithick] (0,0) rectangle (${N(W)},${N(H)});`);
     L.forEach((z, i) => { if (z.t) R.push(`\\node at (${N((X[i] + X[i + 1]) / 2)},${N(H / 2)}) {${z.t}};`); });
     const acc = (a, b, y, k, c, tx, v) => R.push(`\\draw[${c},decorate,decoration={brace,amplitude=5pt${k < 0 ? ',mirror' : ''}}${v}] (${N(a)},${N(y)}) -- (${N(b)},${N(y)});`, `\\node[${c},${k < 0 ? 'below' : 'above'}=6pt${v}] at (${N((a + b) / 2)},${N(y)}) {${tx}};`);
     if (s.O.total) acc(0, W, H + 3 * s.u, 1, 'gray', s.txt('total'), ''); if (s.O.valeur && n) acc(0, X[Math.min(n, L.length)], -3 * s.u, -1, 'blue', s.txt('valeur'), monte(u, n)); return R.join('\n');

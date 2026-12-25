@@ -61,7 +61,7 @@ const S = {
   } },
   intervalle: { o: ['limites', 'hauteur'], f(s) {
     const t = s.it.subst(s.arg(0), s.env).trim(), m = /^([[\]])([\s\S]+);([\s\S]+)([[\]])$/.exec(t); if (!m) throw new ErreurTikz('\\intervalle attend {[a;b[}');
-    const [g, d] = s.O.limites ? s.bornes(s.O.limites, 1) : [-5, 5], inf = x => /\\infty/.test(x), a = inf(m[2]) ? g : s.num(m[2]), b = inf(m[3]) ? d : s.num(m[3]), h = N(s.opt('hauteur', 5.5 * s.u)), k = 3 * s.u, C = (x, q, z) => `\\draw[very thick${s.plus}] (${N(x + z * k)},${h}) -- (${N(x)},${h}) -- (${N(x)},-${h}) -- (${N(x + z * k)},-${h});\n`;
+    const [g, d] = s.O.limites ? s.bornes(s.O.limites, 1) : [-5, 5], inf = x => /\\infty/.test(x), a = inf(m[2]) ? g : s.num(m[2]), b = inf(m[3]) ? d : s.num(m[3]), h = N(s.opt('hauteur', 5 * s.u)), k = 2.6 * s.u, C = (x, q, z) => `\\draw[thick${s.plus}] (${N(x + z * k)},${h}) -- (${N(x)},${h}) -- (${N(x)},-${h}) -- (${N(x + z * k)},-${h});\n`;
     if (!(b >= a)) throw new ErreurTikz('\\intervalle : la borne de gauche est la plus petite.');
     return `\\draw[very thick${s.plus}] (${N(a)},0) -- (${N(b)},0);\n${inf(m[2]) ? '' : C(a, m[1], m[1] === '[' ? 1 : -1)}${inf(m[3]) ? '' : C(b, m[4], m[4] === ']' ? -1 : 1)}`;
   } },
@@ -146,7 +146,7 @@ ${q}\\draw (0,0) -- (${N(a)}:${R}); \\fill[blue] (${N(a)}:${R}) circle (2pt) nod
   moustache: { o: ['hauteur', 'sans valeurs'], f(s) {
     const q = coupe(s.arg(0), ',').map(x => s.num(x)), h = s.opt('hauteur', 0.4); if (q.length !== 5 || q.some((x, i) => i && x < q[i - 1])) throw new ErreurTikz('\\moustache attend {min, Q1, médiane, Q3, max} dans l’ordre.'); const [a, b, m, c, d] = q.map(N), H = N(h), P = N(h / 2);
     return `\\draw (${a},0) -- (${b},0) (${c},0) -- (${d},0) (${a},-${P}) -- (${a},${P}) (${d},-${P}) -- (${d},${P});
-\\filldraw[fill=blue!12,draw=blue,thick${s.plus}] (${b},-${H}) rectangle (${c},${H}); \\draw[blue,very thick] (${m},-${H}) -- (${m},${H});
+\\filldraw[fill=blue!12,draw=blue,semithick${s.plus}] (${b},-${H}) rectangle (${c},${H}); \\draw[blue,thick] (${m},-${H}) -- (${m},${H});
 ${'sans valeurs' in s.O ? '' : [[a, 'min'], [b, 'Q_1'], [m, 'M_e'], [c, 'Q_3'], [d, 'max']].map(([x, t]) => `\\node[above] at (${x},${H}) {\\small $${t.length > 2 && t[1] !== '_' && t[0] === 'm' ? `\\${t}` : t}$};`).join(' ')}`;
   } },
   modeleaire: { o: [], f(s) {
