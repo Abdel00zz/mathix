@@ -1,0 +1,20 @@
+% X range les 8 issues selon le nombre de piles
+%! vue -0.8:8.4 -0.9:4.4
+% etape {Trois lancers d’une pièce : $8$ résultats aussi probables.} : m=0 | g=1 1.2s
+% etape {$X$ : le nombre de piles. Il vaut $0$, $1$, $2$ ou $3{.}$} : a=1 0.8s
+% etape {On range chaque résultat selon la valeur de $X{.}$} : m=3.5 4.4s
+% etape {La hauteur donne la probabilité.} : b=1 0.8s
+% bilan {C’est la \bleu{loi} de $X{.}$ Le total vaut $1{.}$} : p=1 0.8s
+\draw[thick,opacity=\a] (-.1,0) -- (7.8,0);
+\fill[gray!14,rounded corners=3pt,opacity=\g] ({-0.51+0.90*max(0,min(1,\m-0.00))},{3.53+-3.38*max(0,min(1,\m-0.00))}) rectangle ({0.51+0.90*max(0,min(1,\m-0.00))},{4.07+-3.38*max(0,min(1,\m-0.00))}); \node[opacity=\g] at ({0.00+0.90*max(0,min(1,\m-0.00))},{3.8+-3.38*max(0,min(1,\m-0.00))}) {\small $\mathrm{FFF}$};
+\fill[gray!14,rounded corners=3pt,opacity=\g] ({0.57+1.77*max(0,min(1,\m-0.35))},{3.53+-3.38*max(0,min(1,\m-0.35))}) rectangle ({1.59+1.77*max(0,min(1,\m-0.35))},{4.07+-3.38*max(0,min(1,\m-0.35))}); \node[opacity=\g] at ({1.08+1.77*max(0,min(1,\m-0.35))},{3.8+-3.38*max(0,min(1,\m-0.35))}) {\small $\mathrm{PFF}$};
+\fill[gray!14,rounded corners=3pt,opacity=\g] ({1.65+0.69*max(0,min(1,\m-0.70))},{3.53+-2.70*max(0,min(1,\m-0.70))}) rectangle ({2.67+0.69*max(0,min(1,\m-0.70))},{4.07+-2.70*max(0,min(1,\m-0.70))}); \node[opacity=\g] at ({2.16+0.69*max(0,min(1,\m-0.70))},{3.8+-2.70*max(0,min(1,\m-0.70))}) {\small $\mathrm{FPF}$};
+\fill[gray!14,rounded corners=3pt,opacity=\g] ({2.73+-0.39*max(0,min(1,\m-1.05))},{3.53+-2.02*max(0,min(1,\m-1.05))}) rectangle ({3.75+-0.39*max(0,min(1,\m-1.05))},{4.07+-2.02*max(0,min(1,\m-1.05))}); \node[opacity=\g] at ({3.24+-0.39*max(0,min(1,\m-1.05))},{3.8+-2.02*max(0,min(1,\m-1.05))}) {\small $\mathrm{FFP}$};
+\fill[gray!14,rounded corners=3pt,opacity=\g] ({3.81+0.48*max(0,min(1,\m-1.40))},{3.53+-3.38*max(0,min(1,\m-1.40))}) rectangle ({4.83+0.48*max(0,min(1,\m-1.40))},{4.07+-3.38*max(0,min(1,\m-1.40))}); \node[opacity=\g] at ({4.32+0.48*max(0,min(1,\m-1.40))},{3.8+-3.38*max(0,min(1,\m-1.40))}) {\small $\mathrm{PPF}$};
+\fill[gray!14,rounded corners=3pt,opacity=\g] ({4.89+-0.60*max(0,min(1,\m-1.75))},{3.53+-2.70*max(0,min(1,\m-1.75))}) rectangle ({5.91+-0.60*max(0,min(1,\m-1.75))},{4.07+-2.70*max(0,min(1,\m-1.75))}); \node[opacity=\g] at ({5.40+-0.60*max(0,min(1,\m-1.75))},{3.8+-2.70*max(0,min(1,\m-1.75))}) {\small $\mathrm{PFP}$};
+\fill[gray!14,rounded corners=3pt,opacity=\g] ({5.97+-1.68*max(0,min(1,\m-2.10))},{3.53+-2.02*max(0,min(1,\m-2.10))}) rectangle ({6.99+-1.68*max(0,min(1,\m-2.10))},{4.07+-2.02*max(0,min(1,\m-2.10))}); \node[opacity=\g] at ({6.48+-1.68*max(0,min(1,\m-2.10))},{3.8+-2.02*max(0,min(1,\m-2.10))}) {\small $\mathrm{FPP}$};
+\fill[gray!14,rounded corners=3pt,opacity=\g] ({7.05+-0.81*max(0,min(1,\m-2.45))},{3.53+-3.38*max(0,min(1,\m-2.45))}) rectangle ({8.07+-0.81*max(0,min(1,\m-2.45))},{4.07+-3.38*max(0,min(1,\m-2.45))}); \node[opacity=\g] at ({7.56+-0.81*max(0,min(1,\m-2.45))},{3.8+-3.38*max(0,min(1,\m-2.45))}) {\small $\mathrm{PPP}$};
+\node[below=4pt,blue,opacity=\a] at (0.90,0) {$0$}; \node[blue,opacity=\b,pulse=\p] at (0.90,1.22) {$\tfrac18$};
+\node[below=4pt,blue,opacity=\a] at (2.85,0) {$1$}; \node[blue,opacity=\b,pulse=\p] at (2.85,2.58) {$\tfrac38$};
+\node[below=4pt,blue,opacity=\a] at (4.80,0) {$2$}; \node[blue,opacity=\b,pulse=\p] at (4.80,2.58) {$\tfrac38$};
+\node[below=4pt,blue,opacity=\a] at (6.75,0) {$3$}; \node[blue,opacity=\b,pulse=\p] at (6.75,1.22) {$\tfrac18$};

@@ -1,0 +1,15 @@
+% les trois chemins ont la même probabilité
+%! vue -0.3:8.7 -3.3:3.3
+% etape {Trois essais. $S$ : succès, $E$ : échec.} : | g=3 2.4s
+% etape {Un premier chemin avec deux succès.} : a=1 1.4s
+% etape {Il y en a deux autres.} : b=1 1.4s | c=1 1.4s
+% etape {Les trois ont la \bleu{même} probabilité : $p^2(1-p){.}$} : p=1 0.9s
+% bilan {$3$ chemins, donc $\bleu{3}\,p^2(1-p){.}$} : p=0 0.4s | p=1 0.8s
+\arbre[largeur=1.9,hauteur=.8,avance=\g]{$S$ {$S$ {$S$,$E$},$E$ {$S$,$E$}},$E$ {$S$ {$S$,$E$},$E$ {$S$,$E$}}}
+\foreach \u/\a/\b/\c in {\a/1/1/2,\b/1/2/1,\c/2/1/1} {
+\draw[blue,very thick,trace={borne(3*\u)}] (N.east) -- (N-\a.west);
+\draw[blue,very thick,trace={borne(3*\u-1)}] (N-\a.east) -- (N-\a-\b.west);
+\draw[blue,very thick,trace={borne(3*\u-2)}] (N-\a-\b.east) -- (N-\a-\b-\c.west);}
+\node[blue,right,opacity=\p] at (N-1-1-2.east) {$p\,p\,(1-p)$};
+\node[blue,right,opacity=\p] at (N-1-2-1.east) {$p\,(1-p)\,p$};
+\node[blue,right,opacity=\p] at (N-2-1-1.east) {$(1-p)\,p\,p$};

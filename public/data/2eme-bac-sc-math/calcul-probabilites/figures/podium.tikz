@@ -1,0 +1,14 @@
+%! vue -0.7:6.7 -0.6:4
+%! description {Cinq coureurs, trois places : à chaque place remplie, il reste un choix de moins}
+% etape {Première place : $\bleu{5}$ coureurs possibles.} : a=0, b=0, c=0, u=0, v=0, w=0 | u=1 .5s | a=1 1.2s
+% etape {Deuxième place : il en reste $\bleu{4}{.}$} : v=1 .5s | b=1 1.2s
+% etape {Troisième place : plus que $\bleu{3}{.}$} : w=1 .5s | c=1 1.2s
+% bilan {On multiplie : $5\times4\times3=60$ podiums.} : p=1 .8s
+\foreach \k/\u in {0/u,1/v,2/w} { \draw[gray,thick,rounded corners=3pt] ({.8+1.7*\k},1.9) rectangle ({2.2+1.7*\k},3.1); }
+\node[gray] at (1.5,3.45) {\small $1^{\mathrm{er}}$}; \node[gray] at (3.2,3.45) {\small $2^{\mathrm{e}}$}; \node[gray] at (4.9,3.45) {\small $3^{\mathrm{e}}$};
+\node[blue,opacity=\u,pulse=\p] at (1.5,1.5) {$5$}; \node[blue,opacity=\v,pulse=\p] at (3.2,1.5) {$4$}; \node[blue,opacity=\w,pulse=\p] at (4.9,1.5) {$3$}; \node[opacity=\v] at (2.35,1.5) {$\times$}; \node[opacity=\w] at (4.05,1.5) {$\times$};
+\foreach \n/\k in {B/1,C/2,D/3} { \draw[gray!50,dashed] ({1.5*\k},.2) circle (.42); }
+\fill[gray!20] (0,.2) circle (.42); \node at (0,.2) {$\mathrm A$}; \fill[gray!20] (6,.2) circle (.42); \node at (6,.2) {$\mathrm E$};
+\fill[blue!25] ({va(3,1.5,\a)},{va(.2,2.5,\a)}) circle (.42); \node at ({va(3,1.5,\a)},{va(.2,2.5,\a)}) {$\mathrm C$};
+\fill[blue!25] ({va(4.5,3.2,\b)},{va(.2,2.5,\b)}) circle (.42); \node at ({va(4.5,3.2,\b)},{va(.2,2.5,\b)}) {$\mathrm D$};
+\fill[blue!25] ({va(1.5,4.9,\c)},{va(.2,2.5,\c)}) circle (.42); \node at ({va(1.5,4.9,\c)},{va(.2,2.5,\c)}) {$\mathrm B$};

@@ -1,0 +1,12 @@
+% p(-2)=0,75-q, p(0)=0,25, p(4)=q, donc E(X)=6q-1,5
+%! vue -3.3:5.3 -1.7:3.7
+% etape {Un jeu : on perd $2$ DH, on gagne $0$ ou $4$ DH.} : q=0.25 | g=1 1.3s
+% etape {Le point d’équilibre est ici : c’est l’espérance $E(X){.}$} : e=1 0.8s
+% etape {Le gain $4$ devient rare : l’équilibre va vers les \bleu{pertes}.} : q=0.1 2.4s
+% etape {Il devient fréquent : l’équilibre va vers les \bleu{gains}.} : q=0.5 3s
+% bilan {En $0$, le jeu est \bleu{équitable}.} : q=0.25 2.4s | p=1 0.8s
+\foreach \x/\u in {-2/{.75-\q},0/.25,4/\q} \fill[gray!45,opacity=\g] ({\x-.3},0) rectangle ({\x+.3},{4.4*(\u)});
+\draw[thick,opacity=\g] (-2.9,0) -- (4.9,0);
+\node[above=3pt,opacity=\g] at (-2,{4.4*(.75-\q)}) {$-2$}; \node[above=3pt,opacity=\g] at (0,1.1) {$0$}; \node[above=3pt,opacity=\g] at (4,{4.4*\q}) {$4$};
+\fill[blue,opacity=\e] ({6*\q-1.5},0) -- ({6*\q-1.82},-.55) -- ({6*\q-1.18},-.55) -- cycle;
+\node[below=3pt,blue,opacity=\e,pulse=\p] at ({6*\q-1.5},-.55) {$E(X)$};

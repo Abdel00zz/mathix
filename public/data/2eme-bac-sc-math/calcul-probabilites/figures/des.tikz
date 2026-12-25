@@ -1,0 +1,14 @@
+% on compte les couples, pas les sommes
+%! vue -1.2:9.6 -.4:7.3
+% etape {Deux dés : $6\times6=36$ couples, tous aussi probables.} : s=0 | g=1 1.3s
+% etape {Somme $2$ : un seul couple.} : s=2 0.8s | a=1 0.6s
+% etape {Somme $7$ : six couples. C’est la plus fréquente.} : a=0 0.4s | s=7 2.4s | c=1 0.6s
+% bilan {Plus il y a de cases, plus la chance est grande.} : p=1 0.8s
+\foreach \i in {1,...,6} \foreach \j in {1,...,6} {
+\pgfmathsetmacro{\S}{\i+\j}
+\fill[gray!12,rounded corners=2pt,opacity=\g] (\j-.46,6.04-\i) rectangle (\j+.46,6.96-\i);
+\fill[blue!32,rounded corners=2pt,opacity={borne(1-2*abs(\s-\S))}] (\j-.46,6.04-\i) rectangle (\j+.46,6.96-\i);
+\node[opacity=\g] at (\j,6.5-\i) {\small $\S$};}
+\foreach \i in {1,...,6} {\node[gray,opacity=\g] at (\i,6.5) {\small $\i$}; \node[gray,opacity=\g] at (.05,6.5-\i) {\small $\i$};}
+\node[blue,right,opacity=\a] at (7,3) {$\dfrac1{36}$};
+\node[blue,right,opacity=\c] at (6.9,3) {$\dfrac6{36}=\dfrac16$};

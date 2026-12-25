@@ -1,0 +1,9 @@
+%! vue -0.6:6.6 -0.8:4.3
+%! description {Deux pièces : quatre issues, reliées par des flèches au nombre de piles, 0, 1 ou 2}
+% etape {Deux pièces : quatre \textbf{issues}.} : a=0, b=0 | g=1 .9s
+% etape {$X$ compte les piles : une issue donne un \bleu{nombre}.} : a=1 1.8s
+% bilan {Deux issues peuvent donner la \textbf{même} valeur.} : b=1 .8s
+\fill[blue!14,rounded corners=4pt,opacity=\b] (1.25,2.6) rectangle (4.75,3.4);
+\foreach \n/\k in {FF/0,PF/1,FP/2,PP/3} { \draw[gray,thick,rounded corners=3pt,opacity=\g] ({2*\k-.5},2.7) rectangle ({2*\k+.5},3.3); \node[opacity=\g] at ({2*\k},3) {$\mathrm{\n}$}; }
+\draw[gray,->] (-.4,.4) -- (6.4,.4); \foreach \k/\n in {.6/0,3/1,5.4/2} { \fill (\k,.4) circle (2.4pt); \node[below] at (\k,.3) {$\n$}; }
+\draw[blue,very thick,->,trace=\a] (0,2.62) -- (.55,.62); \draw[blue,very thick,->,trace=\a] (2,2.62) -- (2.88,.62); \draw[blue,very thick,->,trace=\a] (4,2.62) -- (3.12,.62); \draw[blue,very thick,->,trace=\a] (6,2.62) -- (5.45,.62); \node[blue] at (1.2,1.6) {$X$};

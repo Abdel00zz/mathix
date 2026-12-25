@@ -1,0 +1,11 @@
+%! vue -0.8:7 -0.6:5
+%! description {En bas les probabilités de trois valeurs ; en haut leur cumul, qui monte d’une marche à chaque valeur quand le seuil avance}
+% etape {Un \orange{seuil} $x$ avance. Rien derrière lui : $F(x)=0{.}$} : x=.15 | x=.95 1.2s ~ lineaire
+% etape {À chaque valeur de $X$, $F$ monte d’une \textbf{marche}.} : x=3.6 3s ~ lineaire
+% etape {Quand tout est passé, on a cumulé $1{.}$} : x=5.9 2s ~ lineaire
+% bilan {$\bleu{F(x)}$ additionne les probabilités \textbf{jusqu’à} $x{.}$} : x=3.6 1s
+\draw[gray,->] (-.2,0) -- (6.4,0); \draw[gray,->] (-.2,2.2) -- (6.4,2.2); \draw[gray,->] (0,2.1) -- (0,4.75); \draw[gray!60,dashed] (0,4.2) -- (6.1,4.2); \node[left] at (0,4.2) {$1$}; \node[left] at (0,2.2) {$0$}; \node[blue,left] at (0,3.3) {$F$};
+\foreach \k/\h/\n in {1/.45/-1,3/1.1/0,5/.65/2} { \draw[gray!45,line width=5pt] (\k,0) -- (\k,\h); \draw[blue,line width=5pt,opacity={(\x>=\k)}] (\k,0) -- (\k,\h); \node[below] at (\k,-.05) {$\n$}; }
+\draw[blue,very thick] (0,2.2) -- ({min(\x,1)},2.2); \draw[blue,very thick,opacity={(\x>=1)}] (1,2.6) -- ({va(1,3,borne((\x-1)/2,0,1))},2.6); \draw[blue,very thick,opacity={(\x>=3)}] (3,3.6) -- ({va(3,5,borne((\x-3)/2,0,1))},3.6); \draw[blue,very thick,opacity={(\x>=5)}] (5,4.2) -- ({max(\x,5)},4.2);
+\foreach \k/\a/\b in {1/2.2/2.6,3/2.6/3.6,5/3.6/4.2} { \draw[blue!50,dashed,opacity={(\x>=\k)}] (\k,\a) -- (\k,\b); \fill[blue,opacity={(\x>=\k)}] (\k,\b) circle (2.6pt); }
+\draw[orange,very thick] (\x,-.05) -- (\x,4.4); \node[orange,above] at (\x,4.35) {$x$};

@@ -1,0 +1,31 @@
+% principe du produit : chaque branche se divise à nouveau
+%! vue -0.3:7.8 -2.4:2.4
+% etape {On choisit d’abord un plat : $3$ possibilités.} : n=0 | a=1 1.4s
+% etape {Pour \bleu{chaque} plat, on choisit un dessert : $2$ possibilités.} : b=1 1.4s
+% etape {On compte les chemins.} : n=6 2.6s
+% bilan {$3\times2=\bleu{6}$ menus : on multiplie.} : p=1 0.8s
+\fill[opacity=\a] (0,0) circle (2.4pt);
+\draw[thick,gray,trace=\a] (0,0) -- (2,1.7);
+\node[right=2pt,opacity=\a] at (2,1.7) {tajine};
+\draw[thick,gray,trace=\b] (4.05,1.7) -- (5.5,2.12);
+\node[right=2pt,opacity=\b] at (5.5,2.12) {fruit};
+\node[blue,opacity={max(0,min(1,\n-0))}] at (7.3,2.12) {$1$};
+\draw[thick,gray,trace=\b] (4.05,1.7) -- (5.5,1.28);
+\node[right=2pt,opacity=\b] at (5.5,1.28) {flan};
+\node[blue,opacity={max(0,min(1,\n-1))}] at (7.3,1.28) {$2$};
+\draw[thick,gray,trace=\a] (0,0) -- (2,0.0);
+\node[right=2pt,opacity=\a] at (2,0.0) {couscous};
+\draw[thick,gray,trace=\b] (4.05,0.0) -- (5.5,0.42);
+\node[right=2pt,opacity=\b] at (5.5,0.42) {fruit};
+\node[blue,opacity={max(0,min(1,\n-2))}] at (7.3,0.42) {$3$};
+\draw[thick,gray,trace=\b] (4.05,0.0) -- (5.5,-0.42);
+\node[right=2pt,opacity=\b] at (5.5,-0.42) {flan};
+\node[blue,opacity={max(0,min(1,\n-3))}] at (7.3,-0.42) {$4$};
+\draw[thick,gray,trace=\a] (0,0) -- (2,-1.7);
+\node[right=2pt,opacity=\a] at (2,-1.7) {pastilla};
+\draw[thick,gray,trace=\b] (4.05,-1.7) -- (5.5,-1.28);
+\node[right=2pt,opacity=\b] at (5.5,-1.28) {fruit};
+\node[blue,opacity={max(0,min(1,\n-4))}] at (7.3,-1.28) {$5$};
+\draw[thick,gray,trace=\b] (4.05,-1.7) -- (5.5,-2.12);
+\node[right=2pt,opacity=\b] at (5.5,-2.12) {flan};
+\node[blue,opacity={max(0,min(1,\n-5))}] at (7.3,-2.12) {$6$};

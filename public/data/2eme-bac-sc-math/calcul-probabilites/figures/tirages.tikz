@@ -1,0 +1,15 @@
+% la même grille donne n^p, puis l'arrangement, puis la combinaison
+%! vue -0.9:8.4 -0.3:4.9
+% etape {Première boule en ligne, deuxième en colonne.} : d=0, e=0 | g=1 1.3s
+% etape {\bleu{Avec remise} : toutes les cases comptent.} : a=1 0.8s
+% etape {\bleu{Sans remise} : on ne reprend pas la même boule.} : d=1 1.2s | b=1 0.8s
+% etape {\bleu{En même temps} : $BA$ et $AB$ sont le même tirage.} : e=1 1.4s | c=1 0.8s
+% bilan {La même grille, trois façons de compter.} : p=1 0.8s
+\foreach \i/\L in {0/A,1/B,2/C,3/D} {\node[gray,opacity=\g] at (\i+.5,4.5) {$\L$}; \node[gray,opacity=\g] at (-.4,3.5-\i) {$\L$};}
+\foreach \i/\L in {0/A,1/B,2/C,3/D} \foreach \j/\M in {0/A,1/B,2/C,3/D} {
+\pgfmathsetmacro{\V}{\i==\j ? 1-.9*\d : (\i>\j ? 1-.9*\e : 1)}
+\fill[blue!16,rounded corners=2pt,opacity={\g*\V}] (\j+.05,3.05-\i) rectangle (\j+.95,3.95-\i);
+\node[opacity={\g*\V}] at (\j+.5,3.5-\i) {\small $\L\M$};}
+\node[right,opacity=\a] at (4.6,3.3) {$4\times4=16$};
+\node[right,opacity=\b] at (4.6,2.2) {$4\times3=12$};
+\node[right,blue,opacity=\c] at (4.6,1.1) {$12\div2=6$};

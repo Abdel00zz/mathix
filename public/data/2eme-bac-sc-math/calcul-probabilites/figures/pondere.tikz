@@ -1,0 +1,20 @@
+% multiplier le long d'un chemin, additionner les chemins qui mènent à B
+%! vue -0.3:8.9 -2.7:2.7
+% etape {$A$ : indésirable. $B$ : bloqué.} : | a=1 1.2s | b=1 1.2s
+% etape {Premier chemin vers $B$ : on \bleu{multiplie}.} : c=1 1.5s | e=1 0.6s
+% etape {Deuxième chemin vers $B$ : on multiplie aussi.} : d=1 1.5s | f=1 0.6s
+% etape {On \bleu{additionne} les deux chemins.} : h=1 0.8s
+% bilan {$P(B)=0{,}26$ : on retrouve $26$ messages sur $100{.}$} : p=1 0.8s
+\draw[thick,gray,trace=\a] (0,0) -- (2.1,1.35); \draw[thick,gray,trace=\a] (0,0) -- (2.1,-1.35);
+\draw[thick,gray,trace=\b] (2.8,1.35) -- (4.9,2.05); \draw[thick,gray,trace=\b] (2.8,1.35) -- (4.9,.65);
+\draw[thick,gray,trace=\b] (2.8,-1.35) -- (4.9,-.65); \draw[thick,gray,trace=\b] (2.8,-1.35) -- (4.9,-2.05);
+\draw[blue,line width=2pt,trace=\c] (0,0) -- (2.1,1.35); \draw[blue,line width=2pt,trace=\c] (2.8,1.35) -- (4.9,2.05);
+\draw[blue,line width=2pt,trace=\d] (0,0) -- (2.1,-1.35); \draw[blue,line width=2pt,trace=\d] (2.8,-1.35) -- (4.9,-.65);
+\node[opacity=\a] at (2.45,1.35) {$A$}; \node[opacity=\a] at (2.45,-1.35) {$\overline A$};
+\node[above left=1pt,opacity=\a] at (1.05,.7) {$0{,}2$}; \node[below left=1pt,opacity=\a] at (1.05,-.7) {$0{,}8$};
+\node[above=2pt,opacity=\b] at (3.7,1.72) {$0{,}9$}; \node[below=2pt,opacity=\b] at (3.7,.98) {$0{,}1$};
+\node[above=2pt,opacity=\b] at (3.7,-.98) {$0{,}1$}; \node[below=2pt,opacity=\b] at (3.7,-1.72) {$0{,}9$};
+\node[blue,opacity=\b] at (5.25,2.05) {$B$}; \node[opacity=\b] at (5.25,.65) {$\overline B$}; \node[blue,opacity=\b] at (5.25,-.65) {$B$}; \node[opacity=\b] at (5.25,-2.05) {$\overline B$};
+\node[right,opacity=\e] at (5.7,2.05) {$0{,}18$}; \node[right,opacity=\f] at (5.7,-.65) {$0{,}08$};
+\draw[blue,opacity=\h] (6.95,2.05) -- (7.2,2.05) -- (7.2,-.65) -- (6.95,-.65);
+\node[right=3pt,blue,scale=1.15,opacity=\h,pulse=\p] at (7.2,.7) {$0{,}26$};
