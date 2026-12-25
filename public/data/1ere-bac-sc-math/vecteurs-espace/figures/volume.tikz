@@ -1,0 +1,17 @@
+% le déterminant mesure la boîte ; à plat, il est nul
+%! vue -2.4:4.6 -1.3:4.1
+% etape {$\vec u$, $\vec v$ et $\vec w$ dessinent une boîte.} : h=2.2, a=0 | u=1 0.8s | v=1 0.8s | w=1 0.8s | a=1 1s
+% etape {$\vec w$ se couche : la boîte s’aplatit.} : h=0 3s
+% bilan {À plat, le déterminant est \bleu{nul} : les vecteurs sont coplanaires.} : p=1 1s
+\begin{scope}[3d view={25}{26}]
+\draw[gray,fill=gray!16,opacity=\a] (0,0,0) -- (2,0,0) -- (2,2,0) -- (0,2,0) -- cycle;
+\draw[gray,fill=blue!10,opacity={.55*\a}] (.6,.5,\h) -- (2.6,.5,\h) -- (2.6,2.5,\h) -- (.6,2.5,\h) -- cycle;
+\draw[gray,opacity=\a] (2,0,0) -- (2.6,.5,\h) (2,2,0) -- (2.6,2.5,\h) (0,2,0) -- (.6,2.5,\h);
+\draw[->,very thick,trace=\u] (0,0,0) -- (2,0,0);
+\draw[->,very thick,trace=\v] (0,0,0) -- (0,2,0);
+\draw[->,blue,line width=1.8pt,trace=\w] (0,0,0) -- (.6,.5,\h);
+\node[below=3pt,opacity=\u] at (1.4,0,0) {$\vec u$};
+\node[above left=1pt,opacity=\v] at (0,1.6,0) {$\vec v$};
+\node[blue,left=4pt,opacity={\w*min(1,\h)}] at (.4,.35,{.7*\h}) {$\vec w$};
+\end{scope}
+\node[blue,opacity=\a,pulse=\p] at (1,3.7) {$\det(\vec u,\vec v,\vec w)=\num[precision=1]{4*\h}$};

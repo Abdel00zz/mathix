@@ -1,0 +1,10 @@
+% un parallélogramme glisse dans un tétraèdre
+%! vue -2.7:2.9 -1.7:3.1
+%! curseur k = 0.5 [0.1:0.9:0.1] {$k$}
+\begin{scope}[3d view={62}{18}]
+\draw[gray,dashed] (-1.7,-1.2,0) -- (.4,2,0);
+\filldraw[fill=blue!16,draw=blue,thick] ({.1-1.8*\k},{-1.2*\k},{2.7-2.7*\k}) -- ({.1+.3*\k},{2*\k},{2.7-2.7*\k}) -- ({1.9-1.5*\k},{-.9+2.9*\k},0) -- ({1.9-3.6*\k},{-.9-.3*\k},0) -- cycle;
+\draw[gray] (-1.7,-1.2,0) -- (1.9,-.9,0) -- (.4,2,0) -- (.1,0,2.7) -- (-1.7,-1.2,0) (1.9,-.9,0) -- (.1,0,2.7);
+\node[above=3pt] at (.1,0,2.7) {$A$}; \node[left=3pt] at (-1.7,-1.2,0) {$B$}; \node[below=3pt] at (1.9,-.9,0) {$C$}; \node[right=3pt] at (.4,2,0) {$D$};
+\node[blue,left=3pt] at ({.1-1.8*\k},{-1.2*\k},{2.7-2.7*\k}) {$M$}; \node[blue,right=3pt] at ({.1+.3*\k},{2*\k},{2.7-2.7*\k}) {$N$}; \node[blue,below right=1pt] at ({1.9-1.5*\k},{-.9+2.9*\k},0) {$P$}; \node[blue,below=3pt] at ({1.9-3.6*\k},{-.9-.3*\k},0) {$Q$};
+\end{scope}

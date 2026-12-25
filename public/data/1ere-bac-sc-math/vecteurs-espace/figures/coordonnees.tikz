@@ -1,0 +1,18 @@
+% trois déplacements : trois coordonnées
+%! vue -2.6:4.3 -2:4.1
+% etape {Un point $O$ et trois vecteurs non coplanaires.} : t=125 | a=1 1.3s
+% etape {$2$ sur le premier axe, $3$ sur le deuxième.} : x=1 1s | y=1 1.2s
+% etape {Puis on monte de $2{.}$} : z=1 1s
+% bilan {$\overrightarrow{OM}=2\vec i+3\vec j+2\vec k$} : m=1 0.8s | t=112 2.4s | p=1 0.8s
+\begin{scope}[3d view={\t}{22}]
+\draw[->,gray,opacity=\a] (0,0,0) -- (3.4,0,0) node[below left=1pt] {$x$};
+\draw[->,gray,opacity=\a] (0,0,0) -- (0,4.1,0) node[right=2pt] {$y$};
+\draw[->,gray,opacity=\a] (0,0,0) -- (0,0,3.6) node[above=2pt] {$z$};
+\draw[->,very thick,opacity=\a] (0,0,0) -- (1,0,0); \draw[->,very thick,opacity=\a] (0,0,0) -- (0,1,0); \draw[->,very thick,opacity=\a] (0,0,0) -- (0,0,1);
+\draw[blue,very thick,trace=\x] (0,0,0) -- (2,0,0);
+\draw[blue,very thick,trace=\y] (2,0,0) -- (2,3,0);
+\draw[blue,very thick,trace=\z] (2,3,0) -- (2,3,2);
+\draw[gray,dashed,opacity=\m] (0,0,0) -- (2,3,2); \draw[gray,dashed,opacity=\y] (2,3,0) -- (0,3,0);
+\fill[blue,opacity=\m,pulse=\p] (2,3,2) circle (3pt);
+\node[blue,right=4pt,opacity=\m] at (2,3,2) {$M$};
+\end{scope}

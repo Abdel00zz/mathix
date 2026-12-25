@@ -1,0 +1,22 @@
+% à chaque seconde, le drone avance d'un vecteur u
+%! vue -3:4.5 -2.4:3.9
+% etape {À $t=0$, le drone est en $A(1\,;0\,;1){.}$} : t=0 | g=1 1.2s | a=1 0.8s
+% etape {Chaque seconde, il avance de $\vec u(1\,;2\,;1){.}$} : u=1 1.1s
+% etape {$t=1$, puis $t=2$ : toujours tout droit.} : d=1 0.5s | t=1 1.5s | t=2 1.5s
+% etape {Avant $0$, il était de l’autre côté de $A{.}$} : t=-1 2.8s
+% bilan {$\overrightarrow{AM}=\bleu{t}\,\vec u$ : toute la droite.} : t=2 2.6s | p=1 0.8s
+\begin{scope}[3d view={122}{22}]
+\draw[->,gray,opacity=\g] (0,0,0) -- (3.9,0,0) node[below left=1pt] {$x$};
+\draw[->,gray,opacity=\g] (0,0,0) -- (0,4.6,0) node[right=2pt] {$y$};
+\draw[->,gray,opacity=\g] (0,0,0) -- (0,0,3.7) node[above=2pt] {$z$};
+\draw[gray,thick,dashed,opacity=\d] (-.2,-2.4,-.2) -- (3.4,4.8,3.4);
+\draw[blue,very thick,opacity=\d] (1,0,1) -- ({1+\t},{2*\t},{1+\t});
+\draw[->,line width=1.7pt,trace=\u] (1,0,1) -- (2,2,2);
+\draw[gray,dashed,opacity=\d] ({1+\t},{2*\t},{1+\t}) -- ({1+\t},{2*\t},0);
+\fill[gray,opacity=\d] ({1+\t},{2*\t},0) circle (1.6pt);
+\fill[opacity=\a] (1,0,1) circle (2.6pt);
+\node[above left=1pt,opacity=\a] at (1,0,1) {$A$};
+\node[below right=1pt,opacity=\u] at (1.6,1.2,1.6) {$\vec u$};
+\fill[blue,opacity=\a] ({1+\t},{2*\t},{1+\t}) circle (3.4pt);
+\end{scope}
+\node[blue,opacity=\d,pulse=\p] at (-2.1,3.2) {$t=\num[precision=1]{\t}$};

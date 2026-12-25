@@ -1,0 +1,12 @@
+% deux plans : une droite, ou rien
+%! vue -3.6:3.9 -2.5:2.8
+% etape {Deux plans qui se coupent.} : q=52, h=0 | a=1 1s | b=1 1.2s
+% etape {Leurs points communs forment une \bleu{droite}.} : l=1 1.3s
+% etape {Même direction : ils sont parallèles, plus aucun point commun.} : l=0 0.5s | q=0 2.4s | h=1.2 1.2s
+% bilan {Deux équations ensemble décrivent une \bleu{droite}.} : h=0 1.2s | q=52 2s | l=1 0.8s | p=1 0.6s
+\begin{scope}[3d view={25}{24}]
+\draw[gray,fill=gray!26,opacity={.9*\b*min(1,\q/8)}] ({1.8*cos(\q)},-2.3,{\h-1.8*sin(\q)}) -- ({1.8*cos(\q)},2.3,{\h-1.8*sin(\q)}) -- (0,2.3,\h) -- (0,-2.3,\h) -- cycle;
+\draw[gray,fill=gray!12,opacity={.88*\a}] (-2.4,-2.3,0) -- (2.4,-2.3,0) -- (2.4,2.3,0) -- (-2.4,2.3,0) -- cycle;
+\draw[gray,fill=gray!26,opacity={.9*\b}] ({-1.8*cos(\q)},-2.3,{\h+1.8*sin(\q)}) -- ({-1.8*cos(\q)},2.3,{\h+1.8*sin(\q)}) -- ({1.8*(1-min(1,\q/8))},2.3,\h) -- ({1.8*(1-min(1,\q/8))},-2.3,\h) -- cycle;
+\draw[blue,line width=2pt,trace=\l] (0,-2.3,0) -- (0,2.3,0);
+\end{scope}

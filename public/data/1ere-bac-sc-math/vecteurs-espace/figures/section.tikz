@@ -1,0 +1,8 @@
+% un plan traverse un cube : triangle, hexagone, triangle
+%! vue -2.6:3 -2.4:3.2
+%! curseur d = 4.5 [1:8:0.5] {$d$}
+\begin{scope}[3d view={125}{24},scale=.8,shift={(-1.5,-1.5,-1.2)}]
+\draw[gray,dashed] (0,0,0) -- (3,0,0) (0,0,0) -- (0,3,0) (0,0,0) -- (0,0,3);
+\filldraw[fill=blue!18,draw=blue,thick] ({min(\d,3)},{min(max(\d-3,0),3)},{max(\d-6,0)}) -- ({min(max(\d-3,0),3)},{min(\d,3)},{max(\d-6,0)}) -- ({max(\d-6,0)},{min(\d,3)},{min(max(\d-3,0),3)}) -- ({max(\d-6,0)},{min(max(\d-3,0),3)},{min(\d,3)}) -- ({min(max(\d-3,0),3)},{max(\d-6,0)},{min(\d,3)}) -- ({min(\d,3)},{max(\d-6,0)},{min(max(\d-3,0),3)}) -- cycle;
+\draw[gray] (3,0,0) -- (3,3,0) -- (0,3,0) -- (0,3,3) -- (0,0,3) -- (3,0,3) -- (3,0,0) (3,3,0) -- (3,3,3) -- (0,3,3) (3,3,3) -- (3,0,3);
+\end{scope}

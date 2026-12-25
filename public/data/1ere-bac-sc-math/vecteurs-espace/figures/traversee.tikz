@@ -1,0 +1,13 @@
+% trois cas : un point, aucun, tous
+%! vue -3.5:3.9 -2.1:2.8
+% etape {Elle perce le plan : \bleu{un} point commun.} : s=1, h=.6 | a=1 1.1s | d=1 1.2s
+% etape {On la redresse : elle devient parallèle. \bleu{Aucun} point.} : s=0 2.8s | h=1 1.2s
+% etape {On la pose sur le plan : \bleu{tous} ses points sont communs.} : h=0 2.4s
+% bilan {Un, aucun ou une infinité : rien d’autre.} : p=1 1s
+\begin{scope}[3d view={25}{24}]
+\draw[gray,fill=gray!14,opacity={.88*\a}] (-2.5,-2.5,0) -- (2.5,-2.5,0) -- (2.5,2.5,0) -- (-2.5,2.5,0) -- cycle;
+\draw[gray,thick,dashed,opacity=\d] ({-1.9},0,{\h-1.9*\s}) -- ({max(-1.9,-(\h+.01)/max(\s,.001))},0,{\h+\s*max(-1.9,-(\h+.01)/max(\s,.001))});
+\draw[gray,dashed,opacity={\d*max(0,1-5*\s)*min(1,3*\h)}] (-1.9,0,0) -- (1.9,0,0) (-1.9,0,0) -- (-1.9,0,\h) (0,0,0) -- (0,0,\h) (1.9,0,0) -- (1.9,0,\h);
+\draw[blue,line width=1.7pt,opacity=\d] ({max(-1.9,-(\h+.01)/max(\s,.001))},0,{\h+\s*max(-1.9,-(\h+.01)/max(\s,.001))}) -- (1.9,0,{\h+1.9*\s});
+\fill[opacity={\d*min(1,max(0,6*\s-3))}] ({max(-1.9,-\h/max(\s,.001))},0,0) circle (3.2pt);
+\end{scope}

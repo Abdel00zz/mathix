@@ -1,0 +1,13 @@
+% M sur la droite : AM = k u
+%! vue -2.7:3.5 -1.9:2.9
+%! curseur k = 1.5 [-1.5:2.5:0.5] {$k$}
+\begin{scope}[3d view={25}{24}]
+\draw[gray!60,fill=gray!8] (-1.9,-1.5,0) -- (3,-1.5,0) -- (3,1.9,0) -- (-1.9,1.9,0) -- cycle;
+\draw[gray,dashed,thick] (-1.8,-.72,.02) -- (2.9,1.16,2.6);
+\draw[gray,dashed] ({\k},{.4*\k},{1+.55*\k}) -- ({\k},{.4*\k},0);
+\draw[blue,very thick] (0,0,1) -- ({\k},{.4*\k},{1+.55*\k});
+\draw[->,line width=1.7pt] (0,0,1) -- (1,.4,1.55);
+\fill (0,0,1) circle (2.6pt); \node[above left=2pt] at (0,0,1) {$A$};
+\node[below right=1pt] at (.55,.2,1.3) {$\vec u$};
+\fill[blue] ({\k},{.4*\k},{1+.55*\k}) circle (3.4pt); \node[blue,above=5pt] at ({\k},{.4*\k},{1+.55*\k}) {$M$};
+\end{scope}

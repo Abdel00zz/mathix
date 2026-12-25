@@ -1,0 +1,17 @@
+% w est dans le plan de u et v, puis il en sort
+%! vue -2.2:4.8 -1.5:3.6
+% etape {$\vec u$ et $\vec v$ donnent la direction d’un plan.} : z=0 | a=1 1.2s | u=1 0.9s | v=1 0.9s
+% etape {$\vec w=\vec u+\vec v$ reste dans ce plan : \bleu{coplanaires}.} : w=1 1.1s
+% etape {$\vec w$ se lève : il \bleu{sort} du plan.} : z=2.4 3s
+% bilan {Aucun $x\vec u+y\vec v$ ne donne plus $\vec w{.}$} : p=1 1s
+\begin{scope}[3d view={28}{24}]
+\draw[gray,fill=gray!12,opacity=\a] (-1,-1,0) -- (3.4,-1,0) -- (3.4,3.4,0) -- (-1,3.4,0) -- cycle;
+\draw[->,very thick,trace=\u] (0,0,0) -- (2.4,0,0);
+\draw[->,very thick,trace=\v] (0,0,0) -- (0,2.4,0);
+\draw[gray,dashed,opacity=\w] (2.4,2.4,0) -- (2.4,2.4,\z);
+\draw[gray,dashed,opacity=\w] (0,0,0) -- (2.4,2.4,0);
+\draw[->,blue,line width=1.8pt,opacity=\w] (0,0,0) -- (2.4,2.4,\z);
+\node[below=3pt,opacity=\u] at (2.4,0,0) {$\vec u$};
+\node[above left=1pt,opacity=\v] at (0,2.4,0) {$\vec v$};
+\node[blue,right=4pt,opacity=\w,pulse=\p] at (2.4,2.4,\z) {$\vec w$};
+\end{scope}

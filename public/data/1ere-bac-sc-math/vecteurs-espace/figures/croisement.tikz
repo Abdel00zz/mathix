@@ -1,0 +1,15 @@
+% vues de dessus elles se coupent, de côté non
+%! vue -2.9:3 -2.6:2.7
+% etape {Vues d’en haut, ces deux droites se coupent.} : e=90 | a=1 1.2s | b=1 1.2s
+% etape {On se déplace sur le côté…} : e=18 4s
+% etape {L’une passe \bleu{au-dessus} de l’autre !} : h=1 1.2s
+% bilan {Ni parallèles, ni sécantes : \bleu{non coplanaires}.} : p=1 1s
+\begin{scope}[3d view={20}{\e},shift={(0,0,-1.1)}]
+\draw[gray,fill=gray!10,opacity=\a] (-1.7,-1.7,0) -- (1.7,-1.7,0) -- (1.7,1.7,0) -- (-1.7,1.7,0) -- cycle;
+\draw[line width=1.8pt,opacity=\a] (-1.7,-1.7,0) -- (1.7,1.7,0);
+\draw[gray,dashed,opacity=\h] (0,0,0) -- (0,0,2.2);
+\draw[gray,opacity=\b] (-1.7,-1.7,2.2) -- (1.7,-1.7,2.2) -- (1.7,1.7,2.2) -- (-1.7,1.7,2.2) -- cycle;
+\draw[gray,opacity=\b] (-1.7,-1.7,0) -- (-1.7,-1.7,2.2) (1.7,-1.7,0) -- (1.7,-1.7,2.2) (1.7,1.7,0) -- (1.7,1.7,2.2) (-1.7,1.7,0) -- (-1.7,1.7,2.2);
+\draw[blue,line width=1.8pt,opacity=\b] (1.7,-1.7,2.2) -- (-1.7,1.7,2.2);
+\fill[opacity=\h] (0,0,0) circle (2.4pt); \fill[blue,opacity=\h] (0,0,2.2) circle (2.4pt);
+\end{scope}

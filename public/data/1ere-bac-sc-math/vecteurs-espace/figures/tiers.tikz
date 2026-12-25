@@ -1,0 +1,13 @@
+% le triangle BDE coupe la diagonale au premier tiers
+%! vue -1.4:4.7 -1.5:4.4
+% etape {La diagonale $[AG]$ et le triangle $BDE{.}$} : t=22 | a=1 1.2s | g=1 1s | b=1 1s
+% etape {Ils se coupent en $K{.}$ On tourne pour bien voir.} : k=1 0.6s | t=70 3.5s
+% bilan {$K$ est le centre de gravité de $BDE$, et $\overrightarrow{AK}=\bleu{\frac13}\overrightarrow{AG}{.}$} : p=1 1s
+\begin{scope}[3d view={\t}{20}]
+\draw[gray,opacity=\a] (0,0,0) -- (3,0,0) -- (3,3,0) -- (0,3,0) -- (0,0,0) -- (0,0,3) -- (3,0,3) -- (3,3,3) -- (0,3,3) -- (0,0,3) (3,0,0) -- (3,0,3) (3,3,0) -- (3,3,3) (0,3,0) -- (0,3,3);
+\filldraw[fill=blue!16,draw=blue,thick,opacity={.8*\b}] (3,0,0) -- (0,3,0) -- (0,0,3) -- cycle;
+\draw[line width=1.6pt,trace=\g] (0,0,0) -- (3,3,3);
+\fill[orange,opacity=\k,pulse=\p] (1,1,1) circle (3.4pt);
+\node[orange,above left=2pt,opacity=\k] at (1,1,1) {$K$};
+\node[below left=1pt,opacity=\a] at (0,0,0) {$A$}; \node[below=3pt,opacity=\a] at (3,0,0) {$B$}; \node[above right=1pt,opacity=\a] at (0,3,0) {$D$}; \node[above=3pt,opacity=\a] at (0,0,3) {$E$}; \node[above right=1pt,opacity=\a] at (3,3,3) {$G$};
+\end{scope}
