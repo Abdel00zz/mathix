@@ -3,14 +3,15 @@
   "version": 1,
   "header": {
     "title": "Dénombrement",
+    "titleAr": "التعداد",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "1BAC SM"
+    "context": "1re bac Sciences mathématiques"
   },
   "accueil": {
     "intro": [
       "Un Rubik’s Cube a plus de $43$ milliards de milliards de positions. Personne ne les a comptées une par une. Alors, comment le sait-on ?",
-      "Avant de compter, on se pose deux questions : l’ordre est-il important ? peut-on répéter ? Tout le chapitre tient dans ces deux questions."
+      "Avant de compter, on se pose deux questions. L’ordre est-il important ? Peut-on répéter ? Presque tout le chapitre tient dans ces deux questions."
     ],
     "portrait": {
       "photo": true,
@@ -20,113 +21,110 @@
       "alt": "Rubik’s Cube"
     }
   },
+  "lexique": [
+    {
+      "key": "cardinal",
+      "term": "Cardinal",
+      "arabic": "رئيسي",
+      "definition": "Nombre d’éléments d’un ensemble fini.",
+      "definitionAr": "عدد عناصر مجموعة منتهية."
+    },
+    {
+      "key": "arrangement",
+      "term": "Arrangement",
+      "arabic": "ترتيبة",
+      "definition": "Liste ordonnée d’éléments tous différents.",
+      "definitionAr": "لائحة مرتبة من عناصر مختلفة."
+    },
+    {
+      "key": "permutation",
+      "term": "Permutation",
+      "arabic": "تبديلة",
+      "definition": "Façon de ranger tous les éléments d’un ensemble.",
+      "definitionAr": "طريقة لترتيب جميع عناصر مجموعة."
+    },
+    {
+      "key": "combinaison",
+      "term": "Combinaison",
+      "arabic": "تأليفة",
+      "definition": "Choix de plusieurs éléments, sans ordre.",
+      "definitionAr": "اختيار عدة عناصر دون ترتيب."
+    }
+  ],
   "sections": [
     {
       "id": "a",
+      "court": "Cardinal",
       "title": "Cardinal d’un ensemble fini",
-      "court": "Cardinal d’un ensemble fini",
+      "titleAr": "رئيسي مجموعة منتهية",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "On commence par définir clairement les ensembles finis et leur cardinal. On va ensuite établir les règles de calcul sur les cardinaux qui seront utiles dans toutes les techniques de dénombrement."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Définition du cardinal",
-          "body": [
-            "Un ensemble \\textbf{E} non vide est un ensemble fini s'il existe un entier naturel $n$ tel qu'il existe une bijection de $\\{1,2,\\dots,n\\}$ dans $E$. Dans ce cas, on dit que le cardinal de $E$ est $n$, et l'on pose : $\\operatorname{Card}(E) = n$. Le cardinal de l'ensemble vide est $0$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
+            "Dans une classe, certains élèves font du football, d’autres du basket, et certains les deux. Additionner les deux listes donne trop d’élèves.",
             {
-              "t": "ul",
-              "items": [
-                "Dénombrer un ensemble fini non vide $E$, c'est déterminer le cardinal de $E$, c'est-à-dire le nombre de ses éléments.",
-                "Trois conditions doivent être remplies pour que le dénombrement soit correct : compter uniquement les éléments de $E$, ne pas en oublier, et ne pas compter certains éléments plusieurs fois."
-              ]
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "union",
+              "recit": true,
+              "aspect": 1.3333,
+              "legend": "Pourquoi faut-il soustraire ?",
+              "alt": "Deux groupes de points qui se coupent ; les deux points communs sont comptés deux fois, puis enlevés une fois"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Cardinal d’une réunion",
+          "title": "Réunion et complémentaire",
+          "titleAr": "الاتحاد والمتممة",
           "body": [
-            "Si $A$ et $B$ sont deux ensembles finis, alors les ensembles $A \\cup B$ et $A \\cap B$ sont finis et de plus :",
+            "Le \\terme{cardinal}{cardinal} de $E$ est son nombre d’éléments. Pour $A$ et $B$ finis :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\operatorname{Card}(A \\cup B) = \\operatorname{Card} A + \\operatorname{Card} B - \\operatorname{Card}(A \\cap B)}$"
+              "text": "$\\text{Card}(A\\cup B)=\\text{Card}A+\\text{Card}B\\blank[t1]{-}\\text{Card}(A\\cap B)$",
+              "encadre": true
             },
-            "En particulier, si $A$ et $B$ sont disjoints :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\operatorname{Card}(A \\cup B) = \\operatorname{Card} A + \\operatorname{Card} B$"
+              "t": "ul",
+              "items": [
+                "Si $A$ et $B$ n’ont aucun élément commun, on \\blank[t2]{additionne}.",
+                "Si $A\\subset E$ : $\\text{Card}\\,\\overline A=\\blank[t3]{\\text{Card}E}-\\text{Card}A$."
+              ]
             }
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Dans une classe de 38 élèves, 31 étudient l'anglais, 24 l'espagnol et 17 l'allemand ; 12 étudient à la fois l'anglais et l'allemand ; 9 étudient l'espagnol et l'allemand ; 4 étudient les trois langues simultanément. \\textbf{Déterminons} le nombre d'élèves qui étudient \\textbf{uniquement} l'anglais et l'espagnol."
+            "Sur $100$ élèves, $53$ font du football, $13$ font du football et du basket, $20$ font seulement du basket. \\mot{determiner}{Déterminer} le nombre d’élèves qui ne font aucun sport."
           ],
+          "but": "نحسب أولا عدد الذين يمارسون رياضة واحدة على الأقل.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Compter ceux qui font du basket",
               "body": [
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\operatorname{Card}(A \\cap B \\cap C)",
-                      "=",
-                      "\\blank[a1]{4}"
-                    ],
-                    [
-                      "",
-                      "\\operatorname{Card}(A \\cap B)",
-                      "=",
-                      "\\blank[a2]{12}"
-                    ],
-                    [
-                      "",
-                      "\\operatorname{Card}(A \\cap C)",
-                      "=",
-                      "\\blank[a3]{9}"
-                    ],
-                    [
-                      "",
-                      "\\operatorname{Card}(B \\cap C)",
-                      "=",
-                      "\\blank[a4]{17}"
-                    ],
-                    [
-                      "",
-                      "\\operatorname{Card}((A \\cap B) \\setminus C)",
-                      "=",
-                      "\\blank[a5]{12-4} = 8"
-                    ]
-                  ]
-                },
-                "Le nombre est $\\boxed{8}$."
+                "$20+13=\\blank[t4]{33}$."
               ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
+            },
             {
-              "t": "ul",
-              "items": [
-                "Si $A \\subset E$ et $\\operatorname{Card} A = \\operatorname{Card} E$, alors $A = E$.",
-                "Si $A_1, A_2, \\dots, A_n$ sont des ensembles finis deux à deux disjoints, alors $\\operatorname{Card}(A_1 \\cup A_2 \\cup \\dots \\cup A_n) = \\sum_{i=1}^n \\operatorname{Card}(A_i)$."
+              "q": 0,
+              "titre": "Compter ceux qui font au moins un sport",
+              "body": [
+                "$53+33-\\blank[t5]{13}=73$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Prendre les autres",
+              "body": [
+                "$100-73=\\blank[t6]{27}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$27$ élèves ne font aucun sport."
+                  ]
+                }
               ]
             }
           ]
@@ -135,62 +133,42 @@
     },
     {
       "id": "b",
-      "title": "Principe fondamental et produit cartésien",
-      "court": "Principe fondamental et produit cartésien",
+      "court": "Principe fondamental",
+      "title": "Principe fondamental du dénombrement",
+      "titleAr": "المبدأ الأساسي للتعداد",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "On connaît maintenant les cardinaux. On découvre le principe fondamental du dénombrement qui permet de compter les choix successifs, puis son application au cardinal d'un produit cartésien."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Principe fondamental du dénombrement",
-          "body": [
-            "Si une situation de dénombrement nécessite $p$ choix $C_1, C_2, \\dots, C_p$ et si le choix $C_i$ peut produire $n_i$ résultats possibles, alors la situation peut se faire de $n_1 \\times n_2 \\times \\dots \\times n_p$ manières différentes."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Cardinal d’un produit cartésien",
-          "body": [
-            "Soit $E$ et $F$ deux ensembles finis et non vides. Alors :",
+            "Un menu : une entrée, puis un plat. On dessine tous les choix. Chaque chemin de l’arbre est un menu.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\operatorname{Card}(E \\times F) = \\operatorname{Card} E \\times \\operatorname{Card} F}$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "arbre",
+              "recit": true,
+              "aspect": 1.4694,
+              "legend": "Combien de menus ?",
+              "alt": "Un arbre : trois branches pour les entrées, puis deux branches pour les plats, donc six chemins"
             }
           ]
         },
         {
-          "type": "application",
-          "enonce": [
-            "Quel est le nombre de \\textbf{numéros de téléphones mobiles} qui commencent par 061 ?"
-          ],
-          "etapes": [
+          "type": "idee",
+          "title": "Multiplier ou additionner",
+          "titleAr": "الضرب أو الجمع",
+          "body": [
+            "Un choix se fait en $p$ étapes, avec $n_1$, puis $n_2$, …, puis $n_p$ possibilités :",
             {
-              "q": 0,
-              "body": [
-                "Après 061, il reste 9 chiffres libres (0 à 9).",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\text{Nombre de possibilités}",
-                      "=",
-                      "9 \\times 10 \\times 10 \\times 10 \\times 10 \\times 10 \\times 10 \\times 10 \\times 10"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[b1]{9 \\times 10^8}"
-                    ]
-                  ]
-                },
-                "Le résultat est $\\boxed{900\\,000\\,000}$."
+              "t": "eq",
+              "text": "$n_1\\times n_2\\times\\cdots\\times n_p$",
+              "encadre": true
+            },
+            {
+              "t": "ul",
+              "items": [
+                "« et ensuite » : on \\blank[t7]{multiplie}.",
+                "« ou bien », sans cas commun : on \\blank[t8]{additionne}.",
+                "Pour les couples : $\\text{Card}(E\\times F)=\\text{Card}E\\times\\text{Card}F$."
               ]
             }
           ]
@@ -198,139 +176,126 @@
         {
           "type": "application",
           "enonce": [
-            "On lance un \\mot{de}{dé} cubique trois fois de suite. \\textbf{Déterminons} le nombre de triplets $(a;b;c)$ comportant \\textbf{uniquement} des chiffres impairs."
+            "Avec les chiffres $2$, $3$, $5$, $6$ et $7$, on écrit des nombres de trois chiffres distincts. Combien y en a-t-il ? Combien sont pairs ?"
           ],
+          "but": "نبدأ بالرقم الذي عليه الشرط.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Compter tous les nombres",
               "body": [
-                "Les chiffres impairs sont 1, 3, 5 (3 possibilités par lancer).",
+                "Il y a $5$ choix, puis $\\blank[t9]{4}$, puis $3$.",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\text{Nombre de triplets}",
-                      "=",
-                      "3 \\times 3 \\times 3"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\boxed{27}"
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "$5\\times4\\times3=\\blank[t10]{60}$ nombres"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Commencer par les unités",
+              "body": [
+                "Le chiffre des unités est $2$ ou $\\blank[t11]{6}$ : $2$ choix. Il reste $4$ choix, puis $3$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$2\\times4\\times3=\\blank[t12]{24}$ nombres pairs"
                   ]
                 }
               ]
             }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "Commence par le choix le plus \\blank[t13]{contraint}. Sinon, la suite dépend du cas."
           ]
         }
       ]
     },
     {
       "id": "c",
-      "title": "Arrangements avec et sans répétition",
-      "court": "Arrangements avec et sans répétition",
+      "court": "Listes et parties",
+      "title": "Listes, applications et parties",
+      "titleAr": "اللوائح والتطبيقات والأجزاء",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "On passe aux techniques concrètes de dénombrement : les arrangements. On distingue clairement le cas où les répétitions sont autorisées ou non."
+            "Un cadenas a trois roues de dix chiffres. Sur chaque roue, le choix est libre."
           ]
         },
         {
           "type": "idee",
-          "title": "Arrangement avec répétition",
+          "title": "Listes avec répétition",
+          "titleAr": "لوائح مع التكرار",
           "body": [
-            "Soit $E$ un ensemble fini non vide de cardinal $n \\geq 1$ et $p \\in \\mathbb{N}^*$. Tout élément $(x_1;x_2;\\dots;x_p)$ du produit cartésien $E^p$ s'appelle un arrangement avec répétition de $p$ éléments de $E$ (ou une p-liste de $E$)."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Calculer un nombre d’arrangements avec répétition",
-          "body": [
-            "Identifier le nombre $n$ d'éléments possibles à chaque choix.",
-            "Le nombre d'arrangements avec répétition de $p$ éléments parmi $n$ est $n^p$.",
-            "\\textbf{Attention :} l'ordre compte et les répétitions sont autorisées."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "On lance un \\mot{de}{dé} cubique trois fois de suite. \\textbf{Déterminons} le nombre total de triplets $(a;b;c)$ possibles (arrangements avec répétition)."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Chaque lancer a 6 possibilités.",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\text{Nombre de triplets}",
-                      "=",
-                      "\\blank[c1]{6} \\times 6 \\times 6"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\boxed{216}"
-                    ]
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Arrangement sans répétition",
-          "body": [
-            "Soit $E$ un ensemble fini non vide de cardinal $n \\geq 1$ et $p \\in \\mathbb{N}^*$ tel que $1 \\leq p \\leq n$. Tout élément $(x_1;x_2;\\dots;x_p)$ du produit cartésien tel que les $x_i$ sont deux à deux distincts s'appelle un arrangement sans répétition de $p$ éléments dans $E$."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Calculer un nombre d’arrangements sans répétition",
-          "body": [
-            "Calculer successivement : $n$ choix pour le premier, $n-1$ pour le deuxième, etc.",
-            "Le nombre est :",
+            "Une liste de $p$ éléments pris dans un ensemble de $n$ éléments, avec répétition possible :",
             {
               "t": "eq",
-              "text": "$\\displaystyle A_n^p = n(n-1)\\dots(n-p+1)$"
+              "text": "$\\underbrace{n\\times n\\times\\cdots\\times n}_{p\\text{ fois}}=\\blank[t14]{n^p}$",
+              "encadre": true
             },
-            "\\textbf{Astuce :} c'est aussi $\\dfrac{n!}{(n-p)!}$."
+            "C’est aussi le nombre d’applications d’un ensemble de $p$ éléments vers un ensemble de $\\blank[t15]{n}$ éléments."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Nombre de parties",
+          "titleAr": "عدد الأجزاء",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "parties",
+              "aspect": 1.6087,
+              "alt": "Trois cases a, b et c, chacune sur oui ou sur non ; un curseur passe en revue les huit parties",
+              "caption": "Faites défiler les parties de $\\{a\\,;b\\,;c\\}$",
+              "width": "85%"
+            },
+            "Pour chaque élément, on répond oui ou non. Si $\\text{Card}E=n$ :",
+            {
+              "t": "eq",
+              "text": "$\\text{Card}\\,\\mathcal P(E)=\\blank[t16]{2^n}$",
+              "encadre": true
+            }
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "On dispose de quatre couleurs : vert, jaune, rouge et bleu pour colorier quatre cases. \\textbf{Combien} de coloriages différents avec des couleurs distinctes ?"
+            "On lance un dé trois fois et on note les trois résultats dans l’ordre. Combien de résultats contiennent au moins un $6$ ?"
           ],
+          "but": "نحسب عدد النتائج التي لا تحتوي على 6.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Compter tous les résultats",
               "body": [
+                "$6^3=\\blank[t17]{216}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Compter les résultats sans $6$",
+              "body": [
+                "À chaque lancer, il reste $5$ valeurs : $5^3=\\blank[t18]{125}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Prendre le contraire",
+              "body": [
+                "$216-125=\\blank[t19]{91}$.",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "A_4^4",
-                      "=",
-                      "4 \\times \\blank[c2]{3} \\times 2 \\times 1"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\boxed{24}"
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "$91$ résultats"
                   ]
                 }
               ]
@@ -339,68 +304,106 @@
         },
         {
           "type": "cadre",
-          "title": "Attention",
+          "title": "Méthode : Traiter « au moins un »",
+          "titleAr": "طريقة : على الأقل واحد",
           "body": [
-            "Une erreur classique, que vous ne devez pas commettre : confondre arrangements avec et sans répétition. Avec répétition : on peut répéter les éléments. Sans répétition : les éléments doivent être tous distincts."
+            {
+              "t": "ol",
+              "items": [
+                "Compter tous les cas.",
+                "Compter les cas où il n’y en a \\blank[t20]{aucun}.",
+                "Soustraire."
+              ]
+            }
           ]
         }
       ]
     },
     {
       "id": "d",
-      "title": "Permutations et combinaisons",
-      "court": "Permutations et combinaisons",
+      "court": "Arrangements",
+      "title": "Arrangements et permutations",
+      "titleAr": "الترتيبات والتبديلات",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "On continue avec les cas particuliers : les permutations (arrangements sans répétition de tous les éléments) et les combinaisons (l'ordre ne compte pas)."
+            "Un coureur ne peut pas être premier et deuxième. À chaque place, il reste un choix de moins.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "podium",
+              "recit": true,
+              "aspect": 1.5417,
+              "legend": "Combien de podiums ?",
+              "alt": "Cinq coureurs et trois places : 5 choix, puis 4, puis 3"
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Permutation d’un ensemble fini",
+          "title": "Listes sans répétition",
+          "titleAr": "لوائح دون تكرار",
           "body": [
-            "Soit $E$ un ensemble fini non vide de cardinal $n \\in \\mathbb{N}^*$. Une permutation de $E$ est une bijection de $E$ dans $E$, c'est-à-dire un arrangement sans répétition de tous les éléments de $E$."
+            "Un \\terme{arrangement}{arrangement} de $p$ éléments parmi $n$ est une liste sans répétition, avec $1\\le p\\le n$ :",
+            {
+              "t": "eq",
+              "text": "$A_n^p=\\underbrace{n(n-1)\\cdots(n-p+1)}_{\\blank[t21]{p}\\text{ facteurs}}=\\dfrac{n!}{\\blank[t22]{(n-p)!}}$",
+              "encadre": true
+            },
+            "C’est aussi le nombre d’applications \\blank[t23]{injectives} d’un ensemble de $p$ éléments vers un ensemble de $n$ éléments."
           ]
         },
         {
-          "type": "cadre",
-          "title": "Méthode : Calculer un nombre de permutations",
+          "type": "idee",
+          "title": "Ranger tous les éléments",
+          "titleAr": "ترتيب جميع العناصر",
           "body": [
-            "Le nombre de permutations des $n$ éléments de $E$ est noté $n!$ et vaut :",
+            "Une \\terme{permutation}{permutation} range les $n$ éléments :",
             {
               "t": "eq",
-              "text": "$\\displaystyle n! = n \\times (n-1) \\times \\dots \\times 2 \\times 1$"
+              "text": "$n!=n\\times(n-1)\\times\\cdots\\times2\\times1$",
+              "encadre": true
             },
-            "On convient que $0! = 1$."
+            "Par convention, $0!=\\blank[t24]{1}$."
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "On dispose de quatre couleurs distinctes pour colorier quatre cases. \\textbf{Combien} de permutations complètes sont possibles ?"
+            "On range sur une étagère $4$ livres de maths et $3$ livres de physique, tous différents. Combien de rangements ? Combien si les livres d’une même matière restent ensemble ?"
           ],
+          "but": "نرتب المادتين أولا ثم نرتب كتب كل مادة.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Ranger tous les livres",
+              "body": [
+                "On range $7$ livres.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$7!=\\blank[t25]{5040}$ rangements"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Ranger par matière",
               "body": [
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "4!",
-                      "=",
-                      "4 \\times 3 \\times \\blank[d1]{2} \\times 1"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\boxed{24}"
-                    ]
+                  "t": "ul",
+                  "items": [
+                    "Ordre des deux matières : $2!=2$.",
+                    "Livres de maths : $4!=\\blank[t26]{24}$.",
+                    "Livres de physique : $3!=6$."
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$2\\times24\\times6=\\blank[t27]{288}$ rangements"
                   ]
                 }
               ]
@@ -408,72 +411,30 @@
           ]
         },
         {
-          "type": "idee",
-          "title": "Combinaison de $p$ éléments parmi $n$",
-          "body": [
-            "Soit $E$ un ensemble fini non vide de cardinal $n \\geq 1$ et $p \\in \\mathbb{N}^*$ tel que $p \\leq n$. Une combinaison de $p$ éléments pris parmi $n$ est une partie de $E$ dont le cardinal est $p$. (L'ordre ne compte pas et il n'y a pas de répétition.)"
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Calculer un nombre de combinaisons",
-          "body": [
-            "Le nombre est noté $C_n^p$ et vaut :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle C_n^p = \\dfrac{n!}{p!(n-p)!}$"
-            },
-            "\\textbf{Astuce :} utiliser le triangle de Pascal ou la relation de récurrence $C_n^p + C_n^{p+1} = C_{n+1}^{p+1}$."
-          ]
-        },
-        {
           "type": "application",
           "enonce": [
-            "Une \\mot{urne}{urne} contient 10 boules noires, 5 blanches et 3 rouges. On tire 5 boules successivement sans remise. \\textbf{Déterminons} le nombre de séries de tirages possibles (combinaisons)."
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb N$ l’équation $A_n^2=56$, avec $n\\ge2$."
           ],
+          "but": "نكتب $A_n^2$ على شكل جداء.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Écrire le produit",
               "body": [
-                "On choisit 5 boules parmi 18 sans ordre :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "C_{18}^5",
-                      "=",
-                      "\\dfrac{18!}{5! \\, 13!}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[d2]{8568}"
-                    ]
-                  ]
-                },
-                "Le résultat est $\\boxed{8568}$."
+                "$A_n^2=n(\\blank[t28]{n-1})$."
               ]
-            }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "C’est une erreur classique, ne la commettez pas : confondre combinaison et permutation. Dans une combinaison l'ordre ne compte pas ; dans une permutation l'ordre compte toujours."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
+            },
             {
-              "t": "ul",
-              "items": [
-                "La symétrie : $C_n^p = C_n^{n-p}$.",
-                "On a aussi $A_n^p = \\dfrac{n!}{(n-p)!}$."
+              "q": 0,
+              "titre": "Résoudre",
+              "body": [
+                "$n^2-n-56=0$, soit $(n-8)(n+\\blank[t29]{7})=0$. Seul $n=8$ est positif.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$n=8$"
+                  ]
+                }
               ]
             }
           ]
@@ -482,67 +443,184 @@
     },
     {
       "id": "e",
-      "title": "Formule du binôme de Newton",
-      "court": "Formule du binôme de Newton",
+      "court": "Combinaisons",
+      "title": "Combinaisons",
+      "titleAr": "التأليفات",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "On termine par la formule du binôme de Newton et le triangle de Pascal qui permettent de développer rapidement des puissances et de calculer des coefficients."
+            "Trois élèves forment une équipe. Dire $ABC$ ou $CAB$, c’est la même équipe.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "paquets",
+              "recit": true,
+              "aspect": 2,
+              "legend": "Pourquoi divise-t-on ?",
+              "alt": "Les six listes de A, B et C se rassemblent en une seule partie"
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Énoncé de la formule du binôme",
+          "title": "Choisir sans ordre",
+          "titleAr": "الاختيار دون ترتيب",
           "body": [
-            "Soit $a$ et $b$ deux réels et $n$ un entier naturel non nul. Alors :",
+            "Une \\terme{combinaison}{combinaison} de $p$ éléments parmi $n$ est une partie à $p$ éléments, avec $0\\le p\\le n$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{(a + b)^n = \\sum_{k=0}^n C_n^k a^{n-k} b^k}$"
+              "text": "$C_n^p=\\dfrac{A_n^p}{\\blank[t30]{p!}}=\\dfrac{n!}{p!\\,(n-p)!}$",
+              "encadre": true
+            },
+            {
+              "t": "ul",
+              "items": [
+                "$C_n^0=C_n^n=\\blank[t31]{1}$ et $C_n^1=n$",
+                "$C_n^2=\\dfrac{n(n-1)}2$",
+                "Choisir $p$ éléments, c’est en laisser $n-p$ : $C_n^p=C_n^{\\blank[t32]{n-p}}$."
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "poignees",
+              "aspect": 0.9492,
+              "alt": "Des points sur un cercle, tous reliés deux à deux ; un curseur change leur nombre",
+              "caption": "Chaque trait est une paire : il y en a $C_n^2$",
+              "width": "70%"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On choisit un comité de $5$ personnes parmi $7$ hommes et $5$ femmes. Combien de comités ont exactement deux femmes ? Combien ont au moins une femme ?"
+          ],
+          "but": "نختار النساء ثم الرجال، دون ترتيب.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Choisir les femmes, puis les hommes",
+              "body": [
+                "$C_5^2=\\blank[t33]{10}$ choix, puis $C_7^3=35$ choix.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$10\\times35=\\blank[t34]{350}$ comités"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Enlever les comités sans femme",
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "En tout : $C_{12}^5=792$.",
+                    "Sans femme : $C_7^5=\\blank[t35]{21}$."
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$792-21=771$ comités"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "court": "Choisir la formule",
+      "title": "Choisir le bon modèle",
+      "titleAr": "اختيار النموذج المناسب",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Une urne, trois façons de tirer. Les boules sont les mêmes, mais le nombre de tirages change.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "modeles",
+              "recit": true,
+              "aspect": 1.8148,
+              "legend": "Quelle case faut-il compter ?",
+              "alt": "Une grille de couples : 16 avec remise, 12 sans remise, 6 en tirage simultané"
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "choisir",
+              "aspect": 1.5789,
+              "alt": "Un arbre de décision : l’ordre compte ou non, on peut répéter ou non",
+              "caption": "Deux questions, trois formules",
+              "width": "95%"
             }
           ]
         },
         {
           "type": "cadre",
-          "title": "Méthode : Appliquer la formule du binôme",
+          "title": "Méthode : Se poser deux questions",
+          "titleAr": "طريقة : سؤالان",
           "body": [
-            "Identifier $a$ et $b$.",
-            "Remplacer dans la formule et calculer chaque terme $C_n^k a^{n-k} b^k$.",
-            "Pour $(a - b)^n$ remplacer $b$ par $-b$.",
-            "\\textbf{Astuce :} le coefficient de $a^{n-k} b^k$ est exactement $C_n^k$."
+            {
+              "t": "ol",
+              "items": [
+                "L’ordre compte ? Si non, on prend $\\blank[t36]{C_n^p}$.",
+                "Si oui : on peut répéter ? Si oui, on prend $\\blank[t37]{n^p}$. Si non, on prend $\\blank[t38]{A_n^p}$."
+              ]
+            }
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Développons $(a + b)^6$ à l'aide de la formule du binôme."
+            "Une urne contient $4$ boules rouges et $3$ boules noires, toutes différentes. On tire trois boules. \\mot{determiner}{Déterminer} le nombre de tirages avec exactement deux rouges, dans chaque cas : tirage simultané, sans remise, avec remise."
           ],
+          "but": "مع الترتيب، نختار أولا مكان الكرة السوداء.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Tirer en même temps",
               "body": [
+                "On choisit $2$ rouges et $1$ noire : $C_4^2\\times C_3^1$.",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "(a + b)^6",
-                      "=",
-                      "\\sum_{k=0}^6 C_6^k a^{6-k} b^k"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "C_6^0 a^6 + C_6^1 a^5 b + \\blank[e1]{C_6^2 a^4 b^2} + \\dots + b^6"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\boxed{a^6 + 6a^5b + 15a^4b^2 + 20a^3b^3 + 15a^2b^4 + 6ab^5 + b^6}"
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "$6\\times3=\\blank[t39]{18}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Tirer l’une après l’autre, sans remise",
+              "body": [
+                "La noire a $\\blank[t40]{3}$ places possibles. Puis $A_4^2=12$ et $3$ choix.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$3\\times12\\times3=\\blank[t41]{108}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Tirer l’une après l’autre, avec remise",
+              "body": [
+                "Encore $3$ places. Puis $4^2=\\blank[t42]{16}$ et $3$ choix.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$3\\times16\\times3=144$"
                   ]
                 }
               ]
@@ -552,49 +630,132 @@
         {
           "type": "application",
           "enonce": [
-            "Quel est le \\mot{coefficient}{coefficient} de $a^7 b^3$ dans le développement de $(a - b)^{10}$ ?"
+            "Sur un quadrillage, on va de $A$ à $B$ en $3$ pas à droite et $2$ pas en haut. Combien de chemins existe-t-il ?",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "chemins",
+              "recit": true,
+              "aspect": 1.2778,
+              "legend": "Comment compter les chemins ?",
+              "alt": "Un point suit un chemin du quadrillage de A à B : droite, haut, droite, droite, haut"
+            }
           ],
+          "but": "كل مسار كلمة من خمسة حروف.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Écrire un chemin comme un mot",
               "body": [
-                "Le terme est $C_{10}^3 a^7 (-b)^3$.",
+                "Un chemin est un mot de $\\blank[t43]{5}$ lettres : trois D et deux H."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Choisir la place des deux H",
+              "body": [
+                "L’ordre des deux H ne compte pas : on prend $C_5^{\\blank[t44]{2}}$.",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "C_{10}^3",
-                      "=",
-                      "\\dfrac{10!}{3! \\, 7!}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[e2]{120}"
-                    ],
-                    [
-                      "",
-                      "\\text{Coefficient final}",
-                      "=",
-                      "120 \\times (-1) = \\boxed{-120}"
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "$C_5^2=10$ chemins"
                   ]
                 }
               ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "Quand l’ordre compte, n’oublie pas les \\blank[t45]{places} : $RRN$, $RNR$ et $NRR$ sont trois tirages différents."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "court": "Binôme de Newton",
+      "title": "Triangle de Pascal et formule du binôme",
+      "titleAr": "مثلث باسكال وصيغة ذات الحدين",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "$(a+b)^2=a^2+2ab+b^2$. Et pour $(a+b)^7$ ? Développer à la main serait très long.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "pascal",
+              "recit": true,
+              "aspect": 1.2593,
+              "legend": "Comment construire la ligne suivante ?",
+              "alt": "Le triangle de Pascal : 3 et 3 donnent 6 juste en dessous"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "title": "Formule de Pascal",
+          "titleAr": "صيغة باسكال",
           "body": [
+            "Pour $0\\le p<n$ :",
             {
-              "t": "ul",
-              "items": [
-                "Pour tous réels $a$ et $b$ : $(a - b)^n = \\sum_{k=0}^n C_n^k (-1)^k a^{n-k} b^k$.",
-                "Le triangle de Pascal permet de calculer les $C_n^k$ par récurrence : chaque coefficient est la somme de celui du dessus et de celui à gauche."
+              "t": "eq",
+              "text": "$C_n^p+C_n^{p+1}=C_{\\blank[t46]{n+1}}^{p+1}$",
+              "encadre": true
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "parentheses",
+              "recit": true,
+              "aspect": 1.6981,
+              "legend": "D’où vient le $3$ de $3a^2b$ ?",
+              "alt": "Trois parenthèses (a+b) ; on choisit celle qui donne b, donc trois façons"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Formule du binôme",
+          "titleAr": "صيغة ذات الحدين",
+          "body": [
+            "Pour prendre $k$ fois $b$, on choisit $k$ parenthèses parmi $n$ :",
+            {
+              "t": "eq",
+              "text": "$(a+b)^n=\\displaystyle\\sum_{k=0}^n\\blank[t47]{C_n^k}\\,a^{n-k}\\,b^k$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{developper}{Développer} $(1-2x)^4$."
+          ],
+          "but": "ننتبه لإشارة $-2x$.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Prendre la bonne ligne",
+              "body": [
+                "Pour $n=4$ : $1$, $4$, $\\blank[t48]{6}$, $4$, $1$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Remplacer $b$ par $-2x$",
+              "body": [
+                "Les puissances de $-2x$ : $-2x$, $4x^2$, $\\blank[t49]{-8}x^3$, $16x^4$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$1-8x+24x^2-32x^3+16x^4$"
+                  ]
+                }
               ]
             }
           ]
@@ -602,21 +763,48 @@
         {
           "type": "application",
           "enonce": [
-            "On considère le tableau du triangle de Pascal jusqu'à $n=5$. \\textbf{Complétons} la ligne $n=5$ et vérifions la formule de Pascal pour $C_5^2$."
+            "\\mot{determiner}{Déterminer} le coefficient de $x^3$ dans $(2+x)^5$. Puis \\mot{calculer}{calculer} $S=\\displaystyle\\sum_{k=0}^nC_n^k$."
           ],
+          "but": "نكتب الحد العام ثم نختار $k$.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Trouver le bon terme",
               "body": [
+                "Le terme général est $C_5^k\\,2^{5-k}\\,x^k$. On prend $k=\\blank[t50]{3}$.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\begin{array}{c|cccccc} n \\backslash k & 0 & 1 & 2 & 3 & 4 & 5 \\\\ \\hline 0 & 1 \\\\ 1 & 1 & 1 \\\\ 2 & 1 & 2 & 1 \\\\ 3 & 1 & 3 & 3 & 1 \\\\ 4 & 1 & 4 & 6 & 4 & 1 \\\\ 5 & 1 & 5 & 10 & 10 & 5 & 1 \\end{array}$"
-                },
-                "Vérification : $C_4^1 + C_4^2 = 4+6=10=C_5^2$. Le résultat est confirmé."
+                  "t": "resultat",
+                  "parts": [
+                    "$C_5^3\\times2^2=\\blank[t51]{40}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Choisir $a$ et $b$",
+              "body": [
+                "On prend $a=b=\\blank[t52]{1}$ dans la formule.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=2^n$"
+                  ]
+                }
               ]
             }
           ]
         }
+      ],
+      "bilan": [
+        "Je sais calculer le cardinal d’une réunion et d’un complémentaire. \\voir{a}",
+        "Je sais utiliser un arbre et le principe fondamental. \\voir{b}",
+        "Je sais compter des listes, des applications et des parties. \\voir{c}",
+        "Je sais compter « au moins un » avec le contraire. \\voir{c}",
+        "Je sais utiliser $A_n^p$ et $n!$. \\voir{d}",
+        "Je sais utiliser $C_n^p$ et ses propriétés. \\voir{e}",
+        "Je sais choisir la bonne formule. \\voir{f}",
+        "Je sais développer avec la formule du binôme. \\voir{g}"
       ]
     }
   ]

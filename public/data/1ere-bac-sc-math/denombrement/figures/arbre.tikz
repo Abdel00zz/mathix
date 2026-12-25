@@ -1,0 +1,45 @@
+%! description {Trois entrées, puis deux plats}
+%! vue -0.6:6.6 -0.5:4.4
+% etape {Premier choix : $3$ entrées.} :  | anA=1 1.2s | anB=1 0.6s | anC=1 1.2s | anD=1 0.6s | anE=1 1.2s | anF=1 0.6s
+% etape {Pour chacune, $2$ plats.} : anG=1 1.2s | anH=1 0.6s | anI=1 1.2s | anJ=1 0.6s | anK=1 1.2s | anL=1 0.6s
+% bilan {$3\times2=6$ chemins, donc $6$ menus.} : anM=1 1s | anN=1 1s | anO=1 1s | anP=1 1s | anQ=1 1s | anR=1 1s
+\coordinate (O) at (3,4);
+\draw[blue,very thick,trace=\anA] (O) -- (0.8,2.3);
+\draw[blue,very thick,trace=\anC] (O) -- (3,2.3);
+\draw[blue,very thick,trace=\anE] (O) -- (5.2,2.3);
+\draw[orange,very thick,trace=\anG] (0.8,2.3) -- (0.3,0.6);
+\draw[orange,very thick,trace=\anG] (0.8,2.3) -- (1.3,0.6);
+\draw[orange,very thick,trace=\anI] (3,2.3) -- (2.5,0.6);
+\draw[orange,very thick,trace=\anI] (3,2.3) -- (3.5,0.6);
+\draw[orange,very thick,trace=\anK] (5.2,2.3) -- (4.7,0.6);
+\draw[orange,very thick,trace=\anK] (5.2,2.3) -- (5.7,0.6);
+\fill[blue,pousse=\anB] (0.8,2.3) circle (1.66pt);
+\fill[blue,pousse=\anD] (3,2.3) circle (1.66pt);
+\fill[blue,pousse=\anF] (5.2,2.3) circle (1.66pt);
+\fill[orange,pousse=\anH] (0.3,0.6) circle (1.66pt);
+\fill[orange,pousse=\anH] (1.3,0.6) circle (1.66pt);
+\fill[orange,pousse=\anJ] (2.5,0.6) circle (1.66pt);
+\fill[orange,pousse=\anJ] (3.5,0.6) circle (1.66pt);
+\fill[orange,pousse=\anL] (4.7,0.6) circle (1.66pt);
+\fill[orange,pousse=\anL] (5.7,0.6) circle (1.66pt);
+\node[black,ecris=\anM] at (0.3,0.1) {$1$};
+\node[black,ecris=\anN] at (1.3,0.1) {$2$};
+\node[black,ecris=\anO] at (2.5,0.1) {$3$};
+\node[black,ecris=\anP] at (3.5,0.1) {$4$};
+\node[black,ecris=\anQ] at (4.7,0.1) {$5$};
+\node[black,ecris=\anR] at (5.7,0.1) {$6$};
+%~ titre "Trois entrées, puis deux plats"
+%~ vue -0.6..6.6, -0.5..4.4
+%~ O = (3, 4)
+%~ étape "Premier choix : $3$ entrées." :
+%~     pour k de 0 à 2 :
+%~         trace [O, (2.2k + 0.8, 2.3)] en bleu épais
+%~         place (2.2k + 0.8, 2.3) en bleu sans nom
+%~ étape "Pour chacune, $2$ plats." :
+%~     pour k de 0 à 2 :
+%~         trace [(2.2k + 0.8, 2.3), (2.2k + 0.3, 0.6)], [(2.2k + 0.8, 2.3), (2.2k + 1.3, 0.6)] en orange épais
+%~         place (2.2k + 0.3, 0.6), (2.2k + 1.3, 0.6) en orange sans nom
+%~ bilan "$3\times2=6$ chemins, donc $6$ menus." :
+%~     pour k de 0 à 2 :
+%~         écris "${=2k+1}$" en (2.2k + 0.3, 0.1)
+%~         écris "${=2k+2}$" en (2.2k + 1.3, 0.1)

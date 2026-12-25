@@ -1,0 +1,42 @@
+%! description {Chaque nombre est la somme de deux nombres du dessus}
+%! vue -3.4:3.4 -4.7:0.7
+% etape {Au bord, il y a toujours $1$.} :  | anA=1 1.2s
+% etape {On prend deux voisins : $3$ et $3$.} : anB=1 1.2s
+% bilan {Leur somme est juste en dessous : $3+3=6$.} : anC=1 1.2s | anD=1 1.2s
+\draw[gray,thick,trace=\anA] (0,0) circle (0.36);
+\draw[gray,thick,trace=\anA] (-0.55,-1) circle (0.36);
+\draw[gray,thick,trace=\anA] (0.55,-1) circle (0.36);
+\draw[gray,thick,trace=\anA] (-1.1,-2) circle (0.36);
+\draw[gray,thick,trace=\anA] (1.1,-2) circle (0.36);
+\draw[blue,thick,trace=\anB] (-0.55,-3) circle (0.36);
+\draw[blue,thick,trace=\anB] (0.55,-3) circle (0.36);
+\draw[orange,very thick,trace=\anC,->] (-0.4,-3.4) -- (-0.12,-3.7);
+\draw[orange,very thick,trace=\anC,->] (0.4,-3.4) -- (0.12,-3.7);
+\draw[orange,thick,trace=\anD] (0,-4) circle (0.36);
+\node[black] at (0,0) {$1$};
+\node[black] at (-0.55,-1) {$1$};
+\node[black] at (0.55,-1) {$1$};
+\node[black] at (-1.1,-2) {$1$};
+\node[black] at (0,-2) {$2$};
+\node[black] at (1.1,-2) {$1$};
+\node[black] at (-1.65,-3) {$1$};
+\node[black] at (-0.55,-3) {$3$};
+\node[black] at (0.55,-3) {$3$};
+\node[black] at (1.65,-3) {$1$};
+\node[black] at (-2.2,-4) {$1$};
+\node[black] at (-1.1,-4) {$4$};
+\node[black] at (0,-4) {$6$};
+\node[black] at (1.1,-4) {$4$};
+\node[black] at (2.2,-4) {$1$};
+%~ titre "Chaque nombre est la somme de deux nombres du dessus"
+%~ vue -3.4..3.4, -4.7..0.7
+%~ pour n de 0 à 4 :
+%~     pour p de 0 à n :
+%~         écris "${=arrondi(fact(n)/(fact(p)*fact(n-p)))}$" en (1.1*(p - n/2), -n)
+%~ étape "Au bord, il y a toujours $1$." :
+%~     trace cercle((0, 0), 0.36), cercle((-0.55, -1), 0.36), cercle((0.55, -1), 0.36), cercle((-1.1, -2), 0.36), cercle((1.1, -2), 0.36) en gris
+%~ étape "On prend deux voisins : $3$ et $3$." :
+%~     trace cercle((-0.55, -3), 0.36), cercle((0.55, -3), 0.36) en bleu
+%~ bilan "Leur somme est juste en dessous : $3+3=6$." :
+%~     trace vecteur((-0.4, -3.4), (-0.12, -3.7)), vecteur((0.4, -3.4), (0.12, -3.7)) en orange épais
+%~     trace cercle((0, -4), 0.36) en orange

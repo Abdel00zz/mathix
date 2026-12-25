@@ -1,0 +1,60 @@
+%! description {Compter la réunion de deux groupes}
+%! vue -3.4:3.4 -2.9:2.2
+% etape {On compte $A$ : cinq points.} :  | anA=1 1.2s | anB=1 1s
+% etape {On compte $B$ : quatre points.} : anC=1 1.2s | anD=1 1s
+% etape {Les deux du milieu ont été comptés deux fois.} : anE=1 1s
+% bilan {On les enlève une fois : il y a $7$ points.} : anF=1 1s
+\coordinate (AbV) at (-1.9,0.7);
+\coordinate (AcV) at (-1.6,-0.1);
+\coordinate (AdV) at (-1.9,-0.8);
+\coordinate (MbV) at (0,0.5);
+\coordinate (McV) at (0,-0.5);
+\coordinate (BbV) at (1.6,0.4);
+\coordinate (BcV) at (1.6,-0.5);
+\draw[blue,very thick] (-0.9,0) circle (1.7);
+\draw[orange,very thick] (0.9,0) circle (1.7);
+\draw[blue,thick,trace=\anA] (AbV) circle (0.22);
+\draw[blue,thick,trace=\anA] (AcV) circle (0.22);
+\draw[blue,thick,trace=\anA] (AdV) circle (0.22);
+\draw[blue,thick,trace=\anA] (MbV) circle (0.22);
+\draw[blue,thick,trace=\anA] (McV) circle (0.22);
+\draw[orange,thick,trace=\anC,flash=\anE] (MbV) circle (0.34);
+\draw[orange,thick,trace=\anC,flash=\anE] (McV) circle (0.34);
+\draw[orange,thick,trace=\anC] (BbV) circle (0.22);
+\draw[orange,thick,trace=\anC] (BcV) circle (0.22);
+\fill[black] (AbV) circle (1.56pt);
+\fill[black] (AcV) circle (1.56pt);
+\fill[black] (AdV) circle (1.56pt);
+\fill[black] (MbV) circle (1.56pt);
+\fill[black] (McV) circle (1.56pt);
+\fill[black] (BbV) circle (1.56pt);
+\fill[black] (BcV) circle (1.56pt);
+\node[blue] at (-2.6,1.6) {$A$};
+\node[orange] at (2.6,1.6) {$B$};
+\node[blue,ecris=\anB] at (-1.6,-2.4) {$5$};
+\node[orange,ecris=\anD] at (-0.7,-2.4) {$+\;4$};
+\node[black,ecris=\anF] at (0.9,-2.4) {$-\;2\;=\;7$};
+%~ titre "Compter la réunion de deux groupes"
+%~ vue -3.4..3.4, -2.9..2.2
+%~ trace cercle((-0.9, 0), 1.7) en bleu épais
+%~ trace cercle((0.9, 0), 1.7) en orange épais
+%~ écris "$A$" en (-2.6, 1.6) en bleu
+%~ écris "$B$" en (2.6, 1.6) en orange
+%~ A1 = (-1.9, 0.7)
+%~ A2 = (-1.6, -0.1)
+%~ A3 = (-1.9, -0.8)
+%~ M1 = (0, 0.5)
+%~ M2 = (0, -0.5)
+%~ B1 = (1.6, 0.4)
+%~ B2 = (1.6, -0.5)
+%~ place A1, A2, A3, M1, M2, B1, B2 sans nom
+%~ étape "On compte $A$ : cinq points." :
+%~     trace cercle(A1, 0.22), cercle(A2, 0.22), cercle(A3, 0.22), cercle(M1, 0.22), cercle(M2, 0.22) en bleu
+%~     écris "$5$" en (-1.6, -2.4) en bleu
+%~ étape "On compte $B$ : quatre points." :
+%~     trace cercle(M1, 0.34), cercle(M2, 0.34), cercle(B1, 0.22), cercle(B2, 0.22) en orange
+%~     écris "$+\;4$" en (-0.7, -2.4) en orange
+%~ étape "Les deux du milieu ont été comptés deux fois." :
+%~     signale cercle(M1, 0.34), cercle(M2, 0.34)
+%~ bilan "On les enlève une fois : il y a $7$ points." :
+%~     écris "$-\;2\;=\;7$" en (0.9, -2.4)

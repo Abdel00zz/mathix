@@ -1,0 +1,65 @@
+%! description {Une partie de E, c'est une suite de oui et de non}
+%! vue -0.5:6.9 -2:2.6
+%! curseur n = 5 [0:7:1] {partie n°}
+\pgfmathsetmacro{\a}{floor(\n/4)}
+\pgfmathsetmacro{\b}{floor(Mod(\n,4)/2)}
+\pgfmathsetmacro{\c}{Mod(\n,2)}
+\pgfmathtruncatemacro{\siA}{\a>0.5}
+\pgfmathtruncatemacro{\siB}{\a<0.5}
+\pgfmathtruncatemacro{\siC}{\b>0.5}
+\pgfmathtruncatemacro{\siD}{\b<0.5}
+\pgfmathtruncatemacro{\siE}{\c>0.5}
+\pgfmathtruncatemacro{\siF}{\c<0.5}
+\ifnum\siA=1 \filldraw[blue,thick,fill=blue!14] (0,0) -- (1.6,0) -- (1.6,1.6) -- (0,1.6) -- cycle;\fi
+\ifnum\siC=1 \filldraw[blue,thick,fill=blue!14] (2.3,0) -- (3.9,0) -- (3.9,1.6) -- (2.3,1.6) -- cycle;\fi
+\ifnum\siE=1 \filldraw[blue,thick,fill=blue!14] (4.6,0) -- (6.2,0) -- (6.2,1.6) -- (4.6,1.6) -- cycle;\fi
+\draw[gray,thick] (0,0) -- (1.6,0) -- (1.6,1.6) -- (0,1.6) -- cycle;
+\draw[gray,thick] (2.3,0) -- (3.9,0) -- (3.9,1.6) -- (2.3,1.6) -- cycle;
+\draw[gray,thick] (4.6,0) -- (6.2,0) -- (6.2,1.6) -- (4.6,1.6) -- cycle;
+\node[black] at (0.8,2.1) {$a$};
+\node[black] at (3.1,2.1) {$b$};
+\node[black] at (5.4,2.1) {$c$};
+\ifnum\siA=1 \node[blue] at (0.8,0.8) {oui};\fi
+\ifnum\siA=1 \node[blue] at (2.3,-1.1) {$a$};\fi
+\ifnum\siB=1 \node[gray] at (0.8,0.8) {non};\fi
+\ifnum\siC=1 \node[blue] at (3.1,0.8) {oui};\fi
+\ifnum\siC=1 \node[blue] at (3.1,-1.1) {$b$};\fi
+\ifnum\siD=1 \node[gray] at (3.1,0.8) {non};\fi
+\ifnum\siE=1 \node[blue] at (5.4,0.8) {oui};\fi
+\ifnum\siE=1 \node[blue] at (3.9,-1.1) {$c$};\fi
+\ifnum\siF=1 \node[gray] at (5.4,0.8) {non};\fi
+\node[black] at (1.6,-1.1) {$\{$};
+\node[black] at (4.6,-1.1) {$\}$};
+%~ titre "Une partie de E, c'est une suite de oui et de non"
+%~ vue -0.5..6.9, -2..2.6
+%~ curseur n = 5 de 0 à 7 pas 1 "partie n°"
+%~ a = ent(n/4)
+%~ b = ent(reste(n, 4)/2)
+%~ c = reste(n, 2)
+%~ étiquettes = 0
+%~ trace rectangle((0, 0), (1.6, 1.6)) en gris
+%~ trace rectangle((2.3, 0), (3.9, 1.6)) en gris
+%~ trace rectangle((4.6, 0), (6.2, 1.6)) en gris
+%~ écris "$a$" en (0.8, 2.1)
+%~ écris "$b$" en (3.1, 2.1)
+%~ écris "$c$" en (5.4, 2.1)
+%~ si a > 0.5 :
+%~     trace rectangle((0, 0), (1.6, 1.6)) en bleu rempli en bleu
+%~     écris "oui" en (0.8, 0.8) en bleu
+%~     écris "$a$" en (2.3, -1.1) en bleu
+%~ si a < 0.5 :
+%~     écris "non" en (0.8, 0.8) en gris
+%~ si b > 0.5 :
+%~     trace rectangle((2.3, 0), (3.9, 1.6)) en bleu rempli en bleu
+%~     écris "oui" en (3.1, 0.8) en bleu
+%~     écris "$b$" en (3.1, -1.1) en bleu
+%~ si b < 0.5 :
+%~     écris "non" en (3.1, 0.8) en gris
+%~ si c > 0.5 :
+%~     trace rectangle((4.6, 0), (6.2, 1.6)) en bleu rempli en bleu
+%~     écris "oui" en (5.4, 0.8) en bleu
+%~     écris "$c$" en (3.9, -1.1) en bleu
+%~ si c < 0.5 :
+%~     écris "non" en (5.4, 0.8) en gris
+%~ écris "$\{$" en (1.6, -1.1)
+%~ écris "$\}$" en (4.6, -1.1)

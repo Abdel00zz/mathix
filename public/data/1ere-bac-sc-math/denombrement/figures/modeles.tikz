@@ -1,0 +1,57 @@
+%! description {La même grille, trois façons de compter}
+%! vue -0.9:8.9 -0.4:5
+% etape {Avec remise : toutes les cases comptent.} :  | anA=1 1.2s | anB=1 1.2s | anC=1 1s
+% etape {Sans remise : la diagonale disparaît.} : anD=1 0.8s | anE=1 1s
+% bilan {En même temps : $AB$ et $BA$ sont le même tirage.} : anF=1 0.8s | anG=1 1s
+\filldraw[black,thick,fill=blue!14] (1.05,3.05) -- (1.95,3.05) -- (1.95,3.95) -- (1.05,3.95) -- cycle;
+\filldraw[black,thick,fill=blue!14] (2.05,3.05) -- (2.95,3.05) -- (2.95,3.95) -- (2.05,3.95) -- cycle;
+\filldraw[black,thick,fill=blue!14] (3.05,3.05) -- (3.95,3.05) -- (3.95,3.95) -- (3.05,3.95) -- cycle;
+\filldraw[black,thick,fill=blue!14] (2.05,2.05) -- (2.95,2.05) -- (2.95,2.95) -- (2.05,2.95) -- cycle;
+\filldraw[black,thick,fill=blue!14] (3.05,2.05) -- (3.95,2.05) -- (3.95,2.95) -- (3.05,2.95) -- cycle;
+\filldraw[black,thick,fill=blue!14] (3.05,1.05) -- (3.95,1.05) -- (3.95,1.95) -- (3.05,1.95) -- cycle;
+\filldraw[black,thick,trace=\anA,opacity={1-\anD},fill=orange!14] (0.05,3.05) -- (0.95,3.05) -- (0.95,3.95) -- (0.05,3.95) -- cycle;
+\filldraw[black,thick,trace=\anA,opacity={1-\anD},fill=orange!14] (1.05,2.05) -- (1.95,2.05) -- (1.95,2.95) -- (1.05,2.95) -- cycle;
+\filldraw[black,thick,trace=\anA,opacity={1-\anD},fill=orange!14] (2.05,1.05) -- (2.95,1.05) -- (2.95,1.95) -- (2.05,1.95) -- cycle;
+\filldraw[black,thick,trace=\anA,opacity={1-\anD},fill=orange!14] (3.05,0.05) -- (3.95,0.05) -- (3.95,0.95) -- (3.05,0.95) -- cycle;
+\filldraw[black,thick,trace=\anB,opacity={1-\anF},fill=green!14] (0.05,2.05) -- (0.95,2.05) -- (0.95,2.95) -- (0.05,2.95) -- cycle;
+\filldraw[black,thick,trace=\anB,opacity={1-\anF},fill=green!14] (0.05,1.05) -- (0.95,1.05) -- (0.95,1.95) -- (0.05,1.95) -- cycle;
+\filldraw[black,thick,trace=\anB,opacity={1-\anF},fill=green!14] (0.05,0.05) -- (0.95,0.05) -- (0.95,0.95) -- (0.05,0.95) -- cycle;
+\filldraw[black,thick,trace=\anB,opacity={1-\anF},fill=green!14] (1.05,1.05) -- (1.95,1.05) -- (1.95,1.95) -- (1.05,1.95) -- cycle;
+\filldraw[black,thick,trace=\anB,opacity={1-\anF},fill=green!14] (1.05,0.05) -- (1.95,0.05) -- (1.95,0.95) -- (1.05,0.95) -- cycle;
+\filldraw[black,thick,trace=\anB,opacity={1-\anF},fill=green!14] (2.05,0.05) -- (2.95,0.05) -- (2.95,0.95) -- (2.05,0.95) -- cycle;
+\node[gray] at (0.5,4.5) {$A$};
+\node[gray] at (1.5,4.5) {$B$};
+\node[gray] at (2.5,4.5) {$C$};
+\node[gray] at (3.5,4.5) {$D$};
+\node[gray] at (-0.45,3.5) {$A$};
+\node[gray] at (-0.45,2.5) {$B$};
+\node[gray] at (-0.45,1.5) {$C$};
+\node[gray] at (-0.45,0.5) {$D$};
+\node[black,ecris=\anC] at (6.7,3.3) {$4\times4=16$};
+\node[black,ecris=\anE] at (6.7,2.2) {$A_4^2=4\times3=12$};
+\node[blue,ecris=\anG] at (6.7,1.1) {$C_4^2=12\div2=6$};
+%~ titre "La même grille, trois façons de compter"
+%~ vue -0.9..8.9, -0.4..5
+%~ pour i de 0 à 3 :
+%~     pour j de i + 1 à 3 :
+%~         trace rectangle((j + 0.05, 3.05 - i), (j + 0.95, 3.95 - i)) rempli en bleu
+%~         U[4*i + j] = rectangle((i + 0.05, 3.05 - j), (i + 0.95, 3.95 - j))
+%~     D[i] = rectangle((i + 0.05, 3.05 - i), (i + 0.95, 3.95 - i))
+%~ écris "$A$" en (0.5, 4.5) en gris
+%~ écris "$B$" en (1.5, 4.5) en gris
+%~ écris "$C$" en (2.5, 4.5) en gris
+%~ écris "$D$" en (3.5, 4.5) en gris
+%~ écris "$A$" en (-0.45, 3.5) en gris
+%~ écris "$B$" en (-0.45, 2.5) en gris
+%~ écris "$C$" en (-0.45, 1.5) en gris
+%~ écris "$D$" en (-0.45, 0.5) en gris
+%~ étape "Avec remise : toutes les cases comptent." :
+%~     trace [D[k] pour k de 0 à 3] rempli en orange
+%~     trace U[1], U[2], U[3], U[6], U[7], U[11] rempli en vert
+%~     écris "$4\times4=16$" en (6.7, 3.3)
+%~ étape "Sans remise : la diagonale disparaît." :
+%~     cache D[0], D[1], D[2], D[3]
+%~     écris "$A_4^2=4\times3=12$" en (6.7, 2.2)
+%~ bilan "En même temps : $AB$ et $BA$ sont le même tirage." :
+%~     cache U[1], U[2], U[3], U[6], U[7], U[11]
+%~     écris "$C_4^2=12\div2=6$" en (6.7, 1.1) en bleu

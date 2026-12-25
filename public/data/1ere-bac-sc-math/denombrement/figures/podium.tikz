@@ -1,0 +1,50 @@
+%! description {Cinq coureurs, trois places}
+%! vue -0.7:6.7 -0.7:4.1
+% etape {Première place : $5$ coureurs possibles.} : a=0, b=0, c=0 | anA=1 1s | a=1 1.2s
+% etape {Deuxième place : il en reste $4$.} : anB=1 1s | b=1 1.2s
+% etape {Troisième place : il en reste $3$.} : anC=1 1s | c=1 1.2s
+% bilan {$A_5^3=5\times4\times3=60$ podiums.} : anD=1 1s
+\pgfmathsetmacro{\caA}{1.5+3.4*\c}
+\pgfmathsetmacro{\caB}{3-1.5*\a}
+\pgfmathsetmacro{\caC}{4.5-1.3*\b}
+\draw[gray,thick,flash=\anD] (0.8,1.9) -- (2.2,1.9) -- (2.2,3.1) -- (0.8,3.1) -- cycle;
+\draw[gray,thick] (2.5,1.9) -- (3.9,1.9) -- (3.9,3.1) -- (2.5,3.1) -- cycle;
+\draw[gray,thick,flash=\anD] (4.2,1.9) -- (5.6,1.9) -- (5.6,3.1) -- (4.2,3.1) -- cycle;
+\draw[orange,line width=3.4pt,opacity=.5,passe=\anD] (2.5,1.9) -- (3.9,1.9) -- (3.9,3.1) -- (2.5,3.1) -- cycle;
+\node[gray] at (1.5,3.5) {1er};
+\node[gray] at (3.2,3.5) {2e};
+\node[gray] at (4.9,3.5) {3e};
+\node[black] at (0,0) {$A$};
+\node[black] at (\caA,{2.5*\c}) {$B$};
+\node[black] at (\caB,{2.5*\a}) {$C$};
+\node[black] at (\caC,{2.5*\b}) {$D$};
+\node[black] at (6,0) {$E$};
+\node[blue,ecris=\anA] at (1.5,1.4) {$5$};
+\node[blue,ecris=\anB] at (2.95,1.4) {$\times\;\,4$};
+\node[blue,ecris=\anC] at (4.65,1.4) {$\times\;\,3$};
+%~ titre "Cinq coureurs, trois places"
+%~ vue -0.7..6.7, -0.7..4.1
+%~ a = 0
+%~ b = 0
+%~ c = 0
+%~ pour k de 0 à 2 :
+%~     trace rectangle((0.8 + 1.7k, 1.9), (2.2 + 1.7k, 3.1)) en gris
+%~ écris "1er" en (1.5, 3.5) en gris
+%~ écris "2e" en (3.2, 3.5) en gris
+%~ écris "3e" en (4.9, 3.5) en gris
+%~ écris "$A$" en (0, 0)
+%~ écris "$B$" en (1.5 + 3.4c, 2.5c)
+%~ écris "$C$" en (3 - 1.5a, 2.5a)
+%~ écris "$D$" en (4.5 - 1.3b, 2.5b)
+%~ écris "$E$" en (6, 0)
+%~ étape "Première place : $5$ coureurs possibles." :
+%~     écris "$5$" en (1.5, 1.4) en bleu
+%~     a vers 1 pendant 1.2 s
+%~ étape "Deuxième place : il en reste $4$." :
+%~     écris "$\times\;\,4$" en (2.95, 1.4) en bleu
+%~     b vers 1 pendant 1.2 s
+%~ étape "Troisième place : il en reste $3$." :
+%~     écris "$\times\;\,3$" en (4.65, 1.4) en bleu
+%~     c vers 1 pendant 1.2 s
+%~ bilan "$A_5^3=5\times4\times3=60$ podiums." :
+%~     signale rectangle((0.8, 1.9), (2.2, 3.1)), rectangle((2.5, 1.9), (3.9, 3.1)), rectangle((4.2, 1.9), (5.6, 3.1))
