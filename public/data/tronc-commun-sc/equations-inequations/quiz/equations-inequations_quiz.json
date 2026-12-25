@@ -1,150 +1,610 @@
 {
   "questions": [
     {
-      "id": "q1_fond_discriminant",
+      "id": "n1",
       "type": "mcq",
       "difficulty": "facile",
       "category": "Définition",
-      "prompt": "Pour l'équation du second degré $ax^2 + bx + c = 0$, quelle est la formule exacte du discriminant $\\Delta$ ?",
+      "notion": "Équations du second degré",
+      "prompt": "Quel est le discriminant de l’équation $ax^2+bx+c=0$, avec $a\\ne0$ ?",
       "options": [
-        { "id": "a", "text": "$\\Delta = b^2 + 4ac$", "isCorrect": false },
-        { "id": "b", "text": "$\\Delta = -b \\pm \\sqrt{b^2 - 4ac}$", "isCorrect": false },
-        { "id": "c", "text": "$\\Delta = b^2 - 4ac$", "isCorrect": true },
-        { "id": "d", "text": "$\\Delta = (b - 4ac)^2$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$b^2-4ac$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$b^2+4ac$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$b-4ac$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\sqrt{b^2-4ac}$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "La définition canonique du discriminant est $b^2 - 4ac$. Attention au signe moins !"
+      "explanation": "On calcule d’abord $\\Delta=b^2-4ac$. La racine carrée vient ensuite, si $\\Delta\\ge0$."
     },
     {
-      "id": "q2_fond_nombre_solutions",
+      "id": "n2",
       "type": "boolean",
       "difficulty": "facile",
       "category": "Propriété",
-      "prompt": "Si le discriminant $\\Delta$ d'une équation du second degré est strictement négatif ($\\Delta < 0$), cette équation possède une unique solution.",
+      "notion": "Équations du second degré",
+      "prompt": "Si $\\Delta<0$, l’équation du second degré a une seule solution réelle.",
       "isTrue": false,
-      "explanation": "Si $\\Delta < 0$, l'équation ne possède aucune solution dans l'ensemble des réels ($\\mathbb{R}$). C'est lorsque $\\Delta = 0$ qu'elle possède une unique solution."
+      "explanation": "Si $\\Delta<0$, il n’y a aucune solution réelle. Une seule solution correspond à $\\Delta=0$."
     },
     {
-      "id": "q3_fond_equation_incomplete",
+      "id": "n3",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Application",
+      "notion": "Équations du premier degré",
+      "prompt": "Quelle est la solution de $3x-7=5x+1$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$4$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$-3$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\frac34$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$-4$",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "$-7-1=5x-3x$, donc $2x=-8$."
+    },
+    {
+      "id": "n4",
       "type": "mcq",
       "difficulty": "facile",
       "category": "Méthode",
-      "prompt": "Pour résoudre $x^2 - 9 = 0$, quelle est la méthode la plus rapide et pertinente ?",
+      "notion": "Équations du second degré",
+      "prompt": "Quelles sont les solutions de $x^2-9=0$ ?",
       "options": [
-        { "id": "a", "text": "Calculer le discriminant $\\Delta$ avec $a=1, b=0, c=-9$", "isCorrect": false },
-        { "id": "b", "text": "Isoler $x^2 = 9$ et en déduire $x = 3$ ou $x = -3$", "isCorrect": true },
-        { "id": "c", "text": "Isoler $x^2 = 9$ et en déduire $x = 3$ uniquement", "isCorrect": false },
-        { "id": "d", "text": "Utiliser la méthode de Cramer", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$3$ seulement",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$-3$ et $3$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$-9$ et $9$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$9$ seulement",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Pour les équations simples où $b=0$, utiliser $\\Delta$ est une perte de temps inutile. On isole $x^2 = k$ pour déduire $x = \\sqrt{k}$ ou $x = -\\sqrt{k}$."
+      "explanation": "$x^2=9$ a deux solutions, car $(-3)^2=9$ aussi. Le discriminant n’est pas nécessaire ici."
     },
     {
-      "id": "q4_cons_somme_produit",
+      "id": "n5",
+      "type": "boolean",
+      "difficulty": "facile",
+      "category": "Définition",
+      "notion": "Équations et inéquations à deux inconnues",
+      "prompt": "Le couple $(2\\,;-1)$ est une solution de $3x+4y=2$.",
+      "isTrue": true,
+      "explanation": "$3\\times2+4\\times(-1)=6-4=2$. L’équation a une infinité d’autres solutions."
+    },
+    {
+      "id": "n6",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Définition",
+      "notion": "Systèmes de deux équations",
+      "prompt": "Quel est le déterminant du système formé de $3x-2y=5$ et $x+4y=7$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$10$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$14$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$12$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$-14$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$\\Delta=3\\times4-1\\times(-2)=12+2=14$. Attention au signe de $-2$."
+    },
+    {
+      "id": "n7",
       "type": "mcq",
       "difficulty": "moyen",
       "category": "Propriété",
-      "prompt": "Si l'équation $ax^2+bx+c=0$ admet deux solutions $x_1$ et $x_2$, que vaut leur produit $x_1 \\times x_2$ ?",
+      "notion": "Somme, produit et factorisation",
+      "prompt": "L’équation $ax^2+bx+c=0$ a deux solutions $x_1$ et $x_2$. À quoi est égal $x_1x_2$ ?",
       "options": [
-        { "id": "a", "text": "$-\\dfrac{b}{a}$", "isCorrect": false },
-        { "id": "b", "text": "$\\dfrac{c}{a}$", "isCorrect": true },
-        { "id": "c", "text": "$-\\dfrac{c}{a}$", "isCorrect": false },
-        { "id": "d", "text": "$\\dfrac{b}{a}$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$\\displaystyle -\\frac ba$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$\\displaystyle -\\frac ca$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\displaystyle \\frac ac$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\displaystyle \\frac ca$",
+          "isCorrect": true
+        }
       ],
-      "explanation": "La relation entre coefficients et racines stipule que le produit des racines vaut toujours $c/a$, tandis que leur somme vaut $-b/a$."
+      "explanation": "$a(x-x_1)(x-x_2)$ a pour terme constant $ax_1x_2=c$. Le quotient $\\displaystyle -\\frac ba$ est la somme."
     },
     {
-      "id": "q5_cons_signe_trinome",
-      "type": "mcq",
-      "difficulty": "moyen",
-      "category": "Méthode",
-      "prompt": "Comment se comporte le signe du trinôme $ax^2+bx+c$ (avec $\\Delta > 0$) à l'intérieur de l'intervalle formé par ses deux racines ?",
-      "options": [
-        { "id": "a", "text": "Il est toujours positif", "isCorrect": false },
-        { "id": "b", "text": "Il est toujours négatif", "isCorrect": false },
-        { "id": "c", "text": "Il prend le même signe que le coefficient $a$", "isCorrect": false },
-        { "id": "d", "text": "Il prend le signe opposé à celui du coefficient $a$", "isCorrect": true }
-      ],
-      "explanation": "La règle du signe est mnémonique : le trinôme est du signe de $a$ à l'extérieur des racines, et du signe *opposé* à l'intérieur de cet intervalle fermé."
-    },
-    {
-      "id": "q6_cons_cramer_determinant",
+      "id": "n8",
       "type": "mcq",
       "difficulty": "moyen",
       "category": "Application",
-      "prompt": "Quel est le calcul correct pour le déterminant principal $\\Delta$ du système $\\begin{cases} 3x - 2y = 5 \\\\ x + 4y = 7 \\end{cases}$ ?",
+      "notion": "Équations du second degré",
+      "prompt": "Quelles sont les solutions de $2x^2-5x-3=0$ ?",
       "options": [
-        { "id": "a", "text": "$(3 \\times 4) + (-2 \\times 1)$", "isCorrect": false },
-        { "id": "b", "text": "$(3 \\times 4) - (-2 \\times 1)$", "isCorrect": true },
-        { "id": "c", "text": "$(3 \\times 7) - (5 \\times 1)$", "isCorrect": false },
-        { "id": "d", "text": "$12 - 2$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$3$ et $-\\frac12$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$-3$ et $\\frac12$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$3$ et $\\frac12$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$6$ et $-1$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Le déterminant d'une matrice $2 \\times 2$ formée des coefficients est $\\begin{vmatrix} 3 & -2 \\\\ 1 & 4 \\end{vmatrix}$. On fait la différence des produits en croix : $(3)(4) - (-2)(1) = 12 - (-2) = 14$."
+      "explanation": "$\\Delta=25+24=49$, donc $\\displaystyle x=\\frac{5+7}4=3$ ou $\\displaystyle x=\\frac{5-7}4=-\\frac12$. On divise par $2a=4$, et non par $2$."
     },
     {
-      "id": "q7_maitrise_signe_produit_ac",
+      "id": "n9",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Propriété",
+      "notion": "Signe de $ax^2+bx+c$ et inéquations",
+      "prompt": "Voici la courbe de $y=ax^2+bx+c$. Que peut-on affirmer ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$a>0$ et $\\Delta>0$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$a<0$ et $\\Delta<0$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$a<0$ et $\\Delta>0$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$a<0$ et $\\Delta=0$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "La parabole est tournée vers le bas, donc $a<0$. Elle coupe l’axe en deux points, donc $\\Delta>0$.",
+      "media": {
+        "src": "data/tronc-commun-sc/equations-inequations/figures/q_parabole.tikz",
+        "alt": "Parabole tournée vers le bas qui coupe l’axe des abscisses en deux points",
+        "position": "bottom",
+        "width": "52%",
+        "aspect": 1.25
+      }
+    },
+    {
+      "id": "n10",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Signe de $ax^2+bx+c$ et inéquations",
+      "prompt": "Quelles sont les solutions de $x^2-4x+3<0$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$\\left]-\\infty\\,;1\\right[\\cup\\left]3\\,;+\\infty\\right[$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$\\left[1\\,;3\\right]$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\left]-3\\,;-1\\right[$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\left]1\\,;3\\right[$",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "Les racines sont $1$ et $3$. Entre elles, le trinôme a le signe de $-a$, donc il est négatif."
+    },
+    {
+      "id": "n11",
       "type": "boolean",
-      "difficulty": "difficile",
-      "category": "Synthèse",
-      "ambiguity_note": "Les élèves oublient que si ac < 0 alors -4ac > 0, ce qui garantit que delta est la somme de deux nombres positifs.",
-      "prompt": "Pour l'équation $ax^2+bx+c=0$, si les coefficients $a$ et $c$ sont de signes contraires, alors le calcul du discriminant $\\Delta$ est inutile : il y a d'office deux solutions distinctes.",
+      "difficulty": "moyen",
+      "category": "Propriété",
+      "notion": "Somme, produit et factorisation",
+      "prompt": "Si $a$ et $c$ sont de signes contraires, l’équation $ax^2+bx+c=0$ a deux solutions distinctes.",
       "isTrue": true,
-      "explanation": "Si $a$ et $c$ sont de signes contraires, leur produit $ac$ est strictement négatif. Ainsi, $-4ac$ est strictement positif. Or $\\Delta = b^2 - 4ac$. Puisque $b^2$ est positif ou nul, l'ajout d'une valeur strictement positive garantit formellement que $\\Delta > 0$."
+      "explanation": "$ac<0$, donc $-4ac>0$ et $\\Delta=b^2-4ac>0$. On le sait sans calculer $\\Delta$."
     },
     {
-      "id": "q8_maitrise_erreur_isolement",
+      "id": "n12",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Systèmes de deux équations",
+      "prompt": "Quelle est la solution du système formé de $x+y=10$ et $x-y=4$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$(7\\,;3)$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$(3\\,;7)$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$(6\\,;4)$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$(14\\,;-4)$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "On ajoute les deux équations : $2x=14$, donc $x=7$, puis $y=3$."
+    },
+    {
+      "id": "n13",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Méthode",
+      "notion": "Équations et inéquations à deux inconnues",
+      "prompt": "Pour résoudre graphiquement $2x+y<4$, quel demi-plan faut-il garder ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "celui qui ne contient pas $O(0\\,;0)$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "celui qui contient $O(0\\,;0)$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "seulement la droite $2x+y=4$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "celui qui contient le point $(3\\,;1)$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "On teste un point : $2\\times0+0=0<4$, donc $O$ convient, avec tout son demi-plan."
+    },
+    {
+      "id": "n14",
       "type": "error",
       "difficulty": "difficile",
-      "category": "Méthode",
-      "prompt": "Un élève rédige la résolution de l'équation incomplète $x^2 - 16 = 0$ :\\begin{enumerate}\\item On déplace la constante : $x^2 = 16$. \\item On applique la racine carrée aux deux membres : $\\sqrt{x^2} = \\sqrt{16}$. \\item Puisque $\\sqrt{x^2}=x$, on en déduit directement $x = 4$. L'unique solution est $4$. \\item On valide finalement son résultat par remplacement.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "category": "Application",
+      "notion": "Équations du second degré",
+      "prompt": "Un élève résout $x^2-16=0$ : \\begin{enumerate}\\item l’équation s’écrit $x^2=16$ ; \\item on prend la racine carrée : $x=\\sqrt{16}=4$ ; \\item on vérifie que $4^2=16$.\\end{enumerate} Quelle étape est incorrecte ?",
       "options": [
-        { "id": "a", "text": "Étape 1", "isCorrect": false },
-        { "id": "b", "text": "Étape 2", "isCorrect": false },
-        { "id": "c", "text": "Étape 3", "isCorrect": true },
-        { "id": "d", "text": "Étape 4", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n’est incorrecte",
+          "isCorrect": false
+        }
       ],
-      "explanation": "L'erreur est à l'étape 3. Correction : L'égalité $\\sqrt{x^2}=x$ est fausse si $x$ est négatif (c'est $|x|$ la vraie formule). La véritable déduction logique depuis $x^2=16$ donne $x=4$ OU $x=-4$. Oublier la racine négative est un classique indémodable. Isoler un carré implique toujours l'apparition du symbole $\\pm$ et l'ouverture sur deux scénarios (un positif, un négatif)."
+      "explanation": "$\\sqrt{x^2}=\\lvert x\\rvert$, donc $\\lvert x\\rvert=4$ : les solutions sont $4$ \\textbf{et} $-4$. La vérification ne montre pas l’oubli."
     },
     {
-      "id": "q9_maitrise_cramer_cas_limite",
+      "id": "n15",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "notion": "Somme, produit et factorisation",
+      "prompt": "Deux nombres ont pour somme $10$ et pour produit $21$. De quelle équation sont-ils les solutions ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$x^2+10x+21=0$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$x^2-21x+10=0$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$x^2-10x+21=0$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$x^2+10x-21=0$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "L’équation est $x^2-Sx+P=0$. Les deux nombres sont $3$ et $7$."
+    },
+    {
+      "id": "n16",
       "type": "mcq",
       "difficulty": "difficile",
       "category": "Application",
-      "prompt": "Dans un système linéaire, vous appliquez Cramer et trouvez $\\Delta = 0$ et $\\Delta_x = 7$. Que pouvez-vous en déduire géométriquement des deux droites ?",
+      "notion": "Somme, produit et factorisation",
+      "prompt": "Quelle est la factorisation de $2x^2-5x-3$ ?",
       "options": [
-        { "id": "a", "text": "Elles sont sécantes en un point.", "isCorrect": false },
-        { "id": "b", "text": "Elles sont confondues (c'est la même droite).", "isCorrect": false },
-        { "id": "c", "text": "Elles sont strictement parallèles, il n'y a aucune solution.", "isCorrect": true },
-        { "id": "d", "text": "Il faut calculer $\\Delta_y$ pour statuer.", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$2(x-3)\\left(x+\\frac12\\right)$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$(x-3)\\left(x+\\frac12\\right)$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$2(x+3)\\left(x-\\frac12\\right)$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$(2x-3)(x+1)$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Si le déterminant principal $\\Delta$ est nul, le système n'admet pas de point unique de croisement (droites parallèles). S'il s'avère qu'ensuite l'un des sous-déterminants (comme $\\Delta_x$) est NON nul, c'est la preuve irrémédiable d'une incongruité algébrique : les équations représentent deux lignes formellement disjointes."
+      "explanation": "$ax^2+bx+c=a(x-x_1)(x-x_2)$. Sans le facteur $2$, on obtient seulement la moitié du trinôme."
     },
     {
-      "id": "q10_depassement_ordre_cramer",
+      "id": "n17",
       "type": "mcq",
       "difficulty": "difficile",
-      "category": "Méthode",
-      "prompt": "Voici, dans le désordre, les étapes de la résolution d'un système par la méthode de Cramer :\\begin{enumerate}\\item Effectuer les divisions (x = Delta_x / Delta ; y = Delta_y / Delta) à condition que Delta soit non nul. \\item Valider le couple solution par contrôle direct. \\item Calculer le déterminant principal (Delta) de la matrice des coefficients ax+by. \\item Calculer Delta_x et Delta_y en substituant itérativement la colonne de chaque inconnue par la colonne des constantes. \\item Rédiger le système en colonnes standards (variables x et y à gauche = constantes c à droite).\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "category": "Propriété",
+      "notion": "Systèmes de deux équations",
+      "prompt": "Pour un système, on trouve $\\Delta=0$ et $\\Delta_x=7$. Que peut-on conclure ?",
+      "ambiguity_note": "Beaucoup d’élèves pensent que Δ = 0 suffit pour avoir une infinité de solutions.",
       "options": [
-        { "id": "a", "text": "5 → 3 → 4 → 1 → 2", "isCorrect": true },
-        { "id": "b", "text": "3 → 5 → 4 → 1 → 2", "isCorrect": false },
-        { "id": "c", "text": "5 → 3 → 4 → 2 → 1", "isCorrect": false },
-        { "id": "d", "text": "1 → 2 → 3 → 4 → 5", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "il y a une seule solution",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "il y a une infinité de solutions",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "il n’y a aucune solution",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "il faut encore calculer $\\Delta_y$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Avant même de tracer le moindre déterminant de Cramer, il faut ranger la chambre : si les variables et les constantes ne sont pas ordonnées dans le format matriciel attendu, tout sera faux avec des problèmes de signe inextricables."
+      "explanation": "Si $(x\\,;y)$ était solution, on aurait $\\Delta\\times x=\\Delta_x$, c’est-à-dire $0=7$. Les droites sont strictement parallèles."
     },
     {
-      "id": "q11_depassement_infiny",
+      "id": "n18",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Application",
+      "notion": "Signe de $ax^2+bx+c$ et inéquations",
+      "prompt": "Quelles sont les solutions de $x^2+x+1>0$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$\\varnothing$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$\\mathbb R$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$\\left]0\\,;+\\infty\\right[$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\left]-1\\,;+\\infty\\right[$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$\\Delta=-3<0$ : le trinôme a toujours le signe de $a=1$. Il est positif pour tout réel $x$."
+    },
+    {
+      "id": "n19",
+      "type": "error",
+      "difficulty": "difficile",
+      "category": "Application",
+      "notion": "Équations du premier degré",
+      "prompt": "Un élève résout $-4x+5>13$ : \\begin{enumerate}\\item on soustrait $5$ : $-4x>8$ ; \\item on divise par $-4$ : $x>-2$ ; \\item on écrit l’intervalle correspondant.\\end{enumerate} Quelle étape est incorrecte ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n’est incorrecte",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "On divise par un nombre négatif : l’ordre change et $x<-2$."
+    },
+    {
+      "id": "n20",
       "type": "mcq",
       "difficulty": "difficile",
       "category": "Dépassement",
-      "ambiguity_note": "Avoir 0 au déterminant donne toujours le sentiment 'c'est mort, aucune solution'. C'est incomplet.",
-      "prompt": "Dans un système de deux équations linéaires à deux inconnues (coefficients non tous nuls), on trouve $\\Delta = \\Delta_x = \\Delta_y = 0$. Que peut-on conclure ?",
+      "notion": "Équations du second degré",
+      "prompt": "Pour quelles valeurs de $m$ l’équation $x^2-mx+4=0$ a-t-elle une seule solution ?",
       "options": [
-        { "id": "a", "text": "Le système n'a aucune solution", "isCorrect": false },
-        { "id": "b", "text": "Le seul couple solution est $(0;0)$", "isCorrect": false },
-        { "id": "c", "text": "Le système admet une infinité de couples solutions", "isCorrect": true },
-        { "id": "d", "text": "On ne peut rien conclure sur les solutions", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$m=4$ seulement",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$m=2$ ou $m=-2$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$m=16$ seulement",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$m=4$ ou $m=-4$",
+          "isCorrect": true
+        }
       ],
-      "explanation": "Si les trois déterminants s'annulent, cela démontre que les deux équations sont proportionnelles (multipliées par un même facteur). Géométriquement, ce sont deux droites superposées. N'importe quel point la traversant incarne une solution légale."
+      "explanation": "$\\Delta=m^2-16=0$ donne $m^2=16$. Les deux valeurs conviennent."
+    },
+    {
+      "id": "n21",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Dépassement",
+      "notion": "Équations du second degré",
+      "prompt": "Combien de solutions réelles l’équation $x^4-5x^2+4=0$ a-t-elle ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "deux",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "quatre",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "une",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "aucune",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "On pose $X=x^2$ : $X=1$ ou $X=4$. Donc $x=\\pm1$ ou $x=\\pm2$. On oublie souvent de revenir à $x$."
+    },
+    {
+      "id": "n22",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Dépassement",
+      "notion": "Équations du premier degré",
+      "prompt": "On peut toujours multiplier les deux membres d’une inéquation par $x$ sans changer ses solutions.",
+      "isTrue": false,
+      "explanation": "On ne connaît pas le signe de $x$. Par exemple, $\\frac1x<1$ devient $1<x$, mais $x=-1$ est aussi une solution de départ."
     }
   ]
 }

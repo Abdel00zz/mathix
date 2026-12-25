@@ -28,7 +28,8 @@
         }
       ],
       "explanation": "Une suite est bornée si elle est à la fois majorée et minorée, ce qui équivaut à dire que sa valeur absolue est majorée par un réel positif $M$.",
-      "difficulty": "facile"
+      "difficulty": "facile",
+      "notion": "Suites majorées, minorées et bornées"
     },
     {
       "id": "q2",
@@ -37,7 +38,8 @@
       "prompt": "Toute suite croissante et majorée est convergente.",
       "isTrue": true,
       "explanation": "C'est le théorème de la convergence monotone, fondamental pour l'étude des suites.",
-      "difficulty": "facile"
+      "difficulty": "facile",
+      "notion": "Convergence des suites monotones"
     },
     {
       "id": "q3",
@@ -67,7 +69,8 @@
         }
       ],
       "explanation": "Puisqu'elle descend sans cesse et n'a pas de plancher, elle diverge vers $-\\infty$.",
-      "difficulty": "facile"
+      "difficulty": "facile",
+      "notion": "Convergence des suites monotones"
     },
     {
       "id": "q4",
@@ -97,7 +100,8 @@
         }
       ],
       "explanation": "La somme est égale au nombre de termes multiplié par la moyenne du premier et du dernier terme.",
-      "difficulty": "facile"
+      "difficulty": "facile",
+      "notion": "Suites arithmétiques et géométriques"
     },
     {
       "id": "q5",
@@ -127,7 +131,8 @@
         }
       ],
       "explanation": "Pour passer du rang $p$ au rang $n$, on multiplie par la raison $q$ exactement $(n-p)$ fois.",
-      "difficulty": "facile"
+      "difficulty": "facile",
+      "notion": "Suites arithmétiques et géométriques"
     },
     {
       "id": "q6",
@@ -157,7 +162,8 @@
         }
       ],
       "explanation": "L'erreur est à l'étape 3. Correction : Le nombre de termes est $n - p + 1$, soit $8 - 2 + 1 = 7$ termes. L'erreur classique est d'oublier le '+1' en comptant le nombre de termes de $p$ à $n$ inclus.",
-      "difficulty": "facile"
+      "difficulty": "facile",
+      "notion": "Suites arithmétiques et géométriques"
     },
     {
       "id": "q7",
@@ -187,7 +193,8 @@
         }
       ],
       "explanation": "Multiplier un nombre strictement compris entre -1 et 1 par lui-même le rapproche de 0.",
-      "difficulty": "moyen"
+      "difficulty": "moyen",
+      "notion": "Limite des suites géométriques $(q^n)$"
     },
     {
       "id": "q8",
@@ -196,7 +203,8 @@
       "prompt": "Si $\\displaystyle \\lim_{n \\to +\\infty} u_n = -\\infty$ et $\\displaystyle \\lim_{n \\to +\\infty} v_n = +\\infty$, alors $\\displaystyle \\lim_{n \\to +\\infty} (u_n + v_n) = 0$.",
       "isTrue": false,
       "explanation": "C'est une forme indéterminée ($\\infty - \\infty$). La limite dépend de la vitesse de croissance de chaque suite.",
-      "difficulty": "moyen"
+      "difficulty": "moyen",
+      "notion": "Limites usuelles et opérations"
     },
     {
       "id": "q9",
@@ -226,7 +234,8 @@
         }
       ],
       "explanation": "Factoriser par le terme dominant permet de faire apparaître des termes en $1/n$ qui tendent vers 0.",
-      "difficulty": "moyen"
+      "difficulty": "moyen",
+      "notion": "Calcul de limites de suites explicites"
     },
     {
       "id": "q10",
@@ -256,7 +265,8 @@
         }
       ],
       "explanation": "Si la suite $(u_n)$ est coincée entre deux suites qui tendent vers la même limite $l$, elle est forcée de tendre vers $l$.",
-      "difficulty": "moyen"
+      "difficulty": "moyen",
+      "notion": "Critères de convergence et ordre"
     },
     {
       "id": "q11",
@@ -265,7 +275,8 @@
       "prompt": "Pour utiliser le théorème des gendarmes, il est obligatoire que l'encadrement $w_n \\le u_n \\le v_n$ soit vrai pour tout entier $n \\ge 0$.",
       "isTrue": false,
       "explanation": "L'encadrement doit seulement être vrai à partir d'un certain rang $N$. Les premiers termes n'influencent pas la limite en $+\\infty$.",
-      "difficulty": "moyen"
+      "difficulty": "moyen",
+      "notion": "Critères de convergence et ordre"
     },
     {
       "id": "q12",
@@ -295,37 +306,39 @@
         }
       ],
       "explanation": "C'est la caractérisation séquentielle de la continuité : on peut 'passer à la limite' à l'intérieur de la fonction continue.",
-      "difficulty": "moyen"
+      "difficulty": "moyen",
+      "notion": "Suites récurrentes $u_{n+1}=f(u_n)$"
     },
     {
-      "id": "q13",
+      "id": "q13b",
       "type": "mcq",
+      "difficulty": "moyen",
       "category": "Méthode",
-      "prompt": "Voici, dans le désordre, les étapes pour déterminer la limite d'une suite récurrente $u_{n+1} = f(u_n)$ :\\begin{enumerate}\\item Résoudre l'équation du point fixe $f(l) = l$ \\item Vérifier que $f$ est continue sur l'intervalle stable $I$ \\item Sélectionner la valeur de $l$ cohérente avec les termes de la suite \\item Prouver que la suite $(u_n)$ est convergente (ex: croissante et majorée)\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "notion": "Raisonnement par récurrence",
+      "prompt": "Dans une récurrence, on suppose la propriété vraie à un certain rang $n$. Que faut-il montrer ensuite ?",
       "options": [
         {
           "id": "a",
-          "text": "4 → 2 → 1 → 3",
-          "isCorrect": true
+          "text": "elle est vraie au rang $n-1$",
+          "isCorrect": false
         },
         {
           "id": "b",
-          "text": "4 → 2 → 3 → 1",
+          "text": "elle est vraie au premier rang",
           "isCorrect": false
         },
         {
           "id": "c",
-          "text": "1 → 2 → 3 → 4",
-          "isCorrect": false
+          "text": "elle est vraie au rang $n+1$",
+          "isCorrect": true
         },
         {
           "id": "d",
-          "text": "2 → 4 → 1 → 3",
+          "text": "elle est vraie pour tout $n$",
           "isCorrect": false
         }
       ],
-      "explanation": "On doit d'abord s'assurer que la limite existe et que la fonction est continue avant de résoudre $f(l)=l$, puis on choisit la bonne solution si l'équation en a plusieurs.",
-      "difficulty": "moyen"
+      "explanation": "C’est l’étape d’hérédité : on passe d’une marche à la suivante. Le premier rang se vérifie à part, avant."
     },
     {
       "id": "q14",
@@ -355,7 +368,8 @@
         }
       ],
       "explanation": "Les suites adjacentes se rapprochent l'une de l'autre (l'une monte, l'autre descend) et l'écart entre elles tend vers 0.",
-      "difficulty": "difficile"
+      "difficulty": "difficile",
+      "notion": "Suites adjacentes"
     },
     {
       "id": "q15",
@@ -364,7 +378,8 @@
       "prompt": "Deux suites adjacentes convergent toujours vers la même limite.",
       "isTrue": true,
       "explanation": "C'est le théorème des suites adjacentes. Puisque leur différence tend vers 0 et qu'elles sont monotones en sens contraire, elles convergent vers une limite commune.",
-      "difficulty": "difficile"
+      "difficulty": "difficile",
+      "notion": "Suites adjacentes"
     },
     {
       "id": "q16",
@@ -394,37 +409,39 @@
         }
       ],
       "explanation": "L'erreur est à l'étape 4. Correction : La suite est à termes positifs (car $u_0=0$ et $f(x) \\ge 0$), donc la limite $l$ doit être positive. La seule limite possible est $l = 2$. Il faut toujours vérifier que la solution de l'équation $f(l)=l$ est cohérente avec le signe ou l'intervalle des termes de la suite.",
-      "difficulty": "difficile"
+      "difficulty": "difficile",
+      "notion": "Suites récurrentes $u_{n+1}=f(u_n)$"
     },
     {
-      "id": "q17",
-      "type": "mcq",
-      "category": "Méthode",
-      "prompt": "Voici, dans le désordre, les étapes pour montrer que deux suites $(u_n)$ et $(v_n)$ sont adjacentes :\\begin{enumerate}\\item Vérifier que cette limite est égale à $0$ \\item Étudier le signe de $v_{n+1} - v_n$ pour montrer que $(v_n)$ est décroissante \\item Étudier le signe de $u_{n+1} - u_n$ pour montrer que $(u_n)$ est croissante \\item Calculer la limite de la différence $v_n - u_n$\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "id": "q17b",
+      "type": "error",
+      "difficulty": "difficile",
+      "category": "Application",
+      "notion": "Suites adjacentes",
+      "prompt": "Un élève étudie $u_n=1-\\frac1n$ et $v_n=2+\\frac1n$, pour $n\\ge1$ : \\begin{enumerate}\\item $(u_n)$ est croissante et $(v_n)$ est décroissante ; \\item pour tout $n$, $u_n\\le v_n$ ; \\item les deux suites sont donc adjacentes.\\end{enumerate} Quelle étape est incorrecte ?",
       "options": [
         {
           "id": "a",
-          "text": "3 → 2 → 1 → 4",
+          "text": "Étape 1",
           "isCorrect": false
         },
         {
           "id": "b",
-          "text": "1 → 2 → 3 → 4",
+          "text": "Étape 2",
           "isCorrect": false
         },
         {
           "id": "c",
-          "text": "2 → 3 → 4 → 1",
-          "isCorrect": false
+          "text": "Étape 3",
+          "isCorrect": true
         },
         {
           "id": "d",
-          "text": "3 → 2 → 4 → 1",
-          "isCorrect": true
+          "text": "Aucune étape n’est incorrecte",
+          "isCorrect": false
         }
       ],
-      "explanation": "On vérifie la monotonie de chaque suite, puis on calcule la limite de leur différence pour s'assurer qu'elle s'annule.",
-      "difficulty": "difficile"
+      "explanation": "Il faut aussi que $v_n-u_n$ tende vers $0$. Ici, la différence tend vers $1$ : les limites sont $1$ et $2$."
     },
     {
       "id": "q18",
@@ -454,13 +471,14 @@
         }
       ],
       "explanation": "On utilise le théorème des gendarmes : $-1 \\le \\sin(n) \\le 1$, donc $-1/n^2 \\le u_n \\le 1/n^2$. Comme $\\pm 1/n^2$ tendent vers 0, $u_n$ tend vers 0.",
-      "difficulty": "difficile"
+      "difficulty": "difficile",
+      "notion": "Critères de convergence et ordre"
     },
     {
       "id": "q19",
       "type": "mcq",
       "category": "Propriété",
-      "prompt": "Si $(u_n)$ est une suite géométrique de raison $q \\le -1$, que peut-on dire de sa limite ?",
+      "prompt": "Si $(u_n)$ est une suite géométrique non nulle de raison $q \\le -1$, que peut-on dire de sa limite ?",
       "options": [
         {
           "id": "a",
@@ -484,7 +502,8 @@
         }
       ],
       "explanation": "La suite alterne de signe et sa valeur absolue croît ou reste constante (si $q=-1$), elle ne converge donc vers aucune valeur et ne diverge pas vers une infinité de même signe.",
-      "difficulty": "difficile"
+      "difficulty": "difficile",
+      "notion": "Limite des suites géométriques $(q^n)$"
     },
     {
       "id": "q20",
@@ -493,7 +512,8 @@
       "prompt": "Si $\\displaystyle \\lim_{n \\to +\\infty} |u_n| = 0$, alors on peut affirmer que $\\displaystyle \\lim_{n \\to +\\infty} u_n = 0$.",
       "isTrue": true,
       "explanation": "C'est une propriété fondamentale : une suite tend vers 0 si et seulement si sa valeur absolue tend vers 0.",
-      "difficulty": "difficile"
+      "difficulty": "difficile",
+      "notion": "Critères de convergence et ordre"
     },
     {
       "id": "q21",
@@ -523,7 +543,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "Le point fixe vérifie $\\ell=2\\ell+3$, donc $\\ell=-3$. On pose $v_n=u_n-\\ell=u_n+3$ et l'on obtient $v_{n+1}=2v_n$."
+      "explanation": "Le point fixe vérifie $\\ell=2\\ell+3$, donc $\\ell=-3$. On pose $v_n=u_n-\\ell=u_n+3$ et l'on obtient $v_{n+1}=2v_n$.",
+      "notion": "Suites arithmético-géométriques $u_{n+1}=au_n+b$"
     },
     {
       "id": "q22",
@@ -533,7 +554,8 @@
       "ambiguity_note": "L'équation de point fixe fournit seulement les limites possibles.",
       "prompt": "Si $\\ell$ vérifie $f(\\ell)=\\ell$, alors toute suite définie par $u_{n+1}=f(u_n)$ converge vers $\\ell$.",
       "isTrue": false,
-      "explanation": "L'équation $f(\\ell)=\\ell$ est une condition nécessaire lorsque la suite converge et que $f$ est continue en $\\ell$, mais elle ne prouve ni la convergence ni le choix du point fixe."
+      "explanation": "L'équation $f(\\ell)=\\ell$ est une condition nécessaire lorsque la suite converge et que $f$ est continue en $\\ell$, mais elle ne prouve ni la convergence ni le choix du point fixe.",
+      "notion": "Suites récurrentes $u_{n+1}=f(u_n)$"
     }
   ]
 }

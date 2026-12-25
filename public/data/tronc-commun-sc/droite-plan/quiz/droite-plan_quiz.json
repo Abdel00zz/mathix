@@ -1,140 +1,610 @@
 {
   "questions": [
     {
-      "id": "q1_fond_repere_def",
+      "id": "n1",
       "type": "mcq",
       "difficulty": "facile",
       "category": "Définition",
-      "prompt": "Quelles sont les conditions pour que trois points $O$, $I$ et $J$ forment un repère valable du plan ?",
+      "notion": "Repère du plan",
+      "prompt": "À quelle condition $(O\\,;\\vec i\\,;\\vec j)$ est-il un repère du plan ?",
       "options": [
-        { "id": "a", "text": "Ils doivent former un triangle rectangle.", "isCorrect": false },
-        { "id": "b", "text": "Ils doivent être non alignés.", "isCorrect": true },
-        { "id": "c", "text": "Les distances $OI$ et $OJ$ doivent être égales.", "isCorrect": false },
-        { "id": "d", "text": "L'angle $\\widehat{IOJ}$ doit mesurer 90 degrés.", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$\\vec i$ et $\\vec j$ sont orthogonaux",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$\\vec i$ et $\\vec j$ ont la même norme",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\vec i$ et $\\vec j$ ne sont pas colinéaires",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$\\vec i$ et $\\vec j$ ont pour norme $1$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "La seule et unique condition fondamentale pour définir un repère $(O, I, J)$ est que les trois points soient non alignés. Les autres conditions (angle droit, distances égales) servent à définir des repères *orthogonaux* ou *orthonormés*, qui sont des cas particuliers."
+      "explanation": "Deux directions différentes suffisent. Un repère orthonormé demande en plus un angle droit et des normes égales à $1$."
     },
     {
-      "id": "q2_fond_coords_vecteur",
+      "id": "n2",
       "type": "mcq",
       "difficulty": "facile",
-      "category": "Propriété",
-      "prompt": "Si $A(x_A, y_A)$ et $B(x_B, y_B)$, quelle est la formule pour calculer les coordonnées du vecteur $\\overrightarrow{AB}$ ?",
+      "category": "Définition",
+      "notion": "Coordonnées d’un vecteur",
+      "prompt": "Quelles sont les coordonnées de $\\overrightarrow{AB}$ ?",
       "options": [
-        { "id": "a", "text": "$\\begin{pmatrix}x_A - x_B \\\\ y_A - y_B\\end{pmatrix}$", "isCorrect": false },
-        { "id": "b", "text": "$\\begin{pmatrix}x_A + x_B \\\\ y_A + y_B\\end{pmatrix}$", "isCorrect": false },
-        { "id": "c", "text": "$\\begin{pmatrix}x_B - x_A \\\\ y_B - y_A\\end{pmatrix}$", "isCorrect": true },
-        { "id": "d", "text": "$\\displaystyle \\begin{pmatrix}\\frac{x_A+x_B}{2} \\\\ \\frac{y_A+y_B}{2}\\end{pmatrix}$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$(x_B-x_A\\,;y_B-y_A)$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$(x_A-x_B\\,;y_A-y_B)$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$(x_A+x_B\\,;y_A+y_B)$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\displaystyle \\left(\\frac{x_A+x_B}2\\,;\\frac{y_A+y_B}2\\right)$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "C'est la règle d'or : « arrivée moins départ ». On soustrait les coordonnées du point d'origine $A$ aux coordonnées du point d'arrivée $B$."
+      "explanation": "On fait « arrivée moins départ ». La dernière formule donne le milieu de $[AB]$."
     },
     {
-      "id": "q3_fond_milieu",
+      "id": "n3",
       "type": "mcq",
       "difficulty": "facile",
       "category": "Application",
-      "prompt": "Quel est le milieu du segment $[AB]$ avec $A(1, 4)$ et $B(5, -2)$ ?",
+      "notion": "Coordonnées d’un vecteur",
+      "prompt": "$A(1\\,;4)$ et $B(5\\,;-2)$. Quel est le milieu de $[AB]$ ?",
       "options": [
-        { "id": "a", "text": "$(3, 1)$", "isCorrect": true },
-        { "id": "b", "text": "$(4, -6)$", "isCorrect": false },
-        { "id": "c", "text": "$(6, 2)$", "isCorrect": false },
-        { "id": "d", "text": "$(2, 3)$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$(2\\,;-3)$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$(6\\,;2)$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$(3\\,;1)$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$(4\\,;-6)$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "On calcule la moyenne des abscisses : $(1+5)/2 = 3$, et la moyenne des ordonnées : $(4-2)/2 = 1$. Le milieu est donc $(3, 1)$."
+      "explanation": "On prend la moyenne des coordonnées : $\\displaystyle \\frac{1+5}2=3$ et $\\displaystyle \\frac{4-2}2=1$."
     },
     {
-      "id": "q4_cons_determinant_formule",
+      "id": "n4",
+      "type": "boolean",
+      "difficulty": "facile",
+      "category": "Propriété",
+      "notion": "Condition de colinéarité de deux vecteurs",
+      "prompt": "Le déterminant de $\\vec u(x\\,;y)$ et $\\vec v(x^{\\prime}\\,;y^{\\prime})$ est $xy^{\\prime}-yx^{\\prime}$.",
+      "isTrue": true,
+      "explanation": "On multiplie en croix, puis on soustrait. Les vecteurs sont colinéaires si le résultat est nul."
+    },
+    {
+      "id": "n5",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Définition",
+      "notion": "Équations d’une droite",
+      "prompt": "Quel est le coefficient directeur de la droite $y=-2x+3$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$3$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$-2$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$2$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$-\\frac23$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Quand $x$ augmente de $1$, $y$ diminue de $2$. Le nombre $3$ est l’ordonnée à l’origine."
+    },
+    {
+      "id": "n6",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Application",
+      "notion": "Distance de deux points",
+      "prompt": "Dans un repère orthonormé, $A(1\\,;2)$ et $B(4\\,;6)$. Combien vaut $AB$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$7$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$25$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\sqrt7$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$5$",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "$AB=\\sqrt{3^2+4^2}=\\sqrt{25}=5$. On n’ajoute pas $3$ et $4$."
+    },
+    {
+      "id": "n7",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Condition de colinéarité de deux vecteurs",
+      "prompt": "Quel vecteur est colinéaire à $\\vec u(3\\,;-2)$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$(-9\\,;-6)$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$(-9\\,;6)$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$(2\\,;3)$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$(6\\,;4)$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$(-9\\,;6)=-3(3\\,;-2)$. Vérification : $3\\times6-(-2)\\times(-9)=18-18=0$."
+    },
+    {
+      "id": "n8",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Équations d’une droite",
+      "prompt": "Quel vecteur dirige la droite d’équation $2x-5y+7=0$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$(2\\,;-5)$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$(-5\\,;2)$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$(5\\,;2)$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$(2\\,;5)$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Pour $ax+by+c=0$, le vecteur $(-b\\,;a)$ dirige la droite : ici $(5\\,;2)$."
+    },
+    {
+      "id": "n9",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Équations d’une droite",
+      "prompt": "Quelle est l’équation réduite de la droite dessinée ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$y=-2x+1$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$y=\\frac12x+1$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$y=-\\frac12x+2$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$y=-\\frac12x+1$",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "Elle coupe l’axe des ordonnées en $1$. De $(0\\,;1)$ à $(2\\,;0)$, on descend de $1$ pour $2$ unités vers la droite.",
+      "media": {
+        "src": "data/tronc-commun-sc/droite-plan/figures/q_droite.tikz",
+        "alt": "Droite dans un repère quadrillé ; elle passe par les points (0 ; 1) et (2 ; 0)",
+        "position": "bottom",
+        "width": "58%",
+        "aspect": 1.4167
+      }
+    },
+    {
+      "id": "n10",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Équations d’une droite",
+      "prompt": "Quelle est l’équation de la droite qui passe par $A(1\\,;2)$ et dirigée par $\\vec u(1\\,;3)$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$3x-y-1=0$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$x-3y+5=0$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$3x+y-5=0$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$3x-y+1=0$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$M(x\\,;y)$ est sur la droite si $\\overrightarrow{AM}(x-1\\,;y-2)$ et $\\vec u$ sont colinéaires : $3(x-1)-(y-2)=0$."
+    },
+    {
+      "id": "n11",
       "type": "boolean",
       "difficulty": "moyen",
-      "category": "Définition",
-      "prompt": "Le déterminant de deux vecteurs $\\overrightarrow{u}\\begin{pmatrix}x\\\\y\\end{pmatrix}$ et $\\overrightarrow{v}\\begin{pmatrix}x'\\\\y'\\end{pmatrix}$ se calcule par la formule $\\det(\\overrightarrow{u}, \\overrightarrow{v}) = x x' - y y'$.",
+      "category": "Propriété",
+      "notion": "Équations d’une droite",
+      "prompt": "Toute droite du plan a une équation de la forme $y=mx+p$.",
       "isTrue": false,
-      "explanation": "Le déterminant est la différence des produits en croix : $\\det(\\overrightarrow{u}, \\overrightarrow{v}) = x y' - x' y$."
+      "explanation": "Les droites parallèles à l’axe des ordonnées ont une équation $x=k$. Elles n’ont pas de coefficient directeur."
     },
     {
-      "id": "q5_cons_colinearite",
-      "type": "mcq",
-      "difficulty": "moyen",
-      "category": "Application",
-      "prompt": "Les vecteurs $\\overrightarrow{u}\\begin{pmatrix}3\\\\-2\\end{pmatrix}$ et $\\overrightarrow{v}\\begin{pmatrix}-9\\\\6\\end{pmatrix}$ sont-ils colinéaires ?",
-      "options": [
-        { "id": "a", "text": "Oui, car leur déterminant vaut 0.", "isCorrect": true },
-        { "id": "b", "text": "Non, car leur déterminant vaut 36.", "isCorrect": false },
-        { "id": "c", "text": "Oui, car leur produit est nul.", "isCorrect": false },
-        { "id": "d", "text": "Non, car ils ont des sens opposés.", "isCorrect": false }
-      ],
-      "explanation": "On calcule le déterminant : $(3 \\times 6) - (-2 \\times -9) = 18 - 18 = 0$. Les vecteurs sont donc colinéaires (on remarque d'ailleurs que $\\overrightarrow{v} = -3\\overrightarrow{u}$)."
-    },
-    {
-      "id": "q6_cons_vecteur_directeur",
+      "id": "n12",
       "type": "mcq",
       "difficulty": "moyen",
       "category": "Propriété",
-      "prompt": "Quel est un vecteur directeur valable pour la droite d'équation cartésienne $2x - 5y + 7 = 0$ ?",
+      "notion": "Positions relatives de deux droites",
+      "prompt": "Que peut-on dire des droites $y=2x+1$ et $y=2x-3$ ?",
       "options": [
-        { "id": "a", "text": "$\\begin{pmatrix}2 \\\\ -5\\end{pmatrix}$", "isCorrect": false },
-        { "id": "b", "text": "$\\begin{pmatrix}5 \\\\ 2\\end{pmatrix}$", "isCorrect": true },
-        { "id": "c", "text": "$\\begin{pmatrix}-5 \\\\ -2\\end{pmatrix}$", "isCorrect": false },
-        { "id": "d", "text": "$\\begin{pmatrix}-2 \\\\ 5\\end{pmatrix}$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "elles sont confondues",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "elles sont sécantes",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "elles sont strictement parallèles",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "elles sont perpendiculaires",
+          "isCorrect": false
+        }
       ],
-      "explanation": "L'équation cartésienne est sous la forme $ax + by + c = 0$. Un vecteur directeur canonique a pour coordonnées $\\begin{pmatrix}-b \\\\ a\\end{pmatrix}$. Ici $a=2$, $b=-5$, donc $-b = 5$. Le vecteur est $\\begin{pmatrix}5 \\\\ 2\\end{pmatrix}$."
+      "explanation": "Même coefficient directeur, donc même direction. Les ordonnées à l’origine sont différentes."
     },
     {
-      "id": "q7_maitrise_erreur_distance",
+      "id": "n13",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Positions relatives de deux droites",
+      "prompt": "Dans un repère orthonormé, quelle droite est perpendiculaire à $y=2x+1$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$y=-\\frac12x+4$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$y=-2x+1$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$y=\\frac12x+1$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$y=2x-4$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "On veut $mm^{\\prime}=-1$ : $2\\times\\left(-\\frac12\\right)=-1$. L’opposé de $2$ ne suffit pas."
+    },
+    {
+      "id": "n14",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Application",
+      "notion": "Condition de colinéarité de deux vecteurs",
+      "prompt": "Pour quelles valeurs de $m$ les vecteurs $\\vec u(m\\,;4)$ et $\\vec v(3\\,;m-1)$ sont-ils colinéaires ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$3$ et $-4$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$4$ seulement",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "aucune valeur",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$-3$ et $4$",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "$m(m-1)-12=0$, c’est-à-dire $m^2-m-12=(m-4)(m+3)=0$."
+    },
+    {
+      "id": "n15",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "notion": "Condition de colinéarité de deux vecteurs",
+      "prompt": "$A(1\\,;1)$, $B(3\\,;5)$ et $C(4\\,;7)$ sont-ils alignés ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Oui, car $\\overrightarrow{AB}=\\overrightarrow{AC}$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Oui, car $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$ sont colinéaires",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "Non, car $\\overrightarrow{AB}\\ne\\overrightarrow{AC}$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Non, car le déterminant vaut $24$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$\\overrightarrow{AB}(2\\,;4)$ et $\\overrightarrow{AC}(3\\,;6)$ : $2\\times6-4\\times3=0$. Deux vecteurs colinéaires n’ont pas besoin d’être égaux."
+    },
+    {
+      "id": "n16",
       "type": "error",
       "difficulty": "difficile",
-      "category": "Méthode",
-      "prompt": "Un élève applique la formule de la norme pour trouver la distance. Il rédige le calcul de la distance $AB$ avec $A(-2, 3)$ et $B(1, -1)$ :\\begin{enumerate}\\item L'élève écrit $AB = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}$. \\item Il insère les valeurs : $AB = \\sqrt{(1 - (-2))^2 + (-1 - 3)^2}$. \\item Il simplifie les parenthèses : $AB = \\sqrt{(3)^2 + (-4)^2}$. \\item Il calcule $AB = \\sqrt{9 - 16} = \\sqrt{-7}$, et bloque car la racine est négative.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "category": "Application",
+      "notion": "Distance de deux points",
+      "prompt": "$A(-2\\,;3)$ et $B(1\\,;-1)$, dans un repère orthonormé. Un élève calcule $AB$ : \\begin{enumerate}\\item $\\overrightarrow{AB}$ a pour coordonnées $1-(-2)$ et $-1-3$ ; \\item $\\overrightarrow{AB}$ a donc pour coordonnées $(-1\\,;-4)$ ; \\item il calcule la racine carrée de la somme des carrés.\\end{enumerate} Quelle étape est incorrecte ?",
       "options": [
-        { "id": "a", "text": "Étape 1", "isCorrect": false },
-        { "id": "b", "text": "Étape 2", "isCorrect": false },
-        { "id": "c", "text": "Étape 3", "isCorrect": false },
-        { "id": "d", "text": "Étape 4", "isCorrect": true }
+        {
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n’est incorrecte",
+          "isCorrect": false
+        }
       ],
-      "explanation": "L'erreur est à l'étape 4. Correction : L'erreur classique du carré d'un négatif : $(-4)^2 = +16$, et non $-16$. La distance vaut toujours la racine positive d'une somme de termes positifs : $\\sqrt{9 + 16} = \\sqrt{25} = 5$. La formule de la distance aboutit irrémédiablement à une somme de deux nombres positifs. Obtenir un négatif sous la racine indique systématiquement une erreur de signe lors de la mise au carré."
+      "explanation": "$1-(-2)=3$. $\\overrightarrow{AB}(3\\,;-4)$ et $AB=\\sqrt{9+16}=5$."
     },
     {
-      "id": "q8_maitrise_cartesiene",
+      "id": "n17",
       "type": "mcq",
       "difficulty": "difficile",
-      "category": "Méthode",
-      "prompt": "Voici, dans le désordre, les étapes pour déterminer l'équation cartésienne de la droite (AB) connaissant $A$ et $B$ :\\begin{enumerate}\\item Exprimer les coordonnées du vecteur AM en fonction de x et y. \\item Calculer les coordonnées du vecteur AB, qui servira de vecteur directeur. \\item Soit un point générique M(x; y) appartenant à la droite (AB). \\item Poser l'équation de colinéarité det(AM, AB) = 0 et la développer algébriquement.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "category": "Synthèse",
+      "notion": "Positions relatives de deux droites",
+      "prompt": "Que peut-on dire des droites $3x-2y+5=0$ et $-6x+4y-1=0$ ?",
       "options": [
-        { "id": "a", "text": "1 → 2 → 3 → 4", "isCorrect": false },
-        { "id": "b", "text": "2 → 3 → 4 → 1", "isCorrect": false },
-        { "id": "c", "text": "2 → 3 → 1 → 4", "isCorrect": true },
-        { "id": "d", "text": "3 → 2 → 1 → 4", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "elles sont confondues",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "elles sont strictement parallèles",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "elles sont sécantes",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "elles sont perpendiculaires",
+          "isCorrect": false
+        }
       ],
-      "explanation": "C'est la méthode reine. On détermine d'abord l'ancrage direct $(\\overrightarrow{AB})$. Ensuite, l'inclusion d'un point arbitraire $M$ sur la droite se transpose en exigence géométrique absolue : $\\overrightarrow{AM}$ doit être colinéaire à $\\overrightarrow{AB}$, forçant le déterminant à zéro."
+      "explanation": "$3\\times4-(-2)\\times(-6)=0$ : même direction. Mais $-2(3x-2y+5)=-6x+4y-10$ : les équations ne sont pas équivalentes."
     },
     {
-      "id": "q9_depassement_inconnue",
+      "id": "n18",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Propriété",
+      "notion": "Distance de deux points",
+      "prompt": "La formule $AB=\\sqrt{(x_B-x_A)^2+(y_B-y_A)^2}$ est vraie dans tout repère.",
+      "ambiguity_note": "La condition « repère orthonormé » est presque toujours oubliée.",
+      "isTrue": false,
+      "explanation": "Elle vient du théorème de Pythagore : il faut un angle droit et la même unité sur les deux axes."
+    },
+    {
+      "id": "n19",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "notion": "Équations d’une droite",
+      "prompt": "Une droite est formée des points $x=1+2t$, $y=3-t$, où $t$ est un réel. Quel point est sur cette droite ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$(3\\,;4)$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$(2\\,;-1)$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$(-1\\,;3)$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$(5\\,;1)$",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "$1+2t=5$ donne $t=2$, puis $y=3-2=1$. $(2\\,;-1)$ est un vecteur directeur, pas un point."
+    },
+    {
+      "id": "n20",
+      "type": "error",
+      "difficulty": "difficile",
+      "category": "Application",
+      "notion": "Positions relatives de deux droites",
+      "prompt": "Un élève étudie $y=3x+1$ et $y=\\frac13x$, dans un repère orthonormé : \\begin{enumerate}\\item $m=3$ et $m^{\\prime}=\\frac13$ ; \\item $mm^{\\prime}=1$ ; \\item les droites sont donc perpendiculaires.\\end{enumerate} Quelle étape est incorrecte ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n’est incorrecte",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "La condition est $mm^{\\prime}=-1$. Ici les droites sont seulement sécantes."
+    },
+    {
+      "id": "n21",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Dépassement",
+      "notion": "Équations d’une droite",
+      "prompt": "$x+y=1$ et $2x+2y=2$ sont deux équations de la même droite.",
+      "isTrue": true,
+      "explanation": "On passe de l’une à l’autre en multipliant par $2$. Une droite a une infinité d’équations cartésiennes."
+    },
+    {
+      "id": "n22",
       "type": "mcq",
       "difficulty": "difficile",
       "category": "Dépassement",
-      "ambiguity_note": "Résoudre une équation det=0 introduit une inconnue m, qu'il faut manipuler avec précaution.",
-      "prompt": "Pour quelle valeur de $m$ les vecteurs $\\overrightarrow{u}\\begin{pmatrix}m\\\\4\\end{pmatrix}$ et $\\overrightarrow{v}\\begin{pmatrix}3\\\\m-1\\end{pmatrix}$ sont-ils colinéaires ?",
+      "notion": "Positions relatives de deux droites",
+      "prompt": "Par quel point passent toutes les droites d’équation $mx+y=1$, quand $m$ varie ?",
       "options": [
-        { "id": "a", "text": "$m = -3$ ou $m = 4$", "isCorrect": true },
-        { "id": "b", "text": "$m = 3$ uniquement", "isCorrect": false },
-        { "id": "c", "text": "$m = 4$ uniquement", "isCorrect": false },
-        { "id": "d", "text": "Aucune valeur ne fonctionne car $\\overrightarrow{u}$ et $\\overrightarrow{v}$ varient simultanément.", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$(0\\,;1)$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$(1\\,;0)$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$(0\\,;0)$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "elles n’ont pas de point commun",
+          "isCorrect": false
+        }
       ],
-      "explanation": "La colinéarité impose $\\det(\\overrightarrow{u}, \\overrightarrow{v}) = 0$. Donc $m(m-1) - 12 = 0$, soit $m^2 - m - 12 = 0$. C'est une équation du second degré. Ses solutions sont $-3$ et $4$ (dont le produit fait $-12$ et la somme $1$)."
-    },
-    {
-      "id": "q10_depassement_parralleles",
-      "type": "mcq",
-      "difficulty": "difficile",
-      "category": "Dépassement",
-      "prompt": "Soit $(D_1) : 3x - 2y + 5 = 0$ et $(D_2) : -6x + 4y - 1 = 0$. Que peut-on dire de ces deux droites ?",
-      "options": [
-        { "id": "a", "text": "Elles sont sécantes.", "isCorrect": false },
-        { "id": "b", "text": "Elles sont confondues.", "isCorrect": false },
-        { "id": "c", "text": "Elles sont strictement parallèles.", "isCorrect": true },
-        { "id": "d", "text": "Elles sont perpendiculaires.", "isCorrect": false }
-      ],
-      "explanation": "Les vecteurs directeurs sont $\\overrightarrow{u_1}\\begin{pmatrix}2\\\\3\\end{pmatrix}$ et $\\overrightarrow{u_2}\\begin{pmatrix}-4\\\\-6\\end{pmatrix}$. Ils sont colinéaires ($\\overrightarrow{u_2} = -2\\overrightarrow{u_1}$), donc les droites sont parallèles. Si on multiplie l'équation de $(D_1)$ par $-2$, on a $-6x + 4y - 10 = 0$, ce qui est incompatible avec la constante de $(D_2)$ qui est $-1$. Les droites ne sont pas confondues, donc disjointes strictement."
+      "explanation": "Pour $x=0$, on trouve $y=1$, quelle que soit la valeur de $m$."
     }
   ]
 }

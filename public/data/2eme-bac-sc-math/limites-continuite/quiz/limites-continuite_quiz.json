@@ -28,7 +28,8 @@
         }
       ],
       "explanation": "La continuité sur un segment fermé nécessite la continuité sur l'ouvert et aux bornes (à l'intérieur du segment).",
-      "difficulty": "facile"
+      "difficulty": "facile",
+      "notion": "Continuité sur un intervalle"
     },
     {
       "id": "q2",
@@ -37,7 +38,8 @@
       "prompt": "L'image d'un intervalle par une fonction continue est toujours un intervalle.",
       "isTrue": true,
       "explanation": "C'est un théorème fondamental de la continuité : l'image d'un intervalle (connexe) par une fonction continue reste un intervalle.",
-      "difficulty": "facile"
+      "difficulty": "facile",
+      "notion": "Image d’un intervalle par une fonction continue"
     },
     {
       "id": "q3",
@@ -67,7 +69,8 @@
         }
       ],
       "explanation": "L'image d'un segment par une fonction continue est un segment (théorème des bornes atteintes). Attention, ce n'est pas forcément $[f(a), f(b)]$ si la fonction n'est pas croissante.",
-      "difficulty": "facile"
+      "difficulty": "facile",
+      "notion": "Image d’un intervalle par une fonction continue"
     },
     {
       "id": "q4",
@@ -97,46 +100,49 @@
         }
       ],
       "explanation": "Le TVI garantit l'existence d'au moins un antécédent pour toute valeur intermédiaire entre $f(a)$ et $f(b)$.",
-      "difficulty": "facile"
+      "difficulty": "facile",
+      "notion": "Théorème des valeurs intermédiaires"
     },
     {
       "id": "q5",
       "type": "boolean",
       "category": "Propriété",
-      "prompt": "Pour que l'équation $f(x) = k$ admette une **unique** solution sur $I$ d'après le corollaire du TVI, il suffit que $f$ soit continue sur $I$.",
+      "prompt": "Pour que l'équation $f(x) = k$ admette une \\textbf{unique} solution sur $I$ d'après le corollaire du TVI, il suffit que $f$ soit continue sur $I$.",
       "isTrue": false,
-      "explanation": "Faux. Pour garantir l'unicité de la solution, la fonction $f$ doit être continue **et strictement monotone** sur $I$.",
-      "difficulty": "facile"
+      "explanation": "Faux. Pour garantir l'unicité de la solution, la fonction $f$ doit être continue \\textbf{et strictement monotone} sur $I$.",
+      "difficulty": "facile",
+      "notion": "Théorème des valeurs intermédiaires"
     },
     {
-      "id": "q6",
+      "id": "q6b",
       "type": "mcq",
-      "category": "Méthode",
-      "prompt": "Voici, dans le désordre, les étapes pour montrer qu'une fonction $f$ réalise une bijection de $I$ vers $J$ :\\begin{enumerate}\\item Montrer que $f$ est strictement monotone sur $I$ (calcul de dérivée) \\item Conclure que $f$ est une bijection de $I$ vers $J$ \\item Vérifier que $f$ est continue sur l'intervalle $I$ \\item Déterminer l'intervalle image $J = f(I)$\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "difficulty": "facile",
+      "category": "Propriété",
+      "notion": "Limite en un point et limites trigonométriques",
+      "prompt": "Que vaut $\\displaystyle \\lim_{x\\to0}\\frac{1-\\cos x}{x^2}$ ?",
       "options": [
         {
           "id": "a",
-          "text": "3 → 1 → 2 → 4",
+          "text": "$0$",
           "isCorrect": false
         },
         {
           "id": "b",
-          "text": "1 → 3 → 4 → 2",
+          "text": "$1$",
           "isCorrect": false
         },
         {
           "id": "c",
-          "text": "1 → 2 → 3 → 4",
+          "text": "$+\\infty$",
           "isCorrect": false
         },
         {
           "id": "d",
-          "text": "3 → 1 → 4 → 2",
+          "text": "$\\frac12$",
           "isCorrect": true
         }
       ],
-      "explanation": "On vérifie d'abord les hypothèses du théorème de la bijection (continuité et stricte monotonie), puis on détermine l'ensemble d'arrivée $J$ avant de conclure.",
-      "difficulty": "facile"
+      "explanation": "C’est une limite usuelle. Elle vient de $\\displaystyle 1-\\cos x=2\\sin^2\\frac x2$ et de $\\displaystyle \\frac{\\sin t}t\\to1$. On trouve $0$ avec $\\displaystyle \\frac{1-\\cos x}x$."
     },
     {
       "id": "q7",
@@ -166,7 +172,8 @@
         }
       ],
       "explanation": "La fonction réciproque conserve la stricte monotonie de la fonction initiale.",
-      "difficulty": "moyen"
+      "difficulty": "moyen",
+      "notion": "Fonction réciproque d’une fonction continue strictement monotone"
     },
     {
       "id": "q8",
@@ -196,7 +203,8 @@
         }
       ],
       "explanation": "Les points $(x, y)$ de la courbe de $f$ deviennent les points $(y, x)$ sur la courbe de $f^{-1}$, ce qui correspond à une symétrie par rapport à la droite $y=x$.",
-      "difficulty": "moyen"
+      "difficulty": "moyen",
+      "notion": "Fonction réciproque d’une fonction continue strictement monotone"
     },
     {
       "id": "q9",
@@ -226,7 +234,8 @@
         }
       ],
       "explanation": "La racine n-ième est la réciproque de la fonction puissance n-ième, restreinte à $\\mathbb{R}^+$ pour garantir la bijectivité (surtout si $n$ est pair).",
-      "difficulty": "moyen"
+      "difficulty": "moyen",
+      "notion": "Racine $n$-ième et puissances rationnelles"
     },
     {
       "id": "q10",
@@ -235,7 +244,8 @@
       "prompt": "Pour tous $x \\in \\mathbb{R}^+$ et $n, p \\in \\mathbb{N}^*$, on a l'égalité : $\\sqrt[n]{\\sqrt[p]{x}} = \\sqrt[n+p]{x}$.",
       "isTrue": false,
       "explanation": "Faux. La propriété correcte est $\\sqrt[n]{\\sqrt[p]{x}} = \\sqrt[n \\times p]{x}$. Les indices se multiplient, ils ne s'additionnent pas.",
-      "difficulty": "moyen"
+      "difficulty": "moyen",
+      "notion": "Racine $n$-ième et puissances rationnelles"
     },
     {
       "id": "q11",
@@ -265,73 +275,78 @@
         }
       ],
       "explanation": "Par convention et pour conserver les propriétés des puissances, la racine n-ième s'écrit comme la puissance $1/n$.",
-      "difficulty": "moyen"
+      "difficulty": "moyen",
+      "notion": "Racine $n$-ième et puissances rationnelles"
     },
     {
-      "id": "q12",
+      "id": "q12b",
       "type": "mcq",
+      "difficulty": "moyen",
       "category": "Méthode",
-      "prompt": "Quelle est la formule pour calculer la dérivée de la fonction réciproque $(f^{-1})'(y_0)$ en un point $y_0 = f(x_0)$ ?",
+      "notion": "Limites et ordre",
+      "prompt": "Pour tout $x>0$, on sait que $\\lvert f(x)-3\\rvert\\le\\frac1x$. Que vaut $\\lim_{x\\to+\\infty}f(x)$ ?",
       "options": [
         {
           "id": "a",
-          "text": "$\\displaystyle \\frac{1}{f'(x_0)}$",
+          "text": "$3$",
           "isCorrect": true
         },
         {
           "id": "b",
-          "text": "$\\displaystyle -\\frac{f'(x_0)}{(f(x_0))^2}$",
+          "text": "$0$",
           "isCorrect": false
         },
         {
           "id": "c",
-          "text": "$\\displaystyle \\frac{1}{f'(y_0)}$",
+          "text": "$+\\infty$",
           "isCorrect": false
         },
         {
           "id": "d",
-          "text": "$\\displaystyle f'\\left(\\frac{1}{x_0}\\right)$",
+          "text": "on ne peut pas savoir",
           "isCorrect": false
         }
       ],
-      "explanation": "La dérivée de la réciproque en $y_0$ est l'inverse de la dérivée de la fonction initiale au point antécédent $x_0$.",
-      "difficulty": "moyen"
+      "explanation": "$\\frac1x$ tend vers $0$, donc la distance entre $f(x)$ et $3$ tend vers $0$. Il n’est pas nécessaire de connaître $f$."
     },
     {
-      "id": "q13",
+      "id": "q13b",
       "type": "mcq",
-      "category": "Méthode",
-      "prompt": "Voici, dans le désordre, les étapes pour calculer le nombre dérivé $(f^{-1})'(y_0)$ :\\begin{enumerate}\\item Calculer la fonction dérivée $f'(x)$ \\item Vérifier que $f'(x_0) \\neq 0$ \\item Appliquer la formule $\\displaystyle (f^{-1})'(y_0) = \\frac{1}{f'(x_0)}$ \\item Résoudre l'équation $f(x) = y_0$ pour trouver l'antécédent $x_0$\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "difficulty": "moyen",
+      "category": "Définition",
+      "notion": "Continuité en un point $a$",
+      "prompt": "Quand dit-on que $f$ est continue en $a$ ?",
       "options": [
         {
           "id": "a",
-          "text": "1 → 2 → 3 → 4",
+          "text": "quand $f(a)$ existe",
           "isCorrect": false
         },
         {
           "id": "b",
-          "text": "4 → 1 → 3 → 2",
+          "text": "quand la limite de $f$ en $a$ est finie",
           "isCorrect": false
         },
         {
           "id": "c",
-          "text": "1 → 4 → 2 → 3",
-          "isCorrect": false
+          "text": "quand $\\lim_{x\\to a}f(x)=f(a)$",
+          "isCorrect": true
         },
         {
           "id": "d",
-          "text": "4 → 1 → 2 → 3",
-          "isCorrect": true
+          "text": "quand $f$ est dérivable en $a$ seulement",
+          "isCorrect": false
         }
       ],
-      "explanation": "Il faut d'abord trouver l'antécédent $x_0$, puis s'assurer que la dérivée de $f$ ne s'y annule pas avant d'appliquer la formule de l'inverse.",
-      "difficulty": "moyen"
+      "explanation": "Il faut deux choses : la limite existe, et elle est égale à $f(a)$. Une fonction continue n’est pas toujours dérivable, comme $x\\mapsto\\lvert x\\rvert$ en $0$."
     },
     {
-      "id": "q14",
+      "id": "q14b",
       "type": "error",
-      "category": "Méthode",
-      "prompt": "On cherche à calculer $\\displaystyle \\lim_{x \\to 1} \\frac{\\sqrt[3]{x} - 1}{x - 1}$. Un élève rédige ce calcul de limite avec une racine cubique :\\begin{enumerate}\\item C'est une forme indéterminée $0/0$. \\item On multiplie par l'expression conjuguée classique : $\\displaystyle \\frac{(\\sqrt[3]{x} - 1)(\\sqrt[3]{x} + 1)}{(x - 1)(\\sqrt[3]{x} + 1)}$. \\item Le numérateur devient $(\\sqrt[3]{x})^2 - 1^2$. \\item La limite ne peut pas être levée ainsi.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "difficulty": "difficile",
+      "category": "Application",
+      "notion": "Limites et équations avec racines",
+      "prompt": "Un élève calcule $\\displaystyle \\lim_{x\\to1}\\frac{\\sqrt[3]x-1}{x-1}$ : \\begin{enumerate}\\item la forme est indéterminée : $\\frac00$ ; \\item $(\\sqrt[3]x-1)(\\sqrt[3]x+1)=x-1$ ; \\item on simplifie par $x-1$, puis on remplace $x$ par $1$.\\end{enumerate} Quelle étape est incorrecte ?",
       "options": [
         {
           "id": "a",
@@ -350,12 +365,11 @@
         },
         {
           "id": "d",
-          "text": "Étape 4",
+          "text": "Aucune étape n’est incorrecte",
           "isCorrect": false
         }
       ],
-      "explanation": "L'erreur est à l'étape 2. Correction : L'expression conjuguée pour une racine cubique utilise l'identité $a^3 - b^3 = (a-b)(a^2+ab+b^2)$. Il faut multiplier par $(\\sqrt[3]{x}^2 + \\sqrt[3]{x} + 1)$. L'expression conjuguée usuelle $(a-b)(a+b)=a^2-b^2$ ne permet d'éliminer que les racines carrées. Pour les racines n-ièmes, il faut utiliser l'identité généralisée $a^n - b^n$.",
-      "difficulty": "difficile"
+      "explanation": "$(a-1)(a+1)=a^2-1$, et non $a^3-1$. Il faut $(a-1)(a^2+a+1)=a^3-1$ avec $a=\\sqrt[3]x$. La limite est $\\frac13$."
     },
     {
       "id": "q15",
@@ -385,7 +399,8 @@
         }
       ],
       "explanation": "Cette factorisation permet de faire apparaître $(A-B)$ au numérateur, ce qui élimine les racines n-ièmes si on pose $A = \\sqrt[n]{a}$ et $B = \\sqrt[n]{b}$.",
-      "difficulty": "difficile"
+      "difficulty": "difficile",
+      "notion": "Limites et équations avec racines"
     },
     {
       "id": "q16",
@@ -415,7 +430,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "On divise le numérateur et le dénominateur par $x^3$. Les termes de degré inférieur tendent vers zéro et il reste le rapport des coefficients dominants $3/2$."
+      "explanation": "On divise le numérateur et le dénominateur par $x^3$. Les termes de degré inférieur tendent vers zéro et il reste le rapport des coefficients dominants $3/2$.",
+      "notion": "Limites à l’infini"
     },
     {
       "id": "q17",
@@ -445,7 +461,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "La limite de $\\sin x/x$ en $0$ vaut $1$. La continuité impose $\\displaystyle f(0)=\\lim_{x\\to0}f(x)$, donc $m=1$."
+      "explanation": "La limite de $\\sin x/x$ en $0$ vaut $1$. La continuité impose $\\displaystyle f(0)=\\lim_{x\\to0}f(x)$, donc $m=1$.",
+      "notion": "Prolongement par continuité"
     },
     {
       "id": "q18",
@@ -454,7 +471,8 @@
       "category": "Propriété",
       "prompt": "Une fonction admet un prolongement continu en $a$ dès que sa limite en $a$ existe et est finie.",
       "isTrue": true,
-      "explanation": "On définit alors la valeur manquante par $\\displaystyle f(a)=\\lim_{x\\to a}f(x)$. Si la limite n'existe pas ou est infinie, aucun prolongement continu n'est possible."
+      "explanation": "On définit alors la valeur manquante par $\\displaystyle f(a)=\\lim_{x\\to a}f(x)$. Si la limite n'existe pas ou est infinie, aucun prolongement continu n'est possible.",
+      "notion": "Prolongement par continuité"
     },
     {
       "id": "q19",
@@ -484,7 +502,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "Sur cet intervalle, la tangente est continue, strictement croissante et réalise une bijection vers $\\mathbb{R}$."
+      "explanation": "Sur cet intervalle, la tangente est continue, strictement croissante et réalise une bijection vers $\\mathbb{R}$.",
+      "notion": "Fonction $\\operatorname{Arctan}$"
     },
     {
       "id": "q20",
@@ -514,7 +533,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "L'erreur est à l'étape 2. Correction : Cette identité n'est valable que pour $\\theta\\in]-\\pi/2,\\pi/2[$. Il faut ramener $3\\pi/4$ à $-\\pi/4$ modulo $\\pi$. La fonction réciproque renvoie toujours une valeur dans son intervalle de définition $]-\\pi/2,\\pi/2[$."
+      "explanation": "L'erreur est à l'étape 2. Correction : Cette identité n'est valable que pour $\\theta\\in]-\\pi/2,\\pi/2[$. Il faut ramener $3\\pi/4$ à $-\\pi/4$ modulo $\\pi$. La fonction réciproque renvoie toujours une valeur dans son intervalle de définition $]-\\pi/2,\\pi/2[$.",
+      "notion": "Fonction $\\operatorname{Arctan}$"
     },
     {
       "id": "q21",
@@ -523,7 +543,8 @@
       "category": "Dépassement",
       "prompt": "Si $f$ est continue et strictement monotone sur un intervalle $I$, alors sa fonction réciproque est continue sur $f(I)$ et possède le même sens de variation que $f$.",
       "isTrue": true,
-      "explanation": "La continuité et la stricte monotonie font de $f$ une bijection de $I$ sur l'intervalle $f(I)$. Sa réciproque est continue et conserve le sens de variation."
+      "explanation": "La continuité et la stricte monotonie font de $f$ une bijection de $I$ sur l'intervalle $f(I)$. Sa réciproque est continue et conserve le sens de variation.",
+      "notion": "Fonction réciproque d’une fonction continue strictement monotone"
     },
     {
       "id": "q22",
@@ -554,7 +575,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "Une racine d'indice pair exige $x-2\\ge0$, donc $x\\ge2$. La valeur $x=2$ est admise car la racine quatrième de zéro existe."
+      "explanation": "Une racine d'indice pair exige $x-2\\ge0$, donc $x\\ge2$. La valeur $x=2$ est admise car la racine quatrième de zéro existe.",
+      "notion": "Racine $n$-ième et puissances rationnelles"
     }
   ]
 }

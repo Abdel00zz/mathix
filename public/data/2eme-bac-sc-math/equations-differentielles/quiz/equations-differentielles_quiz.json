@@ -28,7 +28,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "La solution générale de $y'=ay$ est $y(x)=Ce^{ax}$."
+      "explanation": "La solution générale de $y'=ay$ est $y(x)=Ce^{ax}$.",
+      "notion": "Équation $y^{\\prime}=ay+b$"
     },
     {
       "id": "q2",
@@ -37,7 +38,8 @@
       "category": "Méthode",
       "prompt": "Pour résoudre $y' = ay + b$, on commence par chercher une solution constante $y_0 = -b/a$.",
       "isTrue": true,
-      "explanation": "La solution particulière constante vérifie $0 = ay_0 + b$, soit $y_0=-b/a$."
+      "explanation": "La solution particulière constante vérifie $0 = ay_0 + b$, soit $y_0=-b/a$.",
+      "notion": "Équation $y^{\\prime}=ay+b$"
     },
     {
       "id": "q3",
@@ -67,7 +69,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "$y'=2y+3$, solution constante $y_0=-3/2$, solution générale $y=Ce^{2x}-3/2$."
+      "explanation": "$y'=2y+3$, solution constante $y_0=-3/2$, solution générale $y=Ce^{2x}-3/2$.",
+      "notion": "Équation $y^{\\prime}=ay+b$"
     },
     {
       "id": "q4",
@@ -76,7 +79,8 @@
       "category": "Propriété",
       "prompt": "L'équation $y'' + \\omega^2 y = 0$ a pour solution générale $y = A\\cos(\\omega x) + B\\sin(\\omega x)$.",
       "isTrue": true,
-      "explanation": "C'est l'équation de l'oscillateur harmonique, les solutions sont sinusoïdales."
+      "explanation": "C'est l'équation de l'oscillateur harmonique, les solutions sont sinusoïdales.",
+      "notion": "Équation $y^{\\prime\\prime}+\\omega^2y=0$"
     },
     {
       "id": "q5",
@@ -106,7 +110,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "Pour $y''+ay'+by=0$, l'équation caractéristique est $r^2+ar+b=0$. Ici $a=-5$, $b=6$."
+      "explanation": "Pour $y''+ay'+by=0$, l'équation caractéristique est $r^2+ar+b=0$. Ici $a=-5$, $b=6$.",
+      "notion": "Équation $y^{\\prime\\prime}+ay^{\\prime}+by=0$"
     },
     {
       "id": "q6",
@@ -115,46 +120,8 @@
       "category": "Application",
       "prompt": "Les solutions de $y'' - 2y' + y = 0$ sont de la forme $(Ax+B)e^{x}$.",
       "isTrue": true,
-      "explanation": "L'équation caractéristique $r^2-2r+1=0$ a une racine double $r=1$, donc solution $(A+Bx)e^{x}$."
-    },
-    {
-      "id": "q7",
-      "type": "mcq",
-      "difficulty": "moyen",
-      "category": "Méthode",
-      "prompt": "Voici, dans le désordre, les étapes pour résoudre $y'-2y=e^{2x}$ :\\begin{enumerate}\\item Observer que $e^{2x}$ est déjà une solution de l'équation homogène. \\item Chercher une solution particulière sous la forme $y_p=Axe^{2x}$. \\item Résoudre l'équation homogène $y'-2y=0$ : $y_h=Ce^{2x}$. \\item Substituer, obtenir $A=1$, puis écrire $y=(C+x)e^{2x}$.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
-      "options": [
-        {
-          "id": "a",
-          "text": "1 → 3 → 2 → 4",
-          "isCorrect": false
-        },
-        {
-          "id": "b",
-          "text": "1 → 2 → 3 → 4",
-          "isCorrect": false
-        },
-        {
-          "id": "c",
-          "text": "3 → 1 → 2 → 4",
-          "isCorrect": true
-        },
-        {
-          "id": "d",
-          "text": "3 → 1 → 4 → 2",
-          "isCorrect": false
-        }
-      ],
-      "explanation": "Le facteur $x$ est indispensable à cause de la résonance : la forme $Ae^{2x}$ appartient déjà aux solutions homogènes et ne peut produire le second membre."
-    },
-    {
-      "id": "q8",
-      "type": "boolean",
-      "difficulty": "moyen",
-      "category": "Propriété",
-      "prompt": "L'équation $y'' + y = 0$ admet pour solutions $\\cos x$ et $\\sin x$.",
-      "isTrue": true,
-      "explanation": "Équation caractéristique $r^2+1=0$, racines $\\pm i$, solutions $\\cos x$, $\\sin x$."
+      "explanation": "L'équation caractéristique $r^2-2r+1=0$ a une racine double $r=1$, donc solution $(A+Bx)e^{x}$.",
+      "notion": "Équation $y^{\\prime\\prime}+ay^{\\prime}+by=0$"
     },
     {
       "id": "q9",
@@ -185,16 +152,18 @@
           "isCorrect": false
         }
       ],
-      "explanation": "Solution générale $A\\cos(2x)+B\\sin(2x)$. $y(0)=A=1$, $y'(0)=2B=0$ donc $B=0$."
+      "explanation": "Solution générale $A\\cos(2x)+B\\sin(2x)$. $y(0)=A=1$, $y'(0)=2B=0$ donc $B=0$.",
+      "notion": "Équation $y^{\\prime\\prime}+\\omega^2y=0$"
     },
     {
       "id": "q10",
       "type": "boolean",
       "difficulty": "moyen",
-      "category": "Dépassement",
+      "category": "Application",
       "prompt": "L'équation $y'' - 2y' + 2y = 0$ a pour solutions des fonctions de la forme $e^{x}(A\\cos x + B\\sin x)$.",
       "isTrue": true,
-      "explanation": "Équation caractéristique $r^2-2r+2=0$, discriminant $-4$, racines $1\\pm i$, partie réelle $1$, partie imaginaire $1$."
+      "explanation": "Équation caractéristique $r^2-2r+2=0$, discriminant $-4$, racines $1\\pm i$, partie réelle $1$, partie imaginaire $1$.",
+      "notion": "Équation $y^{\\prime\\prime}+ay^{\\prime}+by=0$"
     },
     {
       "id": "q11",
@@ -224,43 +193,14 @@
           "isCorrect": false
         }
       ],
-      "explanation": "Solution homogène $Ce^{-x}$, solution particulière $y_p = axe^{-x}$ (car $e^{-x}$ est solution homogène). On trouve $a=1$, puis condition initiale donne $C=2$."
-    },
-    {
-      "id": "q12",
-      "type": "error",
-      "difficulty": "moyen",
-      "category": "Synthèse",
-      "prompt": "Un élève cherche l'ordre et la nature de l'équation. Il rédige la classification de $y''+(y')^2=0$ :\\begin{enumerate}\\item La dérivée d'ordre le plus élevé est $y''$ : l'équation est d'ordre $2$. \\item Comme $y$ n'apparaît pas au carré, l'équation est linéaire. \\item On conclut donc à tort qu'il s'agit d'une équation linéaire du second ordre.\\end{enumerate}Quelle étape contient l'erreur ?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Étape 1",
-          "isCorrect": false
-        },
-        {
-          "id": "b",
-          "text": "Étape 2",
-          "isCorrect": true
-        },
-        {
-          "id": "c",
-          "text": "Étape 3",
-          "isCorrect": false
-        },
-        {
-          "id": "d",
-          "text": "Aucune étape n'est incorrecte",
-          "isCorrect": false
-        }
-      ],
-      "explanation": "L'erreur est à l'étape 2. Correction : Le terme $(y')^2$ rend l'équation non linéaire. Une équation linéaire ne contient ni produit ni puissance non première de $y$ ou de ses dérivées. L'ordre et la linéarité sont deux questions distinctes : l'équation est bien du second ordre, mais elle n'est pas linéaire."
+      "explanation": "Solution homogène $Ce^{-x}$, solution particulière $y_p = axe^{-x}$ (car $e^{-x}$ est solution homogène). On trouve $a=1$, puis condition initiale donne $C=2$.",
+      "notion": "Se ramener à une équation connue"
     },
     {
       "id": "q13",
       "type": "mcq",
       "difficulty": "moyen",
-      "category": "Dépassement",
+      "category": "Application",
       "prompt": "L'équation différentielle $\\displaystyle \\frac{dy}{dt} = ky$ modélise une croissance exponentielle. Si la population double en 50 ans, la constante $k$ vaut :",
       "options": [
         {
@@ -284,7 +224,318 @@
           "isCorrect": false
         }
       ],
-      "explanation": "$P(t)=P_0 e^{kt}$, $P(50)=2P_0$ ⇒ $e^{50k}=2$ ⇒ $k = \\ln 2 / 50$."
+      "explanation": "$P(t)=P_0 e^{kt}$, $P(50)=2P_0$ ⇒ $e^{50k}=2$ ⇒ $k = \\ln 2 / 50$.",
+      "notion": "Modéliser en physique"
+    },
+    {
+      "id": "c1",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Équation $y^{\\prime}=ay+b$",
+      "prompt": "Quelle est la solution $f$ de $y^{\\prime}=-3y+6$ telle que $f(0)=5$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$f(x)=2+5e^{-3x}$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$f(x)=5e^{-3x}$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$f(x)=3+2e^{-3x}$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$f(x)=2+3e^{-3x}$",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "La solution constante est $2$, donc $f(x)=2+\\alpha\\,e^{-3x}$. $f(0)=2+\\alpha=5$ donne $\\alpha=3$. Attention : $\\alpha$ n’est pas $f(0)$."
+    },
+    {
+      "id": "c2",
+      "type": "boolean",
+      "difficulty": "moyen",
+      "category": "Propriété",
+      "notion": "Équation $y^{\\prime\\prime}+ay^{\\prime}+by=0$",
+      "prompt": "Si $r$ est racine double de l’équation caractéristique, les solutions sont seulement les fonctions $x\\mapsto\\alpha\\,e^{rx}$.",
+      "isTrue": false,
+      "explanation": "Il faut deux constantes. Les solutions sont $x\\mapsto(\\alpha x+\\beta)\\,e^{rx}$."
+    },
+    {
+      "id": "c3",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Propriété",
+      "notion": "Équation $y^{\\prime}=ay+b$",
+      "prompt": "On suppose $a<0$. Vers quel nombre tendent les solutions de $y^{\\prime}=ay+b$ en $+\\infty$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$\\displaystyle -\\frac ba$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$0$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\displaystyle \\frac ba$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "il dépend de la condition initiale",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$\\displaystyle y(x)=\\alpha\\,e^{ax}-\\frac ba$ et $\\alpha\\,e^{ax}$ tend vers $0$. La condition initiale change $\\alpha$, mais pas la limite."
+    },
+    {
+      "id": "c4",
+      "type": "error",
+      "difficulty": "difficile",
+      "category": "Application",
+      "notion": "Équation $y^{\\prime\\prime}+ay^{\\prime}+by=0$",
+      "prompt": "Un élève résout $y^{\\prime\\prime}+2y^{\\prime}+5y=0$ : \\begin{enumerate}\\item l’équation caractéristique est $r^2+2r+5=0$ et $\\Delta=-16$ ; \\item les racines sont $-1+2i$ et $-1-2i$ ; \\item les solutions sont $x\\mapsto(\\alpha\\cos x-\\beta\\sin x)\\,e^{2x}$.\\end{enumerate} Quelle étape est incorrecte ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n’est incorrecte",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "La partie réelle $-1$ va dans l’exponentielle et la partie imaginaire $2$ dans le cosinus et le sinus : $(\\alpha\\cos2x+\\beta\\sin2x)\\,e^{-x}$."
+    },
+    {
+      "id": "c5",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "notion": "Se ramener à une équation connue",
+      "prompt": "$y$ est une solution de $y^{\\prime}=y+e^x$. On pose $z(x)=y(x)\\,e^{-x}$. Quelle équation $z$ vérifie-t-elle ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$z^{\\prime}=z$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$z^{\\prime}=e^x$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$z^{\\prime}=1$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$z^{\\prime}=z+1$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$z^{\\prime}=(y^{\\prime}-y)\\,e^{-x}=e^x\\,e^{-x}=1$. Donc $z(x)=x+\\alpha$ et $y(x)=(x+\\alpha)\\,e^x$."
+    },
+    {
+      "id": "c6",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "notion": "Se ramener à une équation connue",
+      "prompt": "$y$ ne s’annule pas et vérifie $y^{\\prime}=y^2$. On pose $z=\\frac1y$. Quelle équation $z$ vérifie-t-elle ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$z^{\\prime}=1$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$z^{\\prime}=z^2$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$z^{\\prime}=-z$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$z^{\\prime}=-1$",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "$\\displaystyle z^{\\prime}=-\\frac{y^{\\prime}}{y^2}=-1$. Le changement de fonction rend l’équation très simple."
+    },
+    {
+      "id": "c7",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "notion": "Modéliser en physique",
+      "prompt": "Une boisson à $80\\,^\\circ\\mathrm C$ refroidit dans une pièce à $20\\,^\\circ\\mathrm C$, selon $T^{\\prime}=-k(T-20)$. Après $10$ min, elle est à $50\\,^\\circ\\mathrm C$. Quelle est sa température après $20$ min ?",
+      "ambiguity_note": "On prolonge en ligne droite et on trouve 20 °C.",
+      "options": [
+        {
+          "id": "a",
+          "text": "$35\\,^\\circ\\mathrm C$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$20\\,^\\circ\\mathrm C$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$25\\,^\\circ\\mathrm C$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$40\\,^\\circ\\mathrm C$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "L’écart avec la pièce passe de $60$ à $30$ en $10$ min : il est divisé par $2$. Il passe ensuite de $30$ à $15$, donc $T=35$. La baisse n’est pas régulière."
+    },
+    {
+      "id": "c8",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Application",
+      "notion": "Équation $y^{\\prime\\prime}+\\omega^2y=0$",
+      "prompt": "Quelle est la solution $f$ de $y^{\\prime\\prime}+9y=0$ telle que $f(0)=0$ et $f^{\\prime}(0)=6$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$f(x)=6\\sin3x$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$f(x)=2\\sin3x$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$f(x)=2\\cos3x$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$f(x)=2\\sin9x$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$f(x)=\\alpha\\cos3x+\\beta\\sin3x$. $f(0)=\\alpha=0$ et $f^{\\prime}(0)=3\\beta=6$. On oublie souvent le $3$ qui sort en dérivant."
+    },
+    {
+      "id": "c9",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Propriété",
+      "notion": "Équation $y^{\\prime\\prime}+\\omega^2y=0$",
+      "prompt": "Toutes les solutions de $y^{\\prime\\prime}-4y=0$ sont périodiques.",
+      "isTrue": false,
+      "explanation": "$r^2=4$ a deux racines réelles : les solutions sont $\\alpha\\,e^{2x}+\\beta\\,e^{-2x}$. Le signe $+$ de $y^{\\prime\\prime}+4y=0$ donnerait des oscillations."
+    },
+    {
+      "id": "c10",
+      "type": "error",
+      "difficulty": "difficile",
+      "category": "Application",
+      "notion": "Se ramener à une équation connue",
+      "prompt": "Un élève cherche la solution de $y^{\\prime}-2y=e^{3x}$ telle que $y(0)=1$ : \\begin{enumerate}\\item les solutions de $y^{\\prime}-2y=0$ sont $x\\mapsto\\alpha\\,e^{2x}$ ; \\item $x\\mapsto e^{3x}$ est une solution particulière ; \\item $y(0)=1$ donne $\\alpha=1$, puis on ajoute $e^{3x}$.\\end{enumerate} Quelle étape est incorrecte ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n’est incorrecte",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "La condition se place à la fin, sur $y(x)=\\alpha\\,e^{2x}+e^{3x}$ : $\\alpha+1=1$, donc $\\alpha=0$ et $y(x)=e^{3x}$."
+    },
+    {
+      "id": "c11",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Dépassement",
+      "notion": "Équation $y^{\\prime\\prime}+ay^{\\prime}+by=0$",
+      "prompt": "Pour quelles valeurs de $m$ les solutions non nulles de $y^{\\prime\\prime}+2my^{\\prime}+y=0$ oscillent-elles, en changeant de signe une infinité de fois ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$m>1$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$m=1$ ou $m=-1$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$-1<m<1$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$m<-1$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Il faut des racines non réelles : $\\Delta=4m^2-4<0$. C’est le cas d’un ressort peu freiné."
+    },
+    {
+      "id": "c12",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Dépassement",
+      "notion": "Équation $y^{\\prime}=ay+b$",
+      "prompt": "La somme de deux solutions de $y^{\\prime}=2y+6$ est encore une solution de cette équation.",
+      "isTrue": false,
+      "explanation": "Si $f$ et $g$ sont solutions, $(f+g)^{\\prime}=2(f+g)+12$. C’est vrai pour $y^{\\prime}=2y$, qui n’a pas de second membre."
     }
   ]
 }

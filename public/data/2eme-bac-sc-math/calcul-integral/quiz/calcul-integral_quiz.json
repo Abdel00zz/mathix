@@ -28,7 +28,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "Par définition, $\\displaystyle \\int_a^b f(x)dx = [F(x)]_a^b = F(b)-F(a)$."
+      "explanation": "Par définition, $\\displaystyle \\int_a^b f(x)dx = [F(x)]_a^b = F(b)-F(a)$.",
+      "notion": "Intégrale d’une fonction continue"
     },
     {
       "id": "q2",
@@ -37,7 +38,8 @@
       "category": "Propriété",
       "prompt": "$\\displaystyle\\int_{a}^{b} f(x)\\,dx = -\\int_{b}^{a} f(x)\\,dx$.",
       "isTrue": true,
-      "explanation": "C'est une conséquence de la définition : $\\displaystyle \\int_b^a f = F(a)-F(b) = -\\int_a^b f$."
+      "explanation": "C'est une conséquence de la définition : $\\displaystyle \\int_b^a f = F(a)-F(b) = -\\int_a^b f$.",
+      "notion": "Intégrale d’une fonction continue"
     },
     {
       "id": "q3",
@@ -67,16 +69,18 @@
           "isCorrect": false
         }
       ],
-      "explanation": "L'intégrale d'une fonction positive sur $[a;b]$ est l'aire (en unités d'aire) de la surface comprise entre la courbe, l'axe des abscisses et les droites $x=a$, $x=b$."
+      "explanation": "L'intégrale d'une fonction positive sur $[a;b]$ est l'aire (en unités d'aire) de la surface comprise entre la courbe, l'axe des abscisses et les droites $x=a$, $x=b$.",
+      "notion": "Calcul d’aires planes"
     },
     {
-      "id": "q4",
+      "id": "q4b",
       "type": "boolean",
       "difficulty": "facile",
       "category": "Propriété",
-      "prompt": "Pour tous $a,b,c$ réels, $\\displaystyle\\int_{a}^{c} f(x)\\,dx = \\int_{a}^{b} f(x)\\,dx + \\int_{b}^{c} f(x)\\,dx$.",
-      "isTrue": true,
-      "explanation": "C'est la relation de Chasles, valable pour toute fonction intégrable."
+      "notion": "Intégrale d’une fonction continue",
+      "prompt": "Pour toutes fonctions continues $f$ et $g$, $\\int_a^bf(x)\\,g(x)\\,dx=\\int_a^bf(x)\\,dx\\times\\int_a^bg(x)\\,dx$.",
+      "isTrue": false,
+      "explanation": "Avec $f(x)=g(x)=x$ sur $[0\\,;1]$ : $\\frac13$ d’un côté, $\\frac14$ de l’autre. L’intégrale respecte les sommes, pas les produits."
     },
     {
       "id": "q5",
@@ -106,37 +110,39 @@
           "isCorrect": false
         }
       ],
-      "explanation": "$\\displaystyle \\int_0^1 (2x+1)dx = [x^2+x]_0^1 = 1+1 = 2$."
+      "explanation": "$\\displaystyle \\int_0^1 (2x+1)dx = [x^2+x]_0^1 = 1+1 = 2$.",
+      "notion": "Calcul à l’aide des primitives"
     },
     {
-      "id": "q6",
+      "id": "q6b",
       "type": "mcq",
-      "difficulty": "facile",
+      "difficulty": "moyen",
       "category": "Méthode",
-      "prompt": "On calcule $\\displaystyle\\int_0^1\\frac{e^x}{e^x+1}\\,dx$ par changement de variable. Voici les étapes du calcul, dans le désordre :\\begin{enumerate}\\item Écrire $du=e^x\\,dx$ et transformer les bornes en $2$ et $e+1$. \\item Conclure $\\displaystyle\\ln\\left(\\frac{e+1}{2}\\right)$. \\item Obtenir $\\displaystyle\\int_2^{e+1}\\frac{du}{u}$. \\item Poser $u=e^x+1$.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "notion": "Parties et changement de variable",
+      "prompt": "Avec le changement de variable $u=e^x+1$, que devient $\\displaystyle \\int_0^1\\frac{e^x}{e^x+1}\\,dx$ ?",
       "options": [
         {
           "id": "a",
-          "text": "1 → 4 → 3 → 2",
+          "text": "$\\displaystyle \\int_0^1\\frac{du}u$",
           "isCorrect": false
         },
         {
           "id": "b",
-          "text": "1 → 2 → 3 → 4",
+          "text": "$\\displaystyle \\int_1^e\\frac{du}u$",
           "isCorrect": false
         },
         {
           "id": "c",
-          "text": "4 → 1 → 3 → 2",
-          "isCorrect": true
+          "text": "$\\int_2^{e+1}u\\,du$",
+          "isCorrect": false
         },
         {
           "id": "d",
-          "text": "4 → 1 → 2 → 3",
-          "isCorrect": false
+          "text": "$\\displaystyle \\int_2^{e+1}\\frac{du}u$",
+          "isCorrect": true
         }
       ],
-      "explanation": "Le changement de variable fait apparaître la forme $du/u$. Lorsque les bornes sont transformées immédiatement, il n'est pas nécessaire de revenir à la variable $x$."
+      "explanation": "$du=e^x\\,dx$, et les bornes changent aussi : $u(0)=2$ et $u(1)=e+1$. L’intégrale vaut $\\displaystyle \\ln\\frac{e+1}2$."
     },
     {
       "id": "q7",
@@ -145,7 +151,8 @@
       "category": "Propriété",
       "prompt": "Si $f(x) \\le g(x)$ pour tout $x\\in[a;b]$, alors $\\displaystyle\\int_a^b f(x)dx \\le \\int_a^b g(x)dx$.",
       "isTrue": true,
-      "explanation": "C'est la propriété de monotonie de l'intégrale."
+      "explanation": "C'est la propriété de monotonie de l'intégrale.",
+      "notion": "Ordre et théorème de la moyenne"
     },
     {
       "id": "q8",
@@ -175,16 +182,18 @@
           "isCorrect": false
         }
       ],
-      "explanation": "$\\displaystyle \\int \\frac{\\ln x}{x}dx = \\frac12 (\\ln x)^2$, donc $\\displaystyle \\frac12(1^2-0^2)=\\frac12$."
+      "explanation": "$\\displaystyle \\int \\frac{\\ln x}{x}dx = \\frac12 (\\ln x)^2$, donc $\\displaystyle \\frac12(1^2-0^2)=\\frac12$.",
+      "notion": "Calcul à l’aide des primitives"
     },
     {
-      "id": "q9",
+      "id": "q9b",
       "type": "boolean",
       "difficulty": "moyen",
       "category": "Méthode",
-      "prompt": "Pour calculer $\\displaystyle\\int_{0}^{1} x e^{x}\\,dx$, on pose $u=x$, $v'=e^{x}$ dans une intégration par parties.",
-      "isTrue": true,
-      "explanation": "C'est l'exemple classique : $\\displaystyle \\int x e^x dx = x e^x - \\int e^x dx = (x-1)e^x$."
+      "notion": "Parties et changement de variable",
+      "prompt": "Pour calculer $\\int_0^1x\\,e^x\\,dx$ par parties, on pose $u=e^x$ et $v^{\\prime}=x$ : le calcul devient plus simple.",
+      "isTrue": false,
+      "explanation": "On obtiendrait $\\displaystyle \\frac{x^2}2e^x$, qui est plus compliqué. On dérive $x$, qui disparaît, et on primitive $e^x$."
     },
     {
       "id": "q10",
@@ -214,7 +223,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "$\\displaystyle \\mu = \\frac{1}{2-0}\\int_0^2 x dx = \\frac12 \\times 2 = 1$."
+      "explanation": "$\\displaystyle \\mu = \\frac{1}{2-0}\\int_0^2 x dx = \\frac12 \\times 2 = 1$.",
+      "notion": "Ordre et théorème de la moyenne"
     },
     {
       "id": "q11",
@@ -244,7 +254,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "$\\displaystyle \\int_0^\\pi \\sin x dx = [-\\cos x]_0^\\pi = 1-(-1)=2$. $\\sin x\\ge0$ sur $[0,\\pi]$."
+      "explanation": "$\\displaystyle \\int_0^\\pi \\sin x dx = [-\\cos x]_0^\\pi = 1-(-1)=2$. $\\sin x\\ge0$ sur $[0,\\pi]$.",
+      "notion": "Calcul d’aires planes"
     },
     {
       "id": "q12",
@@ -253,7 +264,8 @@
       "category": "Propriété",
       "prompt": "$\\displaystyle \\left|\\int_a^b f(x)dx\\right| \\le \\int_a^b |f(x)|dx$ pour toute fonction continue $f$.",
       "isTrue": true,
-      "explanation": "C'est l'inégalité triangulaire pour les intégrales."
+      "explanation": "C'est l'inégalité triangulaire pour les intégrales.",
+      "notion": "Ordre et théorème de la moyenne"
     },
     {
       "id": "q13",
@@ -283,7 +295,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "L'erreur est à l'étape 3. Correction : Une aire additionne des quantités positives : il faut intégrer $|x^2-1|$ ou découper aux points $-1$ et $1$ en changeant le signe sur l'intervalle central. L'intégrale algébrique compense les zones au-dessus et au-dessous de l'axe. Une aire géométrique exige la valeur absolue de la différence des ordonnées."
+      "explanation": "L'erreur est à l'étape 3. Correction : Une aire additionne des quantités positives : il faut intégrer $|x^2-1|$ ou découper aux points $-1$ et $1$ en changeant le signe sur l'intervalle central. L'intégrale algébrique compense les zones au-dessus et au-dessous de l'axe. Une aire géométrique exige la valeur absolue de la différence des ordonnées.",
+      "notion": "Calcul d’aires planes"
     },
     {
       "id": "q14",
@@ -313,7 +326,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "$|x-1| = 1-x$ sur $[0,1]$, $x-1$ sur $[1,2]$ ; on sépare l'intégrale."
+      "explanation": "$|x-1| = 1-x$ sur $[0,1]$, $x-1$ sur $[1,2]$ ; on sépare l'intégrale.",
+      "notion": "Intégrale d’une fonction continue"
     },
     {
       "id": "q15",
@@ -343,7 +357,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "$\\displaystyle \\int x e^{x^2+1}dx = \\frac12 e^{x^2+1}$, donc $\\displaystyle \\frac12(e^{1+1}-e^{0+1}) = \\frac12(e^2-e)$."
+      "explanation": "$\\displaystyle \\int x e^{x^2+1}dx = \\frac12 e^{x^2+1}$, donc $\\displaystyle \\frac12(e^{1+1}-e^{0+1}) = \\frac12(e^2-e)$.",
+      "notion": "Calcul à l’aide des primitives"
     },
     {
       "id": "q16",
@@ -352,7 +367,8 @@
       "category": "Synthèse",
       "prompt": "Si $F(x)=\\displaystyle\\int_0^x (t^2+1)\\,dt$, alors $F'(x)=x^2+1$.",
       "isTrue": true,
-      "explanation": "La fonction $t\\mapsto t^2+1$ est continue. Le théorème fondamental donne directement la dérivée d'une intégrale à borne variable : $F'(x)=x^2+1$."
+      "explanation": "La fonction $t\\mapsto t^2+1$ est continue. Le théorème fondamental donne directement la dérivée d'une intégrale à borne variable : $F'(x)=x^2+1$.",
+      "notion": "Fonctions définies par une intégrale"
     },
     {
       "id": "q17",
@@ -382,17 +398,18 @@
           "isCorrect": false
         }
       ],
-      "explanation": "La formule est $\\displaystyle V = \\pi \\int_a^b [f(x)]^2 dx$. Ici $f(x)^2 = x$, donc $V = \\pi [x^2/2]_0^1 = \\pi/2$."
+      "explanation": "La formule est $\\displaystyle V = \\pi \\int_a^b [f(x)]^2 dx$. Ici $f(x)^2 = x$, donc $V = \\pi [x^2/2]_0^1 = \\pi/2$.",
+      "notion": "Calcul de volumes"
     },
     {
-      "id": "q18",
+      "id": "q18b",
       "type": "boolean",
       "difficulty": "difficile",
-      "category": "Synthèse",
-      "ambiguity_note": "Confondre aire et volume.",
-      "prompt": "L'aire du domaine sous la courbe $y=\\ln x$ sur $[1;e]$ est $\\displaystyle \\int_1^e \\ln x dx = 1$ (en unités d'aire).",
-      "isTrue": true,
-      "explanation": "$\\displaystyle \\int_1^e \\ln x dx = [x\\ln x - x]_1^e = e - e - (0-1)=1$."
+      "category": "Application",
+      "notion": "Calcul d’aires planes",
+      "prompt": "L’aire comprise entre la courbe de $\\ln$, l’axe des abscisses et les droites $x=\\frac1e$ et $x=1$ est $\\int_{\\frac1e}^1\\ln x\\,dx$.",
+      "isTrue": false,
+      "explanation": "$\\ln x\\le0$ sur $\\left[\\frac1e\\,;1\\right]$, donc cette intégrale est négative. L’aire est $-\\int_{\\frac1e}^1\\ln x\\,dx=1-\\frac2e$."
     },
     {
       "id": "q19",
@@ -422,7 +439,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "$y=\\sqrt{1-x^2}$ est le demi-cercle supérieur, l'intégrale sur $[-1;1]$ est l'aire du demi-disque = $\\pi/2$."
+      "explanation": "$y=\\sqrt{1-x^2}$ est le demi-cercle supérieur, l'intégrale sur $[-1;1]$ est l'aire du demi-disque = $\\pi/2$.",
+      "notion": "Calcul d’aires planes"
     },
     {
       "id": "q20",
@@ -431,7 +449,8 @@
       "category": "Dépassement",
       "prompt": "$\\displaystyle\\lim_{n\\to+\\infty}\\frac1n\\sum_{k=1}^{n}\\left(\\frac{k}{n}\\right)^2=\\frac13$.",
       "isTrue": true,
-      "explanation": "Cette limite est la somme de Riemann de la fonction $f(x)=x^2$ sur $[0,1]$. Elle vaut donc $\\displaystyle \\int_0^1x^2\\,dx=1/3$."
+      "explanation": "Cette limite est la somme de Riemann de la fonction $f(x)=x^2$ sur $[0,1]$. Elle vaut donc $\\displaystyle \\int_0^1x^2\\,dx=1/3$.",
+      "notion": "Sommes de Riemann"
     },
     {
       "id": "q21",
@@ -461,16 +480,18 @@
           "isCorrect": false
         }
       ],
-      "explanation": "$x^{n+1} \\le x^n$ sur $[0;1]$, donc $I_{n+1}\\le I_n$. De plus $\\displaystyle 0\\le I_n \\le \\int_0^1 x^n dx = 1/(n+1) \\to 0$."
+      "explanation": "$x^{n+1} \\le x^n$ sur $[0;1]$, donc $I_{n+1}\\le I_n$. De plus $\\displaystyle 0\\le I_n \\le \\int_0^1 x^n dx = 1/(n+1) \\to 0$.",
+      "notion": "Ordre et théorème de la moyenne"
     },
     {
-      "id": "q22",
+      "id": "q22b",
       "type": "boolean",
       "difficulty": "difficile",
-      "category": "Dépassement",
-      "prompt": "$\\displaystyle\\int_0^1 2x e^{x^2}\\,dx=e-1$.",
-      "isTrue": true,
-      "explanation": "Avec le changement de variable $u=x^2$, on a $du=2x\\,dx$ et les bornes restent $0$ et $1$. L'intégrale devient $\\displaystyle \\int_0^1e^u\\,du=e-1$."
+      "category": "Propriété",
+      "notion": "Fonctions définies par une intégrale",
+      "prompt": "Si $F(x)=\\int_0^{x^2}e^{-t^2}\\,dt$, alors $F^{\\prime}(x)=e^{-x^4}$.",
+      "isTrue": false,
+      "explanation": "La borne est $x^2$ : on dérive une fonction composée. $F^{\\prime}(x)=2x\\,e^{-x^4}$."
     }
   ]
 }

@@ -28,7 +28,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "L'addition combine deux vecteurs de $E$, tandis que la multiplication externe combine un réel et un vecteur. Les axiomes relient ces deux opérations."
+      "explanation": "L'addition combine deux vecteurs de $E$, tandis que la multiplication externe combine un réel et un vecteur. Les axiomes relient ces deux opérations.",
+      "notion": "Espace vectoriel réel"
     },
     {
       "id": "q2",
@@ -37,7 +38,8 @@
       "category": "Propriété",
       "prompt": "$\\mathbb{R}^n$ muni de l'addition et de la multiplication scalaire usuelles est un espace vectoriel réel.",
       "isTrue": true,
-      "explanation": "Les opérations coordonnées par coordonnées vérifient tous les axiomes d'un espace vectoriel réel."
+      "explanation": "Les opérations coordonnées par coordonnées vérifient tous les axiomes d'un espace vectoriel réel.",
+      "notion": "Espace vectoriel réel"
     },
     {
       "id": "q3",
@@ -67,7 +69,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "La multiplication externe distribue l'addition des scalaires : $(\\lambda+\\mu)u=\\lambda u+\\mu u$."
+      "explanation": "La multiplication externe distribue l'addition des scalaires : $(\\lambda+\\mu)u=\\lambda u+\\mu u$.",
+      "notion": "Espace vectoriel réel"
     },
     {
       "id": "q4",
@@ -76,7 +79,8 @@
       "category": "Propriété",
       "prompt": "Tout sous-espace vectoriel $F$ d'un espace vectoriel $E$ contient le vecteur nul de $E$.",
       "isTrue": true,
-      "explanation": "Un sous-espace doit être non vide et stable par multiplication scalaire. Si $u\\in F$, alors $0u=0_E\\in F$."
+      "explanation": "Un sous-espace doit être non vide et stable par multiplication scalaire. Si $u\\in F$, alors $0u=0_E\\in F$.",
+      "notion": "Sous-espaces vectoriels"
     },
     {
       "id": "q5",
@@ -106,16 +110,18 @@
           "isCorrect": false
         }
       ],
-      "explanation": "La stabilité par toutes les combinaisons linéaires de deux vecteurs regroupe la stabilité par addition et par multiplication scalaire."
+      "explanation": "La stabilité par toutes les combinaisons linéaires de deux vecteurs regroupe la stabilité par addition et par multiplication scalaire.",
+      "notion": "Sous-espaces vectoriels"
     },
     {
-      "id": "q6",
+      "id": "q6b",
       "type": "boolean",
       "difficulty": "facile",
       "category": "Propriété",
-      "prompt": "L'intersection de deux sous-espaces vectoriels de $E$ est encore un sous-espace vectoriel de $E$.",
-      "isTrue": true,
-      "explanation": "Le vecteur nul appartient aux deux sous-espaces et toute combinaison linéaire de vecteurs communs reste dans chacun d'eux."
+      "notion": "Sous-espaces vectoriels",
+      "prompt": "La réunion de deux sous-espaces vectoriels de $E$ est toujours un sous-espace vectoriel de $E$.",
+      "isTrue": false,
+      "explanation": "Dans $\\mathbb R^2$, les deux axes sont des sous-espaces, mais $(1\\,;0)+(0\\,;1)$ n’est sur aucun des deux. L’intersection, elle, convient toujours."
     },
     {
       "id": "q7",
@@ -145,7 +151,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "Chaque vecteur possède son propre coefficient réel. L'ensemble de toutes ces combinaisons est l'espace engendré par la famille."
+      "explanation": "Chaque vecteur possède son propre coefficient réel. L'ensemble de toutes ces combinaisons est l'espace engendré par la famille.",
+      "notion": "Combinaisons linéaires et famille génératrice"
     },
     {
       "id": "q8",
@@ -175,7 +182,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "L'espace engendré contient toutes les combinaisons linéaires de la famille et est inclus dans tout sous-espace qui contient cette famille."
+      "explanation": "L'espace engendré contient toutes les combinaisons linéaires de la famille et est inclus dans tout sous-espace qui contient cette famille.",
+      "notion": "Combinaisons linéaires et famille génératrice"
     },
     {
       "id": "q9",
@@ -205,37 +213,39 @@
           "isCorrect": false
         }
       ],
-      "explanation": "$2u+3v=(2,0,2)+(0,3,3)=(2,3,5)$. L'égalité fournit directement les coefficients de la combinaison linéaire."
+      "explanation": "$2u+3v=(2,0,2)+(0,3,3)=(2,3,5)$. L'égalité fournit directement les coefficients de la combinaison linéaire.",
+      "notion": "Combinaisons linéaires et famille génératrice"
     },
     {
-      "id": "q10",
+      "id": "q10b",
       "type": "mcq",
       "difficulty": "moyen",
-      "category": "Méthode",
-      "prompt": "Voici, dans le désordre, les étapes pour montrer qu'une partie $F$ est un sous-espace vectoriel :\\begin{enumerate}\\item Conclure que $F$ est stable par combinaison linéaire, donc que c'est un sous-espace. \\item Vérifier que $0_E\\in F$ ou, au minimum, que $F$ est non vide. \\item Montrer que $\\lambda u+\\mu v$ satisfait encore la condition définissant $F$. \\item Prendre $u,v\\in F$ et $\\lambda,\\mu\\in\\mathbb{R}$.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "category": "Application",
+      "notion": "Sous-espaces vectoriels",
+      "prompt": "Laquelle de ces parties est un sous-espace vectoriel de $\\mathbb R^2$ ?",
       "options": [
         {
           "id": "a",
-          "text": "2 → 4 → 1 → 3",
+          "text": "$\\{(x\\,;y)\\mid x+y=1\\}$",
           "isCorrect": false
         },
         {
           "id": "b",
-          "text": "2 → 4 → 3 → 1",
+          "text": "$\\{(x\\,;y)\\mid x=2y\\}$",
           "isCorrect": true
         },
         {
           "id": "c",
-          "text": "1 → 2 → 3 → 4",
+          "text": "$\\{(x\\,;y)\\mid xy=0\\}$",
           "isCorrect": false
         },
         {
           "id": "d",
-          "text": "4 → 2 → 3 → 1",
+          "text": "$\\{(x\\,;y)\\mid x\\ge0\\}$",
           "isCorrect": false
         }
       ],
-      "explanation": "La preuve doit traiter la non-vacuité puis la stabilité. Énoncer seulement que l'ensemble semble stable ne constitue pas une démonstration."
+      "explanation": "$x+y=1$ ne contient pas le vecteur nul. $(1\\,;0)+(0\\,;1)$ sort de $xy=0$. $-1\\times(1\\,;0)$ sort de $x\\ge0$."
     },
     {
       "id": "q11",
@@ -265,7 +275,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "La relation donne $z=-x-y$, donc $(x,y,z)=x(1,0,-1)+y(0,1,-1)$."
+      "explanation": "La relation donne $z=-x-y$, donc $(x,y,z)=x(1,0,-1)+y(0,1,-1)$.",
+      "notion": "Combinaisons linéaires et famille génératrice"
     },
     {
       "id": "q12",
@@ -295,16 +306,18 @@
           "isCorrect": false
         }
       ],
-      "explanation": "La liberté signifie qu'il n'existe aucune relation linéaire non triviale entre les vecteurs."
+      "explanation": "La liberté signifie qu'il n'existe aucune relation linéaire non triviale entre les vecteurs.",
+      "notion": "Familles libres et familles liées"
     },
     {
-      "id": "q13",
+      "id": "q13b",
       "type": "boolean",
       "difficulty": "moyen",
       "category": "Propriété",
-      "prompt": "Une famille qui contient le vecteur nul est liée.",
-      "isTrue": true,
-      "explanation": "On obtient une relation non triviale en donnant au vecteur nul un coefficient non nul et aux autres vecteurs le coefficient zéro."
+      "notion": "Familles libres et familles liées",
+      "prompt": "Une famille de vecteurs non nuls est toujours libre.",
+      "isTrue": false,
+      "explanation": "$u$ et $2u$ sont non nuls, mais $2u-(2u)=0$ : la famille $(u\\,;2u)$ est liée."
     },
     {
       "id": "q14",
@@ -334,7 +347,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "Une relation $\\alpha u+\\beta v=0$ non triviale permet d'exprimer l'un des vecteurs comme multiple de l'autre, et réciproquement."
+      "explanation": "Une relation $\\alpha u+\\beta v=0$ non triviale permet d'exprimer l'un des vecteurs comme multiple de l'autre, et réciproquement.",
+      "notion": "Familles libres et familles liées"
     },
     {
       "id": "q15",
@@ -364,7 +378,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "L'erreur est à l'étape 2. Correction : Cette conclusion est précisément ce qu'il faut démontrer. Il faut exploiter les coordonnées ou une propriété des vecteurs pour établir que les coefficients sont nuls. Une preuve de liberté doit résoudre la relation linéaire. Supposer directement la nullité des coefficients est un raisonnement circulaire."
+      "explanation": "L'erreur est à l'étape 2. Correction : Cette conclusion est précisément ce qu'il faut démontrer. Il faut exploiter les coordonnées ou une propriété des vecteurs pour établir que les coefficients sont nuls. Une preuve de liberté doit résoudre la relation linéaire. Supposer directement la nullité des coefficients est un raisonnement circulaire.",
+      "notion": "Familles libres et familles liées"
     },
     {
       "id": "q16",
@@ -394,7 +409,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "La génération assure l'existence des coordonnées ; la liberté assure leur unicité."
+      "explanation": "La génération assure l'existence des coordonnées ; la liberté assure leur unicité.",
+      "notion": "Bases, coordonnées et dimension"
     },
     {
       "id": "q17",
@@ -403,7 +419,8 @@
       "category": "Propriété",
       "prompt": "Dans une base donnée, tout vecteur possède une unique famille de coordonnées.",
       "isTrue": true,
-      "explanation": "L'existence vient du caractère générateur de la base et l'unicité de son caractère libre."
+      "explanation": "L'existence vient du caractère générateur de la base et l'unicité de son caractère libre.",
+      "notion": "Bases, coordonnées et dimension"
     },
     {
       "id": "q18",
@@ -433,16 +450,18 @@
           "isCorrect": false
         }
       ],
-      "explanation": "Toutes les bases d'un espace vectoriel de dimension finie ont le même nombre de vecteurs."
+      "explanation": "Toutes les bases d'un espace vectoriel de dimension finie ont le même nombre de vecteurs.",
+      "notion": "Bases, coordonnées et dimension"
     },
     {
-      "id": "q19",
+      "id": "q19b",
       "type": "boolean",
       "difficulty": "difficile",
-      "category": "Synthèse",
-      "prompt": "Dans un espace vectoriel de dimension $n$, toute famille libre de $n$ vecteurs est une base.",
-      "isTrue": true,
-      "explanation": "En dimension $n$, une famille libre ne peut comporter plus de $n$ vecteurs. Lorsqu'elle en comporte exactement $n$, elle est aussi génératrice."
+      "category": "Propriété",
+      "notion": "Bases, coordonnées et dimension",
+      "prompt": "Dans $\\mathbb R^3$, toute famille libre est une base.",
+      "isTrue": false,
+      "explanation": "Une famille libre de deux vecteurs n’engendre qu’un plan. Il en faut trois, car $\\dim\\mathbb R^3=3$."
     },
     {
       "id": "q20",
@@ -473,7 +492,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "Trois vecteurs peuvent être coplanaires ou colinéaires. En dimension $3$, il suffit de prouver leur liberté pour conclure qu'ils forment une base."
+      "explanation": "Trois vecteurs peuvent être coplanaires ou colinéaires. En dimension $3$, il suffit de prouver leur liberté pour conclure qu'ils forment une base.",
+      "notion": "Familles libres et familles liées"
     },
     {
       "id": "q21",
@@ -503,7 +523,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "On résout $a(1,1)+b(1,-1)=(4,2)$, soit $a+b=4$ et $a-b=2$. On obtient $a=3$ et $b=1$."
+      "explanation": "On résout $a(1,1)+b(1,-1)=(4,2)$, soit $a+b=4$ et $a-b=2$. On obtient $a=3$ et $b=1$.",
+      "notion": "Bases, coordonnées et dimension"
     },
     {
       "id": "q22",
@@ -533,7 +554,8 @@
           "isCorrect": false
         }
       ],
-      "explanation": "Tout vecteur de $F$ s'écrit $x(1,0,-1)+y(0,1,-1)$. Les deux générateurs ne sont pas colinéaires, donc ils sont libres et forment une base de dimension $2$."
+      "explanation": "Tout vecteur de $F$ s'écrit $x(1,0,-1)+y(0,1,-1)$. Les deux générateurs ne sont pas colinéaires, donc ils sont libres et forment une base de dimension $2$.",
+      "notion": "Sous-espaces vectoriels"
     }
   ]
 }

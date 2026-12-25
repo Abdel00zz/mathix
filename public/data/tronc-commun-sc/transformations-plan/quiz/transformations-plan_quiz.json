@@ -1,112 +1,596 @@
 {
   "questions": [
     {
-      "id": "q1_fond_homothetie_def",
+      "id": "n1",
       "type": "mcq",
       "difficulty": "facile",
       "category": "Définition",
-      "prompt": "Quelle égalité vectorielle définit correctement l'image $M'$ du point $M$ par l'homothétie $h$ de centre $\\Omega$ et de rapport $k$ ?",
+      "notion": "Homothétie de centre $\\Omega$ et de rapport $k$",
+      "prompt": "$h$ est l’homothétie de centre $\\Omega$ et de rapport $k$. Quelle égalité définit l’image $M^{\\prime}$ de $M$ ?",
       "options": [
-        { "id": "a", "text": "$\\overrightarrow{MM'} = k\\overrightarrow{\\Omega M}$", "isCorrect": false },
-        { "id": "b", "text": "$\\overrightarrow{\\Omega M} = k\\overrightarrow{\\Omega M'}$", "isCorrect": false },
-        { "id": "c", "text": "$\\overrightarrow{\\Omega M'} = k\\overrightarrow{\\Omega M}$", "isCorrect": true },
-        { "id": "d", "text": "$\\overrightarrow{\\Omega M'} = \\overrightarrow{\\Omega M} + k$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$\\overrightarrow{\\Omega M}=k\\overrightarrow{\\Omega M^{\\prime}}$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$\\overrightarrow{MM^{\\prime}}=k\\overrightarrow{\\Omega M}$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\overrightarrow{\\Omega M^{\\prime}}=k\\overrightarrow{\\Omega M}$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$\\overrightarrow{MM^{\\prime}}=k\\overrightarrow{\\Omega M^{\\prime}}$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "L'homothétie dilate ou contracte la distance par rapport au centre absolu $\\Omega$. Le vecteur liant le centre à la nouvelle position ($M'$) est exactement $k$ fois le vecteur initial ($\\Omega M$)."
+      "explanation": "On mesure toujours à partir du centre : de $\\Omega$ à $M$, puis de $\\Omega$ à $M^{\\prime}$."
     },
     {
-      "id": "q2_fond_translation_def",
+      "id": "n2",
       "type": "mcq",
       "difficulty": "facile",
       "category": "Définition",
-      "prompt": "Si un point $M'$ est l'image du point $M$ par la translation de vecteur $\\overrightarrow{u}$, alors on a obligatoirement :",
+      "notion": "Translation et symétries",
+      "prompt": "$M^{\\prime}$ est l’image de $M$ par la translation de vecteur $\\vec u$. Quelle égalité est vraie ?",
       "options": [
-        { "id": "a", "text": "$\\overrightarrow{MM'} = \\overrightarrow{u}$", "isCorrect": true },
-        { "id": "b", "text": "$\\overrightarrow{M'M} = \\overrightarrow{u}$", "isCorrect": false },
-        { "id": "c", "text": "$\\overrightarrow{OM'} = \\overrightarrow{OM} + \\overrightarrow{u}$", "isCorrect": false },
-        { "id": "d", "text": "Le milieu de $[MM']$ est le vecteur $\\overrightarrow{u}$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$\\overrightarrow{MM^{\\prime}}=\\vec u$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$\\overrightarrow{M^{\\prime}M}=\\vec u$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\overrightarrow{OM^{\\prime}}=\\vec u$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$MM^{\\prime}=\\vec u$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "C'est la définition même de la translation : le déplacement point par point est strictement, en longueur, direction et sens, égal au vecteur de la translation."
+      "explanation": "On va de $M$ vers $M^{\\prime}$. La dernière égalité compare une longueur et un vecteur : elle n’a pas de sens."
     },
     {
-      "id": "q3_cons_conservation",
+      "id": "n3",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Définition",
+      "notion": "Translation et symétries",
+      "prompt": "$M^{\\prime}$ est l’image de $M$ par la symétrie centrale de centre $I$. Que sait-on ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$M$ est le milieu de $[IM^{\\prime}]$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$(IM)\\perp(IM^{\\prime})$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$IM^{\\prime}=2IM$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$I$ est le milieu de $[MM^{\\prime}]$",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "$\\overrightarrow{IM^{\\prime}}=-\\overrightarrow{IM}$ : même distance, sens contraire."
+    },
+    {
+      "id": "n4",
+      "type": "boolean",
+      "difficulty": "facile",
+      "category": "Propriété",
+      "notion": "Images de figures et propriétés conservées",
+      "prompt": "Une homothétie de rapport $2$ conserve les angles.",
+      "isTrue": true,
+      "explanation": "Elle agrandit une figure sans la déformer. Les longueurs changent, mais pas les angles."
+    },
+    {
+      "id": "n5",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Propriété",
+      "notion": "Images de figures et propriétés conservées",
+      "prompt": "Quelle transformation \\textbf{ne} conserve \\textbf{pas} les longueurs ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "une translation",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "une homothétie de rapport $3$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "une symétrie axiale",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "une symétrie centrale",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Une homothétie de rapport $3$ multiplie toutes les longueurs par $3$."
+    },
+    {
+      "id": "n6",
+      "type": "boolean",
+      "difficulty": "facile",
+      "category": "Définition",
+      "notion": "Homothétie de centre $\\Omega$ et de rapport $k$",
+      "prompt": "Le rapport d’une homothétie ne peut pas être négatif.",
+      "isTrue": false,
+      "explanation": "Si $k<0$, l’image passe de l’autre côté du centre. Seul $k=0$ est exclu."
+    },
+    {
+      "id": "n7",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Homothétie de centre $\\Omega$ et de rapport $k$",
+      "prompt": "$h$ a pour centre $\\Omega$ et pour rapport $-2$. On sait que $\\Omega M=3$. Où est $M^{\\prime}$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "à $6$ cm de $\\Omega$, du même côté",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "à $6$ cm de $\\Omega$, de l’autre côté",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "à $1{,}5$ cm de $\\Omega$, de l’autre côté",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "à $9$ cm de $\\Omega$, du même côté",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "La distance est multipliée par $\\lvert-2\\rvert=2$. Le signe moins fait changer de côté."
+    },
+    {
+      "id": "n8",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Images de figures et propriétés conservées",
+      "prompt": "Une figure a une aire de $10\\text{ cm}^2$. Quelle est l’aire de son image par une homothétie de rapport $3$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$30\\text{ cm}^2$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$10\\text{ cm}^2$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$60\\text{ cm}^2$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$90\\text{ cm}^2$",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "Les deux dimensions sont multipliées par $3$, donc l’aire est multipliée par $3^2=9$."
+    },
+    {
+      "id": "n9",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Propriété",
+      "notion": "Propriété caractéristique : image d’un vecteur",
+      "prompt": "Une homothétie de rapport $k$ transforme $M$ en $M^{\\prime}$ et $N$ en $N^{\\prime}$. Quelle égalité est vraie ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$\\overrightarrow{M^{\\prime}N^{\\prime}}=k\\overrightarrow{MN}$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$\\overrightarrow{M^{\\prime}N^{\\prime}}=\\overrightarrow{MN}$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\overrightarrow{M^{\\prime}N^{\\prime}}=k^2\\overrightarrow{MN}$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\overrightarrow{MN}=k\\overrightarrow{M^{\\prime}N^{\\prime}}$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "On passe par le centre : $\\overrightarrow{\\Omega N^{\\prime}}-\\overrightarrow{\\Omega M^{\\prime}}=k(\\overrightarrow{\\Omega N}-\\overrightarrow{\\Omega M})$. Le centre disparaît."
+    },
+    {
+      "id": "n10",
       "type": "boolean",
       "difficulty": "moyen",
       "category": "Propriété",
-      "prompt": "L'homothétie et la translation conservent toutes les deux les distances à l'identique (isométries).",
-      "isTrue": false,
-      "explanation": "Seule la translation est une isométrie (conservation parfaite des distances $A'B' = AB$). L'homothétie de rapport $k$ multiplie systématiquement toutes les distances par la valeur absolue $|k|$."
+      "notion": "Propriété caractéristique : image d’un vecteur",
+      "prompt": "Une transformation vérifie $\\overrightarrow{M^{\\prime}N^{\\prime}}=\\overrightarrow{MN}$ pour tous les points $M$ et $N$. C’est une translation.",
+      "isTrue": true,
+      "explanation": "Alors $\\overrightarrow{MM^{\\prime}}=\\overrightarrow{NN^{\\prime}}$ : tous les points se déplacent du même vecteur."
     },
     {
-      "id": "q4_cons_homothetie_negatif",
-      "type": "mcq",
-      "difficulty": "moyen",
-      "category": "Propriété",
-      "prompt": "Que fait géométriquement une homothétie de centre $\\Omega$ et de rapport $k = -2$  ?",
-      "options": [
-        { "id": "a", "text": "Elle divise la figure par deux sans l'inverser.", "isCorrect": false },
-        { "id": "b", "text": "Elle double la taille de la figure en la gardant du même côté de $\\Omega$.", "isCorrect": false },
-        { "id": "c", "text": "Elle double la taille de la figure et la projette symétriquement de l'autre côté de $\\Omega$.", "isCorrect": true },
-        { "id": "d", "text": "Impossible, un rapport d'homothétie ne peut pas être strictement négatif.", "isCorrect": false }
-      ],
-      "explanation": "Le rapport $-2$ a deux effets : le coefficient 2 agrandit les longueurs (valeur absolue $|-2|$), mais le signe moins renverse le sens du vecteur depuis le centre. La figure 'passe de l'autre côté' et est la tête en bas (retournée)."
-    },
-    {
-      "id": "q5_cons_aires",
+      "id": "n11",
       "type": "mcq",
       "difficulty": "moyen",
       "category": "Application",
-      "prompt": "Une figure d'aire $10\\text{ cm}^2$ subit une homothétie de rapport $k = 3$. Quelle sera l'aire de la nouvelle figure ?",
+      "notion": "Images de figures et propriétés conservées",
+      "prompt": "Un cercle a pour rayon $4$. Quel est le rayon de son image par une homothétie de rapport $-\\frac12$ ?",
       "options": [
-        { "id": "a", "text": "$10\\text{ cm}^2$ (l'aire est conservée)", "isCorrect": false },
-        { "id": "b", "text": "$30\\text{ cm}^2$", "isCorrect": false },
-        { "id": "c", "text": "$90\\text{ cm}^2$", "isCorrect": true },
-        { "id": "d", "text": "$100\\text{ cm}^2$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$-2$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$8$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$2$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$1$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Règle fondamentale des aires et volumes : si on multiplie les distances par $k$, les aires sont multipliées par $k^2$ (et les volumes par $k^3$). Donc l'aire devient $10 \\times 3^2 = 90$."
+      "explanation": "Le rayon est multiplié par $\\left\\lvert-\\frac12\\right\\rvert$. Une longueur n’est jamais négative."
     },
     {
-      "id": "q6_maitrise_barycentre",
+      "id": "n12",
       "type": "mcq",
-      "difficulty": "difficile",
-      "category": "Synthèse",
-      "ambiguity_note": "Les élèves doutent des coefficients d'un barycentre après une transformation géométrique.",
-      "prompt": "Si $G$ est le barycentre des points pondérés $(A, 2)$ et $(B, -1)$, et que l'on applique une homothétie $h$ qui transforme $G \\to G'$, $A \\to A'$, $B \\to B'$, alors :",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Homothétie de centre $\\Omega$ et de rapport $k$",
+      "prompt": "Les graduations sont régulières. Quel est le rapport de l’homothétie de centre $\\Omega$ qui transforme $M$ en $M^{\\prime}$ ?",
       "options": [
-        { "id": "a", "text": "$G'$ est le barycentre de $(A', 2)$ et $(B', -1)$", "isCorrect": true },
-        { "id": "b", "text": "$G'$ n'est plus un barycentre car les distances ont changé", "isCorrect": false },
-        { "id": "c", "text": "$G'$ est le barycentre de $(A', 2k)$ et $(B', -1k)$", "isCorrect": false },
-        { "id": "d", "text": "$G'$ bascule au milieu exact des nouveaux points", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$\\frac23$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$\\frac12$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$3$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\frac32$",
+          "isCorrect": true
+        }
       ],
-      "explanation": "L'homothétie conserve intégralement le barycentre avec les **mêmes coefficients exacts** de pondération. C'est une propriété surpuissante : l'équilibre global de la figure géométrique résiste à l'agrandissement ou à la réduction."
+      "explanation": "$\\Omega M=2$ unités et $\\Omega M^{\\prime}=3$ unités, dans le même sens. Le nombre $\\frac12$ compare $MM^{\\prime}$ et $\\Omega M$.",
+      "media": {
+        "src": "data/tronc-commun-sc/transformations-plan/figures/q_rapport.tikz",
+        "alt": "Droite graduée : Ω sur la première graduation, M deux graduations plus loin et M′ trois graduations plus loin que Ω",
+        "position": "bottom",
+        "width": "72%",
+        "aspect": 4.6667
+      }
     },
     {
-      "id": "q7_maitrise_erreur_distance",
+      "id": "n13",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Méthode",
+      "notion": "Propriété caractéristique : image d’un vecteur",
+      "prompt": "$ABCD$ est un parallélogramme de centre $O$. Quelle transformation envoie $A$ sur $C$ et $B$ sur $D$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "la symétrie centrale de centre $O$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "la translation de vecteur $\\overrightarrow{AC}$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "la symétrie d’axe $(BD)$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "l’homothétie de centre $O$ et de rapport $2$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$O$ est le milieu des deux diagonales. La translation de vecteur $\\overrightarrow{AC}$ n’envoie pas $B$ sur $D$.",
+      "media": {
+        "src": "data/tronc-commun-sc/transformations-plan/figures/q_parallelogramme.tikz",
+        "alt": "Parallélogramme ABCD, avec ses deux diagonales qui se coupent en O",
+        "position": "bottom",
+        "width": "58%",
+        "aspect": 1.641
+      }
+    },
+    {
+      "id": "n14",
       "type": "error",
       "difficulty": "difficile",
       "category": "Application",
-      "prompt": "Un cercle $\\mathcal{C}$ de périmètre $10\\pi$ est transformé par l'homothétie de centre $O$ et de rapport $k = -4$. Un élève calcule le nouveau périmètre :\\begin{enumerate}\\item L'élève rappelle que l'homothétie modifie les longueurs selon le rapport. \\item Puisque le périmètre est une somme de distances (longueur 1D), il subit cette même multiplication. \\item L'élève calcule $P' = k \\times P_{initial} = -4 \\times 10\\pi = -40\\pi$. \\item L'élève s'étonne d'un périmètre négatif, ce qui physiquement n'existe pas.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "notion": "Images de figures et propriétés conservées",
+      "prompt": "Un triangle a une aire de $5\\text{ cm}^2$. Un élève cherche l’aire de son image par une homothétie de rapport $-4$ : \\begin{enumerate}\\item les longueurs sont multipliées par $4$ ; \\item l’aire est donc multipliée par $4$ ; \\item il calcule la nouvelle aire.\\end{enumerate} Quelle étape est incorrecte ?",
       "options": [
-        { "id": "a", "text": "Étape 1", "isCorrect": false },
-        { "id": "b", "text": "Étape 2", "isCorrect": false },
-        { "id": "c", "text": "Étape 3", "isCorrect": true },
-        { "id": "d", "text": "Étape 4", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n’est incorrecte",
+          "isCorrect": false
+        }
       ],
-      "explanation": "L'erreur est à l'étape 3. Correction : Les distances et les périmètres sont des longueurs positives stricto sensu, elles sont donc multipliées par la VALEUR ABSOLUE du rapport d'homothétie : $|k| = 4$. Le périmètre vaut $40\\pi$. Le signe moins du rapport ne fait qu'inverser la position des points par rapport au centre. Il n'a aucun impact sur l'imposante taille finale de l'objet, qui elle, grandit positivement de 4 fois son échelle initiale."
+      "explanation": "L’aire est multipliée par $(-4)^2=16$. La nouvelle aire est $80\\text{ cm}^2$, et non $20\\text{ cm}^2$."
     },
     {
-      "id": "q8_depassement_ordre",
+      "id": "n15",
       "type": "mcq",
       "difficulty": "difficile",
-      "category": "Méthode",
-      "prompt": "Voici, dans le désordre, les étapes pour prouver que deux droites $(AB)$ et $(CD)$ sont parallèles à l'aide d'une homothétie :\\begin{enumerate}\\item Identifier une homothétie h (son centre et son rapport) liant les points entre eux. \\item Conclure que (AB) est donc irrémédiablement parallèle à (CD). \\item Prouver formellement que h(A) = C et que h(B) = D (la droite (CD) est l'image de (AB)). \\item Invoquer la propriété de conservation des homothéties : l'image d'une droite est une droite qui lui est strictement parallèle (ou confondue).\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "category": "Synthèse",
+      "notion": "Homothétie de centre $\\Omega$ et de rapport $k$",
+      "prompt": "On sait que $\\overrightarrow{AC}=-\\frac12\\overrightarrow{AB}$. Quel est le rapport de l’homothétie de centre $A$ qui transforme $B$ en $C$ ?",
       "options": [
-        { "id": "a", "text": "1 → 2 → 3 → 4", "isCorrect": false },
-        { "id": "b", "text": "1 → 3 → 2 → 4", "isCorrect": false },
-        { "id": "c", "text": "1 → 3 → 4 → 2", "isCorrect": true },
-        { "id": "d", "text": "3 → 1 → 4 → 2", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$-2$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$-\\frac12$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$\\frac12$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\frac32$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Savoir qu'une transformation génère une ombre géométrique parfaitement parallèle à sa matrice (la droite mère) est une technique de démonstration extrêmement appréciée dans les exercices de Tronc Commun."
+      "explanation": "On écrit « centre vers image » en fonction de « centre vers point » : $\\overrightarrow{AC}=k\\overrightarrow{AB}$. $-2$ transforme $C$ en $B$."
+    },
+    {
+      "id": "n16",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Propriété",
+      "notion": "Images de figures et propriétés conservées",
+      "prompt": "L’image d’une droite par une symétrie axiale est toujours parallèle à cette droite.",
+      "isTrue": false,
+      "explanation": "C’est vrai pour une translation, une symétrie centrale ou une homothétie. Une droite oblique par rapport à l’axe coupe son image sur l’axe."
+    },
+    {
+      "id": "n17",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "notion": "Utiliser une transformation pour résoudre un problème",
+      "prompt": "$A$ est un point fixe. $M$ parcourt un cercle de rayon $r$. Que parcourt le milieu $I$ de $[AM]$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "un cercle de rayon $r$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "un segment de longueur $r$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "un cercle de rayon $\\displaystyle \\frac r2$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "un cercle de centre $A$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$\\overrightarrow{AI}=\\frac12\\overrightarrow{AM}$ : $I$ est l’image de $M$ par l’homothétie de centre $A$ et de rapport $\\frac12$."
+    },
+    {
+      "id": "n18",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "notion": "Propriété caractéristique : image d’un vecteur",
+      "prompt": "Une transformation vérifie $\\overrightarrow{M^{\\prime}N^{\\prime}}=-3\\overrightarrow{MN}$ pour tous les points $M$ et $N$. Quelle est sa nature ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "une homothétie de rapport $-3$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "une translation",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "une symétrie centrale",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "une homothétie de rapport $3$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Le coefficient est constant et différent de $1$ : c’est une homothétie. Une symétrie centrale donnerait $-1$."
+    },
+    {
+      "id": "n19",
+      "type": "error",
+      "difficulty": "difficile",
+      "category": "Application",
+      "notion": "Propriété caractéristique : image d’un vecteur",
+      "prompt": "$A^{\\prime}$ et $B^{\\prime}$ sont les images de $A$ et $B$ par une transformation. On sait que $\\overrightarrow{A^{\\prime}B^{\\prime}}=2\\overrightarrow{AB}$. Un élève écrit : \\begin{enumerate}\\item les vecteurs sont colinéaires ; \\item $(A^{\\prime}B^{\\prime})$ est donc parallèle à $(AB)$ ; \\item la transformation est donc une translation.\\end{enumerate} Quelle étape est incorrecte ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n’est incorrecte",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Une translation donnerait $\\overrightarrow{A^{\\prime}B^{\\prime}}=\\overrightarrow{AB}$. Le coefficient $2$ fait penser à une homothétie de rapport $2$."
+    },
+    {
+      "id": "n20",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Dépassement",
+      "notion": "Homothétie de centre $\\Omega$ et de rapport $k$",
+      "prompt": "Une homothétie de rapport $-1$ est une symétrie centrale.",
+      "isTrue": true,
+      "explanation": "$\\overrightarrow{\\Omega M^{\\prime}}=-\\overrightarrow{\\Omega M}$ : $\\Omega$ est le milieu de $[MM^{\\prime}]$."
+    },
+    {
+      "id": "n21",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Dépassement",
+      "notion": "Images de figures et propriétés conservées",
+      "prompt": "Une maison a un volume de $125\\text{ m}^3$. Quel est le volume de sa maquette à l’échelle $\\frac1{50}$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$0{,}05\\text{ m}^3$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$2{,}5\\text{ m}^3$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$0{,}001\\text{ m}^3$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$0{,}1\\text{ m}^3$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Il y a trois dimensions, donc on divise par $50^3=125\\,000$. On obtient $0{,}001\\text{ m}^3$, c’est-à-dire $1$ litre."
+    },
+    {
+      "id": "n22",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Dépassement",
+      "notion": "Translation et symétries",
+      "prompt": "On suppose $\\vec u\\ne\\vec 0$. Combien de points sont invariants par la translation de vecteur $\\vec u$ ?",
+      "ambiguity_note": "On confond un point invariant et une droite globalement invariante.",
+      "options": [
+        {
+          "id": "a",
+          "text": "un seul",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "aucun",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "tous les points d’une droite",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "tous les points du plan",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$M^{\\prime}=M$ donnerait $\\vec u=\\vec 0$. Une droite dirigée par $\\vec u$ a pour image elle-même, mais chacun de ses points se déplace."
     }
   ]
 }

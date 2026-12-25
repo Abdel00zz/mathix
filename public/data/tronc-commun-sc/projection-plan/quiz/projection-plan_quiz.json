@@ -1,107 +1,575 @@
 {
   "questions": [
     {
-      "id": "q1_fond_def",
+      "id": "n1",
       "type": "mcq",
       "difficulty": "facile",
       "category": "Définition",
-      "prompt": "Comment définit-on la projection d'un point $M$ sur une droite $(D)$ parallèlement à une droite $(\\Delta)$ ?",
+      "notion": "Projection sur une droite parallèlement à une autre",
+      "prompt": "Sur la figure, quel point est le projeté de $M$ sur $(D)$ parallèlement à $(\\Delta)$ ?",
       "options": [
-        { "id": "a", "text": "C'est l'intersection de $(D)$ et de la perpendiculaire à $(D)$ passant par $M$.", "isCorrect": false },
-        { "id": "b", "text": "C'est l'intersection de $(D)$ et de la parallèle à $(\\Delta)$ passant par $M$.", "isCorrect": true },
-        { "id": "c", "text": "C'est l'intersection de $(\\Delta)$ et de la parallèle à $(D)$ passant par $M$.", "isCorrect": false },
-        { "id": "d", "text": "C'est le milieu du segment joignant $M$ à $(D)$.", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$P$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$R$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$S$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$Q$",
+          "isCorrect": true
+        }
       ],
-      "explanation": "La définition géométrique est très précise : on trace la droite parallèle à $(\\Delta)$ passant par le point $M$, et on regarde où elle coupe la droite $(D)$ sur laquelle on projette. La projection n'est perpendiculaire que si $(D)$ et $(\\Delta)$ sont perpendiculaires (projection orthogonale)."
+      "explanation": "On trace la parallèle à $(\\Delta)$ qui passe par $M$. Elle coupe $(D)$ au projeté. $R$ est le projeté orthogonal.",
+      "media": {
+        "src": "data/tronc-commun-sc/projection-plan/figures/q_projete.tikz",
+        "alt": "Une droite (D) horizontale, une droite (Δ) oblique, un point M au-dessus de (D) et quatre points P, Q, R, S sur (D)",
+        "position": "bottom",
+        "width": "72%",
+        "aspect": 1.6596
+      }
     },
     {
-      "id": "q2_fond_point_sur_droite",
+      "id": "n2",
       "type": "boolean",
       "difficulty": "facile",
-      "category": "Définition",
-      "prompt": "Si le point $M$ appartient déjà à la droite $(D)$, sa projection sur $(D)$ parallèlement à $(\\Delta)$ est le point $M$ lui-même.",
+      "category": "Propriété",
+      "notion": "Projection sur une droite parallèlement à une autre",
+      "prompt": "Si $M$ est un point de $(D)$, son projeté sur $(D)$ est $M$.",
       "isTrue": true,
-      "explanation": "Puisque $M$ est sur $(D)$, la droite parallèle à $(\\Delta)$ passant par $M$ coupe $(D)$... exactement en $M$ ! On dit que les points de $(D)$ sont invariants par cette projection."
+      "explanation": "La parallèle à $(\\Delta)$ qui passe par $M$ coupe $(D)$ en $M$. Ce point ne bouge pas."
     },
     {
-      "id": "q3_cons_thales_vect",
+      "id": "n3",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Définition",
+      "notion": "Projection sur une droite parallèlement à une autre",
+      "prompt": "Quand dit-on qu’une projection sur $(D)$ est orthogonale ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "quand $(\\Delta)$ est parallèle à $(D)$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "quand $(\\Delta)$ est perpendiculaire à $(D)$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "quand $(D)$ est horizontale",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "quand $M$ est au-dessus de $(D)$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "On descend alors « à angle droit » sur $(D)$. La position de $(D)$ sur la feuille ne compte pas."
+    },
+    {
+      "id": "n4",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Propriété",
+      "notion": "Conservation du coefficient de colinéarité",
+      "prompt": "$I$ est le milieu de $[AB]$. $A^{\\prime}$, $B^{\\prime}$ et $I^{\\prime}$ sont leurs projetés sur $(D)$. Que sait-on de $I^{\\prime}$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "c’est le point $I$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "il est plus près de $A^{\\prime}$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "c’est le milieu de $[A^{\\prime}B^{\\prime}]$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "on ne peut rien dire",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$\\overrightarrow{AI}=\\frac12\\overrightarrow{AB}$ donne $\\overrightarrow{A^{\\prime}I^{\\prime}}=\\frac12\\overrightarrow{A^{\\prime}B^{\\prime}}$ : la projection garde les milieux."
+    },
+    {
+      "id": "n5",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Définition",
+      "notion": "Théorème de Thalès",
+      "prompt": "$(MN)$ est parallèle à $(BC)$. Quelle égalité est vraie ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$\\displaystyle \\frac{AM}{AB}=\\frac{AN}{NC}$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$\\displaystyle \\frac{AM}{MB}=\\frac{AN}{AC}$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\displaystyle \\frac{AM}{AB}=\\frac{AC}{AN}$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\displaystyle \\frac{AM}{AB}=\\frac{AN}{AC}$",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "On compare la même chose des deux côtés : le morceau qui part de $A$, divisé par le côté entier.",
+      "media": {
+        "src": "data/tronc-commun-sc/projection-plan/figures/q_thales.tikz",
+        "alt": "Triangle ABC, avec M sur [AB], N sur [AC] et (MN) parallèle à (BC)",
+        "position": "bottom",
+        "width": "50%",
+        "aspect": 1.4419
+      }
+    },
+    {
+      "id": "n6",
+      "type": "boolean",
+      "difficulty": "facile",
+      "category": "Propriété",
+      "notion": "Conservation du coefficient de colinéarité",
+      "prompt": "Une projection garde toujours les longueurs.",
+      "isTrue": false,
+      "explanation": "La longueur change selon l’inclinaison du segment. La projection garde les \\textbf{rapports} sur une même droite."
+    },
+    {
+      "id": "n7",
       "type": "mcq",
       "difficulty": "moyen",
       "category": "Propriété",
-      "prompt": "Soit $p$ une projection dans le plan. Si les vecteurs vérifient $\\overrightarrow{AB} = 3\\overrightarrow{CD}$, quelle relation lie leurs projetés $A', B', C'$ et $D'$ ?",
+      "notion": "Conservation du coefficient de colinéarité",
+      "prompt": "On sait que $\\overrightarrow{AB}=3\\overrightarrow{CD}$. Quelle égalité vérifient les projetés ?",
       "options": [
-        { "id": "a", "text": "$\\overrightarrow{A'B'} = -3\\overrightarrow{C'D'}$", "isCorrect": false },
-        { "id": "b", "text": "$\\overrightarrow{A'B'} = 3\\overrightarrow{C'D'}$", "isCorrect": true },
-        { "id": "c", "text": "$\\overrightarrow{A'B'} = \\dfrac{1}{3}\\overrightarrow{C'D'}$", "isCorrect": false },
-        { "id": "d", "text": "Les vecteurs projetés ne sont plus forcément colinéaires.", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$\\overrightarrow{A^{\\prime}B^{\\prime}}=3\\overrightarrow{C^{\\prime}D^{\\prime}}$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$\\overrightarrow{A^{\\prime}B^{\\prime}}=\\frac13\\overrightarrow{C^{\\prime}D^{\\prime}}$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\overrightarrow{A^{\\prime}B^{\\prime}}=-3\\overrightarrow{C^{\\prime}D^{\\prime}}$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\overrightarrow{A^{\\prime}B^{\\prime}}=\\overrightarrow{C^{\\prime}D^{\\prime}}$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "C'est le sommet de ce chapitre : le théorème de Thalès vectoriel stipule que la projection \\textbf{conserve le coefficient de colinéarité}. Le coefficient scalaire (ici 3) reste parfaitement identique après la projection."
+      "explanation": "La projection conserve le coefficient de colinéarité, avec son signe."
     },
     {
-      "id": "q4_cons_conservation",
+      "id": "n8",
       "type": "mcq",
-      "difficulty": "moyen",
-      "category": "Propriété",
-      "prompt": "Laquelle de ces propriétés géométriques N'EST PAS systématiquement conservée par la projection ?",
-      "options": [
-        { "id": "a", "text": "L'alignement des points", "isCorrect": false },
-        { "id": "b", "text": "Le milieu d'un segment", "isCorrect": false },
-        { "id": "c", "text": "La longueur d'un segment", "isCorrect": true },
-        { "id": "d", "text": "Le barycentre approché", "isCorrect": false }
-      ],
-      "explanation": "La projection conserve l'alignement, le milieu et les barycentres (propriété fondamentale de conservation de la colinéarité). En revanche, l'ombre projetée d'un segment sur un mur oblique n'a absolument aucune raison de mesurer la même longueur que le segment d'origine !"
-    },
-    {
-      "id": "q5_cons_milieu_proj",
-      "type": "error",
       "difficulty": "moyen",
       "category": "Application",
-      "prompt": "Soient $A', B'$ et $I'$ les projetés respectifs de $A, B$ et $I$ sur une droite $(D)$ parallèlement à $(\\Delta)$. Un élève justifie que $I'$ est le milieu de $[A'B']$ sachant que $I$ est le milieu de $[AB]$ :\\begin{enumerate}\\item L'élève écrit la définition vectorielle du milieu : $\\overrightarrow{AI} = \\overrightarrow{IB}$. \\item L'élève utilise le théorème de Thalès sous sa forme vectorielle de conservation. \\item Puisque l'égalité vectorielle stipulait un coefficient $k=1$, la projection donne directement $\\overrightarrow{A'I'} = \\overrightarrow{I'B'}$. \\item L'élève conclut : la projection conserve les longueurs, d'où $A'I' = I'B'$, faisant de $I'$ un milieu.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "notion": "Théorème de Thalès",
+      "prompt": "$(MN)\\parallel(BC)$, $M\\in[AB]$ et $N\\in[AC]$. $AM=2$, $AB=5$ et $AC=10$. Combien vaut $AN$ ?",
       "options": [
-        { "id": "a", "text": "Étape 1", "isCorrect": false },
-        { "id": "b", "text": "Étape 2", "isCorrect": false },
-        { "id": "c", "text": "Étape 3", "isCorrect": false },
-        { "id": "d", "text": "Étape 4", "isCorrect": true }
+        {
+          "id": "a",
+          "text": "$7$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$25$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$4$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$\\displaystyle \\frac{20}3$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "L'erreur est à l'étape 4. Correction : L'égalité de longueur ne désigne pas un milieu sans alignement, et la vraie erreur est d'affirmer que la 'projection conserve les longueurs'. Le milieu est conservé grâce au THÉORÈME DE THALÈS VECTORIEL (conservation des coefficients), jamais grâce aux longueurs brutes. Affirmer que la projection conserve les longueurs est la faute conceptuelle la plus grave du chapitre."
+      "explanation": "$\\displaystyle \\frac{AN}{10}=\\frac25$, donc $AN=4$. Ajouter $2$ ou $5$ aux longueurs ne garde pas les rapports."
     },
     {
-      "id": "q6_maitrise_barycentre",
+      "id": "n9",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Théorème de Thalès",
+      "prompt": "$(MN)\\parallel(BC)$, $M\\in[AB]$ et $N\\in[AC]$. $AM=3$, $MB=2$ et $MN=6$. Combien vaut $BC$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$10$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$4$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$9$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$3{,}6$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$AB=3+2=5$, puis $\\displaystyle \\frac{MN}{BC}=\\frac{AM}{AB}=\\frac35$. On trouve $9$ si on utilise $\\frac32$, donc $MB$ au lieu de $AB$."
+    },
+    {
+      "id": "n10",
+      "type": "boolean",
+      "difficulty": "moyen",
+      "category": "Propriété",
+      "notion": "Projection sur une droite parallèlement à une autre",
+      "prompt": "Deux points différents ont toujours deux projetés différents.",
+      "isTrue": false,
+      "explanation": "Si $(AB)$ est parallèle à $(\\Delta)$, les points $A$ et $B$ ont le même projeté."
+    },
+    {
+      "id": "n11",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Méthode",
+      "notion": "Conservation du coefficient de colinéarité",
+      "prompt": "On veut partager un segment $[AB]$ en trois parts égales, sans le mesurer. Que fait-on d’abord ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "on trace trois fois la médiatrice de $[AB]$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "on trace le cercle de diamètre $[AB]$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "on partage un angle droit en trois angles égaux",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "on reporte trois longueurs égales sur une demi-droite d’origine $A$",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "On joint ensuite le dernier point à $B$, puis on trace des parallèles : la projection garde les parts égales."
+    },
+    {
+      "id": "n12",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Propriété",
+      "notion": "Réciproque du théorème de Thalès",
+      "prompt": "Que faut-il vérifier pour montrer que $(MN)\\parallel(BC)$ avec la réciproque de Thalès ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "seulement $\\displaystyle \\frac{AM}{AB}=\\frac{AN}{AC}$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$\\displaystyle \\frac{AM}{AB}=\\frac{AN}{AC}$ et le même ordre des points",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "seulement $AM=AN$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\displaystyle \\frac{AM}{MB}=\\frac{AC}{AN}$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Les points $A$, $M$, $B$ et les points $A$, $N$, $C$ doivent être dans le même ordre."
+    },
+    {
+      "id": "n13",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Conservation du coefficient de colinéarité",
+      "prompt": "Sur l’axe $(D)$, $A^{\\prime}$ a pour abscisse $1$ et $B^{\\prime}$ a pour abscisse $7$. On sait que $\\overrightarrow{AM}=\\frac23\\overrightarrow{AB}$. Quelle est l’abscisse de $M^{\\prime}$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$4$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$5$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$\\displaystyle \\frac{14}3$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$3$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$\\overrightarrow{A^{\\prime}M^{\\prime}}=\\frac23\\overrightarrow{A^{\\prime}B^{\\prime}}$ et $\\frac23\\times6=4$. On part de $1$ : $1+4=5$."
+    },
+    {
+      "id": "n14",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "notion": "Conservation du coefficient de colinéarité",
+      "prompt": "$(AB)$ est parallèle à $(\\Delta)$. Que peut-on dire des projetés $A^{\\prime}$ et $B^{\\prime}$ sur $(D)$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$A^{\\prime}B^{\\prime}=AB$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "ils n’existent pas",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$A^{\\prime}B^{\\prime}=2AB$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "ils sont confondus",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "La même parallèle à $(\\Delta)$ passe par $A$ et par $B$. Elle coupe $(D)$ en un seul point."
+    },
+    {
+      "id": "n15",
+      "type": "error",
+      "difficulty": "difficile",
+      "category": "Application",
+      "notion": "Théorème de Thalès",
+      "prompt": "$(MN)\\parallel(BC)$, $M\\in[AB]$, $N\\in[AC]$, $AM=2$, $MB=3$ et $BC=10$. Un élève calcule $MN$ : \\begin{enumerate}\\item $\\displaystyle \\frac{AM}{AB}=\\frac{MN}{BC}$ ; \\item $\\displaystyle \\frac{AM}{AB}=\\frac23$ ; \\item il en déduit $MN$ avec un produit en croix.\\end{enumerate} Quelle étape est incorrecte ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n’est incorrecte",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$AB=AM+MB=5$, donc le rapport est $\\frac25$ et $MN=4$. $\\frac23$ compare $AM$ et $MB$."
+    },
+    {
+      "id": "n16",
       "type": "boolean",
       "difficulty": "difficile",
       "category": "Synthèse",
-      "ambiguity_note": "Un barycentre peut paraître complexe, mais la conservation est totale.",
-      "prompt": "Si $G$ vérifie l'égalité $2\\overrightarrow{GA} + 3\\overrightarrow{GB} = \\overrightarrow{0}$, alors ses projetés vérifient l'égalité $2\\overrightarrow{G'A'} + 3\\overrightarrow{G'B'} = \\overrightarrow{0}$.",
-      "isTrue": true,
-      "explanation": "C'est l'application suprême du principe de conservation du barycentre. La projection préserve la colinéarité et les sommes vectorielles, tous les coefficients (poids barycentriques) sont intacts devant les vecteurs transformés."
+      "notion": "Réciproque du théorème de Thalès",
+      "prompt": "$M\\in(AB)$ et $N\\in(AC)$. Si $\\displaystyle \\frac{AM}{AB}=\\frac{AN}{AC}$, alors $(MN)$ est toujours parallèle à $(BC)$.",
+      "ambiguity_note": "M et N peuvent être de part et d’autre de A : l’égalité des longueurs ne le voit pas.",
+      "isTrue": false,
+      "explanation": "Si $M\\in[AB]$ et si $N$ est de l’autre côté de $A$, l’égalité peut être vraie sans parallélisme."
     },
     {
-      "id": "q7_maitrise_point_confondu",
+      "id": "n17",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "notion": "Théorème de Thalès",
+      "prompt": "Un piquet de $1{,}5$ m a une ombre de $2$ m. Au même moment, l’ombre d’un arbre mesure $12$ m. Quelle est la hauteur de l’arbre ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$9$ m",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$16$ m",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$11{,}5$ m",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$8$ m",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Les rayons du soleil sont parallèles : $\\displaystyle \\frac h{12}=\\frac{1{,}5}2$, donc $h=9$. On trouve $16$ avec le rapport inverse."
+    },
+    {
+      "id": "n18",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "notion": "Réciproque du théorème de Thalès",
+      "prompt": "Dans un triangle, la droite qui passe par les milieux de deux côtés est parallèle au troisième.",
+      "isTrue": true,
+      "explanation": "Les deux rapports valent $\\frac12$ et les points sont dans le même ordre : on applique la réciproque de Thalès."
+    },
+    {
+      "id": "n19",
+      "type": "error",
+      "difficulty": "difficile",
+      "category": "Application",
+      "notion": "Réciproque du théorème de Thalès",
+      "prompt": "$M\\in[AB]$ et $N\\in[AC]$, avec $AM=3$, $AB=4$, $AN=6$ et $AC=9$. Un élève écrit : \\begin{enumerate}\\item $\\displaystyle \\frac{AM}{AB}=\\frac34=0{,}75$ ; \\item $\\displaystyle \\frac{AN}{AC}=\\frac23\\approx0{,}67$ ; \\item ces nombres sont proches, donc $(MN)\\parallel(BC)$.\\end{enumerate} Quelle étape est incorrecte ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n’est incorrecte",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Il faut des rapports \\textbf{égaux}. Ici $\\frac34\\ne\\frac23$ : les droites ne sont pas parallèles."
+    },
+    {
+      "id": "n20",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Dépassement",
+      "notion": "Conservation du coefficient de colinéarité",
+      "prompt": "Si $2\\overrightarrow{GA}+3\\overrightarrow{GB}=\\vec 0$, alors $2\\overrightarrow{G^{\\prime}A^{\\prime}}+3\\overrightarrow{G^{\\prime}B^{\\prime}}=\\vec 0$.",
+      "isTrue": true,
+      "explanation": "$\\overrightarrow{GA}=-\\frac32\\overrightarrow{GB}$, et la projection conserve ce coefficient."
+    },
+    {
+      "id": "n21",
       "type": "mcq",
       "difficulty": "difficile",
       "category": "Dépassement",
-      "prompt": "Que se passe-t-il si la droite $(AB)$ est strictement parallèle à la droite de direction $(\\Delta)$ lors d'une projection sur $(D)$ ?",
+      "notion": "Théorème de Thalès",
+      "prompt": "$(MN)\\parallel(BC)$ et $AM=\\frac13AB$. Quelle fraction de l’aire de $ABC$ représente l’aire de $AMN$ ?",
       "options": [
-        { "id": "a", "text": "Les projetés $A'$ et $B'$ sont infiniment éloignés.", "isCorrect": false },
-        { "id": "b", "text": "Les projetés $A'$ et $B'$ sont confondus au même point sur $(D)$.", "isCorrect": true },
-        { "id": "c", "text": "Le coefficient de colinéarité s'inverse.", "isCorrect": false },
-        { "id": "d", "text": "La projection de Thalès vectoriel devient fausse.", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$\\frac13$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$\\frac16$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\frac19$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$\\frac23$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Magnifique cas limite géométrique. Si le segment $[AB]$ est lui-même parallèle à la direction de projection, les parallèles tracées depuis $A$ et $B$ pour aller chercher la droite $(D)$ sont exactement la SUR MÊME DROITE. Ainsi, le rayon de projection commun frappe $(D)$ en un unique point. Le projeté de tout le segment est \"écrasé\" en un point. Le coefficient est alors $k=0$ pour $\\overrightarrow{A'B'} = \\overrightarrow{0}$."
+      "explanation": "La base et la hauteur sont toutes les deux multipliées par $\\frac13$ : l’aire est multipliée par $\\frac13\\times\\frac13$."
     },
     {
-      "id": "q8_depassement_ordre",
+      "id": "n22",
       "type": "mcq",
       "difficulty": "difficile",
-      "category": "Méthode",
-      "prompt": "Un élève utilise une projection pour prouver qu'une droite passe par le milieu d'un segment. Voici ses étapes, dans le désordre :\\begin{enumerate}\\item Identifier une droite de réception (D) et une direction de projection (Δ) connues du contexte. \\item Affirmer que I' est le milieu de [A'B'] en vertu de la conservation du milieu par la projection affine. \\item Réaliser la projection de A, I, B parallèlement à (Δ) menant à leurs projetés A', I', B'. \\item Trouver un segment original [AB] admettant un milieu connu I.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "category": "Dépassement",
+      "notion": "Réciproque du théorème de Thalès",
+      "prompt": "$M\\in[AB]$ avec $AM=4$ et $AB=6$, et $AC=9$. Où placer $N$ sur $[AC]$ pour avoir $(MN)\\parallel(BC)$ ?",
       "options": [
-        { "id": "a", "text": "4 → 1 → 3 → 2", "isCorrect": false },
-        { "id": "b", "text": "1 → 4 → 3 → 2", "isCorrect": true },
-        { "id": "c", "text": "1 → 2 → 3 → 4", "isCorrect": false },
-        { "id": "d", "text": "1 → 4 → 2 → 3", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "à $7$ cm de $A$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "à $4$ cm de $A$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "à $3$ cm de $A$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "à $6$ cm de $A$",
+          "isCorrect": true
+        }
       ],
-      "explanation": "Toute démonstration nécessitant d'affirmer un nouveau milieu par projection nécessite un repérage préalable des deux droites clés (D et $\\Delta$), le segment-source et son milieu, puis l'application du théorème."
+      "explanation": "$\\displaystyle \\frac{AN}9=\\frac46$, donc $AN=6$. $3$ cm est la distance de $N$ à $C$."
     }
   ]
 }

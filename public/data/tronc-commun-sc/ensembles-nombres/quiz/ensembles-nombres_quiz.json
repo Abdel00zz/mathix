@@ -1,187 +1,582 @@
 {
   "questions": [
     {
-      "id": "q1_fond_inclusions",
+      "id": "n1",
       "type": "mcq",
       "difficulty": "facile",
       "category": "Définition",
-      "prompt": "Quelle est la bonne chaîne d'inclusions pour les ensembles de nombres ?",
+      "notion": "Ensembles $\\mathbb N$, $\\mathbb Z$, $\\mathbb D$, $\\mathbb Q$ et $\\mathbb R$",
+      "prompt": "Quelle suite d’inclusions est correcte ?",
       "options": [
-        { "id": "a", "text": "$\\mathbb{Z} \\subset \\mathbb{N} \\subset \\mathbb{D} \\subset \\mathbb{R} \\subset \\mathbb{Q}$", "isCorrect": false },
-        { "id": "b", "text": "$\\mathbb{N} \\subset \\mathbb{D} \\subset \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R}$", "isCorrect": false },
-        { "id": "c", "text": "$\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{D} \\subset \\mathbb{Q} \\subset \\mathbb{R}$", "isCorrect": true },
-        { "id": "d", "text": "$\\mathbb{Q} \\subset \\mathbb{D} \\subset \\mathbb{Z} \\subset \\mathbb{N} \\subset \\mathbb{R}$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$\\mathbb Z\\subset\\mathbb N\\subset\\mathbb D\\subset\\mathbb Q\\subset\\mathbb R$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$\\mathbb N\\subset\\mathbb D\\subset\\mathbb Z\\subset\\mathbb Q\\subset\\mathbb R$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\mathbb N\\subset\\mathbb Z\\subset\\mathbb D\\subset\\mathbb Q\\subset\\mathbb R$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$\\mathbb N\\subset\\mathbb Z\\subset\\mathbb Q\\subset\\mathbb D\\subset\\mathbb R$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "L'ordre strict des ensembles, du plus petit (entiers naturels) au plus grand (réels) est $\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{D} \\subset \\mathbb{Q} \\subset \\mathbb{R}$."
+      "explanation": "Un entier est un décimal, un décimal est un quotient d’entiers, et un quotient d’entiers est un réel."
     },
     {
-      "id": "q2_fond_classification",
-      "type": "mcq",
+      "id": "n2",
+      "type": "boolean",
       "difficulty": "facile",
       "category": "Définition",
-      "prompt": "À quel ensemble appartient le nombre $-7$ (comme plus petit ensemble) ?",
-      "options": [
-        { "id": "a", "text": "$\\mathbb{N}$", "isCorrect": false },
-        { "id": "b", "text": "$\\mathbb{Z}$", "isCorrect": true },
-        { "id": "c", "text": "$\\mathbb{D}$", "isCorrect": false },
-        { "id": "d", "text": "$\\mathbb{Q}$", "isCorrect": false }
-      ],
-      "explanation": "$-7$ est un entier négatif. Il n'appartient pas à $\\mathbb{N}$ (entiers naturels, positifs). Le plus petit ensemble le contenant est donc $\\mathbb{Z}$ (entiers relatifs)."
+      "notion": "Ensembles $\\mathbb N$, $\\mathbb Z$, $\\mathbb D$, $\\mathbb Q$ et $\\mathbb R$",
+      "prompt": "Le nombre $\\frac13$ est un nombre décimal.",
+      "isTrue": false,
+      "explanation": "$\\frac13=0{,}333\\ldots$ ne s’arrête jamais. Aucune fraction de dénominateur $10^n$ ne lui est égale."
     },
     {
-      "id": "q3_fond_decimaux",
+      "id": "n3",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Propriété",
+      "notion": "Racines carrées",
+      "prompt": "Pour $a\\ge0$ et $b\\ge0$, à quoi est égal $\\sqrt a\\times\\sqrt b$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$\\sqrt{a+b}$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$ab$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$a\\sqrt b$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\sqrt{ab}$",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "Le carré de $\\sqrt a\\times\\sqrt b$ est $ab$, et ce nombre est positif : c’est donc $\\sqrt{ab}$."
+    },
+    {
+      "id": "n4",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Propriété",
+      "notion": "Puissances d’exposant entier",
+      "prompt": "Pour $a\\ne0$, à quoi est égal $a^m\\times a^n$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$a^{m+n}$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$a^{mn}$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$(2a)^{m+n}$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$a^{m-n}$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "On écrit $m$ facteurs, puis $n$ facteurs : il y en a $m+n$. Le produit $mn$ correspond à $\\left(a^m\\right)^n$."
+    },
+    {
+      "id": "n5",
       "type": "boolean",
       "difficulty": "facile",
       "category": "Propriété",
-      "prompt": "Le nombre $\\displaystyle \\frac{1}{3}$ est un nombre décimal.",
-      "isTrue": false,
-      "explanation": "Faux. Un nombre décimal (dans $\\mathbb{D}$) s'écrit sous la forme $\\displaystyle \\frac{a}{10^n}$. Si on fait la division usuelle $1 \\div 3$, on obtient $0{,}333\\dots$ avec une infinité de chiffres, ce qui n'est pas décimal. Il appartient à $\\mathbb{Q} \\setminus \\mathbb{D}$."
+      "notion": "Identités remarquables",
+      "prompt": "Pour tous réels $a$ et $b$, $(a-b)^2=(b-a)^2$.",
+      "isTrue": true,
+      "explanation": "$b-a$ est l’opposé de $a-b$, et deux nombres opposés ont le même carré."
     },
     {
-      "id": "q4_fond_racine_signe",
-      "type": "boolean",
+      "id": "n6",
+      "type": "mcq",
       "difficulty": "facile",
       "category": "Définition",
-      "prompt": "Le résultat de $\\sqrt{x}$ peut être négatif si $x>0$.",
-      "isTrue": false,
-      "explanation": "Par définition fondamentale, la racine carrée d'un réel positif est **l'unique** réel **positif** dont le carré est $x$. $\\sqrt{x}$ est donc toujours supérieur ou égal à zéro."
+      "notion": "Écriture scientifique",
+      "prompt": "Quel nombre est en écriture scientifique ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$0{,}15\\times10^4$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$35\\times10^2$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$7{,}23\\times10^{-3}$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$50{,}7\\times10^1$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Le premier facteur doit avoir un seul chiffre non nul avant la virgule."
     },
     {
-      "id": "q5_cons_fraction_add",
-      "type": "error",
+      "id": "n7",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Opérations sur les nombres rationnels",
+      "prompt": "Que vaut $\\frac56-\\frac34\\times\\frac23$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$\\frac13$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$\\frac1{18}$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\frac43$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\frac1{12}$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "La multiplication passe avant : $\\frac34\\times\\frac23=\\frac12$, puis $\\frac56-\\frac36=\\frac13$. On trouve $\\frac1{18}$ si on soustrait d’abord."
+    },
+    {
+      "id": "n8",
+      "type": "mcq",
       "difficulty": "moyen",
       "category": "Méthode",
-      "prompt": "On cherche à calculer $A = \\dfrac{3}{4} + \\dfrac{5}{6}$. Un élève rédige cette addition de fractions :\\begin{enumerate}\\item On cherche un dénominateur commun : le PPCM de 4 et 6 est 12. \\item On récrit chaque fraction avec ce dénominateur : $\\dfrac{3 \\times 3}{12} + \\dfrac{5 \\times 2}{12}$. \\item On additionne numérateurs et dénominateurs : $\\dfrac{9+10}{12+12} = \\dfrac{19}{24}$. \\item La fraction finale est rendue irréductible.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "notion": "Ensembles $\\mathbb N$, $\\mathbb Z$, $\\mathbb D$, $\\mathbb Q$ et $\\mathbb R$",
+      "prompt": "$\\frac7{40}$ est une fraction irréductible. Pourquoi est-ce un nombre décimal ?",
       "options": [
-        { "id": "a", "text": "Étape 1", "isCorrect": false },
-        { "id": "b", "text": "Étape 2", "isCorrect": false },
-        { "id": "c", "text": "Étape 3", "isCorrect": true },
-        { "id": "d", "text": "Étape 4", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "car $7$ est premier",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "car $40$ est un multiple de $10$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "car la fraction est irréductible",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "car $40=2^3\\times5$",
+          "isCorrect": true
+        }
       ],
-      "explanation": "L'erreur est à l'étape 3. Correction : On n'additionne JAMAIS les dénominateurs ! La bonne méthode est d'additionner les numérateurs sur un dénominateur qui reste inchangé : $\\dfrac{19}{12}$. L'addition horizontale des dénominateurs est l'erreur la plus persistante. Pensez au fait que 3 quarts plus 5 sixièmes restent des parts, on n'ajoute pas les \"types\" de parts entre eux."
+      "explanation": "Le dénominateur ne contient que des facteurs $2$ et $5$. Être un multiple de $10$ ne suffit pas : $\\frac7{30}$ n’est pas décimal."
     },
     {
-      "id": "q6_cons_racine_prod",
+      "id": "n9",
       "type": "mcq",
       "difficulty": "moyen",
       "category": "Application",
-      "prompt": "Quelle est la forme simplifiée de $\\sqrt{75}$ ?",
+      "notion": "Racines carrées",
+      "prompt": "Que vaut $\\sqrt{12}+\\sqrt{27}$ ?",
       "options": [
-        { "id": "a", "text": "$7\\sqrt{5}$", "isCorrect": false },
-        { "id": "b", "text": "$3\\sqrt{5}$", "isCorrect": false },
-        { "id": "c", "text": "$5\\sqrt{3}$", "isCorrect": true },
-        { "id": "d", "text": "$25\\sqrt{3}$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$\\sqrt{39}$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$5\\sqrt3$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$13\\sqrt3$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$5\\sqrt6$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Pour simplifier, on décompose : $75 = 25 \\times 3$. Puisque $\\sqrt{a \\times b} = \\sqrt{a} \\times \\sqrt{b}$, on obtient $\\sqrt{25} \\times \\sqrt{3} = 5\\sqrt{3}$."
+      "explanation": "$\\sqrt{12}=2\\sqrt3$ et $\\sqrt{27}=3\\sqrt3$. On ajoute ensuite les coefficients."
     },
     {
-      "id": "q7_cons_puissance",
+      "id": "n10",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Puissances d’exposant entier",
+      "prompt": "Que vaut $3^6\\times3^{-4}$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$3^{10}$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$9$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$3^{-24}$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$9^2$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$3^{6+(-4)}=3^2=9$."
+    },
+    {
+      "id": "n11",
       "type": "mcq",
       "difficulty": "moyen",
       "category": "Propriété",
-      "prompt": "Parmi les règles de puissances suivantes, laquelle est EXACTE ?",
+      "notion": "Identités remarquables",
+      "prompt": "Quelle est la factorisation de $a^3-b^3$ ?",
       "options": [
-        { "id": "a", "text": "$a^m \\times a^n = a^{m \\times n}$", "isCorrect": false },
-        { "id": "b", "text": "$(a+b)^n = a^n + b^n$", "isCorrect": false },
-        { "id": "c", "text": "$(a^m)^n = a^{m \\times n}$", "isCorrect": true },
-        { "id": "d", "text": "$a^m + a^n = a^{m+n}$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$(a-b)(a^2-ab+b^2)$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$(a-b)(a^2+2ab+b^2)$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$(a-b)^3$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$(a-b)(a^2+ab+b^2)$",
+          "isCorrect": true
+        }
       ],
-      "explanation": "La puissance d'une puissance équivaut à la multiplication des exposants : $(a^m)^n = a^{mn}$. Les règles portant sur les sommes comme $(a+b)^n = a^n+b^n$ sont complètement fausses."
+      "explanation": "En développant, tous les termes se détruisent, sauf $a^3$ et $-b^3$. Avec $a-b$, le second facteur a un signe $+$ devant $ab$."
     },
     {
-      "id": "q8_cons_identite",
+      "id": "n12",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Méthode",
+      "notion": "Racines carrées",
+      "prompt": "Par quel nombre multiplier en haut et en bas pour rendre rationnel le dénominateur de $\\frac1{3+\\sqrt2}$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$3-\\sqrt2$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$3+\\sqrt2$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\sqrt2$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\sqrt3-2$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$(3+\\sqrt2)(3-\\sqrt2)=9-2=7$. Avec $3+\\sqrt2$, on obtient $11+6\\sqrt2$ : la racine reste."
+    },
+    {
+      "id": "n13",
       "type": "mcq",
       "difficulty": "moyen",
       "category": "Application",
-      "prompt": "Sous quelle forme factorisée peut-on écrire $a^3 - b^3$ ?",
+      "notion": "Écriture scientifique",
+      "prompt": "Quelle est l’écriture scientifique de $0{,}00052\\times10^7$ ?",
+      "ambiguity_note": "52×10² est égal au nombre cherché, mais ce n’est pas une écriture scientifique.",
       "options": [
-        { "id": "a", "text": "$(a-b)^3$", "isCorrect": false },
-        { "id": "b", "text": "$(a-b)(a^2 + ab + b^2)$", "isCorrect": true },
-        { "id": "c", "text": "$(a-b)(a^2 - ab + b^2)$", "isCorrect": false },
-        { "id": "d", "text": "$(a+b)(a^2 - ab + b^2)$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$52\\times10^2$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$5{,}2\\times10^{11}$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$5{,}2\\times10^3$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$5{,}2\\times10^{-4}$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "L'identité remarquable de factorisation pour la différence de deux cubes est $a^3 - b^3 = (a-b)(a^2 + ab + b^2)$."
+      "explanation": "$0{,}00052=5{,}2\\times10^{-4}$, puis $10^{-4}\\times10^7=10^3$. L’écriture $52\\times10^2$ est égale, mais $52$ a deux chiffres avant la virgule."
     },
     {
-      "id": "q9_maitrise_erreur_racine",
+      "id": "n14",
+      "type": "error",
+      "difficulty": "difficile",
+      "category": "Application",
+      "notion": "Opérations sur les nombres rationnels",
+      "prompt": "Un élève calcule $\\frac34+\\frac56$ : \\begin{enumerate}\\item $12$ est un multiple commun de $4$ et de $6$ ; \\item $\\frac34=\\frac9{12}$ et $\\displaystyle \\frac56=\\frac{10}{12}$ ; \\item $\\displaystyle \\frac9{12}+\\frac{10}{12}=\\frac{19}{24}$.\\end{enumerate} Quelle étape est incorrecte ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n’est incorrecte",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "On ajoute seulement les numérateurs : la somme vaut $\\displaystyle \\frac{19}{12}$. Elle dépasse $1$, ce qui est normal."
+    },
+    {
+      "id": "n15",
       "type": "boolean",
       "difficulty": "difficile",
       "category": "Synthèse",
-      "prompt": "Pour tous réels positifs $a$ et $b$, l'égalité $\\sqrt{a + b} = \\sqrt{a} + \\sqrt{b}$ est vraie.",
+      "notion": "Ensembles $\\mathbb N$, $\\mathbb Z$, $\\mathbb D$, $\\mathbb Q$ et $\\mathbb R$",
+      "prompt": "La somme de deux nombres irrationnels est toujours irrationnelle.",
       "isTrue": false,
-      "explanation": "C'est l'erreur numéro une sur les racines. La racine carrée ne se distribue **jamais** sur une somme. Exemple flagrant : $\\sqrt{9+16} = \\sqrt{25} = 5$. Mais $\\sqrt{9} + \\sqrt{16} = 3+4=7$. Or $5 \\neq 7$."
+      "explanation": "$\\sqrt2$ et $-\\sqrt2$ sont irrationnels, mais leur somme est $0$."
     },
     {
-      "id": "q10_maitrise_puissance_calc",
+      "id": "n16",
       "type": "mcq",
       "difficulty": "difficile",
       "category": "Application",
-      "ambiguity_note": "Confusion classique entre règle d'addition d'exposants de bases égales vs addition de nombres normaux.",
-      "prompt": "Si on calcule $B = 3^6 \\times 3^{-4}$, on obtient :",
+      "notion": "Identités remarquables",
+      "prompt": "On sait que $x+\\frac1x=3$. Que vaut $x^2+\\frac1{x^2}$ ?",
       "options": [
-        { "id": "a", "text": "$9^{2}$", "isCorrect": false },
-        { "id": "b", "text": "$3^{10}$", "isCorrect": false },
-        { "id": "c", "text": "$9$", "isCorrect": true },
-        { "id": "d", "text": "$3^{-24}$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$9$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$11$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$5$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$7$",
+          "isCorrect": true
+        }
       ],
-      "explanation": "La règle est $a^m \\times a^n = a^{m+n}$. Ici, $3^6 \\times 3^{-4} = 3^{6 + (-4)} = 3^2 = 9$. Le piège est de multiplier les exposants (réponse d) ou de multiplier les bases entre elles (réponse a)."
+      "explanation": "$\\left(x+\\frac1x\\right)^2=x^2+2+\\frac1{x^2}=9$. On retire $2$. Oublier le double produit donne $9$."
     },
     {
-      "id": "q11_maitrise_scientifique",
+      "id": "n17",
       "type": "mcq",
       "difficulty": "difficile",
       "category": "Application",
-      "prompt": "Lequel de ces nombres est écrit **correctement** sous forme scientifique ?",
+      "notion": "Racines carrées",
+      "prompt": "À quoi est égal $\\sqrt{3-2\\sqrt2}$ ?",
       "options": [
-        { "id": "a", "text": "$0{,}15 \\times 10^4$", "isCorrect": false },
-        { "id": "b", "text": "$35 \\times 10^2$", "isCorrect": false },
-        { "id": "c", "text": "$7{,}23 \\times 10^{-3}$", "isCorrect": true },
-        { "id": "d", "text": "$-50{,}7 \\times 10^1$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$\\sqrt2-1$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$1-\\sqrt2$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\sqrt3-\\sqrt2$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\sqrt2+1$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "L'écriture scientifique de $x$ requiert un nombre $a$ tel que $1 \\leq |a| < 10$. Dans la réponse choisie, $7{,}23$ respecte cette condition. $0{,}15$ est inférieur à 1, et $35$ ainsi que $50{,}7$ sont supérieurs à 10."
+      "explanation": "$(\\sqrt2-1)^2=3-2\\sqrt2$. Le nombre $1-\\sqrt2$ a le même carré, mais il est négatif."
     },
     {
-      "id": "q12_depassement_decimaux",
+      "id": "n18",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Propriété",
+      "notion": "Puissances d’exposant entier",
+      "prompt": "Pour tout réel $a$ non nul, $(-a)^4=-a^4$.",
+      "isTrue": false,
+      "explanation": "L’exposant $4$ est pair : $(-a)^4=a^4$. Dans $-a^4$, la puissance porte sur $a$ seul."
+    },
+    {
+      "id": "n19",
+      "type": "error",
+      "difficulty": "difficile",
+      "category": "Application",
+      "notion": "Puissances d’exposant entier",
+      "prompt": "Un élève calcule $\\left(2x^3\\right)^2$ : \\begin{enumerate}\\item $\\left(2x^3\\right)^2=2^2\\times\\left(x^3\\right)^2$ ; \\item $\\left(x^3\\right)^2=x^5$ ; \\item on conclut avec $2^2=4$.\\end{enumerate} Quelle étape est incorrecte ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n’est incorrecte",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$\\left(x^3\\right)^2=x^{3\\times2}=x^6$. Le résultat est $4x^6$."
+    },
+    {
+      "id": "n20",
       "type": "mcq",
       "difficulty": "difficile",
       "category": "Dépassement",
-      "ambiguity_note": "Peu d'élèves lisent attentivement la règle : le dénominateur DOIT être décomposé en 2 et 5 uniquement pour appartenir à D.",
-      "prompt": "Sans faire la division complète, comment se certifier que la fraction irréductible $\\displaystyle \\frac{7}{40}$ est un nombre décimal (appartient à $\\mathbb{D}$) ?",
+      "notion": "Ensembles $\\mathbb N$, $\\mathbb Z$, $\\mathbb D$, $\\mathbb Q$ et $\\mathbb R$",
+      "prompt": "On pose $x=0{,}363636\\ldots$, où $36$ se répète sans fin. À quelle fraction $x$ est-il égal ?",
       "options": [
-        { "id": "a", "text": "Parce qu'elle possède une fraction de décimale.", "isCorrect": false },
-        { "id": "b", "text": "Parce que 40 est un multiple de 10.", "isCorrect": false },
-        { "id": "c", "text": "Parce que la décomposition du dénominateur 40 contient un 3.", "isCorrect": false },
-        { "id": "d", "text": "Parce que la décomposition du dénominateur 40 ne contient que des facteurs premiers 2 et 5.", "isCorrect": true }
+        {
+          "id": "a",
+          "text": "$\\frac9{25}$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$\\frac4{11}$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$\\frac25$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\frac38$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Une fraction irréductible appartient à $\\mathbb{D}$ ssi son dénominateur n'admet que $2$ ou $5$ en facteurs premiers. Or, $40 = 8 \\times 5 = 2^3 \\times 5$. Il n'y a que des $2$ et des $5$, donc $\\displaystyle \\frac{7}{40}$ a un développement décimal fini."
+      "explanation": "$100x=36{,}3636\\ldots=36+x$, donc $99x=36$ et $\\displaystyle x=\\frac{36}{99}=\\frac4{11}$. La fraction $\\frac9{25}$ vaut exactement $0{,}36$."
     },
     {
-      "id": "q13_depassement_ordre",
-      "type": "mcq",
-      "difficulty": "difficile",
-      "category": "Méthode",
-      "prompt": "Voici, dans le désordre, les étapes de la conversion du nombre $x = 0{,}00723$ en écriture scientifique :\\begin{enumerate}\\item Repérer la position de la virgule. \\item Déplacer la virgule vers la droite pour isoler un premier chiffre non nul (7). \\item Écrire la forme finale : $7{,}23 \\times 10^{-3}$. \\item Compter le nombre de déplacements (3 rangs vers la droite). \\item Mettre l'exposant en négatif ($10^{-3}$) car le nombre de base était inférieur à 1.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
-      "options": [
-        { "id": "a", "text": "1 → 2 → 4 → 5 → 3", "isCorrect": true },
-        { "id": "b", "text": "2 → 1 → 4 → 5 → 3", "isCorrect": false },
-        { "id": "c", "text": "1 → 2 → 3 → 4 → 5", "isCorrect": false },
-        { "id": "d", "text": "1 → 2 → 4 → 3 → 5", "isCorrect": false }
-      ],
-      "explanation": "Le procédé impose de visualiser la virgule, la décaler au bon endroit, compter les rangs et appliquer la règle du signe de la puissance selon si on zoom sur un nombre petit (droite/négatif) ou macro (gauche/positif)."
-    },
-    {
-      "id": "q14_depassement_complexe",
+      "id": "n21",
       "type": "mcq",
       "difficulty": "difficile",
       "category": "Dépassement",
-      "prompt": "Si vous avez la fraction $\\displaystyle \\frac{1}{3 + \\sqrt{2}}$, quelle valeur multiplie le numérateur et le dénominateur pour le rendre rationnel (entier) ?",
+      "notion": "Puissances d’exposant entier",
+      "prompt": "Quel est le plus grand de ces nombres ?",
       "options": [
-        { "id": "a", "text": "$\\sqrt{2}$", "isCorrect": false },
-        { "id": "b", "text": "$3 - \\sqrt{2}$", "isCorrect": true },
-        { "id": "c", "text": "$3 + \\sqrt{2}$", "isCorrect": false },
-        { "id": "d", "text": "$\\sqrt{3} + 2$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$2^{30}$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$10^9$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$3^{20}$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$5^{12}$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "C'est la méthode de la 'quantité conjuguée'. Le multiplicateur est $3-\\sqrt{2}$ afin d'exploiter l'identité $(a+b)(a-b) = a^2 - b^2$, faisant ainsi sauter la racine carrée du dénominateur : $(3+\\sqrt{2})(3-\\sqrt{2}) = 9 - 2 = 7$."
+      "explanation": "$3^{20}=9^{10}$ et $2^{30}=8^{10}$, donc $3^{20}>2^{30}$. De plus, $3^{20}\\approx3{,}5\\times10^9$ et $5^{12}\\approx2{,}4\\times10^8$."
+    },
+    {
+      "id": "n22",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Dépassement",
+      "notion": "Identités remarquables",
+      "prompt": "On peut calculer $99^2$ de tête : $99^2=(100-1)^2=10\\,000-200+1$.",
+      "isTrue": true,
+      "explanation": "L’identité $(a-b)^2=a^2-2ab+b^2$ donne $9\\,801$ sans poser l’opération."
     }
   ]
 }

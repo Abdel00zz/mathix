@@ -28,7 +28,8 @@
         }
       ],
       "explanation": "La divisibilité signifie que $a$ est un multiple entier de $b$.",
-      "difficulty": "facile"
+      "difficulty": "facile",
+      "notion": "Divisibilité et division euclidienne dans $\\mathbb{Z}$"
     },
     {
       "id": "q2",
@@ -37,7 +38,8 @@
       "prompt": "Si $a \\mid b$ et $b \\mid a$, alors on peut affirmer que $a = b$.",
       "isTrue": false,
       "explanation": "Faux. Dans $\\mathbb{Z}$, on peut seulement affirmer que $|a| = |b|$ (c'est-à-dire $a = b$ ou $a = -b$).",
-      "difficulty": "facile"
+      "difficulty": "facile",
+      "notion": "Divisibilité et division euclidienne dans $\\mathbb{Z}$"
     },
     {
       "id": "q3",
@@ -67,7 +69,8 @@
         }
       ],
       "explanation": "Le reste $r$ doit être strictement inférieur à la valeur absolue du diviseur et positif ou nul.",
-      "difficulty": "facile"
+      "difficulty": "facile",
+      "notion": "Divisibilité et division euclidienne dans $\\mathbb{Z}$"
     },
     {
       "id": "q4",
@@ -97,7 +100,8 @@
         }
       ],
       "explanation": "L'erreur est à l'étape 3. Correction : Le reste d'une division euclidienne doit toujours être positif ou nul ($0 \\le r < 5$). Il faut écrire $-17 = 5 \\times (-4) + 3$ pour avoir un reste $r = 3$. Pour les nombres négatifs, on doit souvent ajuster le quotient vers l'entier inférieur pour obtenir un reste positif.",
-      "difficulty": "facile"
+      "difficulty": "facile",
+      "notion": "Divisibilité et division euclidienne dans $\\mathbb{Z}$"
     },
     {
       "id": "q5",
@@ -127,7 +131,8 @@
         }
       ],
       "explanation": "Un nombre premier n'a pas de diviseur \"effectif\" (autre que les diviseurs triviaux $\\pm 1$ et $\\pm p$). 1 n'est pas premier.",
-      "difficulty": "facile"
+      "difficulty": "facile",
+      "notion": "Nombres premiers"
     },
     {
       "id": "q6",
@@ -136,7 +141,8 @@
       "prompt": "Pour vérifier si un nombre $n$ est premier, il suffit de tester sa divisibilité par tous les nombres premiers inférieurs ou égaux à $\\sqrt{n}$.",
       "isTrue": true,
       "explanation": "Vrai. Si $n$ est composé ($n = a \\times b$), l'un des facteurs $a$ ou $b$ est obligatoirement inférieur ou égal à $\\sqrt{n}$.",
-      "difficulty": "facile"
+      "difficulty": "facile",
+      "notion": "Nombres premiers"
     },
     {
       "id": "q7",
@@ -166,7 +172,8 @@
         }
       ],
       "explanation": "Le produit du PGCD et du PPCM est égal à la valeur absolue du produit des deux nombres.",
-      "difficulty": "moyen"
+      "difficulty": "moyen",
+      "notion": "PGCD et PPCM de deux entiers"
     },
     {
       "id": "q8",
@@ -196,7 +203,8 @@
         }
       ],
       "explanation": "Le théorème de Bézout affirme que le PGCD peut s'écrire comme une combinaison linéaire entière de $a$ et $b$.",
-      "difficulty": "moyen"
+      "difficulty": "moyen",
+      "notion": "Théorèmes de Bézout et de Gauss"
     },
     {
       "id": "q9",
@@ -205,7 +213,8 @@
       "prompt": "Deux entiers $a$ et $b$ sont premiers entre eux si et seulement s'il existe des entiers $u$ et $v$ tels que $au + bv = 1$.",
       "isTrue": true,
       "explanation": "C'est l'identité de Bézout, qui est une condition nécessaire et suffisante pour que le PGCD soit égal à 1.",
-      "difficulty": "moyen"
+      "difficulty": "moyen",
+      "notion": "Théorèmes de Bézout et de Gauss"
     },
     {
       "id": "q10",
@@ -235,7 +244,8 @@
         }
       ],
       "explanation": "Si un nombre divise un produit mais n'a aucun facteur commun avec l'un des termes, il doit diviser l'autre terme.",
-      "difficulty": "moyen"
+      "difficulty": "moyen",
+      "notion": "Théorèmes de Bézout et de Gauss"
     },
     {
       "id": "q11",
@@ -265,37 +275,39 @@
         }
       ],
       "explanation": "Puisque $ax+by$ est toujours un multiple du PGCD de $a$ et $b$, $c$ doit obligatoirement être un multiple de ce PGCD pour qu'il y ait une solution.",
-      "difficulty": "moyen"
+      "difficulty": "moyen",
+      "notion": "Équations $ax+by=c$ dans $\\mathbb{Z}^2$"
     },
     {
-      "id": "q12",
+      "id": "q12b",
       "type": "mcq",
-      "category": "Méthode",
-      "prompt": "Voici, dans le désordre, les étapes pour résoudre l'équation diophantienne $ax + by = c$ :\\begin{enumerate}\\item Trouver une solution particulière $(x_0, y_0)$ à l'aide de l'algorithme d'Euclide étendu \\item Calculer $d = a \\wedge b$ et vérifier que $d \\mid c$ \\item Écrire la solution générale $x = x_0 + kb'$ et $y = y_0 - ka'$ \\item Simplifier l'équation en divisant tout par $d$ pour obtenir $a'x + b'y = c'$\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Équations $ax+by=c$ dans $\\mathbb{Z}^2$",
+      "prompt": "Quelles sont toutes les solutions de $3x+5y=1$ dans $\\mathbb Z^2$ ?",
       "options": [
         {
           "id": "a",
-          "text": "2 → 4 → 1 → 3",
+          "text": "$(2+5k\\,;-1-3k)$, $k\\in\\mathbb Z$",
           "isCorrect": true
         },
         {
           "id": "b",
-          "text": "1 → 2 → 3 → 4",
+          "text": "$(2+3k\\,;-1-5k)$, $k\\in\\mathbb Z$",
           "isCorrect": false
         },
         {
           "id": "c",
-          "text": "2 → 4 → 3 → 1",
+          "text": "$(2+5k\\,;-1+3k)$, $k\\in\\mathbb Z$",
           "isCorrect": false
         },
         {
           "id": "d",
-          "text": "4 → 2 → 1 → 3",
+          "text": "$(2k\\,;-k)$, $k\\in\\mathbb Z$",
           "isCorrect": false
         }
       ],
-      "explanation": "On vérifie d'abord la solubilité, on simplifie pour avoir des coefficients premiers entre eux, on trouve une solution particulière, puis on applique la formule générale.",
-      "difficulty": "moyen"
+      "explanation": "$(2\\,;-1)$ est une solution, car $6-5=1$. Ensuite $3(x-2)=-5(y+1)$, et le théorème de Gauss donne $x-2=5k$."
     },
     {
       "id": "q13",
@@ -325,7 +337,8 @@
         }
       ],
       "explanation": "Dire que $a$ et $b$ sont congrus modulo $n$ signifie que leur différence est un multiple de $n$, ou de façon équivalente, qu'ils ont le même reste dans la division euclidienne par $n$.",
-      "difficulty": "moyen"
+      "difficulty": "moyen",
+      "notion": "Congruence modulo $n$"
     },
     {
       "id": "q14",
@@ -335,7 +348,8 @@
       "prompt": "Si $ac \\equiv bc \\pmod{n}$, on peut toujours simplifier par $c$ pour obtenir $a \\equiv b \\pmod{n}$.",
       "isTrue": false,
       "explanation": "Faux. On ne peut simplifier par $c$ que si $c$ et $n$ sont premiers entre eux ($c \\wedge n = 1$). Sinon, il faut diviser le module $n$ par le PGCD de $c$ et $n$.",
-      "difficulty": "difficile"
+      "difficulty": "difficile",
+      "notion": "Congruence modulo $n$"
     },
     {
       "id": "q15",
@@ -365,7 +379,8 @@
         }
       ],
       "explanation": "C'est un résultat fondamental d'arithmétique modulaire. Une formulation équivalente (valable pour tout $a$) est $a^p \\equiv a \\pmod{p}$.",
-      "difficulty": "difficile"
+      "difficulty": "difficile",
+      "notion": "Nombres premiers"
     },
     {
       "id": "q16",
@@ -395,7 +410,8 @@
         }
       ],
       "explanation": "Pour chaque facteur premier $p_i$, on peut choisir une puissance allant de $0$ à $\\alpha_i$, ce qui donne $(\\alpha_i + 1)$ possibilités. On multiplie ces choix.",
-      "difficulty": "difficile"
+      "difficulty": "difficile",
+      "notion": "Décomposition en facteurs premiers"
     },
     {
       "id": "q17",
@@ -425,7 +441,8 @@
         }
       ],
       "explanation": "Puisque $10 \\equiv 1 \\pmod{9}$, on a $10^k \\equiv 1 \\pmod{9}$, donc un nombre est congru à la somme de ses chiffres modulo 9.",
-      "difficulty": "difficile"
+      "difficulty": "difficile",
+      "notion": "Systèmes de numération et critères de divisibilité"
     },
     {
       "id": "q18",
@@ -455,7 +472,8 @@
         }
       ],
       "explanation": "Puisque $10 \\equiv -1 \\pmod{11}$, on a $10^k \\equiv (-1)^k \\pmod{11}$, ce qui donne la somme alternée (en partant des unités avec un signe +).",
-      "difficulty": "difficile"
+      "difficulty": "difficile",
+      "notion": "Systèmes de numération et critères de divisibilité"
     },
     {
       "id": "q19",
@@ -485,7 +503,8 @@
         }
       ],
       "explanation": "L'erreur est à l'étape 4. Correction : Le reste d'une division euclidienne par 7 doit être strictement inférieur à 7. Il faut réduire 25 modulo 7 : $25 = 7 \\times 3 + 4$, donc $25 \\equiv 4 \\pmod{7}$. Le reste est 4. Un reste modulo $n$ doit toujours être donné dans l'ensemble $\\{0, 1, \\dots, n-1\\}$.",
-      "difficulty": "difficile"
+      "difficulty": "difficile",
+      "notion": "Nombres premiers"
     },
     {
       "id": "q20",
@@ -515,7 +534,8 @@
         }
       ],
       "explanation": "C'est la décomposition polynomiale d'un nombre en puissances de la base $b$, où les $a_i$ sont les chiffres (compris entre 0 et $b-1$).",
-      "difficulty": "difficile"
+      "difficulty": "difficile",
+      "notion": "Systèmes de numération et critères de divisibilité"
     },
     {
       "id": "q21",
@@ -524,7 +544,8 @@
       "prompt": "Dans l'anneau $\\mathbb{Z}/p\\mathbb{Z}$ où $p$ est un nombre premier, tout élément non nul admet un inverse pour la multiplication.",
       "isTrue": true,
       "explanation": "C'est une conséquence du théorème de Bézout : si $p$ est premier, tout entier $a$ non multiple de $p$ est premier avec $p$, donc il existe $u, v$ tels que $au + pv = 1$, ce qui donne $au \\equiv 1 \\pmod{p}$.",
-      "difficulty": "difficile"
+      "difficulty": "difficile",
+      "notion": "Classes d’équivalence et ensemble $\\mathbb{Z}/n\\mathbb{Z}$"
     },
     {
       "id": "q22",
@@ -544,7 +565,7 @@
         },
         {
           "id": "c",
-          "text": "En divisant $N$ par les puissances successives de $b$ et en gardant les quotients",
+          "text": "En effectuant des divisions euclidiennes successives de $N$ par $b$ et en lisant les restes de haut en bas",
           "isCorrect": false
         },
         {
@@ -554,7 +575,8 @@
         }
       ],
       "explanation": "L'algorithme classique consiste à diviser par la base $b$. Les restes successifs donnent les chiffres de la nouvelle base, du chiffre des unités (poids faible) jusqu'au chiffre de poids fort.",
-      "difficulty": "difficile"
+      "difficulty": "difficile",
+      "notion": "Systèmes de numération et critères de divisibilité"
     }
   ]
 }

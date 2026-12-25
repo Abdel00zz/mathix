@@ -1,164 +1,561 @@
 {
   "questions": [
     {
-      "id": "q1_fond_degre_nul",
+      "id": "n1",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Définition",
+      "notion": "Polynôme et degré",
+      "prompt": "Quel est le degré de $P(x)=3x^2-5x^4+7$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$4$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$2$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$3$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$-5$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Le degré est le plus grand exposant, même s’il n’est pas écrit en premier. $-5$ est le coefficient dominant."
+    },
+    {
+      "id": "n2",
       "type": "boolean",
       "difficulty": "facile",
       "category": "Définition",
-      "prompt": "Le polynôme nul $P(x) = 0$ possède un degré égal à $0$.",
+      "notion": "Polynôme et degré",
+      "prompt": "$x^2+\\sqrt x-1$ est un polynôme.",
       "isTrue": false,
-      "explanation": "Le polynôme nul n'a PAS de degré réel. Son degré n'est pas défini (ou parfois noté $-\\infty$ en convention avancée), car aucun monôme $a_k x^k$ n'a de coefficient non nul. Ne le confondez pas avec le polynôme constant $P(x) = 5$, qui lui est de degré 0."
+      "explanation": "Dans un polynôme, les exposants de $x$ sont des entiers naturels. $\\sqrt x$ n’est pas de cette forme."
     },
     {
-      "id": "q2_fond_vocabulaire",
+      "id": "n3",
       "type": "mcq",
       "difficulty": "facile",
       "category": "Définition",
-      "prompt": "Dans le polynôme $P(x) = -5x^4 + \\sqrt{3}\\,x^2 + 4x - 7$, quel est le coefficient dominant ?",
+      "notion": "Racine et divisibilité par $x-a$",
+      "prompt": "Que veut dire « $\\alpha$ est une racine de $P$ » ?",
       "options": [
-        { "id": "a", "text": "$-7$", "isCorrect": false },
-        { "id": "b", "text": "$-5x^4$", "isCorrect": false },
-        { "id": "c", "text": "$-5$", "isCorrect": true },
-        { "id": "d", "text": "$4$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$P(0)=\\alpha$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$P(\\alpha)=0$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$P(\\alpha)=\\alpha$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$P(x)=0$ pour tout $x$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Le terme dominant est $-5x^4$ (celui qui a le plus haut exposant, $4$). Son coefficient est $-5$. La réponse $b$ désigne le monôme dominant, pas le coefficient."
+      "explanation": "On remplace $x$ par $\\alpha$ et on trouve $0$. $P(0)$ est le terme constant."
     },
     {
-      "id": "q3_fond_egalite",
+      "id": "n4",
       "type": "mcq",
       "difficulty": "facile",
       "category": "Propriété",
-      "prompt": "Deux polynômes sont rigoureusement égaux si et seulement si :",
+      "notion": "Égalité de deux polynômes",
+      "prompt": "Pour tout réel $x$, $ax^2+bx+c=3x^2-4$. Que valent $a$, $b$ et $c$ ?",
       "options": [
-        { "id": "a", "text": "Ils donnent le même résultat pour trois valeurs de $x$.", "isCorrect": false },
-        { "id": "b", "text": "Ils ont le même degré et le même coefficient dominant.", "isCorrect": false },
-        { "id": "c", "text": "Tous les coefficients de leurs monômes de même degré respectifs sont égaux.", "isCorrect": true },
-        { "id": "d", "text": "Leurs racines sont identiques.", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$a=3$, $b=-4$, $c=0$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$a=3$, $b=1$, $c=-4$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$a=3$, $b=0$, $c=-4$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "on ne peut pas savoir",
+          "isCorrect": false
+        }
       ],
-      "explanation": "L'égalité polynomiale est une égalité de forme parfaite : chaque \"marche de l'escalier\" doit faire exactement la même taille de chaque côté."
+      "explanation": "On compare les coefficients de même degré. Il n’y a pas de terme en $x$ à droite, donc $b=0$."
     },
     {
-      "id": "q4_cons_deg_somme",
+      "id": "n5",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Propriété",
+      "notion": "Opérations sur les polynômes",
+      "prompt": "$P$ est de degré $3$ et $Q$ est de degré $5$. Quel est le degré de $P\\times Q$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$8$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$15$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$5$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$2$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$x^3\\times x^5=x^8$ : les degrés s’ajoutent."
+    },
+    {
+      "id": "n6",
+      "type": "boolean",
+      "difficulty": "facile",
+      "category": "Propriété",
+      "notion": "Racine et divisibilité par $x-a$",
+      "prompt": "Le reste de la division de $P(x)$ par $x-5$ est $P(5)$.",
+      "isTrue": true,
+      "explanation": "$P(x)=(x-5)Q(x)+r$. On remplace $x$ par $5$ : il reste $P(5)=r$."
+    },
+    {
+      "id": "n7",
       "type": "boolean",
       "difficulty": "moyen",
       "category": "Propriété",
-      "prompt": "Le degré de la somme de deux polynômes $P$ et $Q$ est toujours rigoureusement égal au plus grand de leurs degrés.",
+      "notion": "Opérations sur les polynômes",
+      "prompt": "Si $P$ et $Q$ sont de degré $3$, alors $P+Q$ est de degré $3$.",
       "isTrue": false,
-      "explanation": "La règle dit que le degré de la somme est *inférieur ou égal* : $d^\\circ(P+Q) \\leq \\sup(d^\\circ P, d^\\circ Q)$. Si les coefficients dominants sont opposés (ex: $x^3$ et $-x^3$), ils s'annulent et le degré chute !"
+      "explanation": "$(x^3+x)+(-x^3+2)=x+2$ est de degré $1$. Les termes de plus haut degré peuvent se détruire."
     },
     {
-      "id": "q5_cons_deg_produit",
+      "id": "n8",
       "type": "mcq",
       "difficulty": "moyen",
-      "category": "Propriété",
-      "prompt": "Soit $P$ de degré 3 et $Q$ de degré 5. Quel est le degré de $P \\times Q$ ?",
+      "category": "Application",
+      "notion": "Opérations sur les polynômes",
+      "prompt": "Que donne le développement de $(x-2)(x^2+2x+4)$ ?",
       "options": [
-        { "id": "a", "text": "15", "isCorrect": false },
-        { "id": "b", "text": "8", "isCorrect": true },
-        { "id": "c", "text": "5", "isCorrect": false },
-        { "id": "d", "text": "On ne peut pas le garantir", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$x^3+8$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$x^3-4x-8$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$x^3-8$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$x^3-6x^2+12x-8$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Lors d'une multiplication, on ajoute les exposants : $x^3 \\times x^5 = x^8$. Le terme dominant ne s'annule jamais. Donc le degré du produit est la SOMME stricte des degrés : $3+5=8$."
+      "explanation": "Les termes en $x^2$ et en $x$ se détruisent. On reconnaît $x^3-2^3$."
     },
     {
-      "id": "q6_cons_racine_def",
+      "id": "n9",
       "type": "mcq",
       "difficulty": "moyen",
-      "category": "Définition",
-      "prompt": "Dire que le réel $\\alpha$ est une racine du polynôme $P$ signifie que :",
+      "category": "Application",
+      "notion": "Racine et divisibilité par $x-a$",
+      "prompt": "Quel est le reste de la division de $P(x)=x^3-2x+5$ par $x+1$ ?",
       "options": [
-        { "id": "a", "text": "$P(x) = \\alpha$", "isCorrect": false },
-        { "id": "b", "text": "$P(0) = \\alpha$", "isCorrect": false },
-        { "id": "c", "text": "Le reste de la division euclidienne de $P(x)$ par $(x - \\alpha)$ est non nul.", "isCorrect": false },
-        { "id": "d", "text": "$P(\\alpha) = 0$", "isCorrect": true }
+        {
+          "id": "a",
+          "text": "$4$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$6$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$5$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$0$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Une racine est une valeur qui, insérée à la place de $x$, annule la fonction polynomiale. $P(\\alpha) = 0$."
+      "explanation": "$x+1=x-(-1)$, donc le reste est $P(-1)=-1+2+5=6$. $P(1)=4$ correspond à $x-1$."
     },
     {
-      "id": "q7_cons_loi_reste",
+      "id": "n10",
       "type": "mcq",
       "difficulty": "moyen",
       "category": "Méthode",
-      "prompt": "Sachant la loi du reste, si vous divisez un polynôme $P(x)$ par le binôme $(x - 5)$ sans calculer la division euclidienne, le reste $r$ vaut :",
+      "notion": "Racine et divisibilité par $x-a$",
+      "prompt": "Quel nombre est une racine de $x^3-3x^2-4x+12$ ?",
       "options": [
-        { "id": "a", "text": "$P(-5)$", "isCorrect": false },
-        { "id": "b", "text": "$P(5)$", "isCorrect": true },
-        { "id": "c", "text": "$0$", "isCorrect": false },
-        { "id": "d", "text": "On ne peut pas savoir sans la division", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$1$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$-1$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$4$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$2$",
+          "isCorrect": true
+        }
       ],
-      "explanation": "La loi du reste stipule formellement que le reste de la division par $(x - a)$ est $P(a)$. Ici $a = 5$."
+      "explanation": "$8-12-8+12=0$. On teste d’abord les diviseurs du terme constant $12$."
     },
     {
-      "id": "q8_maitrise_erreur_racine",
+      "id": "n11",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Égalité de deux polynômes",
+      "prompt": "Pour quelle valeur de $m$ a-t-on $x^2+mx+9=(x-3)^2$ pour tout $x$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$6$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$-6$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$-3$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$9$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$(x-3)^2=x^2-6x+9$. On compare les coefficients de $x$."
+    },
+    {
+      "id": "n12",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Division euclidienne et factorisation",
+      "prompt": "Quel est le quotient de $2x^3-3x^2+4x-5$ par $x-1$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$2x^2-5x+9$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$2x^2+x+3$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$2x^2-x+3$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$2x^3-x^2+3x$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$(x-1)(2x^2-x+3)=2x^3-3x^2+4x-3$, et le reste est $-2$. Le quotient $2x^2-5x+9$ correspond à $x+1$."
+    },
+    {
+      "id": "n13",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Polynôme et degré",
+      "prompt": "Pour quelles valeurs de $m$ le polynôme $(m-2)x^3+x^2+1$ est-il de degré $2$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$m\\ne2$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$m=0$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$m=-2$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$m=2$",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "Il faut que le terme en $x^3$ disparaisse : $m-2=0$."
+    },
+    {
+      "id": "n14",
       "type": "error",
       "difficulty": "difficile",
       "category": "Application",
-      "prompt": "Un élève souhaite vérifier si $2$ est racine et en déduire une factorisation. Voici sa rédaction pour le polynôme $P(x) = x^3 - 2x^2 + x - 2$ :\\begin{enumerate}\\item L'élève calcule $P(2) = 2^3 - 2(2^2) + 2 - 2 = 8 - 8 + 2 - 2 = 0$. Il conclut que 2 est racine. \\item Puisque $P(2) = 0$, d'après la loi du reste, le polynôme $P(x)$ est divisible par le binôme $(x + 2)$. \\item Sur cette base, on pose la division euclidienne de $P(x)$ par ce binôme. \\item On obtiendra un polynôme quotient de degré strict 2 car $3 - 1 = 2$.\\end{enumerate}Quelle étape contient l'erreur ?",
+      "notion": "Division euclidienne et factorisation",
+      "prompt": "Un élève étudie $P(x)=x^3-2x^2+x-2$ : \\begin{enumerate}\\item $P(2)=8-8+2-2=0$, donc $2$ est une racine ; \\item $P(x)$ est donc divisible par $x+2$ ; \\item une division donne alors le quotient.\\end{enumerate} Quelle étape est incorrecte ?",
       "options": [
-        { "id": "a", "text": "Étape 1", "isCorrect": false },
-        { "id": "b", "text": "Étape 2", "isCorrect": true },
-        { "id": "c", "text": "Étape 3", "isCorrect": false },
-        { "id": "d", "text": "Étape 4", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n’est incorrecte",
+          "isCorrect": false
+        }
       ],
-      "explanation": "L'erreur est à l'étape 2. Correction : La théorie stipule que si $a$ est racine, le polynôme est divisible par $(x - a)$. Ici la racine est 2, donc il est divisible par $(x - 2)$ et non $(x + 2)$. La confusion de signe $(x-a)$ / $(x+a)$ est le cimetière des points en contrôle. La racine coupe l'axe, donc quand $x=2$, la \"brique\" fautive $(x-2)$ s'annule."
+      "explanation": "La racine $2$ donne le facteur $x-2$ : il doit s’annuler en $2$. On trouve $P(x)=(x-2)(x^2+1)$."
     },
     {
-      "id": "q9_maitrise_division_ordre",
-      "type": "mcq",
-      "difficulty": "difficile",
-      "category": "Méthode",
-      "prompt": "Voici, dans le désordre, les étapes de la division euclidienne de $P(x)$ par $D(x)$ :\\begin{enumerate}\\item Multiplier ce monôme obtenu par le diviseur entier D(x). \\item Aligner chaque polynôme de part et d'autre de la barre de division. \\item Répéter le cycle jusqu'à avoir un reste dont le degré est strictement inférieur à celui de D(x). \\item Diviser le terme de plus haut degré de P par le terme de plus haut degré de D pour trouver le monôme du quotient. \\item Soustraire ce résultat au reste de P(x), puis abaisser les termes suivants.\\end{enumerate}Dans quel ordre faut-il les effectuer ?",
-      "options": [
-        { "id": "a", "text": "4 → 2 → 1 → 5 → 3", "isCorrect": false },
-        { "id": "b", "text": "2 → 4 → 1 → 5 → 3", "isCorrect": true },
-        { "id": "c", "text": "2 → 4 → 1 → 3 → 5", "isCorrect": false },
-        { "id": "d", "text": "1 → 2 → 3 → 4 → 5", "isCorrect": false }
-      ],
-      "explanation": "C'est l'algorithme des potences appliqué scrupuleusement aux monômes de la gauche vers la droite."
-    },
-    {
-      "id": "q10_maitrise_astuce_entiers",
+      "id": "n15",
       "type": "mcq",
       "difficulty": "difficile",
       "category": "Application",
-      "ambiguity_note": "Oubli fréquent du lien entre racines entières et diviseurs du terme constant.",
-      "prompt": "Pour chercher au brouillon une racine évidente de $P(x) = 2x^4 - 7x^3 + 3x - 12$, quelles valeurs testeriez-vous en priorité ?",
+      "notion": "Division euclidienne et factorisation",
+      "prompt": "Quelle est la factorisation complète de $x^3-3x^2-4x+12$ ?",
       "options": [
-        { "id": "a", "text": "Les facteurs premiers de 2 (terme dominant)", "isCorrect": false },
-        { "id": "b", "text": "Des multiples de 12", "isCorrect": false },
-        { "id": "c", "text": "Des diviseurs de $-12$ (terme constant) comme $\\pm 1, \\pm 2, \\pm 3, \\pm 4, \\ldots$", "isCorrect": true },
-        { "id": "d", "text": "Seulement 0 et 1", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$(x-2)(x-3)(x+2)$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$(x-2)(x+3)(x+2)$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$(x-2)(x^2-x+6)$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$(x+3)(x-2)^2$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "C'est le théorème des racines rationnelles simplifié. Toute racine entière d'un polynôme divise obligatoirement le terme constant de ce polynôme."
+      "explanation": "On divise par $x-2$ : le quotient est $x^2-x-6=(x-3)(x+2)$."
     },
     {
-      "id": "q11_depassement_inconnues",
+      "id": "n16",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "notion": "Racine et divisibilité par $x-a$",
+      "prompt": "Pour quelle valeur de $a$ le polynôme $x^3+ax-6$ est-il divisible par $x-2$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$1$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$-7$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$-1$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$7$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "On veut $P(2)=8+2a-6=0$, donc $a=-1$. On trouve $-7$ si on calcule $P(-2)$."
+    },
+    {
+      "id": "n17",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "notion": "Égalité de deux polynômes",
+      "prompt": "Si $P(1)=Q(1)$ et $P(2)=Q(2)$, alors les polynômes $P$ et $Q$ sont égaux.",
+      "ambiguity_note": "Deux valeurs communes ne suffisent pas ; il faut l’égalité pour tout x.",
+      "isTrue": false,
+      "explanation": "$P(x)=(x-1)(x-2)$ et $Q(x)=0$ prennent la même valeur en $1$ et en $2$, mais $P(0)=2$."
+    },
+    {
+      "id": "n18",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "notion": "Racine et divisibilité par $x-a$",
+      "prompt": "Si $1$ et $4$ sont des racines de $P$, alors $P(x)$ est divisible par $(x-1)(x-4)$.",
+      "isTrue": true,
+      "explanation": "$P(x)=(x-1)Q(x)$. En $4$ : $0=3Q(4)$, donc $Q(4)=0$ et $x-4$ divise $Q(x)$."
+    },
+    {
+      "id": "n19",
+      "type": "error",
+      "difficulty": "difficile",
+      "category": "Application",
+      "notion": "Opérations sur les polynômes",
+      "prompt": "Un élève calcule $(x^2-1)-(x^2-3x+2)$ : \\begin{enumerate}\\item on garde les parenthèses du second polynôme ; \\item on obtient $x^2-1-x^2-3x+2$ ; \\item on réduit les termes de même degré.\\end{enumerate} Quelle étape est incorrecte ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n’est incorrecte",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Le signe moins change \\textbf{tous} les signes : $x^2-1-x^2+3x-2=3x-3$."
+    },
+    {
+      "id": "n20",
       "type": "mcq",
       "difficulty": "difficile",
       "category": "Dépassement",
-      "prompt": "Par analogie, si $P(x)$ possède deux racines distinctes $\\alpha$ et $\\beta$, par quel polynôme $P(x)$ est-il assurément divisible ?",
+      "notion": "Opérations sur les polynômes",
+      "prompt": "$P$ est un polynôme de degré $n\\ge1$. Quel est le degré de $P^2$ ?",
       "options": [
-        { "id": "a", "text": "$(x - \\alpha) + (x - \\beta)$", "isCorrect": false },
-        { "id": "b", "text": "$(x - \\alpha) \\times (x - \\beta)$", "isCorrect": true },
-        { "id": "c", "text": "$(x^2 - \\alpha\\beta)$", "isCorrect": false },
-        { "id": "d", "text": "On manque d'informations", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$2n$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$n^2$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$n+2$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$n$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "D'après la théorie, si $\\alpha$ annule, on factorise par $(x-\\alpha)$. Il reste un polynôme quotient. Si $\\beta$ annule ce reste, on factorise à son tour, engendrant le produit unifié $(x-\\alpha)(x-\\beta)$."
+      "explanation": "$P^2=P\\times P$ : on ajoute $n+n$. Par exemple, $(x^3)^2=x^6$."
     },
     {
-      "id": "q12_depassement_degre_nul",
+      "id": "n21",
       "type": "mcq",
       "difficulty": "difficile",
       "category": "Dépassement",
-      "ambiguity_note": "Différence entre $P=0$ et $P(x)$ est une constante = $0$ pour 1 valeur de x.",
-      "prompt": "Un polynôme du premier degré $P(x) = ax + b$ avec $a \\neq 0$ possède systématiquement :",
+      "notion": "Racine et divisibilité par $x-a$",
+      "prompt": "$P(x)=ax^3+bx^2+cx+d$ et $a+b+c+d=0$. Quel nombre est sûrement une racine de $P$ ?",
       "options": [
-        { "id": "a", "text": "Aucune racine réelle", "isCorrect": false },
-        { "id": "b", "text": "Exactement une racine réelle", "isCorrect": true },
-        { "id": "c", "text": "Deux racines", "isCorrect": false },
-        { "id": "d", "text": "Une infinité de racines", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$0$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$-1$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "aucun",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$1$",
+          "isCorrect": true
+        }
       ],
-      "explanation": "Résoudre $ax+b=0$ donne classiquement une et une seule solution : $x = -\\dfrac{b}{a}$. Le degré indique généralement le nombre maximum de racines (Théorème de d'Alembert-Gauss)."
+      "explanation": "$P(1)=a+b+c+d=0$. C’est le premier test à faire devant un polynôme."
+    },
+    {
+      "id": "n22",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Dépassement",
+      "notion": "Polynôme et degré",
+      "prompt": "Un polynôme constant non nul est de degré $0$.",
+      "isTrue": true,
+      "explanation": "$5=5x^0$ : le plus grand exposant est $0$. Le polynôme nul, lui, n’a pas de degré."
     }
   ]
 }

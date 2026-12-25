@@ -1,142 +1,583 @@
 {
   "questions": [
     {
-      "id": "q1",
+      "id": "n1",
       "type": "mcq",
+      "difficulty": "facile",
       "category": "Définition",
-      "difficulty": "facile",
-      "prompt": "Ce quiz porte principalement sur le chapitre Généralités sur les fonctions.",
+      "notion": "Fonction et ensemble de définition",
+      "prompt": "$f(3)=5$. Quelle phrase est correcte ?",
       "options": [
         {
           "id": "a",
-          "text": "Vrai",
+          "text": "$5$ est l’image de $3$",
           "isCorrect": true
         },
         {
           "id": "b",
-          "text": "Faux",
+          "text": "$3$ est l’image de $5$",
           "isCorrect": false
         },
         {
           "id": "c",
-          "text": "Impossible a dire",
+          "text": "$5$ est un antécédent de $3$",
           "isCorrect": false
         },
         {
           "id": "d",
-          "text": "Aucun lien",
+          "text": "le point $(5\\,;3)$ est sur la courbe",
           "isCorrect": false
         }
       ],
-      "explanation": "Question d ancrage pour identifier le theme du chapitre."
+      "explanation": "On part de $3$ et on arrive à $5$. Le nombre $3$ est un antécédent de $5$, et le point $(3\\,;5)$ est sur la courbe."
     },
     {
-      "id": "q2",
-      "type": "boolean",
-      "category": "Méthode",
-      "difficulty": "facile",
-      "prompt": "Une réponse mathématique doit être justifiée par une méthode.",
-      "isTrue": true,
-      "explanation": "La justification fait partie de la competence attendue."
-    },
-    {
-      "id": "q3",
+      "id": "n2",
       "type": "mcq",
+      "difficulty": "facile",
+      "category": "Définition",
+      "notion": "Fonction et ensemble de définition",
+      "prompt": "Quel est l’ensemble de définition de $f(x)=\\frac1{x-2}$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$\\mathbb R\\setminus\\{-2\\}$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$\\mathbb R\\setminus\\{0\\}$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\left]2\\,;+\\infty\\right[$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\mathbb R\\setminus\\{2\\}$",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "Le dénominateur ne doit pas être nul : $x-2\\ne0$. Les nombres plus petits que $2$ conviennent aussi."
+    },
+    {
+      "id": "n3",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Définition",
+      "notion": "Fonction paire, fonction impaire",
+      "prompt": "Soit $f(x)=x^2+1$ sur $\\mathbb R$. Que peut-on dire de $f$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "elle est impaire",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "elle est paire",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "elle n’est ni paire ni impaire",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "elle est paire et impaire",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$f(-x)=(-x)^2+1=f(x)$. Sa courbe est symétrique par rapport à l’axe des ordonnées."
+    },
+    {
+      "id": "n4",
+      "type": "boolean",
+      "difficulty": "facile",
+      "category": "Définition",
+      "notion": "Variations d’une fonction",
+      "prompt": "Si $f$ est croissante sur $I$ et si $a<b$ dans $I$, alors $f(a)\\le f(b)$.",
+      "isTrue": true,
+      "explanation": "Une fonction croissante garde l’ordre. Une fonction décroissante l’inverse."
+    },
+    {
+      "id": "n5",
+      "type": "mcq",
+      "difficulty": "facile",
+      "category": "Définition",
+      "notion": "Maximum et minimum",
+      "prompt": "La courbe de $f$ est dessinée en entier. Quel est le maximum de $f$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$-1$, atteint en $3$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$3$, atteint en $-1$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$3{,}3$, atteint au bord droit",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$1$, atteint en $0{,}5$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Le maximum se lit sur l’axe des \\textbf{ordonnées} : c’est $3$. Le nombre $-1$ dit où il est atteint.",
+      "media": {
+        "src": "data/tronc-commun-sc/generalites-fonctions/figures/q_lecture.tikz",
+        "alt": "Courbe qui monte jusqu’au point (−1 ; 3), descend jusqu’au point (2 ; −1), puis remonte jusqu’à l’abscisse 3,3",
+        "position": "bottom",
+        "width": "62%",
+        "aspect": 1.3051
+      }
+    },
+    {
+      "id": "n6",
+      "type": "boolean",
+      "difficulty": "facile",
+      "category": "Propriété",
+      "notion": "Fonctions $x\\mapsto ax^2+bx+c$",
+      "prompt": "La parabole d’équation $y=-2x^2+1$ est tournée vers le haut.",
+      "isTrue": false,
+      "explanation": "Le coefficient de $x^2$ est négatif : la parabole est tournée vers le bas et $1$ est un maximum."
+    },
+    {
+      "id": "n7",
+      "type": "mcq",
+      "difficulty": "moyen",
       "category": "Application",
-      "difficulty": "moyen",
-      "prompt": "Quelle stratégie est la plus adaptée pour commencer un exercice ?",
+      "notion": "Fonction et ensemble de définition",
+      "prompt": "Quel est l’ensemble de définition de $f(x)=\\sqrt{x-3}$ ?",
       "options": [
         {
           "id": "a",
-          "text": "Identifier les données et l objectif",
-          "isCorrect": true
+          "text": "$\\left]3\\,;+\\infty\\right[$",
+          "isCorrect": false
         },
         {
           "id": "b",
-          "text": "Donner une réponse au hasard",
+          "text": "$\\mathbb R\\setminus\\{3\\}$",
           "isCorrect": false
         },
         {
           "id": "c",
-          "text": "Ignorer les conditions",
+          "text": "$\\left]-\\infty\\,;3\\right]$",
           "isCorrect": false
         },
         {
           "id": "d",
-          "text": "Sauter les étapes",
+          "text": "$\\left[3\\,;+\\infty\\right[$",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "Il faut $x-3\\ge0$. Le nombre $3$ convient, car $\\sqrt0=0$."
+    },
+    {
+      "id": "n8",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Fonction paire, fonction impaire",
+      "prompt": "Soit $f(x)=x^3-x$ sur $\\mathbb R$. Que peut-on dire de sa courbe ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "elle est symétrique par rapport à $O$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "elle est symétrique par rapport à l’axe des ordonnées",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "elle est symétrique par rapport à l’axe des abscisses",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "elle n’a pas de symétrie",
           "isCorrect": false
         }
       ],
-      "explanation": "Toujours commencer par l analyse de l énoncé."
+      "explanation": "$f(-x)=-x^3+x=-f(x)$ : la fonction est impaire."
     },
     {
-      "id": "q4",
+      "id": "n9",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Fonctions $x\\mapsto ax^2+bx+c$",
+      "prompt": "Quelle est la forme canonique de $x^2-6x+5$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$(x-3)^2+5$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$(x+3)^2-4$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$(x-3)^2-4$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$(x-6)^2+5$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$(x-3)^2=x^2-6x+9$. On retire $4$ pour passer de $9$ à $5$."
+    },
+    {
+      "id": "n10",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Propriété",
+      "notion": "Variations d’une fonction",
+      "prompt": "Soit $f(x)=3x^2$ et $a\\ne b$. Quel est le taux d’accroissement de $f$ entre $a$ et $b$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$3(a-b)$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$3$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$3ab$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$3(a+b)$",
+          "isCorrect": true
+        }
+      ],
+      "explanation": "$\\displaystyle \\frac{3a^2-3b^2}{a-b}=\\frac{3(a-b)(a+b)}{a-b}=3(a+b)$."
+    },
+    {
+      "id": "n11",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Application",
+      "notion": "Résolution graphique d’équations et d’inéquations",
+      "prompt": "La courbe de $f$ est dessinée en entier. Combien de solutions l’équation $f(x)=1$ a-t-elle ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$3$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$2$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$1$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$0$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "On trace la droite horizontale $y=1$. Elle coupe la courbe en trois points, dont un tout à droite.",
+      "media": {
+        "src": "data/tronc-commun-sc/generalites-fonctions/figures/q_lecture.tikz",
+        "alt": "Courbe qui monte jusqu’au point (−1 ; 3), descend jusqu’au point (2 ; −1), puis remonte jusqu’à l’abscisse 3,3",
+        "position": "bottom",
+        "width": "62%",
+        "aspect": 1.3051
+      }
+    },
+    {
+      "id": "n12",
+      "type": "mcq",
+      "difficulty": "moyen",
+      "category": "Propriété",
+      "notion": "Fonctions $x\\mapsto\\dfrac ax$ et $x\\mapsto\\dfrac{ax+b}{cx+d}$",
+      "prompt": "Quelles sont les variations de $x\\mapsto\\frac3x$ ?",
+      "ambiguity_note": "« Décroissante sur ℝ privé de 0 » semble équivalent, mais c’est faux.",
+      "options": [
+        {
+          "id": "a",
+          "text": "décroissante sur $\\mathbb R\\setminus\\{0\\}$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "décroissante sur $\\left]-\\infty\\,;0\\right[$ et sur $\\left]0\\,;+\\infty\\right[$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "croissante sur $\\left]-\\infty\\,;0\\right[$ et sur $\\left]0\\,;+\\infty\\right[$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "croissante, puis décroissante",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$-1<1$, mais $f(-1)=-3<f(1)=3$. On étudie donc chaque intervalle à part."
+    },
+    {
+      "id": "n13",
       "type": "boolean",
-      "category": "Rigueur",
       "difficulty": "moyen",
-      "prompt": "Vérifier le résultat final est une étape utile.",
-      "isTrue": true,
-      "explanation": "La vérification limite les erreurs de calcul et de raisonnement."
+      "category": "Propriété",
+      "notion": "Variations d’une fonction",
+      "prompt": "La fonction $x\\mapsto x^2$ est croissante sur $\\mathbb R$.",
+      "isTrue": false,
+      "explanation": "Elle est décroissante sur $\\left]-\\infty\\,;0\\right]$ : $-2<-1$, mais $4>1$."
     },
     {
-      "id": "q5",
+      "id": "n14",
       "type": "mcq",
-      "category": "Méthode",
-      "difficulty": "moyen",
-      "prompt": "Dans un calcul, que faut il privilégier ?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Étapes claires et ordonnées",
-          "isCorrect": true
-        },
-        {
-          "id": "b",
-          "text": "Résultat sans details",
-          "isCorrect": false
-        },
-        {
-          "id": "c",
-          "text": "Formules non vérifiées",
-          "isCorrect": false
-        },
-        {
-          "id": "d",
-          "text": "Notation confuse",
-          "isCorrect": false
-        }
-      ],
-      "explanation": "Une solution lisible facilite la correction et l apprentissage."
-    },
-    {
-      "id": "q6",
-      "type": "mcq",
-      "category": "Synthèse",
       "difficulty": "difficile",
-      "prompt": "Un bon entraînement combine :",
+      "category": "Application",
+      "notion": "Fonctions $x\\mapsto\\dfrac ax$ et $x\\mapsto\\dfrac{ax+b}{cx+d}$",
+      "prompt": "Quelle est une autre écriture de $\\displaystyle \\frac{2x+1}{x-1}$ ?",
       "options": [
         {
           "id": "a",
-          "text": "Cours, application, vérification",
-          "isCorrect": true
+          "text": "$2+\\frac1{x-1}$",
+          "isCorrect": false
         },
         {
           "id": "b",
-          "text": "Memoire seule",
+          "text": "$2-\\frac1{x-1}$",
           "isCorrect": false
         },
         {
           "id": "c",
-          "text": "Calcul sans comprendre",
+          "text": "$2+\\frac3{x-1}$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$2x+\\frac1{x-1}$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$2x+1=2(x-1)+3$. La courbe est donc une hyperbole de centre $(1\\,;2)$."
+    },
+    {
+      "id": "n15",
+      "type": "error",
+      "difficulty": "difficile",
+      "category": "Application",
+      "notion": "Fonction et ensemble de définition",
+      "prompt": "Un élève cherche l’ensemble de définition de $\\displaystyle f(x)=\\frac{x^2-4}{x-2}$ : \\begin{enumerate}\\item $x^2-4=(x-2)(x+2)$ ; \\item pour $x\\ne2$, $f(x)=x+2$ ; \\item donc $f$ est définie sur $\\mathbb R$.\\end{enumerate} Quelle étape est incorrecte ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n’est incorrecte",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "On cherche l’ensemble de définition \\textbf{avant} de simplifier : $\\mathbb R\\setminus\\{2\\}$. La courbe est une droite privée d’un point."
+    },
+    {
+      "id": "n16",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "notion": "Fonctions $x\\mapsto ax^2+bx+c$",
+      "prompt": "Quel est le minimum de $f(x)=x^2-6x+5$ sur $\\mathbb R$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$-4$, atteint en $3$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$3$, atteint en $-4$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$5$, atteint en $0$",
           "isCorrect": false
         },
         {
           "id": "d",
-          "text": "Copie sans adaptation",
+          "text": "$4$, atteint en $-3$",
           "isCorrect": false
         }
       ],
-      "explanation": "La progression complete combine compréhension et pratique."
+      "explanation": "$f(x)=(x-3)^2-4$ et un carré est positif. L’égalité a lieu pour $x=3$."
+    },
+    {
+      "id": "n17",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "notion": "Fonction paire, fonction impaire",
+      "prompt": "Si $f$ est impaire et définie en $0$, alors $f(0)=0$.",
+      "isTrue": true,
+      "explanation": "$f(-0)=-f(0)$ donne $f(0)=-f(0)$, donc $2f(0)=0$."
+    },
+    {
+      "id": "n18",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "notion": "Maximum et minimum",
+      "prompt": "Si $f(x)\\le5$ pour tout $x$, alors $5$ est le maximum de $f$.",
+      "ambiguity_note": "Un majorant n’est pas toujours atteint.",
+      "isTrue": false,
+      "explanation": "Il faut aussi que $5$ soit atteint. $f(x)=-x^2$ vérifie $f(x)\\le5$, mais son maximum est $0$."
+    },
+    {
+      "id": "n19",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Synthèse",
+      "notion": "Résolution graphique d’équations et d’inéquations",
+      "prompt": "Quelles sont les solutions de $f(x)<g(x)$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$\\left]-\\infty\\,;-1\\right[\\cup\\left]2\\,;+\\infty\\right[$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$\\left]-2\\,;2\\right[$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\left]-1\\,;2\\right[$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$\\left]-1\\,;4\\right[$",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "On cherche où la courbe de $f$ est \\textbf{sous} celle de $g$. On lit ensuite les abscisses.",
+      "media": {
+        "src": "data/tronc-commun-sc/generalites-fonctions/figures/q_deux_courbes.tikz",
+        "alt": "Parabole de f et droite de g ; elles se coupent aux points (−1 ; −1) et (2 ; 2)",
+        "position": "bottom",
+        "width": "56%",
+        "aspect": 1
+      }
+    },
+    {
+      "id": "n20",
+      "type": "mcq",
+      "difficulty": "difficile",
+      "category": "Dépassement",
+      "notion": "Fonction paire, fonction impaire",
+      "prompt": "$f$ est paire et strictement croissante sur $\\left[0\\,;+\\infty\\right[$. Comment comparer $f(-3)$ et $f(-1)$ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$f(-3)<f(-1)$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$f(-3)>f(-1)$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$f(-3)=f(-1)$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "on ne peut pas savoir",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "$f(-3)=f(3)$ et $f(-1)=f(1)$, avec $f(3)>f(1)$. Une fonction paire change de sens de variation en $0$."
+    },
+    {
+      "id": "n21",
+      "type": "boolean",
+      "difficulty": "difficile",
+      "category": "Dépassement",
+      "notion": "Variations d’une fonction",
+      "prompt": "La somme de deux fonctions croissantes sur $I$ est croissante sur $I$.",
+      "isTrue": true,
+      "explanation": "Si $a<b$, on a $f(a)\\le f(b)$ et $g(a)\\le g(b)$. On ajoute ces deux inégalités."
+    },
+    {
+      "id": "n22",
+      "type": "error",
+      "difficulty": "difficile",
+      "category": "Dépassement",
+      "notion": "Variations d’une fonction",
+      "prompt": "Un élève étudie $f(x)=\\frac1x$ : \\begin{enumerate}\\item $f(-1)=-1$ et $f(1)=1$ ; \\item $-1<1$ et $f(-1)<f(1)$ ; \\item donc $f$ est croissante.\\end{enumerate} Quelle étape est incorrecte ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Étape 1",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "Étape 2",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "Étape 3",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "Aucune étape n’est incorrecte",
+          "isCorrect": false
+        }
+      ],
+      "explanation": "Deux valeurs ne suffisent pas, et $0$ sépare $-1$ et $1$. $f$ est décroissante sur chacun des deux intervalles."
     }
   ]
 }

@@ -7,12 +7,29 @@
       "difficulty": "facile",
       "prompt": "Une suite $(u_n)_{n≥n_0}$ est majorée par un réel $M$ si et seulement si :",
       "options": [
-        { "id": "a", "text": "$\\forall n \\geq n_0 : u_n \\leq M$", "isCorrect": true },
-        { "id": "b", "text": "$\\exists n \\geq n_0 : u_n \\leq M$", "isCorrect": false },
-        { "id": "c", "text": "$\\forall n \\geq n_0 : u_n < M$", "isCorrect": false },
-        { "id": "d", "text": "$\\forall n \\geq n_0 : u_n \\geq M$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$\\forall n \\geq n_0 : u_n \\leq M$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$\\exists n \\geq n_0 : u_n \\leq M$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\forall n \\geq n_0 : u_n < M$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\forall n \\geq n_0 : u_n \\geq M$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Tous les termes doivent vérifier $u_n \\leq M$, d'ou le quantificateur universel $\\forall$."
+      "explanation": "Tous les termes doivent vérifier $u_n \\leq M$, d'ou le quantificateur universel $\\forall$.",
+      "notion": "Suites monotones et critères de convergence"
     },
     {
       "id": "q2_suite_bornee",
@@ -21,7 +38,8 @@
       "difficulty": "facile",
       "prompt": "Une suite bornée est nécessairement une suite qui est à la fois majorée et minorée.",
       "isTrue": true,
-      "explanation": "Bornée signifie majorée et minorée, soit $\\left|u_n\\right| \\leq A$ pour un certain $A \\geq 0$."
+      "explanation": "Bornée signifie majorée et minorée, soit $\\left|u_n\\right| \\leq A$ pour un certain $A \\geq 0$.",
+      "notion": "Suites monotones et critères de convergence"
     },
     {
       "id": "q3_suite_croissante",
@@ -30,12 +48,29 @@
       "difficulty": "facile",
       "prompt": "Une suite $(u_n)_{n≥n_0}$ est strictement croissante si :",
       "options": [
-        { "id": "a", "text": "$\\forall n \\geq n_0 : u_n \\leq u_{n+1}$", "isCorrect": false },
-        { "id": "b", "text": "$\\forall n \\geq n_0 : u_n < u_{n+1}$", "isCorrect": true },
-        { "id": "c", "text": "$\\forall n \\geq n_0 : u_n \\geq u_{n+1}$", "isCorrect": false },
-        { "id": "d", "text": "$\\exists n \\geq n_0 : u_n < u_{n+1}$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$\\forall n \\geq n_0 : u_n \\leq u_{n+1}$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$\\forall n \\geq n_0 : u_n < u_{n+1}$",
+          "isCorrect": true
+        },
+        {
+          "id": "c",
+          "text": "$\\forall n \\geq n_0 : u_n \\geq u_{n+1}$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\exists n \\geq n_0 : u_n < u_{n+1}$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "L'inégalité doit être stricte ($<$) et vérifiée pour tout $n$, pas seulement pour un seul."
+      "explanation": "L'inégalité doit être stricte ($<$) et vérifiée pour tout $n$, pas seulement pour un seul.",
+      "notion": "Suites arithmétiques, géométriques et monotonie"
     },
     {
       "id": "q4_suite_arithmetique",
@@ -44,26 +79,60 @@
       "difficulty": "facile",
       "prompt": "Pour une suite arithmétique de raison $r$ et de premier terme $u_{n_0}$, le terme général est :",
       "options": [
-        { "id": "a", "text": "$u_n = u_{n_0} + (n - n_0) \\times r$", "isCorrect": true },
-        { "id": "b", "text": "$u_n = u_{n_0} \\times r^{n - n_0}$", "isCorrect": false },
-        { "id": "c", "text": "$u_n = u_{n_0} + n \\times r$", "isCorrect": false },
-        { "id": "d", "text": "$u_n = r \\times (n - n_0)$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$u_n = u_{n_0} + (n - n_0) \\times r$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$u_n = u_{n_0} \\times r^{n - n_0}$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$u_n = u_{n_0} + n \\times r$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$u_n = r \\times (n - n_0)$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Chaque terme s'obtient en ajoutant $(n - n_0)$ fois la raison $r$ au premier terme."
+      "explanation": "Chaque terme s'obtient en ajoutant $(n - n_0)$ fois la raison $r$ au premier terme.",
+      "notion": "Suites arithmétiques, géométriques et monotonie"
     },
     {
       "id": "q5_somme_arithmetique",
       "type": "mcq",
       "category": "Application",
       "difficulty": "moyen",
-      "prompt": "La somme des $n$ premiers termes d'une suite arithmétique $S_n = u_p + u_{p+1} + ... + u_n$ est égale à :",
+      "prompt": "Pour une suite arithmétique, la somme $S_n = u_p + u_{p+1} + ... + u_n$ est égale à :",
       "options": [
-        { "id": "a", "text": "$S_n = \\dfrac{u_p + u_n}{2} \\times (n - p + 1)$", "isCorrect": true },
-        { "id": "b", "text": "$S_n = (u_p + u_n) \\times n$", "isCorrect": false },
-        { "id": "c", "text": "$S_n = \\dfrac{u_p \\times u_n}{2}$", "isCorrect": false },
-        { "id": "d", "text": "$S_n = u_p + u_n$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$S_n = \\dfrac{u_p + u_n}{2} \\times (n - p + 1)$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$S_n = (u_p + u_n) \\times n$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$S_n = \\dfrac{u_p \\times u_n}{2}$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$S_n = u_p + u_n$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Somme d'une suite arithmétique : $\\dfrac{\\text{premier terme} + \\text{dernier terme}}{2} \\times \\text{nombre de termes}$."
+      "explanation": "Somme d'une suite arithmétique : $\\dfrac{\\text{premier terme} + \\text{dernier terme}}{2} \\times \\text{nombre de termes}$.",
+      "notion": "Suites arithmétiques, géométriques et monotonie"
     },
     {
       "id": "q6_suite_geometrique",
@@ -72,12 +141,29 @@
       "difficulty": "moyen",
       "prompt": "Une suite géométrique de raison $q$ et de premier terme $u_{n_0}$ vérifie :",
       "options": [
-        { "id": "a", "text": "$\\forall n \\geq n_0 : u_n = u_{n_0} \\times q^{(n-n_0)}$", "isCorrect": true },
-        { "id": "b", "text": "$\\forall n \\geq n_0 : u_n = u_{n_0} + q^{n}$", "isCorrect": false },
-        { "id": "c", "text": "$\\forall n \\geq n_0 : u_{n+1} = u_n + q$", "isCorrect": false },
-        { "id": "d", "text": "$\\forall n \\geq n_0 : u_n = q^n$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$\\forall n \\geq n_0 : u_n = u_{n_0} \\times q^{(n-n_0)}$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$\\forall n \\geq n_0 : u_n = u_{n_0} + q^{n}$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\forall n \\geq n_0 : u_{n+1} = u_n + q$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$\\forall n \\geq n_0 : u_n = q^n$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Chaque terme s'obtient en multipliant le premier terme par $q^{(n-n_0)}$."
+      "explanation": "Chaque terme s'obtient en multipliant le premier terme par $q^{(n-n_0)}$.",
+      "notion": "Suites arithmétiques, géométriques et monotonie"
     },
     {
       "id": "q7_somme_geometrique",
@@ -86,21 +172,39 @@
       "difficulty": "moyen",
       "prompt": "Pour une suite géométrique de raison $q \\neq 1$, la somme $S_n = u_p + u_{p+1} + ... + u_n$ est :",
       "options": [
-        { "id": "a", "text": "$S_n = \\dfrac{q^{(n-p+1)} - 1}{q - 1} \\times u_p$", "isCorrect": true },
-        { "id": "b", "text": "$S_n = u_p \\times (n - p + 1)$", "isCorrect": false },
-        { "id": "c", "text": "$S_n = \\dfrac{u_p + u_n}{2}$", "isCorrect": false },
-        { "id": "d", "text": "$S_n = q^n \\times u_p$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$S_n = \\dfrac{q^{(n-p+1)} - 1}{q - 1} \\times u_p$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$S_n = u_p \\times (n - p + 1)$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$S_n = \\dfrac{u_p + u_n}{2}$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$S_n = q^n \\times u_p$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Pour $q \\neq 1$ : $S = u_p \\times \\dfrac{q^{(n-p+1)} - 1}{q - 1}$. Si $q = 1$, la somme vaut $u_p(n-p+1)$."
+      "explanation": "Pour $q \\neq 1$ : $S = u_p \\times \\dfrac{q^{(n-p+1)} - 1}{q - 1}$. Si $q = 1$, la somme vaut $u_p(n-p+1)$.",
+      "notion": "Suites arithmétiques, géométriques et monotonie"
     },
     {
       "id": "q8_limite_finie",
       "type": "boolean",
-      "category": "Définition",
       "difficulty": "moyen",
-      "prompt": "On dit que la limite de la suite $(u_n)$ est $\\ell$ (zéro) lorsque $n$ tend vers $+\\infty$ si pour tout intervalle ouvert $I$ de centre $0$ contient tous les termes de la suite à partir d'un certain rang.",
+      "category": "Définition",
+      "notion": "Limite d’une suite numérique",
+      "prompt": "La suite $(u_n)$ a pour limite $0$ si tout intervalle ouvert de centre $0$ contient tous les termes à partir d’un certain rang.",
       "isTrue": true,
-      "explanation": "La suite converge vers $\\ell$ si tous ses termes entrent dans tout intervalle ouvert centre en $\\ell$ a partir d'un certain rang."
+      "explanation": "On peut choisir un intervalle aussi petit qu’on veut : à partir d’un certain rang, tous les termes y entrent et n’en sortent plus."
     },
     {
       "id": "q9_propriete_limite",
@@ -109,12 +213,29 @@
       "difficulty": "moyen",
       "prompt": "Parmi les propriétés suivantes, laquelle est FAUSSE ?",
       "options": [
-        { "id": "a", "text": "$\\displaystyle \\lim_{n \\to +\\infty} \\dfrac{1}{n} = 0$", "isCorrect": false },
-        { "id": "b", "text": "$\\displaystyle \\lim_{n \\to +\\infty} \\dfrac{1}{n^2} = 0$", "isCorrect": false },
-        { "id": "c", "text": "$\\displaystyle \\lim_{n \\to +\\infty} \\dfrac{1}{\\sqrt{n}} = 1$", "isCorrect": true },
-        { "id": "d", "text": "$\\displaystyle \\lim_{n \\to +\\infty} \\dfrac{1}{n^i} = 0$ pour $i \\in \\mathbb{N}^*$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$\\displaystyle \\lim_{n \\to +\\infty} \\dfrac{1}{n} = 0$",
+          "isCorrect": false
+        },
+        {
+          "id": "b",
+          "text": "$\\displaystyle \\lim_{n \\to +\\infty} \\dfrac{1}{n^2} = 0$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\displaystyle \\lim_{n \\to +\\infty} \\dfrac{1}{\\sqrt{n}} = 1$",
+          "isCorrect": true
+        },
+        {
+          "id": "d",
+          "text": "$\\displaystyle \\lim_{n \\to +\\infty} \\dfrac{1}{n^i} = 0$ pour $i \\in \\mathbb{N}^*$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "$\\dfrac{1}{\\sqrt{n}} \\to 0$ quand $n \\to +\\infty$, et non $1$."
+      "explanation": "$\\dfrac{1}{\\sqrt{n}} \\to 0$ quand $n \\to +\\infty$, et non $1$.",
+      "notion": "Limite d’une suite numérique"
     },
     {
       "id": "q10_convergence_definition",
@@ -123,7 +244,8 @@
       "difficulty": "moyen",
       "prompt": "Si la limite de la suite $(u_n)$ est infinie ou si la suite n'a pas de limite, on dit que la suite est convergente.",
       "isTrue": false,
-      "explanation": "Une suite est convergente uniquement si sa limite est finie. Sinon, elle est divergente."
+      "explanation": "Une suite est convergente uniquement si sa limite est finie. Sinon, elle est divergente.",
+      "notion": "Limite d’une suite numérique"
     },
     {
       "id": "q11_suite_convergente_propriete",
@@ -132,12 +254,29 @@
       "difficulty": "moyen",
       "prompt": "Quelle affirmation est correcte concernant les suites convergentes ?",
       "options": [
-        { "id": "a", "text": "Toute suite croissante et majorée est convergente", "isCorrect": true },
-        { "id": "b", "text": "Toute suite croissante est convergente", "isCorrect": false },
-        { "id": "c", "text": "Toute suite majorée est convergente", "isCorrect": false },
-        { "id": "d", "text": "Toute suite bornée est convergente", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "Toute suite croissante et majorée est convergente",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "Toute suite croissante est convergente",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "Toute suite majorée est convergente",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Toute suite bornée est convergente",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Le théorème des suites monotones bornées : croissante et majorée implique convergente. La monotonie seule ou le bornage seul ne suffisent pas."
+      "explanation": "Le théorème des suites monotones bornées : croissante et majorée implique convergente. La monotonie seule ou le bornage seul ne suffisent pas.",
+      "notion": "Suites monotones et critères de convergence"
     },
     {
       "id": "q12_operations_limites",
@@ -146,12 +285,29 @@
       "difficulty": "moyen",
       "prompt": "Si $\\displaystyle \\lim_{n \\to +\\infty} u_n = \\ell$ et $\\displaystyle \\lim_{n \\to +\\infty} v_n = -\\infty$, alors $\\displaystyle \\lim_{n \\to +\\infty} (u_n + v_n)$ est :",
       "options": [
-        { "id": "a", "text": "$-\\infty$", "isCorrect": true },
-        { "id": "b", "text": "$+\\infty$", "isCorrect": false },
-        { "id": "c", "text": "$\\ell$", "isCorrect": false },
-        { "id": "d", "text": "Forme indéterminée", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$-\\infty$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$+\\infty$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$\\ell$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Forme indéterminée",
+          "isCorrect": false
+        }
       ],
-      "explanation": "D'après les opérations sur les limites : $\\ell + (-\\infty) = -\\infty$."
+      "explanation": "D'après les opérations sur les limites : $\\ell + (-\\infty) = -\\infty$.",
+      "notion": "Limite d’une suite numérique"
     },
     {
       "id": "q13_theoreme_gendarmes",
@@ -160,12 +316,29 @@
       "difficulty": "difficile",
       "prompt": "Quelle est la condition finale pour conclure que $\\displaystyle \\lim_{n \\to +\\infty} u_n = \\ell$ en utilisant le théorème des gendarmes, sachant que $v_n \\leq u_n \\leq w_n$ ?",
       "options": [
-        { "id": "a", "text": "Il faut que $\\displaystyle \\lim_{n \\to +\\infty} v_n = \\ell$ et $\\displaystyle \\lim_{n \\to +\\infty} w_n = \\ell$", "isCorrect": true },
-        { "id": "b", "text": "Il suffit que $\\displaystyle \\lim_{n \\to +\\infty} v_n = \\ell$", "isCorrect": false },
-        { "id": "c", "text": "Il faut que $v_n$ et $w_n$ soient des suites constantes", "isCorrect": false },
-        { "id": "d", "text": "Il faut que $\\displaystyle \\lim_{n \\to +\\infty} (w_n - v_n) = \\ell$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "Il faut que $\\displaystyle \\lim_{n \\to +\\infty} v_n = \\ell$ et $\\displaystyle \\lim_{n \\to +\\infty} w_n = \\ell$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "Il suffit que $\\displaystyle \\lim_{n \\to +\\infty} v_n = \\ell$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "Il faut que $v_n$ et $w_n$ soient des suites constantes",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Il faut que $\\displaystyle \\lim_{n \\to +\\infty} (w_n - v_n) = \\ell$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "On encadre $u_n$ entre deux suites de même limite $\\ell$, puis on conclut par le théorème des gendarmes."
+      "explanation": "On encadre $u_n$ entre deux suites de même limite $\\ell$, puis on conclut par le théorème des gendarmes.",
+      "notion": "Limites par comparaison et par encadrement"
     },
     {
       "id": "q14_erreur_calcul_limite",
@@ -174,12 +347,29 @@
       "difficulty": "difficile",
       "prompt": "Un étudiant encadre $\\displaystyle v_n = \\frac{(-1)^n}{n} - 5$ par $\\displaystyle \\frac{-1}{n} - 5 \\leq v_n \\leq \\frac{1}{n} - 5$. Il affirme ensuite que $\\displaystyle \\lim_{n \\to +\\infty} (\\frac{-1}{n} - 5) = -5$ et $\\displaystyle \\lim_{n \\to +\\infty} (\\frac{1}{n} - 5) = 0$. Quelle est son erreur ?",
       "options": [
-        { "id": "a", "text": "La limite de $\\displaystyle \\frac{1}{n} - 5$ est $-5$ et non $0$.", "isCorrect": true },
-        { "id": "b", "text": "L'encadrement initial est faux car $(-1)^n$ n'est pas compris entre $-1$ et $1$.", "isCorrect": false },
-        { "id": "c", "text": "Le théorème des gendarmes ne s'applique pas aux suites avec $(-1)^n$.", "isCorrect": false },
-        { "id": "d", "text": "La limite de $\\displaystyle \\frac{-1}{n} - 5$ est $0$ et non $-5$.", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "La limite de $\\displaystyle \\frac{1}{n} - 5$ est $-5$ et non $0$.",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "L'encadrement initial est faux car $(-1)^n$ n'est pas compris entre $-1$ et $1$.",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "Le théorème des gendarmes ne s'applique pas aux suites avec $(-1)^n$.",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "La limite de $\\displaystyle \\frac{-1}{n} - 5$ est $0$ et non $-5$.",
+          "isCorrect": false
+        }
       ],
-      "explanation": "L'erreur est dans le calcul de $\\displaystyle \\lim (\\dfrac{1}{n} - 5)$ : c'est $0 - 5 = -5$ et non $0$. Les deux bornes tendent vers $-5$."
+      "explanation": "L'erreur est dans le calcul de $\\displaystyle \\lim (\\dfrac{1}{n} - 5)$ : c'est $0 - 5 = -5$ et non $0$. Les deux bornes tendent vers $-5$.",
+      "notion": "Limites par comparaison et par encadrement"
     },
     {
       "id": "q15_limite_qn",
@@ -188,12 +378,29 @@
       "difficulty": "difficile",
       "prompt": "Pour la suite $u_n = q^n$ avec $q \\in \\mathbb{R}$, quelle condition sur $q$ garantit que $\\displaystyle \\lim_{n \\to +\\infty} q^n = 0$ ?",
       "options": [
-        { "id": "a", "text": "$-1 < q < 1$", "isCorrect": true },
-        { "id": "b", "text": "$q > 1$", "isCorrect": false },
-        { "id": "c", "text": "$q = 1$", "isCorrect": false },
-        { "id": "d", "text": "$q \\leq -1$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$-1 < q < 1$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$q > 1$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$q = 1$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "$q \\leq -1$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "$q^n \\to 0$ ssi $\\left|q\\right| < 1$. Si $q > 1$, $q^n \\to +\\infty$. Si $\\left|q\\right| \\geq 1$ et $q \\neq 1$, pas de limite finie."
+      "explanation": "$q^n \\to 0$ ssi $\\left|q\\right| < 1$. Si $q > 1$, $q^n \\to +\\infty$. Si $\\left|q\\right| \\geq 1$ et $q \\neq 1$, pas de limite finie.",
+      "notion": "Suites $(q^{n})$ et $u_{n+1}=au_n+b$"
     },
     {
       "id": "q16_limite_nr",
@@ -202,12 +409,29 @@
       "difficulty": "difficile",
       "prompt": "Pour la suite $u_n = n^r$ avec $r \\in \\mathbb{Q}^*$, quelle est la condition sur $r$ pour que $\\displaystyle \\lim_{n \\to +\\infty} n^r = +\\infty$ ?",
       "options": [
-        { "id": "a", "text": "$r > 0$", "isCorrect": true },
-        { "id": "b", "text": "$r < 0$", "isCorrect": false },
-        { "id": "c", "text": "$r = 0$", "isCorrect": false },
-        { "id": "d", "text": "Pour tout $r$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "$r > 0$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "$r < 0$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "$r = 0$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "Pour tout $r$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Si $r > 0$, $n^r \\to +\\infty$. Si $r < 0$, $n^r = \\dfrac{1}{n^{\\left|r\\right|}} \\to 0$."
+      "explanation": "Si $r > 0$, $n^r \\to +\\infty$. Si $r < 0$, $n^r = \\dfrac{1}{n^{\\left|r\\right|}} \\to 0$.",
+      "notion": "Limite d’une suite numérique"
     },
     {
       "id": "q17_suite_fonction",
@@ -216,7 +440,8 @@
       "difficulty": "difficile",
       "prompt": "Si une suite $(u_n)$ converge vers $\\ell$ et si $f$ est une fonction continue en $\\ell$, alors la suite $(v_n)$ définie par $v_n = f(u_n)$ converge vers $f(\\ell)$.",
       "isTrue": true,
-      "explanation": "Si $u_n \\to \\ell$ et $f$ continue en $\\ell$, alors $f(u_n) \\to f(\\ell)$."
+      "explanation": "Si $u_n \\to \\ell$ et $f$ continue en $\\ell$, alors $f(u_n) \\to f(\\ell)$.",
+      "notion": "Suites récurrentes $u_{n+1}=f(u_n)$"
     },
     {
       "id": "q18_suite_recurrente",
@@ -225,26 +450,61 @@
       "difficulty": "difficile",
       "prompt": "Lors de l'étude d'une suite récurrente $u_{n+1} = f(u_n)$, après avoir prouvé que la suite converge vers une limite $\\ell$ et que $f$ est continue, comment détermine-t-on la valeur de $\\ell$ ?",
       "options": [
-        { "id": "a", "text": "En résolvant l'équation $f(x) = x$", "isCorrect": true },
-        { "id": "b", "text": "En calculant $f(u_0)$", "isCorrect": false },
-        { "id": "c", "text": "En calculant $\\displaystyle \\lim_{n \\to +\\infty} f(n)$", "isCorrect": false },
-        { "id": "d", "text": "En résolvant l'équation $f(x) = 0$", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "En résolvant l'équation $f(x) = x$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "En calculant $f(u_0)$",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "En calculant $\\displaystyle \\lim_{n \\to +\\infty} f(n)$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "En résolvant l'équation $f(x) = 0$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "On vérifie d'abord la stabilité de l'intervalle, puis la convergence (monotonie + bornage), et enfin on résout $f(x) = x$."
+      "explanation": "On vérifie d'abord la stabilité de l'intervalle, puis la convergence (monotonie + bornage), et enfin on résout $f(x) = x$.",
+      "notion": "Suites récurrentes $u_{n+1}=f(u_n)$"
     },
     {
       "id": "q19_reflexion_ambiguite",
       "type": "mcq",
-      "category": "Réflexion",
       "difficulty": "difficile",
-      "prompt": "Considérons la suite $\\displaystyle u_n = \\frac{1}{n^3} + 7$ pour $n \\geq 1$. Un étudiant affirme que cette suite est décroissante car $\\displaystyle \\frac{1}{n^3}$ diminue. Quelle est l'analyse correcte ?",
+      "category": "Application",
+      "notion": "Suites monotones et critères de convergence",
+      "prompt": "Pour $n\\ge1$, $u_n=\\frac1{n^3}+7$. Que peut-on dire de cette suite ?",
+      "ambiguity_note": "n³ augmente, mais il est au dénominateur.",
       "options": [
-        { "id": "a", "text": "L'étudiant a raison : la suite est décroissante car $\\displaystyle (\\frac{1}{n})^3 > 0$ et diminue", "isCorrect": true },
-        { "id": "b", "text": "L'étudiant a tort : la suite est croissante car $n^3$ augmente", "isCorrect": false },
-        { "id": "c", "text": "La suite est constante car la limite est 7", "isCorrect": false },
-        { "id": "d", "text": "On ne peut pas déterminer la monotonie sans calculer plusieurs termes", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "elle est décroissante, car $\\frac1{(n+1)^3}<\\frac1{n^3}$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "elle est croissante, car $n^3$ augmente",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "elle est constante, car sa limite est $7$",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "elle est croissante, car on ajoute $7$",
+          "isCorrect": false
+        }
       ],
-      "explanation": "$u_{n+1} - u_n = \\dfrac{1}{(n+1)^3} - \\dfrac{1}{n^3} < 0$ car $(n+1)^3 > n^3$. La suite est bien décroissante."
+      "explanation": "Quand $n^3$ augmente, son inverse diminue. Ajouter $7$ ne change pas l’ordre des termes."
     },
     {
       "id": "q20_erreur_demonstration",
@@ -253,12 +513,29 @@
       "difficulty": "difficile",
       "prompt": "Dans une récurrence pour prouver $0 \\leq u_{n+1} \\leq 3$ avec $u_{n+1} = \\sqrt{6 + u_n}$, on arrive à $\\sqrt{6} \\leq u_{n+1} \\leq 3$. Quelle justification permet de conclure ?",
       "options": [
-        { "id": "a", "text": "Puisque $\\sqrt{6} > 0$, on a bien $0 < \\sqrt{6} \\leq u_{n+1} \\leq 3$, ce qui implique $0 \\leq u_{n+1} \\leq 3$.", "isCorrect": true },
-        { "id": "b", "text": "On arrondit $\\sqrt{6}$ à $0$.", "isCorrect": false },
-        { "id": "c", "text": "La racine carrée d'un nombre positif est toujours supérieure ou égale à $0$.", "isCorrect": false },
-        { "id": "d", "text": "L'inégalité stricte n'est pas nécessaire, $\\sqrt{6}$ est équivalent à $0$ en limite.", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "Puisque $\\sqrt{6} > 0$, on a bien $0 < \\sqrt{6} \\leq u_{n+1} \\leq 3$, ce qui implique $0 \\leq u_{n+1} \\leq 3$.",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "On arrondit $\\sqrt{6}$ à $0$.",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "La fonction racine carrée est décroissante, donc l’ordre change.",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "L'inégalité stricte n'est pas nécessaire, $\\sqrt{6}$ est équivalent à $0$ en limite.",
+          "isCorrect": false
+        }
       ],
-      "explanation": "Le passage de $\\sqrt{6} \\leq u_{n+1}$ à $0 \\leq u_{n+1}$ nécessite de préciser que $\\sqrt{6} > 0$ pour conclure rigoureusement."
+      "explanation": "Le passage de $\\sqrt{6} \\leq u_{n+1}$ à $0 \\leq u_{n+1}$ nécessite de préciser que $\\sqrt{6} > 0$ pour conclure rigoureusement.",
+      "notion": "Suites récurrentes $u_{n+1}=f(u_n)$"
     },
     {
       "id": "q21_synthese_reflexion",
@@ -267,12 +544,29 @@
       "difficulty": "difficile",
       "prompt": "Soit la suite $u_n = 2n + \\cos(n)$ pour $n \\geq 0$. Quelle affirmation est vraie ?",
       "options": [
-        { "id": "a", "text": "La suite diverge vers $+\\infty$ car le terme dominant est $2n$", "isCorrect": true },
-        { "id": "b", "text": "La suite converge car $\\cos(n)$ est bornée", "isCorrect": false },
-        { "id": "c", "text": "La suite n'a pas de limite car $\\cos(n)$ oscille", "isCorrect": false },
-        { "id": "d", "text": "On ne peut pas conclure sans étudier le théorème des gendarmes", "isCorrect": false }
+        {
+          "id": "a",
+          "text": "La suite diverge vers $+\\infty$ car le terme dominant est $2n$",
+          "isCorrect": true
+        },
+        {
+          "id": "b",
+          "text": "La suite converge car $\\cos(n)$ est bornée",
+          "isCorrect": false
+        },
+        {
+          "id": "c",
+          "text": "La suite n'a pas de limite car $\\cos(n)$ oscille",
+          "isCorrect": false
+        },
+        {
+          "id": "d",
+          "text": "On ne peut pas conclure sans étudier le théorème des gendarmes",
+          "isCorrect": false
+        }
       ],
-      "explanation": "$2n - 1 \\leq u_n \\leq 2n + 1$ et les deux bornes tendent vers $+\\infty$. Par le théorème des gendarmes, $u_n \\to +\\infty$."
+      "explanation": "$2n - 1 \\leq u_n \\leq 2n + 1$ et les deux bornes tendent vers $+\\infty$. Par le théorème des gendarmes, $u_n \\to +\\infty$.",
+      "notion": "Limites par comparaison et par encadrement"
     }
   ]
 }
