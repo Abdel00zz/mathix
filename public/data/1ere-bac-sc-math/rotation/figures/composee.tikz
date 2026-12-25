@@ -1,0 +1,38 @@
+%! description {Le centre de la composée}
+%! vue -1.4:5.4 -2.6:1.6
+% etape {On tourne de $60°$ autour de $A$, puis de $60°$ autour de $B$.} :  | anA=1, anB=1 0.6s
+% etape {Première rotation : axe $\Delta$, puis axe $(AB)$.} : anC=1, anD=1, anE=1 1.2s
+% etape {Deuxième rotation : axe $(AB)$, puis axe $\Delta'$.} : anF=1, anG=1 1.2s
+% etape {Deux fois l'axe $(AB)$ de suite : il s'annule.} : anH=1 0.8s
+% bilan {Il reste $\Delta$, puis $\Delta'$ : le centre est $I$.} : anI=1 0.6s
+\coordinate (A) at (0,0);
+\coordinate (B) at (4,0);
+\coordinate (I) at (2,-1.1547);
+\draw[blue,semithick,trace=\anE,opacity={1-\anH}] (0.32389,-0.187) arc (-29.99999:0:0.374);
+\draw[orange,semithick,trace=\anG,opacity={1-\anH}] (3.626,0) arc (180:209.99999:0.374);
+\draw[gray,semithick,trace=\anC,opacity={1-\anH}] (-1.4,0) -- (5.4,0);
+\draw[blue,thick,trace=\anD] (-1.4,0.80829) -- (4.50333,-2.6);
+\draw[orange,thick,trace=\anF] (5.4,0.80829) -- (-0.50333,-2.6);
+\fill[blue,pousse=\anA] (A) circle (1.56pt);
+\fill[orange,pousse=\anB] (B) circle (1.56pt);
+\fill[green,pousse=\anI] (I) circle (1.56pt);
+\node[blue,above,opacity={\anA}] at (A) {$A$};
+\node[orange,above,opacity={\anB}] at (B) {$B$};
+\node[blue,below left,opacity={max(0,3*\anD-2)}] at (4.09111,-2.362) {$\Delta$};
+\node[orange,below right,opacity={max(0,3*\anF-2)}] at (-0.09111,-2.362) {$\Delta'$};
+\node[green,below,opacity={\anI}] at (I) {$I$};
+%~ titre "Le centre de la composée"
+%~ vue -1.4..5.4, -2.6..1.6
+%~ A = (0, 0)
+%~ B = (4, 0)
+%~ I = (2, -1.1547)
+%~ étape "On tourne de $60°$ autour de $A$, puis de $60°$ autour de $B$." :
+%~     place A en bleu en haut ; place B en orange en haut
+%~ étape "Première rotation : axe $\Delta$, puis axe $(AB)$." :
+%~     trace droite(A, B) en gris ; trace droite(A, I) en bleu nommé "$\Delta$" ; trace angle(I, A, B) en bleu
+%~ étape "Deuxième rotation : axe $(AB)$, puis axe $\Delta'$." :
+%~     trace droite(B, I) en orange nommé "$\Delta'$" ; trace angle(A, B, I) en orange
+%~ étape "Deux fois l'axe $(AB)$ de suite : il s'annule." :
+%~     cache droite(A, B), angle(I, A, B), angle(A, B, I)
+%~ bilan "Il reste $\Delta$, puis $\Delta'$ : le centre est $I$." :
+%~     place I en vert en bas

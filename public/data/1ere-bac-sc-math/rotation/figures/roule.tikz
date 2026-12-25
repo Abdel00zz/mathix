@@ -1,0 +1,62 @@
+%! description {Un carré qui roule}
+%! vue -0.4:5.4 -0.7:2.2
+% etape {Un carré de côté $1$ est posé sur le sol. On suit son coin $A$.} : a=0, b=0, c=0 | anA=1 1.2s | anB=1 1.2s | anC=1 0.6s
+% etape {Il bascule autour de son coin du bas à droite.} : a=-90 2s | anD=1 1.2s
+% etape {Une deuxième fois : $A$ passe par le haut.} : b=-90 2s | anE=1 1.2s
+% bilan {Une troisième fois : $A$ retouche le sol en $(4\,;0)$.} : c=-90 2s | anF=1 1.2s
+\pgfmathsetmacro{\caA}{1-cos(\a)}
+\pgfmathsetmacro{\caB}{2+(cos(\b)*(\caA-2)-sin(\b)*(-sin(\a)))}
+\pgfmathsetmacro{\caC}{sin(\b)*(\caA-2)+cos(\b)*(-sin(\a))}
+\pgfmathsetmacro{\AbVx}{3+(cos(\c)*(\caB-3)-sin(\c)*\caC)}
+\pgfmathsetmacro{\AbVy}{sin(\c)*(\caB-3)+cos(\c)*\caC}
+\coordinate (AbV) at (\AbVx,\AbVy);
+\pgfmathsetmacro{\caF}{2-cos(\b)}
+\pgfmathsetmacro{\BbVx}{3+(cos(\c)*(\caF-3)-sin(\c)*(-sin(\b)))}
+\pgfmathsetmacro{\BbVy}{sin(\c)*(\caF-3)+cos(\c)*(-sin(\b))}
+\coordinate (BbV) at (\BbVx,\BbVy);
+\pgfmathsetmacro{\caI}{1-sin(\a)}
+\pgfmathsetmacro{\caJ}{2+(cos(\b)*(\caI-2)-sin(\b)*cos(\a))}
+\pgfmathsetmacro{\caK}{sin(\b)*(\caI-2)+cos(\b)*cos(\a)}
+\pgfmathsetmacro{\CbVx}{3+(cos(\c)*(\caJ-3)-sin(\c)*\caK)}
+\pgfmathsetmacro{\CbVy}{sin(\c)*(\caJ-3)+cos(\c)*\caK}
+\coordinate (CbV) at (\CbVx,\CbVy);
+\pgfmathsetmacro{\caN}{1+(-cos(\a)-sin(\a))}
+\pgfmathsetmacro{\caO}{cos(\a)-sin(\a)}
+\pgfmathsetmacro{\caP}{2+(cos(\b)*(\caN-2)-sin(\b)*\caO)}
+\pgfmathsetmacro{\caQ}{sin(\b)*(\caN-2)+cos(\b)*\caO}
+\pgfmathsetmacro{\DbVx}{3+(cos(\c)*(\caP-3)-sin(\c)*\caQ)}
+\pgfmathsetmacro{\DbVy}{sin(\c)*(\caP-3)+cos(\c)*\caQ}
+\coordinate (DbV) at (\DbVx,\DbVy);
+\filldraw[blue,thick,trace=\anB,fill=blue!14] (AbV) -- (BbV) -- (CbV) -- (DbV) -- cycle;
+\draw[gray,semithick,trace=\anA] (-0.4,0) -- (5.4,0);
+\draw[orange,thick,dashed,trace=\anD] (1,1) arc (90:180:1);
+\draw[orange,thick,dashed,trace=\anE] (3,1) arc (45:135:1.41421);
+\draw[orange,thick,dashed,trace=\anF] (4,0) arc (0:90:1);
+\fill[orange,pousse=\anC] (AbV) circle (1.33pt);
+\node[orange,below left,opacity={\anC}] at (AbV) {$A$};
+%~ titre "Un carré qui roule"
+%~ vue -0.4..5.4, -0.7..2.2
+%~ a = 0°
+%~ b = 0°
+%~ c = 0°
+%~ A = (0, 0)
+%~ B = (1, 0)
+%~ C = (1, 1)
+%~ D = (0, 1)
+%~ A1 = rotation(rotation(rotation(A, (1, 0), a), (2, 0), b), (3, 0), c)
+%~ B1 = rotation(rotation(rotation(B, (1, 0), a), (2, 0), b), (3, 0), c)
+%~ C1 = rotation(rotation(rotation(C, (1, 0), a), (2, 0), b), (3, 0), c)
+%~ D1 = rotation(rotation(rotation(D, (1, 0), a), (2, 0), b), (3, 0), c)
+%~ étape "Un carré de côté $1$ est posé sur le sol. On suit son coin $A$." :
+%~     trace droite((0, 0), (1, 0)) en gris
+%~     trace polygone(A1, B1, C1, D1) en bleu rempli en bleu
+%~     place A1 en orange nommé "$A$" en bas à gauche
+%~ étape "Il bascule autour de son coin du bas à droite." :
+%~     a vers -90° pendant 2 s
+%~     trace arc((1, 0), 1, 90°, 180°) en orange tirets
+%~ étape "Une deuxième fois : $A$ passe par le haut." :
+%~     b vers -90° pendant 2 s
+%~     trace arc((2, 0), racine(2), 45°, 135°) en orange tirets
+%~ bilan "Une troisième fois : $A$ retouche le sol en $(4\,;0)$." :
+%~     c vers -90° pendant 2 s
+%~     trace arc((3, 0), 1, 0°, 90°) en orange tirets

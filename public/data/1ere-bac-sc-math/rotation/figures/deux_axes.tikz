@@ -1,0 +1,41 @@
+%! description {Deux symétries font une rotation}
+%! vue -0.7:4.3 -1.3:3.7
+% etape {Deux axes se coupent en $\Omega$ avec un angle de $40°$.} :  | anA=1, anB=1, anC=1 1.2s
+% etape {Première symétrie : $M$ va en $M_1$.} : anD=1, anE=1, anF=1 1.2s
+% etape {Deuxième symétrie : $M_1$ va en $M_2$.} : anG=1, anH=1 1.2s
+% bilan {De $M$ à $M_2$ : une rotation de $80°$, le double.} : anI=1, anJ=1, anK=1 1.2s
+\coordinate (W) at (0,0);
+\coordinate (M) at (3.28415,-0.87998);
+\coordinate (MbV) at (2.78512,1.95016);
+\coordinate (McV) at (1.4369,3.08145);
+\draw[green,semithick,trace=\anI] (0.26563,-0.07118) arc (-15:65:0.275);
+\draw[blue,thick,trace=\anA] (-0.7,-0.12343) -- (4.3,0.75821);
+\draw[orange,thick,trace=\anB] (-0.7,-0.83423) -- (3.10467,3.7);
+\draw[gray,thick,dashed,trace=\anE] (M) -- (MbV);
+\draw[gray,thick,dashed,trace=\anG] (MbV) -- (McV);
+\draw[green,thick,trace=\anJ] (W) -- (M);
+\draw[green,thick,trace=\anK] (W) -- (McV);
+\fill[black,pousse=\anC] (W) circle (1.15pt);
+\fill[black,pousse=\anD] (M) circle (1.15pt);
+\fill[black,pousse=\anF] (MbV) circle (1.15pt);
+\fill[green,pousse=\anH] (McV) circle (1.15pt);
+\node[blue,below,opacity={max(0,3*\anA-2)}] at (3.95532,0.69743) {$\Delta$};
+\node[orange,above left,opacity={max(0,3*\anB-2)}] at (2.87969,3.43188) {$\Delta'$};
+\node[black,below,opacity={\anC}] at (W) {$\Omega$};
+\node[black,right,opacity={\anD}] at (M) {$M$};
+\node[black,right,opacity={\anF}] at (MbV) {$M_1$};
+\node[green,above,opacity={\anH}] at (McV) {$M_2$};
+%~ titre "Deux symétries font une rotation"
+%~ vue -0.7..4.3, -1.3..3.7
+%~ W = (0, 0)
+%~ M = polaire(3.4, -15°)
+%~ M1 = polaire(3.4, 35°)
+%~ M2 = polaire(3.4, 65°)
+%~ étape "Deux axes se coupent en $\Omega$ avec un angle de $40°$." :
+%~     trace droite(W, polaire(1, 10°)) en bleu nommé "$\Delta$" ; trace droite(W, polaire(1, 50°)) en orange nommé "$\Delta'$" ; place W nommé "$\Omega$" en bas
+%~ étape "Première symétrie : $M$ va en $M_1$." :
+%~     place M à droite ; trace [M M1] en gris tirets ; place M1 nommé "$M_1$" à droite
+%~ étape "Deuxième symétrie : $M_1$ va en $M_2$." :
+%~     trace [M1 M2] en gris tirets ; place M2 en vert nommé "$M_2$" en haut
+%~ bilan "De $M$ à $M_2$ : une rotation de $80°$, le double." :
+%~     trace angle(M, W, M2) en vert ; trace [W M] en vert ; trace [W M2] en vert

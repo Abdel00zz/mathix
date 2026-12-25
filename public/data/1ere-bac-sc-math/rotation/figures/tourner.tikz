@@ -1,0 +1,36 @@
+%! description {Tourner un point autour d'un centre}
+%! vue -1:3.8 -0.8:3.5
+% etape {Un centre $\Omega$ et un point $M$.} : tV=0 | anA=1, anB=1, anC=1 1.2s
+% etape {On tourne d'un angle $\theta$, sans changer la distance à $\Omega$.} : anD=1, anE=1 1.2s | tV=65 3s
+% bilan {$\Omega M'=\Omega M$ et $(\overrightarrow{\Omega M},\overrightarrow{\Omega M'})\equiv\theta$.} : anF=1 1.2s
+\coordinate (W) at (0,0);
+\coordinate (M) at (3.2,0.4);
+\pgfmathsetmacro{\Nx}{3.2*cos(\tV)-0.4*sin(\tV)}
+\pgfmathsetmacro{\Ny}{3.2*sin(\tV)+0.4*cos(\tV)}
+\coordinate (N) at (\Nx,\Ny);
+\pgfmathsetmacro{\caC}{Mod(atan2(\Ny,\Nx)-7.12502+180,360)-180}
+\pgfmathsetmacro{\caD}{0.4176*cos(7.12502+\caC/2)}
+\pgfmathsetmacro{\caE}{0.4176*sin(7.12502+\caC/2)}
+\draw[black,semithick,trace=\anF] (0.26196,0.03275) arc (7.12502:{7.12502+\caC}:0.264);
+\draw[gray,thick,trace=\anC] (W) -- (M);
+\draw[orange,thick,trace=\anE] (W) -- (N);
+\fill[black,pousse=\anA] (W) circle (1.1pt);
+\fill[black,pousse=\anB] (M) circle (1.1pt);
+\fill[orange,pousse=\anD] (N) circle (1.1pt);
+\node[black,below,opacity={\anA}] at (W) {$\Omega$};
+\node[black,right,opacity={\anB}] at (M) {$M$};
+\node[orange,above,opacity={\anD}] at (N) {$M'$};
+\node[black,opacity={max(0,3*\anF-2)}] at (\caD,\caE) {$\theta$};
+%~ titre "Tourner un point autour d'un centre"
+%~ vue -1..3.8, -0.8..3.5
+%~ W = (0, 0)
+%~ M = (3.2, 0.4)
+%~ t = 0°
+%~ N = rotation(M, W, t)
+%~ étape "Un centre $\Omega$ et un point $M$." :
+%~     place W nommé "$\Omega$" en bas ; place M à droite ; trace [W M] en gris
+%~ étape "On tourne d'un angle $\theta$, sans changer la distance à $\Omega$." :
+%~     place N en orange nommé "$M'$" en haut ; trace [W N] en orange
+%~     t vers 65° pendant 3 s
+%~ bilan "$\Omega M'=\Omega M$ et $(\overrightarrow{\Omega M},\overrightarrow{\Omega M'})\equiv\theta$." :
+%~     trace angle(M, W, N) nommé "$\theta$"

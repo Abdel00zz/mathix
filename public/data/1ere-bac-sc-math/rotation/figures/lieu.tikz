@@ -1,0 +1,41 @@
+%! description {Le chemin de N quand M fait le tour du cercle}
+%! vue -0.9:5.2 -1.4:4.9
+% etape {$M$ est sur un cercle et $AMN$ est équilatéral.} : tV=70 | anA=1, anB=1, anC=1 1.2s | anD=1, anE=1, anF=1 1.2s
+% etape {$M$ fait le tour. Que dessine $N$ ?} : tV=430 5s
+% bilan {$N$ décrit l'image du cercle par la rotation.} : anG=1, anH=1 1.2s
+\coordinate (A) at (0,0);
+\coordinate (O) at (3.6,0);
+\pgfmathsetmacro{\caA}{1.2*cos(\tV)}
+\pgfmathsetmacro{\My}{1.2*sin(\tV)}
+\pgfmathsetmacro{\Mx}{3.6+\caA}
+\coordinate (M) at (\Mx,\My);
+\pgfmathsetmacro{\Nx}{0.5*\Mx-0.86603*\My}
+\pgfmathsetmacro{\Ny}{0.86603*\Mx+0.5*\My}
+\coordinate (N) at (\Nx,\Ny);
+\draw[blue,thick,trace=\anA] (O) circle (1.2);
+\draw[gray,thick,trace=\anF] (A) -- (M) -- (N) -- cycle;
+\draw[orange,very thick,trace=\anG] (1.8,3.11769) circle (1.2);
+\fill[black,pousse=\anB] (A) circle (1.45pt);
+\fill[black,pousse=\anC] (O) circle (1.45pt);
+\fill[blue,pousse=\anD] (M) circle (1.45pt);
+\fill[orange,pousse=\anE] (N) circle (1.45pt);
+\fill[orange,pousse=\anH] (1.8,3.11769) circle (1.45pt);
+\node[black,below,opacity={\anB}] at (A) {$A$};
+\node[black,below,opacity={\anC}] at (O) {$O$};
+\node[blue,above right,opacity={\anD}] at (M) {$M$};
+\node[orange,above,opacity={\anE}] at (N) {$N$};
+\node[orange,below,opacity={\anH}] at (1.8,3.11769) {$O'$};
+%~ titre "Le chemin de N quand M fait le tour du cercle"
+%~ vue -0.9..5.2, -1.4..4.9
+%~ A = (0, 0)
+%~ O = (3.6, 0)
+%~ t = 70°
+%~ M = O + polaire(1.2, t)
+%~ N = rotation(M, A, 60°)
+%~ étape "$M$ est sur un cercle et $AMN$ est équilatéral." :
+%~     trace cercle(O, 1.2) en bleu ; place A en bas ; place O en bas
+%~     place M en bleu ; place N en orange en haut ; trace polygone(A, M, N) en gris
+%~ étape "$M$ fait le tour. Que dessine $N$ ?" :
+%~     t vers 430° pendant 5 s
+%~ bilan "$N$ décrit l'image du cercle par la rotation." :
+%~     trace cercle(rotation(O, A, 60°), 1.2) en orange épais ; place rotation(O, A, 60°) en orange nommé "$O'$" en bas

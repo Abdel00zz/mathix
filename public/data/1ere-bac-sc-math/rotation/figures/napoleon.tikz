@@ -1,0 +1,69 @@
+%! description {Trois triangles équilatéraux sur un triangle quelconque}
+%! vue -2.6:5 -3:4.6
+%! curseur h = 1.2 [0.2:2.6:0.1] {$C$}
+\coordinate (A) at (0,0);
+\coordinate (B) at (3,0);
+\coordinate (C) at (\h,1.8);
+\coordinate (D) at (1.5,-2.59808);
+\pgfmathsetmacro{\Ex}{3+(0.5*(\h-3)+1.55885)}
+\pgfmathsetmacro{\Ey}{(-0.86603)*(\h-3)+0.9}
+\coordinate (E) at (\Ex,\Ey);
+\pgfmathsetmacro{\Fx}{\h+(0.5*(-\h)-1.55885)}
+\pgfmathsetmacro{\Fy}{1.8+((-0.86603)*(-\h)-0.9)}
+\coordinate (F) at (\Fx,\Fy);
+\pgfmathsetmacro{\Ix}{0.33333*(3+\h+\Ex)}
+\pgfmathsetmacro{\Iy}{0.33333*(1.8+\Ey)}
+\coordinate (I) at (\Ix,\Iy);
+\pgfmathsetmacro{\Jx}{0.33333*(\h+\Fx)}
+\pgfmathsetmacro{\Jy}{0.33333*(1.8+\Fy)}
+\coordinate (J) at (\Jx,\Jy);
+\coordinate (K) at (1.5,-0.86603);
+\filldraw[blue,thick,fill=blue!14] (I) -- (J) -- (K) -- cycle;
+\draw[gray,thick] (A) -- (D) -- (B) -- cycle;
+\draw[gray,thick] (B) -- (E) -- (C) -- cycle;
+\draw[gray,thick] (C) -- (F) -- (A) -- cycle;
+\draw[black,thick] (A) -- (B) -- (C) -- cycle;
+\fill[black] (A) circle (1.75pt);
+\fill[black] (B) circle (1.75pt);
+\fill[black] (C) circle (1.75pt);
+\fill[black] (D) circle (1.75pt);
+\fill[black] (E) circle (1.75pt);
+\fill[black] (F) circle (1.75pt);
+\fill[blue] (I) circle (1.75pt);
+\fill[blue] (J) circle (1.75pt);
+\fill[blue] (K) circle (1.75pt);
+\node[black,below left] at (A) {$A$};
+\node[black,below right] at (B) {$B$};
+\node[black,above] at (C) {$C$};
+\node[black,below] at (D) {$D$};
+\node[black,right] at (E) {$E$};
+\node[black,left] at (F) {$F$};
+\node[blue,above right] at (I) {$I$};
+\node[blue,above left] at (J) {$J$};
+\node[blue,below] at (K) {$K$};
+%~ titre "Trois triangles équilatéraux sur un triangle quelconque"
+%~ vue -2.6..5, -3..4.6
+%~ curseur h = 1.2 de 0.2 à 2.6 pas 0.1 "$C$"
+%~ A = (0, 0)
+%~ B = (3, 0)
+%~ C = (h, 1.8)
+%~ D = rotation(B, A, -60°)
+%~ E = rotation(C, B, -60°)
+%~ F = rotation(A, C, -60°)
+%~ I = gravité(B, C, E)
+%~ J = gravité(C, A, F)
+%~ K = gravité(A, B, D)
+%~ trace polygone(A, D, B) en gris
+%~ trace polygone(B, E, C) en gris
+%~ trace polygone(C, F, A) en gris
+%~ trace ABC
+%~ trace polygone(I, J, K) en bleu rempli en bleu
+%~ place A en bas à gauche
+%~ place B en bas à droite
+%~ place C en haut
+%~ place D en bas
+%~ place E à droite
+%~ place F à gauche
+%~ place I en bleu
+%~ place J en bleu
+%~ place K en bleu

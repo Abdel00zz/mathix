@@ -1,0 +1,73 @@
+%! description {Un carré dans un carré}
+%! vue -0.7:6.7 -0.7:6.7
+\coordinate (A) at (0,6);
+\coordinate (B) at (6,6);
+\coordinate (C) at (6,0);
+\coordinate (D) at (0,0);
+\coordinate (M) at (2,6);
+\coordinate (N) at (6,4);
+\coordinate (P) at (4,0);
+\coordinate (Q) at (0,2);
+\coordinate (E) at (1.8,5.4);
+\coordinate (F) at (5.4,4.2);
+\coordinate (G) at (4.2,0.6);
+\coordinate (H) at (0.6,1.8);
+\filldraw[blue,thick,fill=blue!14] (E) -- (F) -- (G) -- (H) -- cycle;
+\draw[black,thick] (A) -- (B) -- (C) -- (D) -- cycle;
+\draw[gray,thick] (A) -- (N);
+\draw[gray,thick] (B) -- (P);
+\draw[gray,thick] (C) -- (Q);
+\draw[gray,thick] (D) -- (M);
+\fill[black] (A) circle (1.7pt);
+\fill[black] (B) circle (1.7pt);
+\fill[black] (C) circle (1.7pt);
+\fill[black] (D) circle (1.7pt);
+\fill[black] (M) circle (1.7pt);
+\fill[black] (N) circle (1.7pt);
+\fill[black] (P) circle (1.7pt);
+\fill[black] (Q) circle (1.7pt);
+\fill[blue] (E) circle (1.7pt);
+\fill[blue] (F) circle (1.7pt);
+\fill[blue] (G) circle (1.7pt);
+\fill[blue] (H) circle (1.7pt);
+\node[black,above left] at (A) {$A$};
+\node[black,above right] at (B) {$B$};
+\node[black,below right] at (C) {$C$};
+\node[black,below left] at (D) {$D$};
+\node[black,above] at (M) {$M$};
+\node[black,right] at (N) {$N$};
+\node[black,below] at (P) {$P$};
+\node[black,left] at (Q) {$Q$};
+\node[blue,above left] at (E) {$E$};
+\node[blue,above right] at (F) {$F$};
+\node[blue,below right] at (G) {$G$};
+\node[blue,below left] at (H) {$H$};
+%~ titre "Un carré dans un carré"
+%~ vue -0.7..6.7, -0.7..6.7
+%~ A = (0, 6)
+%~ B = (6, 6)
+%~ C = (6, 0)
+%~ D = (0, 0)
+%~ M = (2, 6)
+%~ N = (6, 4)
+%~ P = (4, 0)
+%~ Q = (0, 2)
+%~ E = intersection(droite(A, N), droite(D, M))
+%~ F = intersection(droite(A, N), droite(B, P))
+%~ G = intersection(droite(B, P), droite(C, Q))
+%~ H = intersection(droite(C, Q), droite(D, M))
+%~ trace polygone(E, F, G, H) en bleu rempli en bleu
+%~ trace polygone(A, B, C, D)
+%~ trace [A N], [B P], [C Q], [D M] en gris
+%~ place A en haut à gauche
+%~ place B en haut à droite
+%~ place C en bas à droite
+%~ place D en bas à gauche
+%~ place M en haut
+%~ place N à droite
+%~ place P en bas
+%~ place Q à gauche
+%~ place E en bleu en haut à gauche
+%~ place F en bleu en haut à droite
+%~ place G en bleu en bas à droite
+%~ place H en bleu en bas à gauche

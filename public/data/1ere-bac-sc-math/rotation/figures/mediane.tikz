@@ -1,0 +1,59 @@
+%! description {Deux carrés et une médiane}
+%! vue -2.7:4.2 -4.6:4.5
+%! curseur h = 1.4 [0.4:2.2:0.1] {$C$}
+\coordinate (A) at (0,0);
+\coordinate (B) at (3,-1);
+\coordinate (C) at (\h,1.8);
+\coordinate (E) at (-1,-3);
+\coordinate (G) at (-1.8,\h);
+\coordinate (D) at (2,-4);
+\pgfmathsetmacro{\Fx}{\h-1.8}
+\pgfmathsetmacro{\Fy}{1.8+\h}
+\coordinate (F) at (\Fx,\Fy);
+\pgfmathsetmacro{\Ix}{0.5*(3+\h)}
+\coordinate (I) at (\Ix,0.4);
+\draw[gray,thick] (A) -- (B) -- (D) -- (E) -- cycle;
+\draw[gray,thick] (A) -- (C) -- (F) -- (G) -- cycle;
+\draw[black,thick] (A) -- (B) -- (C) -- cycle;
+\draw[orange,very thick] (E) -- (G);
+\draw[blue,very thick] (A) -- (I);
+\fill[black] (A) circle (2.09pt);
+\fill[black] (B) circle (2.09pt);
+\fill[black] (C) circle (2.09pt);
+\fill[black] (E) circle (2.09pt);
+\fill[black] (D) circle (2.09pt);
+\fill[black] (F) circle (2.09pt);
+\fill[black] (G) circle (2.09pt);
+\fill[black] (I) circle (2.09pt);
+\node[black,left] at (A) {$A$};
+\node[black,right] at (B) {$B$};
+\node[black,above] at (C) {$C$};
+\node[black,below] at (E) {$E$};
+\node[black,below] at (D) {$D$};
+\node[black,above] at (F) {$F$};
+\node[black,left] at (G) {$G$};
+\node[black,right] at (I) {$I$};
+%~ titre "Deux carrés et une médiane"
+%~ vue -2.7..4.2, -4.6..4.5
+%~ curseur h = 1.4 de 0.4 à 2.2 pas 0.1 "$C$"
+%~ A = (0, 0)
+%~ B = (3, -1)
+%~ C = (h, 1.8)
+%~ E = rotation(B, A, -90°)
+%~ G = rotation(C, A, 90°)
+%~ D = B + E
+%~ F = C + G
+%~ I = milieu(B, C)
+%~ trace polygone(A, B, D, E) en gris
+%~ trace polygone(A, C, F, G) en gris
+%~ trace ABC
+%~ trace [E G] en orange épais
+%~ trace [A I] en bleu épais
+%~ place A à gauche
+%~ place B à droite
+%~ place C en haut
+%~ place E en bas
+%~ place D en bas
+%~ place F en haut
+%~ place G à gauche
+%~ place I à droite

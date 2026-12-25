@@ -1,0 +1,37 @@
+%! description {Deux demi-tours de suite}
+%! vue -1.4:6.6 -1.9:2.5
+% etape {Un demi-tour autour de $A$ : $M$ va en $M_1$.} :  | anA=1, anB=1, anC=1, anD=1 1.2s
+% etape {Un demi-tour autour de $D$ : $M_1$ va en $M_2$.} : anE=1, anF=1, anG=1 1.2s
+% bilan {Au total, $\overrightarrow{MM_2}=2\,\overrightarrow{AD}$ : une translation.} : anH=1, anI=1 1.2s
+\coordinate (A) at (1.5,0.3);
+\coordinate (D) at (3.5,0.3);
+\coordinate (M) at (0,1.7);
+\coordinate (MbV) at (3,-1.1);
+\coordinate (McV) at (4,1.7);
+\draw[gray,thick,dashed,trace=\anC] (M) -- (MbV);
+\draw[gray,thick,dashed,trace=\anF] (MbV) -- (McV);
+\draw[green,very thick,trace=\anH,->] (M) -- (McV);
+\draw[blue,very thick,trace=\anI,->] (A) -- (D);
+\fill[blue,pousse=\anA] (A) circle (1.84pt);
+\fill[black,pousse=\anB] (M) circle (1.84pt);
+\fill[black,pousse=\anD] (MbV) circle (1.84pt);
+\fill[orange,pousse=\anE] (D) circle (1.84pt);
+\fill[green,pousse=\anG] (McV) circle (1.84pt);
+\node[blue,below left,opacity={\anA}] at (A) {$A$};
+\node[black,above,opacity={\anB}] at (M) {$M$};
+\node[black,below,opacity={\anD}] at (MbV) {$M_1$};
+\node[orange,right,opacity={\anE}] at (D) {$D$};
+\node[green,above,opacity={\anG}] at (McV) {$M_2$};
+%~ titre "Deux demi-tours de suite"
+%~ vue -1.4..6.6, -1.9..2.5
+%~ A = (1.5, 0.3)
+%~ D = (3.5, 0.3)
+%~ M = (0, 1.7)
+%~ M1 = symétrique(M, A)
+%~ M2 = symétrique(M1, D)
+%~ étape "Un demi-tour autour de $A$ : $M$ va en $M_1$." :
+%~     place A en bleu ; place M en haut ; trace [M M1] en gris tirets ; place M1 nommé "$M_1$" en bas
+%~ étape "Un demi-tour autour de $D$ : $M_1$ va en $M_2$." :
+%~     place D en orange ; trace [M1 M2] en gris tirets ; place M2 en vert nommé "$M_2$" en haut
+%~ bilan "Au total, $\overrightarrow{MM_2}=2\,\overrightarrow{AD}$ : une translation." :
+%~     trace vecteur(M, M2) en vert épais ; trace vecteur(A, D) en bleu épais

@@ -1,0 +1,48 @@
+%! description {N suit M}
+%! vue -1.2:4.4 -3.6:3.7
+%! curseur m = 1.4 [0:3:0.1] {$DM$}
+\coordinate (A) at (0,0);
+\coordinate (B) at (3,0);
+\coordinate (C) at (3,3);
+\coordinate (D) at (0,3);
+\coordinate (M) at (\m,3);
+\coordinate (N) at (3,{-\m});
+\draw[gray,semithick] (-1.2,3) -- (4.4,3);
+\draw[gray,semithick] (3,-3.6) -- (3,3.7);
+\draw[black,thick] (A) -- (B) -- (C) -- (D) -- cycle;
+\draw[blue,very thick] (A) -- (M);
+\draw[orange,very thick] (A) -- (N);
+\draw[gray,thick,dashed] (M) -- (N);
+\fill[black] (A) circle (1.68pt);
+\fill[black] (B) circle (1.68pt);
+\fill[black] (C) circle (1.68pt);
+\fill[black] (D) circle (1.68pt);
+\fill[blue] (M) circle (1.68pt);
+\fill[orange] (N) circle (1.68pt);
+\node[black,left] at (A) {$A$};
+\node[black,right] at (B) {$B$};
+\node[black,above right] at (C) {$C$};
+\node[black,above left] at (D) {$D$};
+\node[blue,above] at (M) {$M$};
+\node[orange,right] at (N) {$N$};
+%~ titre "N suit M"
+%~ vue -1.2..4.4, -3.6..3.7
+%~ curseur m = 1.4 de 0 à 3 pas 0.1 "$DM$"
+%~ A = (0, 0)
+%~ B = (3, 0)
+%~ C = (3, 3)
+%~ D = (0, 3)
+%~ M = (m, 3)
+%~ N = (3, -m)
+%~ trace droite(D, C) en gris
+%~ trace droite(B, C) en gris
+%~ trace polygone(A, B, C, D)
+%~ trace [A M] en bleu épais
+%~ trace [A N] en orange épais
+%~ trace [M N] en gris tirets
+%~ place A à gauche
+%~ place B à droite
+%~ place C en haut à droite
+%~ place D en haut à gauche
+%~ place M en bleu en haut
+%~ place N en orange à droite

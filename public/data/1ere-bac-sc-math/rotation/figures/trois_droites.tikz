@@ -1,0 +1,37 @@
+%! description {Un triangle équilatéral sur trois parallèles}
+%! vue -3.6:3.4 -2.3:3
+% etape {On choisit $A$ sur $\Delta_1$. On cherche $B$ sur $\Delta_2$ et $C$ sur $\Delta_3$.} :  | anA=1 1.2s | anB=1 1.2s | anC=1 1.2s | anD=1 0.6s
+% etape {On tourne $\Delta_2$ de $60°$ autour de $A$.} : anE=1 1.2s
+% bilan {$C$ est l'intersection de $\Delta_2'$ et de $\Delta_3$.} : anF=1, anG=1, anH=1 1.2s
+\coordinate (A) at (0,1.5);
+\coordinate (C) at (-0.40415,-1.6);
+\coordinate (B) at (-2.88675,0.3);
+\draw[gray,semithick,trace=\anA] (-3.6,1.5) -- (3.4,1.5);
+\draw[blue,thick,trace=\anB] (-3.6,0.3) -- (3.4,0.3);
+\draw[orange,thick,trace=\anC] (-3.6,-1.6) -- (3.4,-1.6);
+\draw[blue,thick,dashed,trace=\anE] (-0.80829,-2.3) -- (2.25167,3);
+\draw[green,very thick,trace=\anH] (A) -- (B) -- (C) -- cycle;
+\fill[black,pousse=\anD] (A) circle (1.61pt);
+\fill[green,pousse=\anF] (C) circle (1.61pt);
+\fill[green,pousse=\anG] (B) circle (1.61pt);
+\node[gray,above,opacity={max(0,3*\anA-2)}] at (2.91,1.5) {$\Delta_1$};
+\node[blue,below,opacity={max(0,3*\anB-2)}] at (2.91,0.3) {$\Delta_2$};
+\node[orange,below,opacity={max(0,3*\anC-2)}] at (2.91,-1.6) {$\Delta_3$};
+\node[black,above,opacity={\anD}] at (A) {$A$};
+\node[blue,below right,opacity={max(0,3*\anE-2)}] at (2.00667,2.57565) {$\Delta_2'$};
+\node[green,below,opacity={\anF}] at (C) {$C$};
+\node[green,below,opacity={\anG}] at (B) {$B$};
+%~ titre "Un triangle équilatéral sur trois parallèles"
+%~ vue -3.6..3.4, -2.3..3
+%~ A = (0, 1.5)
+%~ C = intersection(droite(rotation((0, 0.3), A, 60°), rotation((1, 0.3), A, 60°)), droite((0, -1.6), (1, -1.6)))
+%~ B = rotation(C, A, -60°)
+%~ étape "On choisit $A$ sur $\Delta_1$. On cherche $B$ sur $\Delta_2$ et $C$ sur $\Delta_3$." :
+%~     trace droite((0, 1.5), (1, 1.5)) en gris nommé "$\Delta_1$"
+%~     trace droite((0, 0.3), (1, 0.3)) en bleu nommé "$\Delta_2$"
+%~     trace droite((0, -1.6), (1, -1.6)) en orange nommé "$\Delta_3$"
+%~     place A en haut
+%~ étape "On tourne $\Delta_2$ de $60°$ autour de $A$." :
+%~     trace droite(rotation((0, 0.3), A, 60°), rotation((1, 0.3), A, 60°)) en bleu tirets nommé "$\Delta_2'$"
+%~ bilan "$C$ est l'intersection de $\Delta_2'$ et de $\Delta_3$." :
+%~     place C en vert en bas ; place B en vert en bas ; trace ABC en vert épais

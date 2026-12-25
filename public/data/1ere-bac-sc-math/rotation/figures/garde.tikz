@@ -1,0 +1,53 @@
+%! description {Ce que garde une rotation}
+%! vue -2.6:4.4 -1:4.2
+% etape {On fait tourner tout le triangle.} : tV=0 | anA=1, anB=1, anC=1, anD=1, anE=1 1.2s | anF=1, tV=70 3s
+% etape {Les longueurs et les angles n'ont pas changé.} : anG=1, anH=1, anI=1 0.6s
+% bilan {$\overrightarrow{AB}$ a tourné du même angle $\theta$.} : anJ=1, anK=1 1.2s
+\coordinate (W) at (0,0);
+\coordinate (A) at (1.6,-0.2);
+\coordinate (B) at (3.8,0.2);
+\coordinate (C) at (2.6,1.5);
+\pgfmathsetmacro{\AbVx}{1.6*cos(\tV)-(-0.2)*sin(\tV)}
+\pgfmathsetmacro{\AbVy}{1.6*sin(\tV)+(-0.2)*cos(\tV)}
+\coordinate (AbV) at (\AbVx,\AbVy);
+\pgfmathsetmacro{\BbVx}{3.8*cos(\tV)-0.2*sin(\tV)}
+\pgfmathsetmacro{\BbVy}{3.8*sin(\tV)+0.2*cos(\tV)}
+\coordinate (BbV) at (\BbVx,\BbVy);
+\pgfmathsetmacro{\CbVx}{2.6*cos(\tV)-1.5*sin(\tV)}
+\pgfmathsetmacro{\CbVy}{2.6*sin(\tV)+1.5*cos(\tV)}
+\coordinate (CbV) at (\CbVx,\CbVy);
+\filldraw[blue,thick,trace=\anF,fill=blue!14] (AbV) -- (BbV) -- (CbV) -- cycle;
+\draw[gray,thick,trace=\anA] (A) -- (B) -- (C) -- cycle;
+\draw[orange,very thick,trace=\anJ,->] (A) -- (B);
+\draw[orange,very thick,trace=\anK,->] (AbV) -- (BbV);
+\fill[black,pousse=\anB] (A) circle (1.61pt);
+\fill[black,pousse=\anC] (B) circle (1.61pt);
+\fill[black,pousse=\anD] (C) circle (1.61pt);
+\fill[black,pousse=\anE] (W) circle (1.61pt);
+\fill[blue,pousse=\anG] (AbV) circle (1.61pt);
+\fill[blue,pousse=\anH] (BbV) circle (1.61pt);
+\fill[blue,pousse=\anI] (CbV) circle (1.61pt);
+\node[black,below,opacity={\anB}] at (A) {$A$};
+\node[black,right,opacity={\anC}] at (B) {$B$};
+\node[black,above,opacity={\anD}] at (C) {$C$};
+\node[black,below,opacity={\anE}] at (W) {$\Omega$};
+\node[blue,below left,opacity={\anG}] at (AbV) {$A'$};
+\node[blue,right,opacity={\anH}] at (BbV) {$B'$};
+\node[blue,left,opacity={\anI}] at (CbV) {$C'$};
+%~ titre "Ce que garde une rotation"
+%~ vue -2.6..4.4, -1..4.2
+%~ W = (0, 0)
+%~ A = (1.6, -0.2)
+%~ B = (3.8, 0.2)
+%~ C = (2.6, 1.5)
+%~ t = 0°
+%~ A1 = rotation(A, W, t)
+%~ B1 = rotation(B, W, t)
+%~ C1 = rotation(C, W, t)
+%~ étape "On fait tourner tout le triangle." :
+%~     trace ABC en gris ; place A en bas ; place B à droite ; place C en haut ; place W nommé "$\Omega$" en bas
+%~     trace polygone(A1, B1, C1) en bleu rempli en bleu ; t vers 70° pendant 3 s
+%~ étape "Les longueurs et les angles n'ont pas changé." :
+%~     place A1 en bleu nommé "$A'$" en bas à gauche ; place B1 en bleu nommé "$B'$" à droite ; place C1 en bleu nommé "$C'$" à gauche
+%~ bilan "$\overrightarrow{AB}$ a tourné du même angle $\theta$." :
+%~     trace vecteur(A, B) en orange épais ; trace vecteur(A1, B1) en orange épais

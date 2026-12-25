@@ -1,0 +1,50 @@
+%! description {Deux segments égaux et perpendiculaires}
+%! vue -3.2:3.2 -2.9:2.9
+% etape {Deux triangles rectangles isocèles en $A$.} : tV=0 | anA=1, anB=1 1.2s | anC=1, anD=1, anE=1, anF=1, anG=1 0.6s
+% etape {On regarde $[DC]$ et $[BE]$.} : anH=1, anI=1 1.2s
+% etape {On tourne $[DC]$ de $90°$ autour de $A$.} : tV=90 3s
+% bilan {Il arrive exactement sur $[BE]$.} : anJ=1 1s
+\coordinate (A) at (0,0);
+\coordinate (B) at (2.3,-1.2);
+\coordinate (C) at (1.6,1.7);
+\coordinate (D) at (-1.2,-2.3);
+\coordinate (E) at (-1.7,1.6);
+\pgfmathsetmacro{\Px}{(-1.2)*cos(\tV)-(-2.3)*sin(\tV)}
+\pgfmathsetmacro{\Py}{(-1.2)*sin(\tV)+(-2.3)*cos(\tV)}
+\coordinate (P) at (\Px,\Py);
+\pgfmathsetmacro{\Qx}{1.6*cos(\tV)-1.7*sin(\tV)}
+\pgfmathsetmacro{\Qy}{1.6*sin(\tV)+1.7*cos(\tV)}
+\coordinate (Q) at (\Qx,\Qy);
+\draw[gray,thick,trace=\anA] (A) -- (B) -- (D) -- cycle;
+\draw[gray,thick,trace=\anB] (A) -- (C) -- (E) -- cycle;
+\draw[blue,very thick,trace=\anH] (P) -- (Q);
+\draw[orange,very thick,trace=\anI,flash=\anJ] (B) -- (E);
+\fill[black,pousse=\anC] (A) circle (1.47pt);
+\fill[black,pousse=\anD] (B) circle (1.47pt);
+\fill[black,pousse=\anE] (C) circle (1.47pt);
+\fill[black,pousse=\anF] (D) circle (1.47pt);
+\fill[black,pousse=\anG] (E) circle (1.47pt);
+\node[black,left,opacity={\anC}] at (A) {$A$};
+\node[black,right,opacity={\anD}] at (B) {$B$};
+\node[black,above,opacity={\anE}] at (C) {$C$};
+\node[black,below,opacity={\anF}] at (D) {$D$};
+\node[black,above,opacity={\anG}] at (E) {$E$};
+%~ titre "Deux segments égaux et perpendiculaires"
+%~ vue -3.2..3.2, -2.9..2.9
+%~ A = (0, 0)
+%~ B = (2.3, -1.2)
+%~ C = (1.6, 1.7)
+%~ D = rotation(B, A, -90°)
+%~ E = rotation(C, A, 90°)
+%~ t = 0°
+%~ P = rotation(D, A, t)
+%~ Q = rotation(C, A, t)
+%~ étape "Deux triangles rectangles isocèles en $A$." :
+%~     trace polygone(A, B, D) en gris ; trace polygone(A, C, E) en gris
+%~     place A à gauche ; place B à droite ; place C en haut ; place D en bas ; place E en haut
+%~ étape "On regarde $[DC]$ et $[BE]$." :
+%~     trace [P Q] en bleu épais ; trace [B E] en orange épais
+%~ étape "On tourne $[DC]$ de $90°$ autour de $A$." :
+%~     t vers 90° pendant 3 s
+%~ bilan "Il arrive exactement sur $[BE]$." :
+%~     signale [B E]

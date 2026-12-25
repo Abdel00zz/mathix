@@ -1,0 +1,51 @@
+%! description {La plus courte somme}
+%! vue -2.5:4.8 -0.8:3.7
+% etape {On veut la plus petite somme $MA+MB+MC$.} : tV=0 | anA=1, anB=1, anC=1, anD=1, anE=1 1.2s | anF=1, anG=1, anH=1 1.2s
+% etape {On tourne $[MC]$ de $60°$ autour de $A$.} : anI=1, tV=60 3s
+% bilan {$MA=MM'$ : la somme est la longueur du chemin de $B$ à $E$.} : anJ=1, anK=1, anL=1 1.2s
+\coordinate (A) at (0,0);
+\coordinate (B) at (4,0);
+\coordinate (C) at (1.4,2.8);
+\coordinate (M) at (1.9,0.8);
+\coordinate (E) at (-1.72487,2.61244);
+\pgfmathsetmacro{\MbVx}{1.9*cos(\tV)-0.8*sin(\tV)}
+\pgfmathsetmacro{\MbVy}{1.9*sin(\tV)+0.8*cos(\tV)}
+\coordinate (MbV) at (\MbVx,\MbVy);
+\pgfmathsetmacro{\CbVx}{1.4*cos(\tV)-2.8*sin(\tV)}
+\pgfmathsetmacro{\CbVy}{1.4*sin(\tV)+2.8*cos(\tV)}
+\coordinate (CbV) at (\CbVx,\CbVy);
+\draw[black,thick,trace=\anA] (A) -- (B) -- (C) -- cycle;
+\draw[green,very thick,trace=\anF] (M) -- (A);
+\draw[blue,very thick,trace=\anG] (M) -- (B);
+\draw[orange,very thick,trace=\anH] (M) -- (C);
+\draw[orange,very thick,trace=\anI] (MbV) -- (CbV);
+\draw[green,very thick,trace=\anJ] (M) -- (MbV);
+\fill[black,pousse=\anB] (A) circle (1.68pt);
+\fill[black,pousse=\anC] (B) circle (1.68pt);
+\fill[black,pousse=\anD] (C) circle (1.68pt);
+\fill[black,pousse=\anE] (M) circle (1.68pt);
+\fill[black,pousse=\anK] (MbV) circle (1.68pt);
+\fill[black,pousse=\anL] (E) circle (1.68pt);
+\node[black,below,opacity={\anB}] at (A) {$A$};
+\node[black,below,opacity={\anC}] at (B) {$B$};
+\node[black,above,opacity={\anD}] at (C) {$C$};
+\node[black,below,opacity={\anE}] at (M) {$M$};
+\node[black,above,opacity={\anK}] at (MbV) {$M'$};
+\node[black,left,opacity={\anL}] at (E) {$E$};
+%~ titre "La plus courte somme"
+%~ vue -2.5..4.8, -0.8..3.7
+%~ A = (0, 0)
+%~ B = (4, 0)
+%~ C = (1.4, 2.8)
+%~ M = (1.9, 0.8)
+%~ E = rotation(C, A, 60°)
+%~ t = 0°
+%~ M1 = rotation(M, A, t)
+%~ C1 = rotation(C, A, t)
+%~ étape "On veut la plus petite somme $MA+MB+MC$." :
+%~     trace ABC ; place A en bas ; place B en bas ; place C en haut ; place M en bas
+%~     trace [M A] en vert épais ; trace [M B] en bleu épais ; trace [M C] en orange épais
+%~ étape "On tourne $[MC]$ de $60°$ autour de $A$." :
+%~     trace [M1 C1] en orange épais ; t vers 60° pendant 3 s
+%~ bilan "$MA=MM'$ : la somme est la longueur du chemin de $B$ à $E$." :
+%~     trace [M M1] en vert épais ; place M1 nommé "$M'$" en haut ; place E à gauche

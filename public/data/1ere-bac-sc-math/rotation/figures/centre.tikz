@@ -1,0 +1,44 @@
+%! description {Retrouver le centre}
+%! vue -1.4:6.2 -0.8:5
+% etape {Une rotation envoie $A$ sur $A'$ et $B$ sur $B'$.} :  | anA=1, anB=1, anC=1 1.2s | anD=1, anE=1, anF=1 1.2s
+% etape {$\Omega A=\Omega A'$ : $\Omega$ est sur la médiatrice de $[AA']$.} : anG=1, anH=1 1.2s
+% etape {Même chose avec $B$ et $B'$.} : anI=1, anJ=1 1.2s
+% bilan {Le centre est le point commun des deux médiatrices.} : anK=1 0.6s
+\coordinate (W) at (2,0.4);
+\coordinate (A) at (5,1);
+\coordinate (B) at (5.6,2.8);
+\coordinate (AbV) at (1.66375,3.44088);
+\coordinate (BbV) at (-0.07711,4.19547);
+\draw[blue,very thick,trace=\anC] (A) -- (B);
+\draw[orange,very thick,trace=\anF] (AbV) -- (BbV);
+\draw[gray,thick,dashed,trace=\anG] (A) -- (AbV);
+\draw[gray,semithick,trace=\anH] (5.36547,5) -- (1.12205,-0.8);
+\draw[gray,thick,dashed,trace=\anI] (B) -- (BbV);
+\draw[gray,semithick,trace=\anJ] (3.13071,5) -- (1.70503,-0.8);
+\fill[blue,pousse=\anA] (A) circle (1.75pt);
+\fill[blue,pousse=\anB] (B) circle (1.75pt);
+\fill[orange,pousse=\anD] (AbV) circle (1.75pt);
+\fill[orange,pousse=\anE] (BbV) circle (1.75pt);
+\fill[green,pousse=\anK] (W) circle (1.75pt);
+\node[blue,below,opacity={\anA}] at (A) {$A$};
+\node[blue,right,opacity={\anB}] at (B) {$B$};
+\node[orange,below left,opacity={\anD}] at (AbV) {$A'$};
+\node[orange,left,opacity={\anE}] at (BbV) {$B'$};
+\node[green,below,opacity={\anK}] at (W) {$\Omega$};
+%~ titre "Retrouver le centre"
+%~ vue -1.4..6.2, -0.8..5
+%~ W = (2, 0.4)
+%~ A = (5, 1)
+%~ B = (5.6, 2.8)
+%~ t = 85°
+%~ A1 = rotation(A, W, t)
+%~ B1 = rotation(B, W, t)
+%~ étape "Une rotation envoie $A$ sur $A'$ et $B$ sur $B'$." :
+%~     place A en bleu en bas ; place B en bleu à droite ; trace [A B] en bleu épais
+%~     place A1 en orange nommé "$A'$" en bas à gauche ; place B1 en orange nommé "$B'$" à gauche ; trace [A1 B1] en orange épais
+%~ étape "$\Omega A=\Omega A'$ : $\Omega$ est sur la médiatrice de $[AA']$." :
+%~     trace [A A1] en gris tirets ; trace médiatrice(A, A1) en gris
+%~ étape "Même chose avec $B$ et $B'$." :
+%~     trace [B B1] en gris tirets ; trace médiatrice(B, B1) en gris
+%~ bilan "Le centre est le point commun des deux médiatrices." :
+%~     place W en vert nommé "$\Omega$" en bas

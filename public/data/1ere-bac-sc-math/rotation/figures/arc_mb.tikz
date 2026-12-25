@@ -1,0 +1,51 @@
+%! description {Une somme de deux longueurs}
+%! vue -2.8:2.8 -2.6:2.7
+% etape {$ABC$ est équilatéral, $M$ est sur le petit arc $AC$.} : tV=0 | anA=1, anB=1, anC=1, anD=1, anE=1, anF=1 1.2s
+% etape {Sur $[MB]$, on prend $N$ tel que $MN=MA$.} : anG=1, anH=1, anI=1, anJ=1 1.2s
+% etape {On tourne $[MC]$ de $60°$ autour de $A$.} : anK=1, tV=-60 3s
+% bilan {Il arrive sur $[NB]$ : $MB=MA+MC$.} : anL=1 1s
+\coordinate (A) at (-1.90526,-1.1);
+\coordinate (B) at (1.90526,-1.1);
+\coordinate (C) at (0,2.2);
+\coordinate (M) at (-2.12504,0.5694);
+\coordinate (N) at (-0.5694,-0.07496);
+\pgfmathsetmacro{\Px}{-1.90526+((-0.21978)*cos(\tV)-1.6694*sin(\tV))}
+\pgfmathsetmacro{\Py}{-1.1+((-0.21978)*sin(\tV)+1.6694*cos(\tV))}
+\coordinate (P) at (\Px,\Py);
+\pgfmathsetmacro{\Qx}{-1.90526+(1.90526*cos(\tV)-3.3*sin(\tV))}
+\pgfmathsetmacro{\Qy}{-1.1+(1.90526*sin(\tV)+3.3*cos(\tV))}
+\coordinate (Q) at (\Qx,\Qy);
+\draw[gray,thick,trace=\anA] (0,0) circle (2.2);
+\draw[black,thick,trace=\anB] (A) -- (B) -- (C) -- cycle;
+\draw[gray,thick,trace=\anG,flash=\anL] (M) -- (B);
+\draw[blue,very thick,trace=\anI] (M) -- (A);
+\draw[blue,very thick,trace=\anJ] (M) -- (N);
+\draw[orange,very thick,trace=\anK] (P) -- (Q);
+\fill[black,pousse=\anC] (A) circle (1.29pt);
+\fill[black,pousse=\anD] (B) circle (1.29pt);
+\fill[black,pousse=\anE] (C) circle (1.29pt);
+\fill[black,pousse=\anF] (M) circle (1.29pt);
+\fill[black,pousse=\anH] (N) circle (1.29pt);
+\node[black,below left,opacity={\anC}] at (A) {$A$};
+\node[black,below right,opacity={\anD}] at (B) {$B$};
+\node[black,above,opacity={\anE}] at (C) {$C$};
+\node[black,left,opacity={\anF}] at (M) {$M$};
+\node[black,below,opacity={\anH}] at (N) {$N$};
+%~ titre "Une somme de deux longueurs"
+%~ vue -2.8..2.8, -2.6..2.7
+%~ A = polaire(2.2, 210°)
+%~ B = polaire(2.2, 330°)
+%~ C = polaire(2.2, 90°)
+%~ M = polaire(2.2, 165°)
+%~ N = rotation(M, A, -60°)
+%~ t = 0°
+%~ P = rotation(M, A, t)
+%~ Q = rotation(C, A, t)
+%~ étape "$ABC$ est équilatéral, $M$ est sur le petit arc $AC$." :
+%~     trace cercle((0, 0), 2.2) en gris ; trace ABC ; place A en bas à gauche ; place B en bas à droite ; place C en haut ; place M à gauche
+%~ étape "Sur $[MB]$, on prend $N$ tel que $MN=MA$." :
+%~     trace [M B] en gris ; place N en bas ; trace [M A] en bleu épais ; trace [M N] en bleu épais
+%~ étape "On tourne $[MC]$ de $60°$ autour de $A$." :
+%~     trace [P Q] en orange épais ; t vers -60° pendant 3 s
+%~ bilan "Il arrive sur $[NB]$ : $MB=MA+MC$." :
+%~     signale [M B]
