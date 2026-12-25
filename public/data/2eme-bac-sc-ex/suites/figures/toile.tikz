@@ -1,0 +1,9 @@
+%! vue -0.6:5.6 -0.75:4.4
+%! description {On part de u0, on monte à la courbe, on rejoint la droite y=x, et on recommence}
+% etape {De $u_0$, on monte à la courbe : on lit $u_1{.}$} : u=0 | u=1 1.2s
+% etape {La droite $y=x$ ramène $u_1$ sur l’axe horizontal.} : u=2 1.4s
+% etape {On recommence : les termes avancent…} : u=5 3s ~ lineaire
+% bilan {…vers le point où la courbe \textbf{coupe} la droite : $f(\ell)=\ell{.}$} : u=6 1s
+\draw[gray,->] (-.4,0) -- (5.5,0); \draw[gray,->] (0,-.4) -- (0,4.3);
+\escalier[termes=6,avance=\u]{1.62*sqrt(\x+.42)}{0:4.9}{.3}
+\node[gray,right] at (3.55,4.05) {$y=x$};

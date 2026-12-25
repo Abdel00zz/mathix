@@ -1,0 +1,9 @@
+%! vue -0.5:6.4 -2.3:3.7
+%! description {Les termes de q puissance n sont tracés pour q plus petit que 1, plus grand que 1, puis négatif}
+% etape {$0\lt q\lt1$ : chaque pas \textbf{réduit}. On va vers $0{.}$} : q=.5
+% etape {} : q=.85 2s
+% etape {$q\gt1$ : chaque pas \orange{agrandit}, sans fin.} : q=1.1 1.8s
+% etape {$-1\lt q\lt0$ : on change de côté, mais on va vers $0{.}$} : q=-.8 2.6s
+% bilan {Entre $-1$ et $1$, la limite est \textbf{toujours} $0{.}$} : q=-.62 1.6s
+\draw[gray,->] (-.3,0) -- (6.3,0); \draw[gray,->] (0,-2.2) -- (0,3.6); \draw[gray!60,dashed] (0,1) -- (6.2,1); \node[left] at (0,1) {$1$};
+\foreach \n in {0,...,13} { \draw[blue,line width=2pt,opacity={(\q<1)}] ({.15+.45*\n},0) -- ({.15+.45*\n},{(\q)^(\n)}); \fill[blue,opacity={(\q<1)}] ({.15+.45*\n},{(\q)^(\n)}) circle (2.5pt); \draw[orange,line width=2pt,opacity={(\q>=1)}] ({.15+.45*\n},0) -- ({.15+.45*\n},{(\q)^(\n)}); \fill[orange,opacity={(\q>=1)}] ({.15+.45*\n},{(\q)^(\n)}) circle (2.5pt); }

@@ -1,0 +1,9 @@
+%! vue -0.5:6.5 -0.55:2.6
+%! description {Une rangée de dominos : le premier tombe, chacun fait tomber le suivant}
+% etape {\bleu{Hérédité} : si un domino tombe, il pousse le suivant.} : u=-1
+% etape {Mais si personne ne touche le premier, rien ne bouge.} : u=-1 1s
+% etape {\orange{Initialisation} : on fait tomber le premier…} : u=.6 1s
+% bilan {…et \textbf{tous} tombent, l’un après l’autre.} : u=11 3s ~ lineaire
+\draw[thick] (-.3,0) -- (6.4,0);
+\foreach \n in {0,...,8} { \begin{scope}[shift={({.15+.62*\n},0)},rotate={-62*borne(\u-\n,0,1)}] \draw[thick,fill=blue!22] (-.2,0) rectangle (0,1.75); \end{scope} }
+\draw[orange,line width=2.4pt,->,opacity={(\u>-.9)*(\u<1.2)}] (-.42,2.15) -- (.28,1.75);

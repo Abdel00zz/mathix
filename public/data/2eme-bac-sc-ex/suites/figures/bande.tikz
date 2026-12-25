@@ -1,0 +1,8 @@
+%! vue -0.5:6.4 -0.6:4
+%! description {Les termes d’une suite entrent dans une bande autour de la limite et n’en sortent plus ; la bande se resserre}
+% etape {On trace une \bleu{bande} autour du nombre $\ell{.}$} : h=.85
+% etape {À partir d’un certain rang, \textbf{tous} les termes sont dedans.} : h=.85 1s
+% etape {On resserre la bande : il faut aller plus loin…} : h=.3 2.2s
+% bilan {…mais les termes finissent \textbf{toujours} par y rester.} : h=.16 1.4s
+\fill[blue!18] (0,{2-\h}) rectangle (6.2,{2+\h}); \draw[blue] (0,2) -- (6.2,2); \draw[gray,->] (-.3,0) -- (6.3,0); \draw[gray,->] (0,-.4) -- (0,3.9); \node[blue,left] at (0,2) {$\ell$};
+\foreach \n in {1,...,20} { \fill[blue,opacity={(abs(1.9*cos(180*\n)*(.8^(\n)))<=\h)}] ({.3*\n},{2+1.9*cos(180*\n)*(.8^(\n))}) circle (2.5pt); \fill[orange,opacity={(abs(1.9*cos(180*\n)*(.8^(\n)))>\h)}] ({.3*\n},{2+1.9*cos(180*\n)*(.8^(\n))}) circle (2.5pt); }

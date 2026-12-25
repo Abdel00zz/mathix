@@ -59,6 +59,7 @@
 #xp :is(h1,h2,h3,h4){font-family:inherit;letter-spacing:0}
 #xp button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #xp a{color:inherit;text-decoration:none}
+#xp .katex .fbox{border:1px solid color-mix(in srgb,var(--accent) 42%,transparent)!important;border-radius:9px!important}
 #xp .katex{font-size:1.02em;font-weight:400;font-style:normal;line-height:1.2;text-rendering:geometricPrecision}
 #xp :focus-visible{outline:1.5px solid var(--accent);outline-offset:3px;border-radius:2px}
 #xp :is(h1,h2):focus{outline:0}
@@ -266,7 +267,9 @@
   display:inline-block;max-width:100%;
   font-size:max(.7em,min(1em,100cqi / var(--m,1),var(--k) + clamp(0px,(.86em - var(--k)) * 999,1em)));
 }
-#xp .seg{display:inline-block;white-space:nowrap}
+/* Coupée en lignes, une formule à fractions garde un blanc entre ses lignes ; la marge du bord l'annule. */
+#xp .seg{display:inline-block;padding-block:.34em;white-space:nowrap}
+#xp :has(>.seg){margin-block:-.34em}
 #xp :is(.calc,.xp-tkz,.tvar,.triangle)::-webkit-scrollbar{display:none;width:0;height:0}
 #xp .lot{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 48px;margin-top:var(--e2);text-align:center}
 #xp .lot>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0}

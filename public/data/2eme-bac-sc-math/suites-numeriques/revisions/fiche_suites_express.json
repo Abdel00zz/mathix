@@ -3,6 +3,7 @@
   "version": 1,
   "header": {
     "title": "Les suites numériques",
+    "titleAr": "المتتاليات العددية",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
     "context": "2BAC Sciences Mathématiques BIOF"
@@ -30,7 +31,7 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Une suite associe un nombre réel à chaque indice entier autorisé. Avant tout calcul, on identifie son mode de définition, car celui-ci détermine les techniques disponibles."
+            "Une suite est une liste sans fin de nombres : $u_0$, $u_1$, $u_2$… Tout dépend de la façon dont elle est donnée."
           ],
           "rang": 1
         },
@@ -62,7 +63,7 @@
           "type": "cadre",
           "title": "Attention",
           "body": [
-            "\\textbf{Choix de la méthode :} une forme explicite se traite comme une fonction de $n$. Une forme récurrente exige souvent une récurrence. Pour une somme, on écrit soigneusement $u_{n+1}$ avant de simplifier $u_{n+1}-u_n$."
+            "Forme explicite : on la traite comme une fonction de $n$. Forme récurrente : on pense à la récurrence. Somme : on écrit $u_{n+1}$ en entier avant de calculer $u_{n+1}-u_n$."
           ],
           "rang": 4
         },
@@ -82,6 +83,7 @@
           "etapes": [
             {
               "q": 1,
+              "titre": "Calculer directement",
               "body": [
                 "La suite $(u_n)$ est explicite. Ainsi :",
                 {
@@ -92,6 +94,7 @@
             },
             {
               "q": 2,
+              "titre": "Avancer pas à pas",
               "body": [
                 "La suite $(v_n)$ est récurrente. On obtient :",
                 {
@@ -115,6 +118,7 @@
             },
             {
               "q": 3,
+              "titre": "Écrire les deux termes",
               "body": [
                 "La suite $(w_n)$ est définie par une somme. Pour $n=2$ :",
                 {
@@ -143,7 +147,8 @@
               ]
             }
           ],
-          "rang": 5
+          "rang": 5,
+          "but": "نحدد طريقة تعريف المتتالية ثم نحسب."
         }
       ],
       "titleAr": "تعريف متتالية وطرق تحديدها"
@@ -157,7 +162,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Certaines propriétés portent sur tous les indices, alors qu'un calcul direct ne permet d'en vérifier que quelques-uns. Le raisonnement par récurrence transforme une vérification initiale et une transmission héréditaire en une preuve générale."
+            "On ne peut pas vérifier une propriété pour \\textbf{tous} les entiers, un par un. Deux preuves suffisent pourtant.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "dominos",
+              "recit": true,
+              "aspect": 2.2222,
+              "legend": "Comment tout prouver en deux étapes ?",
+              "alt": "Une rangée de dominos : chacun fait tomber le suivant, mais il faut faire tomber le premier"
+            }
           ],
           "rang": 6
         },
@@ -199,8 +213,15 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Initialiser",
               "body": [
-                "Posons $P(n)$ : « $0\\le u_n\\le2$ ». Pour $n=0$, on a $u_0=0$, donc $P(0)$ est vraie.",
+                "Posons $P(n)$ : « $0\\le u_n\\le2$ ». Pour $n=0$, on a $u_0=0$, donc $P(0)$ est vraie."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Montrer l’hérédité",
+              "body": [
                 "Supposons maintenant que $0\\le u_n\\le2$. En ajoutant $2$, on obtient :$\\blank[b1]{2\\le u_n+2\\le4}.$ La fonction racine carrée étant croissante sur $[0\\,;+\\infty[$ :$\\blank[b2]{\\sqrt2\\le\\sqrt{u_n+2}\\le2}.$ Or $u_{n+1}=\\sqrt{u_n+2}$ et $\\sqrt2\\ge0$, donc $0\\le u_{n+1}\\le2$. La propriété est héréditaire. Par récurrence :",
                 {
                   "t": "eq",
@@ -209,7 +230,8 @@
               ]
             }
           ],
-          "rang": 9
+          "rang": 9,
+          "but": "نتحقق من البداية، ثم ننتقل من $n$ إلى $n+1$."
         },
         {
           "type": "application",
@@ -219,8 +241,15 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Initialiser",
               "body": [
-                "Fixons $x\\ge0$ et posons $P(n)$ : « $(1+x)^n\\ge1+nx$ ». Pour $n=0$, les deux membres valent $1$.",
+                "Fixons $x\\ge0$ et posons $P(n)$ : « $(1+x)^n\\ge1+nx$ ». Pour $n=0$, les deux membres valent $1$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Montrer l’hérédité",
+              "body": [
                 "Supposons $(1+x)^n\\ge1+nx$. Comme $1+x>0$, on peut multiplier par $1+x$ :",
                 {
                   "t": "calc",
@@ -253,7 +282,8 @@
               ]
             }
           ],
-          "rang": 10
+          "rang": 10,
+          "but": "نضرب المتفاوتة في العدد الموجب $1+x$."
         },
         {
           "type": "idee",
@@ -275,7 +305,7 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Les bornes contrôlent l'amplitude des termes d'une suite. Elles jouent un rôle décisif dans les théorèmes de convergence monotone étudiés plus loin."
+            "Une suite majorée reste sous un plafond. Une suite minorée reste au-dessus d’un plancher."
           ],
           "rang": 12
         },
@@ -327,8 +357,15 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Encadrer le haut et le bas",
               "body": [
-                "On a $-1\\le\\cos n\\le1$, donc :$\\blank[c1]{1\\le2+\\cos n\\le3}.$ De même, $-1\\le\\sin\\sqrt n\\le1$, d'où :$\\blank[c2]{2\\le3-\\sin\\sqrt n\\le4}.$ Le dénominateur est donc strictement positif. En passant aux inverses :$\\blank[c3]{\\dfrac14\\le\\dfrac{1}{3-\\sin\\sqrt n}\\le\\dfrac12}.$ Les facteurs étant positifs, on obtient :",
+                "On a $-1\\le\\cos n\\le1$, donc :$\\blank[c1]{1\\le2+\\cos n\\le3}.$ De même, $-1\\le\\sin\\sqrt n\\le1$, d'où :$\\blank[c2]{2\\le3-\\sin\\sqrt n\\le4}.$ Le dénominateur est donc strictement positif. En passant aux inverses :$\\blank[c3]{\\dfrac14\\le\\dfrac{1}{3-\\sin\\sqrt n}\\le\\dfrac12}.$ Les facteurs étant positifs, on obtient :"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
                 {
                   "t": "eq",
                   "text": "$\\displaystyle \\boxed{\\blank[c4]{\\dfrac14\\le u_n\\le\\dfrac32}}$"
@@ -337,7 +374,8 @@
               ]
             }
           ],
-          "rang": 16
+          "rang": 16,
+          "but": "نؤطر البسط والمقام كلا على حدة."
         },
         {
           "type": "cadre",
@@ -355,6 +393,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Étudier les variations de $f$",
               "body": [
                 "Posons $f(x)=\\dfrac{8(x-1)}{x+2}$. Sur $[2\\,;4]$ :",
                 {
@@ -374,7 +413,13 @@
                     ]
                   ]
                 },
-                "Ainsi, $f$ est croissante. De plus :",
+                "Ainsi, $f$ est croissante. De plus :"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Montrer que l’intervalle est stable",
+              "body": [
                 {
                   "t": "eq",
                   "text": "$\\displaystyle f(2)=2\\quad\\text{et}\\quad f(4)=4.$"
@@ -387,7 +432,8 @@
               ]
             }
           ],
-          "rang": 18
+          "rang": 18,
+          "but": "نبين أن المجال مستقر بالدالة $f$."
         }
       ],
       "titleAr": "المتتاليات المكبورة والمصغورة والمحدودة"
@@ -401,7 +447,7 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Étudier la monotonie revient à comparer deux termes consécutifs. La forme de la suite indique s'il faut travailler avec une différence, un rapport ou une fonction associée."
+            "La suite monte-t-elle ? On compare toujours deux termes \\textbf{voisins} : $u_n$ et $u_{n+1}$."
           ],
           "rang": 19
         },
@@ -446,6 +492,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Regarder le terme ajouté",
               "body": [
                 "En passant de $n$ à $n+1$, un seul terme positif s'ajoute :",
                 {
@@ -467,7 +514,8 @@
               ]
             }
           ],
-          "rang": 22
+          "rang": 22,
+          "but": "ندرس إشارة الفرق $u_{n+1}-u_n$."
         },
         {
           "type": "application",
@@ -477,6 +525,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Écrire les deux sommes",
               "body": [
                 "Les deux bornes dépendant de $n$, on écrit les sommes :",
                 {
@@ -495,7 +544,13 @@
                       "\\dfrac1{n+2}+\\cdots+\\dfrac1{2n}+\\blank[d3]{\\dfrac1{2n+1}+\\dfrac1{2n+2}}."
                     ]
                   ]
-                },
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Étudier la différence",
+              "body": [
                 "Après simplification des termes communs :",
                 {
                   "t": "calc",
@@ -522,13 +577,14 @@
               ]
             }
           ],
-          "rang": 23
+          "rang": 23,
+          "but": "نكتب المجموعين ثم نبسط الفرق."
         },
         {
           "type": "cadre",
           "title": "Attention",
           "body": [
-            "Une erreur très fréquente, que vous ne devez pas commettre : pour une suite récurrente $u_{n+1}=f(u_n)$, la monotonie de $f$ ne donne pas directement celle de $(u_n)$. Le premier terme et la comparaison entre $u_1$ et $u_0$ interviennent."
+            "$f$ croissante ne veut \\textbf{pas} dire $(u_n)$ croissante. Il faut aussi comparer $u_0$ et $u_1$."
           ],
           "rang": 24
         },
@@ -556,6 +612,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Comparer les carrés",
               "body": [
                 "On sait que $1\\le u_n\\le2$. Calculons :",
                 {
@@ -574,7 +631,13 @@
                       "\\blank[d8]{-(u_n-2)(u_n+1)}."
                     ]
                   ]
-                },
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
                 "Or $u_n-2\\le0$ et $u_n+1>0$, donc $u_{n+1}^2-u_n^2\\ge0$. Les deux termes étant positifs :$\\blank[d9]{u_{n+1}\\ge u_n}.$ Ainsi :",
                 {
                   "t": "eq",
@@ -583,7 +646,8 @@
               ]
             }
           ],
-          "rang": 26
+          "rang": 26,
+          "but": "الحدان موجبان : نقارن مربعيهما."
         }
       ],
       "titleAr": "رتابة متتالية"
@@ -597,7 +661,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Les suites arithmétiques modélisent une variation additive constante. Les suites géométriques décrivent une évolution multiplicative constante et peuvent croître très rapidement."
+            "Deux façons de marcher reviennent sans cesse : ajouter toujours le même nombre, ou multiplier toujours par le même nombre.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "pas",
+              "recit": true,
+              "aspect": 1.5111,
+              "legend": "Ajouter ou multiplier ?",
+              "alt": "Des bâtons grandissent : on ajoute toujours la même longueur, puis on multiplie toujours par le même nombre"
+            }
           ],
           "rang": 27
         },
@@ -640,7 +713,16 @@
           "title": "Méthode : Calculer la somme de termes consécutifs",
           "body": [
             "Pour une somme arithmétique, on multiplie le \\textbf{nombre de termes} par la moyenne du premier et du dernier. Pour une somme géométrique, on multiplie le premier terme par $\\dfrac{1-q^{N}}{1-q}$, où $N$ est le nombre de termes.",
-            "\\textbf{Piège :} de l'indice $p$ à l'indice $n$, il y a $n-p+1$ termes."
+            "\\textbf{Piège :} de l'indice $p$ à l'indice $n$, il y a $n-p+1$ termes.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "gauss",
+              "recit": true,
+              "aspect": 1.2952,
+              "legend": "D’où vient la formule de la somme ?",
+              "alt": "Un escalier de bâtons et sa copie retournée forment un rectangle"
+            }
           ],
           "rang": 30
         },
@@ -652,8 +734,15 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Reconnaître la suite",
               "body": [
-                "Le montant du jour $k$ est $a_k=2^{k-1}$ centimes. La suite est géométrique de premier terme $a_1=1$ et de raison $\\blank[e1]{2}$. Il y a $20$ termes. Ainsi :",
+                "Le montant du jour $k$ est $a_k=2^{k-1}$ centimes. La suite est géométrique de premier terme $a_1=1$ et de raison $\\blank[e1]{2}$. Il y a $20$ termes. Ainsi :"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Calculer la somme",
+              "body": [
                 {
                   "t": "calc",
                   "rows": [
@@ -681,15 +770,8 @@
               ]
             }
           ],
-          "rang": 31
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "\\textbf{Vérification utile :} avant d'appliquer une formule de somme, identifier le premier indice, le dernier indice et le nombre exact de termes. Une erreur d'une unité modifie toute la réponse."
-          ],
-          "rang": 32
+          "rang": 31,
+          "but": "نحدد الأساس وعدد الحدود."
         }
       ],
       "titleAr": "المتتاليات الحسابية والهندسية"
@@ -703,7 +785,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Une relation affine entre deux termes consécutifs n'est généralement ni arithmétique ni géométrique. On la transforme en une suite géométrique en recentrant les termes autour d'un point fixe."
+            "On multiplie, \\textbf{puis} on ajoute : la suite n’est ni arithmétique ni géométrique. Il faut regarder les écarts.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "dose",
+              "recit": true,
+              "aspect": 1.5,
+              "legend": "Pourquoi retirer un nombre à $u_n$ ?",
+              "alt": "L’écart entre chaque terme et le nombre fixe est multiplié par a à chaque pas"
+            }
           ],
           "rang": 33
         },
@@ -740,6 +831,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Trouver le point fixe",
               "body": [
                 "Le point fixe vérifie :",
                 {
@@ -758,7 +850,13 @@
                       "\\blank[f1]{5}."
                     ]
                   ]
-                },
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Reconnaître une suite géométrique",
+              "body": [
                 "Posons $v_n=u_n-5$. Alors :",
                 {
                   "t": "calc",
@@ -788,7 +886,13 @@
                       "2v_n."
                     ]
                   ]
-                },
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Revenir à $u_n$",
+              "body": [
                 "La suite $(v_n)$ est géométrique de raison $2$, avec $v_0=4-5=\\blank[f3]{-1}$. Donc $v_n=-2^n$, puis :",
                 {
                   "t": "eq",
@@ -797,7 +901,8 @@
               ]
             }
           ],
-          "rang": 36
+          "rang": 36,
+          "but": "نبحث عن العدد الثابت $\\ell$ ثم نضع $v_n=u_n-\\ell$."
         },
         {
           "type": "idee",
@@ -982,7 +1087,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "La notion de limite décrit le comportement des termes lorsque l'indice devient arbitrairement grand. Il faut distinguer une limite finie, une limite infinie et l'absence totale de limite."
+            "Tendre vers $\\ell$, c’est finir par rester aussi près de $\\ell$ que l’on veut.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "bande",
+              "recit": true,
+              "aspect": 1.5,
+              "legend": "Que veut dire « tendre vers $\\ell$ » ?",
+              "alt": "Les termes entrent dans une bande autour de la limite et n’en sortent plus, même si on la resserre"
+            }
           ],
           "rang": 38
         },
@@ -1053,12 +1167,19 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Supposer que la suite converge",
               "body": [
                 "Supposons qu'elle converge vers un réel $\\ell$. Prenons $\\varepsilon=\\blank[g1]{\\dfrac12}$. Il existe alors $N_0$ tel que, pour tout $n\\ge N_0$ :",
                 {
                   "t": "eq",
                   "text": "$\\displaystyle |u_n-\\ell|<\\dfrac12\\quad\\text{et}\\quad|u_{n+1}-\\ell|<\\dfrac12.$"
-                },
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Trouver une contradiction",
+              "body": [
                 "Or deux termes consécutifs valent $1$ et $-1$, dans un ordre ou dans l'autre. Ainsi :",
                 {
                   "t": "calc",
@@ -1091,7 +1212,8 @@
               ]
             }
           ],
-          "rang": 44
+          "rang": 44,
+          "but": "نفترض العكس ونصل إلى تناقض."
         }
       ],
       "titleAr": "نهاية متتالية والتقارب"
@@ -1105,7 +1227,7 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Les limites de suites explicites se calculent avec les mêmes transformations que les limites de fonctions. Une forme indéterminée impose de réécrire l'expression avant de conclure."
+            "On connaît quelques limites par cœur. Les autres s’en déduisent, sauf quand la forme est indéterminée."
           ],
           "rang": 45
         },
@@ -1199,7 +1321,7 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Une expression explicite peut comporter une fraction rationnelle, des racines ou une fonction trigonométrique réciproque. La transformation choisie doit supprimer la forme indéterminée avant le passage à la limite."
+            "Forme indéterminée ne veut pas dire « pas de limite ». Il faut seulement écrire l’expression \\textbf{autrement}."
           ],
           "rang": 51
         },
@@ -1235,6 +1357,7 @@
           "etapes": [
             {
               "q": 1,
+              "titre": "Comparer les plus hauts degrés",
               "body": [
                 "Les termes dominants sont $4n^2$ et $3n^2$, donc :",
                 {
@@ -1245,6 +1368,7 @@
             },
             {
               "q": 2,
+              "titre": "Multiplier par la quantité conjuguée",
               "body": [
                 "On conjugue :",
                 {
@@ -1273,6 +1397,7 @@
             },
             {
               "q": 3,
+              "titre": "Se ramener à une limite connue",
               "body": [
                 "On écrit :",
                 {
@@ -1287,7 +1412,8 @@
               ]
             }
           ],
-          "rang": 53
+          "rang": 53,
+          "but": "نزيل الشكل غير المحدد في كل حالة."
         },
         {
           "type": "application",
@@ -1297,6 +1423,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Multiplier par la quantité conjuguée",
               "body": [
                 "La différence est indéterminée. On conjugue :",
                 {
@@ -1315,7 +1442,13 @@
                       "\\blank[i7]{\\dfrac{1}{\\sqrt{1+\\frac1{n^2}}+1}}."
                     ]
                   ]
-                },
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
                 "Par conséquent :",
                 {
                   "t": "eq",
@@ -1324,7 +1457,8 @@
               ]
             }
           ],
-          "rang": 54
+          "rang": 54,
+          "but": "نضرب في المرافق ونقسم عليه."
         }
       ],
       "titleAr": "حساب نهايات متتاليات صريحة"
@@ -1338,7 +1472,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "La suite géométrique $(q^n)$ sert de référence dans de nombreux calculs. Son comportement dépend entièrement de la position de $q$ par rapport à $-1$ et à $1$."
+            "Multiplier encore et encore par $q$ : selon $q$, on explose, on s’éteint, ou on oscille.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "puissances",
+              "recit": true,
+              "aspect": 1.15,
+              "legend": "Où vont les puissances de $q$ ?",
+              "alt": "Les termes de q puissance n sont tracés pour q entre 0 et 1, plus grand que 1, puis entre −1 et 0"
+            }
           ],
           "rang": 55
         },
@@ -1384,6 +1527,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Factoriser par la plus grande base",
               "body": [
                 "La base dominante est $\\blank[j1]{5}$. On factorise par $5^n$ :",
                 {
@@ -1396,7 +1540,13 @@
                       "\\blank[j2]{\\dfrac{\\left(\\frac25\\right)^n-\\left(\\frac35\\right)^n}{\\left(\\frac35\\right)^n-1}}."
                     ]
                   ]
-                },
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Passer à la limite",
+              "body": [
                 "Les puissances de raisons $\\dfrac25$ et $\\dfrac35$ tendent vers $0$. Ainsi :",
                 {
                   "t": "eq",
@@ -1405,7 +1555,8 @@
               ]
             }
           ],
-          "rang": 59
+          "rang": 59,
+          "but": "نعمل بأكبر أساس."
         },
         {
           "type": "application",
@@ -1415,6 +1566,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Séparer le quotient",
               "body": [
                 "On sépare le quotient :",
                 {
@@ -1427,7 +1579,13 @@
                       "\\blank[j4]{\\left(\\dfrac32\\right)^n+1}."
                     ]
                   ]
-                },
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Passer à la limite",
+              "body": [
                 "Comme $\\blank[j5]{\\dfrac32}>1$, la première suite tend vers $+\\infty$. Donc :",
                 {
                   "t": "eq",
@@ -1436,7 +1594,8 @@
               ]
             }
           ],
-          "rang": 60
+          "rang": 60,
+          "but": "نفكك الكسر إلى مجموع."
         },
         {
           "type": "cadre",
@@ -1458,7 +1617,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Certaines suites contiennent un terme oscillant ou une somme difficile à calculer exactement. On remplace alors le calcul direct par des inégalités dont les limites sont connues."
+            "Certaines suites sont trop irrégulières pour un calcul direct. On les \\textbf{coince} entre deux suites simples.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "gendarmes",
+              "recit": true,
+              "aspect": 1.5,
+              "legend": "Peut-on trouver une limite sans la calculer ?",
+              "alt": "Une suite irrégulière est coincée entre deux suites qui ont la même limite"
+            }
           ],
           "rang": 62
         },
@@ -1529,6 +1697,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Séparer l’expression",
               "body": [
                 "On sépare :",
                 {
@@ -1541,7 +1710,13 @@
                       "\\blank[k1]{\\dfrac{3n}{n+1}+\\dfrac{\\sin n}{n+1}}."
                     ]
                   ]
-                },
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Majorer, puis conclure",
+              "body": [
                 "Le premier terme tend vers $3$. Pour le second :",
                 {
                   "t": "eq",
@@ -1555,7 +1730,8 @@
               ]
             }
           ],
-          "rang": 67
+          "rang": 67,
+          "but": "نستعمل $|\\sin n|\\le1$."
         },
         {
           "type": "application",
@@ -1565,6 +1741,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Encadrer la somme, puis conclure",
               "body": [
                 "Pour $1\\le k\\le n$ :$\\blank[k4]{n^2+1\\le n^2+k\\le n^2+n}.$ En prenant les inverses puis en sommant les $n$ inégalités :$\\blank[k5]{\\dfrac{n}{n^2+n}\\le S_n\\le\\dfrac{n}{n^2+1}}.$ Les deux membres tendent vers $0$. Par encadrement :",
                 {
@@ -1574,7 +1751,8 @@
               ]
             }
           ],
-          "rang": 68
+          "rang": 68,
+          "but": "نؤطر كل حد ثم نجمع المتفاوتات."
         },
         {
           "type": "application",
@@ -1584,12 +1762,19 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Minorer un terme",
               "body": [
                 "Pour $1\\le k\\le n$, on a $n+k\\le2n$, donc :",
                 {
                   "t": "eq",
                   "text": "$\\displaystyle \\dfrac1{\\sqrt{n+k}}\\ge\\blank[k7]{\\dfrac1{\\sqrt{2n}}}.$"
-                },
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Additionner, puis conclure",
+              "body": [
                 "En sommant $n$ termes :",
                 {
                   "t": "calc",
@@ -1616,7 +1801,8 @@
               ]
             }
           ],
-          "rang": 69
+          "rang": 69,
+          "but": "نصغر كل حد ثم نجمع."
         }
       ],
       "titleAr": "مصاديق التقارب والترتيب"
@@ -1630,7 +1816,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "La monotonie et les bornes suffisent parfois à garantir l'existence d'une limite, sans la calculer. Cette distinction entre existence et valeur doit rester explicite dans la rédaction."
+            "Une balle dans une pièce peut monter, mais pas traverser le plafond. Une suite qui monte sous un plafond doit se stabiliser.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "plafond",
+              "recit": true,
+              "aspect": 1.5333,
+              "legend": "Que fait une suite qui monte sous un plafond ?",
+              "alt": "Les termes d’une suite croissante montent sous un plafond et se serrent contre un nombre"
+            }
           ],
           "rang": 70
         },
@@ -1686,6 +1881,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Étudier la monotonie",
               "body": [
                 "Pour tout $n$ :",
                 {
@@ -1699,7 +1895,13 @@
                     ]
                   ]
                 },
-                "La suite est donc strictement \\blank[l2]{\\text{croissante}}.",
+                "La suite est donc strictement \\blank[l2]{\\text{croissante}}."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Raisonner par l’absurde",
+              "body": [
                 "Supposons qu'elle soit majorée. Elle serait alors convergente vers un réel $\\ell$. En passant à la limite dans la relation :",
                 {
                   "t": "calc",
@@ -1726,7 +1928,8 @@
               ]
             }
           ],
-          "rang": 75
+          "rang": 75,
+          "but": "ندرس الرتابة، ثم نفترض أنها مكبورة."
         },
         {
           "type": "idee",
@@ -1748,7 +1951,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Les suites récurrentes de la forme $u_{n+1}=f(u_n)$ suivent un ordre de travail stable : enfermer les termes dans un intervalle, établir la monotonie, prouver la convergence, puis seulement identifier la limite."
+            "Chaque terme fabrique le suivant. On suit le chemin sur le dessin, entre la courbe de $f$ et la droite $y=x$.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "toile",
+              "recit": true,
+              "aspect": 1.2039,
+              "legend": "Où va la suite $u_{n+1}=f(u_n)$ ?",
+              "alt": "On monte à la courbe, on rejoint la droite y = x, et on recommence jusqu’au point commun"
+            }
           ],
           "rang": 77
         },
@@ -1810,6 +2022,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Trouver un intervalle stable",
               "body": [
                 "Posons $f(x)=\\dfrac{3x+2}{x+2}$. Sur $[0\\,;2]$ :",
                 {
@@ -1829,7 +2042,13 @@
                     ]
                   ]
                 },
-                "Ainsi $f$ est croissante, avec $f(0)=1$ et $f(2)=2$. Donc $f([0\\,;2])\\subset[0\\,;2]$, et une récurrence donne $0\\le u_n\\le2$.",
+                "Ainsi $f$ est croissante, avec $f(0)=1$ et $f(2)=2$. Donc $f([0\\,;2])\\subset[0\\,;2]$, et une récurrence donne $0\\le u_n\\le2$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Montrer que la suite converge, puis passer à la limite",
+              "body": [
                 "De plus, $u_1=1>u_0$. La croissance de $f$ transmet cette inégalité, donc $(u_n)$ est croissante. Elle est croissante et majorée par $2$, donc convergente. Notons $\\ell$ sa limite. Alors :",
                 {
                   "t": "calc",
@@ -1853,7 +2072,13 @@
                       "0."
                     ]
                   ]
-                },
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Choisir la bonne solution",
+              "body": [
                 "Comme $\\ell\\in[0\\,;2]$, seule la valeur $2$ convient. Ainsi :",
                 {
                   "t": "eq",
@@ -1862,7 +2087,8 @@
               ]
             }
           ],
-          "rang": 82
+          "rang": 82,
+          "but": "مجال مستقر، ثم الرتابة، ثم النهاية."
         },
         {
           "type": "application",
@@ -1872,18 +2098,21 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Partir de $u_0=1$",
               "body": [
-                {
-                  "t": "ol",
-                  "items": [
-                    "Pour $u_0=1$, on a $u_1=\\blank[m6]{1}$. La relation reproduit ensuite la même valeur, donc : $\\displaystyle \\boxed{u_n=1\\text{ pour tout }n}$",
-                    "Pour $u_0=0$, la fonction $f(x)=\\sqrt{\\dfrac{1+x}{2}}$ est croissante sur $[0\\,;1]$ et $f([0\\,;1])\\subset[0\\,;1]$. Comme $u_1=\\dfrac{\\sqrt2}{2}>0=u_0$, la suite est croissante et majorée par $1$, donc convergente. Sa limite $\\ell\\in[0\\,;1]$ vérifie : $\\ell = \\sqrt{\\dfrac{1+\\ell}{2}},$ ; $\\blank[m7]{2\\ell^2-\\ell-1} = 0.$ Les solutions sont $1$ et $\\blank[m8]{-\\dfrac12}$. Seule $1$ appartient à $[0\\,;1]$. Ainsi : $\\displaystyle \\boxed{\\displaystyle\\lim_{n\\to+\\infty}u_n=\\blank[m9]{1}}$"
-                  ]
-                }
+                "Pour $u_0=1$, on a $u_1=\\blank[m6]{1}$. La relation reproduit ensuite la même valeur, donc : $\\displaystyle \\boxed{u_n=1\\text{ pour tout }n}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Partir de $u_0=0$",
+              "body": [
+                "Pour $u_0=0$, la fonction $f(x)=\\sqrt{\\dfrac{1+x}{2}}$ est croissante sur $[0\\,;1]$ et $f([0\\,;1])\\subset[0\\,;1]$. Comme $u_1=\\dfrac{\\sqrt2}{2}>0=u_0$, la suite est croissante et majorée par $1$, donc convergente. Sa limite $\\ell\\in[0\\,;1]$ vérifie : $\\ell = \\sqrt{\\dfrac{1+\\ell}{2}},$ ; $\\blank[m7]{2\\ell^2-\\ell-1} = 0.$ Les solutions sont $1$ et $\\blank[m8]{-\\dfrac12}$. Seule $1$ appartient à $[0\\,;1]$. Ainsi : $\\displaystyle \\boxed{\\displaystyle\\lim_{n\\to+\\infty}u_n=\\blank[m9]{1}}$"
               ]
             }
           ],
-          "rang": 83
+          "rang": 83,
+          "but": "نقارن بين حدين أولين مختلفين."
         }
       ],
       "titleAr": "المتتاليات الترجعية $u_{n+1}=f(u_n)$"
@@ -1897,7 +2126,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Deux suites peuvent encadrer progressivement une même valeur sans que l'on connaisse cette valeur à l'avance. Le théorème des suites adjacentes formalise ce rapprochement."
+            "Deux suites peuvent serrer un même nombre, l’une par la gauche, l’autre par la droite, sans qu’on le connaisse.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "adjacentes",
+              "recit": true,
+              "aspect": 1.6429,
+              "legend": "Que reste-t-il entre les deux suites ?",
+              "alt": "Une suite monte, l’autre descend, et l’intervalle entre elles se referme sur un seul nombre"
+            }
           ],
           "rang": 84
         },
@@ -2020,6 +2258,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Étudier $(u_n)$",
               "body": [
                 "On a :",
                 {
@@ -2032,7 +2271,13 @@
                       "\\blank[n1]{\\dfrac1{(n+1)^3}}>0,"
                     ]
                   ]
-                },
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Étudier $(v_n)$",
+              "body": [
                 "donc $(u_n)$ est croissante. Ensuite :",
                 {
                   "t": "calc",
@@ -2057,7 +2302,13 @@
                     ]
                   ]
                 },
-                "Ainsi $(v_n)$ est décroissante. Enfin :",
+                "Ainsi $(v_n)$ est décroissante. Enfin :"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Étudier l’écart",
+              "body": [
                 {
                   "t": "eq",
                   "text": "$\\displaystyle v_n-u_n=\\dfrac1n\\to0.$"
@@ -2070,7 +2321,8 @@
               ]
             }
           ],
-          "rang": 89
+          "rang": 89,
+          "but": "رتابتان متعاكستان وفرق نهايته $0$."
         },
         {
           "type": "application",
@@ -2080,6 +2332,7 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Étudier les deux monotonies",
               "body": [
                 "D'abord :$u_{n+1}-u_n=\\blank[n6]{\\dfrac1{(n+1)!}}>0,$ donc $(u_n)$ est croissante. Pour $(v_n)$ :",
                 {
@@ -2098,7 +2351,13 @@
                       "\\blank[n8]{-\\dfrac1{n(n+1)(n+1)!}}<0."
                     ]
                   ]
-                },
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Étudier l’écart",
+              "body": [
                 "Enfin :$v_n-u_n=\\blank[n9]{\\dfrac1{n\\,n!}}\\to0.$ Ainsi :",
                 {
                   "t": "eq",
@@ -2107,7 +2366,8 @@
               ]
             }
           ],
-          "rang": 90
+          "rang": 90,
+          "but": "رتابتان متعاكستان وفرق نهايته $0$."
         },
         {
           "type": "cadre",

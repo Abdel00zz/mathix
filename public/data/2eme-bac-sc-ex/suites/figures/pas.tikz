@@ -1,0 +1,9 @@
+%! vue -0.5:6.3 -0.6:3.9
+%! description {Des bâtons grandissent : d’abord on ajoute toujours la même longueur, puis on multiplie toujours par le même nombre}
+% etape {On \bleu{ajoute} toujours $r$ : les sommets sont alignés.} : u=0, g=0
+% etape {} : u=5 2.6s ~ lineaire
+% etape {On \orange{multiplie} toujours par $q$ : les sommets se courbent.} : g=1 1.8s
+% bilan {Différence constante : \bleu{arithmétique}. Quotient constant : \orange{géométrique}.} : g=1
+\draw[gray,->] (-.3,0) -- (6.2,0); \draw[gray!70,dashed,opacity={1-\g}] (.2,.36) -- (5.8,3.44);
+\foreach \i in {0,...,5} { \draw[blue,line width=5pt,opacity={(1-\g)*borne(\u-\i+1,0,1)}] ({.5+\i},0) -- ({.5+\i},{.5+.55*\i}); \draw[orange,line width=5pt,opacity={\g}] ({.5+\i},0) -- ({.5+\i},{.5*(1+\g*(1.45^(\i)-1))}); }
+\foreach \i in {1,...,5} { \draw[blue,line width=1.2pt,opacity={(1-\g)*borne(\u-\i+1,0,1)}] ({.62+\i},{.5+.55*(\i-1)}) -- ({.62+\i},{.5+.55*\i}); }
