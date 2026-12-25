@@ -1,0 +1,11 @@
+% chemin A - M - B avec M sur l'axe : A(1,2) B(4,4) A'(1,-2)
+%! vue -0.65:4.3 -1.85:3.6
+%! calcule L = sqrt((m-1)^2+4)+sqrt((4-m)^2+16)
+% etape {Le chemin $AMB$ dépend de la place de $M{.}$} : m=3.8
+% etape {On déplace $M{.}$ La longueur change…} : m=0.6 2.6s
+% bilan {…elle est minimale quand $A'{,}$ $M$ et $B$ sont \textbf{alignés}.} : m=2 1.8s
+\begin{tikzpicture}[scale=.78]
+\draw[->,thick] (-.6,0) -- (5.2,0) node[below] {$x$}; \draw[->] (0,-2.2) -- (0,4.5); \draw[orange,very thick] (1,2) -- (\m,0) -- (4,4); \draw[blue,thick,dashed] (1,-2) -- (\m,0); \draw[gray,dashed] (1,2) -- (1,-2);
+\fill (1,2) circle (3pt); \fill (4,4) circle (3pt); \fill[blue] (1,-2) circle (3pt); \fill[orange] (\m,0) circle (3.4pt);
+\node[left] at (1,2.1) {$A$}; \node[right] at (4,4) {$B$}; \node[blue,right] at (1.05,-2) {$A'$}; \node[below right] at (\m,0) {$M$};
+\end{tikzpicture}

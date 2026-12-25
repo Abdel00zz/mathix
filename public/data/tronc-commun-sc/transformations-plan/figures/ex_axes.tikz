@@ -1,0 +1,11 @@
+% deux symétries d'axes parallèles = translation du double de l'écart
+%! vue -0.35:4.95 -0.5:3
+%! calcule p = 2.8-x
+% etape {On déplace le point \textbf{$M$}…} : x=0.3
+% etape {…puis on le reflète dans \bleu{$(d)$} et dans \orange{$(d')$}…} : x=1.1 2.2s
+% bilan {…la distance $MM''$ ne change pas.} : x=0.7 1.4s
+\begin{tikzpicture}[scale=.92]
+\draw[blue,very thick] (1.4,0) -- (1.4,3); \draw[orange,very thick] (2.7,0) -- (2.7,3); \node[blue,below] at (1.4,0) {$(d)$}; \node[orange,below] at (2.7,0) {$(d')$};
+\draw[gray,dashed] (\x,2) -- (\p,2); \draw[gray,dashed] (\p,1.5) -- ({5.4-\p},1.5); \draw[->,very thick] (\x,.8) -- ({\x+2.6},.8);
+\fill (\x,2) circle (3.4pt); \fill[blue] (\p,2) circle (3.4pt); \fill[orange] ({5.4-\p},1.5) circle (3.4pt); \node[above] at (\x,2.05) {$M$}; \node[blue,above] at (\p,2.05) {$M'$}; \node[orange,above] at ({5.4-\p},1.55) {$M''$};
+\end{tikzpicture}

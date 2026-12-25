@@ -1,0 +1,10 @@
+% deux perpendiculaires par le centre d'un carré : quatre parts égales
+%! vue -2.2:2.2 -2.2:2.2
+%! calcule k = 2*tan(a)
+% etape {Deux perpendiculaires se coupent au \textbf{centre} du carré.} : a=8
+% etape {On les fait tourner…} : a=40 2.6s
+% bilan {…les quatre parts gardent-elles la \orange{même aire} ?} : a=22 1.4s
+\begin{tikzpicture}[scale=.9]
+\fill[blue!20] (0,0) -- (2,\k) -- (2,2) -- (-\k,2) -- cycle; \fill[orange!24] (0,0) -- (-\k,2) -- (-2,2) -- (-2,-\k) -- cycle; \fill[green!18] (0,0) -- (-2,-\k) -- (-2,-2) -- (\k,-2) -- cycle; \fill[gray!18] (0,0) -- (\k,-2) -- (2,-2) -- (2,\k) -- cycle;
+\draw[very thick] (-2,-2) rectangle (2,2); \draw[thick] (-2,-\k) -- (2,\k) (\k,-2) -- (-\k,2); \fill (0,0) circle (3pt);
+\end{tikzpicture}

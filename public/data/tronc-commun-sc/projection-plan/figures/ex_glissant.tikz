@@ -1,0 +1,10 @@
+% M glisse sur [BC] ; APMN est un parallélogramme
+%! vue -0.55:4.8 -0.65:3.6
+% etape {Par $M{,}$ on trace deux \bleu{parallèles} aux côtés.} : t=0.25
+% etape {On déplace $M$ sur $[BC]$…} : t=0.8 2.6s
+% bilan {…quand $(PN)$ est-elle \orange{parallèle} à $(BC)$ ?} : t=0.62 1.2s
+\begin{tikzpicture}[scale=.87]
+\draw[thick] (0,0) -- (5,0) -- (1.6,3.6) -- cycle;
+\draw[blue,very thick,fill=blue!14] (5*\t,0) -- (1.6*\t,3.6*\t) -- (1.6,3.6) -- (1.6+3.4*\t,3.6-3.6*\t) -- cycle; \draw[orange,very thick] (1.6*\t,3.6*\t) -- (1.6+3.4*\t,3.6-3.6*\t); \fill (5*\t,0) circle (3.6pt);
+\node[above] at (1.6,3.6) {$A$}; \node[left] at (0,0) {$B$}; \node[right] at (5,0) {$C$}; \node[below] at (5*\t,0) {$M$}; \node[left] at (1.6*\t,3.6*\t) {$P$}; \node[right] at (1.6+3.4*\t,3.65-3.6*\t) {$N$};
+\end{tikzpicture}

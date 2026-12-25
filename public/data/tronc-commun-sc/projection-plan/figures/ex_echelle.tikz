@@ -1,0 +1,12 @@
+% échelle de longueur 5 qui glisse ; son milieu reste sur un quart de cercle
+%! vue -0.65:4.3 -0.65:3.85
+%! calcule p = 5*cos(a)
+%! calcule q = 5*sin(a)
+% etape {Une échelle est posée contre un mur.} : a=72
+% etape {Elle \bleu{glisse}…} : a=20 3.2s ~ lineaire
+% bilan {…quelle ligne trace son \orange{milieu} ?} : a=45 1.6s
+\begin{tikzpicture}[scale=.72]
+\draw[line width=2pt] (0,5.2) -- (0,0) -- (5.6,0); \draw[orange,dashed,thick] (2.5,0) arc[start angle=0,end angle=90,radius=2.5];
+\draw[blue,line width=2.6pt] (\p,0) -- (0,\q); \draw[gray,thick] (0,0) -- ({\p/2},{\q/2}); \fill[orange] ({\p/2},{\q/2}) circle (5pt);
+\node[below left] at (0,0) {$O$}; \node[below] at (\p,0) {$A$}; \node[left] at (0,\q) {$B$}; \node[above right] at ({\p/2},{\q/2}) {$I$};
+\end{tikzpicture}

@@ -1,0 +1,9 @@
+% lampe ponctuelle L, carton, écran : homothétie
+%! vue -0.55:4.9 -1.95:1.95
+% etape {Une \orange{lampe} éclaire un carton devant un écran.} : d=2.6
+% etape {On approche le carton : l'\bleu{ombre} grandit…} : d=1.15 2.2s
+% bilan {…dans quel rapport ?} : d=1.6 1.2s
+\begin{tikzpicture}[scale=1]
+\fill[blue!10] (0,0) -- (4,{1.8/\d}) -- (4,{-1.8/\d}) -- cycle; \draw[gray] (0,0) -- (4,{1.8/\d}) (0,0) -- (4,{-1.8/\d}); \draw[gray,thick] (4,-1.8) -- (4,1.8); \draw[line width=3pt] (\d,-.45) -- (\d,.45); \draw[blue,line width=3.4pt] (4,{-1.8/\d}) -- (4,{1.8/\d});
+\fill[orange] (0,0) circle (4pt); \node[left] at (0,0) {$L$}; \node[left] at (3.95,-1.65) {écran}; \node[below] at (\d,-.5) {carton};
+\end{tikzpicture}

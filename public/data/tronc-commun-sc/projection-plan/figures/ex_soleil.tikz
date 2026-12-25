@@ -1,0 +1,10 @@
+% ombre d'un poteau de hauteur 2 quand le soleil baisse : longueur k
+%! vue -1.35:4.4 -0.55:3.4
+% etape {Le soleil est haut : l'\orange{ombre} est courte.} : k=1
+% etape {Il baisse : l'ombre s'allonge…} : k=4 2.6s
+% bilan {…et le \bleu{milieu} du poteau reste au milieu de l'ombre.} : k=3 1.2s
+\begin{tikzpicture}[scale=.95]
+\draw[thick] (-1.2,0) -- (4.5,0); \draw[line width=3pt] (0,0) -- (0,2); \draw[orange,line width=2.6pt] (0,0) -- (\k,0);
+\draw[gray] ({-.55*\k},3.1) -- (\k,0); \draw[gray,dashed] (0,1) -- ({\k/2},0); \draw[->,orange,thick] ({-.5*\k},3) -- ({-.25*\k},2.5);
+\fill[blue] (0,1) circle (3pt); \fill[blue] ({\k/2},0) circle (3pt); \node[left] at (0,1.95) {$A$}; \node[below left] at (0,0) {$O$}; \node[below] at (\k,0) {$A'$};
+\end{tikzpicture}

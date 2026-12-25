@@ -1,0 +1,14 @@
+% M décrit un cercle, G centre de gravité de ABM décrit un cercle trois fois plus petit
+%! vue -0.5:4.85 -1.15:3.75
+%! calcule p = 3.3+1.8*cos(a)
+%! calcule q = 2.6+1.8*sin(a)
+%! calcule g = (2.6+p)/3
+%! calcule k = q/3
+% etape {$M$ parcourt un \bleu{cercle}.} : a=60
+% etape {Que fait le \orange{centre de gravité} $G$ ?} : a=300 3.2s ~ lineaire
+% bilan {Il parcourt un cercle \textbf{trois fois} plus petit.} : a=420 2s ~ lineaire
+\begin{tikzpicture}[scale=.82]
+\draw[blue,thick] (3.3,2.6) circle (1.8); \draw[orange,thick,dashed] (1.967,.8667) circle (.6); \draw[thick] (0,0) -- (2.6,0) -- (\p,\q) -- cycle; \draw[gray,dashed] (1.3,0) -- (\p,\q);
+\fill[blue] (\p,\q) circle (3.6pt); \fill[orange] (\g,\k) circle (3.6pt); \fill (1.3,0) circle (2.4pt);
+\node[left] at (0,0) {$A$}; \node[right] at (2.6,0) {$B$}; \node[below] at (1.3,0) {$I$}; \node[right] at (\p,\q) {$M$};
+\end{tikzpicture}

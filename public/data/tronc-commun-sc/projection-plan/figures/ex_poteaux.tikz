@@ -1,0 +1,11 @@
+% deux poteaux de hauteurs 3 et 2, câbles croisés : hauteur 1,2 quelle que soit la distance
+%! vue -0.65:4.85 -0.65:2.95
+%! calcule i = 0.6*d
+% etape {Deux câbles relient deux poteaux.} : d=2
+% etape {On écarte les poteaux…} : d=4.8 2.4s
+% bilan {…les câbles se croisent toujours à la \orange{même hauteur} !} : d=3.4 1.6s
+\begin{tikzpicture}[scale=.9]
+\draw[thick] (-.4,0) -- (5.2,0); \draw[gray,dashed] (-.4,1.2) -- (5.2,1.2); \draw[line width=2.6pt] (0,0) -- (0,3) (\d,0) -- (\d,2);
+\draw[blue,thick] (0,3) -- (\d,0) (0,0) -- (\d,2); \draw[orange,very thick] (\i,0) -- (\i,1.2); \fill[orange] (\i,1.2) circle (3.4pt);
+\node[left] at (0,1.9) {$a$}; \node[right] at (\d,1.7) {$b$}; \node[left] at (\i,.55) {$h$};
+\end{tikzpicture}

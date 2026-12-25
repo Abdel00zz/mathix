@@ -1,0 +1,10 @@
+% carré inscrit dans un triangle par homothétie de centre B : B(0,0) C(5,0) A(1.8,3.75) ; côté final 15/7
+%! vue -0.5:4.75 -0.65:3.7
+%! calcule g = 0.48*c
+% etape {Un petit carré a \textbf{trois sommets} bien placés.} : c=0.9
+% etape {On l'agrandit depuis \bleu{$B$}…} : c=2.1429 2.4s
+% bilan {…jusqu'à ce que le \orange{quatrième} touche $[AC]{.}$} : c=2.1429
+\begin{tikzpicture}[scale=.86]
+\draw[thick] (0,0) -- (5,0) -- (1.8,3.75) -- cycle; \draw[gray,dashed] (0,0) -- (3.75,2.534); \draw[blue,very thick,fill=blue!16] (\g,0) rectangle (\g+\c,\c); \fill[orange] (\g+\c,\c) circle (4pt); \fill (\g,\c) circle (2.6pt); \fill (\g,0) circle (2.6pt); \fill (\g+\c,0) circle (2.6pt);
+\node[above] at (1.8,3.75) {$A$}; \node[below left] at (0,0) {$B$}; \node[below right] at (5,0) {$C$};
+\end{tikzpicture}

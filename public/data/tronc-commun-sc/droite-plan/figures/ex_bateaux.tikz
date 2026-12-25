@@ -1,0 +1,10 @@
+% bateau 1 : (-4+2t, 1+t) ; bateau 2 : (6-t, 1+2t)
+%! vue -2.35:3.35 -0.45:4.05
+% etape {Deux bateaux partent en même temps.} : t=0
+% etape {Le \orange{second} arrive le premier au croisement…} : t=2 1.8s ~ lineaire
+% bilan {…le \bleu{premier} y passe plus tard : \textbf{pas de collision}.} : t=4 1.8s ~ lineaire
+\begin{tikzpicture}[scale=.48]
+\draw[->,gray] (-4.6,0) -- (6.8,0) node[below] {$x$}; \draw[->,gray] (0,-.6) -- (0,8.2) node[left] {$y$};
+\draw[blue,dashed] (-4,1) -- (5.4,5.7); \draw[orange,dashed] (6,1) -- (2.6,7.8); \draw[gray] (4,5) circle (8pt);
+\draw[blue,very thick] (-4,1) -- (-4+2*\t,1+\t); \draw[orange,very thick] (6,1) -- ({6-min(\t,3.3)},{1+2*min(\t,3.3)}); \fill[blue] (-4+2*\t,1+\t) circle (6pt); \fill[orange] ({6-min(\t,3.3)},{1+2*min(\t,3.3)}) circle (6pt);
+\end{tikzpicture}

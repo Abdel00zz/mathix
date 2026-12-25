@@ -1,0 +1,10 @@
+% droites D_m : (m+1)x + (m-2)y + 1 - 5m = 0, toutes par (3,2)
+%! vue -0.65:4.6 -0.6:3.55
+% etape {Une droite pour chaque valeur de \orange{$m{.}$}} : a=25
+% etape {Quand $m$ change, la droite tourne…} : a=150 3.4s ~ lineaire
+% bilan {…autour de quel \bleu{point fixe} ?} : a=115 1.2s
+\begin{tikzpicture}[scale=.72]
+\draw[gray!45,very thin] (0,0) grid (6,4.6); \draw[->] (-.5,0) -- (6.3,0) node[below] {$x$}; \draw[->] (0,-.4) -- (0,4.8) node[left] {$y$};
+\begin{scope} \clip (-.4,-.4) rectangle (6,4.6); \draw[orange,very thick] ({3-7*cos(\a)},{2-7*sin(\a)}) -- ({3+7*cos(\a)},{2+7*sin(\a)}); \end{scope}
+\fill[blue] (3,2) circle (4pt);
+\end{tikzpicture}
