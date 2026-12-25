@@ -1,0 +1,127 @@
+/* ============================================================================
+   qalam.css — écrans d'attente entre deux pages : une calligraphie maghribie se trace
+   sur papier. Dessin : assets/js/qalam-encre.js (dans un fil séparé). Ici, rien ne bouge
+   que par `transform` et `opacity` : l'attente reste fluide pendant que la page se prépare.
+   ============================================================================ */
+@font-face { font-family: Qalam; font-style: normal; font-display: swap; src: url(/assets/fonts/qalam-romain.woff2) format('woff2'); }
+@font-face { font-family: Qalam; font-style: italic; font-display: swap; src: url(/assets/fonts/qalam-italique.woff2) format('woff2'); }
+@font-face { font-family: 'Qalam Source'; font-display: swap; src: url(/assets/fonts/qalam-source.woff2) format('woff2'); }
+@font-face { font-family: 'Qalam Maghribi'; font-display: swap; src: url(/assets/fonts/qalam-maghribi.woff2) format('woff2'); }
+
+.mx-qalam {
+  --qm-encre: light-dark(#162e61, #dbe6ff);
+  --qm-cobalt: light-dark(#163f82, #7fa5ec);
+  --qm-sarcelle: light-dark(#13818a, #4fbcc2);
+  --qm-argile: light-dark(#bd5228, #ec9064);
+  --qm-repos: light-dark(#d2dbe7, #2b3444);
+  --qm-aise: cubic-bezier(.19, .78, .24, 1);
+  --qm-haut: min(40.6dvh, 446px);
+  --qm-rapport: 1.26975;
+  --qm-air: clamp(21px, 4.95dvh, 64px);
+  --qm-rayon: min(26vw, 45dvh);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--qm-encre);
+  background: light-dark(#faf9f5, #0b111d) radial-gradient(ellipse at 48% 38%, light-dark(#fffefb, #131b2b) 3%, transparent 72%);
+}
+/* Une fiche s'ouvre toujours sur papier clair. */
+.mx-qalam[data-q="iqra"] { color-scheme: light; --dark: 0; }
+html[data-attente] { background: #faf9f5; } /* la bande de défilement, à côté du voile */
+.mx-qalam[data-q="taha"] { --qm-rapport: 1.26441; }
+.mx-qalam[data-q="ilm"] { --qm-rapport: 1.8762; }
+.mx-qalam[data-q="zumar"] { --qm-rapport: 2.53108; }
+
+/* Papier : grain fin et deux médaillons de zellige en relief, coupés par les bords. */
+.qm-papier { position: absolute; inset: 0; pointer-events: none; contain: strict; }
+.qm-papier::before { content: ""; position: absolute; inset: 0; opacity: calc(.088 - .068 * var(--dark, 0)); background: url("data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTY1IDE2NSIgd2lkdGg9IjE2NSIgaGVpZ2h0PSIxNjUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGZpbHRlciBpZD0ibiI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9Ii45MSIgbnVtT2N0YXZlcz0iMyIgc3RpdGNoVGlsZXM9InN0aXRjaCIgc2VlZD0iMTE0Ii8+PGZlQ29sb3JNYXRyaXggdHlwZT0ic2F0dXJhdGUiIHZhbHVlcz0iMCIvPjwvZmlsdGVyPjxwYXRoIGZpbGw9IiNmZmYiIGZpbHRlcj0idXJsKCNuKSIgZD0iTTAgMEgxNjVWMTY1SDBaIi8+PC9zdmc+"); }
+.qm-papier i {
+  position: absolute;
+  width: calc(2 * var(--qm-rayon));
+  aspect-ratio: 1;
+  opacity: calc(.74 - .7 * var(--dark, 0));
+  transform: rotate(22.5deg);
+  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii01NTAgLTU1MCAxMTAwIDExMDAiPiA8ZGVmcz4gIDxsaW5lYXJHcmFkaWVudCBpZD0iZmFjZSIgeDE9Ii0zNTAiIHgyPSIzMDAiIHkxPSItNTIwIiB5Mj0iNDYwIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+ICAgIDxzdG9wIHN0b3AtY29sb3I9IiNmZmZkZjgiLz48c3RvcCBvZmZzZXQ9Ii41MiIgc3RvcC1jb2xvcj0iI2Y2ZjRlYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZjZmJmOCIvPiAgPC9saW5lYXJHcmFkaWVudD4gIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9sZCIgeDE9IjAiIHkxPSIwIiB4Mj0iLjU1IiB5Mj0iMSI+ICAgIDxzdG9wIHN0b3AtY29sb3I9IiNmZmZlZmIiLz48c3RvcCBvZmZzZXQ9Ii45OSIgc3RvcC1jb2xvcj0iI2VhZTdkZSIvPiAgPC9saW5lYXJHcmFkaWVudD4gIDxmaWx0ZXIgaWQ9InNoYWRvdyIgeD0iLTEwMCUiIHk9Ii0xMDAlIiB3aWR0aD0iMzAwJSIgaGVpZ2h0PSIzMDAlIj4gICA8ZmVEcm9wU2hhZG93IGR4PSItMiIgZHk9IjYiIHN0ZERldmlhdGlvbj0iOSIgZmxvb2QtY29sb3I9IiM2YjU5NDEiIGZsb29kLW9wYWNpdHk9Ii4yMSIvPiAgPC9maWx0ZXI+ICA8cGF0aCBpZD0icmhvbWIiIGQ9Ik0wIC00ODYgMTM3LjUgLTM0OC41IDU5IC0xNTkgMCAtMTAwIC01OSAtMTU5IC0xMzcuNSAtMzQ4LjVaIi8+ICA8cGF0aCBpZD0ia2l0ZSIgZD0iTTAgLTM3MSA3NSAtMTkzIDAgLTExOCAtNzUgLTE5M1oiIC8+IDwvZGVmcz4gPGcgZmlsdGVyPSJ1cmwoI3NoYWRvdykiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciPiA8dXNlIGhyZWY9IiNyaG9tYiIgZmlsbD0idXJsKCNmb2xkKSIgdHJhbnNmb3JtPSJyb3RhdGUoMCkiLz48dXNlIGhyZWY9IiNyaG9tYiIgZmlsbD0idXJsKCNmb2xkKSIgdHJhbnNmb3JtPSJyb3RhdGUoNDUpIi8+PHVzZSBocmVmPSIjcmhvbWIiIGZpbGw9InVybCgjZm9sZCkiIHRyYW5zZm9ybT0icm90YXRlKDkwKSIvPjx1c2UgaHJlZj0iI3Job21iIiBmaWxsPSJ1cmwoI2ZvbGQpIiB0cmFuc2Zvcm09InJvdGF0ZSgxMzUpIi8+PHVzZSBocmVmPSIjcmhvbWIiIGZpbGw9InVybCgjZm9sZCkiIHRyYW5zZm9ybT0icm90YXRlKDE4MCkiLz48dXNlIGhyZWY9IiNyaG9tYiIgZmlsbD0idXJsKCNmb2xkKSIgdHJhbnNmb3JtPSJyb3RhdGUoMjI1KSIvPjx1c2UgaHJlZj0iI3Job21iIiBmaWxsPSJ1cmwoI2ZvbGQpIiB0cmFuc2Zvcm09InJvdGF0ZSgyNzApIi8+PHVzZSBocmVmPSIjcmhvbWIiIGZpbGw9InVybCgjZm9sZCkiIHRyYW5zZm9ybT0icm90YXRlKDMxNSkiLz4gPC9nPiA8cGF0aCBkPSJNMCAtNzkgNzkgMCAwIDc5IC03OSAwWiIgZmlsbD0idXJsKCNmYWNlKSIgZmlsdGVyPSJ1cmwoI3NoYWRvdykiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciLz4gPC9zdmc+") center / contain no-repeat;
+}
+.qm-papier i:first-child { left: calc(-1.16 * var(--qm-rayon)); top: calc(16% - var(--qm-rayon)); }
+.qm-papier i:last-child { right: calc(-1.16 * var(--qm-rayon)); bottom: calc(16% - var(--qm-rayon)); }
+
+
+.qm-scene { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; margin: 0; transform: translateY(-4.75dvh); }
+.qm-rosace { width: min(16vw, 7.85dvh, 85px); aspect-ratio: 1; overflow: visible; margin-bottom: var(--qm-air); }
+.qm-rosace path { fill: var(--qm-cobalt); }
+.qm-rosace path:nth-child(even) { fill: var(--qm-sarcelle); }
+.qm-rosace path:last-child { fill: var(--qm-argile); }
+.qm-verset { display: block; width: min(83vw, calc(var(--qm-rapport) * var(--qm-haut))); aspect-ratio: var(--qm-rapport); }
+.qm-sens {
+  max-width: min(88vw, 25em);
+  margin: var(--qm-air) auto 0;
+  font: 400 clamp(1rem, min(4.78vw, 2.97dvh), 1.92rem)/1.28 Qalam, Newsreader, Georgia, serif;
+  letter-spacing: -.018em;
+  text-align: center;
+  text-wrap: balance;
+}
+.qm-source {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.12em;
+  margin: clamp(10px, 1.42dvh, 20px) 0 0;
+  font: 400 clamp(.75rem, min(1.44dvh, 3.06vw), .88rem)/1.38 'Qalam Source', var(--sans);
+  letter-spacing: .217em;
+  text-transform: uppercase;
+  color: light-dark(#576887, #9fb0cf);
+}
+.qm-source span { padding-inline-start: .217em; }
+.qm-source i { width: .5em; height: .5em; rotate: 45deg; background: var(--qm-argile); }
+
+.qm-pied { position: absolute; bottom: max(env(safe-area-inset-bottom, 0px) + 11px, 6.2dvh); display: grid; justify-items: center; }
+.qm-jauge { --d: clamp(10px, 1.3dvh, 14px); display: flex; align-items: center; gap: calc(var(--d) * .95); height: calc(var(--d) * 1.62); }
+.qm-jauge i { position: relative; width: var(--d); height: var(--d); background: var(--qm-repos); transform: rotate(45deg) scale(.67); }
+.qm-jauge i::after { content: ""; position: absolute; inset: 0; background: var(--qm-cobalt); opacity: 0; }
+.qm-jauge i:nth-child(even)::after { background: var(--qm-sarcelle); }
+.qm-jauge i:nth-child(4)::after { background: var(--qm-argile); }
+.qm-jauge[data-reel] i { transform: rotate(45deg) scale(.91); }
+.qm-jauge[data-reel] i::after { opacity: var(--part, 0); transition: opacity .3s linear; }
+.qm-etat { margin: clamp(11px, 1.68dvh, 20px) 0 0; font: 400 clamp(1.18rem, 2.72dvh, 1.77rem)/1.33 'Qalam Maghribi', "Times New Roman", serif; color: light-dark(#27426a, #c3d3f1); }
+
+@media (max-aspect-ratio: 4/5) {
+  .mx-qalam { --qm-air: min(6.2dvh, 13vw); --qm-rayon: min(50vw, 26dvh); }
+  .mx-qalam[data-q="zumar"] { --qm-rapport: 1.20583; --qm-etroit: 1; }
+  .qm-scene { transform: translateY(-3.5dvh); }
+  .qm-source { margin-top: 1.9dvh; }
+  .qm-papier i:first-child { left: calc(-1.28 * var(--qm-rayon)); top: calc(3% - var(--qm-rayon)); }
+  .qm-papier i:last-child { right: calc(-1.28 * var(--qm-rayon)); bottom: calc(3% - var(--qm-rayon)); }
+}
+@media (max-height: 775px) { .qm-pied { bottom: max(4.65dvh, env(safe-area-inset-bottom, 0px) + 8px); } }
+@media (max-height: 640px) {
+  .mx-qalam { --qm-haut: 38dvh; --qm-air: 3.75dvh; }
+  .qm-scene { transform: translateY(-4.6dvh); }
+  .qm-etat { margin-top: 7px; font-size: 1.11rem; }
+  .qm-jauge { --d: 9px; }
+}
+@media (max-height: 485px) {
+  .mx-qalam { --qm-haut: 34dvh; --qm-air: 3dvh; }
+  .qm-scene { transform: translateY(-6dvh); }
+  .qm-etat { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .qm-rosace { animation: qm-assemble .95s var(--qm-aise) both; }
+  .qm-sens { animation: qm-monte .8s .5s var(--qm-aise) both; }
+  .qm-source { animation: qm-monte .8s .68s var(--qm-aise) both; }
+  .qm-jauge:not([data-reel]) i { animation: qm-maree 2.45s cubic-bezier(.4, 0, .35, 1) calc(-1170ms + 185ms * var(--k)) infinite; }
+  .qm-jauge:not([data-reel]) i::after { animation: qm-teinte 2.45s cubic-bezier(.4, 0, .35, 1) calc(-1170ms + 185ms * var(--k)) infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .qm-jauge i::after { opacity: 1; } }
+@keyframes qm-assemble { from { opacity: 0; transform: rotate(-90deg) scale(.4); } to { opacity: 1; transform: none; } }
+@keyframes qm-monte { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes qm-maree {
+  0%, 68%, 100% { transform: rotate(45deg) scale(.54); }
+  18% { transform: rotate(135deg) scale(1.05); }
+  38% { transform: rotate(135deg) scale(.835); }
+  58% { transform: rotate(225deg) scale(.57); }
+}
+@keyframes qm-teinte { 0%, 58%, 100% { opacity: 0; } 18%, 38% { opacity: 1; } }

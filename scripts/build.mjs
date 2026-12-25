@@ -23,7 +23,7 @@ if (withDist) {
   if (run({ op: 'info' }).engine !== 'json') throw Error('Moteur JSON Rust incompatible');
 }
 
-const CSS_ORDER = ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'stage', 'dashboard', 'lesson', 'express', 'exercise', 'quiz', 'studio', 'print', 'perf'];
+const CSS_ORDER = ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'stage', 'qalam', 'dashboard', 'lesson', 'express', 'exercise', 'quiz', 'studio', 'print', 'perf'];
 const cssSrc = CSS_ORDER.map((f) => fs.readFileSync(`assets/css/${f}.css`, 'utf8')).join('\n');
 
 // API esbuild (devDependency) plutôt que `npx` : aucun appel à npm pendant le build.
@@ -71,6 +71,17 @@ await esbuild.build({
 });
 const entreeV = crypto.createHash('sha256').update(fs.readFileSync('assets/min/entree-g.min.js')).digest('hex').slice(0, 10);
 
+// Calligraphie des écrans d'attente : dessinée dans un fil à part.
+await esbuild.build({
+  entryPoints: ['assets/js/qalam-encre.js'],
+  bundle: true,
+  format: 'esm',
+  minify: true,
+  outfile: 'assets/min/qalam.min.js',
+});
+const qalamV = crypto.createHash('sha256').update(fs.readFileSync('assets/min/qalam.min.js')).digest('hex').slice(0, 10);
+const __QALAM__ = JSON.stringify(`/assets/min/qalam.min.js?v=${qalamV}`);
+
 await esbuild.build({
   entryPoints: ['assets/js/wasm-host.js'],
   bundle: true,
@@ -79,6 +90,7 @@ await esbuild.build({
   external: ['/assets/min/*'],
   define: {
     __MATHS_V__,
+    __QALAM__,
     __ATELIER_TIKZ__: JSON.stringify(`/assets/min/atelier-tikz.min.js?v=${atelierV}`),
     __ENTREE_G__: JSON.stringify(`/assets/min/entree-g.min.js?v=${entreeV}`),
   },
@@ -91,7 +103,8 @@ await esbuild.build({
   bundle: true,
   format: 'esm',
   minify: true,
-  define: { __MATHS_V__ },
+  external: ['/assets/min/*'],
+  define: { __MATHS_V__, __QALAM__ },
   outfile: 'assets/min/express-static.min.js',
 });
 
@@ -101,7 +114,7 @@ await esbuild.build({
   outfile: 'assets/min/fleck-worklet.js',
 });
 
-for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min/express-static.min.js', 'assets/min/atelier-tikz.min.js', 'assets/min/entree-g.min.js', 'vendor/mathix-tikz/mathix-tikz.js', 'assets/min/fleck-worklet.js']) {
+for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min/express-static.min.js', 'assets/min/atelier-tikz.min.js', 'assets/min/entree-g.min.js', 'assets/min/qalam.min.js', 'vendor/mathix-tikz/mathix-tikz.js', 'assets/min/fleck-worklet.js']) {
   const kb = (fs.statSync(f).size / 1024).toFixed(1);
   console.log(`  ✓ ${f} (${kb} KB)`);
 }
@@ -163,6 +176,8 @@ console.log(`  ✓ public/data/offline-packs.json (${Object.keys(packs.classes).
     '/assets/fonts/lm-roman-italic.woff2',
     '/assets/fonts/lm-roman-bold.woff2',
     '/assets/fonts/lm-roman-bolditalic.woff2',
+    ...['romain', 'italique', 'source', 'maghribi'].map((f) => `/assets/fonts/qalam-${f}.woff2`),
+    JSON.parse(__QALAM__),
     '/public/data/manifest.json',
     '/public/data/consignes.json',
   ]);

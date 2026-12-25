@@ -244,24 +244,71 @@ pub fn brand_logo_html(px: u32, cls: &str) -> String {
 /// commun à la page de connexion et aux écrans de chargement.
 pub const BRAND_GLYPH: &str = r#"<span class="mx-glyph" role="img" aria-label="Mathix"><i class="mx-glyph-ink"></i><i class="mx-glyph-alpha"></i><i class="mx-glyph-dot"></i></span>"#;
 
-/// Quatre périodes de sinus : l'onde que trace le point du cercle dans `attente`.
-const ONDE: &str = "M0 28C6.52 38.25 12.76 48 20 48S33.48 38.25 40 28C46.52 17.75 52.76 8 60 8S73.48 17.75 80 28C86.52 38.25 92.76 48 100 48S113.48 38.25 120 28C126.52 17.75 132.76 8 140 8S153.48 17.75 160 28C166.52 38.25 172.76 48 180 48S193.48 38.25 200 28C206.52 17.75 212.76 8 220 8S233.48 17.75 240 28C246.52 38.25 252.76 48 260 48S273.48 38.25 280 28C286.52 17.75 292.76 8 300 8S313.48 17.75 320 28";
+/// Calligraphie d'un écran d'attente : une par famille de pages, l'élève la reconnaît.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Qalam {
+    /// Classes et programme : « et dis : Seigneur, accrois mes connaissances ».
+    TaHa,
+    /// Révisions : « lis, au nom de ton Seigneur qui a créé ».
+    Iqra,
+    /// Exercices et épreuves : proverbe « cherchez le savoir du berceau à la tombe ».
+    Ilm,
+    /// Quiz : « sont-ils égaux, ceux qui savent et ceux qui ne savent pas ».
+    Zumar,
+}
 
-/// Dessin d'attente : un point tourne sur un cercle, sa hauteur trace un sinus. Tout bouge par
-/// `transform` (assets/css/stage.css) : le mouvement reste fluide pendant que la page se prépare.
-pub fn attente(label: &str) -> String {
+impl Qalam {
+    /// Nom du tracé (assets/js/qalam-traces.json), traduction et source affichées.
+    const fn textes(self) -> (&'static str, &'static str, &'static str) {
+        match self {
+            Self::TaHa => (
+                "taha",
+                "Say, <em>“My Lord, increase me in knowledge.”</em>",
+                "<span>Surat Ta-Ha</span><i></i><span>Ayah 114</span>",
+            ),
+            Self::Iqra => (
+                "iqra",
+                "<em>“Read in the name of your Lord who created.”</em>",
+                "<span>Surat Al-‘Alaq</span><i></i><span>Ayah 1</span>",
+            ),
+            Self::Ilm => (
+                "ilm",
+                "<em>Seek knowledge from the cradle to the grave.</em>",
+                "<span>Arabic proverb</span>",
+            ),
+            Self::Zumar => (
+                "zumar",
+                "Say, <em>“Are those who know equal to those who do not know”</em>",
+                "<span>Surat Az-Zumar</span><i></i><span>Ayah 9</span>",
+            ),
+        }
+    }
+}
+
+/// Scène d'attente : la calligraphie est dessinée par assets/js/qalam-encre.js, le reste par
+/// assets/css/qalam.css. Un lecteur d'écran n'entend que `label`.
+pub fn attente(qalam: Qalam, label: &str) -> String {
+    let (nom, sens, source) = qalam.textes();
+    let mut rosace = String::new();
+    for k in 0..8 {
+        rosace.push_str(&format!(
+            r#"<path transform="rotate({})" d="M0-49 13.5-35.5 5.6-16.3 0-10.7-5.6-16.3-13.5-35.5Z"/>"#,
+            k * 45
+        ));
+    }
+    let jauge: String = (0..7).map(|k| format!(r#"<i style="--k:{k}"></i>"#)).collect();
     format!(
-        r#"<div class="mx-attente"><div class="mx-onde" aria-hidden="true"><i class="mx-tour"></i><span class="mx-fil"><svg viewBox="0 0 320 56"><path d="{ONDE}"/></svg></span><i class="mx-pt"></i></div><p>{}</p></div>"#,
+        r#"<div class="mx-qalam" data-q="{nom}" aria-hidden="true"><div class="qm-papier"><i></i><i></i></div><div class="qm-scene"><svg class="qm-rosace" viewBox="-50 -50 100 100">{rosace}<path d="M0-7 7 0 0 7-7 0Z"/></svg><canvas class="qm-verset"></canvas><p class="qm-sens" lang="en" dir="ltr">{sens}</p><p class="qm-source" lang="en" dir="ltr">{source}</p></div><div class="qm-pied" dir="rtl"><div class="qm-jauge">{jauge}</div><p class="qm-etat" lang="ar">جارٍ التحميل</p></div></div><p class="sr-only">{}</p>"#,
         esc(label)
     )
 }
 
 /// Page intermédiaire affichée pendant qu'un document arrive. Elle n'apparaît qu'après un
 /// court délai (CSS) pour ne pas clignoter quand le document est déjà en cache.
-pub fn loader_page(label: &str) -> String {
+pub fn loader_page(qalam: Qalam, label: &str) -> String {
     format!(
         r#"<main class="page-main page-main--loading"><div class="mx-loader" role="status" aria-live="polite">{}</div></main>"#,
-        attente(label)
+        attente(qalam, label)
     )
 }
 
@@ -432,9 +479,13 @@ mod tests {
 
     #[test]
     fn la_page_d_attente_porte_son_dessin_et_un_texte_echappe() {
-        let html = loader_page("Chargement <fiche>…");
+        let html = loader_page(Qalam::Iqra, "Chargement <fiche>…");
         assert!(html.contains(r#"class="mx-loader" role="status""#));
-        assert!(html.contains(ONDE) && !html.contains("canvas"));
+        assert!(html.contains(r#"data-q="iqra" aria-hidden="true""#) && html.contains("<canvas"));
+        // Le texte dicté par le professeur, au signe près.
+        assert!(html.contains("“Read in the name of your Lord who created.”"));
+        let quiz = loader_page(Qalam::Zumar, "Quiz");
+        assert!(quiz.contains("those who do not know”") && !quiz.contains('?'));
         assert!(html.contains("Chargement &lt;fiche&gt;…"));
     }
 }

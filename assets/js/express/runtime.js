@@ -5,7 +5,8 @@
    reprise isolée par profil. Rien n'est mesuré ni écrit pendant le défilement.
    ========================================================================== */
 import { baisserRideau, monterFigure } from './tikz-kit.js';
-import { accorde, imagePrete } from '../stage.js';
+import { acheveQalam, attenteDepuis, avanceQalam, monteQalam, retireQalam } from '../qalam.js';
+import { imagePrete, LOADER_SHOW_MS } from '../stage.js';
 import { preparerMaths } from './maths.js';
 import {
   plainMathTitle,
@@ -152,9 +153,9 @@ function chargerConsignes(url) {
   return partages;
 }
 
-/* Ouverture d'une fiche : durée minimale du voile, attente maximale des fichiers, puis des dessins (ms). */
+/* Ouverture d'une fiche : attente maximale des fichiers, puis des dessins (ms). */
 const POLICES = ['16px KaTeX_Main', 'italic 16px KaTeX_Math', '16px KaTeX_Size1', '16px KaTeX_Size2', '16px "Latin Modern"', '16px Marcellus'];
-const VOILE_MIN = 420, IMAGES_MAX = 1500, CHARGE_MAX = 6000, DESSIN_MAX = 900;
+const IMAGES_MAX = 1500, CHARGE_MAX = 6000, DESSIN_MAX = 900;
 const delai = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 
 /* Moteur de figures (vendor/mathix-tikz), chargé à la première figure de la page. */
@@ -210,8 +211,9 @@ function monter(root) {
   let voile = voileDe(root);
   if (voile) {
     baisserRideau(true);
-    if (document.querySelector('.mx-loader[data-leaving]')) voile.dataset.suite = ''; // l'attente continue, elle ne recommence pas
-    accorde(voile);
+    document.documentElement.dataset.attente = '';
+    monteQalam(voile); // après une page d'attente, la même plume continue
+    avanceQalam(voile, 0.12);
   }
   const nom = (b) => b.dataset.id;
   const duCours = (b) => !!b.dataset.bid;
@@ -932,12 +934,13 @@ function monter(root) {
   // Un téléphone lent n'attend pas tout : au-delà de DESSIN_MAX, les figures du passage à
   // lire suffisent ; les autres se dessinent ensuite, dans les moments libres.
   async function preparer() {
-    const debut = performance.now();
     const boites = $$('.fig-box[data-kind="tikz"]', root);
     // Toute la page est mise en place une fois : mesurer une étiquette ne recalcule plus sa section.
     root.classList.add('xp-prepare');
     const images = Promise.race([Promise.all($$('img', root).map(imagePrete)), delai(IMAGES_MAX)]);
     const charge = [chargerTikz(D.tikz), ...POLICES.map((f) => document.fonts?.load(f)), images, ...boites.map((b) => codeFigure(b).then((c) => preparerMaths(c, D.tikz)))];
+    let arrives = 0;
+    for (const c of charge) c.finally(() => { if (voile) avanceQalam(voile, 0.12 + (0.55 * ++arrives) / charge.length); }).catch(() => {});
     await Promise.race([Promise.allSettled(charge), delai(CHARGE_MAX)]);
     // D'abord ce que l'élève va voir : la page peut s'ouvrir au milieu de la leçon.
     const loin = new Map(boites.map((b) => [b, Math.abs(b.getBoundingClientRect().top)]));
@@ -947,12 +950,13 @@ function monter(root) {
     for (; n < boites.length && !P.destroyed; n++) {
       if (n > 1 && performance.now() - dessin > DESSIN_MAX) break;
       await Promise.race([figure(boites[n]), delai(CHARGE_MAX)]);
+      if (voile) avanceQalam(voile, 0.67 + (0.33 * (n + 1)) / (boites.length + 1));
     }
-    await delai(VOILE_MIN - (performance.now() - debut));
+    await delai(LOADER_SHOW_MS - attenteDepuis());
     lever();
     for (; n < boites.length && !P.destroyed; n++) await figure(boites[n]);
   }
-  /** L'onde s'aplatit en une ligne, le voile s'efface, les figures peuvent jouer. */
+  /** La plume termine son trait, le voile s'efface, les figures peuvent jouer. */
   function lever() {
     const v = voile;
     if (!v) return;
@@ -964,10 +968,10 @@ function monter(root) {
     root.classList.remove('xp-prepare');
     baisserRideau(false);
     v.setAttribute('aria-hidden', 'true');
-    v.classList.add('mx-part');
+    acheveQalam(v);
     const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const fin = () => { v.remove(); };
-    v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: calme ? 0 : 380, delay: calme ? 0 : 220, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' }).finished.then(fin, fin);
+    const fin = () => { retireQalam(v); v.remove(); delete document.documentElement.dataset.attente; };
+    v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: calme ? 0 : 300, delay: calme ? 0 : 180, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' }).finished.then(fin, fin);
   }
 
   /* ---------- impression : toute la fiche, figures comprises ---------- */
@@ -1148,7 +1152,7 @@ function monter(root) {
   P.destroy = () => {
     if (P.destroyed) return;
     P.destroyed = true;
-    if (voile) { voile.remove(); voile = null; baisserRideau(false); }
+    if (voile) { retireQalam(voile); voile.remove(); delete document.documentElement.dataset.attente; voile = null; baisserRideau(false); }
     figIO?.disconnect();
     figVisIO?.disconnect();
     for (const box of P.figs) {

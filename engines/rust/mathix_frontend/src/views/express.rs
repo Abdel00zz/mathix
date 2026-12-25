@@ -15,7 +15,7 @@ use json_engine::express_types;
 use math_engine::mesure::{largeur_texte, mesure, mesure_simple, morceaux, Boite};
 use serde_json::{json, Map, Value};
 
-use crate::html::{attente, esc, esc_attr};
+use crate::html::{attente, esc, esc_attr, Qalam};
 use crate::views::indice;
 use crate::math_html::{french_spacing, prepare_tex, resolve_media_src, sanitize_css_len, tex_slot, try_render_tkztab};
 
@@ -1574,7 +1574,7 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
         format!(
             r#"<div class="mx-voile" role="status" aria-live="polite"><link rel="modulepreload" href="{}">{}</div>"#,
             esc_attr(&tikz_url(page.root_prefix)),
-            attente("Chargement de la fiche…")
+            attente(Qalam::Iqra, "Chargement de la fiche…")
         )
     };
     format!(

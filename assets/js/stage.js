@@ -6,6 +6,8 @@
 // Les couleurs sont lues sur la scène elle-même (fond, encre) et sur le α rouge du
 // logo : tout reste accordé au thème clair / sombre sans table de couleurs en JS.
 
+import { acheveQalam, monteQalam, retireQalam } from './qalam.js';
+
 const TAU = Math.PI * 2;
 
 // Générateur pseudo-aléatoire déterministe : même scène, même dessin à chaque montage.
@@ -186,15 +188,15 @@ export function runScene(stage, canvases, names, paint, { onStop } = {}) {
 
 // ── Écrans de chargement ─────────────────────────────────────────────────────
 // <div class="mx-loader"> : démarrage (#splash-screen, scène sur canevas) et pages
-// intermédiaires rendues par le moteur pendant qu'un document arrive (dessin en CSS).
+// intermédiaires rendues par le moteur pendant qu'un document arrive (assets/js/qalam.js).
 // L'écran de démarrage reste au moins SPLASH_MIN_MS : le logo a le temps de s'écrire.
 // Une page intermédiaire, elle, ne doit pas ralentir la navigation : elle reste
 // invisible pendant LOADER_DELAY_MS (CSS, même valeur) et, si le document arrive
 // avant, elle disparaît sans avoir été vue. Une fois visible, elle reste au moins
-// LOADER_SHOW_MS pour ne pas clignoter.
+// LOADER_SHOW_MS : la calligraphie a le temps de se lire.
 export const SPLASH_MIN_MS = 2200;
 export const LOADER_DELAY_MS = 200;
-export const LOADER_SHOW_MS = 480;
+export const LOADER_SHOW_MS = 800;
 const PRET_MAX_MS = 2500;
 /** Temps qu'un écran d'attente doit encore rester affiché, mesuré depuis son montage. */
 function holdLeft(el) {
@@ -209,13 +211,6 @@ const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').match
 /** `html[data-plein]` : une scène plein écran (connexion, attente) occupe la page. */
 export function pleinEcran() {
   document.documentElement.toggleAttribute('data-plein', !!document.querySelector('#login-stage, .mx-loader:not([data-leaving])'));
-}
-
-/** Les boucles d'attente partent toutes de l'origine des temps : l'une remplace l'autre sans à-coup. */
-export function accorde(el) {
-  for (const a of el.getAnimations?.({ subtree: true }) || []) {
-    if (a.effect?.getTiming().iterations === Infinity) a.startTime = 0;
-  }
 }
 
 /** Images d'une page : celles des deux premiers écrans sont prêtes avant l'ouverture, les autres suivent. */
@@ -239,7 +234,7 @@ export function mountLoaders(root = document, { since } = {}) {
     // Sous l'écran de démarrage, inutile d'animer une seconde scène invisible.
     if (splash && el !== splash && splash.isConnected) continue;
     el.dataset.live = '1';
-    accorde(el);
+    if (el !== splash) monteQalam(el, LOADER_DELAY_MS);
     // Le démarrage compte depuis l'ouverture de la page.
     el.dataset.since = String(el === splash ? 0 : since ?? performance.now());
     const cv = el.querySelector('.mx-cv');
@@ -277,9 +272,11 @@ export function releaseLoader(target, { hold = false, pret } = {}) {
   // Pas encore visible (délai CSS non écoulé) : retiré tout de suite, sans fondu.
   const since = Number(el.dataset.since || 0);
   if (el.id !== 'splash-screen' && since > 0 && performance.now() - since < LOADER_DELAY_MS) {
+    retireQalam(el);
     el.remove();
     return;
   }
+  const splash = el.id === 'splash-screen';
   const left = hold ? holdLeft(el) : 0;
   const entry = { timer: 0, go: null };
   entry.go = () => {
@@ -287,8 +284,12 @@ export function releaseLoader(target, { hold = false, pret } = {}) {
     clearTimeout(entry.timer);
     // Deux frames : la page montée dessous est peinte avant que le voile ne s'ouvre.
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 220, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' })
-        .finished.then(() => el.remove(), () => el.remove());
+      // Une fiche garde la même calligraphie sur son voile : elle continue dessous.
+      const suite = document.querySelector('.mx-voile') !== null;
+      if (!suite) acheveQalam(el);
+      const fin = () => { retireQalam(el); el.remove(); };
+      el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 260, delay: suite || splash ? 0 : 160, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' })
+        .finished.then(fin, fin);
     }));
   };
   held.add(entry);

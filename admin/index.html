@@ -41,10 +41,10 @@
     })();
   </script>
 
-  <link rel="preload" href="/engines/mathix_admin.wasm?v=b2aefc1932" as="fetch" fetchpriority="high" crossorigin />
-  <link rel="modulepreload" href="/assets/min/host.min.js?v=974f4e1a1e" />
+  <link rel="preload" href="/engines/mathix_admin.wasm?v=1fc5f56292" as="fetch" fetchpriority="high" crossorigin />
+  <link rel="modulepreload" href="/assets/min/host.min.js?v=da836a194d" />
   <link rel="stylesheet" href="/vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="/assets/min/app.min.css?v=db6f3ea53f" id="link-app-css" />
+  <link rel="stylesheet" href="/assets/min/app.min.css?v=e2b90fd547" id="link-app-css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" crossorigin="anonymous"
@@ -93,14 +93,14 @@
       var dev = new URLSearchParams(location.search).has('dev');
       var s = document.createElement('script');
       s.type = 'module';
-      s.dataset.wasm = '/engines/mathix_admin.wasm?v=b2aefc1932';
+      s.dataset.wasm = '/engines/mathix_admin.wasm?v=1fc5f56292';
       s.dataset.admin = '1';
-      s.src = dev ? '/assets/js/wasm-host.js' : '/assets/min/host.min.js?v=974f4e1a1e';
+      s.src = dev ? '/assets/js/wasm-host.js' : '/assets/min/host.min.js?v=da836a194d';
       document.body.appendChild(s);
       if (dev) {
         var cssLink = document.getElementById('link-app-css');
         if (cssLink) cssLink.remove();
-        ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'stage', 'dashboard', 'lesson', 'quiz', 'exercise', 'express', 'studio'].forEach(function (n) {
+        ['tokens', 'base', 'motions', 'components', 'math', 'tkz', 'views', 'stage', 'qalam', 'dashboard', 'lesson', 'quiz', 'exercise', 'express', 'studio'].forEach(function (n) {
           var l = document.createElement('link');
           l.rel = 'stylesheet';
           l.href = '/assets/css/' + n + '.css';

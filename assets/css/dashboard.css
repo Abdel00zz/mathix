@@ -42,7 +42,7 @@ body[data-v="learn"] {
 }
 
 /* L'accueil se passe du masque décoratif fixe des autres vues. */
-body:has(#dash)::before { display: none; }
+body[data-has-sb="1"]::before { display: none; }
 #dash > .hero-header {
   margin: 0;
   text-align: center;
@@ -981,7 +981,7 @@ body:has(#dash)::before { display: none; }
   #dash .hero-actions { gap: 4px; }
   /* Le menu défile avec les autres commandes pour ne pas recouvrir les numéros.
      La zone sûre est déjà comptée une fois dans le padding de #app. */
-  body:has(#dash) .sb-mob-btn {
+  body[data-has-sb="1"] .sb-mob-btn {
     position: absolute;
     top: calc(var(--cadre) + var(--sat, env(safe-area-inset-top, 0px)) + 14px);
     width: 44px;
@@ -992,8 +992,8 @@ body:has(#dash)::before { display: none; }
     color: var(--muted);
     transition: color 140ms ease, scale 140ms ease-out;
   }
-  body:has(#dash) .sb-mob-btn::after { content: none; }
-  body:has(#dash) .sb-mob-btn:is(:active, :focus-visible) { color: var(--accent); }
+  body[data-has-sb="1"] .sb-mob-btn::after { content: none; }
+  body[data-has-sb="1"] .sb-mob-btn:is(:active, :focus-visible) { color: var(--accent); }
   #dash .hero-actions .google-auth-btn { padding: 6px; font-size: 12.5px; }
   #dash #hi { margin-top: 26px; font-size: 34px; }
   #dash .tabs {
@@ -1044,7 +1044,7 @@ body:has(#dash)::before { display: none; }
   }
   #dash #hi { font-size: 31px; }
   #dash .tabs > button { font-size: clamp(11.5px, 3.5vw, 12px); }
-  body:has(#dash) .sb-mob-btn { inset-inline-start: calc(var(--cadre) + env(safe-area-inset-left, 0px) + 12px); }
+  body[data-has-sb="1"] .sb-mob-btn { inset-inline-start: calc(var(--cadre) + env(safe-area-inset-left, 0px) + 12px); }
   #dash .hero-top { gap: 4px; }
   #dash .hero-actions .google-auth-btn { padding-inline: 4px; font-size: 12px; }
   #dash .node-n { font-size: 12.5px; }

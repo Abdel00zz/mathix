@@ -25,6 +25,7 @@ import { holdUpdate, initAppUpdate, settleAnimations } from './app-update.js';
 import { initPwaDisplay, setDeferredInstallPrompt, syncSystemBarTheme } from './pwa-display.js';
 import { enhanceHelpModalBody } from './help-colophon.js';
 import { afterLoaderHold, flushHeldLoaders, imagesPretes, mountLoaders, pleinEcran, releaseLoader, runScene } from './stage.js';
+import { prechauffe } from './qalam.js';
 import { fitMedia } from './media-fit.js';
 import { mountExpress, montrerFigures, syncExpress, showExpressSection } from './express/runtime.js';
 import { evaluateStepBatch } from './dashboard-progress.js';
@@ -4123,7 +4124,9 @@ function runEffects(effects) {
           if (holdResumeLoader(target, e.html || '')) return;
           const quick = performance.now() - quickNavAt < 6000;
           if (navKind === 'none') quickNavAt = -1e9;
-          releaseLoader(target, { hold: navKind === 'none' && !quick, pret: imagesPretes });
+          // Le voile d'une fiche prolonge l'attente : l'écran intermédiaire lui passe la main tout de suite.
+          const voile = (e.html || '').includes('class="mx-voile"');
+          releaseLoader(target, { hold: navKind === 'none' && !quick && !voile, pret: voile ? null : imagesPretes });
           const typing = navKind === 'none' ? captureTyping(target) : null;
           const login = captureLogin(target);
           const scrolls = navKind === 'none' ? captureScrollKeys(target) : null;
@@ -6110,6 +6113,7 @@ async function boot() {
   muted = storage['mathplus:muted'] === '1';
 
   bindEvents();
+  (window.requestIdleCallback || setTimeout)(prechauffe);
   if (!IS_ADMIN) {
     initOfflineKit({ showToast });
     initPwaDisplay({
