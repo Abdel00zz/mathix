@@ -1,0 +1,78 @@
+{
+  "id": "ex-calcul-integral-s03",
+  "theme": "calcul-integral",
+  "difficulty": "difficile",
+  "topic": "Analyse - Problème : une intégrale, trois façons de la calculer",
+  "context": "Pour tout $n\\in\\mathbb{N}$, on pose $I_n=\\displaystyle\\int_0^1x^n\\sqrt{1-x}\\,dx$.",
+  "questions": [
+    {
+      "id": "p1",
+      "type": "partie",
+      "title": "Le calcul de $I_n$",
+      "content": ""
+    },
+    {
+      "id": "p1q1",
+      "content": "Calculer $I_0$ et $I_1$.",
+      "hint": "$x=1-(1-x)$."
+    },
+    {
+      "id": "p1q2",
+      "content": "À l'aide du changement de variable $t=\\sqrt{1-x}$, montrer que $I_n=2\\displaystyle\\sum_{k=0}^nC_n^k\\dfrac{(-1)^k}{2k+3}$.",
+      "hint": "$x=1-t^2$ et $dx=-2t\\,dt$ ; développez $(1-t^2)^n$."
+    },
+    {
+      "id": "p1q3",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p1q3a",
+          "content": "À l'aide d'une intégration par parties, montrer que $(2n+5)I_{n+1}=2(n+1)I_n$.",
+          "hint": "Une primitive de $\\sqrt{1-x}$ est $-\\dfrac23(1-x)\\sqrt{1-x}$."
+        },
+        {
+          "id": "p1q3b",
+          "content": "En déduire par récurrence que $I_n=\\dfrac{2^{2n+2}\\,n!\\,(n+1)!}{(2n+3)!}$.",
+          "hint": "$(2n+5)!=(2n+5)(2n+4)(2n+3)!$."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "type": "partie",
+      "title": "Une somme alternée",
+      "content": "Pour tout $n\\in\\mathbb{N}$, on pose $J_n=\\displaystyle\\int_0^1x^n\\dfrac{\\sqrt{1-x}}{1+x}\\,dx$ et $S_n=\\displaystyle\\sum_{k=0}^n(-1)^kI_k$."
+    },
+    {
+      "id": "p2q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p2q1a",
+          "content": "Déterminer les réels $a$, $b$ et $c$ tels que, pour tout $t\\in[0\\,;1]$, $\\dfrac{2t^2}{2-t^2}=a+\\dfrac b{\\sqrt2-t}+\\dfrac c{\\sqrt2+t}$.",
+          "hint": "$\\dfrac{2t^2}{2-t^2}=-2+\\dfrac4{2-t^2}$."
+        },
+        {
+          "id": "p2q1b",
+          "content": "À l'aide du changement de variable $t=\\sqrt{1-x}$, calculer $J_0$.",
+          "hint": "$1+x=2-t^2$."
+        }
+      ]
+    },
+    {
+      "id": "p2q2",
+      "content": "Montrer que, pour tout $n\\in\\mathbb{N}$, $0\\leq J_n\\leq\\dfrac1{n+1}$, et en déduire la limite de $(J_n)$.",
+      "hint": "$0\\leq\\dfrac{\\sqrt{1-x}}{1+x}\\leq1$."
+    },
+    {
+      "id": "p2q3",
+      "content": "Montrer que, pour tout $n\\in\\mathbb{N}$, $S_n=J_0-(-1)^{n+1}J_{n+1}$.",
+      "hint": "$\\displaystyle\\sum_{k=0}^n(-x)^k=\\dfrac{1-(-x)^{n+1}}{1+x}$."
+    },
+    {
+      "id": "p2q4",
+      "content": "En déduire la limite de $(S_n)$ et un entier $n$ pour lequel $S_n$ en est une valeur approchée à $10^{-2}$ près.",
+      "hint": "$|S_n-J_0|=J_{n+1}$."
+    }
+  ]
+}

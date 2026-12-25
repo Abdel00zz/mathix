@@ -1,0 +1,83 @@
+{
+  "id": "ex-fonctions-exponentielles-s01",
+  "theme": "fonctions-exponentielles",
+  "difficulty": "difficile",
+  "topic": "Analyse - Problème : retrouver $e^x$ par une somme",
+  "context": "Pour tout entier $n\\geq1$, soit $f_n$ la fonction définie sur $[0\\,;+\\infty[$ par $f_n(x)=\\dfrac{x^ne^{-x}}{n!}$, et $F_n$ la primitive de $f_n$ telle que $F_n(0)=0$.",
+  "questions": [
+    {
+      "id": "p1",
+      "type": "partie",
+      "title": "Un encadrement",
+      "content": ""
+    },
+    {
+      "id": "p1q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p1q1a",
+          "content": "Montrer que, pour tout $t\\geq0$, $0\\leq f_n(t)\\leq\\dfrac{t^n}{n!}$.",
+          "hint": "$e^{-t}\\leq1$."
+        },
+        {
+          "id": "p1q1b",
+          "content": "En déduire que, pour tout $x\\geq0$, $0\\leq F_n(x)\\leq\\dfrac{x^{n+1}}{(n+1)!}$.",
+          "hint": "Étudiez $x\\mapsto\\dfrac{x^{n+1}}{(n+1)!}-F_n(x)$."
+        }
+      ]
+    },
+    {
+      "id": "p1q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p1q2a",
+          "content": "Montrer que, pour tout $n\\geq1$, $\\left(1+\\dfrac1n\\right)^n\\leq e$.",
+          "hint": "$\\ln(1+u)\\leq u$."
+        },
+        {
+          "id": "p1q2b",
+          "content": "En déduire par récurrence que, pour tout $n\\geq1$, $\\dfrac1{n!}\\leq\\left(\\dfrac en\\right)^n$.",
+          "hint": "$\\dfrac1{(n+1)!}\\leq\\dfrac1{n+1}\\left(\\dfrac en\\right)^n$."
+        }
+      ]
+    },
+    {
+      "id": "p1q3",
+      "content": "Montrer que, pour tout $x\\geq0$, $\\displaystyle\\lim_{n\\to+\\infty}F_n(x)=0$.",
+      "hint": "À partir d'un certain rang, $\\dfrac{ex}{n+1}\\leq\\dfrac12$."
+    },
+    {
+      "id": "p2",
+      "type": "partie",
+      "title": "Une somme",
+      "content": ""
+    },
+    {
+      "id": "p2q1",
+      "content": "Calculer $F_1(x)$ pour tout $x\\geq0$.",
+      "hint": "Cherchez une primitive de la forme $(ax+b)e^{-x}$."
+    },
+    {
+      "id": "p2q2",
+      "content": "Montrer que, pour tout $n\\geq2$, $f_n'(x)=f_{n-1}(x)-f_n(x)$, et en déduire que $F_n(x)=F_{n-1}(x)-f_n(x)$.",
+      "hint": "Les deux membres ont la même dérivée et s'annulent en $0$."
+    },
+    {
+      "id": "p2q3",
+      "content": "En déduire que, pour tout $n\\geq1$ et tout $x\\geq0$, $F_n(x)=1-e^{-x}\\left(1+\\dfrac x{1!}+\\dfrac{x^2}{2!}+\\dots+\\dfrac{x^n}{n!}\\right)$.",
+      "hint": "Raisonnez par récurrence."
+    },
+    {
+      "id": "p2q4",
+      "content": "Montrer que, pour tout $x\\geq0$, $e^x=\\displaystyle\\lim_{n\\to+\\infty}\\left(1+\\dfrac x{1!}+\\dfrac{x^2}{2!}+\\dots+\\dfrac{x^n}{n!}\\right)$.",
+      "hint": "Utilisez la limite de $F_n(x)$."
+    },
+    {
+      "id": "p2q5",
+      "content": "Déterminer un entier $n$ pour lequel $1+\\dfrac1{1!}+\\dots+\\dfrac1{n!}$ est une valeur approchée de $e$ à $10^{-3}$ près.",
+      "hint": "L'erreur vaut $e\\,F_n(1)\\leq\\dfrac e{(n+1)!}$."
+    }
+  ]
+}

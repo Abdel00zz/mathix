@@ -1,0 +1,77 @@
+{
+  "id": "ex-fonctions-logarithmes-s04",
+  "theme": "fonctions-logarithmes",
+  "difficulty": "difficile",
+  "topic": "Analyse - Problème : une suite très rapide vers le nombre $e$",
+  "context": "Soit $f$ la fonction définie sur $[0\\,;1[\\,\\cup\\,]1\\,;+\\infty[$ par $f(0)=0$ et $f(x)=\\dfrac x{\\ln x}$ si $x\\neq0$.",
+  "questions": [
+    {
+      "id": "p1",
+      "type": "partie",
+      "title": "Étude de la fonction",
+      "content": ""
+    },
+    {
+      "id": "p1q1",
+      "content": "Étudier la continuité et la dérivabilité de $f$ à droite en $0$.",
+      "hint": "$\\dfrac{f(x)}x=\\dfrac1{\\ln x}$."
+    },
+    {
+      "id": "p1q2",
+      "content": "Calculer les limites de $f$ à gauche en $1$, à droite en $1$ et en $+\\infty$, puis étudier les branches infinies de la courbe.",
+      "hint": "$\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{\\ln x}x=0$."
+    },
+    {
+      "id": "p1q3",
+      "content": "Montrer que $f'(x)=\\dfrac{\\ln x-1}{\\ln^2x}$ pour tout $x>0$ différent de $1$, puis dresser le tableau de variations de $f$ et tracer sa courbe.",
+      "hint": "$f(e)=e$."
+    },
+    {
+      "id": "p2",
+      "type": "partie",
+      "title": "Une suite",
+      "content": "Soit $(v_n)$ la suite définie par $v_0=3$ et $v_{n+1}=f(v_n)$ pour tout $n\\in\\mathbb{N}$."
+    },
+    {
+      "id": "p2q1",
+      "content": "Montrer que, pour tout $n\\in\\mathbb{N}$, $v_n\\geq e$.",
+      "hint": "$e$ est le minimum de $f$ sur $]1\\,;+\\infty[$."
+    },
+    {
+      "id": "p2q2",
+      "content": "Montrer que $(v_n)$ est décroissante, puis qu'elle converge vers $e$.",
+      "hint": "$f(x)-x=\\dfrac{x(1-\\ln x)}{\\ln x}$."
+    },
+    {
+      "id": "p2q3",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p2q3a",
+          "content": "Montrer que, pour tout $x\\geq e$, $0\\leq f'(x)\\leq\\dfrac14$.",
+          "hint": "$\\dfrac14-\\dfrac{t-1}{t^2}=\\dfrac{(t-2)^2}{4t^2}$ avec $t=\\ln x$."
+        },
+        {
+          "id": "p2q3b",
+          "content": "En déduire que, pour tout $n\\in\\mathbb{N}$, $|v_{n+1}-e|\\leq\\dfrac14|v_n-e|$.",
+          "hint": "Inégalité des accroissements finis."
+        },
+        {
+          "id": "p2q3c",
+          "content": "Montrer que, pour tout $n\\in\\mathbb{N}$, $|v_n-e|\\leq\\dfrac1{4^n}$.",
+          "hint": "$|v_0-e|<1$."
+        }
+      ]
+    },
+    {
+      "id": "p2q4",
+      "content": "Sachant que $4^5>1000$, déterminer un entier $n_0$ à partir duquel $v_n$ est une valeur approchée de $e$ à $10^{-12}$ près.",
+      "hint": "$\\left(4^5\\right)^4>1000^4$."
+    },
+    {
+      "id": "p2q5",
+      "content": "En réalité, la suite est encore plus rapide. Montrer que, pour tout $x\\geq e$, $f'(x)\\leq\\dfrac{x-e}e$, puis que $|v_{n+1}-e|\\leq\\dfrac{|v_n-e|^2}e$.",
+      "hint": "$\\ln x-1=\\ln\\dfrac xe\\leq\\dfrac xe-1$ et $\\ln^2x\\geq1$."
+    }
+  ]
+}

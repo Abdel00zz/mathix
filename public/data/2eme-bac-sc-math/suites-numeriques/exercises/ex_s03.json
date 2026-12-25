@@ -1,0 +1,72 @@
+{
+  "id": "ex-suites-numeriques-s03",
+  "theme": "suites-numeriques",
+  "difficulty": "difficile",
+  "topic": "Analyse - Problème : calculer une racine cubique avec quatre opérations",
+  "context": "Soit $a>0$, $c=\\sqrt[3]a$ et $u_0>c$. On définit la suite $(u_n)$ par $u_{n+1}=\\dfrac13\\left(2u_n+\\dfrac a{u_n^2}\\right)$ pour tout $n\\in\\mathbb{N}$.",
+  "questions": [
+    {
+      "id": "q1",
+      "content": "Montrer que, pour tout $n\\in\\mathbb{N}$, $u_n>0$.",
+      "hint": "Récurrence."
+    },
+    {
+      "id": "q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que, pour tout $n\\in\\mathbb{N}$, $u_{n+1}-c=\\dfrac{2u_n+c}{3u_n^2}\\,(u_n-c)^2$.",
+          "hint": "Remplacez $a$ par $c^3$ et factorisez $2u^3-3cu^2+c^3$."
+        },
+        {
+          "id": "q2b",
+          "content": "En déduire que, pour tout $n\\in\\mathbb{N}$, $u_n>c$.",
+          "hint": "Un carré et un quotient positifs."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "Montrer que $(u_n)$ est décroissante, puis qu'elle converge vers $c$.",
+      "hint": "$u_{n+1}-u_n=\\dfrac{a-u_n^3}{3u_n^2}$."
+    },
+    {
+      "id": "q4",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q4a",
+          "content": "Montrer que, pour tout $n\\in\\mathbb{N}$, $0<u_{n+1}-c\\leq\\dfrac23(u_n-c)$.",
+          "hint": "$\\dfrac{(2u+c)(u-c)}{3u^2}\\leq\\dfrac23$ équivaut à $-cu-c^2\\leq0$."
+        },
+        {
+          "id": "q4b",
+          "content": "En déduire une majoration de $u_n-c$ en fonction de $n$.",
+          "hint": "Suite géométrique."
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "content": "Cette majoration est très prudente. Montrer que $u_{n+1}-c\\leq\\dfrac1c(u_n-c)^2$.",
+      "hint": "$\\dfrac{2u+c}{3u^2}\\leq\\dfrac1u\\leq\\dfrac1c$."
+    },
+    {
+      "id": "q6",
+      "content": "On prend $a=2$ et $u_0=\\dfrac43$.",
+      "subQuestions": [
+        {
+          "id": "q6a",
+          "content": "Vérifier que $0<u_0-c<0{,}1$ et calculer $u_1$ sous forme de fraction.",
+          "hint": "$1{,}24^3<2<\\left(\\dfrac43\\right)^3$."
+        },
+        {
+          "id": "q6b",
+          "content": "Combien d'étapes suffisent pour obtenir $\\sqrt[3]2$ à $10^{-8}$ près ?",
+          "hint": "L'erreur passe de $10^{-1}$ à $10^{-2}$, puis $10^{-4}$, puis…"
+        }
+      ]
+    }
+  ]
+}

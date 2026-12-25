@@ -158,7 +158,7 @@ fn lettres(mut n: usize) -> String {
     }
 }
 fn est_degre(e: &Exp) -> bool {
-    match &e.e { E::Degre(_) => true, E::Moins(a) => est_degre(a), _ => false }
+    match &e.e { E::Degre(_) => true, E::Moins(a) => est_degre(a), E::Bin(_, a, b) => est_degre(a) || est_degre(b), _ => false }
 }
 /// Le nom d'un point tel qu'on l'écrit : A1 → $A_{1}$.
 fn nom_affiche(n: &str) -> String {

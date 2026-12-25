@@ -1,0 +1,77 @@
+{
+  "id": "ex-calcul-probabilites-s02",
+  "theme": "calcul-probabilites",
+  "difficulty": "difficile",
+  "topic": "Probabilités - Problème : la roue de loterie et sa stratégie",
+  "context": "Une roue porte $12$ secteurs identiques, numérotés de $1$ à $12$. À la première partie, un joueur mise sur un seul numéro. Ensuite, s'il vient de perdre, il mise sur $2$ numéros ; s'il vient de gagner, il mise sur $3$ numéros. On note $A_n$ : « le joueur gagne la $n$-ième partie » et $p_n=P(A_n)$.",
+  "questions": [
+    {
+      "id": "p1",
+      "type": "partie",
+      "title": "La probabilité de gagner",
+      "content": ""
+    },
+    {
+      "id": "p1q1",
+      "content": "Donner $p_1$, $P_{A_n}(A_{n+1})$ et $P_{\\overline{A_n}}(A_{n+1})$.",
+      "hint": "Combien de numéros sur douze ?"
+    },
+    {
+      "id": "p1q2",
+      "content": "Montrer que, pour tout $n\\geq1$, $p_{n+1}=\\dfrac1{12}p_n+\\dfrac16$.",
+      "hint": "Probabilités totales."
+    },
+    {
+      "id": "p1q3",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p1q3a",
+          "content": "Montrer que la suite de terme général $u_n=p_n-\\dfrac2{11}$ est géométrique.",
+          "hint": "$\\dfrac2{11}$ est la solution de $x=\\dfrac x{12}+\\dfrac16$."
+        },
+        {
+          "id": "p1q3b",
+          "content": "En déduire $p_n$ en fonction de $n$ et la limite de $(p_n)$.",
+          "hint": "$u_1=-\\dfrac{13}{132}$."
+        }
+      ]
+    },
+    {
+      "id": "p1q4",
+      "content": "Quel est le plus petit $n$ tel que $\\left|p_n-\\dfrac2{11}\\right|<10^{-6}$ ?",
+      "hint": "$\\dfrac{13}{132}\\left(\\dfrac1{12}\\right)^{n-1}<10^{-6}$."
+    },
+    {
+      "id": "p2",
+      "type": "partie",
+      "title": "Gagner une seule fois",
+      "content": "Soit $n\\geq3$. Pour $1\\leq k\\leq n$, on note $B_k$ : « le joueur gagne une seule fois en $n$ parties, et c'est à la partie numéro $k$ »."
+    },
+    {
+      "id": "p2q1",
+      "content": "Calculer $P(B_1)$.",
+      "hint": "Gagner, perdre après un gain, puis perdre $n-2$ fois après une perte."
+    },
+    {
+      "id": "p2q2",
+      "content": "Calculer $P(B_n)$.",
+      "hint": "Formule des probabilités composées."
+    },
+    {
+      "id": "p2q3",
+      "content": "Montrer que, pour $2\\leq k\\leq n-1$, $P(B_k)=\\dfrac{11}{96}\\left(\\dfrac56\\right)^{n-3}$.",
+      "hint": "Ce nombre ne dépend pas de $k$."
+    },
+    {
+      "id": "p2q4",
+      "content": "En déduire la probabilité $q_n$ que le joueur gagne une seule fois en $n$ parties.",
+      "hint": "Les événements $B_k$ sont incompatibles ; il y en a $n-2$ du troisième type."
+    },
+    {
+      "id": "p2q5",
+      "content": "Calculer $\\displaystyle\\lim_{n\\to+\\infty}q_n$ et interpréter.",
+      "hint": "$nq^n\\to0$ si $|q|<1$."
+    }
+  ]
+}

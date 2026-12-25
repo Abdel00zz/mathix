@@ -1,0 +1,54 @@
+%! description {Une ligne brisée qui s'enroule autour de l'origine}
+%! vue -0.75:1.2 -0.45:0.95
+% etape {On part de $A_0$.} :  | anA=1 1.2s | anB=1 0.6s | anC=1 0.6s
+% etape {Chaque segment est perpendiculaire au rayon d'arrivée.} : anD=1 1.2s | anE=1 1.2s | anF=1 1.2s | anG=1 0.6s
+% bilan {Les segments raccourcissent dans le même rapport.} : anH=1 ~cascade 1.2s | anI=1 1.2s | anJ=1 1.2s
+\coordinate (O) at (0,0);
+\coordinate (PaV) at (1,0);
+\coordinate (PbV) at (0.75,0.43301);
+\coordinate (PcV) at (0.375,0.64952);
+\coordinate (PdV) at (0,0.64952);
+\coordinate (PeV) at (-0.28125,0.48714);
+\coordinate (PfV) at (-0.42187,0.24357);
+\coordinate (PgV) at (-0.42187,0);
+\coordinate (PhV) at (-0.31641,-0.18268);
+\coordinate (PiV) at (-0.1582,-0.27402);
+\coordinate (PjV) at (0,-0.27402);
+\coordinate (PbaV) at (0.11865,-0.20551);
+\coordinate (PbbV) at (0.17798,-0.10276);
+\coordinate (PbcV) at (0.17798,0);
+\coordinate (PbdV) at (0.13348,0.07707);
+\coordinate (PbeV) at (0.06674,0.1156);
+\draw[black,semithick,trace=\anF] (0.68765,0.39701) -- (0.72365,0.33466) -- (0.786,0.37066);
+\draw[gray,thick,trace=\anA] (O) -- (PaV);
+\draw[blue,very thick,trace=\anD] (PaV) -- (PbV);
+\draw[gray,thick,trace=\anE] (O) -- (PbV);
+\draw[blue,very thick,trace=\anH] (PbV) -- (PcV) -- (PdV) -- (PeV) -- (PfV) -- (PgV) -- (PhV) -- (PiV) -- (PjV) -- (PbaV) -- (PbbV) -- (PbcV) -- (PbdV) -- (PbeV);
+\draw[gray,thick,trace=\anI] (O) -- (PcV);
+\draw[gray,thick,trace=\anJ] (O) -- (PdV);
+\fill[black,pousse=\anB] (O) circle (0.37pt);
+\fill[blue,pousse=\anC] (PaV) circle (0.37pt);
+\fill[blue,pousse=\anG] (PbV) circle (0.37pt);
+\node[black,below left,opacity={\anB}] at (O) {$O$};
+\node[blue,below,opacity={\anC}] at (PaV) {$A_0$};
+\node[blue,above right,opacity={\anG}] at (PbV) {$A_1$};
+%~ titre "Une ligne brisée qui s'enroule autour de l'origine"
+%~ vue -0.75..1.2, -0.45..0.95
+%~ O = (0, 0)
+%~ r = racine(3)/2
+%~ pour k de 0 à 14 :
+%~     P[k] = polaire(2*r^k/2, k*30°)
+%~ n = 0
+%~ étape "On part de $A_0$." :
+%~     trace [(0, 0), P[0]] en gris
+%~     place O
+%~     place P[0] en bleu nommé "$A_0$" en bas
+%~ étape "Chaque segment est perpendiculaire au rayon d'arrivée." :
+%~     trace [P[0], P[1]] en bleu épais
+%~     trace [(0, 0), P[1]] en gris
+%~     trace angle_droit(O, P[1], P[0])
+%~     place P[1] en bleu nommé "$A_1$"
+%~ bilan "Les segments raccourcissent dans le même rapport." :
+%~     trace ligne([P[k] pour k de 1 à 14]) en bleu épais en cascade
+%~     trace [(0, 0), P[2]] en gris
+%~     trace [(0, 0), P[3]] en gris

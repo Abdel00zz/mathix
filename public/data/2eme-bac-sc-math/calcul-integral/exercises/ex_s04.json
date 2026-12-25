@@ -1,0 +1,94 @@
+{
+  "id": "ex-calcul-integral-s04",
+  "theme": "calcul-integral",
+  "difficulty": "difficile",
+  "topic": "Analyse - Problème : $\\pi$ est un nombre irrationnel",
+  "context": "On raisonne par l'absurde : on suppose que $\\pi=\\dfrac ab$, où $a$ et $b$ sont deux entiers naturels non nuls. Pour tout $n\\geq1$, on pose $P_n(x)=\\dfrac{x^n(a-bx)^n}{n!}$ et $I_n=\\displaystyle\\int_0^\\pi P_n(x)\\sin x\\,dx$.",
+  "questions": [
+    {
+      "id": "p1",
+      "type": "partie",
+      "title": "Une intégrale aussi petite que l'on veut",
+      "content": ""
+    },
+    {
+      "id": "p1q1",
+      "content": "Montrer que, pour tout $x\\in[0\\,;\\pi]$, $0\\leq P_n(x)\\leq\\dfrac{(\\pi a)^n}{n!}$.",
+      "hint": "$a-bx=b(\\pi-x)$."
+    },
+    {
+      "id": "p1q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p1q2a",
+          "content": "Montrer que $0<I_n\\leq\\dfrac{\\pi(\\pi a)^n}{n!}$.",
+          "hint": "La fonction est continue, positive, et n'est pas nulle partout."
+        },
+        {
+          "id": "p1q2b",
+          "content": "On pose $c_n=\\dfrac{(\\pi a)^n}{n!}$. Montrer que $c_{n+1}\\leq\\dfrac12c_n$ à partir d'un certain rang, puis que $c_n\\to0$.",
+          "hint": "$\\dfrac{c_{n+1}}{c_n}=\\dfrac{\\pi a}{n+1}$."
+        },
+        {
+          "id": "p1q2c",
+          "content": "En déduire qu'il existe un entier $n$ tel que $0<I_n<1$.",
+          "hint": "Définition de la limite."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "type": "partie",
+      "title": "Une intégrale qui est un entier",
+      "content": ""
+    },
+    {
+      "id": "p2q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p2q1a",
+          "content": "Montrer que $P_n(x)=\\dfrac1{n!}\\displaystyle\\sum_{k=n}^{2n}c_kx^k$, où les $c_k$ sont des entiers.",
+          "hint": "Formule du binôme."
+        },
+        {
+          "id": "p2q1b",
+          "content": "En déduire que toutes les dérivées successives de $P_n$ prennent en $0$ des valeurs entières.",
+          "hint": "$P_n^{(k)}(0)=\\dfrac{k!}{n!}c_k$ si $n\\leq k\\leq2n$, et $0$ sinon."
+        },
+        {
+          "id": "p2q1c",
+          "content": "Vérifier que $P_n(\\pi-x)=P_n(x)$ et en déduire que les dérivées de $P_n$ prennent aussi en $\\pi$ des valeurs entières.",
+          "hint": "Dérivez $k$ fois l'égalité."
+        }
+      ]
+    },
+    {
+      "id": "p2q2",
+      "content": "On pose $Q=P_n-P_n''+P_n^{(4)}-\\dots+(-1)^nP_n^{(2n)}$.",
+      "subQuestions": [
+        {
+          "id": "p2q2a",
+          "content": "Vérifier que $Q+Q''=P_n$.",
+          "hint": "$P_n$ est de degré $2n$ : sa dérivée d'ordre $2n+2$ est nulle."
+        },
+        {
+          "id": "p2q2b",
+          "content": "Calculer la dérivée de $x\\mapsto Q'(x)\\sin x-Q(x)\\cos x$.",
+          "hint": "Deux termes se simplifient."
+        },
+        {
+          "id": "p2q2c",
+          "content": "En déduire que $I_n=Q(\\pi)+Q(0)$, puis que $I_n$ est un entier.",
+          "hint": "$\\sin0=\\sin\\pi=0$."
+        }
+      ]
+    },
+    {
+      "id": "p2q3",
+      "content": "Conclure.",
+      "hint": "Peut-il exister un entier strictement compris entre $0$ et $1$ ?"
+    }
+  ]
+}

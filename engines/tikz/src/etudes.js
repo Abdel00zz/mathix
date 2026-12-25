@@ -32,7 +32,7 @@ export const ETUDES = {
     /* deux noms trop proches ne s'écrivent pas l'un sur l'autre */
     const poses = [];
     U.forEach((x, i) => {
-      R.push(`\\fill[blue${i ? monte(u, i - 1) : ''}] (${N(x)},0) circle (1.6pt);`);
+      R.push(`\\fill[blue${i ? monte(u, i - 1) : ''}] (${N(x)},0) circle (${N(1.8 * s.u)});`);
       if ('sans noms' in s.O || poses.some(p => Math.abs(p - x) < 17 * s.u)) return;
       poses.push(x); R.push(`\\node[below=2pt${i ? monte(u, i - 1) : ''}] at (${N(x)},0) {$${nom}_{${i}}$};`);
     });
@@ -55,7 +55,7 @@ export const ETUDES = {
     R.push(`\\draw[gray!70] (0,0) circle (${N(r)});`);
     P.forEach((p, i) => { const q = P[(i + 1) % n]; R.push(`\\draw[blue,thick${s.plus}${trait(u, i + 1)}] (${N(p[0])},${N(p[1])}) -- (${N(q[0])},${N(q[1])});`); });
     P.forEach((p, i) => {
-      R.push(`\\draw[gray!60,thin${monte(u, i)}] (0,0) -- (${N(p[0])},${N(p[1])});`, `\\fill[blue${monte(u, i)}] (${N(p[0])},${N(p[1])}) circle (1.7pt);`);
+      R.push(`\\draw[gray!60,thin${monte(u, i)}] (0,0) -- (${N(p[0])},${N(p[1])});`, `\\fill[blue${monte(u, i)}] (${N(p[0])},${N(p[1])}) circle (${N(1.8 * s.u)});`);
       if (!('sans noms' in s.O)) R.push(`\\node[inner sep=0pt${monte(u, i)}] at (${N(p[2])}:${N(r + 11 * s.u)}) {$${nom}_{${i}}$};`);
     });
     return R.join('\n');

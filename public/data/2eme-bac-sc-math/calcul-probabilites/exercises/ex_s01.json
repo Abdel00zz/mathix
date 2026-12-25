@@ -1,0 +1,77 @@
+{
+  "id": "ex-calcul-probabilites-s01",
+  "theme": "calcul-probabilites",
+  "difficulty": "difficile",
+  "topic": "Probabilités - Problème : la guêpe dans l'appartement",
+  "context": "Une guêpe entre dans un appartement de deux pièces $A$ et $B$. Elle est dans la pièce $A$ à l'instant $n=0$. De $A$, elle reste en $A$ avec la probabilité $\\dfrac13$ ou passe en $B$ avec la probabilité $\\dfrac23$. De $B$, elle retourne en $A$ avec la probabilité $\\dfrac14$, reste en $B$ avec la probabilité $\\dfrac12$, ou sort avec la probabilité $\\dfrac14$. Une fois dehors, elle ne revient plus. On note $a_n$, $b_n$ et $c_n$ les probabilités qu'elle soit en $A$, en $B$ ou dehors à l'instant $n$.",
+  "questions": [
+    {
+      "id": "q1",
+      "content": "Calculer $a_1$, $b_1$, $c_1$, puis $a_2$, $b_2$, $c_2$.",
+      "hint": "Un arbre à deux niveaux suffit."
+    },
+    {
+      "id": "q2",
+      "content": "Montrer que, pour tout $n\\in\\mathbb{N}$, $a_{n+1}=\\dfrac13a_n+\\dfrac14b_n$ et $b_{n+1}=\\dfrac23a_n+\\dfrac12b_n$.",
+      "hint": "Formule des probabilités totales."
+    },
+    {
+      "id": "q3",
+      "content": "On pose $u_n=2a_n-b_n$ et $v_n=4a_n+3b_n$.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Montrer que $u_n=0$ pour tout $n\\geq1$.",
+          "hint": "Calculez $u_{n+1}$."
+        },
+        {
+          "id": "q3b",
+          "content": "Montrer que $(v_n)$ est géométrique de raison $\\dfrac56$.",
+          "hint": "$v_{n+1}=\\dfrac{10}3a_n+\\dfrac52b_n$."
+        },
+        {
+          "id": "q3c",
+          "content": "En déduire $a_n$ et $b_n$ en fonction de $n$, pour $n\\geq1$.",
+          "hint": "$b_n=2a_n$, donc $v_n=10a_n$."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q4a",
+          "content": "Montrer que, pour tout $n\\geq1$, $c_n=1-\\left(\\dfrac56\\right)^{n-1}$.",
+          "hint": "$a_n+b_n+c_n=1$."
+        },
+        {
+          "id": "q4b",
+          "content": "Calculer $\\displaystyle\\lim_{n\\to+\\infty}c_n$ et interpréter.",
+          "hint": "La guêpe finit-elle par sortir ?"
+        },
+        {
+          "id": "q4c",
+          "content": "À partir de quel instant la probabilité que la guêpe soit dehors dépasse-t-elle $0{,}99$ ?",
+          "hint": "$(n-1)\\ln\\dfrac56\\leq\\ln0{,}01$."
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "content": "Soit $T$ l'instant où la guêpe sort.",
+      "subQuestions": [
+        {
+          "id": "q5a",
+          "content": "Montrer que, pour tout $n\\geq2$, $P(T=n)=\\dfrac16\\left(\\dfrac56\\right)^{n-2}$.",
+          "hint": "$P(T=n)=c_n-c_{n-1}$."
+        },
+        {
+          "id": "q5b",
+          "content": "À l'instant $n\\geq1$, la guêpe est encore dans l'appartement. Quelle est la probabilité qu'elle soit en $B$ ? Que remarque-t-on ?",
+          "hint": "Calculez $\\dfrac{b_n}{a_n+b_n}$."
+        }
+      ]
+    }
+  ]
+}

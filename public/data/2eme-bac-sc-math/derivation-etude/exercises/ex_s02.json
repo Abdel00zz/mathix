@@ -1,0 +1,98 @@
+{
+  "id": "ex-derivation-etude-s02",
+  "theme": "derivation-etude",
+  "difficulty": "difficile",
+  "topic": "Analyse - Problème : une suite et des angles que l'on divise par deux",
+  "context": "Soit $f$ la fonction définie sur $\\mathbb{R}$ par $\\begin{cases}f(x)=-x+\\sqrt{x^2+1}&\\text{si }x\\geq0\\\\ f(x)=\\dfrac4\\pi\\operatorname{Arctan}\\left(-x+\\sqrt{x^2+1}\\right)&\\text{si }x<0\\end{cases}$",
+  "questions": [
+    {
+      "id": "p1",
+      "type": "partie",
+      "title": "Étude de la fonction",
+      "content": ""
+    },
+    {
+      "id": "p1q1",
+      "content": "Étudier la continuité puis la dérivabilité de $f$ en $0$.",
+      "hint": "$f'_d(0)=-1$ et $f'_g(0)=-\\dfrac2\\pi$."
+    },
+    {
+      "id": "p1q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p1q2a",
+          "content": "Montrer que $f$ est strictement décroissante sur $\\mathbb{R}$.",
+          "hint": "$\\sqrt{x^2+1}>|x|$."
+        },
+        {
+          "id": "p1q2b",
+          "content": "Calculer les limites de $f$ en $-\\infty$ et en $+\\infty$, puis tracer sa courbe.",
+          "hint": "Quantité conjuguée en $+\\infty$."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "type": "partie",
+      "title": "Une suite",
+      "media": {
+        "src": "data/2eme-bac-sc-math/derivation-etude/figures/ex_toile.tikz",
+        "position": "right",
+        "width": "44%",
+        "aspect": 1.026,
+        "recit": true,
+        "alt": "Courbe de f, droite y = x et construction des premiers termes de la suite",
+        "caption": "On part de $1$ et l'on tourne autour du point fixe"
+      },
+      "content": "On pose $I=\\left[\\dfrac14\\,;1\\right]$. Soit $(u_n)$ la suite définie par $u_0=1$ et $u_{n+1}=f(u_n)$ pour tout $n\\in\\mathbb{N}$."
+    },
+    {
+      "id": "p2q1",
+      "content": "Montrer que $f(I)\\subset I$ et que, pour tout $n\\in\\mathbb{N}$, $u_n\\in I$.",
+      "hint": "$f$ est décroissante : calculez $f\\left(\\dfrac14\\right)$ et $f(1)$."
+    },
+    {
+      "id": "p2q2",
+      "content": "Résoudre dans $I$ l'équation $f(x)=x$.",
+      "hint": "$\\sqrt{x^2+1}=2x$."
+    },
+    {
+      "id": "p2q3",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p2q3a",
+          "content": "Montrer que, pour tout $x\\in I$, $|f'(x)|\\leq\\dfrac45$.",
+          "hint": "$|f'(x)|=1-\\dfrac x{\\sqrt{x^2+1}}$ est décroissante."
+        },
+        {
+          "id": "p2q3b",
+          "content": "En déduire que $\\left|u_n-\\dfrac{\\sqrt3}3\\right|\\leq\\left(\\dfrac45\\right)^n$ et la limite de $(u_n)$.",
+          "hint": "Inégalité des accroissements finis, puis récurrence."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "type": "partie",
+      "title": "Une formule exacte",
+      "content": ""
+    },
+    {
+      "id": "p3q1",
+      "content": "Montrer que, pour tout $\\theta\\in\\left]0\\,;\\dfrac\\pi2\\right[$, $f\\left(\\dfrac1{\\tan\\theta}\\right)=\\tan\\dfrac\\theta2$.",
+      "hint": "$\\sqrt{1+\\dfrac1{\\tan^2\\theta}}=\\dfrac1{\\sin\\theta}$ et $1-\\cos\\theta=2\\sin^2\\dfrac\\theta2$."
+    },
+    {
+      "id": "p3q2",
+      "content": "On pose $a_n=\\dfrac{2^{n+1}+(-1)^n}3$. Vérifier que $a_0=1$ et $a_{n+1}=2^{n+1}-a_n$.",
+      "hint": "Calcul direct."
+    },
+    {
+      "id": "p3q3",
+      "content": "Montrer que, pour tout $n\\in\\mathbb{N}$, $u_n=\\tan\\left(\\dfrac{\\pi a_n}{2^{n+2}}\\right)$, et retrouver la limite de $(u_n)$.",
+      "hint": "$\\tan x=\\dfrac1{\\tan\\left(\\frac\\pi2-x\\right)}$."
+    }
+  ]
+}
