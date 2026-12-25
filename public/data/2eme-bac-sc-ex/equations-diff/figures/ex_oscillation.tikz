@@ -1,0 +1,16 @@
+% x(t) = 2cos(3t - pi/3) : bille au bout du ressort et sa courbe
+%! vue -1.75:5.3 -1.95:1.95
+%! calcule m = 1.4*cos(171.887*\s-60)
+% etape {À $t=0$, la bille monte.} : s=0 | s=.35 1.4s
+% etape {La courbe garde la trace du mouvement.} : s=2.0944 3.4s ~lineaire
+% bilan {Un aller-retour complet : une \orange{période}.} : s=4 3s ~lineaire | f=1 0.6s
+\begin{tikzpicture}[x=1.15cm]
+\draw[->,darkgray] (-.15,0) -- (4.35,0) node[below] {$t$};
+\draw[->,darkgray] (0,-1.75) -- (0,1.8) node[right] {$x$};
+\draw[gray,dashed] (0,1.4) -- (4.1,1.4) (0,-1.4) -- (4.1,-1.4);
+\draw[blue,very thick] plot[domain=0:{\s+.001},samples=90] (\x,{1.4*cos(171.887*\x-60)});
+\draw[gray,dashed] (-.95,\m) -- (\s,\m);
+\filldraw[fill=blue!30,draw=blue,thick] (-.95,\m) circle (4.5pt);
+\fill[blue] (\s,\m) circle (2.4pt);
+\draw[<->,orange,thick,opacity=\f] (.349,1.62) -- (2.443,1.62);
+\end{tikzpicture}

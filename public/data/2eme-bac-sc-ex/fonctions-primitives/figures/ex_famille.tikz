@@ -1,0 +1,14 @@
+% primitives de 3x²-6x : x³-3x²+c, tangentes parallèles en 1
+%! vue -2:4 -3.15:3.05
+% etape {Une primitive, et sa \orange{tangente} au point d'abscisse $1{.}$} : c=0, g=0, h=0 | t=1 0.8s
+% etape {On la décale : la pente en $1$ \bleu{ne change pas}.} : g=1 0.4s | c=1 1.4s
+% bilan {Toutes les primitives sont des copies décalées : $F_0+c{.}$} : h=1 0.6s | c=2 1.6s
+\begin{tikzpicture}[x=1.15cm,y=.42cm]
+\draw[->,darkgray] (-1.5,0) -- (3.3,0) node[below] {$x$};
+\draw[->,darkgray] (0,-7) -- (0,7) node[left] {$y$};
+\foreach \k/\o in {0/\g,3/\h,-1.5/\h} \draw[gray!75,thick,opacity=\o] plot[domain=-1.15:3.12,samples=60] (\x,{\x*\x*\x-3*\x*\x+\k});
+\draw[blue,very thick] plot[domain={-1.2+.1*\c}:3.15,samples=70] (\x,{\x*\x*\x-3*\x*\x+2*\c});
+\draw[orange,thick,opacity=\t] (.35,{-.05+2*\c}) -- (1.65,{-3.95+2*\c});
+\fill[orange,opacity=\t] (1,{-2+2*\c}) circle (2.4pt);
+\draw[dashed,gray] (1,-6.4) -- (1,4.5); \node[below left=-1pt,scale=.85] at (1,0) {$1$};
+\end{tikzpicture}

@@ -1,0 +1,76 @@
+{
+  "id": "ex-equations-differentielles-p06",
+  "theme": "equations-differentielles",
+  "difficulty": "moyen",
+  "topic": "Analyse - Pêcher sans vider le lac",
+  "context": "La population d'un lac, en milliers de poissons, vérifie $(E):\\ p'(t)=p(t)\\left(4-p(t)\\right)-3$ : le premier terme décrit la reproduction, le nombre $3$ la pêche. Le temps $t$ est en années.",
+  "media": {
+    "src": "data/2eme-bac-sc-math/equations-differentielles/figures/ex_lac.tikz",
+    "position": "right",
+    "width": "46%",
+    "aspect": 1.374,
+    "recit": true,
+    "alt": "Courbes de population partant de valeurs différentes : au-dessus de 1 elles vont vers 3, au-dessous de 1 elles s'effondrent",
+    "caption": "Que devient le lac selon la population de départ ?"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Vérifier que $(E)$ s'écrit $p'=-(p-1)(p-3)$.",
+          "hint": "Développez le produit."
+        },
+        {
+          "id": "q1b",
+          "content": "Quelles sont les solutions constantes de $(E)$ ? Interpréter.",
+          "hint": "Une fonction constante a une dérivée nulle."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "On suppose que $p(t)\\neq3$ pour tout $t\\geq0$ et on pose $z(t)=\\dfrac{p(t)-1}{p(t)-3}$.",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que $z'(t)=2z(t)$.",
+          "hint": "Dérivez le quotient : $z'=\\dfrac{-2p'}{(p-3)^2}$."
+        },
+        {
+          "id": "q2b",
+          "content": "En déduire que $p(t)=\\dfrac{3Ke^{2t}-1}{Ke^{2t}-1}$, où $K=z(0)$.",
+          "hint": "Isolez $p(t)$ dans $z(t)\\left(p(t)-3\\right)=p(t)-1$."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "On part de $p(0)=2$.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Montrer que $p(t)=\\dfrac{3e^{2t}+1}{e^{2t}+1}$, puis étudier les variations et la limite de $p$.",
+          "hint": "Calculez $K$ ; écrivez ensuite $p(t)=3-\\dfrac{2}{e^{2t}+1}$."
+        },
+        {
+          "id": "q3b",
+          "content": "Au bout de combien de temps la population atteint-elle $2{,}9$ milliers ?",
+          "hint": "Résolvez $\\dfrac{2}{e^{2t}+1}=0{,}1$."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "content": "On part de $p(0)=0{,}9$. Montrer que la population s'annule en un temps fini, que l'on calculera au dixième d'année près.",
+      "hint": "$K=\\dfrac{1}{21}$ ; résolvez $3Ke^{2t}=1$."
+    },
+    {
+      "id": "q5",
+      "content": "Quelle population minimale faut-il au départ pour que la pêche puisse durer ?",
+      "hint": "Comparez les questions 1.b), 3 et 4."
+    }
+  ]
+}

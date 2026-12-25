@@ -1,0 +1,59 @@
+{
+  "id": "ex-equations-diff-p11",
+  "theme": "equations-diff",
+  "difficulty": "difficile",
+  "topic": "Analyse - Trois façons de revenir à l'équilibre",
+  "context": "Un amortisseur ramène une porte à sa position d'équilibre. L'écart $y(t)$ vérifie $(E_\\lambda):\\ y''+2\\lambda y'+4y=0$, où $\\lambda>0$ mesure l'amortissement. La porte part de $y(0)=1$ avec $y'(0)=0$.",
+  "media": {
+    "src": "data/2eme-bac-sc-ex/equations-diff/figures/ex_amorti.tikz",
+    "position": "right",
+    "width": "46%",
+    "aspect": 1.568,
+    "recit": true,
+    "alt": "Trois courbes partant de 1 : l'une oscille en s'atténuant, l'autre revient vite sans osciller, la troisième revient lentement",
+    "caption": "Quel réglage ramène la porte le plus vite ?"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "Montrer que le discriminant de l'équation caractéristique est $4(\\lambda^2-4)$. Quels sont les trois régimes possibles ?",
+      "hint": "Distinguez $\\lambda<2$, $\\lambda=2$ et $\\lambda>2$."
+    },
+    {
+      "id": "q2",
+      "content": "Amortissement faible : $\\lambda=1$.",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que $y(t)=e^{-t}\\left(\\cos(\\sqrt3t)+\\dfrac{1}{\\sqrt3}\\sin(\\sqrt3t)\\right)$.",
+          "hint": "Racines $-1\\pm i\\sqrt3$ ; utilisez les deux conditions initiales."
+        },
+        {
+          "id": "q2b",
+          "content": "Montrer que $|y(t)|\\leq\\dfrac{2}{\\sqrt3}e^{-t}$ et en déduire la limite de $y$.",
+          "hint": "$a\\cos\\theta+b\\sin\\theta$ est compris entre $-\\sqrt{a^2+b^2}$ et $\\sqrt{a^2+b^2}$."
+        },
+        {
+          "id": "q2c",
+          "content": "La porte dépasse-t-elle sa position d'équilibre ? À quel premier instant y passe-t-elle ?",
+          "hint": "Résolvez $\\tan(\\sqrt3t)=-\\sqrt3$ avec $t>0$."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "Amortissement critique : $\\lambda=2$. Montrer que $y(t)=(1+2t)e^{-2t}$ et que la porte ne dépasse jamais l'équilibre.",
+      "hint": "Racine double $-2$. Étudiez le signe de $y$ et de $y'$."
+    },
+    {
+      "id": "q4",
+      "content": "Amortissement fort : $\\lambda=\\dfrac52$. Montrer que $y(t)=\\dfrac{4e^{-t}-e^{-4t}}{3}$.",
+      "hint": "Les racines sont des entiers négatifs."
+    },
+    {
+      "id": "q5",
+      "content": "Comparer les deux derniers régimes : montrer que $\\displaystyle\\lim_{t\\to+\\infty}\\dfrac{(1+2t)e^{-2t}}{4e^{-t}-e^{-4t}}=0$. Lequel ramène la porte le plus vite ? Un amortissement plus fort est-il toujours meilleur ?",
+      "hint": "Factorisez $e^{-t}$ au dénominateur."
+    }
+  ]
+}

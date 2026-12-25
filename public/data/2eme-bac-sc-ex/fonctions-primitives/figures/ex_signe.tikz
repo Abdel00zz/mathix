@@ -1,0 +1,15 @@
+% f(x) = x²-4x+3 sur [0;4] : on lit le signe de f
+%! vue -0.75:4.75 -1.6:3.75
+\begin{tikzpicture}
+\fill[blue!14] (0,0) -- plot[domain=0:1,samples=30] (\x,{\x*\x-4*\x+3}) -- cycle;
+\fill[blue!14] (3,0) -- plot[domain=3:4,samples=30] (\x,{\x*\x-4*\x+3}) -- (4,0) -- cycle;
+\fill[orange!22] (1,0) -- plot[domain=1:3,samples=40] (\x,{\x*\x-4*\x+3}) -- cycle;
+\draw[gray!35,very thin] (0,-1) grid (4,3);
+\draw[->,darkgray] (-.4,0) -- (4.55,0) node[below] {$x$};
+\draw[->,darkgray] (0,-1.4) -- (0,3.55) node[left] {$y$};
+\draw[very thick,domain=0:4,samples=70] plot (\x,{\x*\x-4*\x+3});
+\foreach \p in {(0,3),(1,0),(3,0),(4,3)} \fill \p circle (2.2pt);
+\foreach \k in {1,2,3,4} \node[below=1pt,scale=.85] at (\k,0) {$\k$};
+\foreach \k in {-1,1,2,3} \node[left,scale=.85] at (0,\k) {$\k$};
+\node at (3.35,1.9) {$\mathcal{C}_f$};
+\end{tikzpicture}

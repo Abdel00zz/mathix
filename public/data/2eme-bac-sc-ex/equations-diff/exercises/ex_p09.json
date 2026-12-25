@@ -1,0 +1,64 @@
+{
+  "id": "ex-equations-diff-p09",
+  "theme": "equations-diff",
+  "difficulty": "moyen",
+  "topic": "Analyse - La décharge d'un condensateur",
+  "context": "Un condensateur de capacité $C=10^{-4}$ F, chargé sous une tension de $20$ V, se décharge dans une résistance $R=1000\\ \\Omega$. La tension $u(t)$ à ses bornes, en volts, vérifie pour $t\\geq0$ (en secondes) : $u'(t)+\\dfrac{1}{RC}u(t)=0$.",
+  "media": {
+    "src": "data/2eme-bac-sc-ex/equations-diff/figures/ex_circuit.tikz",
+    "position": "right",
+    "width": "34%",
+    "aspect": 1.515,
+    "alt": "Circuit formé d'un condensateur C et d'une résistance R",
+    "caption": "Le courant $i$ traverse la résistance."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Montrer que $u(t)=20e^{-10t}$.",
+          "hint": "Calculez $\\dfrac{1}{RC}$."
+        },
+        {
+          "id": "q1b",
+          "content": "Le nombre $\\tau=RC$ est appelé constante de temps. Quel pourcentage de la tension reste-t-il à l'instant $\\tau$ ? à l'instant $5\\tau$ ?",
+          "hint": "$u(\\tau)=20e^{-1}$."
+        },
+        {
+          "id": "q1c",
+          "content": "À partir de quel instant la tension est-elle inférieure à $0{,}02$ V ?",
+          "hint": "Résolvez $e^{-10t}\\leq10^{-3}$."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "Montrer que la tangente à la courbe de $u$ au point d'abscisse $0$ coupe l'axe des abscisses en $\\tau$. En déduire une façon de lire $\\tau$ sur un graphique.",
+      "hint": "Écrivez l'équation de la tangente et cherchez quand elle s'annule."
+    },
+    {
+      "id": "q3",
+      "content": "L'intensité du courant est $i(t)=-C\\,u'(t)$. L'énergie dissipée entre les instants $0$ et $T$ est $W(T)=\\displaystyle\\int_0^TR\\,i(t)^2\\,dt$, en joules.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Montrer que $i(t)=0{,}02\\,e^{-10t}$.",
+          "hint": "Dérivez $u$ et multipliez par $-C$."
+        },
+        {
+          "id": "q3b",
+          "content": "Montrer que $W(T)=0{,}02\\left(1-e^{-20T}\\right)$.",
+          "hint": "$\\left(e^{-10t}\\right)^2=e^{-20t}$, dont une primitive est $-\\dfrac{e^{-20t}}{20}$."
+        },
+        {
+          "id": "q3c",
+          "content": "Calculer $\\displaystyle\\lim_{T\\to+\\infty}W(T)$ et vérifier que cette limite vaut $\\dfrac12C\\,u(0)^2$. Interpréter.",
+          "hint": "D'où vient l'énergie dissipée ?"
+        }
+      ]
+    }
+  ]
+}

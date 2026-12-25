@@ -1,0 +1,13 @@
+% y''+2λy'+4y = 0, y(0)=1, y'(0)=0 : λ = 1, 2, 5/2
+%! vue -0.75:5.6 -1:3.05
+% etape {Amortissement \orange{faible} : la porte dépasse et revient.} : b=0, c=0 | a=1 2.2s
+% etape {Amortissement \textbf{fort} : elle revient lentement.} : c=1 2s
+% bilan {Réglage \bleu{critique} : retour rapide, sans dépasser.} : b=1 2s
+\begin{tikzpicture}[x=1.15cm,y=2.4cm]
+\draw[->,darkgray] (-.2,0) -- (4.6,0) node[below] {$t$};
+\draw[->,darkgray] (0,-.32) -- (0,1.18) node[left] {$y$};
+\node[left] at (0,1) {$1$};
+\draw[orange,very thick,trace=\a,domain=0:4.3,samples=90] plot (\x,{exp(-\x)*(cos(99.2393*\x)+.57735*sin(99.2393*\x))});
+\draw[very thick,trace=\c,domain=0:4.3,samples=80] plot (\x,{(4*exp(-\x)-exp(-4*\x))/3});
+\draw[blue,very thick,trace=\b,domain=0:4.3,samples=80] plot (\x,{(1+2*\x)*exp(-2*\x)});
+\end{tikzpicture}

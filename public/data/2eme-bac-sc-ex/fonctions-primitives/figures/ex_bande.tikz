@@ -1,0 +1,15 @@
+% aire S(x) sous une courbe croissante, bande de largeur h entre deux rectangles
+%! vue -0.75:4.9 -0.75:3.75
+% etape {$S(x)$ : l'aire \bleu{jusqu'à $x$}.} : h=0, b=0, r=0, q=0 | b=1 0.7s
+% etape {On avance de $h$ : il s'ajoute une \orange{bande}.} : h=.9 1.4s
+% bilan {La bande est comprise entre \textbf{deux rectangles} de largeur $h{.}$} : r=1 0.8s | q=1 0.8s
+\begin{tikzpicture}[x=1.25cm,y=.95cm]
+\fill[blue!16,opacity=\b] (0,0) -- plot[domain=0:2,samples=40] (\x,{.28*\x*\x+.7}) -- (2,0) -- cycle;
+\fill[orange!30] (2,0) -- plot[domain=2:{2+\h+.001},samples=20] (\x,{.28*\x*\x+.7}) -- ({2+\h},0) -- cycle;
+\draw[->,darkgray] (-.25,0) -- (3.75,0); \draw[->,darkgray] (0,-.3) -- (0,3.8);
+\draw[very thick,domain=0:3.15,samples=60] plot (\x,{.28*\x*\x+.7});
+\draw[thick,opacity=\r] (2,0) rectangle (2.9,1.82);
+\draw[thick,dashed,opacity=\q] (2,1.82) -- (2,3.055) -- (2.9,3.055) -- (2.9,1.82);
+\node[below] at (2,0) {$x$}; \node[below,opacity={min(1,1.2*\h)}] at ({2+\h},0) {$x+h$};
+\node[opacity=\b] at (1.05,.45) {$S(x)$}; \node at (.75,1.25) {$\mathcal{C}_f$};
+\end{tikzpicture}

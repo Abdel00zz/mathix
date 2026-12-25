@@ -1,0 +1,11 @@
+% T(t) = 20 + 60·2^(-t/10)
+%! vue -0.95:5.75 -0.8:3.75
+\begin{tikzpicture}[x=.12cm,y=.04cm]
+\draw[->,darkgray] (-2,0) -- (45,0) node[below] {$t$ (min)};
+\draw[->,darkgray] (0,-6) -- (0,90) node[right] {$T$ (°C)};
+\draw[gray,dashed] (0,20) -- (43,20);
+\draw[blue,very thick,domain=0:42,samples=70] plot (\x,{20+60*2^(-\x/10)});
+\draw[dashed,gray] (10,0) -- (10,50) -- (0,50);
+\fill (0,80) circle (2.2pt); \fill (10,50) circle (2.2pt);
+\node[left] at (0,80) {$80$}; \node[left] at (0,50) {$50$}; \node[left] at (0,20) {$20$}; \node[below] at (10,0) {$10$};
+\end{tikzpicture}

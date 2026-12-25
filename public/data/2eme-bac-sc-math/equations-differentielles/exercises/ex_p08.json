@@ -1,0 +1,75 @@
+{
+  "id": "ex-equations-differentielles-p08",
+  "theme": "equations-differentielles",
+  "difficulty": "moyen",
+  "topic": "Analyse - Une oscillation qui s'éteint",
+  "context": "Soit $f$ la solution de l'équation différentielle $y''+2y'+10y=0$ telle que $f(0)=0$ et $f'(0)=3$. On note $\\mathcal{C}$ sa courbe.",
+  "media": {
+    "src": "data/2eme-bac-sc-math/equations-differentielles/figures/ex_enveloppe.tikz",
+    "position": "right",
+    "width": "46%",
+    "aspect": 1.292,
+    "alt": "Une sinusoïde amortie comprise entre deux courbes exponentielles symétriques",
+    "caption": "$\\mathcal{C}$ entre les courbes d'équations $y=e^{-x}$ et $y=-e^{-x}$"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "Montrer que $f(x)=e^{-x}\\sin(3x)$.",
+      "hint": "Racines $-1\\pm3i$ de l'équation caractéristique."
+    },
+    {
+      "id": "q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que $\\mathcal{C}$ est comprise entre les courbes $(\\Gamma_1):y=e^{-x}$ et $(\\Gamma_2):y=-e^{-x}$.",
+          "hint": "$-1\\leq\\sin(3x)\\leq1$."
+        },
+        {
+          "id": "q2b",
+          "content": "Déterminer les abscisses positives des points communs à $\\mathcal{C}$ et $(\\Gamma_1)$, et montrer qu'en ces points les deux courbes ont la même tangente.",
+          "hint": "Quand $\\sin(3x)=1$, que vaut $\\cos(3x)$ ?"
+        },
+        {
+          "id": "q2c",
+          "content": "Ces points de contact sont-ils des maximums de $f$ ?",
+          "hint": "Calculez $f'(x)$ en ces points."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Résoudre $f'(x)=0$ dans $[0\\,;+\\infty[$. On notera $\\theta$ le réel de $\\left]0\\,;\\dfrac\\pi2\\right[$ tel que $\\tan\\theta=3$.",
+          "hint": "$f'(x)=e^{-x}\\left(3\\cos(3x)-\\sin(3x)\\right)$."
+        },
+        {
+          "id": "q3b",
+          "content": "Soit $x_n$ la $n$-ième solution ($n\\geq0$) et $M_n=|f(x_n)|$. Montrer que $(M_n)$ est une suite géométrique ; donner sa raison.",
+          "hint": "$x_{n+1}-x_n=\\dfrac\\pi3$ et $|\\sin(3x_n)|$ ne dépend pas de $n$."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "content": "On pose $I_n=\\displaystyle\\int_{\\frac{n\\pi}{3}}^{\\frac{(n+1)\\pi}{3}}f(x)\\,dx$.",
+      "subQuestions": [
+        {
+          "id": "q4a",
+          "content": "En utilisant $f=-\\dfrac{1}{10}\\left(f''+2f'\\right)$, montrer que $F(x)=-\\dfrac{1}{10}\\left(f'(x)+2f(x)\\right)$ est une primitive de $f$.",
+          "hint": "L'équation différentielle donne la primitive sans intégration par parties."
+        },
+        {
+          "id": "q4b",
+          "content": "En déduire que $I_n=\\dfrac{3(-1)^n}{10}\\left(1+e^{-\\frac\\pi3}\\right)e^{-\\frac{n\\pi}{3}}$.",
+          "hint": "Aux bornes, $\\sin(3x)=0$ et $\\cos(3x)=\\pm1$."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "ex-equations-diff-p02",
+  "theme": "equations-diff",
+  "difficulty": "facile",
+  "topic": "Analyse - Le thé qui refroidit",
+  "context": "On pose une tasse de thé à $80\\ °\\text{C}$ dans une pièce à $20\\ °\\text{C}$. À l'instant $t$ (en minutes), sa température est $T(t)$. On admet que la vitesse de refroidissement est proportionnelle à l'écart avec la pièce : il existe $k>0$ tel que $T'(t)=-k\\left(T(t)-20\\right)$. Au bout de $10$ minutes, le thé est à $50\\ °\\text{C}$.",
+  "media": {
+    "src": "data/2eme-bac-sc-ex/equations-diff/figures/ex_the.tikz",
+    "position": "right",
+    "width": "44%",
+    "aspect": 1.473,
+    "alt": "Courbe décroissante de la température, de 80 à 20 degrés, avec un point à 50 degrés pour t égal à 10",
+    "caption": "L'écart avec la pièce est divisé par $2$ en $10$ minutes."
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "On pose $e(t)=T(t)-20$.",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Que représente $e(t)$ ? Montrer que $e'(t)=-k\\,e(t)$.",
+          "hint": "Dérivez $e$ : la constante $20$ disparaît."
+        },
+        {
+          "id": "q1b",
+          "content": "En déduire que $T(t)=20+60e^{-kt}$.",
+          "hint": "Résolvez $y'=-ky$ avec $e(0)=60$."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que $k=\\dfrac{\\ln2}{10}$.",
+          "hint": "Utilisez $T(10)=50$."
+        },
+        {
+          "id": "q2b",
+          "content": "En déduire que $T(t)=20+60\\times\\left(\\dfrac12\\right)^{\\frac{t}{10}}$.",
+          "hint": "$e^{-\\ln2}=\\dfrac12$."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Sans calculatrice, donner la température au bout de $20$ minutes, puis de $30$ minutes.",
+          "hint": "L'écart avec la pièce est divisé par $2$ toutes les $10$ minutes."
+        },
+        {
+          "id": "q3b",
+          "content": "On veut boire le thé à $40\\ °\\text{C}$. Combien de temps faut-il attendre, à la minute près ?",
+          "hint": "Résolvez $60e^{-kt}=20$ avec le logarithme."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "content": "Calculer $\\displaystyle\\lim_{t\\to+\\infty}T(t)$. Le thé atteint-il la température de la pièce ? Que penser du modèle au bout d'une journée ?",
+      "hint": "Une limite n'est pas forcément atteinte ; comparez $60e^{-kt}$ à la précision d'un thermomètre."
+    }
+  ]
+}

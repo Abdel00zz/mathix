@@ -1,0 +1,12 @@
+% e^(-x) sin(3x) entre ses deux enveloppes
+%! vue -0.7:5.5 -2.3:2.5
+\begin{tikzpicture}[x=1.35cm,y=2.1cm]
+\draw[->,darkgray] (-.2,0) -- (3.85,0) node[below] {$x$};
+\draw[->,darkgray] (0,-.85) -- (0,1.15) node[right] {$y$};
+\draw[gray,thick,dashed,domain=0:3.6,samples=50] plot (\x,{exp(-\x)});
+\draw[gray,thick,dashed,domain=0:3.6,samples=50] plot (\x,{-exp(-\x)});
+\draw[blue,very thick,domain=0:3.6,samples=140] plot (\x,{exp(-\x)*sin(171.887*\x)});
+\fill (.5236,.5924) circle (2pt);
+\node[left] at (0,1) {$1$}; \node[left] at (0,-.78) {$-1$};
+\node[right] at (.8,.62) {$(\Gamma_1)$}; \node[right] at (.95,-.52) {$(\Gamma_2)$}; \node[blue] at (2.95,.24) {$\mathcal{C}$};
+\end{tikzpicture}
