@@ -1,0 +1,33 @@
+%! description {On prend du recul : la courbe de ln s'écrase devant la droite y = x}
+%! vue -0.8:6.6 -1:5.6
+% etape {Jusqu'à $5$ : $x$ dépasse $\ln x$, mais on voit les deux.} : k=0 | anA=1 1.2s | anB=1 1.2s
+% etape {On regarde $10$ fois plus loin.} : k=1 2s
+% etape {Encore $10$ fois plus loin.} : k=2 2s
+% bilan {Face à $x$, $\ln x$ devient négligeable.} : k=3 1.5s
+\pgfmathsetmacro{\L}{5*10^\k}
+\draw[gray,thick,->] (-0.5,0) -- (6.4,0);
+\draw[gray,thick,->] (0,-0.8) -- (0,5.4);
+\draw[black,thick] (5,-0.12) -- (5,0.12);
+\draw[orange,very thick,trace=\anA] (0,0) -- (5,5);
+\begin{scope}\clip (-0.8,-1) rectangle (6.6,5.6);
+\draw[blue,ultra thick,trace=\anB] plot[domain=0.02:5,samples=90] (\x,{5*ln(\x*10^\k)/\L});
+\end{scope}
+\node[black] at (5,-0.5) {$\num{round(\L)}$};
+%~ titre "On prend du recul : la courbe de ln s'écrase devant la droite y = x"
+%~ vue -0.8..6.6, -1..5.6
+%~ k = 0
+%~ L = 5*10^k
+%~ f(x) = 5*ln(x*10^k)/L
+%~ trace vecteur((-0.5, 0), (6.4, 0)) en gris
+%~ trace vecteur((0, -0.8), (0, 5.4)) en gris
+%~ trace [(5, -0.12), (5, 0.12)]
+%~ écris "${=arrondi(L)}$" en (5, -0.5)
+%~ étape "Jusqu'à $5$ : $x$ dépasse $\ln x$, mais on voit les deux." :
+%~     trace [(0, 0), (5, 5)] en orange épais
+%~     trace courbe(f, 0.02..5) en bleu très épais
+%~ étape "On regarde $10$ fois plus loin." :
+%~     k vers 1 pendant 2 s
+%~ étape "Encore $10$ fois plus loin." :
+%~     k vers 2 pendant 2 s
+%~ bilan "Face à $x$, $\ln x$ devient négligeable." :
+%~     k vers 3 pendant 1.5 s

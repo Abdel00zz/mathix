@@ -1,0 +1,20 @@
+%! description {La courbe de ln est sous l'axe avant 1, au-dessus après 1}
+%! vue -0.95:5.95 -2.55:2.55
+\repere[sans grille,sans valeurs]{-0.6:5.6}{-2.2:2.2}
+\coordinate (A) at (1,0);
+\fill[orange!18] plot[domain=0.12:1,samples=70] (\x,{ln(\x)}) -- (1,0) -- (0.12,0) -- cycle;
+\fill[blue!18] plot[domain=1:4.8,samples=70] (\x,{ln(\x)}) -- (4.8,0) -- (1,0) -- cycle;
+\draw[black,very thick] plot[domain=0.12:4.8,samples=90] (\x,{ln(\x)});
+\fill[black] (A) circle (1.59pt);
+\node[black,above left] at (A) {$1$};
+\node[orange] at (1.4,-1.2) {$\ln x<0$};
+\node[blue] at (3.4,0.5) {$\ln x>0$};
+%~ titre "La courbe de ln est sous l'axe avant 1, au-dessus après 1"
+%~ repère -0.6..5.6, -2.2..2.2 sans grille sans valeurs
+%~ f(x) = ln(x)
+%~ trace aire(f, 0.12..1) rempli en orange
+%~ trace aire(f, 1..4.8) rempli en bleu
+%~ trace courbe(f, 0.12..4.8) épais
+%~ place A = (1, 0) nommé "$1$" en haut à gauche
+%~ écris "$\ln x<0$" en (1.4, -1.2) en orange
+%~ écris "$\ln x>0$" en (3.4, 0.5) en bleu

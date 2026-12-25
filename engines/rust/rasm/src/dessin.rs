@@ -190,7 +190,7 @@ impl Dessin {
     }
     fn chemin(&mut self, o: &Obj) -> String {
         match o {
-            Obj::Point(p) => format!("{} circle ({})", self.pt(p), self.rayon(1.9)),
+            Obj::Point(p) => format!("{} circle ({})", self.pt(p), self.rayon(2.3)),
             Obj::Segment(a, b) | Obj::Fleche(a, b) => format!("{} -- {}", self.pt(a), self.pt(b)),
             Obj::Droite(a, b) => { let (a, b) = self.traverse(a, b, false); format!("{} -- {}", coord(&a), coord(&b)) }
             Obj::Demi(a, b) => { let (_, q) = self.traverse(a, b, true); format!("{} -- {}", self.pt(a), coord(&q)) }
@@ -283,7 +283,9 @@ impl Dessin {
     #[allow(clippy::too_many_arguments)]
     fn troncon(&mut self, rang: usize, e: &Elem, o: &Obj, a: &Aspect, mut op: Vec<N>, mue: Option<(&Obj, &Aspect, &str)>, premier: bool, tous: &[Elem]) {
         let geste = if premier { e.app.as_ref().map(|(g, q)| (*g, q.clone())) } else { None };
-        let col = self.teinte(a, e, mue.map(|m| (m.1, m.2)), if matches!(o, Obj::Aire(..)) { "blue" } else { "black" });
+        /* une surface prend aussi la couleur de « rempli en … » */
+        let defaut = match o { Obj::Aire(..) => a.rempli.clone().flatten().unwrap_or_else(|| "blue".into()), _ => "black".into() };
+        let col = self.teinte(a, e, mue.map(|m| (m.1, m.2)), &defaut);
         let mut g: Vec<String> = Vec::new();
         /* le nom d'un objet paraît quand son trait est presque fini */
         let mut nom_op = op.clone();
@@ -309,7 +311,7 @@ impl Dessin {
         let pousse = |s: &mut Self, couche: u8, t: String| s.sortie.push((couche, rang, garde.clone(), match &coupe { Some(k) => format!("{k}{t}\n\\end{{scope}}"), None => t }));
         match o {
             Obj::Point(p) => {
-                let r = self.rayon(if a.trait_ == Some("very thick") { 2.8 } else { 1.9 });
+                let r = self.rayon(if a.trait_ == Some("very thick") { 3.2 } else { 2.3 });
                 let mut l = vec![col.clone()];
                 l.extend(g);
                 l.extend(Self::opacite(&op));
@@ -368,7 +370,7 @@ impl Dessin {
                 /* la surface se remplit de gauche à droite */
                 let y = match &geste { Some((k, q)) if *k != "montre" => self.s.pose(plus(x, &fois(&var(q), &moins(y, x)))), _ => y.clone() };
                 let t = self.chemin(&Obj::Aire(f.clone(), h.clone(), x.clone(), y));
-                let mut l = vec![if a.couleur.as_deref().is_some_and(|c| c.contains('!')) { col.clone() } else { format!("{col}!18") }];
+                let mut l = vec![if a.couleur.as_deref().unwrap_or(&defaut).contains('!') { col.clone() } else { format!("{col}!18") }];
                 l.extend(g);
                 l.extend(Self::opacite(&op));
                 pousse(self, 0, format!("\\fill[{}] {t};", l.join(",")));

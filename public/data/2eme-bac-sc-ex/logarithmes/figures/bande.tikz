@@ -1,0 +1,28 @@
+%! description {Entre les hauteurs −3 et 2, la courbe donne les x de e⁻³ à e²}
+%! vue -1.55:9.35 -3.95:3.25
+\repere[sans grille,sans valeurs]{-1.2:9}{-3.6:2.9}
+\draw[gray,thick] plot[domain=0.03:8.8,samples=90] (\x,{ln(\x)});
+\draw[black,very thick] plot[domain=0.0498:7.389,samples=90] (\x,{ln(\x)});
+\draw[orange,ultra thick] (0,-3) -- (0,2);
+\draw[blue,ultra thick] (0.0498,0) -- (7.389,0);
+\draw[gray,thick,dashed] (0,2) -- (7.389,2);
+\draw[gray,thick,dashed] (7.389,2) -- (7.389,0);
+\node[orange] at (-0.5,2) {$2$};
+\node[orange] at (-0.65,-3) {$-3$};
+\node[orange] at (-0.6,-1.4) {$X$};
+\node[blue] at (7.4,-0.5) {$e^2$};
+\node[blue] at (4,-0.5) {$x$};
+%~ titre "Entre les hauteurs −3 et 2, la courbe donne les x de e⁻³ à e²"
+%~ repère -1.2..9, -3.6..2.9 sans grille sans valeurs
+%~ f(x) = ln(x)
+%~ trace courbe(f, 0.03..8.8) en gris
+%~ trace courbe(f, 0.0498..7.389) épais
+%~ trace [(0, -3), (0, 2)] en orange très épais
+%~ trace [(0.0498, 0), (7.389, 0)] en bleu très épais
+%~ trace [(0, 2), (7.389, 2)] en gris tirets
+%~ trace [(7.389, 2), (7.389, 0)] en gris tirets
+%~ écris "$2$" en (-0.5, 2) en orange
+%~ écris "$-3$" en (-0.65, -3) en orange
+%~ écris "$X$" en (-0.6, -1.4) en orange
+%~ écris "$e^2$" en (7.4, -0.5) en bleu
+%~ écris "$x$" en (4, -0.5) en bleu

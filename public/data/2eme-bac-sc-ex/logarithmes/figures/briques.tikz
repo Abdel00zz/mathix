@@ -1,0 +1,50 @@
+%! description {Deux longueurs mises bout à bout : ln 2 puis ln 3 arrivent à ln 6}
+%! vue -0.5:7 -1.1:2
+% etape {Ici, le nombre $n$ est à la distance $\ln n$ de $1$.} : xV=0, yV=1.35 | anA=1 1.2s | anB=1 1s
+% etape {Voici la longueur $\ln3$.} : anC=1 1.2s
+% etape {On la pose au bout de la première.} : xV=2.01013 1.5s | yV=0.2 0.8s | anD=1 1s
+% bilan {On arrive au nombre $6$ : $\ln2+\ln3=\ln6$.} : anE=1 0.6s
+\coordinate (F) at (5.1961,0);
+\filldraw[black,thick,trace=\anA,fill=blue!14] (0,0.2) -- (2.01013,0.2) -- (2.01013,0.52) -- (0,0.52) -- cycle;
+\filldraw[black,thick,trace=\anC,fill=orange!14] (\xV,\yV) -- ({\xV+3.18598},\yV) -- ({\xV+3.18598},{\yV+0.32}) -- (\xV,{\yV+0.32}) -- cycle;
+\draw[gray,thick,->] (-0.3,0) -- (6.9,0);
+\draw[black,thick] (0,-0.12) -- (0,0.12);
+\draw[black,thick] (2.01013,-0.12) -- (2.01013,0.12);
+\draw[black,thick] (3.18598,-0.12) -- (3.18598,0.12);
+\draw[black,thick] (4.02025,-0.12) -- (4.02025,0.12);
+\draw[black,thick] (4.66737,-0.12) -- (4.66737,0.12);
+\draw[black,thick] (5.1961,-0.12) -- (5.1961,0.12);
+\draw[black,thick] (5.64314,-0.12) -- (5.64314,0.12);
+\draw[black,thick] (6.03038,-0.12) -- (6.03038,0.12);
+\fill[orange,pousse=\anE] (F) circle (1.73pt);
+\node[black] at (0,-0.5) {$1$};
+\node[black] at (2.01013,-0.5) {$2$};
+\node[black] at (3.18598,-0.5) {$3$};
+\node[black] at (4.02025,-0.5) {$4$};
+\node[black] at (4.66737,-0.5) {$5$};
+\node[black] at (5.1961,-0.5) {$6$};
+\node[black] at (5.64314,-0.5) {$7$};
+\node[black] at (6.03038,-0.5) {$8$};
+\node[blue,ecris=\anB] at (1.00506,0.95) {$\ln2$};
+\node[orange,ecris=\anD] at (3.60311,0.95) {$\ln3$};
+%~ titre "Deux longueurs mises bout à bout : ln 2 puis ln 3 arrivent à ln 6"
+%~ vue -0.5..7, -1.1..2
+%~ u = 2.9
+%~ x = 0
+%~ y = 1.35
+%~ h = 0.32
+%~ trace vecteur((-0.3, 0), (6.9, 0)) en gris
+%~ pour n de 1 à 8 :
+%~     trace [(u*ln(n), -0.12), (u*ln(n), 0.12)]
+%~     écris "${=n}$" en (u*ln(n), -0.5)
+%~ étape "Ici, le nombre $n$ est à la distance $\ln n$ de $1$." :
+%~     trace rectangle((0, 0.2), (u*ln(2), 0.2 + h)) rempli en bleu
+%~     écris "$\ln2$" en (u*ln(2)/2, 0.95) en bleu
+%~ étape "Voici la longueur $\ln3$." :
+%~     trace rectangle((x, y), (x + u*ln(3), y + h)) rempli en orange
+%~ étape "On la pose au bout de la première." :
+%~     x vers u*ln(2) pendant 1.5 s
+%~     y vers 0.2 pendant 0.8 s
+%~     écris "$\ln3$" en (u*(ln(2) + ln(3)/2), 0.95) en orange
+%~ bilan "On arrive au nombre $6$ : $\ln2+\ln3=\ln6$." :
+%~     place F = (u*ln(6), 0) en orange sans nom

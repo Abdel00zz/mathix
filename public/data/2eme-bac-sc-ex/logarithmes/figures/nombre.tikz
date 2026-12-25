@@ -1,11 +1,43 @@
-%! vue -0.5:6.4 -1.7:2.6
-%! description {Une droite horizontale à la hauteur 1 coupe la courbe de ln ; on descend sur l’axe et on lit e}
-% etape {Quel nombre a pour logarithme $1$ ? On trace la hauteur $\bleu{1}{.}$} : r=1, u=0
-% etape {On descend sur l’axe : ce nombre s’appelle $\orange{e}{.}$} : u=1 1.4s
-% etape {Chaque hauteur $\bleu{r}$ a aussi son nombre.} : r=-.9 1.8s | r=1.6 2.2s
-% bilan {Une hauteur, \textbf{un seul} nombre $x\gt0{.}$} : r=1.6
-\draw[gray,->] (-.3,0) -- (6.3,0); \draw[gray,->] (0,-1.6) -- (0,2.5);
-\draw[very thick] plot[variable=\t,domain=.2:6.1,samples=70] ({\t},{ln(\t)});
-\draw[blue,thick] (0,\r) -- ({(1-\u)*6.1+\u*exp(\r)},\r); \draw[orange,thick,dashed,opacity=\u] ({exp(\r)},\r) -- ({exp(\r)},0); \fill[opacity=\u] ({exp(\r)},\r) circle (2.7pt); \fill[orange,opacity=\u] ({exp(\r)},0) circle (2.2pt);
-\node[blue,left,opacity={(abs(\r-1)<.02)}] at (0,\r) {$1$}; \node[blue,left,opacity={(abs(\r-1)>=.02)}] at (0,\r) {$r$};
-\node[orange,opacity={\u*(abs(\r-1)<.02)}] at ({exp(\r)},-.3) {$e$}; \node[orange,opacity={\u*(abs(\r-1)>=.02)}] at ({exp(\r)},{(\r>0)?-.3:.3}) {$x$};
+%! description {Les hauteurs −1, 1 et 2 donnent les nombres 1/e, e et e²}
+%! vue -1.15:8.95 -2.05:2.95
+\repere[sans grille,sans valeurs]{-0.8:8.6}{-1.7:2.6}
+\coordinate (MbV) at (0.36788,-1);
+\coordinate (MaV) at (1,0);
+\coordinate (MbVA) at (2.71828,1);
+\coordinate (McV) at (7.38906,2);
+\draw[blue,very thick] plot[domain=0.2:8.4,samples=90] (\x,{ln(\x)});
+\draw[gray,thick,dashed] (0,-1) -- (MbV);
+\draw[gray,thick,dashed] (MbV) -- (0.36788,0);
+\draw[gray,thick,dashed] (0,0) -- (MaV);
+\draw[gray,thick,dashed] (MaV) -- (MaV);
+\draw[gray,thick,dashed] (0,1) -- (MbVA);
+\draw[gray,thick,dashed] (MbVA) -- (2.71828,0);
+\draw[gray,thick,dashed] (0,2) -- (McV);
+\draw[gray,thick,dashed] (McV) -- (7.38906,0);
+\fill[blue] (MbV) circle (2.32pt);
+\fill[blue] (MaV) circle (2.32pt);
+\fill[blue] (MbVA) circle (2.32pt);
+\fill[blue] (McV) circle (2.32pt);
+\node[black] at (-0.4,2) {$2$};
+\node[black] at (-0.4,1) {$1$};
+\node[black] at (-0.5,-1) {$-1$};
+\node[orange] at (0.52,0.4) {$e^{-1}$};
+\node[black] at (1.12,-0.4) {$1$};
+\node[orange] at (2.72,-0.4) {$e$};
+\node[orange] at (7.39,-0.4) {$e^2$};
+%~ titre "Les hauteurs −1, 1 et 2 donnent les nombres 1/e, e et e²"
+%~ repère -0.8..8.6, -1.7..2.6 sans grille sans valeurs
+%~ f(x) = ln(x)
+%~ trace courbe(f, 0.2..8.4) en bleu épais
+%~ pour k de -1 à 2 :
+%~     trace [(0, k), (exp(k), k)] en gris tirets
+%~     trace [(exp(k), k), (exp(k), 0)] en gris tirets
+%~     M[k] = (exp(k), k)
+%~     place M[k] en bleu sans nom
+%~ écris "$2$" en (-0.4, 2)
+%~ écris "$1$" en (-0.4, 1)
+%~ écris "$-1$" en (-0.5, -1)
+%~ écris "$e^{-1}$" en (0.52, 0.4) en orange
+%~ écris "$1$" en (1.12, -0.4)
+%~ écris "$e$" en (2.72, -0.4) en orange
+%~ écris "$e^2$" en (7.39, -0.4) en orange

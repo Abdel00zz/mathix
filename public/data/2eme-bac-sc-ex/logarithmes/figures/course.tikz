@@ -1,9 +1,0 @@
-%! vue -0.6:6.6 -0.75:4.2
-%! description {On prend du recul : la courbe de ln s’écrase devant la droite y = x}
-% etape {La droite $\orange{y=x}$ et la courbe $\bleu{\ln}$ montent sans fin.} : z=0
-% etape {On prend du recul : $10$ fois plus loin…} : z=1 2.4s
-% etape {…puis $100$ fois plus loin.} : z=2 2.4s
-% bilan {De loin, $\ln x$ \textbf{s’écrase} devant $x{.}$} : z=2.6 1.4s
-\begin{scope} \clip (-.4,-.4) rectangle (6.3,4.1); \draw[orange,very thick] (0,0) -- (4.1,4.1); \draw[blue,very thick] plot[variable=\t,domain=.015:6.2,samples=90] ({\t},{ln(\t*10^\z)/10^\z}); \end{scope}
-\draw[gray,->] (-.3,0) -- (6.4,0); \draw[gray,->] (0,-.4) -- (0,4.1); \draw[gray] (5,-.08) -- (5,.08);
-\node[opacity={(\z<.5)}] at (5,-.42) {$5$}; \node[opacity={(\z>=.5)*(\z<1.5)}] at (5,-.42) {$50$}; \node[opacity={(\z>=1.5)*(\z<2.3)}] at (5,-.42) {$500$}; \node[opacity={(\z>=2.3)}] at (5,-.42) {$2000$};

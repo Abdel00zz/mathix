@@ -1,9 +1,20 @@
-%! vue -0.7:5.5 -1.9:3
-%! description {La courbe de ln et sa tangente au point d’abscisse 1 : l’écart ne change pas de signe}
-% etape {La droite touche la courbe de $\bleu{\ln}$ en un seul point.} : a=1
-% etape {À droite, un \orange{écart} s’ouvre…} : a=3.4 2s
-% etape {…à gauche aussi !} : a=.25 2.4s
-% bilan {La courbe reste \textbf{sous} la droite.} : a=2.6 1.8s
-\draw[gray,->] (-.3,0) -- (5.4,0); \draw[gray,->] (0,-1.8) -- (0,2.9);
-\draw[thick] (-.6,-1.6) -- (3.9,2.9); \draw[blue,very thick] plot[variable=\t,domain=.17:5.2,samples=70] ({\t},{ln(\t)});
-\draw[orange,line width=3pt] (\a,{ln(\a)}) -- (\a,{\a-1}); \fill (1,0) circle (2.6pt); \node[below right] at (1,0) {$1$};
+%! description {La courbe de ln reste sous la droite d'équation y = x − 1}
+%! vue -1.05:5.55 -2.35:3.75
+\repere[sans grille]{-0.7:5.2}{-2:3.4}
+\coordinate (A) at (1,0);
+\fill[gray!35] plot[domain=0.14:4.3,samples=70] (\x,{ln(\x)}) -- plot[domain=4.3:0.14,samples=70] (\x,{\x-1}) -- cycle;
+\draw[orange,very thick] plot[domain=-0.6:4.3,samples=90] (\x,{\x-1});
+\draw[blue,very thick] plot[domain=0.14:5,samples=90] (\x,{ln(\x)});
+\fill[black] (A) circle (1.52pt);
+\node[orange] at (2.4,2.7) {$y=x-1$};
+\node[blue] at (4.4,0.95) {$y=\ln x$};
+%~ titre "La courbe de ln reste sous la droite d'équation y = x − 1"
+%~ repère -0.7..5.2, -2..3.4 sans grille
+%~ f(x) = ln(x)
+%~ g(x) = x - 1
+%~ trace aire(f, g, 0.14..4.3) rempli en gris clair
+%~ trace courbe(g, -0.6..4.3) en orange épais
+%~ trace courbe(f, 0.14..5) en bleu épais
+%~ place A = (1, 0) sans nom
+%~ écris "$y=x-1$" en (2.4, 2.7) en orange
+%~ écris "$y=\ln x$" en (4.4, 0.95) en bleu

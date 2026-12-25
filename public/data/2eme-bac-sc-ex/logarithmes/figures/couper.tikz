@@ -1,9 +1,0 @@
-%! vue -0.4:6.4 -1.25:1.5
-%! description {Sur une droite graduée, on colorie le domaine D, puis les solutions du calcul, et on garde la partie commune}
-% etape {D’abord le domaine $\bleu{D}{.}$} : a=0, b=0
-% etape {} : a=1 1.2s
-% etape {Puis ce que donne le \orange{calcul}.} : b=1 1.4s
-% bilan {Une solution doit être \textbf{dans les deux} à la fois.} : b=2 1s
-\draw[gray,->] (-.3,0) -- (6.3,0); \draw[blue,line width=5pt,opacity={.75}] (2,.55) -- ({2+4.1*\a},.55); \fill[white] (2,.55) circle (3.2pt); \draw[blue,thick] (2,.55) circle (3.2pt); \node[blue,left] at (1.85,.55) {$D$};
-\draw[orange,line width=5pt,opacity={.75*(\b>.02)}] (.7,1.05) -- ({.7+3.7*borne(\b,0,1)},1.05); \fill[orange,opacity={(\b>.02)}] (.7,1.05) circle (3.2pt); \fill[orange,opacity={(\b>.97)}] (4.4,1.05) circle (3.2pt);
-\draw[gray,dashed,opacity={borne(\b-1,0,1)}] (2,1.3) -- (2,-.45) (4.4,1.3) -- (4.4,-.45); \draw[line width=6pt,opacity={borne(\b-1,0,1)}] (2,0) -- (4.4,0); \fill[white,opacity={borne(\b-1,0,1)}] (2,0) circle (3.4pt); \draw[thick,opacity={borne(\b-1,0,1)}] (2,0) circle (3.4pt); \fill[opacity={borne(\b-1,0,1)}] (4.4,0) circle (3.6pt); \node[below,opacity={borne(\b-1,0,1)}] at (3.2,-.15) {$S$};

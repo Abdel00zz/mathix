@@ -1,0 +1,26 @@
+%! description {La courbe de x ln x revient à 0 quand x tend vers 0}
+%! vue -0.6:2.25 -0.95:1.45
+\repere[sans grille,sans valeurs]{-0.25:1.9}{-0.6:1.1}
+\coordinate (A) at (0.3679,-0.3679);
+\coordinate (O) at (0,0);
+\draw[blue,very thick] plot[domain=0.001:1.75,samples=90] (\x,{\x*ln(\x)});
+\draw[gray,thick,dashed] (0.3679,0) -- (A);
+\draw[orange,thick,->] (0.3,0.6) -- (0.03,0.07);
+\fill[blue] (A) circle (0.66pt);
+\fill[orange] (O) circle (0.66pt);
+\node[black] at (0.37,0.24) {$\dfrac1e$};
+\node[black] at (1,0.1) {$1$};
+\node[blue] at (1.42,0.85) {$x\ln x$};
+\node[orange] at (0.42,0.75) {limite $0$};
+%~ titre "La courbe de x ln x revient à 0 quand x tend vers 0"
+%~ repère -0.25..1.9, -0.6..1.1 sans grille sans valeurs
+%~ g(x) = x*ln(x)
+%~ trace courbe(g, 0.001..1.75) en bleu épais
+%~ trace [(0.3679, 0), (0.3679, -0.3679)] en gris tirets
+%~ place A = (0.3679, -0.3679) en bleu très épais sans nom
+%~ place O = (0, 0) en orange très épais sans nom
+%~ écris "$\dfrac1e$" en (0.37, 0.24)
+%~ écris "$1$" en (1, 0.1)
+%~ écris "$x\ln x$" en (1.42, 0.85) en bleu
+%~ écris "limite $0$" en (0.42, 0.75) en orange
+%~ trace vecteur((0.3, 0.6), (0.03, 0.07)) en orange
