@@ -1,0 +1,11 @@
+% traversée : barque 4 km/h vers le haut, courant 3 km/h vers la droite
+%! vue -0.75:4.3 -0.45:4.45
+% etape {La barque vise \bleu{droit devant}.} : u=0
+% etape {Le courant la pousse aussi vers la \orange{droite}.} : u=0.5 1.6s ~ lineaire
+% bilan {Elle suit la \textbf{somme} des deux vecteurs.} : u=1 1.6s ~ lineaire
+\begin{tikzpicture}[scale=.82]
+\fill[blue!9] (-.6,0) rectangle (4.7,4); \draw[thick] (-.6,0) -- (4.7,0) (-.6,4) -- (4.7,4);
+\draw[gray,dashed] (0,0) -- (3,4); \draw[very thick] (0,0) -- (3*\u,4*\u);
+\draw[->,blue,very thick] (3*\u,4*\u) -- (3*\u,4*\u+1.33); \draw[->,orange,very thick] (3*\u,4*\u) -- (3*\u+1,4*\u); \fill (3*\u,4*\u) circle (4.5pt);
+\node[below] at (0,0) {$A$};
+\end{tikzpicture}

@@ -1,0 +1,12 @@
+% positions : bus 60t, voiture 240 - 90(t-1)
+%! vue -0.95:4.75 -0.75:3.65
+% etape {Un \bleu{bus} part de $A$ à $8$ h.} : t=1 1.5s ~ lineaire
+% etape {À $9$ h, une \orange{voiture} part de $B$ vers $A{.}$} : t=1.7 1.2s ~ lineaire
+% bilan {Où et quand se \textbf{croisent}-ils ?} : t=3 2.2s ~ lineaire
+\begin{tikzpicture}[x=1.25cm,y=.0125cm]
+\draw[->] (0,0) -- (3.4,0); \draw[->] (0,0) -- (0,275); \draw[gray,dashed] (0,240) -- (3.2,240);
+\foreach \h/\n in {0/8, 1/9, 2/10, 3/11} { \draw (\h,4) -- (\h,-4); \node[below] at (\h,-4) {$\n$ h}; }
+\draw[blue,very thick] (0,0) -- (\t,60*\t); \fill[blue] (\t,60*\t) circle (3.5pt);
+\draw[orange,very thick] (1,240) -- ({max(1,\t)},{240-90*max(0,\t-1)}); \fill[orange] ({max(1,\t)},{240-90*max(0,\t-1)}) circle (3.5pt);
+\node[left] at (0,0) {$A$}; \node[left] at (0,240) {$B$};
+\end{tikzpicture}

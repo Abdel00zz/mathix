@@ -1,0 +1,13 @@
+% parallélogramme des milieux ; D se déplace
+%! vue -0.55:4.75 -0.7:3.75
+%! calcule p = 0.6+u
+%! calcule q = 2.9+0.5*u
+% etape {On relie les \bleu{milieux} des quatre côtés.} : u=0
+% etape {On déplace le sommet $D$…} : u=1.6 1.8s
+% bilan {…les milieux forment toujours un \textbf{parallélogramme}.} : u=-0.4 2.4s
+\begin{tikzpicture}[scale=.86]
+\draw[thick] (0,.6) -- (3.6,0) -- (4.8,2.8) -- (\p,\q) -- cycle;
+\draw[blue,very thick,fill=blue!15] (1.8,.3) -- (4.2,1.4) -- ({(4.8+\p)/2},{(2.8+\q)/2}) -- ({\p/2},{(.6+\q)/2}) -- cycle;
+\node[left] at (0,.6) {$A$}; \node[below] at (3.6,0) {$B$}; \node[right] at (4.8,2.8) {$C$}; \node[above] at (\p,\q) {$D$};
+\node[blue,below] at (1.75,.3) {$I$}; \node[blue,right] at (4.2,1.4) {$J$};
+\end{tikzpicture}

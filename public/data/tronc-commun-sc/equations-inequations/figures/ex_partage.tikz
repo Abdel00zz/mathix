@@ -1,0 +1,10 @@
+% carré de côté 6 : M glisse sur [BC], BM = x
+%! vue -0.75:4.4 -0.7:3.75
+% etape {M part de $B{.}$} : x=0.4
+% etape {Quand $x$ augmente, le \bleu{triangle} grandit…} : x=4.5 2.4s
+% bilan {…et le \orange{trapèze} rétrécit.} : x=2.4 1.8s
+\begin{tikzpicture}[scale=.5]
+\fill[orange!22] (0,0) -- (0,6) -- (6,6-\x) -- (6,0) -- cycle; \fill[blue!25] (0,6) -- (6,6) -- (6,6-\x) -- cycle;
+\draw[thick] (0,0) rectangle (6,6); \draw[very thick] (0,6) -- (6,6-\x); \fill (6,6-\x) circle (4pt);
+\node[above left] at (0,6) {$A$}; \node[above right] at (6,6) {$B$}; \node[below right] at (6,0) {$C$}; \node[below left] at (0,0) {$D$}; \node[right] at (6.1,6-\x) {$M$};
+\end{tikzpicture}

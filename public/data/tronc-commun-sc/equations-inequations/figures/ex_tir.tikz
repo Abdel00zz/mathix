@@ -1,0 +1,11 @@
+% h(t) = -5t² + 20t + 25
+%! vue -0.95:4.7 -0.7:3.75
+%! calcule y = -5*t*t+20*t+25
+% etape {Une balle part d'un toit de $25$ m.} : t=0
+% etape {Elle \bleu{monte}, ralentit…} : t=2 1.8s ~ lineaire
+% bilan {…puis \orange{retombe} jusqu'au sol.} : t=5 2.6s ~ lineaire
+\begin{tikzpicture}[x=.78cm,y=.066cm]
+\draw[->] (0,0) -- (5.6,0) node[below] {$t$}; \draw[->] (0,0) -- (0,51) node[left] {$h$};
+\draw[gray,dashed] (0,40) -- (5.2,40); \draw[blue,very thick,domain=0:5,samples=60] plot (\x,{-5*\x*\x+20*\x+25});
+\fill[orange] (\t,\y) circle (4.5pt); \node[left] at (0,25) {$25$}; \node[left] at (0,40) {$40$}; \foreach \k in {1,2,3,4} { \draw (\k,1) -- (\k,-1); \node[below] at (\k,-1) {$\k$}; }
+\end{tikzpicture}

@@ -1,0 +1,9 @@
+% rectangle 7 x 5, AA' = BB' = CC' = DD' = x
+%! vue -0.65:4.8 -0.7:3.75
+% etape {Quatre points avancent de la \textbf{même longueur} $x{.}$} : x=0.5
+% etape {L'\bleu{aire} diminue d'abord…} : x=3 2.4s
+% bilan {…puis elle \orange{augmente} de nouveau.} : x=4.2 2s
+\begin{tikzpicture}[scale=.6]
+\draw[thick] (0,0) rectangle (7,5); \draw[blue,very thick,fill=blue!18] (\x,5) -- (7,5-\x) -- (7-\x,0) -- (0,\x) -- cycle;
+\node[above left] at (0,5) {$A$}; \node[above right] at (7,5) {$B$}; \node[below right] at (7,0) {$C$}; \node[below left] at (0,0) {$D$}; \draw[orange,line width=2pt] (0,5) -- (\x,5) (7,5) -- (7,5-\x) (7,0) -- (7-\x,0) (0,0) -- (0,\x);
+\end{tikzpicture}

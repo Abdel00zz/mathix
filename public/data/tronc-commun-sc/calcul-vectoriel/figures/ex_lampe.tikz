@@ -1,0 +1,14 @@
+% lampe suspendue à deux câbles : T = P / (2 sin a)
+%! vue -2.75:2.75 -2.35:2.05
+%! calcule s = sin(a)
+%! calcule c = cos(a)
+%! calcule k = 0.5/s
+% etape {Deux câbles portent une \textbf{lampe}.} : a=60
+% etape {On les écarte : les \bleu{tensions} grandissent…} : a=24 2.6s
+% bilan {…mais leur somme compense toujours le \orange{poids}.} : a=30 1.4s
+\begin{tikzpicture}[scale=1]
+\draw[line width=2pt] (-2.6,{2*\s}) -- (2.6,{2*\s}); \draw[thick] (0,0) -- ({-2*\c},{2*\s}) (0,0) -- ({2*\c},{2*\s});
+\draw[gray,dashed] ({-1.2*\k*\c},{1.2*\k*\s}) -- (0,{2.4*\k*\s}) -- ({1.2*\k*\c},{1.2*\k*\s});
+\draw[->,blue,very thick] (0,0) -- ({-1.2*\k*\c},{1.2*\k*\s}); \draw[->,blue,very thick] (0,0) -- ({1.2*\k*\c},{1.2*\k*\s}); \draw[->,orange,very thick] (0,0) -- (0,-1.2); \fill[yellow!70!orange] (0,0) circle (6pt); \draw (0,0) circle (6pt);
+\node[right] at (.1,-.9) {$\vec P$};
+\end{tikzpicture}
