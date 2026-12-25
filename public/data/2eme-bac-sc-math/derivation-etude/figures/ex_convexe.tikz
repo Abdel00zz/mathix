@@ -1,0 +1,8 @@
+% f(x) = x Arctan x et ses deux asymptotes
+%! vue -2.75:2.95 -1:3.3
+\begin{tikzpicture}[x=.72cm,y=.72cm]
+\draw[->,darkgray] (-3.6,0) -- (3.7,0) node[below] {$x$}; \draw[->,darkgray] (0,-1.25) -- (0,4.3) node[left] {$y$};
+\draw[orange,thick,dashed] (-.1,-1.157) -- (3.2,4.026); \draw[orange,thick,dashed] (.1,-1.157) -- (-3.2,4.026);
+\draw[blue,very thick] plot[domain=-3.4:3.4,samples=90] (\x,{\x*atan(\x)*3.14159/180});
+\node[left] at (0,-1.05) {$-1$}; \fill (0,-1) circle (2pt); \node[below right] at (0,0) {$O$}; \node[blue] at (3.55,3.3) {$\mathcal C$};
+\end{tikzpicture}

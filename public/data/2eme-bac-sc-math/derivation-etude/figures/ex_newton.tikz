@@ -1,0 +1,12 @@
+% f(x) = x^3 - x - 1 ; tangentes successives depuis 2
+%! vue -0.55:5.2 -1.3:3.85
+% etape {On part de $u_0=2$ et on suit la \orange{tangente}.} : a=0, b=0, c=0 | a=1 1.4s
+% etape {Elle coupe l'axe en $u_1$ : on remonte à la courbe.} : b=1 1s
+% bilan {Nouvelle tangente : $u_2$ est déjà \bleu{très près} de $\alpha{.}$} : c=1 1.2s
+\begin{tikzpicture}[x=4.1cm,y=.62cm,shift={(-1,0)}]
+\draw[->,darkgray] (.95,0) -- (2.2,0) node[below] {$x$};
+\draw[blue,very thick] plot[domain=1:2.03,samples=60] (\x,{\x*\x*\x-\x-1});
+\draw[gray,dashed] (2,0) -- (2,5); \draw[orange,thick,trace=\a] (2,5) -- (1.5455,0); \draw[gray,dashed,opacity=\b] (1.5455,0) -- (1.5455,1.1455); \draw[orange,thick,trace=\c] (1.5455,1.1455) -- (1.3596,0);
+\fill (2,5) circle (2.3pt); \fill[opacity=\b] (1.5455,1.1455) circle (2.3pt); \fill[blue] (1.3247,0) circle (2.3pt);
+\node[below] at (2,0) {$u_0$}; \node[below,opacity=\a] at (1.5455,0) {$u_1$}; \node[below right,opacity=\c] at (1.34,0) {$u_2$}; \node[above left,blue] at (1.3247,0) {$\alpha$};
+\end{tikzpicture}

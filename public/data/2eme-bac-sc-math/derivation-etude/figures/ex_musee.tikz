@@ -1,0 +1,14 @@
+% tableau entre 1 m et 4 m au-dessus des yeux ; observateur à la distance d
+%! vue -0.65:5.75 -0.95:3.35
+%! calcule b = atan(1/\d)
+%! calcule h = atan(4/\d)
+% etape {De \textbf{loin}, le tableau paraît petit.} : d=6.2
+% etape {De \textbf{près}, on le voit de biais : petit aussi.} : d=.7 2.6s
+% bilan {Entre les deux, l'angle \orange{$\theta$} est \orange{maximal}.} : d=2 1.6s
+\begin{tikzpicture}[x=.8cm,y=.75cm]
+\draw[thick] (0,-.6) -- (0,4.4); \draw[gray] (-.2,-.6) -- (6.9,-.6); \draw[gray,dashed] (0,0) -- (6.7,0);
+\fill[orange!25] (\d,0) -- (0,1) -- (0,4) -- cycle; \draw[orange,thick] (\d,0) -- (0,1) (\d,0) -- (0,4);
+\draw[blue,line width=3.4pt] (0,1) -- (0,4); \node[left] at (0,1) {$1$}; \node[left] at (0,4) {$4$}; \node[left] at (0,0) {$0$};
+\fill (\d,0) circle (3pt); \draw[<->] (0,-.32) -- (\d,-.32);
+\node[below] at ({\d/2},-.62) {$x$};
+\end{tikzpicture}

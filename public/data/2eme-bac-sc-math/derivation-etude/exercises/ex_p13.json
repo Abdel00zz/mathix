@@ -1,0 +1,65 @@
+{
+  "id": "ex-derivation-etude-p13",
+  "theme": "derivation-etude",
+  "difficulty": "difficile",
+  "topic": "Analyse - La méthode de Newton",
+  "context": "On cherche une valeur très précise de la solution $\\alpha$ de l'équation $x^3-x-1=0$. On pose $f(x)=x^3-x-1$.",
+  "media": {
+    "src": "data/2eme-bac-sc-math/derivation-etude/figures/ex_newton.tikz",
+    "position": "right",
+    "width": "44%",
+    "aspect": 1.117,
+    "recit": true,
+    "alt": "On trace la tangente, elle coupe l'axe, on remonte à la courbe et on recommence",
+    "caption": "Deux tangentes suffisent presque"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "Montrer que cette équation a une unique solution $\\alpha$ dans $[1\\,;2]$ et que $1{,}3<\\alpha<1{,}4$.",
+      "hint": "$f'(x)=3x^2-1$ est positive sur $[1\\,;2]$."
+    },
+    {
+      "id": "q2",
+      "content": "La tangente à la courbe au point d'abscisse $u_n$ coupe l'axe des abscisses en $u_{n+1}$ ; on part de $u_0=2$. Montrer que $u_{n+1}=u_n-\\dfrac{f(u_n)}{f'(u_n)}=\\dfrac{2u_n^3+1}{3u_n^2-1}$.",
+      "hint": "Équation de la tangente, avec $y=0$."
+    },
+    {
+      "id": "q3",
+      "content": "On suppose que $\\alpha<u_n\\leq2$.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Justifier l'existence d'un réel $c\\in]\\alpha\\,;u_n[$ tel que $u_{n+1}-\\alpha=(u_n-\\alpha)\\left(1-\\dfrac{f'(c)}{f'(u_n)}\\right)$.",
+          "hint": "Théorème des accroissements finis pour $f$ entre $\\alpha$ et $u_n$, avec $f(\\alpha)=0$."
+        },
+        {
+          "id": "q3b",
+          "content": "En déduire que $\\alpha<u_{n+1}<u_n$, puis que $(u_n)$ converge vers $\\alpha$.",
+          "hint": "$f'$ est strictement croissante et positive ; la limite vérifie $f(\\ell)=0$."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q4a",
+          "content": "Montrer que $0\\leq f'(u_n)-f'(c)\\leq12(u_n-\\alpha)$, puis que $u_{n+1}-\\alpha\\leq3(u_n-\\alpha)^2$.",
+          "hint": "$f'(u_n)\\geq f'(1{,}3)>4$."
+        },
+        {
+          "id": "q4b",
+          "content": "Calculer $u_1$ et $u_2$. Sachant que $\\alpha>1{,}32$, montrer que $u_5$ est une valeur approchée de $\\alpha$ à $10^{-7}$ près.",
+          "hint": "$u_2-\\alpha<0{,}04$ ; appliquez trois fois l'inégalité."
+        },
+        {
+          "id": "q4c",
+          "content": "Combien d'étapes de dichotomie faudrait-il, à partir de $[1\\,;2]$, pour la même précision ?",
+          "hint": "$2^{-k}<10^{-7}$."
+        }
+      ]
+    }
+  ]
+}
