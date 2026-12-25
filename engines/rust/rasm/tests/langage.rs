@@ -107,6 +107,41 @@ fn les_conseils_ne_bloquent_pas() {
 }
 
 #[test]
+fn un_nombre_colle_multiplie_aussi_dans_un_texte() {
+    let p = |e: &str| compile(&format!("titre \"t\"\nvue 0..4, 0..4\ncurseur n = 6 de 3 à 20 pas 1 \"c\"\ntrace segment((0, 0), (n/9, 2))\naffiche \"${{={e}}}$\""));
+    assert!(p("2n*sin(pi/n)").avis.is_empty());
+    assert_eq!(p("2n*sin(pi/n)").tikz, p("2*n*sin(pi/n)").tikz);
+    assert!(!p("2 n").avis.is_empty());
+}
+
+#[test]
+fn trace_ne_dessine_pas_de_points() {
+    let codes = |p: &str| compile(&format!("titre \"t\"\nvue 0..4, 0..4\nA = (1, 1)\nB = (3, 2)\n{p}")).avis.iter().map(|a| a.code).collect::<Vec<_>>();
+    assert_eq!(codes("trace A"), ["R02"]);
+    assert_eq!(codes("trace [A, B, (0, 3)]"), ["R02"]);
+    assert_eq!(codes("trace [A, B]"), [""; 0]);
+    assert!(compile("titre \"t\"\nvue 0..4, 0..4\ntrace [(1, 1), (3, 2)]").tikz.contains("(1,1) -- (3,2)"));
+    assert_eq!(codes("trace [AB]"), [""; 0]);
+    assert_eq!(codes("place [A, B]"), [""; 0]);
+}
+
+#[test]
+fn le_nom_d_une_courbe_evite_les_axes() {
+    let t = compile("titre \"t\"\nrepère -4..4, -4..4\ntrace courbe(1/x) nommé \"$C$\"").tikz;
+    assert!(t.contains("above right"), "{t}");
+}
+
+#[test]
+fn le_cadre_et_les_textes_sont_controles() {
+    let codes = |p: &str| compile(p).avis.iter().map(|a| (a.code, a.ligne)).collect::<Vec<_>>();
+    assert_eq!(codes("titre \"t\"\nvue 0..4, 0..4\ntrace cercle((2, 2), 3)"), [("R13", 3)]);
+    assert_eq!(codes("titre \"t\"\nvue 0..9, 0..9\ncurseur r = 1 de 1 à 7\ntrace cercle((4, 4), r)"), [("R13", 4)]);
+    assert_eq!(codes("titre \"t\"\nvue 0..9, 0..4\nécris \"bonjour\" en (2, 2)\nécris \"bonsoir\" en (2.3, 2.1)"), [("R14", 4)]);
+    /* l'un part avant que l'autre n'arrive */
+    assert_eq!(codes("titre \"t\"\nvue 0..9, 0..4\na = texte(\"bonjour\", (2, 2))\nétape \"un\" :\n    écris a\nétape \"deux\" :\n    cache a\n    écris \"bonsoir\" en (2, 2)"), []);
+}
+
+#[test]
 fn une_boucle_nomme_des_objets_qui_durent() {
     contient("pour k de 0 à 5 :\n    P[k] = polaire(2, k*60°)\ntrace polygone([P[k] pour k de 0 à 5])\nplace P[3] nommé \"$Q$\"", &["cycle", "\\coordinate (PdV) at (-2,0)", "at (PdV) {$Q$}"]);
 }

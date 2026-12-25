@@ -1,6 +1,7 @@
 //! La figure, écrite en TikZ : cadre, réglages, étapes, puis les objets, du fond vers le devant.
 
 use crate::arbre::Aspect;
+use crate::avis::{CHEVAUCHE, HORS_CADRE};
 use crate::nombre::{N, P, c, chiffres, ecart, etire, fois, moins, norme, plus, polaire, somme, sur, var};
 use crate::objets::{Obj, arg, coord, ev, unitaire};
 use crate::sens::{Def, Elem, Scene, fusionne, nom_du_point};
@@ -45,6 +46,7 @@ pub fn ecrit(s: Scene) -> (String, Scene) {
     s.rafraichis(&mut fin);
     let mut d = Dessin { s, cadre: [0.0; 4], u: 1.0, fin, sortie: Vec::new() };
     d.cadrer();
+    d.controle();
     let elems = std::mem::take(&mut d.s.elems);
     for (i, e) in elems.iter().enumerate() { d.element(i, e, &elems); }
     for (i, t) in std::mem::take(&mut d.s.bruts) { d.sortie.push((2, i, Vec::new(), t)); }
@@ -79,11 +81,54 @@ impl Dessin {
         self.cadre = self.s.vue.unwrap_or([b[0] - m, b[1] + m, b[2] - m, b[3] + m]);
         self.u = ((self.cadre[1] - self.cadre[0]).max(self.cadre[3] - self.cadre[2]) / 10.0).max(0.02);
     }
+    /// Ce qu'un programme qui se compile peut encore rater : sortir du cadre, écrire deux textes l'un sur l'autre.
+    fn controle(&mut self) {
+        let moments = self.moments();
+        let [x0, x1, y0, y1] = self.cadre;
+        let m = 0.02 * (x1 - x0).max(y1 - y0);
+        let vu = |e: &Elem, f: &Etat| {
+            let q = |n: &str| f.get(n).copied().unwrap_or(1.0);
+            e.app.as_ref().is_none_or(|a| q(&a.1) > 0.0) && e.absent.as_ref().is_none_or(|z| q(z) < 1.0) && e.garde.iter().all(|g| q(g) != 0.0) && !e.eclat
+        };
+        let mut avis = Vec::new();
+        for (i, e) in self.s.elems.iter().enumerate() {
+            let sans_fin = matches!(*e.obj, Obj::Courbe(..) | Obj::Aire(..) | Obj::Droite(..) | Obj::Demi(..) | Obj::Schema { .. });
+            if self.s.vue.is_some() && !sans_fin && moments.iter().any(|f| vu(e, f) && e.obj.etendue(&lire(f)).iter().any(|p| p[0] < x0 - m || p[0] > x1 + m || p[1] < y0 - m || p[1] > y1 + m)) {
+                avis.push((HORS_CADRE, e.lieu, "Une partie de cet objet sort du cadre.", "Agrandissez « vue », ou limitez le réglage qui l’y conduit."));
+            }
+            let Obj::Texte(..) = &*e.obj else { continue };
+            for a in &self.s.elems[..i] {
+                if !matches!(&*a.obj, Obj::Texte(..)) || a.aspect.position != e.aspect.position { continue; }
+                /* deux boîtes qui se recouvrent franchement, au même moment */
+                if moments.iter().any(|f| vu(e, f) && vu(a, f) && {
+                    let l = lire(f);
+                    let (p, q) = (a.obj.etendue(&l), e.obj.etendue(&l));
+                    p[0][0] + 0.15 < q[1][0] && q[0][0] + 0.15 < p[1][0] && p[0][1] + 0.12 < q[1][1] && q[0][1] + 0.12 < p[1][1]
+                }) { avis.push((CHEVAUCHE, e.lieu, "Ce texte en recouvre un autre.", "Écartez-les, ou cachez le premier avant d’écrire le second.")); break; }
+            }
+        }
+        for (code, l, t, a) in avis { self.s.conseille(code, l, t.into(), a.into()); }
+    }
     /// Un rayon de point, accordé à la taille de la figure.
     fn rayon(&self, r: f64) -> String {
         format!("{}pt", chiffres((r * self.u.clamp(0.1, 2.5) * 100.0).round() / 100.0))
     }
     /// Les parties d'une courbe fixe qui passent dans le cadre : l'hyperbole et la tangente n'ont pas de trait parasite.
+    /// Une courbe qui finit le long de l'axe des abscisses y mêlerait son nom aux graduations :
+    /// on remonte alors jusqu'à un endroit dégagé, et l'on écrit du côté creux.
+    fn loin_des_axes(&self, y: &N, a: &N, b: &N) -> Option<(f64, &'static str)> {
+        self.s.repere.as_ref()?;
+        let m = self.morceaux(y, a, b)?;
+        let g = |x: f64| y.eval(&|_| x);
+        let u = self.u;
+        if g(m.last()?.1).abs() > 0.6 * u { return None; }
+        m.iter().rev().find_map(|&(d, f)| {
+            let t = (0..=60).map(|i| f - (f - d) * f64::from(i) / 60.0).find(|&t| t.abs() > 0.6 * u && g(t).abs() > 0.8 * u && self.cadre[1] - t > 1.4 * u && self.cadre[3] - g(t) > u && g(t) - self.cadre[2] > u)?;
+            let (h, v) = (0.05 * u, g(t));
+            let (creux, monte) = (g(t - h) + g(t + h) - 2.0 * v >= 0.0, g(t + h) >= v);
+            Some(((t * 1000.0).round() / 1000.0, match (creux, monte) { (true, true) => "above left", (true, false) => "above right", (false, true) => "below right", (false, false) => "below left" }))
+        })
+    }
     fn morceaux(&self, y: &N, a: &N, b: &N) -> Option<Vec<(f64, f64)>> {
         let mut fixe = true;
         y.variables(&mut |v| fixe &= &**v == "x");
@@ -362,7 +407,10 @@ impl Dessin {
             let mut bout = None;
             match o {
                 /* au bout de la courbe, du côté que la courbe laisse libre */
-                Obj::Courbe(x, y, a, b) if *x == var("x") => if let Some((_, f)) = self.morceaux(y, a, b).and_then(|m| m.last().copied()) {
+                Obj::Courbe(x, y, a, b) if *x == var("x") => if let Some((t, cote)) = self.loin_des_axes(y, a, b) {
+                    p = [c(t), y.remplace("x", &c(t))];
+                    bout = Some(cote);
+                } else if let Some((_, f)) = self.morceaux(y, a, b).and_then(|m| m.last().copied()) {
                     let g = |x: f64| y.eval(&|_| x);
                     let monte = g(f) >= g(f - 0.02 * self.u);
                     p = [c(f), y.remplace("x", &c(f))];

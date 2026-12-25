@@ -31,6 +31,7 @@ Les avertissements éditoriaux restent à traiter séparément. L’audit en sig
 
 - [Commandes du projet](../README.md)
 - [Guides éditoriaux](guides/README.md)
+- [Feuille de route du moteur de figures](FEUILLE_DE_ROUTE_MOTEUR.md)
 - [Carte du programme officiel de 2e bac](programme/2eme-bac.json) : chaque attendu et les paragraphes qui le traitent
 - [Déploiement et Firebase](CONFIGURATION_VERCEL_FIREBASE.md)
 - [Plan de migration](PLAN_NETTOYAGE_ET_MIGRATION_RUST_v2.md)

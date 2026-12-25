@@ -117,15 +117,42 @@ fn echantillon(a: &N, b: &N, l: Lire) -> Vec<f64> {
     let (a, b) = (a.eval(l), b.eval(l));
     (0..=48).map(|i| a + (b - a) * f64::from(i) / 48.0).collect()
 }
-/// Largeur approchée d'un texte composé, en centimètres : les commandes ne comptent que pour un signe.
+/// Largeur approchée d'un texte composé, en centimètres : une fraction a celle de son plus long étage,
+/// une valeur calculée celle de quelques chiffres.
 pub fn largeur(t: &str) -> f64 {
-    let (mut n, mut commande) = (0.0f64, false);
-    for ch in t.chars() {
-        if ch == '\\' { commande = true; n += 1.0; continue; }
-        if commande { if ch.is_alphabetic() { continue; } commande = false; }
-        n += match ch { '$' | '{' | '}' | '^' | '_' => 0.0, 'i' | 'l' | ' ' | '.' | ',' | '\'' => 0.55, 'm' | 'w' | 'M' | 'W' => 1.5, _ => 1.0 };
+    signes(&t.chars().collect::<Vec<_>>()) * 0.19
+}
+fn signes(t: &[char]) -> f64 {
+    /* la fin d'un groupe {…} ou […] qui commence en i */
+    let groupe = |i: usize| -> usize {
+        let Some(o) = t.get(i).filter(|c| matches!(c, '{' | '[')) else { return i };
+        let f = if *o == '{' { '}' } else { ']' };
+        let mut n = 0;
+        for (j, c) in t.iter().enumerate().skip(i) { if c == o { n += 1; } else if *c == f { n -= 1; if n == 0 { return j + 1; } } }
+        t.len()
+    };
+    let (mut n, mut i) = (0.0f64, 0);
+    while i < t.len() {
+        let ch = t[i];
+        i += 1;
+        if ch != '\\' {
+            n += match ch { '$' | '{' | '}' | '^' | '_' => 0.0, 'i' | 'l' | ' ' | '.' | ',' | '\'' => 0.55, 'm' | 'w' | 'M' | 'W' => 1.5, _ => 1.0 };
+            continue;
+        }
+        let d = i;
+        while i < t.len() && t[i].is_ascii_alphabetic() { i += 1; }
+        let m: String = t[d..i].iter().collect();
+        match m.as_str() {
+            "" => { i += 1; n += 0.4; }
+            "frac" | "dfrac" | "tfrac" => { let a = groupe(i); let b = groupe(a); n += signes(&t[i..a]).max(signes(&t[a..b])) + 0.4; i = b; }
+            "num" => { i = groupe(groupe(i)); n += 3.5; }
+            "text" | "mathrm" | "mathbf" | "vec" | "overrightarrow" | "widehat" | "left" | "right" | "displaystyle" | "large" => {}
+            "quad" => n += 3.0,
+            "qquad" => n += 6.0,
+            _ => n += 1.0,
+        }
     }
-    n * 0.19
+    n
 }
 
 /// Une coordonnée TikZ.

@@ -65,13 +65,17 @@ export class Figure {
   /* ---------- variables ---------- */
   lire(n) {
     const v = this.V[n]; if (v !== undefined) return v;
-    const f = this.calc && this.calc[n];
-    if (f) { if (this.actif.has(n)) throw new ErreurTikz(`Calcul circulaire : ${n}`); this.actif.add(n); try { return f(this.env); } finally { this.actif.delete(n); } }
-    return undefined;
+    const f = this.calc && this.calc[n], m = this.memo;
+    if (!f) return undefined;
+    if (m && n in m) return m[n];
+    if (this.actif.has(n)) throw new ErreurTikz(`Calcul circulaire : ${n}`);
+    this.actif.add(n); try { const r = f(this.env); if (m) m[n] = r; return r; } finally { this.actif.delete(n); }
   }
+  /** Le temps d'une lecture d'ensemble, chaque calcul ne se fait qu'une fois. */
+  ensemble(f) { const m = this.memo; this.memo = Object.create(null); try { return f(); } finally { this.memo = m; } }
   alea() { let a = (this.semence = (this.semence + 0x6D2B79F5) | 0), t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
   /** Valeurs actuelles, calculs compris. */
-  get variables() { const r = { ...this.V }; for (const n in this.calc) r[n] = this.lire(n); return r; }
+  get variables() { return this.ensemble(() => { const r = { ...this.V }; for (const n in this.calc) r[n] = this.lire(n); return r; }); }
   get points() { const r = {}; for (const n in this.P) r[n] = this.P[n].p.slice(); return r; }
   /** Fixe des variables ou des points : fig.regle({ a: 2, M: [1, 3] }). */
   regle(v) { for (const n in v) { if (Array.isArray(v[n])) { if (this.P[n]) this.contraint(n, v[n]); } else this.V[n] = v[n]; } this.marque(); this.emet('change', this.variables); return this; }
@@ -207,7 +211,7 @@ export class Figure {
     const connue = e && e.name === 'ErreurTikz', m = connue ? e.message : e instanceof RangeError ? 'Une définition s’appelle elle-même.' : 'Figure impossible à dessiner.';
     if (!connue && !(e instanceof RangeError) && typeof console !== 'undefined') console.error(e);
     this.message.textContent = connue && e.ligne && this.code.includes('\n') ? `Ligne ${e.ligne} : ${m}` : m; this.message.hidden = false; this.pause(true);
-    try { if (this.k && this.maj) { this.poseMains(); for (const f of this.maj) f(); } } catch (_) { /* les réglages suivront au prochain dessin réussi */ }
+    try { if (this.k && this.maj) { this.poseMains(); this.ensemble(() => { for (const f of this.maj) f(); }); } } catch (_) { /* les réglages suivront au prochain dessin réussi */ }
     this.emet('erreur', e); return this;
   }
   lisTheme() {
@@ -323,7 +327,7 @@ export class Figure {
   }
   majBarre() { if (this.bLecture) { this.bLecture.textContent = this.enMarche ? 'Pause' : this.sim && this.sim.finie ? 'Relancer' : 'Lancer'; } }
   metsAJour() {
-    for (const f of this.maj) f();
+    this.ensemble(() => { for (const f of this.maj) f(); });
     for (const m of this.missions) if (!m.ok && this.touchee && m.f(this.env)) { m.ok = true; m.l.classList.add('mt-fait'); this.emet('mission', { texte: m.t, reste: this.missions.filter(x => !x.ok).length }); }
   }
   poignee(n) {

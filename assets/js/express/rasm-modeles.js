@@ -162,7 +162,7 @@ si B.x < 0 :
 affiche "$\vec u\cdot\vec v={=5*B.x}$"
 guide B : "Passez de l'autre côté de $O$."` },
   { id: 'rasm-cercles', titre: 'Deux cercles · l’intersection', programme: R`titre "Deux cercles se coupent, se touchent, puis se séparent"
-vue -2.6..6, -2.4..2.6
+vue -2.4..7, -2.5..2.7
 curseur d = 2.5 de 0.5 à 5 pas 0.1 "$OO'$"
 O = (0, 0)
 O' = (d, 0)

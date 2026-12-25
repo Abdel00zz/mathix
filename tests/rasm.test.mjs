@@ -6,7 +6,7 @@ import path from 'node:path';
 import * as MT from '../vendor/mathix-tikz/mathix-tikz.js';
 import { verifie } from '../assets/js/express/tikz-verif.js';
 import { MODELES_RASM } from '../assets/js/express/rasm-modeles.js';
-import { compile, correction, emballe, grammaire, programmeDe, tikzDe, vocabulaire } from '../scripts/lib/rasm.mjs';
+import { compile, correction, emballe, grammaire, programmeDe, tikzDe, reference, vocabulaire } from '../scripts/lib/rasm.mjs';
 
 const ok = (nom, programme) => {
   const r = compile(programme);
@@ -31,14 +31,19 @@ test('chaque fonction et chaque schéma ont un exemple qui se dessine', () => {
   for (const f of l) ok(f.nom, f.exemple);
 });
 
-test('les exemples Rasm des guides fonctionnent tels quels', () => {
-  let n = 0;
-  for (const f of ['Atelier.md', 'RASM.md']) {
-    const p = path.resolve(import.meta.dirname, '../doc/guides', f);
-    if (!fs.existsSync(p)) continue;
-    for (const [, c] of fs.readFileSync(p, 'utf8').matchAll(/^```rasm\n([\s\S]*?)^```/gm)) { ok(f, c); n += 1; }
-  }
-  assert.ok(n >= 0);
+const guide = (f) => fs.readFileSync(path.resolve(import.meta.dirname, '../doc/guides', f), 'utf8');
+
+test('les exemples Rasm des guides fonctionnent tels quels, sans un seul conseil', () => {
+  const l = ['Atelier.md', 'RASM.md'].flatMap((f) => [...guide(f).matchAll(/^```rasm\n([\s\S]*?)^```/gm)].map((m) => [f, m[1]]));
+  assert.ok(l.length >= 20, `${l.length} exemples`);
+  for (const [f, c] of l) assert.deepEqual(ok(f, c).avis, [], c);
+});
+
+test('la référence du guide Rasm est celle du compilateur, et son sommaire mène partout', () => {
+  const g = guide('RASM.md');
+  assert.ok(g.includes(reference()), 'lancez : node scripts/rasm.mjs --reference --ecrire');
+  const ancres = new Set([...g.matchAll(/^#+ (.+)$/gm)].map((m) => m[1].toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-')));
+  for (const [, a] of g.matchAll(/\]\(#([^)]+)\)/g)) assert.ok(ancres.has(a), a);
 });
 
 test('une figure enregistrée garde son programme, sans rien changer au dessin', () => {

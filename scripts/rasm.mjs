@@ -8,15 +8,22 @@
  *   node scripts/rasm.mjs figure.rasm --json     le résultat et les avis, pour un outil ou un modèle d'IA
  *   node scripts/rasm.mjs --vocabulaire          fonctions, schémas et mots-clés, en JSON
  *   node scripts/rasm.mjs --grammaire            la grammaire GBNF
+ *   node scripts/rasm.mjs --reference [--ecrire] la référence de doc/guides/RASM.md
  *
  * `-` lit l'entrée standard. Code de sortie 1 dès qu'une figure est fausse.
  */
 import fs from 'node:fs';
-import { compile, emballe, grammaire, vocabulaire } from './lib/rasm.mjs';
+import { compile, emballe, grammaire, reference, vocabulaire } from './lib/rasm.mjs';
 
 const args = process.argv.slice(2), options = new Set(args.filter((a) => a.startsWith('--'))), fichiers = args.filter((a) => !a.startsWith('--'));
 if (options.has('--vocabulaire')) { console.log(JSON.stringify(vocabulaire(), null, 1)); process.exit(0); }
 if (options.has('--grammaire')) { console.log(grammaire()); process.exit(0); }
+if (options.has('--reference')) {
+  if (!options.has('--ecrire')) { console.log(reference()); process.exit(0); }
+  const guide = new URL('../doc/guides/RASM.md', import.meta.url);
+  fs.writeFileSync(guide, fs.readFileSync(guide, 'utf8').replace(/(<!-- reference:debut -->\n)[\s\S]*(<!-- reference:fin -->)/, (_, a, b) => `${a}\n${reference()}\n\n${b}`));
+  process.exit(0);
+}
 if (!fichiers.length) { console.error('Usage : node scripts/rasm.mjs figure.rasm [--fiche | --verifie | --json]'); process.exit(2); }
 
 const MT = await import('../vendor/mathix-tikz/mathix-tikz.js');

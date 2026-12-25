@@ -12,7 +12,7 @@ visuelle, courte et claire pour un élève marocain.
 |---|---|
 | savoir quoi faire, dans quel ordre | ce guide, du début à la fin |
 | écrire le JSON sans erreur | [FORMAT_EXPRESS.md](FORMAT_EXPRESS.md) |
-| dessiner une figure | [Atelier.md](Atelier.md), parties 3, 7 et 10 |
+| dessiner une figure | [Atelier.md](Atelier.md), parties 3, 4 et 14 ; [RASM.md](RASM.md) |
 | un détail : titres (§ 5), paragraphes (§ 6), trous (§ 7), notations (§ 10), tableaux (§ 11), lexique et dictionnaire arabe (§ 13, annexe B) | [GUIDE_REVISION_EXPRESS.md](GUIDE_REVISION_EXPRESS.md) |
 
 L'ancien guide nomme les blocs d'un format plus ancien. Voici comment les écrire aujourd'hui :

@@ -77,6 +77,7 @@ struct Liaison {
     lu: bool,
 }
 pub struct Elem {
+    pub lieu: Lieu,
     pub obj: Ref,
     pub nom: Option<String>,
     pub aspect: Aspect,
@@ -616,7 +617,15 @@ impl Scene {
                 let mut l2 = Vec::new();
                 for e in exps {
                     /* un nombre, un texte sans place, un schéma… : l'erreur dit quoi écrire */
-                    l2.extend(self.objets(e)?);
+                    let mut o = self.objets(e)?;
+                    /* « trace [(0, 0), (4, 1)] » : entre crochets, deux points font un segment, comme au tableau */
+                    if *genre == "trace" && let E::Liste(q) = &e.e && q.len() == 2 && let [(p, ..), (s, ..)] = &o[..] && let (Obj::Point(p), Obj::Point(s)) = (&**p, &**s) {
+                        o = vec![(Obj::Segment(p.clone(), s.clone()).into(), None, Aspect::default())];
+                    }
+                    l2.extend(o);
+                }
+                if *genre == "trace" && !l2.is_empty() && l2.iter().all(|(o, ..)| matches!(**o, Obj::Point(_))) {
+                    self.conseille(ECRITURE, l, "« trace » ne reçoit ici que des points : aucun trait n’apparaîtra.".into(), "Un segment s’écrit [AB] ou segment(A, B) ; pour des points, « place ».".into());
                 }
                 match *genre {
                     "trace" | "montre" | "place" | "ecris" | "pousse" => {
@@ -642,7 +651,7 @@ impl Scene {
                             servi = true;
                             self.index.insert(k, self.elems.len());
                             let nom = if asp.sans_nom || !matches!(*o, Obj::Point(_)) { None } else { nom };
-                            self.elems.push(Elem { obj: o, nom, aspect: asp, app: q.clone().map(|q| (*genre, q)), absent: None, teintes: Vec::new(), attention: Vec::new(), mues: Vec::new(), avance: None, garde: self.gardes.clone(), eclat: false });
+                            self.elems.push(Elem { lieu: l, obj: o, nom, aspect: asp, app: q.clone().map(|q| (*genre, q)), absent: None, teintes: Vec::new(), attention: Vec::new(), mues: Vec::new(), avance: None, garde: self.gardes.clone(), eclat: false });
                         }
                         if servi && let Some(q) = q { v.push((q, "1".into())); }
                     }
@@ -671,7 +680,7 @@ impl Scene {
                             let k = format!("{o:?}");
                             if !self.index.contains_key(&k) && matches!(**o, Obj::Segment(..) | Obj::Fleche(..) | Obj::Poly(..) | Obj::Cercle(..) | Obj::Arc(..) | Obj::Droite(..) | Obj::Demi(..) | Obj::Courbe(..) | Obj::Ellipse(..)) {
                                 self.index.insert(k, self.elems.len());
-                                self.elems.push(Elem { obj: o.clone(), nom: None, aspect: base.clone(), app: None, absent: None, teintes: Vec::new(), attention: Vec::new(), mues: Vec::new(), avance: None, garde: self.gardes.clone(), eclat: true });
+                                self.elems.push(Elem { lieu: l, obj: o.clone(), nom: None, aspect: base.clone(), app: None, absent: None, teintes: Vec::new(), attention: Vec::new(), mues: Vec::new(), avance: None, garde: self.gardes.clone(), eclat: true });
                             }
                         }
                         for (i, _) in self.visibles(l2, l)? { self.elems[i].attention.push((genre, q.clone())); }
@@ -740,7 +749,7 @@ impl Scene {
                     let k = format!("{o:?}");
                     let i = self.index.get(&k).copied().unwrap_or_else(|| {
                         self.index.insert(k, self.elems.len());
-                        self.elems.push(Elem { obj: o.clone(), nom: None, aspect: base, app: None, absent: None, teintes: Vec::new(), attention: Vec::new(), mues: Vec::new(), avance: None, garde: self.gardes.clone(), eclat: false });
+                        self.elems.push(Elem { lieu: l, obj: o.clone(), nom: None, aspect: base, app: None, absent: None, teintes: Vec::new(), attention: Vec::new(), mues: Vec::new(), avance: None, garde: self.gardes.clone(), eclat: false });
                         self.elems.len() - 1
                     });
                     if self.elems[i].avance.is_none() { let q = self.anim(); self.elems[i].avance = Some(q); }
@@ -1032,7 +1041,12 @@ impl Scene {
             let (calcul, prec) = match dedans.rsplit_once(':') { Some((a, b)) if b.trim().parse::<usize>().is_ok() => (a, b.trim().parse::<usize>().unwrap_or(2).min(8)), _ => (dedans, 2) };
             let mut avis = Vec::new();
             let lignes = crate::mots::lignes(calcul, &mut avis);
-            let jetons: Vec<_> = lignes.into_iter().flat_map(|l| l.jetons).map(|mut j| { j.lieu = l; j }).collect();
+            let mut jetons: Vec<_> = lignes.into_iter().flat_map(|l| l.jetons).collect();
+            /* tout se signale à la place du texte ; « 2n » y garde son nombre collé à ce qu'il multiplie */
+            for k in 0..jetons.len() {
+                let colle = jetons.get(k + 1).is_some_and(|s| s.lieu.col == jetons[k].lieu.fin);
+                jetons[k].lieu = if colle { Lieu { fin: l.col, ..l } } else { l };
+            }
             if jetons.is_empty() || !avis.is_empty() { return faute(ECRITURE, l, format!("Le calcul « {calcul} » est illisible dans ce texte."), ""); }
             let mut q = crate::syntaxe::Lecteur::new(&jetons, l.ligne);
             let e = q.exp()?;

@@ -31,6 +31,8 @@ pub const LIMITE: &str = "R06";
 pub const JAMAIS_MONTRE: &str = "R10";
 pub const DEGRES: &str = "R11";
 pub const DIDACTIQUE: &str = "R12";
+pub const HORS_CADRE: &str = "R13";
+pub const CHEVAUCHE: &str = "R14";
 
 /// Sans accents ni majuscules : « Étape » et « etape » sont le même mot.
 pub fn cle(s: &str) -> String {

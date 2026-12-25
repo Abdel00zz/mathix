@@ -1,25 +1,248 @@
-# Atelier : formules, figures TikZ et schémas
+# Atelier : figures animées, formules et schémas
 
-Ce guide montre comment écrire une formule, une figure ou un schéma dans Mathix. La
-syntaxe est celle de LaTeX : ce qui se compile dans un cours LaTeX se colle ici presque
-toujours tel quel.
+Ce guide mène d'une idée de cours à une figure finie : belle, animée, juste, lisible sur un téléphone.
 
-- [1. Les formules](#1-les-formules)
-- [2. Une première figure](#2-une-première-figure)
-- [3. Rendre une figure vivante](#3-rendre-une-figure-vivante)
-- [4. Courbes et repères](#4-courbes-et-repères)
-- [5. Géométrie plane](#5-géométrie-plane)
-- [6. Espace](#6-espace)
-- [7. Schémas](#7-schémas)
-- [8. Tableaux de variations](#8-tableaux-de-variations)
-- [9. Programmer une figure](#9-programmer-une-figure)
-- [10. Le style Mathix](#10-le-style-mathix)
-- [11. Vérifier, exporter, dépanner](#11-vérifier-exporter-dépanner)
+Mathix a deux écritures, et un seul moteur derrière elles :
 
-Tous les exemples `tikz` de ce guide sont dessinés par les tests du projet
-(`tests/atelier_guide.test.mjs`) : ils fonctionnent tels quels.
+| | **Rasm** | **TikZ** |
+|---|---|---|
+| Pour | géométrie, fonctions, animations, réglages : la plupart des figures | tableaux de variations, diagrammes, espace, reprise d'un cours LaTeX |
+| On écrit | ce que l'on veut : `place milieu(A, B)` | où et comment : `\fill (2,1) circle (2pt);` |
+| Le placement, les étapes, les calculs | faits par le compilateur | faits à la main, avec l'aide du moteur |
+| Le guide | **[RASM.md](RASM.md)** | parties 6 à 14 ci-dessous |
 
-## 1. Les formules
+**Dans le doute, commencez par Rasm.** On peut y glisser du TikZ (`tikz :`), et tout s'exporte en LaTeX.
+
+**S'orienter**
+
+- [1. Par où commencer](#1-par-où-commencer)
+- [2. L'atelier, panneau par panneau](#2-latelier-panneau-par-panneau)
+- [3. De l'idée à la figure](#3-de-lidée-à-la-figure)
+- [4. Quelle figure pour quel chapitre](#4-quelle-figure-pour-quel-chapitre)
+
+**Écrire**
+
+- [5. Les formules](#5-les-formules)
+- [6. Une première figure en TikZ](#6-une-première-figure-en-tikz)
+- [7. Rendre une figure vivante](#7-rendre-une-figure-vivante)
+- [8. Courbes et repères](#8-courbes-et-repères)
+- [9. Géométrie plane](#9-géométrie-plane)
+- [10. Espace](#10-espace)
+- [11. Schémas](#11-schémas)
+- [12. Tableaux de variations](#12-tableaux-de-variations)
+- [13. Programmer une figure](#13-programmer-une-figure)
+
+**Finir**
+
+- [14. Le style Mathix](#14-le-style-mathix)
+- [15. Vérifier, exporter, dépanner](#15-vérifier-exporter-dépanner)
+- [16. Travailler avec un modèle d'IA](#16-travailler-avec-un-modèle-dia)
+
+Tous les exemples `rasm` et `tikz` de ce guide sont dessinés par les tests du projet
+(`tests/rasm.test.mjs`, `tests/atelier_guide.test.mjs`) : ils fonctionnent tels quels.
+
+## 1. Par où commencer
+
+| Vous voulez | Lisez | Comptez |
+|---|---|---|
+| modifier une figure d'une fiche | partie 2 | 5 minutes |
+| écrire votre première figure | [RASM.md, § 1](RASM.md#1-première-figure-en-cinq-minutes) | 5 minutes |
+| raconter une idée en étapes | partie 3, puis [RASM.md, § 3](RASM.md#3-raconter-en-étapes) | 20 minutes |
+| trouver la bonne figure pour une notion | partie 4 | 5 minutes |
+| reprendre une figure LaTeX existante | collez-la : partie 6 | 5 minutes |
+| dessiner un tableau de variations, un diagramme | parties 11 et 12 | 10 minutes |
+| faire écrire une figure par un modèle d'IA | partie 16 | 10 minutes |
+
+Le chemin le plus court : ouvrir un **modèle** proche de votre idée, changer ses nombres, puis ses
+phrases, puis ses objets. Une figure à la fois, l'aperçu sous les yeux.
+
+## 2. L'atelier, panneau par panneau
+
+Dans le Studio, ouvrez la fiche, puis l'atelier de la figure. Trois colonnes :
+
+| Colonne | Ce qu'on y trouve |
+|---|---|
+| **Figures** | les figures du chapitre, puis les modèles prêts à modifier ; un champ de recherche |
+| **Code** | le bouton **Rasm / TikZ**, la liste **Ajouter un élément**, l'éditeur, les propositions, l'état |
+| **Aperçu, LaTeX, Commandes** | la figure telle que l'élève la verra, l'export, l'aide |
+
+**Pendant la frappe**
+
+- Les propositions paraissent sous l'éditeur. **Tab** prend la première ; un clic prend celle qu'on veut.
+- Dans une parenthèse, la signature de la fonction s'affiche avec son effet.
+- Un passage faux est **souligné** ; la dernière figure correcte reste à l'écran.
+- Sous l'éditeur, l'erreur dit où, quoi et comment corriger. Si la correction est sûre, un bouton la pose.
+- **Entrée** garde le décalage, et l'ouvre après « : ».
+
+**Dans l'aperçu**
+
+- **Largeur téléphone** : à cocher avant chaque enregistrement. La plupart des élèves lisent ainsi.
+- **Tester tous les réglages** : dessine chaque étape et les bouts de chaque curseur, et dit ce qui échoue.
+- Les valeurs demandées par `affiche` paraissent sous la figure au premier geste de l'élève : on
+  regarde d'abord, on lit ensuite.
+
+**Enregistrer**
+
+| Raccourci | Effet |
+|---|---|
+| `Ctrl` + `Entrée` (`⌘` + `Entrée`) | enregistre la figure |
+| `Tab` | accepte la proposition, ou décale |
+| `Échap` | quitte l'éditeur ; une seconde fois, ferme l'atelier |
+
+- Écrivez le **texte alternatif** : c'est la figure pour qui ne la voit pas.
+- Un brouillon est gardé tant que l'onglet est ouvert ; **Rétablir** revient au code de départ.
+- Une figure Rasm est enregistrée compilée, avec son programme en commentaires : l'atelier rouvre
+  votre texte, l'élève ne charge que le dessin.
+
+## 3. De l'idée à la figure
+
+Une bonne figure se décide avant de s'écrire. Cinq questions, dans l'ordre :
+
+1. **Quelle phrase l'élève doit-il pouvoir dire après ?** Une seule. C'est le bilan.
+2. **Qu'est-ce qui l'empêche de la dire aujourd'hui ?** Un mot, une image fausse, un cas oublié.
+3. **Qu'est-ce qui bouge, et qu'est-ce qui ne bouge pas ?** Le contraste fait comprendre.
+4. **Qui agit : l'élève ou l'animation ?** L'animation montre un *passage* ; un point ou un curseur laisse
+   *chercher*. Si l'élève peut trouver seul, donnez-lui la main.
+5. **Que peut-on enlever ?** Grille, graduations, second exemple, couleur en trop.
+
+**Un exemple complet : la tangente.**
+
+| Question | Réponse |
+|---|---|
+| La phrase | « La tangente est la position limite des sécantes. » |
+| L'obstacle | l'élève croit qu'une tangente « touche en un seul point » |
+| Ce qui bouge | le second point `M` ; `A` et la courbe restent |
+| Qui agit | l'animation : on montre un passage à la limite |
+| À enlever | la grille, les graduations, la formule du taux |
+
+```rasm
+titre "La sécante devient la tangente quand le second point se rapproche"
+repère -1..4.4, -1..5 sans grille sans valeurs
+f(x) = x^2/4 + 0.5
+h = 2.4
+A = sur(f, 1)
+M = sur(f, 1 + h)
+trace courbe(f)
+
+étape "Une droite coupe la courbe en $A$ et en $M$." :
+    place A, M
+    trace (AM) en bleu
+étape "$M$ glisse vers $A$, la droite tourne." :
+    h vers 0.02 pendant 3 s
+bilan "À la limite, la droite est la tangente en $A$." :
+    cache M
+    signale (AM)
+```
+
+Relisez alors la figure avec trois regards :
+
+- **celui de l'élève** : sans la phrase, comprend-on ce qui se passe ? sans l'image, la phrase tient-elle ?
+- **celui du mathématicien** : le cas dessiné est-il vraiment général ? un triangle presque isocèle ou un
+  angle presque droit font croire à une propriété qui n'existe pas ;
+- **celui du téléphone** : à 340 pixels de large, lit-on encore chaque étiquette ?
+
+## 4. Quelle figure pour quel chapitre
+
+Chaque ligne donne un point de départ, en Rasm sauf mention contraire. Les réglages des schémas sont dans la
+[référence de Rasm](RASM.md#schémas) ; les commandes TikZ dans la partie 11.
+
+| Chapitre | Ce qui bloque souvent | La figure qui aide | Pour partir |
+|---|---|---|---|
+| Fractions, proportions | la fraction vue comme deux nombres | une bande partagée | `bande("5", pris=2)` |
+| Nombres relatifs | additionner un négatif | des sauts sur la droite | `sauts(0, "3", "-4")` |
+| Équations | « faire passer » un terme | une balance qui reste en équilibre | `balance("$2x+3$", "$11$")` |
+| Calcul littéral | $(a+b)^2=a^2+b^2$ | l'aire d'un carré découpé | `produit_aire("$a$,$b$", "$a$,$b$")` |
+| Ordre, intervalles | crochet ouvert ou fermé | la droite graduée | `intervalle("[-2;3[")` |
+| Arithmétique | le PGCD sans image | des carrés dans un rectangle | `euclide(21, 6)`, `crible(50)` |
+| Thalès, homothétie | l'ordre des points | un point mobile, des rapports égaux | modèle « Thalès » |
+| Trigonométrie du triangle | quel côté divise lequel | le triangle, un rapport à la fois | `triangle_rectangle(4, 3, marque="cos")` |
+| Cercle trigonométrique | l'angle plus grand que 180° | un point qui tourne | `cercle_trigo(60)` |
+| Vecteurs | la somme bout à bout | un chemin et son raccourci | `chasles(…)` |
+| Produit scalaire | le signe | la projection qui change de côté | modèle « Produit scalaire » |
+| Droites | la pente | avancer de 1, monter de $m$ | `pente((0, 1), 2)` |
+| Fonctions | image et antécédent confondus | l'aller et le retour sur la courbe | `lecture(f, 2)`, `antécédents(f, -2..2, 1)` |
+| Signe d'un produit | la règle des signes | le tableau qui se remplit | `tableau_signes(…)` |
+| Limites, continuité | « se rapprocher » sans quantifier | une bande autour de la limite | modèle « Limite de suite » |
+| Valeurs intermédiaires | l'existence sans la valeur | la dichotomie | `dichotomie(f, 1..2)` |
+| Dérivée | un nombre, puis une fonction | la sécante, puis la pente relevée | partie 3 ci-dessus |
+| Suites récurrentes | $u_{n+1}=f(u_n)$ illisible | l'escalier entre la courbe et $y=x$ | `escalier(f, 0..3, 0.4)` |
+| Intégrale | la notation avant le sens | des rectangles de plus en plus fins | `rectangles(f, 0..4, n=8)` |
+| Équations différentielles | une solution parmi une infinité | un champ de pentes | `champ(…, pente)` |
+| Nombres complexes | multiplier, c'est tourner | un point et son image | l'exemple plus bas |
+| Probabilités | multiplier ou additionner | l'arbre pondéré | `arbre(…)`, `venn(…)` |
+| Statistiques | la médiane et la moyenne | la boîte à moustaches | `moustache("2,4,5,7,10")` |
+| Structures algébriques | la loi reste abstraite | une table qui se colore | `table_loi(…)`, `horloge(7, pas=3)` |
+| Matrices | ligne fois colonne | deux bandes qui se croisent | `produit_matrices(…)` |
+| Géométrie dans l'espace | voir ce qui est caché | un solide que l'on tourne | TikZ : `\solide`, partie 10 |
+| Études de fonctions | tout tenir ensemble | tableau, puis courbe | TikZ : `\tkzTabInit`, partie 12 |
+| Physique | la formule sans le mouvement | un mouvement calculé | TikZ : `\mouvement`, partie 11 |
+
+Quatre figures complètes, à copier puis à changer.
+
+**Image et antécédents.** L'élève règle la hauteur et compte les solutions.
+
+```rasm
+titre "Le nombre de solutions de f(x) = k dépend de k"
+repère -3.4..3.4, -2..4 sans grille
+f(x) = x^2 - 1
+curseur k = 2 de -1.8 à 3.6 pas 0.1 "$k$"
+trace courbe(f) nommé "$C_f$"
+trace droite((0, k), (1, k)) en bleu
+place intersection(courbe(f), droite((0, k), (1, k))) en bleu
+affiche "deux antécédents" si k > -1
+affiche "un seul antécédent" si k == -1
+affiche "aucun antécédent" si k < -1
+mission "Trouvez $k$ pour un seul antécédent." : abs(k + 1) < 0.01
+```
+
+**Une suite récurrente.** L'escalier rend visible ce que la formule cache.
+
+```rasm
+titre "Une suite définie par u(n+1) = f(u(n)) monte vers le point fixe"
+f(x) = racine(2x + 3)
+s = escalier(f, 0..4, 0.4, termes=5)
+étape "On part de $u_0$ et l'on monte jusqu'à la courbe." :
+    avance s à 1
+étape "La droite $y=x$ reporte $u_1$ sur l'axe, et l'on recommence." :
+    avance s à 5 pendant 4 s
+bilan "Les termes s'approchent du point commun." :
+    attends 0.5 s
+```
+
+**Multiplier par un complexe de module 1, c'est tourner.**
+
+```rasm
+titre "Multiplier par un nombre de module 1 fait tourner"
+vue -3.4..3.6, -2.6..3.2
+O = (0, 0)
+M = (2.4, 1)
+t = 0
+M' = rotation(M, O, t)
+trace segment((-3.2, 0), (3.4, 0)) en gris fin
+trace segment((0, -2.4), (0, 3)) en gris fin
+place O en dessous à gauche
+étape "Le point $M$ a pour affixe $z$." :
+    trace vecteur(O, M)
+    place M nommé "$M(z)$"
+étape "On multiplie $z$ par $e^{i\frac{\pi}{2}}$." :
+    trace vecteur(O, M') en bleu
+    t vers 90° pendant 2 s
+bilan "$M$ a tourné d'un quart de tour autour de $O$." :
+    trace angle_droit(M, O, M')
+```
+
+**Deux tirages.** On multiplie le long d'un chemin.
+
+```rasm
+titre "La probabilité d'un chemin est le produit de ses branches"
+a = arbre("$A$:$0{,}3$ {$B$:$0{,}5$,$\bar B$:$0{,}5$},$\bar A$:$0{,}7$ {$B$:$0{,}2$,$\bar B$:$0{,}8$}")
+étape "Première épreuve, puis seconde." :
+    avance a à 2 pendant 2.4 s
+bilan "$P(A\cap B)=0{,}3\times0{,}5=0{,}15$" :
+    attends 0.4 s
+```
+
+## 5. Les formules
 
 Entre `$…$` dans une phrase, entre `$$…$$` seules et centrées. Dans un fichier JSON, chaque
 antislash se double : `\\frac{1}{2}`.
@@ -94,10 +317,10 @@ posent à la française.
 \draw[->,blue] (s) -- (c);
 ```
 
-## 2. Une première figure
+## 6. Une première figure en TikZ
 
-Dans le Studio, ouvrez la fiche, puis l'atelier TikZ de la figure : le code à gauche, l'aperçu
-à droite, des modèles prêts et l'aide des commandes. Une figure de chapitre est un fichier
+Dans l'atelier, choisissez **TikZ**. Ce qui se compile dans un cours LaTeX se colle ici presque toujours
+tel quel. Une figure de chapitre est un fichier
 `public/data/<classe>/<chapitre>/figures/<nom>.tikz`, déclaré dans le `manifest.json`.
 
 ```tikz
@@ -121,7 +344,7 @@ Dans le Studio, ouvrez la fiche, puis l'atelier TikZ de la figure : le code à g
 - `(60:2)` est un point en coordonnées polaires ;
 - `node[above] {$f$}` écrit une formule au-dessus d'un point ou d'un trait.
 
-## 3. Rendre une figure vivante
+## 7. Rendre une figure vivante
 
 Les lignes `%!` commandent la figure. LaTeX les ignore : le code reste compilable.
 
@@ -196,7 +419,7 @@ Dans les fiches, une figure animée démarre seule quand elle apparaît à l'éc
 en haut à droite la met en pause. Le format des étapes est décrit dans
 [FORMAT_EXPRESS.md](FORMAT_EXPRESS.md).
 
-## 4. Courbes et repères
+## 8. Courbes et repères
 
 Les repères sont ceux de `pgfplots`. Le moteur ajoute seul des points là où la courbe tourne, et la
 coupe à une asymptote ou à un saut : `plot (\x,{1/\x})` ne trace pas de trait vertical en $0$.
@@ -257,9 +480,9 @@ Une surface, une courbe de l'espace ou des lignes de niveau se tracent avec `\ad
 ```
 
 Champ de vecteurs : `\addplot3[quiver={u={-y},v={x},scale arrows=.16},-stealth] {0};`, ou le
-raccourci `\champ` de la partie 7. Sur un téléphone, gardez `samples` sous 25 pour une surface.
+raccourci `\champ` de la partie 11. Sur un téléphone, gardez `samples` sous 25 pour une surface.
 
-## 5. Géométrie plane
+## 9. Géométrie plane
 
 Les commandes sont celles de `tkz-euclide` : on définit, on récupère le point, on dessine, on code.
 
@@ -285,7 +508,7 @@ Les commandes sont celles de `tkz-euclide` : on définit, on récupère le point
 
 Après chaque définition : `\tkzGetPoint{M}`, ou `\tkzGetPoints{M}{N}` s'il y a deux points.
 
-## 6. Espace
+## 10. Espace
 
 ```tikz
 %! description {Section d'un cube par un plan}
@@ -302,7 +525,7 @@ un morceau.
 
 `\tdplotsetmaincoords{70}{110}` et `tdplot_main_coords` (paquet `tikz-3dplot`) sont aussi compris.
 
-## 7. Schémas
+## 11. Schémas
 
 ### Raccourcis Mathix
 
@@ -656,7 +879,7 @@ découpées (`rectangle split`), ombre (`drop shadow`), loupe (`spy using outlin
 `\spy on (…) in node at (…);`), texte le long d'une courbe (`text along path`), fractales
 (`lindenmayer system`).
 
-## 8. Tableaux de variations
+## 12. Tableaux de variations
 
 ```tikz
 %! description {Tableau de variations avec une valeur intermédiaire}
@@ -671,7 +894,7 @@ découpées (`rectangle split`), ombre (`drop shadow`), loupe (`spy using outlin
 `\tkzTabIma` place une image entre deux colonnes, `\tkzTabVal` une valeur à un endroit choisi,
 `\tkzTabTan` une tangente horizontale, `\tkzTabSlope` les nombres dérivés à gauche et à droite.
 
-## 9. Programmer une figure
+## 13. Programmer une figure
 
 ```tikz
 %! description {Nombres pairs pleins, nombres impairs vides}
@@ -693,7 +916,7 @@ découpées (`rectangle split`), ombre (`drop shadow`), loupe (`spy using outlin
 
 Écrivez `(\x)^2` plutôt que `\x^2` : avec `\x` négatif, LaTeX calculerait `-(x^2)`.
 
-## 10. Le style Mathix
+## 14. Le style Mathix
 
 - **Une idée par figure.** Elle répond à une question que se pose l'élève et n'utilise aucune
   notion qu'il n'a pas encore vue.
@@ -709,6 +932,22 @@ découpées (`rectangle split`), ombre (`drop shadow`), loupe (`spy using outlin
 - **Le signe « : » d'une formule annoncée** s'ajoute seul dans les fiches : écrivez le nom sans
   deux-points, par exemple `f'' ≥ 0 sur I`. Un nom qui finit par « si », « est » ou « donc »
   n'en reçoit pas.
+
+### La finition
+
+Le moteur soigne lui-même le trait. Autant le savoir, pour ne pas le corriger à la main :
+
+| Détail | Ce que fait le moteur | Ce qu'il vous reste |
+|---|---|---|
+| pointes de flèche | fines, posées dans l'axe de la courbe ; plus petites si le trait est court | `->` suffit ; pas de pointe agrandie |
+| bouts de trait | coupés au ras du point ou de la pointe | rien |
+| accolades | pleins et déliés, pointe au milieu | `decorate` et `brace`, ou `accolade(A, B, "…")` en Rasm |
+| bandes, barres | bords nets, une seule épaisseur | laisser les largeurs par défaut |
+| points | petits, toujours au-dessus des traits | `circle (2pt)`, ou `place` |
+| étiquettes | écartées des traits et du bord | donner le bon côté |
+
+**Trois épaisseurs suffisent** : fine pour ce qui aide, moyenne pour la figure, épaisse pour le seul trait dont on
+parle. Au-delà, l'œil ne sait plus où se poser.
 
 ### Le budget de clarté
 
@@ -732,16 +971,29 @@ corrige dans cet ordre :
 3. remplacer le dessin réaliste par le schéma du cours : une bande, un arbre, une courbe ;
 4. couper en deux figures, chacune à côté du passage qu'elle explique.
 
-## 11. Vérifier, exporter, dépanner
+## 15. Vérifier, exporter, dépanner
+
+**Avant d'enregistrer**, dix secondes :
+
+- [ ] une seule idée, et le bilan la dit ;
+- [ ] quatre étapes et un bilan au plus, une dizaine de mots par phrase ;
+- [ ] une seule couleur d'accent ;
+- [ ] « Largeur téléphone » cochée : tout se lit ;
+- [ ] « Tester tous les réglages » : aucun échec ;
+- [ ] aucun conseil sous l'éditeur ;
+- [ ] le texte alternatif dit ce que montre la figure ;
+- [ ] les nombres sont vérifiés à la main, une fois.
+
+Les messages de Rasm portent un code, expliqué dans [RASM.md, § 10](RASM.md#10-lire-une-erreur). Pour le reste :
 
 | Message ou défaut | Que faire |
 |---|---|
 | une erreur avec un numéro de ligne | corriger cette ligne ; la dernière figure correcte reste affichée |
 | « option ignorée » | l'option n'est pas connue : vérifier l'orthographe, ou s'en passer |
-| une étiquette s'affiche en code | la commande n'est pas connue des formules : voir la partie 1 |
+| une étiquette s'affiche en code | la commande n'est pas connue des formules : voir la partie 5 |
 | la figure saute quand elle bouge | ajouter `%! vue …` |
 | une étiquette n'est pas exactement où le code la pose | elle a évité un trait ou le bord ; la rapprocher d'un côté libre, ou `%! etiquettes fixes` |
-| l'atelier conseille d'alléger | suivre le conseil : voir « Le budget de clarté », partie 10 |
+| l'atelier conseille d'alléger | suivre le conseil : voir « Le budget de clarté », partie 14 |
 | la figure est lente sur téléphone | baisser `samples`, ou le nombre d'objets des boucles |
 
 L'atelier exporte le code LaTeX complet, avec les paquets et bibliothèques nécessaires. Les
@@ -750,9 +1002,43 @@ raccourcis Mathix (`\solide`, `\arbre`…) y deviennent du TikZ ordinaire.
 Ce qui n'est pas pris en charge : `circuitikz`, la bibliothèque `turtle`, les données lues dans
 un fichier, et le code TeX de bas niveau (`\expandafter`, `\csname`…).
 
+En ligne de commande :
+
+```bash
+node scripts/rasm.mjs figure.rasm --verifie
+```
+
 ```bash
 npm test
 ```
 
 La liste complète des commandes du moteur est dans
 [engines/tikz/README.md](../../engines/tikz/README.md).
+
+## 16. Travailler avec un modèle d'IA
+
+Un modèle d'IA écrit vite et se trompe avec assurance. Deux erreurs sont fréquentes, même quand le code se
+compile : l'image ne dit pas la même chose que la phrase, et les objets se recouvrent. D'où cette méthode :
+
+1. **Décidez vous-même** les réponses aux cinq questions de la partie 3. Le modèle écrit ; il ne choisit pas l'idée.
+2. **Demandez du Rasm**, pas du TikZ : peu de lignes, aucune coordonnée à calculer, donc moins d'erreurs.
+   Joignez le vocabulaire (`node scripts/rasm.mjs --vocabulaire`).
+3. **Collez le programme dans l'atelier.** S'il y a un message, rendez-le au modèle tel quel : il contient la
+   ligne, la faute et la correction. Deux tours suffisent d'habitude ; au troisième, simplifiez la demande.
+4. **Rejouez la figure étape par étape**, phrase contre image.
+5. **Vérifiez les mathématiques.** Le compilateur garantit que la figure se dessine, jamais qu'elle est vraie.
+
+Demande type :
+
+```text
+Écris une figure en Rasm, le langage décrit ci-joint.
+Élèves : 1re année du bac, sciences expérimentales.
+Phrase que l'élève doit pouvoir dire à la fin : « … ».
+Ce qui le bloque : « … ».
+Ce qui bouge : … ; ce qui reste fixe : …
+Au plus 4 étapes et un bilan ; phrases de 10 mots ; une seule couleur d'accent, le bleu.
+Réponds seulement par le programme.
+```
+
+La suite prévue pour ce travail à deux (grammaire, corrections automatiques, banc d'essai) est dans la
+[feuille de route du moteur](../FEUILLE_DE_ROUTE_MOTEUR.md).

@@ -13,6 +13,8 @@ Des figures TikZ qui bougent, dans le navigateur. Le même code se compile dans 
 
 ## Dans ce projet
 
+La plupart des figures nouvelles s'écrivent en **Rasm**, un langage plus court compilé vers ce TikZ (`engines/rust/rasm`, guide : [RASM.md](../../doc/guides/RASM.md)). Le mode d'emploi pour auteurs est [Atelier.md](../../doc/guides/Atelier.md) ; la suite prévue, la [feuille de route](../../doc/FEUILLE_DE_ROUTE_MOTEUR.md).
+
 `npm run build` compile `src/` et `exemples.js` vers `vendor/mathix-tikz/`, chargé par `assets/js/express/` (fiches) et par l'atelier du Studio. Ne modifiez pas `vendor/mathix-tikz/` à la main.
 
 ### Le cœur Rust
@@ -233,7 +235,7 @@ Une courbe `plot` ou `\addplot` reçoit des points en plus là où elle tourne e
 ## Modifier la bibliothèque
 
 Un fichier, un sujet. La pièce centrale est `src/interprete.js`, qui réunit : `etat.js` (variables, mémoire), `textes.js` (étiquettes),
-`styles.js` (options), `points.js` (coordonnées), `chemin.js` (un chemin), `trace.js` (son tracé), `noeuds.js` et `geometrie.js`.
+`styles.js` (options), `points.js` (coordonnées), `chemin.js` (un chemin), `trace.js` (son tracé), `finition.js` (pointes, bouts de trait, accolades), `noeuds.js` et `geometrie.js`.
 `coeur.js` est la porte du cœur Rust. Les schémas sont dans `schemas.js`, `algebre.js`, `etudes.js`, `scenes.js` et `pedagogie.js` ; ce qu'ils partagent, dans `outils-schemas.js`.
 
 1. Modifiez `src/` ou la galerie `exemples.js`.

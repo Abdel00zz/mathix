@@ -276,7 +276,7 @@ point à déplacer. Son titre (`legend`) est une question, ses étapes y répond
 le `% bilan` donne la réponse avec la formule du cours. Deux à quatre étapes suffisent : ce qu'on
 regarde, ce qui change, pourquoi ; puis le bilan. Une figure simple se retient ; une figure chargée se
 regarde sans être comprise : les tests refusent plus de 5 étapes, 6 mouvements par étape, 80 tracés ou une
-phrase de plus de 16 mots ([budget de clarté](Atelier.md#10-le-style-mathix)).
+phrase de plus de 16 mots ([budget de clarté](Atelier.md#14-le-style-mathix)).
 
 Le dessin occupe la largeur ; dessous, **une seule phrase à la fois**, courte (une dizaine de mots). Des
 petits traits disent où l'on en est ; toucher un trait rejoue son étape. Sur le papier, le dessin achevé
@@ -323,7 +323,7 @@ la méthode, un geste à la fois : pour un vecteur, la différence des affixes s
 et des schémas prêts (`\droitegraduee`, `\arbre`, `\chaine`, `\venn`, `\champ`…). Onze d'entre eux montrent un
 raisonnement pas à pas : `\balance` (équation), `\bande` (fraction), `\sauts` (suite), `\pente`, `\lecture`,
 `\antecedents`, `\tableausignes`, `\dichotomie`, `\projete`, `\chasles`, `\trianglerectangle`. Avant de dessiner à la
-main, cherchez-y votre figure : [Atelier.md](Atelier.md#7-schémas) les présente, l'Atelier du Studio en
+main, cherchez-y votre figure : [Atelier.md](Atelier.md#11-schémas) les présente, l'Atelier du Studio en
 donne des modèles animés.
 
 **Gestes d'animation**, dans l'esprit de Manim. Une option TikZ dont la valeur va de 0 (absent) à 1 (en place) :
@@ -414,19 +414,17 @@ page express elle-même, sans progression enregistrée, qui suit la section édi
 Le Studio publie le JSON de la fiche, code TikZ compris : c'est un texte lu par le moteur, jamais
 exécuté comme un script. Les fichiers `figures/<id>.tikz`, eux, sont déployés avec le site.
 
-## 6. Conversion des anciennes fiches
+## 6. Conversion d'une fiche de l'ancien format
 
-`scripts/legacy-to-express.mjs` convertit les fiches de l'ancien format (blocs `definition`,
-`theorem`, `method`, `application`… en LaTeX allégé) :
+Toutes les fiches du dépôt sont au format express ; `tests/revisions_conformes.test.mjs` refuse le retour de l'ancien
+format (blocs `definition`, `theorem`, `method`, `application`… en LaTeX allégé). Pour convertir un fichier
+ancien venu d'ailleurs :
 
 ```
-node scripts/legacy-to-express.mjs --tout            # rapport seul
-node scripts/legacy-to-express.mjs --tout --ecrire   # écrit les fiches et repointe les manifestes
 node scripts/legacy-to-express.mjs ancienne.json sortie.json
 ```
 
-Chaque fiche convertie garde le chemin de sa source dans `origine` : une nouvelle
-conversion repart toujours de l'ancienne fiche, laissée intacte. Correspondance :
+Correspondance :
 1re section d'introduction → accueil (avec le portrait) ; introduction de section →
 une première `idee` sans titre ; définition, propriété, théorème, remarque, exemple, démonstration → `idee` ;
 méthode, « cela permet de », attention, résumé → `cadre` ; `\qst{…}` → énoncé, et une
