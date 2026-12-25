@@ -2,10 +2,11 @@
   "format": "express",
   "version": 1,
   "header": {
-    "title": "Étude des fonctions",
+    "title": "Étude de fonctions",
+    "titleAr": "دراسة الدوال",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "1BAC Sciences Mathématiques"
+    "context": "1re bac Sciences mathématiques"
   },
   "accueil": {
     "intro": [
@@ -20,272 +21,181 @@
       "alt": "Montagnes russes"
     }
   },
+  "lexique": [
+    {
+      "key": "asy",
+      "term": "Asymptote",
+      "arabic": "مقارب",
+      "definition": "Droite dont la courbe s’approche autant qu’on veut, au loin.",
+      "definitionAr": "مستقيم يقترب منه المنحنى بالقدر الذي نريد."
+    },
+    {
+      "key": "infl",
+      "term": "Point d’inflexion",
+      "arabic": "نقطة انعطاف",
+      "definition": "Point où la courbe traverse sa tangente et change de courbure.",
+      "definitionAr": "نقطة يخترق فيها المنحنى مماسه ويتغير فيها تقعره."
+    },
+    {
+      "key": "etude",
+      "term": "Ensemble d’étude",
+      "arabic": "مجموعة الدراسة",
+      "definition": "Partie de $D_f$ qui suffit pour connaître toute la courbe.",
+      "definitionAr": "جزء من مجموعة التعريف يكفي لمعرفة المنحنى كله."
+    }
+  ],
   "sections": [
     {
       "id": "a",
+      "court": "Droites guides",
       "title": "Asymptotes verticales et horizontales",
-      "court": "Asymptotes verticales et horizontales",
+      "titleAr": "المقاربات العمودية والأفقية",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Soit $f$ une fonction numérique, $D_f$ son ensemble de définition et $(\\mathcal{C}_f)$ sa courbe dans un repère $(O;\\overrightarrow{i};\\overrightarrow{j})$. On dit que $(\\mathcal{C}_f)$ admet une \\textbf{branche infinie} quand une coordonnée tend vers $\\pm\\infty$. Les asymptotes verticales et horizontales sont les deux premiers types."
+            "Le long d’une autoroute, les barrières guident les voitures. Certaines courbes ont aussi des droites qui les guident.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "asymptotes",
+              "recit": true,
+              "aspect": 1.0899,
+              "legend": "Quelles droites guident la courbe ?",
+              "alt": "La courbe de 2 + 1/(x − 1) monte le long de x = 1, puis se colle à y = 2"
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Définitions",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
             {
               "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|c|c|c|}\\hline \\textbf{Type} & \\textbf{Condition} & \\textbf{Équation} \\\\\\hline \\text{Asymptote verticale} & \\displaystyle\\lim_{x \\to a^{\\pm}} f(x) = \\pm\\infty & x = a \\\\\\hline \\text{Asymptote horizontale en } +\\infty & \\displaystyle\\lim_{x \\to +\\infty} f(x) = b \\in \\mathbb{R} & y = b \\\\\\hline \\text{Asymptote horizontale en } -\\infty & \\displaystyle\\lim_{x \\to -\\infty} f(x) = b \\in \\mathbb{R} & y = b \\\\\\hline\\end{array}$"
+              "text": "Si $\\displaystyle\\lim_{x\\to a^+}f(x)=\\pm\\infty$ : $\\blank[t1]{x}=a$ est une \\terme{asy}{asymptote} \\blank[t2]{verticale}.",
+              "encadre": true
             },
             {
-              "t": "ul",
-              "items": [
-                "L'asymptote verticale $x = a$ correspond à une valeur \\textbf{exclue} de $D_f$ : la courbe monte ou descend sans limite.",
-                "L'asymptote horizontale $y = b$ signifie que la courbe se rapproche indéfiniment de la droite quand $x \\to \\pm\\infty$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Déterminons les asymptotes de $f(x) = \\displaystyle\\frac{2x}{x-1}$ définie sur $\\mathbb{R}\\setminus\\{1\\}$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "D'abord, cherchons l'asymptote horizontale en factorisant par $x$ :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f(x)",
-                      "=",
-                      "\\frac{2x}{x-1}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\frac{2}{1 - \\frac{1}{x}}"
-                    ]
-                  ]
-                },
-                "Comme $\\displaystyle\\lim_{x \\to +\\infty} \\frac{1}{x} = 0$, on obtient $\\displaystyle\\lim_{x \\to +\\infty} f(x) = \\blank[a1]{2}$.",
-                "La droite $y = 2$ est donc asymptote horizontale en $+\\infty$ (et en $-\\infty$).",
-                "À présent, cherchons l'asymptote verticale au voisinage de $x = 1$ :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\lim_{x \\to 1^+} f(x)",
-                      "=",
-                      "\\frac{2}{0^+} = \\blank[a2]{+\\infty}"
-                    ],
-                    [
-                      "",
-                      "[6pt]\\lim_{x \\to 1^-} f(x)",
-                      "=",
-                      "\\frac{2}{0^-} = \\blank[a3]{-\\infty}"
-                    ]
-                  ]
-                },
-                "La droite $x = 1$ est donc asymptote verticale."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Déterminons les asymptotes de $g(x) = \\displaystyle\\frac{-2}{x-1}$ définie sur $\\mathbb{R}\\setminus\\{1\\}$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "\\textbf{Asymptote verticale :}",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\lim_{x \\to 1^+} g(x)",
-                      "=",
-                      "\\frac{-2}{0^+} = \\blank[a4]{-\\infty}"
-                    ],
-                    [
-                      "",
-                      "[6pt]\\lim_{x \\to 1^-} g(x)",
-                      "=",
-                      "\\frac{-2}{0^-} = \\blank[a5]{+\\infty}"
-                    ]
-                  ]
-                },
-                "La droite $x = 1$ est asymptote verticale.",
-                "\\textbf{Asymptote horizontale :} $\\displaystyle\\lim_{x \\to \\pm\\infty} g(x) = \\blank[a6]{0}$.",
-                "La droite $y = 0$ est asymptote horizontale en $+\\infty$ et en $-\\infty$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Reconnaître le type d’asymptote",
-          "body": [
-            {
               "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|l|l|}\\hline \\textbf{Asymptote verticale} & \\text{Chercher les valeurs } a \\text{ exclues de } D_f \\\\& \\text{puis calculer } \\displaystyle\\lim_{x \\to a^{\\pm}} f(x) \\\\\\hline \\textbf{Asymptote horizontale} & \\text{Calculer } \\displaystyle\\lim_{x \\to \\pm\\infty} f(x) \\\\& \\text{Si le résultat est fini } = b \\text{, alors } y = b \\\\\\hline\\end{array}$"
-            }
+              "text": "Si $\\displaystyle\\lim_{x\\to+\\infty}f(x)=b$ : $\\blank[t3]{y}=b$ est une asymptote \\blank[t4]{horizontale}.",
+              "encadre": true
+            },
+            "De même à gauche de $a$, et en $-\\infty$."
           ]
         },
         {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "Les branches infinies sont de deux natures : les \\textbf{droites asymptotes} (verticale, horizontale, oblique) et les \\textbf{branches paraboliques}. On les détermine à partir des limites de $f$ aux bornes de $D_f$."
+          "type": "application",
+          "enonce": [
+            "\\mot{determiner}{Déterminer} les asymptotes de la courbe de $f(x)=\\dfrac{3x-1}{x+2}$."
+          ],
+          "but": "نحسب النهايات عند محدات مجموعة التعريف.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Chercher près de $-2$",
+              "body": [
+                "Le numérateur tend vers $\\blank[t5]{-7}$ et le dénominateur tend vers $0$ : la limite est infinie."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Chercher à l’infini",
+              "body": [
+                "$\\displaystyle\\lim_{x\\to\\pm\\infty}f(x)=\\displaystyle\\lim_{x\\to\\pm\\infty}\\dfrac{3x}{\\blank[t6]{x}}=3$",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$x=-2$ et $y=3$"
+                  ]
+                }
+              ]
+            }
           ]
         }
       ]
     },
     {
       "id": "b",
+      "court": "Droite oblique",
       "title": "Asymptote oblique",
-      "court": "Asymptote oblique",
+      "titleAr": "المقارب المائل",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "L'asymptote horizontale n'existe que si $f(x)$ tend vers un réel fini. Quand $f(x) \\to \\pm\\infty$, la courbe peut néanmoins se rapprocher d'une droite non horizontale $y = ax+b$ : c'est l'asymptote oblique. Ce cas apparaît typiquement pour les fractions rationnelles dont le degré du numérateur dépasse d'une unité celui du dénominateur."
+            "Deux routes se rapprochent sans jamais se confondre. Leur écart en dit plus que leur forme.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "oblique",
+              "recit": true,
+              "aspect": 1.4143,
+              "legend": "Que devient l’écart entre la courbe et la droite ?",
+              "alt": "L’écart entre la courbe et la droite d’équation y = x/2 + 1 diminue quand x grandit"
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Définition d’une asymptote oblique",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
-            "Si $\\displaystyle\\lim_{x \\to +\\infty}\\bigl(f(x) - (ax+b)\\bigr) = \\blank[b1]{0}$, la droite $y = ax+b$ est \\textbf{asymptote oblique} à $(\\mathcal{C}_f)$ en $+\\infty$.",
-            "La distance verticale entre la courbe et la droite tend vers zéro."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Calcul des coefficients $a$ et $b$",
-          "body": [
-            "On procède en deux étapes :",
+            "Soit $a\\ne0$. La droite $y=ax+b$ est asymptote en $+\\infty$ si :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{a = \\lim_{x \\to +\\infty} \\frac{f(x)}{\\blank[b2]{x}}} \\qquad (a \\in \\mathbb{R},\\; a \\neq 0)$"
-            },
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{b = \\lim_{x \\to +\\infty}\\bigl(f(x) - \\blank[b3]{ax}\\bigr)} \\qquad (b \\in \\mathbb{R})$"
-            },
-            {
-              "t": "ul",
-              "items": [
-                "Si $a = 0$ : pas d'asymptote oblique (peut-être horizontale ou branche parabolique).",
-                "Si $b = \\pm\\infty$ : pas d'asymptote oblique (branche parabolique de direction $y = ax$)."
-              ]
+              "text": "$\\displaystyle\\lim_{x\\to+\\infty}\\bigl[f(x)\\blank[t7]{-}(ax+b)\\bigr]=\\blank[t8]{0}$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "cadre",
-          "title": "Méthode : Déterminer l’asymptote par division euclidienne",
+          "title": "Méthode : trouver $a$ et $b$",
+          "titleAr": "تحديد $a$ و $b$",
           "body": [
-            "Pour une fraction rationnelle $f(x) = \\displaystyle\\frac{P(x)}{Q(x)}$ avec $\\deg P = \\deg Q + 1$ :",
             {
-              "t": "ol",
-              "items": [
-                "Effectuer la division euclidienne : $P(x) = Q(x) \\cdot (ax+b) + R(x)$.",
-                "On obtient $f(x) = ax + b + \\displaystyle\\frac{R(x)}{Q(x)}$.",
-                "Comme $\\deg R < \\deg Q$, on a $\\displaystyle\\lim_{x \\to \\pm\\infty} \\frac{R(x)}{Q(x)} = 0$.",
-                "La droite $y = \\blank[b4]{ax + b}$ est l'asymptote oblique."
+              "t": "eq",
+              "text": "$a=\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{f(x)}{\\blank[t9]{x}}$, puis $b=\\displaystyle\\lim_{x\\to+\\infty}\\bigl[f(x)-ax\\bigr]$",
+              "encadre": true
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "ecart",
+              "recit": true,
+              "aspect": 1.4857,
+              "legend": "Que dit le signe de l’écart ?",
+              "alt": "La région entre la courbe et la droite est coloriée ; l’écart est positif à droite et négatif à gauche"
+            },
+            "Le signe de $f(x)-(ax+b)$ donne la \\textbf{position} de la courbe."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=\\dfrac{x^2-2x+3}{x+1}$. \\mot{montrer}{Montrer que} $y=x-3$ est asymptote, puis étudier la position."
+          ],
+          "but": "نحسب الفرق ثم ندرس إشارته.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Calculer l’écart",
+              "body": [
+                "$f(x)-(x-3)=\\dfrac{x^2-2x+3-(x-3)(x+1)}{x+1}=\\dfrac{\\blank[t10]{6}}{x+1}$",
+                "Il tend vers $0$ en $+\\infty$ et en $-\\infty$."
               ]
             },
-            "Le reste $\\displaystyle\\frac{R(x)}{Q(x)}$ donne la \\textbf{position relative} de la courbe par rapport à l'asymptote."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Déterminons \\textbf{l'asymptote oblique} de $f(x) = \\displaystyle\\frac{2x^2+3x-1}{x+2}$ définie sur $\\mathbb{R}\\setminus\\{-2\\}$."
-          ],
-          "etapes": [
             {
               "q": 0,
+              "titre": "Étudier le signe",
               "body": [
-                "Effectuons la division euclidienne de $2x^2+3x-1$ par $x+2$ :",
+                "L’écart a le signe de $\\blank[t11]{x+1}$.",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "2x^2+3x-1",
-                      "=",
-                      "(x+2)(\\blank[b5]{2x-1}) + 1"
-                    ]
-                  ]
-                },
-                "On en déduit :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f(x)",
-                      "=",
-                      "2x-1 + \\frac{1}{x+2}"
-                    ]
-                  ]
-                },
-                "Or $\\displaystyle\\lim_{x \\to \\pm\\infty}\\frac{1}{x+2} = 0$, donc la droite $y = 2x-1$ est asymptote oblique.",
-                "\\textbf{Position relative.} Le signe de $f(x)-(2x-1) = \\displaystyle\\frac{1}{x+2}$ :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\begin{array}{|c|lcccr|}\\hline x & -\\infty & & -2 & & +\\infty \\\\\\hline f(x)-(2x-1) & & - & || & + & \\\\\\hline \\text{Position} & & (\\mathcal{C}_f) \\text{ sous } \\Delta & || & (\\mathcal{C}_f) \\text{ au-dessus } \\Delta & \\\\\\hline\\end{array}$"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Déterminons \\textbf{l'asymptote oblique} de $g(x) = \\displaystyle\\frac{x^2 - 3x + 5}{x - 1}$ définie sur $\\mathbb{R}\\setminus\\{1\\}$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Division euclidienne :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "x^2 - 3x + 5",
-                      "=",
-                      "(x - 1)(x - 2) + 3"
-                    ]
-                  ]
-                },
-                "On obtient : $g(x) = x - 2 + \\displaystyle\\frac{3}{x - 1}$.",
-                "Comme $\\displaystyle\\lim_{x \\to \\pm\\infty} \\frac{3}{x-1} = 0$, la droite $y = x - 2$ est asymptote oblique.",
-                "\\textbf{Position relative :} $g(x) - (x-2) = \\displaystyle\\frac{3}{x-1}$.",
-                {
-                  "t": "ul",
-                  "items": [
-                    "Si $x > 1$ : $\\displaystyle\\frac{3}{x-1} > 0$, donc $(\\mathcal{C}_g)$ est \\textbf{au-dessus} de l'asymptote.",
-                    "Si $x < 1$ : $\\displaystyle\\frac{3}{x-1} < 0$, donc $(\\mathcal{C}_g)$ est \\textbf{en-dessous} de l'asymptote."
+                  "t": "resultat",
+                  "parts": [
+                    "Au-dessus si $x>-1$",
+                    "en dessous si $x\\lt-1$"
                   ]
                 }
               ]
@@ -296,67 +206,54 @@
     },
     {
       "id": "c",
+      "court": "Sans asymptote",
       "title": "Branches paraboliques",
-      "court": "Branches paraboliques",
+      "titleAr": "الفروع الشلجمية",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Quand $f(x) \\to \\pm\\infty$ et qu'il n'y a ni asymptote horizontale ni oblique, la courbe s'écarte de toute droite : c'est une branche parabolique. Sa direction se détermine en calculant $\\displaystyle\\lim \\frac{f(x)}{x}$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Direction d’une branche parabolique",
-          "body": [
-            "On suppose $\\displaystyle\\lim_{x \\to +\\infty} f(x) = \\pm\\infty$. On calcule $a = \\displaystyle\\lim_{x \\to +\\infty} \\frac{f(x)}{x}$ :",
+            "Toutes les courbes n’ont pas une droite pour guide. De très loin, elles prennent quand même une direction.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|c|c|}\\hline \\textbf{Valeur de } a & \\textbf{Résultat} \\\\\\hline a = \\pm\\infty & \\text{Branche parabolique de direction } (Oy) \\\\\\hline a = 0 & \\text{Branche parabolique de direction } (Ox) \\\\\\hline a \\in \\mathbb{R}^* \\text{ et } \\lim(f(x)-ax) = \\pm\\infty & \\text{Branche parabolique de direction } y = ax \\\\\\hline a \\in \\mathbb{R}^* \\text{ et } \\lim(f(x)-ax) = b \\in \\mathbb{R} & \\text{Asymptote oblique } y = ax + b \\\\\\hline\\end{array}$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "branches",
+              "recit": true,
+              "aspect": 1.012,
+              "legend": "Quelle direction prend chaque courbe ?",
+              "alt": "Trois courbes vues de plus en plus loin : elles prennent trois directions différentes"
             }
           ]
         },
         {
-          "type": "idee",
-          "title": "Étude des branches infinies : tableau de synthèse",
+          "type": "cadre",
+          "title": "Méthode : chercher la limite de $\\dfrac{f(x)}x$",
+          "titleAr": "البحث عن نهاية $\\dfrac{f(x)}x$",
           "body": [
-            "On suppose $\\displaystyle\\lim f(x) = \\pm\\infty$ et on procède par étapes :",
+            "On suppose que $f(x)$ tend vers l’infini en $+\\infty$.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{l}\\displaystyle\\lim \\frac{f(x)}{x} = a \\\\[10pt]\\begin{cases}a = \\pm\\infty & \\longrightarrow \\text{ branche parabolique direction } (Oy) \\\\[6pt]a = 0 & \\longrightarrow \\text{ branche parabolique direction } (Ox) \\\\[6pt]a \\in \\mathbb{R}^* & \\longrightarrow \\text{ on calcule } \\displaystyle\\lim(f(x)-ax) = b \\\\& \\quad\\begin{cases}b \\in \\mathbb{R} & \\longrightarrow \\text{ asymptote oblique } y = ax+b \\\\b = \\pm\\infty & \\longrightarrow \\text{ branche parabolique dir. } y = ax\\end{cases}\\end{cases}\\end{array}$"
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Déterminons \\textbf{la nature} de la branche infinie de $f(x) = 2x^3 - x$ en $+\\infty$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "D'abord, $\\displaystyle\\lim_{x \\to +\\infty} f(x) = +\\infty$.",
-                "Calculons :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\frac{f(x)}{x}",
-                      "=",
-                      "\\frac{2x^3 - x}{x}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "2x^2 - 1"
-                    ]
-                  ]
-                },
-                "Comme $\\displaystyle\\lim_{x \\to +\\infty} (2x^2 - 1) = \\blank[c1]{+\\infty}$, la courbe admet une branche parabolique de direction $(Oy)$ en $+\\infty$."
+              "t": "table",
+              "rows": [
+                [
+                  "$\\pm\\infty$",
+                  "parabolique, direction $\\blank[t12]{(Oy)}$"
+                ],
+                [
+                  "$0$",
+                  "parabolique, direction $\\blank[t13]{(Ox)}$"
+                ],
+                [
+                  "$a\\ne0$ et $f(x)-ax\\to b$",
+                  "asymptote $y=ax+b$"
+                ],
+                [
+                  "$a\\ne0$ et $f(x)-ax\\to\\pm\\infty$",
+                  "parabolique, direction $y=\\blank[t14]{ax}$"
+                ]
+              ],
+              "head": [
+                "limite de $\\dfrac{f(x)}x$",
+                "branche infinie"
               ]
             }
           ]
@@ -364,470 +261,186 @@
         {
           "type": "application",
           "enonce": [
-            "Déterminons \\textbf{la nature} de la branche infinie de $f(x) = \\sqrt{3x+2}$ en $+\\infty$."
+            "\\mot{etudier}{Étudier} la branche infinie en $+\\infty$ de $f(x)=2x-\\sqrt x$."
           ],
+          "but": "نحسب نهاية الخارج ثم نهاية الفرق.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Calculer la limite du quotient",
               "body": [
-                "D'abord, $\\displaystyle\\lim_{x \\to +\\infty} f(x) = +\\infty$. Calculons :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\frac{f(x)}{x}",
-                      "=",
-                      "\\frac{\\sqrt{3x+2}}{x}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\sqrt{\\frac{3x+2}{x^2}}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\sqrt{\\frac{3}{x}+\\frac{2}{x^2}}"
-                    ]
-                  ]
-                },
-                "Comme $\\displaystyle\\lim_{x \\to +\\infty} \\left(\\frac{3}{x}+\\frac{2}{x^2}\\right) = 0$, on obtient $a = \\blank[c2]{0}$.",
-                "La courbe admet une branche parabolique de direction $(Ox)$ en $+\\infty$."
+                "$\\dfrac{f(x)}x=2-\\dfrac1{\\blank[t15]{\\sqrt x}}$, qui tend vers $2$."
               ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Déterminons \\textbf{la nature} de la branche infinie de $f(x) = x + \\sqrt{x}$ en $+\\infty$."
-          ],
-          "etapes": [
+            },
             {
               "q": 0,
+              "titre": "Calculer la limite de la différence",
               "body": [
-                "D'abord, $\\displaystyle\\lim_{x \\to +\\infty} f(x) = +\\infty$. Calculons :",
+                "$f(x)-2x=\\blank[t16]{-}\\sqrt x$, qui tend vers $-\\infty$.",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\frac{f(x)}{x}",
-                      "=",
-                      "1 + \\frac{1}{\\sqrt{x}}"
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "Branche parabolique de direction $y=2x$"
                   ]
-                },
-                "On obtient $a = \\blank[c3]{1}$. Passons à la deuxième étape :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f(x) - ax",
-                      "=",
-                      "f(x) - x"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\sqrt{x}"
-                    ]
-                  ]
-                },
-                "Comme $\\displaystyle\\lim_{x \\to +\\infty} \\sqrt{x} = +\\infty$, la limite $b$ est infinie.",
-                "Il n'y a pas d'asymptote oblique, mais une branche parabolique de direction $y = \\blank[c4]{x}$."
+                }
               ]
             }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "Il faut d'abord vérifier que $\\displaystyle\\lim f(x) = \\pm\\infty$ avant d'entamer la procédure. Si $f(x)$ tend vers un réel fini, c'est une asymptote \\textbf{horizontale} et non une branche parabolique."
           ]
         }
       ]
     },
     {
       "id": "d",
-      "title": "Concavité et points d’inflexion",
-      "court": "Concavité et points d’inflexion",
+      "court": "Symétries",
+      "title": "Axe et centre de symétrie",
+      "titleAr": "محور ومركز تماثل",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Les asymptotes décrivent le comportement à l'infini. La concavité décrit la \\textbf{forme locale} de la courbe : tourne-t-elle vers le haut ou vers le bas ? Le signe de $f''$ répond à cette question."
+            "Un papillon se plie en deux parties égales. Une carte à jouer se retourne d’un demi-tour. Une courbe peut faire les deux.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "pliage",
+              "recit": true,
+              "aspect": 1.5789,
+              "legend": "Que se passe-t-il quand on plie la feuille ?",
+              "alt": "On plie la feuille le long de la droite x = 3 et la courbe se superpose à elle-même"
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Définitions",
+          "title": "Axe de symétrie",
+          "titleAr": "محور تماثل",
           "body": [
-            "Soit $f$ deux fois dérivable sur un intervalle $I$.",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|c|c|c|}\\hline \\textbf{Notion} & \\textbf{Signe de } f'' & \\textbf{Position par rapport aux tangentes} \\\\\\hline \\text{Convexe} & f''(x) \\geq 0 & (\\mathcal{C}_f) \\text{ au-dessus de ses } \\text{tangentes} \\\\\\hline \\text{Concave} & f''(x) \\leq 0 & (\\mathcal{C}_f) \\text{ en-dessous de ses } \\text{tangentes} \\\\\\hline \\text{Point d'inflexion} & f''(a) = 0 \\text{ avec changement} & \\text{La tangente } \\text{traverse} \\text{ la courbe} \\\\\\hline\\end{array}$"
+              "text": "$x=a$ est un axe de la courbe si $f(2a-x)=\\blank[t17]{f(x)}$ pour tout $x$ de $D_f$.",
+              "encadre": true
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "demitour",
+              "recit": true,
+              "aspect": 1.0135,
+              "legend": "Que donne un demi-tour autour de $\\Omega$ ?",
+              "alt": "La moitié droite de la courbe tourne d’un demi-tour et donne la moitié gauche"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Concavité et signe de $f^{\\prime\\prime}$",
+          "title": "Centre de symétrie",
+          "titleAr": "مركز تماثل",
           "body": [
-            "Pour $f$ deux fois dérivable sur $I$ :",
             {
-              "t": "ul",
-              "items": [
-                "$f''(x) \\geq 0$ sur $I$ : $(\\mathcal{C}_f)$ est \\blank[d1]{convexe} sur $I$ (\\emph{creux vers le haut}).",
-                "$f''(x) \\leq 0$ sur $I$ : $(\\mathcal{C}_f)$ est \\blank[d2]{concave} sur $I$ (\\emph{creux vers le bas}).",
-                "Si $f''(a) = 0$ et $f''$ \\textbf{change de signe} en $a$ : le point $A(a\\,;\\, f(a))$ est un \\textbf{point d'inflexion}."
+              "t": "eq",
+              "text": "$\\Omega(a\\,;b)$ est un centre si $f(2a-x)+f(x)=\\blank[t18]{2b}$ pour tout $x$ de $D_f$.",
+              "encadre": true
+            },
+            "Dans les deux cas, $2a-x$ doit rester dans $D_f$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{montrer}{Montrer que} $\\Omega(2\\,;3)$ est un centre de symétrie de la courbe de $f(x)=x+1-\\dfrac4{x-2}$."
+          ],
+          "but": "نحسب $f(4-x)+f(x)$.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Calculer $f(4-x)$",
+              "body": [
+                "$f(4-x)=5-x-\\dfrac4{2-x}=5-x\\blank[t19]{+}\\dfrac4{x-2}$"
               ]
             },
-            "Au point d'inflexion, la tangente traverse la courbe. De plus, $f'(a)$ est un \\textbf{extremum} de $f'$ (et non de $f$)."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Étudions \\textbf{la concavité} de $f(x) = x^3 - 3x^2 + x + 4$ et déterminons ses points d'inflexion."
-          ],
-          "etapes": [
             {
               "q": 0,
+              "titre": "Additionner",
               "body": [
-                "D'abord, calculons les dérivées :",
+                "Les deux fractions s’annulent. Il reste $5-x+x+\\blank[t20]{1}$.",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f'(x)",
-                      "=",
-                      "3x^2 - 6x + 1"
-                    ],
-                    [
-                      "",
-                      "f''(x)",
-                      "=",
-                      "6x - 6"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "6(x - \\blank[d3]{1})"
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "$f(4-x)+f(x)=6=2\\times3$"
                   ]
-                },
-                "Étudions le signe de $f''(x)$ :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\begin{array}{|c|lcccr|}\\hline x & -\\infty & & 1 & & +\\infty \\\\\\hline f''(x) & & - & 0 & + & \\\\\\hline \\text{Concavité} & & \\text{Concave} & \\text{Inflexion} & \\text{Convexe} & \\\\\\hline\\end{array}$"
-                },
-                "$f''$ s'annule en $x = 1$ et change de signe.",
-                "Calculons : $f(1) = 1 - 3 + 1 + 4 = \\blank[d4]{3}$.",
-                "Le point $A(1\\,;\\, 3)$ est un point d'inflexion de $(\\mathcal{C}_f)$."
+                }
               ]
             }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Étudions \\textbf{la concavité} de $f(x) = x^4 - 2x^3$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Calculons la dérivée seconde :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f'(x)",
-                      "=",
-                      "4x^3 - 6x^2"
-                    ],
-                    [
-                      "",
-                      "f''(x)",
-                      "=",
-                      "12x^2 - 12x"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "12x(x - 1)"
-                    ]
-                  ]
-                },
-                "$f''(x) = 0$ pour $x = 0$ ou $x = 1$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\begin{array}{|c|ccccccc|}\\hline x & -\\infty & & 0 & & 1 & & +\\infty \\\\\\hline f''(x) & & + & 0 & - & 0 & + & \\\\\\hline \\text{Concavité} & & \\text{Convexe} & \\text{Inflexion} & \\text{Concave} & \\text{Inflexion} & \\text{Convexe} & \\\\\\hline\\end{array}$"
-                },
-                "Ordonnées : $f(0) = 0$ et $f(1) = 1 - 2 = \\blank[d5]{-1}$.",
-                "Les points d'inflexion sont $A(0\\,;\\, 0)$ et $B(1\\,;\\, -1)$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "$f''(a) = 0$ \\textbf{ne suffit pas} pour conclure ! Il faut vérifier que $f''$ \\textbf{change de signe} en $a$.",
-            "\\textbf{Contre-exemple :} $f(x) = x^4$. On a $f''(x) = 12x^2 \\geq 0$ partout. Bien que $f''(0) = 0$, la dérivée seconde ne change pas de signe : pas de point d'inflexion, et la courbe est convexe sur $\\mathbb{R}$."
           ]
         }
       ]
     },
     {
       "id": "e",
-      "title": "Éléments de symétrie d'une courbe",
-      "court": "Éléments de symétrie d'une courbe",
+      "court": "Périodicité",
+      "title": "Périodicité et ensemble d’étude",
+      "titleAr": "الدورية ومجموعة الدراسة",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Après les branches infinies et la concavité, on cherche une éventuelle symétrie. Si elle existe, on réduit l'étude de moitié : on étudie $f$ sur une partie de $D_f$, puis on complète $(\\mathcal{C}_f)$ par symétrie."
+            "Pour carreler une salle, on dessine un seul carreau. Le reste se recopie.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "periodique",
+              "recit": true,
+              "aspect": 1.8,
+              "legend": "Quel morceau suffit pour tout dessiner ?",
+              "alt": "On trace la courbe sur un petit intervalle, on fait un demi-tour, puis on recopie le motif"
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Centre de symétrie",
+          "title": "Règle",
+          "titleAr": "قاعدة",
           "body": [
-            "Le point $\\Omega(a\\,;\\,b)$ est centre de symétrie de $(\\mathcal{C}_f)$ si, pour tout $x$ tel que $a+x \\in D_f$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\begin{cases}a - x \\in D_f \\\\f(a+x) + f(a-x) = \\blank[e1]{2b}\\end{cases}}$"
+              "text": "$f$ est périodique de période $T$ si $f(x+T)=\\blank[t21]{f(x)}$ pour tout $x$ de $D_f$.",
+              "encadre": true
             },
-            "\\textbf{Cas particulier :} si $f$ est \\textbf{impaire} ($f(-x) = -f(x)$), alors $O(0\\,;\\,0)$ est centre de symétrie."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Axe de symétrie",
-          "body": [
-            "La droite $x = a$ est axe de symétrie de $(\\mathcal{C}_f)$ si, pour tout $x$ tel que $a+x \\in D_f$ :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\begin{cases}a - x \\in D_f \\\\f(a+x) = \\blank[e2]{f(a-x)}\\end{cases}}$"
+              "t": "ul",
+              "items": [
+                "Période $T$ : on étudie $f$ sur un intervalle de longueur $\\blank[t22]{T}$.",
+                "Paire ou impaire : on garde seulement la \\blank[t23]{moitié} de cet intervalle."
+              ]
             },
-            "\\textbf{Cas particulier :} si $f$ est \\textbf{paire} ($f(-x) = f(x)$), alors $(Oy)$ est axe de symétrie."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Cas particuliers usuels",
-          "body": [
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|l|l|}\\hline \\textbf{Type de fonction} & \\textbf{Symétrie} \\\\\\hline f \\text{ paire : } f(-x) = f(x) & \\text{Axe } (Oy) \\\\\\hline f \\text{ impaire : } f(-x) = -f(x) & \\text{Centre } O(0\\,;\\,0) \\\\\\hline \\text{Homographique } \\displaystyle\\frac{ax+b}{cx+d} & \\text{Centre } \\Omega\\!\\left(\\frac{-d}{c}\\,;\\,\\frac{a}{c}\\right) \\\\\\hline \\text{Trinôme } ax^2+bx+c & \\text{Axe } x = \\frac{-b}{2a} \\\\\\hline\\end{array}$"
-            }
+            "Ce qui reste est l’\\terme{etude}{ensemble d’étude}."
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Montrons que $\\Omega(-1\\,;\\, 1)$ est \\mot{centre}{centre de symétrie} de la courbe de $f(x) = \\displaystyle\\frac{x}{x+1}$."
+            "\\mot{determiner}{Déterminer} un ensemble d’étude de $f(x)=\\sin^2x-2\\cos x$."
           ],
+          "but": "ندرس الدورية ثم الزوجية.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Chercher une période",
               "body": [
-                "On pose $a = -1$, $b = 1$. Vérifions $f(-1+x) + f(-1-x) = 2$.",
-                "D'abord, calculons $f(-1+x)$ :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f(-1+x)",
-                      "=",
-                      "\\frac{-1+x}{(-1+x)+1}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\frac{x-1}{x}"
-                    ]
-                  ]
-                },
-                "Ensuite, calculons $f(-1-x)$ :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f(-1-x)",
-                      "=",
-                      "\\frac{-1-x}{(-1-x)+1}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\frac{-(x+1)}{-x}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\frac{x+1}{x}"
-                    ]
-                  ]
-                },
-                "La somme vaut :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f(-1+x) + f(-1-x)",
-                      "=",
-                      "\\frac{x-1}{x} + \\frac{x+1}{x}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\frac{2x}{x}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[e3]{2}"
-                    ]
-                  ]
-                },
-                "On trouve $2b = 2$. Donc $\\Omega(-1\\,;\\, 1)$ est centre de symétrie."
+                "$\\sin$ et $\\cos$ ont pour période $\\blank[t24]{2\\pi}$, donc $f$ aussi. On garde $[-\\pi\\,;\\pi]$."
               ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Vérifions que $x = \\frac{1}{3}$ est \\mot{axe}{axe de symétrie} de $(\\mathcal{C}_f)$ pour $f(x) = 3x^2-2x+5$."
-          ],
-          "etapes": [
+            },
             {
               "q": 0,
+              "titre": "Chercher la parité",
               "body": [
-                "Posons $a = \\frac{1}{3}$. Vérifions $f(a+x) = f(a-x)$.",
-                "Calculons $f\\!\\left(\\frac{1}{3}+x\\right)$ :",
+                "$f(-x)=(-\\sin x)^2-2\\cos x=f(x)$ : $f$ est \\blank[t25]{paire}.",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f\\!\\left(\\frac{1}{3}+x\\right)",
-                      "=",
-                      "3\\left(\\frac{1}{3}+x\\right)^2 - 2\\left(\\frac{1}{3}+x\\right)+5"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "3\\left(\\frac{1}{9}+\\frac{2x}{3}+x^2\\right) - \\frac{2}{3}-2x+5"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\frac{1}{3}+2x+3x^2-\\frac{2}{3}-2x+5"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "3x^2+\\frac{14}{3}"
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "On étudie $f$ sur $[0\\,;\\pi]$"
                   ]
-                },
-                "Calculons $f\\!\\left(\\frac{1}{3}-x\\right)$ :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f\\!\\left(\\frac{1}{3}-x\\right)",
-                      "=",
-                      "3\\left(\\frac{1}{3}-x\\right)^2 - 2\\left(\\frac{1}{3}-x\\right)+5"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\frac{1}{3}-2x+3x^2-\\frac{2}{3}+2x+5"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[e4]{3x^2+\\frac{14}{3}}"
-                    ]
-                  ]
-                },
-                "Les expressions sont égales : $x = \\frac{1}{3}$ est bien axe de symétrie."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Montrons que $f(x) = x^3 + x$ est \\mot{impaire}{impaire} et interprétons."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f(-x)",
-                      "=",
-                      "(-x)^3 + (-x)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "-x^3 - x"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "-(x^3 + x)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[e5]{-f(x)}"
-                    ]
-                  ]
-                },
-                "$f(-x) = -f(x)$ pour tout $x \\in \\mathbb{R}$ : $f$ est impaire.",
-                "Géométriquement, $O(0\\,;\\,0)$ est centre de symétrie de $(\\mathcal{C}_f)$."
+                }
               ]
             }
           ]
@@ -836,39 +449,202 @@
     },
     {
       "id": "f",
-      "title": "Plan d’étude et construction de la courbe",
-      "court": "Plan d’étude et construction de la courbe",
+      "court": "Concavité",
+      "title": "Concavité et points d’inflexion",
+      "titleAr": "التقعر ونقط الانعطاف",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "La construction de $(\\mathcal{C}_f)$ est l'aboutissement de toute l'étude. On rassemble les informations recueillies — asymptotes, concavité, symétrie, points remarquables — pour tracer la courbe complète."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Mener l’étude d’une fonction",
-          "body": [
+            "Sur un vélo, on tourne à gauche, puis à droite. Entre les deux, le guidon est droit un court instant.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|c|l|}\\hline \\textbf{Étape} & \\textbf{Action} \\\\\\hline 1 & \\text{Déterminer le domaine de définition } D_f \\\\\\hline 2 & \\text{Chercher une symétrie : parité, centre ou axe} \\\\\\hline 3 & \\text{Limites aux bornes} \\to \\text{branches infinies (AV, AH, AO, BP)} \\\\\\hline 4 & \\text{Calculer } f' \\to \\text{tableau de } \\text{variations} \\\\\\hline 5 & \\text{Signe de } f'' \\to \\text{concavité et points d'} \\text{inflexion} \\\\\\hline 6 & \\text{Placer les points remarquables et tracer} \\\\\\hline\\end{array}$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "courbure",
+              "recit": true,
+              "aspect": 1.029,
+              "legend": "De quel côté de la tangente est la courbe ?",
+              "alt": "La tangente glisse : la courbe est d’abord dessous, puis au-dessus"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Éléments à placer sur le graphique",
+          "title": "Théorème",
+          "titleAr": "مبرهنة",
+          "body": [
+            "Soit $f$ deux fois dérivable sur un intervalle $I$.",
+            {
+              "t": "ul",
+              "items": [
+                "$f''\\ge0$ sur $I$ : la courbe est \\blank[t26]{convexe}, au-dessus de ses tangentes.",
+                "$f''\\le0$ sur $I$ : la courbe est \\blank[t27]{concave}, au-dessous."
+              ]
+            },
+            {
+              "t": "eq",
+              "text": "Si $f''$ s’annule en $a$ en changeant de \\blank[t28]{signe}, le point d’abscisse $a$ est un \\terme{infl}{point d’inflexion}.",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{etudier}{Étudier} la concavité de la courbe de $f(x)=x^4-x^3$."
+          ],
+          "but": "ندرس إشارة المشتقة الثانية.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Dériver deux fois",
+              "body": [
+                "$f'(x)=4x^3-3x^2$ et $f''(x)=12x^2-6x=6x(\\blank[t29]{2x-1})$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Étudier le signe",
+              "body": [
+                "$f''(x)$ est négatif entre \\blank[t30]{$0$} et $\\dfrac12$, positif ailleurs.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "Deux points d’inflexion, d’abscisses $0$ et $\\dfrac12$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "$f''(a)=0$ ne suffit pas. Pour $f(x)=x^4$, $f''(0)=0$ sans point d’inflexion."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "court": "Plan d’étude",
+      "title": "Plan d’étude et construction de la courbe",
+      "titleAr": "تصميم الدراسة وإنشاء المنحنى",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Un tableau de variations est une recette. Chaque flèche devient un morceau de courbe.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "tableau",
+              "recit": true,
+              "aspect": 1.1034,
+              "legend": "Comment passer du tableau à la courbe ?",
+              "alt": "On place les extremums, puis chaque flèche du tableau devient un morceau de courbe"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : étudier une fonction",
+          "titleAr": "دراسة دالة",
           "body": [
             {
               "t": "ul",
               "items": [
-                "Le repère et l'élément de symétrie s'il existe.",
-                "Les \\textbf{asymptotes} (verticales, horizontales, obliques) avec positions relatives.",
-                "Les \\textbf{extremums} : maxima et minima locaux.",
-                "Les \\textbf{zéros} de $f$ (intersections avec l'axe des abscisses) et $f(0)$.",
-                "Les \\textbf{points d'inflexion} et les tangentes en ces points.",
-                "Les \\textbf{branches paraboliques} avec leurs directions."
+                "Ensemble de définition, puis parité et \\blank[t31]{période}.",
+                "\\blank[t32]{Limites} aux bornes et branches infinies.",
+                "Dérivée, signe, tableau de \\blank[t33]{variations}.",
+                "Concavité, si elle est demandée.",
+                "Tracé : droites, puis points et tangentes, puis courbe."
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "hyperbole",
+              "recit": true,
+              "aspect": 0.9792,
+              "legend": "Dans quel ordre tracer ?",
+              "alt": "On trace les asymptotes, puis les extremums, puis une branche ; un demi-tour donne l’autre"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{etudier}{Étudier} $f(x)=\\dfrac{x^2-3x+6}{x-1}$, qui s’écrit aussi $x-2+\\dfrac4{x-1}$."
+          ],
+          "but": "نتبع مراحل التصميم.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Trouver les droites guides",
+              "body": [
+                "$x=1$ est asymptote \\blank[t34]{verticale}, et $y=x-2$ est asymptote oblique."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Dériver",
+              "body": [
+                "$f'(x)=1-\\dfrac4{(x-1)^2}=\\dfrac{(x+1)(x\\blank[t35]{-}3)}{(x-1)^2}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Dresser le tableau",
+              "body": [
+                "$f$ croît jusqu’en $-1$. Elle décroît sur $[-1\\,;1[$ et sur $]1\\,;3]$, puis elle croît.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "Maximum relatif $f(-1)=-5$",
+                    "minimum relatif $f(3)=3$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "court": "Avec une racine",
+      "title": "Fonctions avec une racine carrée",
+      "titleAr": "دوال تحتوي على جذر مربع",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Une racine n’existe que sur une partie de $\\mathbb R$. Au bord, la courbe démarre souvent à la verticale.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "racine",
+              "recit": true,
+              "aspect": 1.5738,
+              "legend": "Comment la courbe démarre-t-elle ?",
+              "alt": "La courbe part de deux points de l’axe, avec deux demi-tangentes verticales, et possède un axe de symétrie"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : trois points à surveiller",
+          "titleAr": "ثلاث نقط للمراقبة",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "L’ensemble de définition : ce qui est sous la racine doit être \\blank[t36]{positif}.",
+                "Le bord : on calcule la limite du \\blank[t37]{taux} d’accroissement.",
+                "L’infini : $\\sqrt{x^2}=\\blank[t38]{|x|}$."
               ]
             }
           ]
@@ -876,79 +652,111 @@
         {
           "type": "application",
           "enonce": [
-            "\\textbf{Réalisons l'étude complète de} $h(x) = 3+\\displaystyle\\frac{x+5}{(x+2)^2}$ définie sur $\\mathbb{R}\\setminus\\{-2\\}$."
+            "Soit $f(x)=\\sqrt{x^2-1}$. \\mot{etudier}{Étudier} la dérivabilité à droite de $1$, puis la branche en $+\\infty$."
           ],
+          "but": "نحسب معدل التغير ثم نهاية الفرق.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Étudier le bord",
               "body": [
-                "\\textbf{Branches infinies.}",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\lim_{x \\to -2} h(x)",
-                      "=",
-                      "3 + \\frac{3}{0^+} = \\blank[f1]{+\\infty}"
-                    ]
-                  ]
-                },
-                "La droite $x = -2$ est asymptote verticale.",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\lim_{x \\to \\pm\\infty} h(x)",
-                      "=",
-                      "3 + 0 = \\blank[f2]{3}"
-                    ]
-                  ]
-                },
-                "La droite $y = 3$ est asymptote horizontale en $+\\infty$ et $-\\infty$.",
-                "\\textbf{Variations.} Calculons $h'(x)$ :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "h'(x)",
-                      "=",
-                      "\\frac{(x+2)^2 - 2(x+2)(x+5)}{(x+2)^4}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\frac{(x+2) - 2(x+5)}{(x+2)^3}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\frac{-x-8}{(x+2)^3}"
-                    ]
-                  ]
-                },
-                "$h'(x) = 0$ pour $x = -8$.",
-                {
-                  "t": "tkz",
-                  "src": "\\begin{array}{|c|ccccccc|}\\hline x & -\\infty & & -8 & & -2 & & +\\infty \\\\\\hline h'(x) & & - & 0 & + & || & - & \\\\\\hline h(x) & 3 & \\searrow & \\frac{35}{12} & \\nearrow & +\\infty\\; || \\;+\\infty & \\searrow & 3 \\\\\\hline\\end{array}"
-                },
-                "Minimum local : $h(-8) = 3 + \\displaystyle\\frac{-3}{36} = 3 - \\frac{1}{12} = \\blank[f3]{\\frac{35}{12}}$ en $x = -8$.",
-                "\\textbf{Points remarquables :} $h(0) = 3 + \\frac{5}{4} = \\frac{17}{4}$. On place ces éléments pour tracer la courbe."
+                "$\\dfrac{f(x)-f(1)}{x-1}=\\sqrt{\\dfrac{x+1}{\\blank[t39]{x-1}}}$, qui tend vers $+\\infty$ à droite de $1$."
               ]
+            },
+            {
+              "q": 0,
+              "titre": "Étudier l’infini",
+              "body": [
+                "$f(x)-x=\\dfrac{\\blank[t40]{-1}}{\\sqrt{x^2-1}+x}$, qui tend vers $0$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "Demi-tangente verticale en $1$",
+                    "asymptote $y=x$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i",
+      "court": "Équation $f(x)=m$",
+      "title": "Résolution graphique de $f(x)=m$",
+      "titleAr": "الحل المبياني للمعادلة $f(x)=m$",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "La mer monte sur une côte découpée. Le nombre de points où l’eau touche la côte change à certains niveaux.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "solutions",
+              "recit": true,
+              "aspect": 0.9872,
+              "legend": "Combien de solutions suivant $m$ ?",
+              "alt": "Une droite horizontale descend sur la courbe ; le nombre de points communs change aux extremums"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "title": "Règle",
+          "titleAr": "قاعدة",
           "body": [
-            "La position relative de $(\\mathcal{C}_f)$ par rapport à une asymptote $y = ax+b$ se détermine en étudiant le signe de $f(x) - (ax+b)$. Ce signe peut changer selon l'intervalle, ce qui signifie que la courbe peut passer d'un côté à l'autre de l'asymptote."
+            {
+              "t": "eq",
+              "text": "Les solutions de $f(x)=m$ sont les \\blank[t41]{abscisses} des points communs à la courbe et à la droite $y=m$.",
+              "encadre": true
+            },
+            "Le nombre de solutions change aux \\blank[t42]{extremums} et aux asymptotes horizontales."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=2x^3-6x+1$, avec $f(-1)=5$ et $f(1)=-3$. \\mot{determiner}{Déterminer} le nombre de solutions de $f(x)=m$."
+          ],
+          "but": "نقارن $m$ مع القيم القصوى.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Repérer les niveaux",
+              "body": [
+                "Le nombre de solutions change pour $m=\\blank[t43]{-3}$ et $m=5$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Compter dans chaque zone",
+              "body": [
+                "Entre les deux niveaux, la droite coupe \\blank[t44]{trois} morceaux de la courbe.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$1$ solution si $m\\lt-3$ ou $m>5$",
+                    "$2$ si $m=-3$ ou $m=5$",
+                    "$3$ si $-3\\lt m\\lt5$"
+                  ]
+                }
+              ]
+            }
           ]
         }
+      ],
+      "bilan": [
+        "Je sais trouver les asymptotes verticales et horizontales. \\voir{a}",
+        "Je sais trouver une asymptote oblique et étudier la position. \\voir{b}",
+        "Je sais reconnaître une branche parabolique. \\voir{c}",
+        "Je sais montrer qu’une courbe a un axe ou un centre. \\voir{d}",
+        "Je sais réduire l’ensemble d’étude. \\voir{e}",
+        "Je sais étudier la concavité et trouver un point d’inflexion. \\voir{f}",
+        "Je sais étudier une fonction et tracer sa courbe. \\voir{g}",
+        "Je sais étudier une fonction avec une racine. \\voir{h}",
+        "Je sais discuter le nombre de solutions de $f(x)=m$. \\voir{i}"
       ]
     }
   ]

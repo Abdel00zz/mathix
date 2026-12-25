@@ -1,0 +1,22 @@
+% √(x² + 6x + 5) : deux demi-tangentes verticales, un axe
+%! vue -6.2:3.4 -0.9:5.2
+% etape {D’abord les droites : l’axe $x=-3$ et l’asymptote $y=x+3{.}$} : r=1 | g=1 0.6s | a=1 0.8s | b=1 0.8s
+% etape {Puis le départ : en $(-1\,;0)$, la \orange{demi-tangente} est verticale.} : s=1 0.6s | t=1 0.8s
+% etape {On part tout droit vers le haut, puis on s’incline.} : c=.35 1.6s
+% etape {On suit $y=x+3$ en restant \bleu{en dessous}.} : c=1 1.8s
+% bilan {On plie le long de l’axe. Entre $-5$ et $-1$, \bleu{rien}.} : o=1 0.2s | r=-1 2.6s | v=1 0.6s
+\begin{tikzpicture}[x=.68cm,y=.68cm]
+\draw[->,darkgray] (-8.7,0) -- (4.5,0) node[below] {$x$};
+\draw[->,darkgray] (0,-0.9) -- (0,7) node[right] {$y$};
+\draw[thick,dashed,trace=\a] (-3,0) -- (-3,6.9);
+\draw[thick,dashed,trace=\b] (-3,0) -- (3.6,6.6);
+\draw[thick,dashed,opacity=\v] (-3,0) -- (-8.6,5.6);
+\node[above left=0pt,scale=.85,opacity=\b] at (2.7,5.6) {$y=x+3$};
+\draw[blue,very thick,trace=\c] plot[domain=0:1.9,samples=90] ({-3+2*cosh(\x)},{2*sinh(\x)});
+\draw[blue,very thick,opacity=\o] plot[domain=0:1.75,samples=90] ({-3+\r*2*cosh(\x)},{2*sinh(\x)});
+\draw[->,orange,very thick,trace=\t] (-1,0) -- (-1,2);
+\draw[->,orange,very thick,opacity=\v] (-5,0) -- (-5,2);
+\draw[blue,line width=3pt,opacity=.35*\v] (-5,0) -- (-1,0);
+\node[below=3pt,opacity=\s] at (-1,0) {$-1$}; \node[below=3pt,opacity=\a] at (-3,0) {$-3$}; \node[below=3pt,opacity=\v] at (-5,0) {$-5$};
+\fill[opacity=\s] (-1,0) circle (2.8pt); \fill[opacity=\v] (-5,0) circle (2.8pt);
+\end{tikzpicture}

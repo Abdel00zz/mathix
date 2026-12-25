@@ -1,0 +1,6 @@
+%! vue -5.8:6.7 -2.7:6.4
+%! description {Une courbe en deux morceaux, avec trois droites en pointillés : y = -1 à gauche, x = 1 au milieu et y = x - 1 à droite}
+\draw[gray!35] (-5,-2) grid (6,6); \draw[gray,->] (-5.4,0) -- (6.5,0); \draw[gray,->] (0,-2.4) -- (0,6.3);
+\draw[orange,thick,dashed] (-5.4,-1) -- (0.9,-1) (1,-2.4) -- (1,6.2) (1.2,.2) -- (6.3,5.3);
+\draw[blue,very thick] plot[domain=-5.4:.868,samples=90] (\x,{-1+1/(1-\x)}); \draw[blue,very thick] plot[domain=1.2:5.95,samples=90] (\x,{\x-1+1/(\x-1)});
+\node[below left] at (0,0) {$O$}; \node[below] at (2,0) {$2$}; \node[left] at (0,2) {$2$}; \node[below left] at (0,-1) {$-1$}; \fill (2,2) circle (2.6pt); \node[blue] at (3.3,4.4) {$\mathcal C_f$};

@@ -1,0 +1,5 @@
+%! vue -1.2:12.9 -1.1:6.3
+%! description {La concentration monte vite, passe par un maximum, puis redescend lentement vers zéro ; un seuil est tracé à la hauteur 3}
+\draw[gray!35] (0,0) grid (12,5); \draw[gray,->] (0,0) -- (12.6,0); \draw[gray,->] (0,0) -- (0,5.9);
+\draw[orange,thick,dashed] (0,3) -- (12.2,3); \draw[blue,very thick] plot[domain=0:12.2,samples=140] (\x,{20*\x/(\x*\x+4)});
+\node[left] at (0,3) {$3$}; \node[left] at (0,5) {$5$}; \node[below] at (2,0) {$2$}; \node[below] at (6,0) {$6$}; \node[below] at (12,0) {$12$}; \node[below left] at (0,0) {$0$}; \node[right] at (.15,5.8) {$c$ (mg/L)}; \node[below] at (9.4,0) {$t$ (h)}; \node[orange] at (10.4,3.45) {seuil};
