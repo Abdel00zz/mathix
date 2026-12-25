@@ -1,0 +1,12 @@
+% z' = 1/conj(z) : M sur la droite x = 1/2, M' sur le cercle de centre 1 et de rayon 1
+%! vue -0.85:4.75 -2.3:2.45
+%! calcule d = .25+\t*\t
+% etape {$M$ parcourt la \bleu{droite}. Où va $M'$ ?} : t=-1.05
+% bilan {$M'$ décrit un \orange{cercle} qui passe par $O{.}$} : t=1.02 5s
+\begin{tikzpicture}[scale=1.85]
+\draw[->,darkgray] (-.35,0) -- (2.4,0); \draw[->,darkgray] (0,-1.15) -- (0,1.2);
+\draw[orange!55,thick] (1,0) circle (1); \draw[blue,thick] (.5,-1.18) -- (.5,1.18);
+\draw[gray,dashed] (0,0) -- ({.5/\d},{\t/\d}) (0,0) -- (.5,\t);
+\fill[blue] (.5,\t) circle (1.5pt); \fill[orange] ({.5/\d},{\t/\d}) circle (1.5pt); \fill (0,0) circle (1pt);
+\node[blue,left] at (.5,\t) {$M$}; \node[orange,right] at ({.5/\d},{\t/\d}) {$M'$}; \node[below left] at (0,0) {$O$}; \node[below] at (1,0) {$1$};
+\end{tikzpicture}

@@ -1,0 +1,60 @@
+{
+  "id": "ex-complexes-p10",
+  "theme": "complexes",
+  "difficulty": "moyen",
+  "topic": "Algèbre - Une suite qui se couche sur l'axe",
+  "context": "Soit $\\theta\\in]0\\,;\\pi[$. On pose $z_0=e^{i\\theta}$ et, pour tout $n\\in\\mathbb{N}$, $z_{n+1}=\\dfrac{z_n+|z_n|}{2}$. On note $M_n$ le point d'affixe $z_n$.",
+  "media": {
+    "src": "data/2eme-bac-sc-math/complexes/figures/ex_suite.tikz",
+    "position": "right",
+    "width": "46%",
+    "aspect": 1.551,
+    "recit": true,
+    "alt": "Le point M0 est rabattu sur l'axe réel puis on prend un milieu, et l'on recommence",
+    "caption": "Vers quel point de l'axe ?"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "Construire $M_1$, $M_2$ et $M_3$ lorsque $\\theta=\\dfrac{2\\pi}{3}$.",
+      "hint": "Le point d'affixe $|z_n|$ est sur l'axe réel, à la même distance de $O$."
+    },
+    {
+      "id": "q2",
+      "content": "On pose $r_n=|z_n|$ et on note $\\theta_n$ l'argument de $z_n$ dans $]0\\,;\\pi[$.",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que $\\theta_{n+1}=\\dfrac{\\theta_n}{2}$ et $r_{n+1}=r_n\\cos\\dfrac{\\theta_n}{2}$.",
+          "hint": "$e^{i\\theta}+1=2\\cos\\dfrac\\theta2\\,e^{i\\frac\\theta2}$."
+        },
+        {
+          "id": "q2b",
+          "content": "En déduire que $r_n=\\cos\\dfrac\\theta2\\cos\\dfrac{\\theta}{4}\\cdots\\cos\\dfrac{\\theta}{2^n}$.",
+          "hint": "Récurrence."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Montrer que $r_n=\\dfrac{\\sin\\theta}{2^n\\sin\\frac{\\theta}{2^n}}$.",
+          "hint": "$\\sin2x=2\\sin x\\cos x$, appliqué plusieurs fois."
+        },
+        {
+          "id": "q3b",
+          "content": "En déduire que la suite $(z_n)$ se rapproche du réel $\\dfrac{\\sin\\theta}{\\theta}$.",
+          "hint": "Limite de $\\dfrac{\\sin x}{x}$ en $0$ ; et $\\theta_n$ tend vers $0$."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "content": "En prenant $\\theta=\\dfrac\\pi2$, retrouver la formule de Viète (1593) : $\\dfrac2\\pi$ est la limite du produit $\\dfrac{\\sqrt2}{2}\\times\\dfrac{\\sqrt{2+\\sqrt2}}{2}\\times\\dfrac{\\sqrt{2+\\sqrt{2+\\sqrt2}}}{2}\\times\\cdots$",
+      "hint": "$\\cos\\dfrac x2=\\sqrt{\\dfrac{1+\\cos x}{2}}$."
+    }
+  ]
+}

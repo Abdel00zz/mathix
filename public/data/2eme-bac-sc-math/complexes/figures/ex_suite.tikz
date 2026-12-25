@@ -1,0 +1,14 @@
+% z(n+1) = (z + |z|)/2 : milieu de M_n et du point de l'axe à la même distance de O
+%! vue -2.85:3.2 -0.75:3.15
+% etape {On rabat $M_0$ sur l'axe, \orange{à la même distance} de $O{.}$} : a=0, b=0, c=0, d=0 | a=1 1.4s
+% etape {$M_1$ est le \bleu{milieu} de $M_0$ et du point obtenu.} : b=1 1.2s
+% etape {On recommence avec $M_1{.}$} : c=1 1.8s
+% bilan {La suite se couche sur l'axe. \orange{Jusqu'où ?}} : d=1 1.2s
+\begin{tikzpicture}[scale=2.45]
+\draw[->,darkgray] (-1.08,0) -- (1.25,0); \draw[->,darkgray] (0,-.12) -- (0,1.1);
+\draw[orange,thick,trace=\a] (-0.8660,0.5000) arc[start angle=150,end angle=0,radius=1];
+\draw[blue,thick,trace=\b] (-0.8660,0.5000) -- (1,0); \fill[blue,opacity=\b] (0.0670,0.2500) circle (1.3pt); \node[above,opacity=\b] at (0.0670,0.2500) {$M_1$};
+\draw[orange,thick,trace=\c] (0.0670,0.2500) arc[start angle=75,end angle=0,radius=0.2588]; \draw[blue,thick,opacity=\c] (0.0670,0.2500) -- (0.2588,0); \fill[blue,opacity=\c] (0.1629,0.1250) circle (1.3pt); \node[above right=-1pt,opacity=\c] at (0.1629,0.1250) {$M_2$};
+\fill[blue,opacity=\d] (0.1841,0.0625) circle (1.3pt); \fill[blue,opacity=\d] (0.1893,0.0312) circle (1.3pt); \fill[blue,opacity=\d] (0.1906,0.0156) circle (1.3pt);
+\draw[gray] (0,0) -- (-0.8660,0.5000); \fill (-0.8660,0.5000) circle (1.5pt); \node[above left] at (-0.8660,0.5000) {$M_0$}; \node[below] at (0,0) {$O$};
+\end{tikzpicture}

@@ -1,0 +1,14 @@
+% drapeau : rotation de centre O (90°) puis rotation de centre B (90°)
+%! vue -2.6:3.9 -2.05:3.25
+% etape {Un drapeau, deux centres : $O$ et $B{.}$} : a=0, b=0, c=0
+% etape {Un quart de tour autour de \bleu{$O$}…} : a=90 1.6s
+% etape {…puis un quart de tour autour de \orange{$B$}.} : b=90 1.8s
+% bilan {Au total : un \textbf{demi-tour}. Autour de quel point ?} : c=1 0.6s
+\begin{tikzpicture}[scale=1.1]
+\draw[->,darkgray] (-2.2,0) -- (3.3,0); \draw[->,darkgray] (0,-1.7) -- (0,2.7);
+\draw[gray,thick,fill=gray!15] (.5,.5) -- (.5,1.9) -- (1.4,1.55) -- (.5,1.2);
+\begin{scope}[shift={(2,0)},rotate=\b]\begin{scope}[shift={(-2,0)}]\begin{scope}[rotate=\a]
+\draw[blue,very thick,fill=blue!25] (.5,.5) -- (.5,1.9) -- (1.4,1.55) -- (.5,1.2);
+\end{scope}\end{scope}\end{scope}
+\fill[blue] (0,0) circle (2.6pt); \fill[orange] (2,0) circle (2.6pt); \node[below left] at (0,0) {$O$}; \node[below right] at (2,0) {$B$};
+\end{tikzpicture}
