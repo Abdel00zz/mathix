@@ -1,0 +1,10 @@
+%! vue -2.2:2.6 -2:2.4
+%! description {Sur le cercle trigonométrique, une verticale coupe le cercle en deux points de même abscisse}
+% etape {Un angle $a$ : son cosinus se lit sur l’axe horizontal.} : a=0, u=0 | a=55 1.8s
+% etape {Même cosinus : on suit la \orange{verticale}…} : u=1 1.4s
+% bilan {…elle coupe le cercle en \textbf{deux} points.} : v=1 .8s | k=1 .6s
+\draw[thick] (0,0) circle (1.7); \draw[gray,->] (-2,0) -- (2.2,0); \draw[gray,->] (0,-1.9) -- (0,2.1);
+\draw[blue,thick] (0,0) -- (\a:1.7); \draw[blue,thick] (0:.5) arc (0:\a:.5); \node[blue] at ({\a/2}:.78) {$a$};
+\draw[orange,thick,dashed] ({1.7*cos(\a)},{1.7*sin(\a)}) -- ({1.7*cos(\a)},{va(1.7*sin(\a),-1.7*sin(\a),\u)});
+\draw[line width=2.6pt] (0,0) -- ({1.7*cos(\a)},0); \fill[blue] (\a:1.7) circle (3pt);
+\draw[orange,thick,opacity=\v] (0,0) -- ({-\a}:1.7); \fill[orange,opacity=\v,pulse=\k] ({-\a}:1.7) circle (3pt);

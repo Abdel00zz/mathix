@@ -1,0 +1,10 @@
+%! vue -0.2:7.6 -0.7:3.9
+%! description {Une feuille carrée dont on enlève quatre coins ; à droite, le volume de la boîte monte puis redescend}
+% etape {On enlève quatre \orange{coins} de côté $x{,}$ puis on plie.} : x=.35 | g=1 .8s
+% etape {$x$ grandit : le \bleu{volume} monte, puis redescend.} : x=5.6 4.5s ~ lineaire
+% bilan {Trop plate ou trop étroite : la meilleure boîte est \bleu{entre les deux}.} : x=2 1.6s | k=1 .6s
+\draw[thick] (0,0) rectangle (3,3); \fill[blue!18] ({\x/4},{\x/4}) rectangle ({3-\x/4},{3-\x/4}); \draw[blue,dashed,thick] ({\x/4},{\x/4}) rectangle ({3-\x/4},{3-\x/4});
+\foreach \i in {0,1} { \foreach \j in {0,1} { \filldraw[fill=orange!35,draw=orange,thick] ({\i*(3-\x/4)},{\j*(3-\x/4)}) rectangle ({\i*(3-\x/4)+\x/4},{\j*(3-\x/4)+\x/4}); } }
+\node[below] at ({\x/8},0) {$x$};
+\draw[gray,->] (4,0) -- (7.4,0) node[below left] {$x$}; \draw[gray,->] (4,-.2) -- (4,3.3) node[left] {$V$};
+\draw[blue,very thick] plot[variable=\s,domain=0:{max(\x,\k*6)},samples=60] ({4+.5*\s},{.022*\s*(12-2*\s)^2}); \draw[gray,dashed] ({4+.5*\x},0) -- ({4+.5*\x},{.022*\x*(12-2*\x)^2}); \fill[blue,pulse=\k] ({4+.5*\x},{.022*\x*(12-2*\x)^2}) circle (3pt);

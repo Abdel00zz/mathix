@@ -1,0 +1,10 @@
+%! vue -0.5:6 -0.5:3.9
+%! description {Deux morceaux de courbe : d’abord séparés, puis recollés avec un coude, puis recollés sans coude}
+% etape {Deux morceaux \textbf{séparés} : la fonction n’est pas continue.} : g=1.1, s=-.7 | u=1 1.2s
+% etape {On les recolle : continue, mais il reste un \orange{coude}.} : g=0 1.8s | c=1 .8s
+% etape {On égalise les \orange{pentes} : le coude disparaît.} : s=.6 2s
+% bilan {Même valeur \textbf{et} même pente : dérivable.} : k=1 .8s
+\draw[gray,->] (-.3,0) -- (5.8,0); \draw[gray,->] (0,-.3) -- (0,3.6);
+\draw[blue,very thick,trace=\u] plot[domain=.3:3,samples=40] (\x,{1.5+\g+\s*(\x-3)+.13*(\x-3)^2}); \draw[very thick,trace=\u] (3,1.5) -- (5.5,3);
+\draw[orange,line width=2.4pt,opacity=\c] (2.1,{1.5+\g-.9*\s}) -- (3,{1.5+\g}); \draw[orange,line width=2.4pt,opacity=\c] (3,1.5) -- (3.9,2.04);
+\fill[blue] (3,{1.5+\g}) circle (3pt); \fill[pulse=\k] (3,1.5) circle (3pt); \draw[gray,dashed] (3,0) -- (3,1.5);

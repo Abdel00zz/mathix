@@ -1,0 +1,19 @@
+% à l'échelle S, on trace Y = f(SX)/S : chaque courbe prend sa direction
+%! vue -0.8:7.6 -0.9:7.4
+% etape {Trois courbes, vues de près : $x^2$, $\sqrt x$ et $x+\sqrt x{.}$} : n=0 | g=1 0.6s | c=1 1.8s
+% etape {On recule : chacune prend une \bleu{direction}.} : n=3 3.4s
+% etape {On recule encore : \bleu{trois directions} apparaissent.} : n=7.5 3.4s
+% bilan {$x^2$ suit $(Oy)$, $\sqrt x$ suit $(Ox)$, $x+\sqrt x$ suit $y=x{.}$} : d=1 1.2s
+\begin{tikzpicture}[x=6.6cm,y=6.4cm]
+\pgfmathsetmacro{\S}{2^\n}
+\pgfmathsetmacro{\e}{((sqrt(1+4*\S)-1)/2)^2/\S}
+\draw[->,darkgray,opacity=\g] (-.06,0) -- (1.1,0) node[below] {$x$};
+\draw[->,darkgray,opacity=\g] (0,-.06) -- (0,1.1) node[left] {$y$};
+\draw[blue!35,line width=6pt,opacity=\d] (0,0) -- (0,1) (0,0) -- (1,0) (0,0) -- (1,1);
+\draw[blue,very thick,trace=\c] plot[domain=0:1,samples=70] ({\x/sqrt(\S)},{\x*\x});
+\draw[blue,very thick,trace=\c] plot[domain=0:1,samples=70] ({\x*\x},{\x/sqrt(\S)});
+\draw[blue,very thick,trace=\c] plot[domain=0:1,samples=70] ({\e*\x*\x},{\e*\x*\x+\x*sqrt(\e/\S)});
+\node[right=3pt,opacity=\c] at ({.92/sqrt(\S)},.85) {$x^2$};
+\node[above left=1pt,opacity=\c] at (.66,{.8/sqrt(\S)}) {$\sqrt x$};
+\node[above=1pt,opacity=\c] at (\e,1) {$x+\sqrt x$};
+\end{tikzpicture}

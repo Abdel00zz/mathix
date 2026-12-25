@@ -1,0 +1,10 @@
+%! vue -2.4:7.2 -0.6:3.9
+%! description {Un rectangle inscrit sous une parabole s’élargit ; à droite, son aire monte puis redescend}
+% etape {Étroit et haut : une petite aire.} : x=.45 | g=1 .8s
+% etape {Il s’élargit : l’aire \bleu{monte}, puis elle redescend.} : x=3.25 4.5s ~ lineaire
+% bilan {Entre les deux, un rectangle \bleu{bat tous les autres}.} : x=2 1.6s | k=1 .6s
+\draw[gray,->] (-2.2,0) -- (2.3,0); \draw[thick] plot[domain=-3.46:3.46,samples=60] ({.58*\x},{.25*(12-\x*\x)});
+\filldraw[fill=blue!18,draw=blue,thick] ({-.58*\x},0) rectangle ({.58*\x},{.25*(12-\x*\x)}); \fill ({.58*\x},{.25*(12-\x*\x)}) circle (2.6pt); \node[below] at ({.58*\x},0) {$x$};
+\draw[gray,->] (3.2,0) -- (7,0) node[below left] {$x$}; \draw[gray,->] (3.2,-.2) -- (3.2,3.4) node[left] {$\mathcal A$};
+\draw[gray,dashed] (3.2,{.09*2*\x*(12-\x*\x)}) -- ({3.2+\x},{.09*2*\x*(12-\x*\x)}) -- ({3.2+\x},0);
+\draw[blue,very thick] plot[variable=\s,domain=0:{max(\x,\k*3.46)},samples=60] ({3.2+\s},{.09*2*\s*(12-\s*\s)}); \fill[blue,pulse=\k] ({3.2+\x},{.09*2*\x*(12-\x*\x)}) circle (3pt);

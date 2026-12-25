@@ -1,0 +1,7 @@
+%! vue -3.6:3.6 -3.4:3.6
+%! description {La courbe de l’inverse : à droite de zéro elle monte sans fin, à gauche elle descend sans fin}
+% etape {$D$ diminue vers $0$ en restant positif : $\bleu{\frac1D}$ \textbf{monte} sans fin.} : x=2.9, s=1 | g=1 .6s | x=.33 3.2s
+% etape {$D$ s’approche de $0$ en restant négatif : $\frac1D$ \textbf{descend} sans fin.} : s=0, x=2.9 .1s | x=.33 3.2s
+% bilan {Le \textbf{signe} de $D$ décide entre $+\infty$ et $-\infty{.}$} : k=1 .8s
+\draw[gray,->] (-3.3,0) -- (3.3,0) node[below left] {$D$}; \draw[gray,->] (0,-3.2) -- (0,3.3); \draw[gray,thick] plot[domain=.31:3.1,samples=60] (\x,{1/\x}); \draw[gray,thick] plot[domain=-3.1:-.31,samples=60] (\x,{1/\x});
+\pgfmathsetmacro{\c}{\s>.5 ? 1 : -1} \draw[blue,line width=2.4pt,->] ({\c*\x},0) -- ({\c*\x},{\c/\x}); \fill ({\c*\x},0) circle (2.8pt);

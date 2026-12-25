@@ -1,0 +1,9 @@
+%! vue -1.7:4.4 -1.7:3.7
+%! description {Un point parcourt une branche d’hyperbole ; le cercle de centre O qui passe par lui rétrécit puis grandit}
+% etape {$M$ avance sur la courbe : la distance \orange{$OM$} change.} : x=.36 | g=1 .6s | x=2.9 4s
+% etape {Le cercle rétrécit, puis il grandit à nouveau.} : x=.5 2.6s
+% bilan {Au plus près, le cercle \bleu{touche} la courbe sans la couper.} : x=1 1.6s | k=1 .6s
+\draw[gray,->] (-1.5,0) -- (4.2,0) node[below left] {$x$}; \draw[gray,->] (0,-1.5) -- (0,3.5) node[left] {$y$};
+\draw[blue,very thick] plot[domain=.3:4,samples=80] (\x,{1/\x});
+\begin{scope} \clip (-1.6,-1.6) rectangle (4.2,3.5); \draw[orange,thick] (0,0) circle ({sqrt(\x*\x+1/\x/\x)}); \end{scope}
+\draw[orange,very thick] (0,0) -- (\x,{1/\x}); \fill[pulse=\k] (\x,{1/\x}) circle (3pt); \node[above right] at (\x,{1/\x}) {$M$}; \node[below left] at (0,0) {$O$};

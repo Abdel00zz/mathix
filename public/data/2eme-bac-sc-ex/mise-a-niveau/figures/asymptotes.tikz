@@ -1,0 +1,15 @@
+% 2 + 1/(x − 1) : près de 1, puis au loin
+%! vue -3.3:6.4 -2.5:6.4
+% etape {La courbe de $f(x)=2+\dfrac{1}{x-1}{.}$} : x=3 | g=1 0.6s | c=1 1.8s | s=1 0.5s
+% etape {$x$ s’approche de $1$ : la courbe monte le long de $x=1{.}$} : v=1 0.8s | x=1.27 2.6s
+% etape {$x$ s’en va vers $+\infty$ : elle se colle à $y=2{.}$} : h=1 0.8s | x=5.8 3.2s
+% bilan {Deux droites la guident : ce sont ses \bleu{asymptotes}.} : p=1 1s
+\repere[x=$x$,y=$y$,sans valeurs,sans grille]{-3:6}{-2.2:6}
+\draw[thick,dashed,trace=\v,pulse=\p] (1,-2.2) -- (1,5.9);
+\draw[thick,dashed,trace=\h,pulse=\p] (-3,2) -- (5.9,2);
+\draw[blue,very thick,trace=\c] plot[domain=1.258:5.9,samples=80] (\x,{2+1/(\x-1)});
+\draw[blue,very thick,trace=\c] plot[domain=-3:.76,samples=80] (\x,{2+1/(\x-1)});
+\node[right=2pt,opacity=\v] at (1,-1.7) {$x=1$};
+\node[above=1pt,opacity=\h] at (-2.3,2) {$y=2$};
+\draw[gray,opacity=\s] (1,{2+1/(\x-1)}) -- (\x,{2+1/(\x-1)}) -- (\x,2);
+\fill[blue,opacity=\s] (\x,{2+1/(\x-1)}) circle (3pt);

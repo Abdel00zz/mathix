@@ -1,0 +1,6 @@
+%! vue -3.6:5 -4.6:5.8
+%! description {Une courbe en deux branches, la droite verticale d’équation x = 1 et la droite d’équation y = x}
+\draw[gray!55] (-3.5,-4.5) grid (4.8,5.4);
+\draw[->] (-3.5,0) -- (4.9,0) node[below left] {$x$}; \draw[->] (0,-4.5) -- (0,5.6) node[left] {$y$}; \node[below left] at (0,0) {$O$}; \node[below right] at (1,0) {$1$}; \node[left] at (0,1) {$1$};
+\draw[dashed] (1,-4.5) -- (1,5.4); \draw[dashed] (-3.5,-3.5) -- (4.8,4.8);
+\begin{scope}\clip (-3.5,-4.5) rectangle (4.8,5.4); \draw[blue,very thick] plot[domain=-3.5:.7,samples=70] (\x,{\x+2/(\x-1)}); \draw[blue,very thick] plot[domain=1.4:4.8,samples=70] (\x,{\x+2/(\x-1)}); \end{scope}

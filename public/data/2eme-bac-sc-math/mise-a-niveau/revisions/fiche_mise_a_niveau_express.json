@@ -3,327 +3,420 @@
   "version": 1,
   "header": {
     "title": "Mise à niveau",
+    "titleAr": "مراجعة واستدراك",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "2ème Bac Sciences Mathématiques"
+    "context": "2e Bac Sciences Mathématiques"
   },
   "accueil": {
     "intro": [
-      "Cette mise à niveau ne reprend pas le cours une deuxième fois. Elle rassemble des \\textbf{rappels essentiels}, des méthodes courtes et des exemples guidés pour retrouver les mécanismes utiles : reconnaître une structure, choisir l'outil, éviter un piège, rédiger quelques lignes propres et relier les notions. La \\textbf{difficulté} n'est pas de réciter davantage, mais de retrouver le bon réflexe avant de calculer."
+      "Avant chaque décollage, un pilote relit sa liste de contrôle, même après mille vols. Il ne réapprend pas à voler : il vérifie que tout est prêt.",
+      "Cette fiche est votre liste : six thèmes de 1re année, leurs réflexes, et des problèmes pour les tester."
     ]
   },
+  "lexique": [
+    {
+      "key": "asymptote",
+      "term": "Asymptote",
+      "arabic": "مقارب",
+      "definition": "Droite dont la courbe s’approche autant qu’on veut.",
+      "definitionAr": "مستقيم يقترب منه المنحنى بقدر ما نريد."
+    },
+    {
+      "key": "extremum",
+      "term": "Extremum",
+      "arabic": "مطراف",
+      "definition": "Un maximum ou un minimum.",
+      "definitionAr": "قيمة قصوى أو قيمة دنيا."
+    },
+    {
+      "key": "contraposee",
+      "term": "Contraposée",
+      "arabic": "الاستلزام المضاد للعكس",
+      "definition": "La contraposée de $P\\Rightarrow Q$ est « non $Q$ implique non $P$ ». Les deux ont la même valeur de vérité.",
+      "definitionAr": "للاستلزام ومضاد عكسه نفس قيمة الحقيقة."
+    },
+    {
+      "key": "forme-indeterminee",
+      "term": "Forme indéterminée",
+      "arabic": "شكل غير محدد",
+      "definition": "Écriture qui ne permet pas de conclure sans transformer l’expression.",
+      "definitionAr": "كتابة لا تسمح بالاستنتاج دون تحويل التعبير."
+    },
+    {
+      "key": "intervalle-stable",
+      "term": "Intervalle stable",
+      "arabic": "مجال مستقر",
+      "definition": "Intervalle $I$ tel que $f(x)$ reste dans $I$ quand $x$ est dans $I$.",
+      "definitionAr": "مجال تبقى صور عناصره داخله."
+    }
+  ],
   "sections": [
     {
       "id": "a",
-      "title": "Étude d’une fonction",
       "court": "Étude d’une fonction",
+      "title": "Étude d’une fonction",
+      "titleAr": "دراسة دالة",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
-          "body": [
-            "Dans cette partie, on assemble une étude de fonction dans un ordre utile : le \\textbf{domaine}, une éventuelle \\textbf{symétrie}, les \\textbf{limites}, les \\textbf{asymptotes}, la \\textbf{dérivée} et la \\textbf{position relative}. Le résultat attendu est un tableau de variations cohérent avec les limites obtenues."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Mener l’étude d’une fonction",
+          "rang": 2,
+          "title": "Méthode : Étudier une fonction",
+          "titleAr": "طريقة : دراسة دالة",
           "body": [
             {
               "t": "ol",
               "items": [
-                "Déterminer $D_f$ : tout le reste dépend du domaine.",
-                "Chercher une symétrie utile.",
-                "Calculer les limites aux bornes du domaine.",
-                "Relever les asymptotes et branches infinies.",
-                "Factoriser $f'$, étudier son signe et construire les variations.",
-                "Donner les valeurs remarquables et les extrema.",
-                "Si demandé, étudier $f''$, la convexité et les points d'inflexion.",
-                "Comparer avec une droite ou une courbe par le signe d'une différence."
+                "On détermine $D_f$, puis on cherche une symétrie.",
+                "On calcule les limites aux bornes, puis on lit les \\terme{asymptote}{asymptotes}.",
+                "On factorise $f^{\\prime}(x)$ et on étudie son signe.",
+                "On dresse le tableau de variations, avec les \\terme{extremum}{extrema}.",
+                "On compare la courbe à une droite, si on le demande."
               ]
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "rang": 4,
+          "title": "Parité et position relative",
+          "titleAr": "الزوجية والوضع النسبي",
           "body": [
-            "Une étude n'est pas une liste de calculs indépendants : le \\textbf{domaine} fixe les intervalles, les \\textbf{limites} annoncent les bords du tableau et le signe de $f'$ remplit les variations. Chaque conclusion doit donc pouvoir être retrouvée dans le tableau final."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Utiliser la parité et étudier une différence",
-          "body": [
-            "Si $D_f$ est symétrique par rapport à $0$, alors $f(-x)=f(x)$ signifie que $f$ est paire et $f(-x)=-f(x)$ qu'elle est impaire. Pour comparer $C_f$ et $C_g$, étudie le signe de $f-g$. En particulier, si $y=ax+b$ est une asymptote, le signe de $f(x)-(ax+b)$ donne la position de $C_f$."
+            "Soit $f$ une fonction dont le domaine est symétrique par rapport à $0$ :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$f$ est paire",
+                  "text": "$f(-x)=\\blank[a4]{f(x)}$",
+                  "encadre": true
+                },
+                {
+                  "label": "$f$ est impaire",
+                  "text": "$f(-x)=\\blank[a5]{-f(x)}$",
+                  "encadre": true
+                }
+              ]
+            },
+            "La position de $\\mathcal C_f$ par rapport à la droite $y=ax+b$ se lit sur le signe de $f(x)-(ax+b)$."
           ]
         },
         {
           "type": "application",
+          "rang": 5,
           "enonce": [
-            "Pour $m>-2$, on considère $f_m(x)=\\dfrac{x^2+mx+1}{x-1}$. L'objectif est d'\\mot{etudier}{étudier} toute la famille sans recommencer les calculs pour chaque valeur de $m$.",
+            "Pour $m>-2$, soit $f_m(x)=\\frac{x^2+mx+1}{x-1}$. On veut étudier toutes ces fonctions à la fois.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "famille",
+              "recit": true,
+              "aspect": 0.971,
+              "legend": "Que change le nombre $m$ ?",
+              "alt": "Une courbe et ses deux asymptotes ; quand m diminue, la courbe se serre contre elles"
+            },
             {
               "t": "ol",
               "items": [
-                "\\mot{determiner}{Déterminer} $D_{f_m}$ et écrire $f_m(x)$ sous la forme $x+\\alpha+\\dfrac{\\beta}{x-1}$.",
-                "\\mot{deduire}{En déduire} les asymptotes et la position de $C_{f_m}$ par rapport à l'asymptote oblique.",
-                "Montrer que le signe de $f_m'$ dépend de $(x-1)^2-(m+2)$.",
-                "Dresser les variations en fonction de $m$ et calculer les deux valeurs extrémales."
+                "\\mot{montrer}{Montrer que} $f_m(x)=x+m+1+\\frac{m+2}{x-1}$ pour tout $x\\ne1$.",
+                "\\mot{deduire}{En déduire} les \\mot{asymptote}{asymptotes} de la courbe, et sa position par rapport à la droite oblique.",
+                "\\mot{etudiervar}{Étudier les variations} de $f_m$ et donner ses deux valeurs extrémales."
               ]
             }
           ],
+          "but": "نتعامل مع $m$‏ كعدد معلوم طوال الحساب.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Diviser par $x-1$",
               "body": [
-                "\\textbf{1. Forme adaptée.} On a :",
+                "On vérifie en développant :",
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle x^2+mx+1=(x-1)(x+m+1)+(m+2).$"
+                  "text": "$x^2+mx+1=(x-1)(x+m+1)+\\blank[a7]{m+2}$"
                 },
-                "Donc :",
+                "On divise par $x-1$ : c’est la forme annoncée."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Lire l’écart avec la droite",
+              "body": [
+                "La droite $x=1$ est une asymptote verticale. La droite $y=x+m+1$ est une asymptote oblique, car $\\frac{m+2}{x-1}$ tend vers $0$ à l’infini.",
+                "Comme $m+2>0$, la courbe est sous cette droite pour $x<1$ et \\blank[a8]{au-dessus} pour $x>1$."
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Étudier le signe de la dérivée",
+              "body": [
+                "On pose $s=\\sqrt{m+2}$. Alors :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle f_m(x)=x+m+1+\\dfrac{m+2}{x-1},\\qquad D_{f_m}=\\mathbb R\\setminus\\{1\\}.$"
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "f_m^{\\prime}(x)",
+                      "=",
+                      "1-\\frac{s^2}{(x-1)^2}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{(x-1)^2-s^2}{(x-1)^2}"
+                    ]
+                  ]
                 },
-                "\\textbf{2. Asymptotes et position.} Comme $m+2>0$, $x=1$ est une asymptote verticale et $y=x+m+1$ une asymptote oblique. De plus :",
+                "La dérivée s’annule en $1-s$ et en $1+s$. Elle est négative entre ces deux nombres, sauf en $1$, et positive à l’extérieur.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle f_m(x)-(x+m+1)=\\dfrac{m+2}{x-1}.$"
-                },
-                "Donc $C_{f_m}$ est sous l'asymptote pour $x<1$ et au-dessus pour $x>1$.",
-                "\\textbf{3. Signe de la dérivée.} On a :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle f_m'(x)=1-\\dfrac{m+2}{(x-1)^2}\n=\\dfrac{(x-1)^2-(m+2)}{(x-1)^2}.$"
-                },
-                "Posons $s=\\sqrt{m+2}$. Les zéros sont $1-s$ et $1+s$. Le dénominateur étant positif sur le domaine, $f_m'$ est positif à l'extérieur de ces deux valeurs et négatif entre elles, en séparant naturellement au point interdit $1$.",
-                "\\textbf{4. Valeurs extrémales.} En utilisant la forme adaptée :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle f_m(1-s)=s^2-2s,\\qquad f_m(1+s)=s^2+2s.$"
-                },
-                "Ainsi les valeurs remarquables sont",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle m+2-2\\sqrt{m+2}\\quad\\text{et}\\quad m+2+2\\sqrt{m+2}.$"
-                },
-                "\\textbf{Contrôle.} Les variations obtenues doivent être compatibles avec les limites infinies de part et d'autre de $x=1$."
+                  "t": "resultat",
+                  "parts": [
+                    "$f_m(1-s)=s^2-2s\\qquad f_m(1+s)=\\blank[a9]{s^2+2s}$"
+                  ]
+                }
               ]
             }
           ]
         },
         {
           "type": "cadre",
+          "rang": 6,
           "title": "Attention",
+          "titleAr": "انتبه",
           "body": [
-            "Trois contrôles à faire avant de conclure votre étude : le tableau de variations doit être compatible avec les limites. De plus, le signe de $f'$ ne permet de conclure que sur un intervalle où $f$ est dérivable. Un zéro de $f'$ seul n'est ni un extremum automatique, ni une preuve de convexité."
+            "Si $f^{\\prime}(a)=0$, on n’a pas encore d’extremum. Il faut que $f^{\\prime}$ change de \\blank[a6]{signe} en $a$."
           ]
         },
         {
           "type": "application",
+          "rang": 7,
           "enonce": [
-            "On considère $h(x)=\\dfrac{x^2+1}{x^2-1}$.",
+            "Soit $h(x)=\\frac{x^2+1}{x^2-1}$.",
             {
               "t": "ol",
               "items": [
-                "\\mot{determiner}{Déterminer} le \\mot{domaine}{domaine} et exploiter la parité.",
-                "\\mot{calculer}{Calculer} les limites aux bornes du domaine et déterminer toutes les asymptotes.",
-                "Étudier $h'$ puis dresser les variations.",
-                "Déterminer la position de $C_h$ par rapport à son asymptote horizontale."
+                "\\mot{determiner}{Déterminer} le domaine de $h$ et sa parité.",
+                "\\mot{calculer}{Calculer} les limites utiles et donner les \\mot{asymptote}{asymptotes}.",
+                "\\mot{etudiervar}{Étudier les variations} de $h$, puis la position de sa courbe par rapport à $y=1$."
               ]
             }
           ],
+          "but": "نستعمل الزوجية لتقليص مجال الدراسة.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Chercher les valeurs interdites",
               "body": [
-                "\\textbf{1. Domaine et symétrie.} On a :",
+                "$x^2-1=0$ donne $x=1$ ou $x=-1$, donc $D_h=\\mathbb R\\setminus\\{-1\\,;1\\}$.",
+                "Ce domaine est symétrique et $h(-x)=h(x)$ : la fonction est \\blank[a10]{paire}. On étudie $x\\ge0$."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Étudier chaque borne",
+              "body": [
+                "$\\displaystyle \\lim_{x\\to+\\infty}h(x)=\\blank[a11]{1}$ : les termes dominants sont égaux.",
+                "En $1$, le numérateur tend vers $2$. Le dénominateur tend vers $0$ : il est négatif avant $1$, positif après.",
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle D_h=\\mathbb R\\setminus\\{-1,1\\},\\qquad h(-x)=h(x).$"
-                },
-                "Donc $h$ est paire.",
-                "\\textbf{2. Limites.} On obtient :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\lim_{x\\to\\pm\\infty}h(x)=1.$"
-                },
-                "Ainsi $y=1$ est une asymptote horizontale. De plus, $x=-1$ et $x=1$ sont des asymptotes verticales. Les signes de $x^2-1$ donnent :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\lim_{x\\to-1^-}h(x)=+\\infty,\\quad\n\\lim_{x\\to-1^+}h(x)=-\\infty,$"
+                  "text": "$\\lim_{x\\to1^-}h(x)=\\blank[a12]{-\\infty}\\qquad\\lim_{x\\to1^+}h(x)=+\\infty$"
                 },
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\lim_{x\\to1^-}h(x)=-\\infty,\\quad\n\\lim_{x\\to1^+}h(x)=+\\infty.$"
-                },
-                "\\textbf{3. Variations.} On a :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle h'(x)=\\dfrac{-4x}{(x^2-1)^2}.$"
-                },
-                "Donc $h'>0$ pour $x<0$ et $h'<0$ pour $x>0$, en tenant compte des points interdits. De plus $h(0)=-1$.",
-                "\\textbf{4. Position.} On a :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle h(x)-1=\\dfrac{2}{x^2-1}.$"
-                },
-                "Donc $C_h$ est au-dessus de $y=1$ lorsque $|x|>1$, et au-dessous lorsque $|x|<1$.",
-                "\\textbf{Contrôle.} Le tableau doit respecter la parité : les deux branches de gauche sont l'image miroir des branches de droite."
+                  "t": "resultat",
+                  "parts": [
+                    "$\\text{Asymptotes : }x=1,\\ x=-1\\text{ et }y=1$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Étudier deux signes",
+              "body": [
+                "$h^{\\prime}(x)=\\frac{-4x}{(x^2-1)^2}$ est du signe de $-x$. Sur chaque intervalle du domaine, $h$ croît si $x<0$ et décroît si $x>0$.",
+                "$h(x)-1=\\frac2{x^2-1}$, donc la courbe est au-dessus de $y=1$ si $\\lvert x\\rvert>1$, et \\blank[a13]{au-dessous} si $\\lvert x\\rvert<1$."
               ]
             }
           ]
         },
         {
-          "type": "cadre",
-          "title": "Méthode : Traiter un problème d’optimisation",
+          "type": "idee",
+          "rang": 8,
+          "title": "Méthode : Trouver une valeur optimale",
+          "titleAr": "طريقة : البحث عن قيمة مثلى",
           "body": [
-            "Commence par choisir une seule variable et son \\textbf{intervalle de validité}. Exprime ensuite la grandeur à optimiser en fonction de cette variable, puis étudie son signe de variation. Enfin, compare les valeurs critiques avec les bords autorisés. Une valeur qui optimise une formule mais sort du domaine physique n'est jamais une réponse."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Dans le repère, un \\mot{rectangle}{rectangle} a pour sommets supérieurs $M(-x,12-x^2)$ et $N(x,12-x^2)$ sur la parabole $y=12-x^2$, et ses sommets inférieurs sur l'\\mot{abscisses}{axe des abscisses}, avec $x>0$.",
             {
               "t": "ol",
               "items": [
-                "\\mot{determiner}{Déterminer} l'intervalle admissible pour $x$.",
-                "Exprimer l'aire $A(x)$.",
-                "Déterminer les dimensions du rectangle d'aire maximale.",
-                "Justifier qu'il s'agit d'un maximum global et non seulement local."
-              ]
-            }
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "\\textbf{1. Domaine.} La hauteur doit être positive :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 12-x^2>0.$"
-                },
-                "Comme $x>0$, on travaille sur $]0,2\\sqrt3[$.",
-                "\\textbf{2. Aire.} La largeur vaut $2x$ et la hauteur $12-x^2$. Donc :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle A(x)=2x(12-x^2)=24x-2x^3.$"
-                },
-                "\\textbf{3. Variations.} On a :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle A'(x)=24-6x^2=6(2-x)(2+x).$"
-                },
-                "Sur $]0,2\\sqrt3[$, $A'$ est positif avant $2$ et négatif après $2$. Donc $A$ atteint son maximum pour $x=2$.",
-                "\\textbf{4. Dimensions.} La largeur vaut $4$ et la hauteur vaut $12-4=8$. Ainsi :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle A_{\\max}=4\\times8=\\blank[a1]{32}.$"
-                },
-                "Comme $A$ croît puis décroît sur tout l'intervalle admissible, ce maximum est global."
+                "On choisit une variable, et l’intervalle où elle varie.",
+                "On écrit la grandeur étudiée en fonction de cette variable.",
+                "On étudie ses variations sur \\textbf{cet} intervalle.",
+                "On conclut par une phrase, avec l’unité."
               ]
             }
           ]
         },
         {
           "type": "application",
+          "rang": 9,
           "enonce": [
-            "On cherche une fonction de la forme $F(x)=\\dfrac{x^2+ax+b}{x-1}$. On sait que $C_F$ admet l'\\mot{asymptote}{asymptote} oblique $y=x+3$ et une \\mot{tangente}{tangente} horizontale au point d'\\mot{abscisse}{abscisse} $3$.",
+            "Un rectangle a deux sommets sur l’axe des abscisses. Ses deux autres sommets, d’abscisses $x$ et $-x$ avec $x>0$, sont sur la parabole $y=12-x^2$, au-dessus de l’axe.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "rectangle",
+              "recit": true,
+              "aspect": 2.1333,
+              "legend": "Quel rectangle a la plus grande aire ?",
+              "alt": "Un rectangle sous une parabole s’élargit ; son aire monte puis redescend"
+            },
             {
               "t": "ol",
               "items": [
-                "Déterminer $a$ et $b$.",
-                "Mettre ensuite $F$ sous une forme adaptée aux asymptotes.",
-                "Étudier $F'$ et dresser les variations.",
-                "Déterminer la position de $C_F$ par rapport à $y=x+3$."
+                "\\mot{donner}{Donner} l’intervalle où varie $x$.",
+                "\\mot{exprimer}{Exprimer} l’aire $A(x)$ du rectangle.",
+                "\\mot{determiner}{Déterminer} l’aire maximale."
               ]
             }
           ],
+          "but": "ارتفاع المستطيل يجب أن يكون موجبا.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Imposer une hauteur positive",
               "body": [
-                "\\textbf{1. Détermination des paramètres.} On a :",
+                "$12-x^2>0$ et $x>0$, donc $x\\in\\left]0\\,;2\\sqrt3\\right[$."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Multiplier largeur et hauteur",
+              "body": [
+                "La largeur est $2x$, la hauteur est $12-x^2$.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle F(x)=x+a+1+\\dfrac{a+b+1}{x-1}.$"
-                },
-                "L'asymptote $y=x+3$ impose $a+1=3$, donc $a=2$. Par ailleurs :",
+                  "t": "resultat",
+                  "parts": [
+                    "$A(x)=2x(12-x^2)=\\blank[a14]{24x-2x^3}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Étudier les variations",
+              "body": [
+                "$A^{\\prime}(x)=24-6x^2=6(2-x)(2+x)$ : positive avant $\\blank[a15]{2}$, négative après.",
+                "$A$ croît, puis décroît sur \\textbf{tout} l’intervalle : le maximum est global. La largeur est $4$ et la hauteur $8$.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle F'(x)=\\dfrac{x^2-2x-a-b}{(x-1)^2}.$"
-                },
-                "La condition $F'(3)=0$ donne $3-a-b=0$. Avec $a=2$, on obtient $b=\\blank[a2]{1}$.",
-                "\\textbf{2. Forme adaptée.} Donc :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle F(x)=\\dfrac{(x+1)^2}{x-1}=x+3+\\dfrac4{x-1}.$"
-                },
-                "\\textbf{3. Variations.} On a :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle F'(x)=1-\\dfrac4{(x-1)^2}\n=\\dfrac{(x-3)(x+1)}{(x-1)^2}.$"
-                },
-                "Le signe vient donc de $(x-3)(x+1)$, avec $x=1$ interdit. Les points critiques sont $-1$ et $3$.",
-                "\\textbf{4. Position.} Puisque",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle F(x)-(x+3)=\\dfrac4{x-1},$"
-                },
-                "la courbe est sous l'asymptote pour $x<1$ et au-dessus pour $x>1$.",
-                "\\textbf{Contrôle.} Une fois $a$ et $b$ trouvés, toutes les informations données dans l'énoncé doivent réapparaître dans l'étude finale."
+                  "t": "resultat",
+                  "parts": [
+                    "$A_{\\max}=\\blank[a1]{32}$"
+                  ]
+                }
               ]
             }
           ]
         },
         {
           "type": "application",
+          "rang": 10,
           "enonce": [
-            "Le point $M$ appartient à la branche $y=\\dfrac1x$ avec $x>0$. On cherche la position de $M$ la plus proche de l'origine $O$.",
+            "Soit $F(x)=\\frac{x^2+ax+b}{x-1}$. Sa courbe a pour asymptote oblique la droite $y=x+3$. Au point d’abscisse $3$, sa \\mot{tangente}{tangente} est horizontale.",
             {
               "t": "ol",
               "items": [
-                "Exprimer $OM^2$ en fonction de $x$.",
-                "\\mot{determiner}{Déterminer} son minimum par dérivation.",
-                "Retrouver le même résultat sans dériver, à partir d'un carré positif.",
-                "\\mot{deduire}{En déduire} la \\mot{distance}{distance} minimale $OM$."
+                "\\mot{determiner}{Déterminer} $a$ et $b$.",
+                "\\mot{etudiervar}{Étudier les variations} de $F$."
               ]
             }
           ],
+          "but": "كل معطى يعطي معادلة.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Traduire chaque information",
               "body": [
-                "\\textbf{1. Fonction à minimiser.} Si $M(x,1/x)$, alors :",
+                "On divise : $F(x)=x+a+1+\\frac{a+b+1}{x-1}$. L’asymptote impose $a+1=3$, donc $a=\\blank[a16]{2}$.",
+                "$F^{\\prime}(x)=1-\\frac{a+b+1}{(x-1)^2}$ et $F^{\\prime}(3)=0$, donc $a+b+1=4$ et $b=\\blank[a2]{1}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$F(x)=x+3+\\frac4{x-1}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Factoriser la dérivée",
+              "body": [
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle OM^2=x^2+\\dfrac1{x^2},\\qquad x>0.$"
+                  "text": "$F^{\\prime}(x)=1-\\frac4{(x-1)^2}=\\frac{(x-3)\\blank[a17]{(x+1)}}{(x-1)^2}$"
                 },
-                "\\textbf{2. Par dérivation.} Posons $\\varphi(x)=x^2+x^{-2}$. On a :",
+                "$F$ est croissante sur $\\left]-\\infty\\,;-1\\right]$ et sur $\\left[3\\,;+\\infty\\right[$. Elle est décroissante sur $\\left[-1\\,;1\\right[$ et sur $\\left]1\\,;3\\right]$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 11,
+          "enonce": [
+            "Un point $M$ d’abscisse $x>0$ parcourt la courbe $y=\\frac1x$. On cherche sa position la plus proche de l’origine $O$.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "proche",
+              "recit": true,
+              "aspect": 1.1296,
+              "legend": "Où le point est-il le plus près de $O$ ?",
+              "alt": "Un point parcourt une branche d’hyperbole ; le cercle de centre O qui passe par lui rétrécit puis grandit"
+            },
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{exprimer}{Exprimer} $OM^2$ en fonction de $x$.",
+                "\\mot{determiner}{Déterminer} la distance minimale avec une dérivée.",
+                "\\mot{determiner}{Retrouver} ce minimum sans dériver."
+              ]
+            }
+          ],
+          "but": "ندرس مربع المسافة لأنه أبسط.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Utiliser les coordonnées",
+              "body": [
+                "$M\\left(x\\,;\\frac1x\\right)$, donc :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\varphi'(x)=2x-\\dfrac2{x^3}\n=\\dfrac{2(x^4-1)}{x^3}.$"
-                },
-                "Sur $]0,+\\infty[$, le signe change de négatif à positif en $x=1$. Donc $\\varphi$ atteint son minimum en $1$, avec $\\varphi(1)=2$.",
-                "\\textbf{3. Sans dériver.} On a :",
+                  "t": "resultat",
+                  "parts": [
+                    "$OM^2=x^2+\\frac1{x^2}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Étudier $\\varphi(x)=x^2+\\dfrac1{x^2}$",
+              "body": [
+                "$\\varphi^{\\prime}(x)=2x-\\frac2{x^3}=\\frac{2(x^4-1)}{x^3}$ : négative avant $1$, positive après.",
+                "Le minimum est $\\varphi(1)=\\blank[a18]{2}$.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\left(x-\\dfrac1x\\right)^2\\geq0.$"
-                },
-                "Donc :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle x^2+\\dfrac1{x^2}\\geq2,$"
-                },
-                "avec égalité si et seulement si $x=1$.",
-                "\\textbf{4. Conclusion.} La distance minimale vaut :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle OM_{\\min}=\\blank[a3]{\\sqrt2}.$"
-                },
-                "Le point correspondant est $M(1,1)$."
+                  "t": "resultat",
+                  "parts": [
+                    "$OM_{\\min}=\\blank[a3]{\\sqrt2}\\text{, au point }(1\\,;1)$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Partir d’un carré",
+              "body": [
+                "$\\left(x-\\frac1x\\right)^2\\ge0$ donne $x^2+\\frac1{x^2}\\ge\\blank[a19]{2}$, avec égalité si $x=1$."
               ]
             }
           ]
@@ -332,249 +425,347 @@
     },
     {
       "id": "b",
-      "title": "Logique et raisonnement",
       "court": "Logique et raisonnement",
+      "title": "Logique et raisonnement",
+      "titleAr": "المنطق والاستدلال",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "rang": 13,
+          "title": "Lire une consigne",
+          "titleAr": "فهم المطلوب",
           "body": [
-            "Dans cette partie, on reprend les mécanismes qui rendent une rédaction fiable : identifier l'\\textbf{hypothèse} et la \\textbf{conclusion}, nier une phrase quantifiée, distinguer \\textbf{implication} et \\textbf{équivalence}, puis choisir une justification adaptée. Pour les inégalités, les conditions de \\textbf{signe} restent toujours visibles. Une lacune précise se corrige par un retour précis : il vaut mieux retrouver la règle utile, l'appliquer immédiatement puis vérifier la conclusion, que relire tout un chapitre. Le travail suit cinq gestes simples : \\textbf{lire}, \\textbf{choisir}, \\textbf{calculer}, \\textbf{justifier} et \\textbf{interpréter}."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Analyser une consigne",
-          "body": [
-            "Avant tout calcul, prends quelques secondes pour identifier ce qui est donné, ce qui est demandé, le domaine ou le signe à contrôler et la forme mathématique reconnue.",
             {
-              "t": "ul",
-              "items": [
-                "\\textbf{Montrer que :} partir des hypothèses et atteindre la conclusion.",
-                "\\textbf{Vérifier que :} un calcul direct suffit souvent.",
-                "\\textbf{Déduire que :} utiliser explicitement le résultat obtenu juste avant.",
-                "\\textbf{Résoudre :} produire toutes les solutions, avec des équivalences contrôlées.",
-                "\\textbf{Étudier le signe :} factoriser ou construire un tableau de signes avant de conclure.",
-                "\\textbf{Comparer :} étudier une différence, un quotient positif ou une fonction monotone."
+              "t": "table",
+              "rows": [
+                [
+                  "Vérifier",
+                  "calculer directement"
+                ],
+                [
+                  "Montrer que",
+                  "partir des hypothèses et arriver au résultat"
+                ],
+                [
+                  "En déduire",
+                  "utiliser le résultat précédent"
+                ],
+                [
+                  "Résoudre",
+                  "trouver toutes les solutions"
+                ],
+                [
+                  "Comparer",
+                  "étudier le signe d’une différence"
+                ]
+              ],
+              "head": [
+                "Consigne",
+                "Ce qu’elle demande"
               ]
-            },
-            "Une rédaction courte suffit : \\textbf{On a} le calcul utile ; \\textbf{or} la condition qui autorise l'étape ; \\textbf{donc} la conséquence ; \\textbf{d'où} la conclusion demandée."
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "rang": 15,
+          "title": "Négation d’une phrase",
+          "titleAr": "نفي عبارة",
           "body": [
-            "Une bonne rédaction n'est pas longue : elle rend visible \\textbf{pourquoi} l'étape est autorisée. Trois lignes ciblées sont plus rigoureuses que dix lignes sans condition de signe."
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "contre-exemple",
+              "recit": true,
+              "aspect": 2.7333,
+              "legend": "Combien de contre-exemples faut-il ?",
+              "alt": "Douze points examinés un par un : un seul est orange, et la phrase est fausse"
+            },
+            "Pour nier une phrase, on échange $\\forall$ et $\\exists$, puis on nie la propriété :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Négation de $\\forall x\\in E,\\ P(x)$",
+                  "text": "$\\exists x\\in E,\\ \\text{non }P(x)$",
+                  "encadre": true
+                },
+                {
+                  "label": "Négation de $\\exists x\\in E,\\ P(x)$",
+                  "text": "$\\blank[b1]{\\forall x\\in E},\\ \\text{non }P(x)$",
+                  "encadre": true
+                }
+              ]
+            }
           ]
         },
         {
           "type": "cadre",
-          "title": "Méthode : Nier une proposition quantifiée",
-          "body": [
-            "Les négations à retrouver sont :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\neg(\\forall x\\in E,\\ P(x))\\Longleftrightarrow\\exists x\\in E\\ \\text{tel que}\\ \\neg P(x),$"
-            },
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\neg(\\exists x\\in E,\\ P(x))\\Longleftrightarrow\\forall x\\in E,\\ \\neg P(x).$"
-            },
-            "Un seul contre-exemple détruit une affirmation universelle. Dire que $f$ est positive sur $I$ signifie $\\forall x\\in I,\\ f(x)\\geq0$ ; sa négation affirme qu'il existe $x\\in I$ tel que $f(x)<0$."
-          ]
-        },
-        {
-          "type": "cadre",
+          "rang": 16,
           "title": "Attention",
+          "titleAr": "انتبه",
           "body": [
-            "Un piège classique dans lequel vous ne devez pas tomber : $P\\Rightarrow Q$ ne donne pas automatiquement $Q\\Rightarrow P$. Une élévation au carré ou une multiplication par une expression pouvant s'annuler peut créer des solutions parasites. De même, $f'(a)=0$ ne prouve pas à lui seul un extremum."
+            "$P\\Rightarrow Q$ ne donne pas $Q\\Rightarrow P$. Si $x=2$, alors $x^2=4$. Mais si $x^2=4$, on a $x=2$ ou $x=\\blank[b2]{-2}$."
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "rang": 18,
+          "title": "Ordre et opérations",
+          "titleAr": "الترتيب والعمليات",
           "body": [
-            "Une chaîne d'\\textbf{équivalences} exige que chaque passage soit réversible sur le domaine considéré. Si une étape peut seulement aller dans un sens, écris une implication : c'est souvent le détail qui distingue une résolution correcte d'une liste de calculs."
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "inverser",
+              "recit": true,
+              "aspect": 1.3626,
+              "legend": "Que fait l’inverse à l’ordre ?",
+              "alt": "Deux nombres sur l’axe horizontal ; leurs inverses se lisent dans l’ordre contraire"
+            },
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "Multiplier par $k>0$",
+                  "conservé"
+                ],
+                [
+                  "Multiplier par $k<0$",
+                  "\\blank[b3]{inversé}"
+                ],
+                [
+                  "Élever au carré deux nombres positifs",
+                  "conservé"
+                ],
+                [
+                  "Prendre l’inverse de deux nombres positifs",
+                  "inversé"
+                ]
+              ],
+              "head": [
+                "Opération",
+                "Ordre"
+              ]
+            }
           ]
         },
         {
-          "type": "cadre",
-          "title": "Méthode : Transformer une inégalité",
+          "type": "application",
+          "rang": 19,
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ l’inéquation $\\frac{x-1}{x+2}\\le\\frac{x+1}{x-2}$."
+          ],
+          "but": "لا نضرب في المقامين لأن إشارتيهما مجهولتان.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Écarter les valeurs interdites",
+              "body": [
+                "On impose $x\\ne-2$ et $x\\ne2$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Réunir en une seule fraction",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\frac{x-1}{x+2}-\\frac{x+1}{x-2}",
+                      "=",
+                      "\\frac{(x-1)(x-2)-(x+1)(x+2)}{(x+2)(x-2)}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{\\blank[b4]{-6x}}{(x+2)(x-2)}"
+                    ]
+                  ]
+                },
+                "On veut cette fraction négative ou nulle, donc $\\frac x{(x+2)(x-2)}\\ge0$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Étudier le signe",
+              "body": [
+                "Les nombres $-2$, $0$ et $2$ découpent $\\mathbb R$ en quatre intervalles. De gauche à droite, le signe est $-$, $+$, $-$, $+$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\left]-2\\,;\\blank[b5]{0}\\right]\\cup\\left]2\\,;+\\infty\\right[$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 20,
+          "title": "Méthode : Choisir un raisonnement",
+          "titleAr": "طريقة : اختيار الاستدلال",
           "body": [
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "Une phrase « pour tout » semble fausse",
+                  "contre-exemple"
+                ],
+                [
+                  "Une valeur absolue, un signe inconnu",
+                  "cas par cas"
+                ],
+                [
+                  "La conclusion est une négation",
+                  "\\terme{contraposee}{contraposée}"
+                ],
+                [
+                  "La propriété dépend d’un entier $n$",
+                  "\\blank[b6]{récurrence}"
+                ],
+                [
+                  "On veut prouver une impossibilité",
+                  "absurde"
+                ]
+              ],
+              "head": [
+                "Situation",
+                "Raisonnement"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 21,
+          "enonce": [
+            "Soit $x$ et $y$ deux réels strictement positifs.",
             {
               "t": "ol",
               "items": [
-                "Pour multiplier ou diviser, connaître le signe du facteur. S'il est négatif, l'ordre s'inverse.",
-                "Pour élever au carré, contrôler les signes des deux membres afin de garder une équivalence.",
-                "Pour prendre l'inverse sur $]0,+\\infty[$, se souvenir que $x\\mapsto\\dfrac1x$ est décroissante.",
-                "Pour appliquer une fonction, connaître son sens de variation sur l'intervalle concerné."
+                "\\mot{montrer}{Montrer que} $(x+y)\\left(\\frac1x+\\frac1y\\right)\\ge4$.",
+                "\\mot{determiner}{Déterminer} le cas d’égalité.",
+                "\\mot{donner}{Donner} deux réels non nuls pour lesquels cette inégalité est fausse."
               ]
-            },
-            "Quand une inégalité symétrique mélange $x$ et $\\dfrac1x$, cherche un carré du type $(a-b)^2\\geq0$."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\dfrac{x-1}{x+2}\\leq\\dfrac{x+1}{x-2}.$"
-            },
-            "La résolution doit être menée sans multiplier directement par les dénominateurs."
+            }
           ],
+          "but": "ندرس إشارة الفرق.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Étudier la différence",
               "body": [
-                "\\textbf{1. Domaine.} On a :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle x\\neq-2,\\qquad x\\neq2.$"
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "(x+y)\\left(\\frac1x+\\frac1y\\right)-4",
+                      "=",
+                      "\\frac{(x+y)^2-4xy}{xy}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\frac{\\blank[b7]{(x-y)^2}}{xy}"
+                    ]
+                  ]
                 },
-                "\\textbf{2. Réduction.} On écrit :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\dfrac{x-1}{x+2}-\\dfrac{x+1}{x-2}\n=\\dfrac{(x-1)(x-2)-(x+1)(x+2)}{(x+2)(x-2)}.$"
-                },
-                "Donc :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\dfrac{2(2-3x)}{(x+2)(x-2)}\\leq0.$"
-                },
-                "\\textbf{3. Points critiques.} Les changements de signe peuvent seulement se produire en",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle -2,\\qquad \\dfrac23,\\qquad2.$"
-                },
-                "Le tableau de signes donne :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle x\\in]-2,\\dfrac23]\\cup]2,+\\infty[.$"
-                },
-                "\\textbf{Contrôle.} Les valeurs $-2$ et $2$ restent exclues, même si une transformation algébrique semble les faire disparaître."
+                "Un carré est positif et $xy>0$ : la différence est positive ou nulle."
               ]
-            }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Choisir un type de raisonnement",
-          "body": [
+            },
             {
-              "t": "ul",
-              "items": [
-                "Une phrase « pour tout » semble fausse : chercher un contre-exemple.",
-                "Une valeur absolue ou un signe variable apparaît : raisonner par cas.",
-                "Une conclusion négative est plus simple : utiliser la contraposée.",
-                "Une propriété indexée par $n$ est demandée : penser à la récurrence.",
-                "Une quantité difficile est comprise entre deux simples : chercher un encadrement.",
-                "On veut prouver une impossibilité : envisager l'absurde."
+              "q": 2,
+              "titre": "Annuler le numérateur",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\text{Égalité si et seulement si }x=y$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Chercher un contre-exemple",
+              "body": [
+                "Pour $x=1$ et $y=\\blank[b8]{-1}$, le membre de gauche vaut $0$, et $0<4$."
               ]
             }
           ]
         },
         {
           "type": "application",
+          "rang": 22,
           "enonce": [
-            "Pour $x,y>0$, on considère l'affirmation",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\left(x+y\\right)\\left(\\dfrac1x+\\dfrac1y\\right)\\geq4.$"
-            },
+            "Soit $n\\ge1$ un entier. On note $S_n=\\frac1{\\sqrt1}+\\frac1{\\sqrt2}+\\dots+\\frac1{\\sqrt n}$.",
             {
               "t": "ol",
               "items": [
-                "La démontrer en partant d'un carré positif.",
-                "\\mot{determiner}{Déterminer} le cas d'égalité.",
-                "L'affirmation reste-t-elle vraie pour tous réels non nuls $x,y$ ?",
-                "\\mot{donner}{Donner} une condition simple sur les signes de $x$ et $y$ qui permet de conserver l'inégalité."
+                "\\mot{montrer}{Montrer que} $\\frac1{\\sqrt k}>2\\left(\\sqrt{k+1}-\\sqrt k\\right)$ pour tout entier $k\\ge1$.",
+                "\\mot{deduire}{En déduire} que $S_n>2\\left(\\sqrt{n+1}-1\\right)$.",
+                "\\mot{montrer}{Montrer} ce résultat par récurrence."
               ]
             }
           ],
+          "but": "نقارن كل حد على حدة ثم نجمع.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Utiliser le conjugué",
               "body": [
-                "\\textbf{1. Démonstration.} On a :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle (x-y)^2\\geq0,$"
-                },
-                "donc",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle x^2+y^2\\geq2xy.$"
-                },
-                "Or $xy>0$, donc on peut diviser par $xy$ sans changer le sens :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\dfrac{x}{y}+\\dfrac{y}{x}\\geq2.$"
-                },
-                "Ainsi :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\left(x+y\\right)\\left(\\dfrac1x+\\dfrac1y\\right)\n=2+\\dfrac{x}{y}+\\dfrac{y}{x}\\geq4.$"
-                },
-                "\\textbf{2. Égalité.} Elle a lieu si et seulement si $x=y$.",
-                "\\textbf{3. Contre-exemple.} Pour $x=1$ et $y=-1$, le membre de gauche vaut $0$. L'affirmation universelle sur $\\mathbb R^*$ est donc fausse.",
-                "\\textbf{4. Condition correcte.} Si $x$ et $y$ sont non nuls et de même signe, alors $xy>0$ et la démonstration reste valable.",
-                "\\textbf{Conclusion logique.} Un seul contre-exemple suffit à réfuter l'affirmation « pour tous réels non nuls »."
+                "$2\\left(\\sqrt{k+1}-\\sqrt k\\right)=\\frac2{\\sqrt{k+1}+\\sqrt k}$. Or $\\sqrt{k+1}+\\sqrt k>\\blank[b9]{2\\sqrt k}$, donc cette fraction est inférieure à $\\frac1{\\sqrt k}$."
               ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Pour $n\\geq1$, \\mot{montrer}{montrer que}",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\dfrac1{\\sqrt1}+\\dfrac1{\\sqrt2}+\\cdots+\\dfrac1{\\sqrt n}\n>2\\left(\\sqrt{n+1}-1\\right).$"
             },
-            "On demande d'abord une comparaison terme à terme, puis une seconde preuve par récurrence."
-          ],
-          "etapes": [
             {
-              "q": 0,
+              "q": 2,
+              "titre": "Additionner",
               "body": [
-                "\\textbf{1. Comparaison locale.} Comme",
+                "On écrit l’inégalité pour $k=1$, …, $n$, puis on ajoute. À droite, les termes se détruisent deux à deux :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\sqrt{k+1}+\\sqrt k>2\\sqrt k,$"
-                },
-                "on a :",
+                  "t": "resultat",
+                  "parts": [
+                    "$S_n>2\\left(\\sqrt{n+1}-\\blank[b10]{1}\\right)$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Passer du rang $n$ au rang $n+1$",
+              "body": [
+                "Au rang $1$ : $S_1=1$ et $2(\\sqrt2-1)<1$. Si le résultat est vrai au rang $n$, la question 1 avec $k=n+1$ donne :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle 2(\\sqrt{k+1}-\\sqrt k)\n=\\dfrac2{\\sqrt{k+1}+\\sqrt k}\n<\\dfrac1{\\sqrt k}.$"
-                },
-                "\\textbf{2. Somme.} En additionnant pour $k=1,\\ldots,n$ :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 2\\sum_{k=1}^{n}(\\sqrt{k+1}-\\sqrt k)\n<\\sum_{k=1}^{n}\\dfrac1{\\sqrt k}.$"
-                },
-                "La somme de gauche se simplifie :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 2(\\sqrt{n+1}-1)\n<\\sum_{k=1}^{n}\\dfrac1{\\sqrt k}.$"
-                },
-                "\\textbf{3. Récurrence.} L'initialisation pour $n=1$ est immédiate. Supposons le résultat vrai au rang $n$. Alors :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\sum_{k=1}^{n+1}\\dfrac1{\\sqrt k}\n>2(\\sqrt{n+1}-1)+\\dfrac1{\\sqrt{n+1}}.$"
-                },
-                "Or, d'après la comparaison locale avec $k=n+1$ :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\dfrac1{\\sqrt{n+1}}>2(\\sqrt{n+2}-\\sqrt{n+1}).$"
-                },
-                "Donc :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\sum_{k=1}^{n+1}\\dfrac1{\\sqrt k}\n>2(\\sqrt{n+2}-1).$"
-                },
-                "D'où le résultat pour tout $n\\geq1$."
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "S_{n+1}",
+                      "=",
+                      "S_n+\\frac1{\\sqrt{n+1}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      ">",
+                      "2(\\sqrt{n+1}-1)+2(\\sqrt{n+2}-\\sqrt{n+1})"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "2(\\sqrt{n+2}-1)"
+                    ]
+                  ]
+                }
               ]
             }
           ]
@@ -583,235 +774,290 @@
     },
     {
       "id": "c",
-      "title": "Limites",
       "court": "Limites",
+      "title": "Limites",
+      "titleAr": "النهايات",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "rang": 24,
+          "title": "Méthode : Choisir un calcul",
+          "titleAr": "طريقة : اختيار الحساب المناسب",
           "body": [
-            "Cette partie apprend à reconnaître la \\textbf{forme} d'une limite avant de calculer. On choisira alors entre \\textbf{substitution}, \\textbf{factorisation}, \\textbf{terme dominant}, quantité conjuguée, limite remarquable, encadrement ou étude latérale du signe."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Choisir une méthode de calcul",
-          "body": [
+            "On remplace d’abord $x$ par sa valeur. Le résultat guide la suite :",
             {
-              "t": "ol",
-              "items": [
-                "La substitution donne un réel : calcul direct.",
-                "Elle donne $\\dfrac00$ : factoriser, simplifier, conjuguer ou utiliser une limite remarquable.",
-                "Elle donne $\\dfrac\\infty\\infty$ : mettre en facteur le terme de plus haut degré.",
-                "Le dénominateur tend vers $0$ et le numérateur vers un réel non nul : étudier les signes à gauche et à droite.",
-                "Une expression bornée est multipliée par une quantité qui tend vers $0$ : penser à l'encadrement."
+              "t": "table",
+              "rows": [
+                [
+                  "un réel",
+                  "c’est la limite"
+                ],
+                [
+                  "$\\frac00$",
+                  "factoriser, conjuguer, limite usuelle"
+                ],
+                [
+                  "$\\frac\\infty\\infty$",
+                  "garder les termes de plus haut degré"
+                ],
+                [
+                  "$\\frac\\ell0$ avec $\\ell\\ne0$",
+                  "étudier le \\blank[c8]{signe} du dénominateur"
+                ],
+                [
+                  "borné $\\times\\,0$",
+                  "encadrer"
+                ]
+              ],
+              "head": [
+                "On trouve",
+                "On fait"
               ]
-            }
+            },
+            "Les écritures $\\frac00$, $\\frac\\infty\\infty$, $\\infty-\\infty$ et $0\\times\\infty$ sont des \\terme{forme-indeterminee}{formes indéterminées} : on transforme l’expression."
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "rang": 28,
+          "title": "Dénominateur qui tend vers $0$",
+          "titleAr": "مقام يؤول إلى $0$",
           "body": [
-            "Les formes $\\dfrac00$, $\\dfrac\\infty\\infty$, $\\infty-\\infty$ et $0\\times\\infty$ sont indéterminées. Cela signifie seulement que la forme ne permet pas de conclure : il faut transformer l'expression."
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "presque-zero",
+              "recit": true,
+              "aspect": 1.0286,
+              "legend": "Que se passe-t-il quand on divise par presque zéro ?",
+              "alt": "La courbe de l’inverse monte sans fin à droite de zéro et descend sans fin à gauche"
+            },
+            "On étudie séparément la gauche et la droite. Les deux résultats peuvent être différents."
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "rang": 27,
+          "title": "Terme de plus haut degré",
+          "titleAr": "الحد الأعلى درجة",
           "body": [
-            "Pour une limite en un point $a$, les deux limites latérales doivent être \\textbf{finies ou infinies de même nature} pour obtenir une limite unique. Une asymptote verticale se lit donc toujours avec les signes à gauche et à droite."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Utiliser le terme de plus haut degré",
-          "body": [
-            "À $+\\infty$ ou $-\\infty$, un polynôme a le comportement de son terme de plus haut degré. Pour $R(x)=\\dfrac{a_px^p+\\cdots}{b_qx^q+\\cdots}$, divise numérateur et dénominateur par la plus grande puissance utile de $x$.",
             {
-              "t": "ul",
-              "items": [
-                "Si $p<q$, la limite vaut $0$.",
-                "Si $p=q$, la limite vaut $\\dfrac{a_p}{b_q}$.",
-                "Si $p>q$, le signe et la puissance restante déterminent l'infini."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "Beaucoup d'élèves perdent des points ici : si $D(x)\\to0$ et $N(x)\\to L\\ne0$, ne calculez pas une seule limite de $\\dfrac{N(x)}{D(x)}$. Étudiez le signe de $N$ près du point, puis celui de $D$ à gauche et à droite."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{calculer}{Calculer} les trois limites suivantes en annonçant, avant chaque calcul, la transformation décisive :",
-            {
-              "t": "ol",
-              "items": [
-                "$\\displaystyle\\lim_{x\\to0}\\dfrac{\\sqrt{1+\\sin x}-\\sqrt{1-\\sin x}}{x}$ ;",
-                "$\\displaystyle\\lim_{x\\to0}\\dfrac{1-\\cos(2x)}{x^2}$ ;",
-                "$\\displaystyle\\lim_{x\\to+\\infty}\\left(\\sqrt{x^2+3x}-x\\right)$."
-              ]
-            }
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "\\textbf{1. Deux racines : conjuguer la différence.} On a :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\dfrac{\\sqrt{1+\\sin x}-\\sqrt{1-\\sin x}}{x}\n=\\dfrac{2\\sin x}{x\\left(\\sqrt{1+\\sin x}+\\sqrt{1-\\sin x}\\right)}.$"
-                },
-                "Donc :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\lim_{x\\to0}\\dfrac{\\sqrt{1+\\sin x}-\\sqrt{1-\\sin x}}{x}\n=\\dfrac{2}{2}\\times\\lim_{x\\to0}\\dfrac{\\sin x}{x}\n=\\blank[c1]{1}.$"
-                },
-                "\\textbf{2. Angle composé : faire apparaître la limite remarquable.} On écrit :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\dfrac{1-\\cos(2x)}{x^2}\n=4\\,\\dfrac{1-\\cos(2x)}{(2x)^2}.$"
-                },
-                "Donc la limite vaut $\\blank[c2]{2}$.",
-                "\\textbf{3. Forme $\\infty-\\infty$ : conjuguer.} On a :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\sqrt{x^2+3x}-x\n=\\dfrac{3x}{\\sqrt{x^2+3x}+x}\n=\\dfrac3{\\sqrt{1+3/x}+1}.$"
-                },
-                "Donc la limite vaut $\\blank[c3]{\\dfrac32}$.",
-                "\\textbf{Contrôle.} Trois formes différentes conduisent à trois réflexes différents : conjugaison, limite remarquable, puis conjugaison avec factorisation par $x$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "La simplification est valable pour $x\\ne0$. C'est compatible avec une limite : on étudie ce qui se passe près de $0$, pas nécessairement en $0$."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Reconnaître une limite usuelle ou une asymptote",
-          "body": [
-            "Les limites remarquables à retrouver sont $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin x}{x}=1$, $\\displaystyle\\lim_{x\\to0}\\dfrac{\\tan x}{x}=1$ et $\\displaystyle\\lim_{x\\to0}\\dfrac{1-\\cos x}{x^2}=\\dfrac12$.",
-            "Pour une asymptote : $\\lim_{x\\to a}f(x)=\\pm\\infty$ donne $x=a$ ; $\\lim_{x\\to\\pm\\infty}f(x)=b$ donne $y=b$ ; $\\lim_{x\\to\\pm\\infty}[f(x)-(ax+b)]=0$ donne $y=ax+b$."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "On considère",
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "vu-de-loin",
+              "recit": true,
+              "aspect": 1.0526,
+              "legend": "À quoi ressemble un polynôme vu de loin ?",
+              "alt": "Vue de près, la courbe a deux bosses ; vue de loin, elle se confond avec celle de son terme de plus haut degré"
+            },
+            "À l’infini, un polynôme se comporte comme son terme de plus haut degré. Pour un quotient, on garde un terme en haut et un terme en bas :",
             {
               "t": "eq",
-              "text": "$\\displaystyle g(x)=\\dfrac{x^2-1}{|x-1|},\\qquad x\\neq1.$"
-            },
-            {
-              "t": "ol",
-              "items": [
-                "\\mot{simplifier}{Simplifier} $g$ séparément sur $]-\\infty,1[$ et $]1,+\\infty[$.",
-                "\\mot{calculer}{Calculer} les deux limites latérales en $1$.",
-                "La \\mot{limite}{limite} de $g$ en $1$ existe-t-elle ?",
-                "Peut-on choisir une valeur $g(1)$ qui rende la fonction continue en $1$ ? Justifier."
-              ]
+              "text": "$\\lim_{x\\to+\\infty}\\frac{3x^4-2x+1}{5x^4+x^2}=\\lim_{x\\to+\\infty}\\frac{3x^4}{5x^4}=\\blank[c9]{\\frac35}$"
             }
-          ],
-          "etapes": [
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 31,
+          "title": "Limites usuelles et asymptotes",
+          "titleAr": "نهايات اعتيادية ومقاربات",
+          "body": [
             {
-              "q": 0,
-              "body": [
-                "\\textbf{1. À gauche.} Si $x<1$, alors $|x-1|=1-x=-(x-1)$. Donc :",
+              "t": "eq",
+              "text": "$\\lim_{x\\to0}\\frac{\\sin x}x=1\\qquad\\lim_{x\\to0}\\frac{1-\\cos x}{x^2}=\\blank[c10]{\\frac12}$",
+              "encadre": true
+            },
+            "Une limite annonce souvent une asymptote :",
+            {
+              "t": "lignes",
+              "items": [
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle g(x)=-(x+1).$"
+                  "label": "$\\displaystyle \\lim_{x\\to a}f(x)=\\pm\\infty$",
+                  "text": "$x=a$",
+                  "encadre": true
                 },
-                "Ainsi :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\lim_{x\\to1^-}g(x)=\\blank[c4]{-2}.$"
+                  "label": "$\\displaystyle \\lim_{x\\to\\pm\\infty}f(x)=b$",
+                  "text": "$y=b$",
+                  "encadre": true
                 },
-                "\\textbf{2. À droite.} Si $x>1$, alors $|x-1|=x-1$. Donc :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle g(x)=x+1.$"
-                },
-                "Ainsi :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\lim_{x\\to1^+}g(x)=\\blank[c5]{2}.$"
-                },
-                "\\textbf{3. Conclusion.} Les limites latérales sont différentes. Donc $\\displaystyle\\lim_{x\\to1}g(x)$ n'existe pas.",
-                "\\textbf{4. Continuité.} Aucune valeur attribuée à $g(1)$ ne peut rendre $g$ continue en $1$, car le problème vient des deux limites latérales et non de la valeur au point."
+                  "label": "$\\displaystyle \\lim_{x\\to\\pm\\infty}\\left(f(x)-(ax+b)\\right)=0$",
+                  "text": "$y=ax+b$",
+                  "encadre": true
+                }
               ]
             }
           ]
         },
         {
           "type": "application",
+          "rang": 29,
           "enonce": [
-            "On considère",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle F(x)=\\sqrt{x^2+2x+5}-x.$"
-            },
+            "\\mot{calculer}{Calculer} les limites :",
             {
               "t": "ol",
               "items": [
-                "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{x\\to+\\infty}F(x)$ et \\mot{deduire}{en déduire} une \\mot{asymptote}{asymptote}.",
-                "Étudier $\\displaystyle\\lim_{x\\to-\\infty}F(x)$.",
-                "Calculer $\\displaystyle\\lim_{x\\to-\\infty}\\left(F(x)+2x+1\\right)$.",
-                "En déduire une asymptote à $-\\infty$."
+                "$\\displaystyle \\lim_{x\\to0}\\frac{\\sqrt{1+\\sin x}-\\sqrt{1-\\sin x}}x$ ;",
+                "$\\displaystyle \\lim_{x\\to0}\\frac{1-\\cos(2x)}{x^2}$ ;",
+                "$\\displaystyle \\lim_{x\\to+\\infty}\\left(\\sqrt{x^2+3x}-x\\right)$."
               ]
             }
           ],
+          "but": "نحدد الشكل أولا ثم نختار التحويل.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Multiplier par le conjugué",
               "body": [
-                "\\textbf{1. À $+\\infty$.} En conjuguant :",
+                "Le numérateur devient $(1+\\sin x)-(1-\\sin x)=2\\sin x$ :",
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle F(x)=\\dfrac{2x+5}{\\sqrt{x^2+2x+5}+x}\n=\\dfrac{2+5/x}{\\sqrt{1+2/x+5/x^2}+1}.$"
+                  "text": "$\\frac{2\\sin x}{x\\left(\\sqrt{1+\\sin x}+\\sqrt{1-\\sin x}\\right)}$"
                 },
-                "Donc :",
+                "Or $\\frac{\\sin x}x$ tend vers $1$ et la somme des racines tend vers $2$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\text{La limite est }\\blank[c1]{1}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Faire apparaître $(2x)^2$",
+              "body": [
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle \\lim_{x\\to+\\infty}F(x)=\\blank[c6]{1}.$"
+                  "text": "$\\frac{1-\\cos(2x)}{x^2}=4\\times\\frac{1-\\cos(2x)}{(2x)^2}$"
                 },
-                "Ainsi $y=1$ est une asymptote horizontale à $+\\infty$.",
-                "\\textbf{2. À $-\\infty$.} On écrit :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\text{La limite est }4\\times\\frac12=\\blank[c2]{2}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Multiplier encore par le conjugué",
+              "body": [
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle F(x)=(-x)\\sqrt{1+\\dfrac2x+\\dfrac5{x^2}}-x.$"
+                  "text": "$\\sqrt{x^2+3x}-x=\\frac{3x}{\\sqrt{x^2+3x}+x}=\\frac3{\\sqrt{1+\\frac3x}+1}$"
                 },
-                "Les deux termes principaux valent alors $-x$ et $-x$, donc $F(x)\\to+\\infty$.",
-                "\\textbf{3. Recherche de l'asymptote oblique.} On a :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\text{La limite est }\\blank[c3]{\\frac32}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 32,
+          "enonce": [
+            "Soit $g(x)=\\frac{x^2-1}{\\lvert x-1\\rvert}$ pour $x\\ne1$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{simplifier}{Simplifier} $g(x)$ sur $\\left]-\\infty\\,;1\\right[$, puis sur $\\left]1\\,;+\\infty\\right[$.",
+                "\\mot{calculer}{Calculer} les limites de $g$ à gauche et à droite en $1$.",
+                "\\mot{montrer}{Montrer qu’}aucune valeur $g(1)$ ne rend $g$ continue en $1$."
+              ]
+            }
+          ],
+          "but": "نميز بين حالتين حسب إشارة $x-1$‏.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Enlever la valeur absolue",
+              "body": [
+                "$x^2-1=(x-1)(x+1)$. Si $x<1$, $\\lvert x-1\\rvert=-(x-1)$ et $g(x)=\\blank[c11]{-(x+1)}$. Si $x>1$, $g(x)=x+1$."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Remplacer $x$ par $1$",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\displaystyle \\lim_{x\\to1^-}g(x)=\\blank[c4]{-2}\\qquad\\lim_{x\\to1^+}g(x)=\\blank[c5]{2}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Comparer les deux côtés",
+              "body": [
+                "Une fonction continue en $1$ a la même limite des deux côtés. Ici, elles sont \\blank[c12]{différentes} : aucun choix de $g(1)$ ne convient."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 33,
+          "enonce": [
+            "Soit $F(x)=\\sqrt{x^2+2x+5}-x$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{calculer}{Calculer} $\\displaystyle \\lim_{x\\to+\\infty}F(x)$ et \\mot{deduire}{en déduire} une \\mot{asymptote}{asymptote}.",
+                "\\mot{calculer}{Calculer} $\\displaystyle \\lim_{x\\to-\\infty}F(x)$.",
+                "\\mot{montrer}{Montrer que} $F(x)+2x+1$ tend vers $0$ en $-\\infty$. Conclure."
+              ]
+            }
+          ],
+          "but": "المنحنى يقبل مقاربا مختلفا في كل جهة.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Conjuguer en $+\\infty$",
+              "body": [
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle F(x)+2x+1=\\sqrt{x^2+2x+5}+x+1.$"
+                  "text": "$F(x)=\\frac{2x+5}{\\sqrt{x^2+2x+5}+x}=\\frac{2+\\frac5x}{\\sqrt{1+\\frac2x+\\frac5{x^2}}+1}$"
                 },
-                "Or :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\displaystyle \\lim_{x\\to+\\infty}F(x)=\\blank[c6]{1}\\text{, donc }y=1\\text{ est asymptote en }+\\infty$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Lire les signes en $-\\infty$",
+              "body": [
+                "$\\sqrt{x^2+2x+5}$ et $-x$ tendent tous deux vers $+\\infty$. Leur somme aussi."
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Former un carré",
+              "body": [
+                "$x^2+2x+5=(x+1)^2+4$, donc :",
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle \\sqrt{x^2+2x+5}+x\n=\\dfrac{2x+5}{\\sqrt{x^2+2x+5}-x}.$"
+                  "text": "$F(x)+2x+1=\\sqrt{(x+1)^2+4}+(x+1)=\\frac4{\\sqrt{(x+1)^2+4}-(x+1)}$"
                 },
-                "À $-\\infty$, le quotient tend vers $-1$. Donc :",
+                "En $-\\infty$, ce dénominateur tend vers $+\\infty$ : le quotient tend vers $0$.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\lim_{x\\to-\\infty}\\left(F(x)+2x+1\\right)=0.$"
-                },
-                "\\textbf{4. Conclusion.} L'asymptote à $-\\infty$ est :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle y=\\blank[c7]{-2x-1}.$"
-                },
-                "Le même radical produit donc deux comportements asymptotiques différents selon le côté de l'infini."
+                  "t": "resultat",
+                  "parts": [
+                    "$y=\\blank[c7]{-2x-1}\\text{ est asymptote en }-\\infty$"
+                  ]
+                }
               ]
             }
           ]
@@ -820,165 +1066,208 @@
     },
     {
       "id": "d",
-      "title": "Dérivation",
       "court": "Dérivation",
+      "title": "Dérivation",
+      "titleAr": "الاشتقاق",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
+          "rang": 35,
+          "title": "Nombre dérivé et tangente",
+          "titleAr": "العدد المشتق والمماس",
           "body": [
-            "Ici, on relie le \\textbf{nombre dérivé}, l'\\textbf{équation de la tangente} et les formules de dérivation à l'étude des \\textbf{variations}. L'essentiel est de passer proprement du signe de $f'$ au comportement de la fonction."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Relier nombre dérivé et tangente",
-          "body": [
-            "Si elle existe et est finie,",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "pente",
+              "recit": true,
+              "aspect": 1.0597,
+              "legend": "D’où vient la pente de la tangente ?",
+              "alt": "Une droite qui coupe la courbe en deux points devient la tangente quand ils se rejoignent"
+            },
             {
               "t": "eq",
-              "text": "$\\displaystyle f'(a)=\\lim_{x\\to a}\\dfrac{f(x)-f(a)}{x-a}=\\lim_{h\\to0}\\dfrac{f(a+h)-f(a)}h.$"
+              "text": "$f^{\\prime}(a)=\\lim_{h\\to0}\\frac{f(a+h)-f(a)}h$",
+              "encadre": true
             },
-            "La tangente en $A(a,f(a))$ a pour équation",
+            "La tangente au point d’abscisse $a$ a pour équation :",
             {
               "t": "eq",
-              "text": "$\\displaystyle y=f'(a)(x-a)+f(a).$"
+              "text": "$y=f^{\\prime}(a)(x-a)+\\blank[d4]{f(a)}$",
+              "encadre": true
             },
-            "Dérivable en $a$ implique continue en $a$, mais la réciproque est fausse : $x\\mapsto|x|$ est continue en $0$ sans y être dérivable."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Reconnaître la structure d’une expression à dériver",
-          "body": [
-            "Lis l'expression de l'extérieur vers l'intérieur. Une somme se dérive terme à terme ; un produit donne $u'v+uv'$ ; un quotient donne $\\dfrac{u'v-uv'}{v^2}$ avec $v\\ne0$ ; une composée donne dérivée extérieure multipliée par dérivée intérieure.",
-            "Avant de développer un numérateur, cherche une factorisation : pour le signe, une forme factorisée est souvent la plus utile."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Déduire les variations du signe de la dérivée",
-          "body": [
-            "Sur un intervalle où $f$ est dérivable, $f'(x)\\geq0$ implique que $f$ est croissante et $f'(x)\\leq0$ implique qu'elle est décroissante. Si $f'$ change de signe en $a$, alors $f(a)$ est un extremum local."
+            "Une fonction dérivable en $a$ est continue en $a$. La réciproque est fausse : $x\\mapsto\\lvert x\\rvert$ est continue en $0$, mais pas dérivable."
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "rang": 36,
+          "title": "Méthode : Dériver une expression",
+          "titleAr": "طريقة : حساب المشتقة",
           "body": [
-            "Avant de dériver, note le \\textbf{domaine}. Après avoir dérivé, cherche une forme qui rend le \\textbf{signe} lisible : développer est utile pour calculer, factoriser est souvent décisif pour conclure."
+            "On lit d’abord la dernière opération, puis on applique sa formule :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Produit",
+                  "text": "$(uv)^{\\prime}=u^{\\prime}v+\\blank[d5]{uv^{\\prime}}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Quotient",
+                  "text": "$\\left(\\frac uv\\right)^{\\prime}=\\frac{u^{\\prime}v-uv^{\\prime}}{v^2}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Puissance",
+                  "text": "$\\left(u^n\\right)^{\\prime}=n\\,u^{\\prime}u^{n-1}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Racine",
+                  "text": "$\\left(\\sqrt u\\right)^{\\prime}=\\frac{u^{\\prime}}{2\\sqrt u}$",
+                  "encadre": true
+                }
+              ]
+            },
+            "Ensuite, on factorise : le signe se lit sur un produit."
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 37,
+          "title": "Signe de $f^{\\prime}$ et variations de $f$",
+          "titleAr": "إشارة $f^{\\prime}$ وتغيرات $f$",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "signe-pente",
+              "recit": true,
+              "aspect": 1.1882,
+              "legend": "Que raconte le signe de $f^{\\prime}$ ?",
+              "alt": "La tangente parcourt une courbe ; dessous, le signe de la dérivée et les flèches du tableau"
+            },
+            "Sur un intervalle, $f$ est croissante si $f^{\\prime}\\ge0$, et \\blank[d6]{décroissante} si $f^{\\prime}\\le0$."
           ]
         },
         {
           "type": "application",
+          "rang": 39,
           "enonce": [
-            "On définit",
+            "Soit $f(x)=ax^2+bx+1$ si $x\\le1$, et $f(x)=3x-1$ si $x>1$. \\mot{determiner}{Déterminer} $a$ et $b$ pour que $f$ soit \\mot{derivable}{dérivable} en $1$.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle f(x)=\n\\begin{cases}\nax^2+bx+1,& x\\leq1,\\\\\n3x-1,& x>1.\n\\end{cases}$"
-            },
-            "\\mot{determiner}{Déterminer} $a$ et $b$ pour que $f$ soit \\mot{derivable}{dérivable} en $1$."
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "raccord",
+              "recit": true,
+              "aspect": 1.4773,
+              "legend": "Que faut-il pour recoller deux courbes sans coude ?",
+              "alt": "Deux morceaux de courbe : séparés, puis recollés avec un coude, puis recollés sans coude"
+            }
           ],
+          "but": "نحقق الاتصال أولا ثم تساوي العددين المشتقين.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Recoller les deux morceaux",
               "body": [
-                "\\textbf{1. Continuité en $1$.} On doit avoir :",
+                "À gauche, $f(1)=a+b+1$. À droite, la limite est $2$. Donc $a+b=\\blank[d7]{1}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Égaliser les pentes",
+              "body": [
+                "À gauche, la pente est $2a+b$. À droite, elle vaut $3$. Donc $2a+b=3$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Résoudre le système",
+              "body": [
+                "On soustrait les deux égalités, puis on remplace.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle a+b+1=2,$"
-                },
-                "donc :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle a+b=1.$"
-                },
-                "\\textbf{2. Dérivées latérales.} À gauche :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle f'_-(1)=2a+b.$"
-                },
-                "À droite :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle f'_+(1)=3.$"
-                },
-                "La dérivabilité impose :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 2a+b=3.$"
-                },
-                "\\textbf{3. Résolution.} En soustrayant $a+b=1$ de $2a+b=3$, on obtient :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle a=\\blank[d1]{2},\\qquad b=\\blank[d2]{-1}.$"
-                },
-                "\\textbf{Contrôle.} Pour ces valeurs, les deux expressions donnent bien $f(1)=2$ et les deux pentes valent $3$."
+                  "t": "resultat",
+                  "parts": [
+                    "$a=\\blank[d1]{2}\\qquad b=\\blank[d2]{-1}$"
+                  ]
+                }
               ]
             }
           ]
         },
         {
           "type": "cadre",
+          "rang": 40,
           "title": "Attention",
+          "titleAr": "انتبه",
           "body": [
-            "Un raccourci que vous ne devez pas prendre : $f''(a)=0$ seul ne prouve rien. Pour obtenir un point d'inflexion, vérifiez le changement de signe de $f''$, ou plus généralement le changement de convexité."
+            "$f^{\\prime\\prime}(a)=0$ ne prouve pas que $a$ est l’abscisse d’un point d’inflexion. Il faut que $f^{\\prime\\prime}$ change de signe. Pour $f(x)=x^4$, $f^{\\prime\\prime}(0)=0$, mais $f^{\\prime\\prime}(x)=12x^2$ reste \\blank[d8]{positif}."
           ]
         },
         {
           "type": "application",
+          "rang": 41,
           "enonce": [
-            "On considère la parabole $C_f$ d'\\mot{equation}{équation} $y=x^2+1$ et le point $P(1,0)$.",
+            "Soit la parabole $y=x^2+1$ et le point $P(1\\,;0)$.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "roule",
+              "recit": true,
+              "aspect": 1.05,
+              "legend": "Combien de tangentes passent par $P$ ?",
+              "alt": "Une tangente roule le long d’une parabole et passe deux fois par le point P"
+            },
             {
               "t": "ol",
               "items": [
-                "Écrire l'équation de la \\mot{tangente}{tangente} à $C_f$ au point d'\\mot{abscisse}{abscisse} $a$.",
-                "Déterminer toutes les tangentes à $C_f$ passant par $P$.",
-                "Donner les abscisses des points de contact et les pentes correspondantes.",
-                "Vérifier que le produit des deux pentes vaut $-4$."
+                "\\mot{ecrire}{Écrire} l’équation de la \\mot{tangente}{tangente} au point d’abscisse $a$.",
+                "\\mot{determiner}{Déterminer} les tangentes qui passent par $P$.",
+                "\\mot{calculer}{Calculer} le produit de leurs pentes."
               ]
             }
           ],
+          "but": "نعوض إحداثيتي النقطة في معادلة المماس.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Appliquer la formule",
               "body": [
-                "\\textbf{1. Tangente en $a$.} On a :",
+                "La pente est $2a$ et le point de contact est $(a\\,;a^2+1)$.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle f'(a)=2a,\\qquad f(a)=a^2+1.$"
-                },
-                "Donc :",
+                  "t": "resultat",
+                  "parts": [
+                    "$y=2a(x-a)+a^2+1=2ax+\\blank[d9]{1-a^2}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Utiliser les coordonnées de $P$",
+              "body": [
+                "On veut $0=2a+1-a^2$, c’est-à-dire $a^2-2a-1=0$.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle T_a:\\ y=2a(x-a)+a^2+1\n=2ax+1-a^2.$"
-                },
-                "\\textbf{2. Passage par $P$.} Le point $P(1,0)$ appartient à $T_a$ si :",
+                  "t": "resultat",
+                  "parts": [
+                    "$a=1-\\sqrt2\\quad\\text{ou}\\quad a=\\blank[d10]{1+\\sqrt2}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Multiplier les pentes",
+              "body": [
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle 0=2a+1-a^2.$"
-                },
-                "Donc :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle a^2-2a-1=0.$"
-                },
-                "D'où :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle a_1=1-\\sqrt2,\\qquad a_2=1+\\sqrt2.$"
-                },
-                "\\textbf{3. Pentes.} Les deux pentes sont :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle m_1=2-2\\sqrt2,\\qquad m_2=2+2\\sqrt2.$"
-                },
-                "\\textbf{4. Contrôle.} On a :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle m_1m_2=(2-2\\sqrt2)(2+2\\sqrt2)=\\blank[d3]{-4}.$"
-                },
-                "Il existe donc exactement deux tangentes issues de $P$."
+                  "t": "resultat",
+                  "parts": [
+                    "$(2-2\\sqrt2)(2+2\\sqrt2)=4-8=\\blank[d3]{-4}$"
+                  ]
+                }
               ]
             }
           ]
@@ -987,241 +1276,310 @@
     },
     {
       "id": "e",
-      "title": "Suites numériques",
       "court": "Suites numériques",
+      "title": "Suites numériques",
+      "titleAr": "المتتاليات العددية",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
-          "body": [
-            "Cette partie reprend les liens entre \\textbf{suites} et \\textbf{fonctions} : distinguer une suite \\textbf{explicite} d'une suite \\textbf{récurrente}, étudier sa monotonie et ses bornes, reconnaître les cas arithmétique ou géométrique, puis rédiger une récurrence proprement."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Suites explicites et suites récurrentes",
-          "body": [
-            "Si $u_n=f(n)$, on peut souvent transférer l'étude de la fonction $f$ aux entiers. Si $u_{n+1}=\\varphi(u_n)$, il faut connaître un premier terme et raisonner sur le passage de $u_n$ à $u_{n+1}$. Une suite est une fonction définie sur des entiers : si $f$ est croissante sur $[0,+\\infty[$ et $u_n=f(n)$, alors $(u_n)$ est croissante."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Étudier la monotonie d’une suite",
+          "rang": 43,
+          "title": "Deux façons de définir une suite",
+          "titleAr": "طريقتان لتعريف متتالية",
           "body": [
             {
-              "t": "ul",
+              "t": "lignes",
               "items": [
-                "Étudier $u_{n+1}-u_n$ : méthode universelle.",
-                "Si $u_n>0$, comparer $\\dfrac{u_{n+1}}{u_n}$ à $1$ peut être plus rapide.",
-                "Si $u_n=f(n)$, étudier la monotonie de $f$ peut éviter des calculs lourds."
+                {
+                  "label": "Formule explicite",
+                  "text": "$u_n=f(n)$",
+                  "encadre": true
+                },
+                {
+                  "label": "Récurrence, avec un premier terme",
+                  "text": "$u_{n+1}=f(u_n)$",
+                  "encadre": true
+                }
+              ]
+            },
+            "Si $f$ est croissante et si $u_n=f(n)$, la suite est croissante. Pour une récurrence, ce n’est pas toujours vrai."
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 44,
+          "title": "Méthode : Étudier la monotonie",
+          "titleAr": "طريقة : دراسة الرتابة",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "On étudie le signe de $u_{n+1}-u_n$.",
+                "Si tous les termes sont strictement positifs, on peut comparer $\\frac{u_{n+1}}{u_n}$ à $\\blank[e5]{1}$.",
+                "Si $u_n=f(n)$, on peut étudier les variations de $f$."
               ]
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "rang": 47,
+          "title": "Méthode : Utiliser un intervalle stable",
+          "titleAr": "طريقة : استعمال مجال مستقر",
           "body": [
-            "Une suite monotone n'est pas automatiquement convergente vers un réel : il faut aussi une \\textbf{borne} du bon côté. Croissante et majorée, ou décroissante et minorée, elle admet alors une limite finie."
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "plafond",
+              "recit": true,
+              "aspect": 1.5333,
+              "legend": "Une suite peut-elle monter sans jamais dépasser un plafond ?",
+              "alt": "Les termes d’une suite croissante montent sous un plafond et se serrent contre un nombre"
+            },
+            "On cherche un \\terme{intervalle-stable}{intervalle stable} qui contient $u_0$. Par récurrence, il contient alors \\blank[e6]{tous} les termes.",
+            "Si la suite est croissante et majorée, ou décroissante et minorée, elle converge."
           ]
         },
         {
           "type": "application",
+          "rang": 46,
           "enonce": [
-            "On définit $u_0=1$ et",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle u_{n+1}=\\dfrac{2u_n+3}{u_n+2}.$"
-            },
+            "Soit $u_0=1$ et $u_{n+1}=\\frac{2u_n+3}{u_n+2}$ pour tout entier $n$.",
             {
               "t": "ol",
               "items": [
-                "Montrer par récurrence que $1\\leq u_n<\\sqrt3$ pour tout $n$.",
-                "\\mot{calculer}{Calculer} $u_{n+1}-u_n$ et \\mot{deduire}{en déduire} la monotonie de $(u_n)$.",
-                "Justifier que $(u_n)$ converge.",
-                "\\mot{determiner}{Déterminer} sa limite."
+                "\\mot{montrer}{Montrer que} $1\\le u_n<\\sqrt3$ pour tout $n$.",
+                "\\mot{montrer}{Montrer que} la suite est croissante.",
+                "\\mot{deduire}{En déduire} qu’elle converge et \\mot{determiner}{déterminer} sa \\mot{limite}{limite}."
               ]
             }
           ],
+          "but": "نستعمل البرهان بالترجع ثم إشارة الفرق.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Raisonner par récurrence",
               "body": [
-                "\\textbf{1. Intervalle stable.} On a $1\\leq u_0<\\sqrt3$. Supposons $1\\leq u_n<\\sqrt3$. Comme $u_n+2>0$ :",
+                "C’est vrai pour $u_0=1$. On suppose $1\\le u_n<\\sqrt3$. Alors :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "u_{n+1}-1",
+                      "=",
+                      "\\frac{u_n+1}{u_n+2}>0"
+                    ],
+                    [
+                      "",
+                      "\\sqrt3-u_{n+1}",
+                      "=",
+                      "\\frac{(2-\\sqrt3)(\\sqrt3-u_n)}{u_n+2}>0"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Étudier la différence",
+              "body": [
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle u_{n+1}-1=\\dfrac{u_n+1}{u_n+2}>0.$"
+                  "text": "$u_{n+1}-u_n=\\frac{\\blank[e8]{3-u_n^2}}{u_n+2}$"
                 },
-                "Donc $u_{n+1}>1$. De plus :",
+                "Comme $1\\le u_n<\\sqrt3$, on a $u_n^2<3$ : la différence est positive."
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Passer à la limite",
+              "body": [
+                "La suite est croissante et majorée par $\\sqrt3$ : elle converge vers un réel $\\ell\\ge1$. On a $\\ell=\\frac{2\\ell+3}{\\ell+2}$, donc $\\ell^2=3$.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\sqrt3-u_{n+1}\n=\\dfrac{\\sqrt3(u_n+2)-(2u_n+3)}{u_n+2}\n=\\dfrac{(2-\\sqrt3)(\\sqrt3-u_n)}{u_n+2}>0.$"
-                },
-                "Ainsi $u_{n+1}<\\sqrt3$.",
-                "\\textbf{2. Monotonie.} On a :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle u_{n+1}-u_n\n=\\dfrac{3-u_n^2}{u_n+2}.$"
-                },
-                "Or $u_n<\\sqrt3$, donc $3-u_n^2>0$. Ainsi $(u_n)$ est strictement croissante.",
-                "\\textbf{3. Convergence.} La suite est croissante et majorée par $\\sqrt3$. Elle converge donc vers un réel $\\ell$.",
-                "\\textbf{4. Limite.} En passant à la limite dans la relation :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\ell=\\dfrac{2\\ell+3}{\\ell+2}.$"
-                },
-                "Donc $\\ell^2=3$. Comme $\\ell\\geq1$, on obtient :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\ell=\\blank[e1]{\\sqrt3}.$"
-                },
-                "\\textbf{Contrôle.} La seconde solution $-\\sqrt3$ de l'équation algébrique est éliminée par les bornes de la suite."
+                  "t": "resultat",
+                  "parts": [
+                    "$\\ell=\\blank[e1]{\\sqrt3}$"
+                  ]
+                }
               ]
             }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Utiliser un intervalle stable",
-          "body": [
-            "Pour $u_{n+1}=\\varphi(u_n)$, cherche un intervalle $I$ tel que $u_0\\in I$ et $\\varphi(I)\\subset I$. Une récurrence donne alors $u_n\\in I$ pour tout $n$. Cette borne est souvent le préalable à l'étude de la monotonie."
           ]
         },
         {
           "type": "application",
+          "rang": 48,
           "enonce": [
-            "Pour $n\\geq1$, \\mot{poser}{on pose}",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle u_n=\\dfrac{n^2}{2^n}.$"
-            },
+            "Pour $n\\ge1$, soit $u_n=\\frac{n^2}{2^n}$.",
             {
               "t": "ol",
               "items": [
-                "\\mot{etudier}{Étudier} le \\mot{quotient}{quotient} $\\dfrac{u_{n+1}}{u_n}$.",
-                "Déterminer à partir de quel rang la suite devient strictement décroissante.",
-                "Déterminer le maximum de la suite et le rang où il est atteint."
+                "\\mot{calculer}{Calculer} $\\frac{u_{n+1}}{u_n}$.",
+                "\\mot{resoudre}{Résoudre} $u_{n+1}>u_n$ dans $\\mathbb N^*$.",
+                "\\mot{deduire}{En déduire} le plus grand terme de la suite."
               ]
             }
           ],
+          "but": "الحدود موجبة، لذلك نقارن الخارج بالعدد $1$‏.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Simplifier le quotient",
               "body": [
-                "\\textbf{1. Quotient.} On a :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\dfrac{u_{n+1}}{u_n}\n=\\dfrac{(n+1)^2}{2n^2}.$"
-                },
-                "Ainsi $u_{n+1}>u_n$ équivaut à :",
+                  "t": "resultat",
+                  "parts": [
+                    "$\\frac{u_{n+1}}{u_n}=\\frac{(n+1)^2}{\\blank[e9]{2n^2}}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Comparer à $1$",
+              "body": [
+                "$(n+1)^2>2n^2$ équivaut à $n^2-2n-1<0$. Les racines sont $1-\\sqrt2$ et $1+\\sqrt2\\approx2{,}4$.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle (n+1)^2>2n^2,$"
-                },
-                "soit :",
+                  "t": "resultat",
+                  "parts": [
+                    "$u_{n+1}>u_n\\iff n=1\\text{ ou }n=2$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Suivre les termes",
+              "body": [
+                "$u_1<u_2<u_3$, puis la suite est strictement décroissante à partir du rang $\\blank[e10]{3}$.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle n^2-2n-1<0.$"
-                },
-                "\\textbf{2. Lecture sur les entiers.} Les racines sont $1-\\sqrt2$ et $1+\\sqrt2$. Pour $n\\geq1$, l'inégalité est vraie seulement pour $n=1$ et $n=2$. Donc :",
+                  "t": "resultat",
+                  "parts": [
+                    "$\\text{Le plus grand terme est }u_3=\\blank[e2]{\\frac98}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 49,
+          "title": "Suites arithmétiques et géométriques",
+          "titleAr": "متتاليات حسابية وهندسية",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "pas",
+              "recit": true,
+              "aspect": 1.5111,
+              "legend": "Ajouter ou multiplier : que voit-on ?",
+              "alt": "Des bâtons grandissent : on ajoute toujours la même longueur, puis on multiplie toujours par le même nombre"
+            },
+            {
+              "t": "lignes",
+              "items": [
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle u_1<u_2<u_3,$"
+                  "label": "Arithmétique, raison $r$",
+                  "text": "$u_n=u_p+(n-p)r$",
+                  "encadre": true
                 },
-                "puis la suite est strictement décroissante à partir de $n=3$.",
-                "\\textbf{3. Maximum.} Il est atteint pour $n=3$ :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle u_3=\\dfrac9{8}.$"
-                },
-                "Donc :",
+                  "label": "Géométrique, raison $q$",
+                  "text": "$u_n=u_p\\,\\blank[e11]{q^{n-p}}$",
+                  "encadre": true
+                }
+              ]
+            },
+            "Pour $S=u_p+u_{p+1}+\\dots+u_n$ :",
+            {
+              "t": "lignes",
+              "items": [
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\max_{n\\geq1}u_n=\\blank[e2]{\\dfrac98}.$"
+                  "label": "Suite arithmétique",
+                  "text": "$S=\\frac{(n-p+1)(u_p+u_n)}2$",
+                  "encadre": true
                 },
-                "\\textbf{Contrôle.} Il faut distinguer « décroissante à partir du rang $3$ » et « $u_3<u_2$ » : le premier quotient inférieur à $1$ est celui qui compare $u_4$ à $u_3$."
+                {
+                  "label": "Suite géométrique, $q\\ne1$",
+                  "text": "$S=u_p\\,\\frac{1-q^{n-p+1}}{1-q}$",
+                  "encadre": true
+                }
               ]
             }
           ]
         },
         {
           "type": "cadre",
-          "title": "Suites arithmétiques et suites géométriques",
-          "body": [
-            "Pour une suite arithmétique de raison $r$ : $u_{n+1}=u_n+r$ et $u_n=u_p+(n-p)r$. Pour une suite géométrique de raison $q$ : $u_{n+1}=qu_n$ et $u_n=q^{n-p}u_p$.",
-            "La somme arithmétique est le nombre de termes multiplié par la moyenne du premier et du dernier. Pour $q\\ne1$,",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle u_p+\\cdots+u_n=u_p\\dfrac{1-q^{n-p+1}}{1-q}.$"
-            }
-          ]
-        },
-        {
-          "type": "cadre",
+          "rang": 50,
           "title": "Attention",
+          "titleAr": "انتبه",
           "body": [
-            "C’est un piège classique, prenez-y garde : le nombre de termes de $u_p+u_{p+1}+\\cdots+u_n$ vaut $n-p+1$, pas $n-p$."
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "piquets",
+              "recit": true,
+              "aspect": 2.1875,
+              "legend": "Combien de termes de $u_3$ à $u_8$ ?",
+              "alt": "Six piquets numérotés de 3 à 8, et cinq intervalles entre eux"
+            },
+            "De $u_p$ à $u_n$, il y a $n-p+1$ termes. De $u_{10}$ à $u_{50}$, il y en a donc $\\blank[e7]{41}$."
           ]
         },
         {
           "type": "application",
+          "rang": 51,
           "enonce": [
-            "Une suite géométrique positive $(w_n)$ vérifie",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle w_0+w_1+w_2=14,\\qquad w_0w_2=16.$"
-            },
+            "Une suite géométrique $(w_n)$ a tous ses termes strictement positifs. On sait que $w_0+w_1+w_2=14$ et $w_0w_2=16$.",
             {
               "t": "ol",
               "items": [
-                "\\mot{determiner}{Déterminer} $w_1$ sans chercher d'abord la raison.",
-                "Déterminer les valeurs possibles de $w_0$ et $w_2$.",
-                "\\mot{deduire}{En déduire} les deux raisons possibles.",
-                "Si l'on sait en plus que la suite est croissante, déterminer ses trois premiers termes puis \\mot{calculer}{calculer} $w_0+\\cdots+w_5$."
+                "\\mot{calculer}{Calculer} $w_1$ sans chercher la raison.",
+                "\\mot{determiner}{Déterminer} $w_0$ et $w_2$, si la suite est croissante.",
+                "\\mot{calculer}{Calculer} $w_0+w_1+\\dots+w_5$."
               ]
             }
           ],
+          "but": "الحد الأوسط مرتبط بجداء الحدين المجاورين.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Relier trois termes consécutifs",
               "body": [
-                "\\textbf{1. Terme central.} Comme la suite est positive :",
+                "$w_1^2=w_0w_2=16$ et $w_1>0$.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle w_1^2=16,$"
-                },
-                "donc :",
+                  "t": "resultat",
+                  "parts": [
+                    "$w_1=\\blank[e3]{4}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Utiliser somme et produit",
+              "body": [
+                "$w_0+w_2=10$ et $w_0w_2=16$ : ce sont les racines de $X^2-10X+16$, c’est-à-dire $2$ et $8$.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle w_1=\\blank[e3]{4}.$"
-                },
-                "\\textbf{2. Termes extrêmes.} On a :",
+                  "t": "resultat",
+                  "parts": [
+                    "$w_0=2\\qquad w_2=\\blank[e12]{8}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Appliquer la formule",
+              "body": [
+                "La raison est $q=2$ et la somme a six termes.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle w_0+w_2=10,\\qquad w_0w_2=16.$"
-                },
-                "Ainsi $w_0$ et $w_2$ sont les racines de",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle X^2-10X+16=0.$"
-                },
-                "Donc $\\{w_0,w_2\\}=\\{2,8\\}$.",
-                "\\textbf{3. Raisons.} Les deux possibilités sont :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle (2,4,8)\\quad\\text{avec }q=2,$"
-                },
-                "ou",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle (8,4,2)\\quad\\text{avec }q=\\dfrac12.$"
-                },
-                "\\textbf{4. Cas croissant.} On retient $w_0=2$ et $q=2$. Donc :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle w_0+\\cdots+w_5\n=2\\,\\dfrac{1-2^6}{1-2}\n=\\blank[e4]{126}.$"
-                },
-                "La condition de monotonie sert ici à choisir entre deux solutions algébriques."
+                  "t": "resultat",
+                  "parts": [
+                    "$2\\times\\frac{1-2^6}{1-2}=\\blank[e4]{126}$"
+                  ]
+                }
               ]
             }
           ]
@@ -1230,206 +1588,259 @@
     },
     {
       "id": "f",
-      "title": "Trigonométrie",
       "court": "Trigonométrie",
+      "title": "Trigonométrie",
+      "titleAr": "الحساب المثلثي",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
-          "body": [
-            "Dans cette partie, on choisit la \\textbf{transformation trigonométrique} adaptée : addition, angle double, somme-produit, produit-somme ou forme $a\\cos x+b\\sin x$. On termine en résolvant les équations sans oublier leur \\textbf{périodicité}."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Choisir la formule adaptée",
+          "rang": 54,
+          "title": "Formules d’addition et de duplication",
+          "titleAr": "صيغ الجمع والمضاعفة",
           "body": [
             {
-              "t": "ul",
+              "t": "lignes",
               "items": [
-                "$\\sin(x\\pm y)$ ou $\\cos(x\\pm y)$ : formules d'addition.",
-                "$\\sin x\\cos x$, $\\sin^2x$ ou $\\cos^2x$ : angle double.",
-                "Un produit trigonométrique : le transformer en somme pour linéariser.",
-                "Une somme de sinus ou cosinus : la transformer en produit pour factoriser ou résoudre.",
-                "$a\\cos x+b\\sin x$ : chercher l'amplitude $r=\\sqrt{a^2+b^2}$."
+                {
+                  "label": "Cosinus d’une somme",
+                  "text": "$\\cos(x+y)=\\cos x\\cos y-\\sin x\\sin y$",
+                  "encadre": true
+                },
+                {
+                  "label": "Cosinus d’une différence",
+                  "text": "$\\cos(x-y)=\\cos x\\cos y+\\sin x\\sin y$",
+                  "encadre": true
+                },
+                {
+                  "label": "Sinus d’une somme",
+                  "text": "$\\sin(x+y)=\\sin x\\cos y+\\blank[f3]{\\cos x\\sin y}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Angle double",
+                  "text": "$\\cos2x=2\\cos^2x-1=1-2\\sin^2x$",
+                  "encadre": true
+                },
+                {
+                  "label": "Angle double",
+                  "text": "$\\sin2x=\\blank[f4]{2\\sin x\\cos x}$",
+                  "encadre": true
+                }
               ]
             }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Formules d’addition et de duplication",
-          "body": [
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\cos(x-y)=\\cos x\\cos y+\\sin x\\sin y,\\qquad \\cos(x+y)=\\cos x\\cos y-\\sin x\\sin y.$"
-            },
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\sin(x+y)=\\sin x\\cos y+\\cos x\\sin y,\\qquad \\sin(x-y)=\\sin x\\cos y-\\cos x\\sin y.$"
-            },
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\sin2x=2\\sin x\\cos x,\\qquad \\cos2x=2\\cos^2x-1=1-2\\sin^2x.$"
-            }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "Un oubli très fréquent, qui vous fera perdre la moitié des solutions : $\\cos x=\\cos a$ ne donne pas seulement $x=a+2k\\pi$. Il faut aussi la famille $x=-a+2k\\pi$. Pour $k\\in\\mathbb Z$ : $\\sin x=\\sin a$ donne $x=a+2k\\pi$ ou $x=\\pi-a+2k\\pi$, et $\\tan x=\\tan a$ donne $x=a+k\\pi$."
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "rang": 53,
+          "title": "Méthode : Choisir une formule",
+          "titleAr": "طريقة : اختيار الصيغة",
           "body": [
-            "Les identités de dérivation et les limites remarquables utilisent des angles en \\textbf{radians}. Avant une équation, fixe aussi l'ensemble de résolution : sur un intervalle, on filtre les familles de solutions ; sur $\\mathbb R$, on les écrit toutes."
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "$\\sin^2x$, $\\cos^2x$ ou $\\sin x\\cos x$",
+                  "l’angle double"
+                ],
+                [
+                  "un produit à intégrer ou à dériver",
+                  "le changer en somme"
+                ],
+                [
+                  "une somme à résoudre",
+                  "la changer en produit"
+                ],
+                [
+                  "$a\\cos x+b\\sin x$",
+                  "l’amplitude"
+                ]
+              ],
+              "head": [
+                "On voit",
+                "On utilise"
+              ]
+            },
+            "La formule qui factorise une somme de cosinus :",
+            {
+              "t": "eq",
+              "text": "$\\cos p+\\cos q=2\\cos\\frac{p+q}2\\cos\\frac{p-q}2$",
+              "encadre": true
+            }
           ]
         },
         {
-          "type": "cadre",
-          "title": "Méthode : Réduire $a\\cos x+b\\sin x$",
+          "type": "idee",
+          "rang": 55,
+          "title": "Équations trigonométriques",
+          "titleAr": "معادلات مثلثية",
           "body": [
-            "Avec $r=\\sqrt{a^2+b^2}$, choisir $\\varphi$ tel que",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\cos\\varphi=\\dfrac ar,\\qquad \\sin\\varphi=\\dfrac br.$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "deux-angles",
+              "recit": true,
+              "aspect": 1.0909,
+              "legend": "Combien d’angles ont le même cosinus ?",
+              "alt": "Une verticale coupe le cercle trigonométrique en deux points de même abscisse"
             },
-            "Alors",
+            "Dans chaque cas, $k$ est un entier relatif :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle a\\cos x+b\\sin x=r\\cos(x-\\varphi).$"
-            },
-            "On lit immédiatement $|a\\cos x+b\\sin x|\\leq r$."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\mot{resoudre}{Résoudre} dans $[0,2\\pi[$ :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\cos3x+\\cos x=0.$"
-            },
-            "La résolution doit commencer par une transformation somme-\\mot{produit}{produit}, sans développer $\\cos3x$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "On a :",
+              "t": "lignes",
+              "items": [
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\cos3x+\\cos x\n=2\\cos\\left(\\dfrac{3x+x}{2}\\right)\n\\cos\\left(\\dfrac{3x-x}{2}\\right)\n=2\\cos2x\\cos x.$"
+                  "label": "$\\cos x=\\cos a$",
+                  "text": "$x=a+2k\\pi\\ \\text{ou}\\ x=\\blank[f5]{-a}+2k\\pi$",
+                  "encadre": true
                 },
-                "Donc :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\cos2x=0\\quad\\text{ou}\\quad\\cos x=0.$"
+                  "label": "$\\sin x=\\sin a$",
+                  "text": "$x=a+2k\\pi\\ \\text{ou}\\ x=\\blank[f6]{\\pi-a}+2k\\pi$",
+                  "encadre": true
                 },
-                "\\textbf{1. Première famille.} On a :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle 2x=\\dfrac\\pi2+k\\pi,$"
-                },
-                "donc :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle x=\\dfrac\\pi4+\\dfrac{k\\pi}{2}.$"
-                },
-                "Dans $[0,2\\pi[$, cela donne :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\dfrac\\pi4,\\ \\dfrac{3\\pi}4,\\ \\dfrac{5\\pi}4,\\ \\dfrac{7\\pi}4.$"
-                },
-                "\\textbf{2. Deuxième famille.} On a :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle x=\\dfrac\\pi2+k\\pi,$"
-                },
-                "d'où :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\dfrac\\pi2,\\ \\dfrac{3\\pi}2.$"
-                },
-                "\\textbf{Conclusion.} L'ensemble des solutions est :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\left\\{\\dfrac\\pi4,\\dfrac\\pi2,\\dfrac{3\\pi}4,\n\\dfrac{5\\pi}4,\\dfrac{3\\pi}2,\\dfrac{7\\pi}4\\right\\}.$"
-                },
-                "Le point important est que la transformation évite une équation trigonométrique de degré inutilement élevé."
+                  "label": "$\\tan x=\\tan a$",
+                  "text": "$x=a+k\\pi$",
+                  "encadre": true
+                }
               ]
             }
           ]
         },
         {
           "type": "application",
+          "rang": 58,
           "enonce": [
-            "\\mot{poser}{On pose}",
+            "\\mot{resoudre}{Résoudre} dans $\\left[0\\,;2\\pi\\right[$ l’équation $\\cos3x+\\cos x=0$."
+          ],
+          "but": "نحول المجموع إلى جداء.",
+          "etapes": [
             {
-              "t": "eq",
-              "text": "$\\displaystyle F(x)=2\\cos x+2\\sqrt3\\sin x.$"
+              "q": 0,
+              "titre": "Changer la somme en produit",
+              "body": [
+                {
+                  "t": "eq",
+                  "text": "$\\cos3x+\\cos x=2\\cos2x\\,\\blank[f7]{\\cos x}$"
+                },
+                "Un produit est nul si l’un des facteurs est nul."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Résoudre $\\cos2x=0$",
+              "body": [
+                "$2x=\\frac\\pi2+k\\pi$, donc $x=\\frac\\pi4+\\frac{k\\pi}2$. Dans l’intervalle : $\\frac\\pi4$, $\\frac{3\\pi}4$, $\\frac{5\\pi}4$ et $\\frac{7\\pi}4$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Résoudre $\\cos x=0$",
+              "body": [
+                "$x=\\frac\\pi2+k\\pi$. Dans l’intervalle : $\\frac\\pi2$ et $\\frac{3\\pi}2$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\left\\{\\frac\\pi4\\,;\\frac\\pi2\\,;\\frac{3\\pi}4\\,;\\frac{5\\pi}4\\,;\\frac{3\\pi}2\\,;\\frac{7\\pi}4\\right\\}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 57,
+          "title": "Méthode : Réduire $a\\cos x+b\\sin x$",
+          "titleAr": "طريقة : اختزال $a\\cos x+b\\sin x$",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "ondes",
+              "recit": true,
+              "aspect": 1.4808,
+              "legend": "Que donne la somme de deux ondes ?",
+              "alt": "Deux ondes de même rythme s’ajoutent ; leur somme est une seule onde, plus haute et décalée"
             },
             {
               "t": "ol",
               "items": [
-                "Écrire $F(x)$ sous la forme $R\\cos(x-\\varphi)$ avec $R>0$.",
-                "\\mot{deduire}{En déduire} le maximum, le minimum et les valeurs de $x$ où ils sont atteints.",
-                "\\mot{resoudre}{Résoudre} dans $[0,2\\pi[$ l'inégalité $F(x)\\geq2$."
+                "On calcule $r=\\sqrt{a^2+b^2}$.",
+                "On cherche $\\varphi$ tel que $\\cos\\varphi=\\frac ar$ et $\\sin\\varphi=\\frac br$.",
+                "On écrit $a\\cos x+b\\sin x=\\blank[f8]{r\\cos(x-\\varphi)}$."
               ]
-            }
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "\\textbf{1. Réduction.} On a :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle R=\\sqrt{2^2+(2\\sqrt3)^2}=4.$"
-                },
-                "On cherche $\\varphi$ tel que :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\cos\\varphi=\\dfrac12,\\qquad\n\\sin\\varphi=\\dfrac{\\sqrt3}{2}.$"
-                },
-                "Donc $\\varphi=\\dfrac\\pi3$ et :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle F(x)=\\blank[f1]{4\\cos\\left(x-\\dfrac\\pi3\\right)}.$"
-                },
-                "\\textbf{2. Extrema.} Comme $-1\\leq\\cos(\\cdot)\\leq1$ :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle -4\\leq F(x)\\leq4.$"
-                },
-                "Le maximum $4$ est atteint lorsque $x-\\dfrac\\pi3=2k\\pi$ ; le minimum $-4$ lorsque $x-\\dfrac\\pi3=\\pi+2k\\pi$.",
-                "\\textbf{3. Inégalité.} On doit résoudre :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\cos\\left(x-\\dfrac\\pi3\\right)\\geq\\dfrac12.$"
-                },
-                "Dans $[0,2\\pi[$, on obtient :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle x\\in\\blank[f2]{\\left[0,\\dfrac{2\\pi}{3}\\right]}.$"
-                },
-                "La réduction à une seule cosinusoïde permet donc de lire à la fois les extrema et l'ensemble des solutions."
-              ]
-            }
+            },
+            "La somme reste donc entre $-r$ et $r$."
           ]
         },
         {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "\\textbf{Pour finir :} prends une feuille vide. Pour chaque partie, écris de mémoire seulement les titres des méthodes et des résultats cruciaux, puis refais les neuf exemples sans regarder la rédaction. Le but est que le choix de méthode revienne avant la formule."
+          "type": "application",
+          "rang": 59,
+          "enonce": [
+            "Soit $F(x)=2\\cos x+2\\sqrt3\\sin x$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{ecrire}{Écrire} $F(x)$ sous la forme $r\\cos(x-\\varphi)$, avec $r>0$.",
+                "\\mot{deduire}{En déduire} le maximum de $F$, et les réels où il est atteint.",
+                "\\mot{resoudre}{Résoudre} $F(x)\\ge2$ dans $\\left[0\\,;2\\pi\\right[$."
+              ]
+            }
+          ],
+          "but": "نحسب $r$‏ ثم نبحث عن الزاوية.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Calculer $r$, puis $\\varphi$",
+              "body": [
+                "$r=\\sqrt{4+12}=\\blank[f9]{4}$. On veut $\\cos\\varphi=\\frac12$ et $\\sin\\varphi=\\frac{\\sqrt3}2$, donc $\\varphi=\\frac\\pi3$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$F(x)=\\blank[f1]{4\\cos\\left(x-\\frac\\pi3\\right)}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Encadrer le cosinus",
+              "body": [
+                "Le cosinus ne dépasse pas $1$. Il vaut $1$ quand $x-\\frac\\pi3=2k\\pi$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\text{Maximum }4\\text{, atteint en }x=\\frac\\pi3+2k\\pi$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Résoudre l’inéquation",
+              "body": [
+                "On veut $\\cos\\left(x-\\frac\\pi3\\right)\\ge\\frac12$, c’est-à-dire $x-\\frac\\pi3$ entre $-\\frac\\pi3$ et $\\frac\\pi3$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$x\\in\\blank[f2]{\\left[0\\,;\\frac{2\\pi}3\\right]}$"
+                  ]
+                }
+              ]
+            }
           ]
         }
+      ],
+      "bilan": [
+        "Je sais mener une étude de fonction complète, avec un paramètre. \\voir{a}",
+        "Je sais trouver une valeur optimale. \\voir{a}",
+        "Je sais nier une phrase et choisir un raisonnement. \\voir{b}",
+        "Je sais lever une forme indéterminée et trouver une asymptote. \\voir{c}",
+        "Je sais dériver, tracer une tangente et recoller deux morceaux. \\voir{d}",
+        "Je sais étudier une suite définie par récurrence. \\voir{e}",
+        "Je sais résoudre une équation trigonométrique et réduire une somme. \\voir{f}"
       ]
     }
-  ],
-  "origine": "data/2eme-bac-sc-math/mise-a-niveau/revisions/fiche_mise_a_niveau_cours.json"
+  ]
 }

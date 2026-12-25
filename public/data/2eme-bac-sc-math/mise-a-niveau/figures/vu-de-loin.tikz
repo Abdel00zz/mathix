@@ -1,0 +1,9 @@
+%! vue -3:3 -2.7:3
+%! description {La courbe d’un polynôme vue de près a deux bosses ; vue de loin, elle se confond avec celle de son terme de plus haut degré}
+% etape {De près, $\bleu{x^3-4x}$ a des bosses.} : z=2.4 | u=1 1.6s
+% etape {On s’éloigne : elles s’effacent.} : z=14 4.5s
+% bilan {De loin, seul le terme de \orange{plus haut degré} compte.} : v=1 1.4s
+\draw[gray,->] (-2.8,0) -- (2.8,0); \draw[gray,->] (0,-2.5) -- (0,2.6);
+\draw[orange,line width=4pt,opacity=.45,trace=\v] plot[domain=-1:1,samples=70] ({2.5*\x},{2.4*\x^3});
+\begin{scope} \clip (-2.7,-2.5) rectangle (2.7,2.5); \draw[blue,very thick,trace=\u] plot[domain=-1:1,samples=110] ({2.5*\x},{2.4*(\x^3-4*\x/\z/\z)}); \end{scope}
+\draw[gray] (2.5,.08) -- (2.5,-.08) node[below] {$\num[0]{\z}$}; \draw[gray] (-2.5,-.08) -- (-2.5,.08) node[above] {$-\num[0]{\z}$};

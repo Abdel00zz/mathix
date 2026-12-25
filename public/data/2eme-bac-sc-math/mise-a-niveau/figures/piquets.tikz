@@ -1,0 +1,7 @@
+%! vue -0.6:6.4 -1:2.2
+%! description {Une clôture : six piquets numérotés de 3 à 8 et cinq intervalles entre eux}
+% etape {De $u_3$ à $u_8{,}$ on compte les \orange{sauts} : $8-3=5{.}$} : u=0, v=0 | u=5 3s
+% etape {On compte maintenant les \bleu{termes}.} : v=6 2.4s
+% bilan {Toujours \textbf{un de plus} que de sauts.} : k=1 .8s
+\foreach \i in {0,...,5} { \draw[gray,line width=3pt] ({1.15*\i},0) -- ({1.15*\i},1); \draw[blue,line width=3pt,opacity={borne(\v-\i,0,1)}] ({1.15*\i},0) -- ({1.15*\i},1); \pgfmathtruncatemacro{\n}{\i+3} \node[below] at ({1.15*\i},0) {$u_{\n}$}; }
+\foreach \i in {0,...,4} { \draw[orange,very thick,->,opacity={borne(\u-\i,0,1)}] ({1.15*\i+.05},1.12) to[bend left=50] ({1.15*\i+1.1},1.12); }

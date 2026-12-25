@@ -1,0 +1,8 @@
+%! vue -0.5:7.7 -0.9:2.1
+%! description {Douze points sont examinés un par un ; un seul est orange}
+% etape {« Tous les points sont bleus. » On vérifie, un par un.} : n=0 | n=8.5 3.6s ~ lineaire
+% etape {En voici un \orange{orange} : la phrase est \textbf{fausse}.} : n=9 .4s | m=1 .8s
+% bilan {\textbf{Un seul} suffit : inutile de regarder les autres.} : k=1 .8s
+\foreach \i in {1,...,12} { \pgfmathsetmacro{\a}{.6*mod(\i-1,6)*2} \pgfmathsetmacro{\b}{\i<6.5 ? 1.2 : 0} \draw[gray,thick] (\a,\b) circle (.27); \fill[blue,opacity={borne(\n-\i+1,0,1)*(\i==9 ? 0 : 1)}] (\a,\b) circle (.27); }
+\fill[orange,opacity=\m,pulse=\k] (2.4,0) circle (.27);
+\draw[orange,very thick,opacity=\m] (2.4,0) circle (.45);

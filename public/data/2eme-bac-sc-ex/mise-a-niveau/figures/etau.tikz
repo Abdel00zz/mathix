@@ -1,0 +1,9 @@
+%! vue -0.5:6.3 -2.4:2.9
+%! description {Une courbe qui oscille, coincée entre deux courbes grises qui se rejoignent}
+% etape {\bleu{$f$} oscille, mais reste entre $g$ et $h{.}$} : x=5.2, u=0 | u=1 2.2s
+% etape {On avance vers $a$ : le passage se \orange{resserre}.} : x=.35 4.5s
+% bilan {$g$ et $h$ ont la même limite : $f$ n’a \textbf{plus le choix}.} : k=1 .8s
+\draw[gray,->] (-.3,0) -- (6,0); \draw[gray] (0,.1) -- (0,-.1) node[below] {$a$};
+\draw[thick] plot[domain=0:5.4,samples=40] (\x,{.075*\x*\x}) node[above] {$h$}; \draw[thick] plot[domain=0:5.4,samples=40] (\x,{-.075*\x*\x}) node[below] {$g$};
+\draw[blue,very thick,trace=\u] plot[domain=.12:5.4,samples=160] (\x,{.075*\x*\x*sinr(14/\x)});
+\draw[orange,line width=2.6pt,opacity=\u] (\x,{-.075*\x*\x}) -- (\x,{.075*\x*\x}); \fill[blue,opacity=\u] (\x,{.075*\x*\x*sinr(14/\x)}) circle (2.8pt); \fill[pulse=\k] (0,0) circle (3pt);

@@ -1,0 +1,9 @@
+%! vue -0.6:7.1 -2.4:2.8
+%! description {Deux ondes de même rythme s’ajoutent ; leur somme est une seule onde, plus haute et décalée}
+% etape {Deux ondes de même rythme : \textbf{noire} et \orange{orange}.} : u=0 | a=1 1.6s
+% etape {En chaque $x{,}$ on \bleu{ajoute} les deux hauteurs.} : u=1 4s ~ lineaire
+% bilan {La somme est \textbf{une seule} onde, plus haute et décalée.} : k=1 .8s
+\draw[gray,->] (-.3,0) -- (6.9,0) node[below left] {$x$}; \draw[gray,->] (0,-2.2) -- (0,2.4);
+\draw[thick,trace=\a] plot[domain=0:6.5,samples=80] (\x,{1.2*cosr(\x)}); \draw[orange,thick,trace=\a] plot[domain=0:6.5,samples=80] (\x,{1.6*sinr(\x)});
+\draw[blue,very thick,pulse=\k,trace=\u] plot[domain=0:6.5,samples=90] (\x,{1.2*cosr(\x)+1.6*sinr(\x)});
+\draw[line width=2pt,opacity={\u>0 ? 1-\k : 0}] ({6.5*\u},0) -- ({6.5*\u},{1.2*cosr(6.5*\u)}); \draw[orange,line width=2pt,opacity={\u>0 ? 1-\k : 0}] ({6.5*\u+.07},{1.2*cosr(6.5*\u)}) -- ({6.5*\u+.07},{1.2*cosr(6.5*\u)+1.6*sinr(6.5*\u)});
