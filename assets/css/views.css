@@ -384,6 +384,49 @@
 .media-fig__cap.size-lg { font-size: 15px; line-height: 1.58; }
 .media-fig__cap.is-italic { font-style: italic; }
 
+/* ── Figure du moteur TikZ dans un exercice ou un quiz ──────────────────────
+   Le dessin est vectoriel et ses étiquettes sont en KaTeX. Les couleurs sont celles des
+   fiches ; en sombre, le dessin est inversé comme les autres schémas. `recit` : la figure
+   se construit par étapes, une phrase à la fois. */
+.media-fig--tikz { --mt-a: #1414c8; --mt-accent: #1414c8; --fil: #d5d8dc; }
+.media-fig--tikz :is(.fig-box, .fig-box *) { box-sizing: border-box; }
+.media-fig--tikz .fig-box { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; color: #1b1818; }
+.media-fig--tikz .stage { position: relative; width: 100%; touch-action: pan-y; }
+.media-fig--tikz .stage--libre { aspect-ratio: auto !important; }
+.media-fig--tikz .xp-tikz { width: 100%; }
+.media-fig--tikz .stage:not(.stage--libre) .xp-tikz { position: absolute; inset: 0; display: grid; place-items: center; }
+.media-fig--tikz .katex { color: inherit; }
+.media-fig--tikz button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.media-fig--tikz :is(.raz, .live, .say) { display: none; }
+.media-fig--tikz .xp-cmd { width: 100%; margin-top: 4px; font-size: 16px; }
+.media-fig--tikz .xp-cmd:not(.a-regler), .media-fig--tikz .pied[hidden] { display: none; }
+.media-fig--tikz .mt-commandes { max-width: 340px; margin: 0 auto; }
+.media-fig--tikz .recit-t { list-style: none; display: grid; width: 100%; max-width: 32em; min-height: 3.4em; margin: 14px 0 0; padding: 0; font: 400 17px/1.55 var(--serif); text-align: center; }
+.media-fig--tikz .recit-t li { grid-area: 1 / 1; align-self: center; margin: 0; padding: 0; opacity: 0; visibility: hidden; transition: opacity 0.5s ease, visibility 0s 0.5s; }
+.media-fig--tikz .recit-t li::before { content: none; }
+.media-fig--tikz .recit-t li.ici { opacity: 1; visibility: visible; transition: opacity 0.7s ease 0.3s, visibility 0s; }
+.media-fig--tikz .recit-t button { width: 100%; text-wrap: balance; }
+.media-fig--tikz .recit-t .katex { white-space: nowrap; }
+.media-fig--tikz .recit-t .plie .katex { white-space: normal; }
+.media-fig--tikz .recit-p { display: flex; justify-content: center; }
+.media-fig--tikz .recit-p button { display: grid; place-items: center; width: 34px; height: 36px; }
+.media-fig--tikz .recit-p button::before { content: ""; width: 24px; height: 2px; border-radius: 2px; background: var(--fil); }
+.media-fig--tikz .recit-p .vu::before { background: #b9bfe8; }
+.media-fig--tikz .recit-p .ici::before { background: #1414c8; }
+.media-fig--tikz .jouer { position: absolute; right: -6px; top: -6px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; color: #5a5f68; opacity: 0.6; }
+.media-fig--tikz .jouer svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.media-fig--tikz .jouer:is(:hover, :focus-visible) { opacity: 1; color: #1414c8; }
+.media-fig--tikz .t-bleu { color: #1414c8; }
+.media-fig--tikz .t-orange { color: #c25f00; }
+.media-fig--tikz .t-viol { color: #6a3d9a; }
+.media-fig--tikz .t-vrai { color: #1f7551; }
+.media-fig--tikz.is-recit .media-fig__cap { margin: 0 0 12px; font: 400 18px/1.4 var(--serif); color: var(--ink); }
+.media-fig--tikz .fig-box:not([data-monte]) .xp-tikz, .media-fig--tikz .mt-figure { background: none; }
+:root[data-theme="dark"] .media-fig--tikz .fig-box { filter: invert(1) hue-rotate(180deg) saturate(0.88) brightness(0.94); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .media-fig--tikz .fig-box { filter: invert(1) hue-rotate(180deg) saturate(0.88) brightness(0.94); }
+}
+
 .media-stack { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; }
 .media-stack > :not(.media-stack__fig) { width: 100%; }
 .media-stack__fig { width: 100%; max-width: 620px; margin: 4px auto 2px; }

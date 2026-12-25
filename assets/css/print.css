@@ -415,6 +415,11 @@
 /* Figures à plat : ni cadre, ni ombre (un lecteur PDF en fait un rectangle gris). */
 .print-surface .media-fig__frame { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .print-surface .media-fig__img { border-radius: 0; box-shadow: none; filter: none !important; mix-blend-mode: normal !important; }
+/* Figure TikZ : achevée, sans bouton ; ses phrases se lisent à la suite. */
+.media-fig--tikz .fig-box:is(.print-surface *) { filter: none !important; max-width: 92mm; margin-inline: auto; }
+.print-surface .media-fig--tikz :is(.jouer, .recit-p, .xp-cmd) { display: none !important; }
+.print-surface .media-fig--tikz .recit-t { display: block; min-height: 0; margin-top: 1.5mm; font: inherit; font-size: calc(var(--fs) * 0.92); }
+.print-surface .media-fig--tikz .recit-t li { opacity: 1; visibility: visible; }
 .print-surface figcaption { margin: 1mm 0 0; padding: 0; background: none; font: italic 400 calc(var(--fs) * 0.86)/1.3 var(--print-font-family, Georgia, serif); color: var(--e2); text-align: center; }
 .print-surface .math-renderer .bt { display: inline !important; margin: 0 0.4em 0 0 !important; padding: 0; border: 0; background: none; box-shadow: none; font: italic 600 1em/1.4 var(--print-font-family, Georgia, serif); letter-spacing: 0; text-transform: none; color: var(--acc); }
 
@@ -570,6 +575,7 @@
 @media print {
   /* Le thème sombre inverse les figures : sur papier blanc, elles disparaîtraient. */
   .media-fig__img { filter: none !important; mix-blend-mode: normal !important; }
+  .media-fig--tikz .fig-box { filter: none !important; }
   body[data-studio-printing="1"] > :not(#prof-studio-print-job) { display: none !important; }
   body[data-studio-printing="1"] #prof-studio-print-job { display: block !important; }
 }

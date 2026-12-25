@@ -37,7 +37,7 @@ import { initPwaDisplay, setDeferredInstallPrompt, syncSystemBarTheme } from './
 import { enhanceHelpModalBody } from './help-colophon.js';
 import { afterLoaderHold, flushHeldLoaders, imagesPretes, mountLoaders, pleinEcran, releaseLoader, runScene } from './stage.js';
 import { fitMedia } from './media-fit.js';
-import { mountExpress, syncExpress, showExpressSection } from './express/runtime.js';
+import { mountExpress, montrerFigures, syncExpress, showExpressSection } from './express/runtime.js';
 import { evaluateStepBatch } from './dashboard-progress.js';
 import { computeFormulaFitRatio } from './print-range.js';
 
@@ -2579,6 +2579,8 @@ function hydrateMath(root) {
   hydrateBlanks(root);
   fitDisplayMath(root);
   mountExpress(root, EXPRESS_HOST);
+  // Figures TikZ d'un exercice ou d'un quiz ; sur une feuille, on attend qu'elles soient dessinées.
+  root._figures = root.querySelector?.('.media-fig--tikz') ? montrerFigures(root, { tex: EXPRESS_HOST.tex }) : null;
 }
 
 function applyBlankVisualState(el) {
@@ -3031,6 +3033,7 @@ function refreshPrintDialog(dlg, html) {
   hydrateMath(dlg);
   const panel = dlg.querySelector('.st-pr-panel');
   if (panel && panel.dataset.tab === tab) panel.scrollTop = scroll[1];
+  dlg._figures?.then(() => dlg._pvRun?.()); // les figures dessinées décalent les pages
   if (same) {
     const next = dlg.querySelector(same);
     next?.focus({ preventScroll: true });
@@ -4849,7 +4852,7 @@ function runEffects(effects) {
         window.addEventListener('afterprint', cleanup, { once: true });
         setTimeout(cleanup, 120000);
         // On n'imprime qu'une fois polices et figures prêtes : pas de texte de repli ni d'image vide.
-        const ready = [mathFontsReady(), ...Array.from(job.querySelectorAll('img')).map((img) => img.decode?.())]
+        const ready = [mathFontsReady(), job._figures, ...Array.from(job.querySelectorAll('img')).map((img) => img.decode?.())]
           .filter(Boolean)
           .map((p) => Promise.resolve(p).catch(() => {}));
         Promise.race([Promise.all(ready), new Promise((r) => setTimeout(r, 2500))]).then(() => {

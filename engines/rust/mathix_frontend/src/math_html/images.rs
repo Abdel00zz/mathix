@@ -233,6 +233,28 @@ pub(super) fn is_standalone_content(content_html: &str) -> bool {
     trimmed.is_empty() || trimmed == "<span></span>"
 }
 
+/// Figure du moteur TikZ (`src` en `.tikz`) dans un exercice ou un quiz : fixe, ou racontée
+/// (`recit`), avec sa question au-dessus. Le dessin est posé par `montrerFigures` (runtime.js).
+fn tikz_figure_html(item: &Value, src: &str, alt: &str, root_prefix: &str) -> String {
+    let recit = item["recit"].as_bool() == Some(true);
+    let aspect = item["aspect"].as_f64().filter(|a| (0.2..=5.0).contains(a)).map(|a| format!(r#" style="aspect-ratio:{a}""#)).unwrap_or_default();
+    let cap = item
+        .get("caption")
+        .and_then(Value::as_str)
+        .filter(|c| !c.trim().is_empty())
+        .map(|c| format!(r#"<figcaption class="media-fig__cap">{}</figcaption>"#, render_math_inline(c)))
+        .unwrap_or_default();
+    let (avant, apres) = if recit { (cap.as_str(), "") } else { ("", cap.as_str()) };
+    format!(
+        r#"<figure class="media-fig media-fig--tikz{}">{avant}<div class="fig-box" data-kind="tikz" data-fig="{}" data-src="{}" data-moteur="{}"><div class="stage"{aspect}><div class="xp-tikz" role="img" aria-label="{}"></div></div><div class="pied"></div></div>{apres}</figure>"#,
+        if recit { " is-recit" } else { "" },
+        esc_attr(src.rsplit('/').next().unwrap_or("").trim_end_matches(".tikz")),
+        esc_attr(src),
+        esc_attr(&crate::views::express::tikz_url(root_prefix)),
+        esc_attr(alt)
+    )
+}
+
 pub(super) fn render_figure_html(item: &Value, surface: &str, base_dir: &str, root_prefix: &str) -> String {
     let src_raw = item.get("src").and_then(Value::as_str).unwrap_or("");
     let src = resolve_media_src(src_raw, base_dir, root_prefix);
@@ -251,11 +273,14 @@ pub(super) fn render_figure_html(item: &Value, surface: &str, base_dir: &str, ro
         })
         .unwrap_or_else(|| "Illustration".to_string());
     let alt = alt_owned.as_str();
+    let src_path = src_raw.trim().split(['?', '#']).next().unwrap_or("").to_ascii_lowercase();
+    if src_path.ends_with(".tikz") {
+        return tikz_figure_html(item, &src, alt, root_prefix);
+    }
     let zoomable = item.get("zoomable").and_then(Value::as_bool).unwrap_or(true);
     let border_opt = item["style"]["border"].as_bool().or_else(|| item["border"].as_bool());
     let round_opt = item["style"]["rounded"].as_bool().or_else(|| item["rounded"].as_bool());
     let shadow_cls = media_shadow_class(item);
-    let src_path = src_raw.trim().split(['?', '#']).next().unwrap_or("").to_ascii_lowercase();
     let is_svg = src_path.ends_with(".svg") || src_path.starts_with("data:image/svg");
     // Photo (portrait, document) : jamais fondue dans le papier ni inversée en sombre.
     let is_photo = item.get("kind").and_then(Value::as_str) == Some("photo")
@@ -581,6 +606,19 @@ pub fn render_content_with_item_figures(
 #[cfg(test)]
 mod media_tests {
     use super::*;
+
+    #[test]
+    fn tikz_file_becomes_a_figure_fixed_or_told() {
+        let m = json!({ "src": "data/2eme-bac-sc-ex/suites/figures/ex_aire.tikz", "position": "right", "width": "40%", "aspect": 1.5, "alt": "Des \"aires\"", "caption": "Figure $1$" });
+        let html = wrap_with_media(&m, "<p>texte</p>", "default", "exercise", "data/2eme-bac-sc-ex/suites/exercises", "");
+        assert!(html.contains("media-side--right") && html.contains("--media-w:40%"), "{html}");
+        assert!(html.contains(r#"data-src="public/data/2eme-bac-sc-ex/suites/figures/ex_aire.tikz""#) && html.contains(r#"data-fig="ex_aire""#), "{html}");
+        assert!(html.contains("aspect-ratio:1.5") && html.contains("mathix-tikz.js?v=") && html.contains("Des &quot;aires&quot;"), "{html}");
+        assert!(!html.contains("<img") && !html.contains("is-recit"), "{html}");
+        assert!(html.find("fig-box") < html.find("figcaption"), "légende dessous : {html}");
+        let r = wrap_with_media(&json!({ "src": "figures/a.tikz", "recit": true, "caption": "Que voit-on ?" }), "", "quiz", "default", "", "");
+        assert!(r.contains("is-recit") && r.find("figcaption") < r.find("fig-box"), "la question est au-dessus : {r}");
+    }
 
     #[test]
     fn sanitizes_css_lengths() {

@@ -23,7 +23,7 @@ use crate::math_html::{french_spacing, prepare_tex, resolve_media_src, sanitize_
 /// réponse (/vendor/ est servi « immutable », y compris une erreur 404).
 pub(crate) const TIKZ_V: &str = "3.0.0";
 
-fn tikz_url(root_prefix: &str) -> String {
+pub(crate) fn tikz_url(root_prefix: &str) -> String {
     format!("{root_prefix}vendor/mathix-tikz/mathix-tikz.js?v={TIKZ_V}")
 }
 

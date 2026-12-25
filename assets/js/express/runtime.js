@@ -1279,3 +1279,40 @@ export function syncExpress(revealed) {
 export function showExpressSection(i) {
   if (cur?.root.isConnected && cur.apercu) cur.montrer(i);
 }
+
+/* ---------- figures TikZ d'un exercice ou d'un quiz (math_html/images.rs) ---------- */
+const posees = new Set(); // boîtes montées hors d'une fiche express
+let arrivee = null;
+async function poserFigure(box, tex, papier) {
+  const stage = box.querySelector('.stage'), cible = box.querySelector('.xp-tikz'), src = box.dataset.moteur;
+  try {
+    const [MT, code] = await Promise.all([chargerTikz(src), codeFigure(box).then((c) => preparerMaths(c, src).then(() => c))]);
+    if (!box.isConnected) return;
+    if (!papier) await momentLibre();
+    monterFigure(box, cible, code, { MT, tex });
+    posees.add(box);
+    if (papier) box._fig.papier(true);
+  } catch (e) {
+    delete box.dataset.monte;
+    stage.classList.add('stage--libre');
+    cible.textContent = `Figure indisponible : ${cible.getAttribute('aria-label') || ''}`;
+    console.warn('[figure]', box.dataset.fig, e);
+  }
+}
+/** Dessine les figures de `scope` : à l'approche de l'écran, ou toutes de suite et achevées sur le papier. */
+export function montrerFigures(scope, { tex, papier = false } = {}) {
+  for (const b of posees) if (!b.isConnected) { posees.delete(b); b._fig?.destroy(); }
+  const boites = $$('.media-fig--tikz .fig-box:not([data-monte])', scope);
+  if (!papier) {
+    arrivee ??= new IntersectionObserver((E) => {
+      for (const e of E) if (e.isIntersecting) { arrivee.unobserve(e.target); poserFigure(e.target, e.target._tex, false); }
+    }, { rootMargin: '700px 0px' });
+  }
+  return Promise.all(boites.map((b) => {
+    b.dataset.monte = '1';
+    if (papier || b.closest('.print-surface')) return poserFigure(b, tex, true);
+    b._tex = tex;
+    arrivee.observe(b);
+    return null;
+  }));
+}

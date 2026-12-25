@@ -316,7 +316,7 @@ Un bon indice **oriente** sans donner la réponse. Il répond à « Par où je c
 
 ### 10.1 Règle
 
-- **La source a une figure** (courbe donnée, repère, solide, arbre, tableau graphique…) : la mentionner **obligatoirement** via `media`, et la **recréer** proprement, de préférence en **SVG vectoriel**. Proportions exactes, étiquettes lisibles sans chevauchement, typographie mathématique, palette sobre du projet.
+- **La source a une figure** (courbe donnée, repère, solide, arbre, tableau graphique…) : la mentionner **obligatoirement** via `media`, et la **recréer** proprement, de préférence avec le **moteur TikZ** (§ 10.3), sinon en SVG vectoriel. Proportions exactes, étiquettes lisibles sans chevauchement, typographie mathématique, palette sobre du projet.
 - **La source n'a pas de figure** (l'énoncé demande de tracer $\mathcal{C}_f$) : pas de `media`.
 
 ### 10.2 Champ `media`
@@ -347,6 +347,35 @@ Un bon indice **oriente** sans donner la réponse. Il répond à « Par où je c
 `media` se place sur l'exercice (figure globale), sur un bloc `partie`, sur une question ou sur une sous-question. Une **liste** de figures est acceptée : `"media": [ {…}, {…} ]`.
 
 Privilégier un fichier **local** : une URL externe peut disparaître et ne fonctionne pas hors ligne.
+
+### 10.3 Figure du moteur TikZ
+
+Une figure s'écrit en TikZ dans `public/data/<classe>/<chapitre>/figures/ex_<nom>.tikz`, puis se place comme une image. Elle est nette à toute taille, ses étiquettes sont de vraies formules, elle suit le thème sombre, elle s'imprime et elle marche hors ligne. Le même champ `media` marche dans un quiz.
+
+```json
+{
+  "media": {
+    "src": "data/2eme-bac-sc-ex/suites/figures/ex_escalier.tikz",
+    "position": "right",
+    "width": "42%",
+    "aspect": 1.5,
+    "alt": "Courbe de f, droite y = x et premiers termes de la suite",
+    "caption": "Courbe de $f$ et droite $y=x$"
+  }
+}
+```
+
+| Champ | Rôle |
+|---|---|
+| `aspect` | Largeur divisée par hauteur de la ligne `%! vue xmin:xmax ymin:ymax`. La page garde la place : rien ne saute. |
+| `recit` | `true` si la figure a des étapes (`% etape`) : elle se construit une phrase à la fois, et `caption` devient sa question, placée au-dessus. |
+
+**Fixe ou animée ?**
+- La figure **donne** l'énoncé (courbe, solide, arbre, triangle) : **fixe**, sans aucune étape. C'est le cas ordinaire.
+- La figure **montre un mouvement** dont parle l'exercice (point mobile, rebonds, remplissage) : racontée, trois étapes au plus.
+- La figure ne donne jamais la réponse d'une question. Une valeur à trouver ne s'y écrit pas, et ne s'y lit pas.
+
+Écriture, commandes et budget de clarté : [Atelier.md](Atelier.md). `npm test` dessine chaque fichier `.tikz` ; `check-exercises.mjs` vérifie que le fichier existe et que `aspect` est juste.
 
 ---
 

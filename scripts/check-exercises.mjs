@@ -53,6 +53,12 @@ function checkMedia(media, where, file, r) {
     const local = mediaFile(m.src, file);
     if (!m.src) r.errors.push(`${where} : figure sans « src »`);
     else if (local && !fs.existsSync(local)) r.errors.push(`${where} : figure introuvable « ${m.src} »`);
+    else if (local?.endsWith('.tikz')) {
+      const vue = /%!\s*vue\s+(-?[\d.]+):(-?[\d.]+)\s+(-?[\d.]+):(-?[\d.]+)/.exec(fs.readFileSync(local, 'utf8'))?.slice(1).map(Number);
+      const a = vue && (vue[1] - vue[0]) / (vue[3] - vue[2]);
+      if (!vue) r.warnings.push(`${where} : « ${m.src} » n'a pas de « %! vue »`);
+      else if (!(Math.abs(m.aspect - a) < 0.02)) r.warnings.push(`${where} : « aspect » attendu ${a.toFixed(3)} pour « ${m.src} »`);
+    }
     if (m.position && !POSITIONS.includes(m.position)) {
       r.warnings.push(`${where} : position de figure « ${m.position} » (attendu : ${POSITIONS.join(', ')})`);
     }
