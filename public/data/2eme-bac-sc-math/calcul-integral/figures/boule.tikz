@@ -1,0 +1,9 @@
+%! vue -2.3:6.4 -2.2:2.3
+%! description {Une boule coupée en tranches ; à chaque hauteur, la section est un disque, et les aires de ces disques forment une courbe}
+% etape {On coupe la boule à la hauteur $\orange{t}$ : on voit un \orange{disque}.} : z=-1.75
+% etape {Son aire $S(t)$ change avec la hauteur.} : z=0 2.4s ~ lineaire
+% etape {On additionne \textbf{toutes} les tranches.} : z=1.75 2.4s ~ lineaire
+% bilan {Le volume est l’intégrale des \bleu{aires} des sections.} : z=.8 1.2s
+\draw[gray] (0,0) circle (1.8); \fill[blue!16] plot[variable=\t,domain=-1.8:{\z+.001},samples=60] ({sqrt(max(3.24-\t^2,0))},{\t}) -- (0,\z) -- (0,-1.8) -- cycle; \fill[blue!16] plot[variable=\t,domain=-1.8:{\z+.001},samples=60] ({-sqrt(max(3.24-\t^2,0))},{\t}) -- (0,\z) -- (0,-1.8) -- cycle;
+\fill[orange!35] (0,\z) ellipse ({sqrt(3.24-\z^2)} and {.28*sqrt(3.24-\z^2)}); \draw[orange,very thick] (0,\z) ellipse ({sqrt(3.24-\z^2)} and {.28*sqrt(3.24-\z^2)});
+\draw[gray,->] (3,0) -- (6.2,0); \draw[gray,->] (3,-2) -- (3,2.2); \fill[blue!16] (3,-1.8) -- plot[variable=\t,domain=-1.8:{\z+.001},samples=60] ({3+.85*(3.24-\t^2)},{\t}) -- (3,\z) -- cycle; \draw[blue,very thick] plot[variable=\t,domain=-1.8:1.8,samples=60] ({3+.85*(3.24-\t^2)},{\t}); \draw[orange,line width=2.6pt] (3,\z) -- ({3+.85*(3.24-\z^2)},\z); \draw[gray!60,dashed] (0,\z) -- (3,\z); \node[left] at (3,1.95) {$t$}; \node[blue,below] at (5.7,-.05) {$S(t)$};

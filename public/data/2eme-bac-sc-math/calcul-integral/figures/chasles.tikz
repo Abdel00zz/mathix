@@ -1,0 +1,33 @@
+% f(x) = 3 + (4/27)(x − 1)(x − 5,5)² sur [1 ; 7] : aire totale 24 u.a. ; un carreau = 1 u.a.
+%! vue -0.9:8.1 -1.1:7.9
+%! curseur c = 4 [1:7:0.5] {$c$}
+% suivre c = x
+%! calcule t = \c-1
+%! calcule p = 3*\t+(\t^4/4-3*\t^3+10.125*\t^2)*4/27
+%! calcule q = 24-\p
+%! affiche {$\mathcal A_1\val{\num[precision=6]{\p}}$ \\ de $a$ à $c$}
+%! affiche {$\mathcal A_2\val{\num[precision=6]{\q}}$ \\ de $c$ à $b$}
+%! affiche {$\mathcal A_1+\mathcal A_2=24$ \\ de $a$ à $b$}
+\tikzset{declare function={f(\x)=3+(\x-1)*(\x-5.5)^2*4/27;}}
+% les deux aires
+\fill[blue,opacity=.11] (1,0) -- plot[domain=1:\c,samples=60] (\x,{f(\x)}) -- (\c,0) -- cycle;
+\fill[blue,opacity=.28] (\c,0) -- plot[domain=\c:7,samples=60] (\x,{f(\x)}) -- (7,0) -- cycle;
+% quadrillage par-dessus les aires, pour compter les carreaux
+\draw[gray,opacity=.38] (-0.9,-1.1) grid (8.1,7.9);
+% repère orthonormé
+\draw[->,darkgray] (-0.9,0) -- (7.95,0) node[below left] {$x$};
+\draw[->,darkgray] (0,-1.1) -- (0,7.75) node[below right] {$y$};
+\draw[darkgray] (-.08,1) -- (.08,1) node[left=5pt,font=\small] {$1$};
+\node[below left] at (0,0) {$O$};
+% unité d'aire
+\filldraw[fill=gray!18,draw=gray] (4,7) rectangle (5,6) node[midway,font=\scriptsize] {1 u.a.};
+% courbe et bornes
+\draw[very thick,domain=0.72:7.4,samples=90] plot (\x,{f(\x)}) node[left=3pt] {$\mathcal C_f$};
+\draw[thick] (1,0) -- (1,{f(1)}) (7,0) -- (7,{f(7)});
+\draw[blue,very thick] (\c,0) -- (\c,{f(\c)});
+\fill[blue] (\c,{f(\c)}) circle (2.4pt);
+\ifdim\c pt>1.8pt \node at ({(1+\c)/2},1.5) {$\mathcal A_1$};\fi
+\ifdim\c pt<6.2pt \node[blue] at ({(7+\c)/2},1.5) {$\mathcal A_2$};\fi
+\node[below] at (1,0) {$a$};
+\node[below] at (7,0) {$b$};
+\ifdim\c pt>1.1pt \ifdim\c pt<6.9pt \node[below,blue] at (\c,0) {$c$};\fi\fi

@@ -1,0 +1,7 @@
+%! vue -0.6:6.6 -0.7:3.9
+%! description {Les courbes de t puissance n s’écrasent sur l’axe quand n grandit ; l’aire sous la courbe tend vers zéro}
+% etape {L’aire sous la courbe de $t^n$, avec $n=1{.}$} : n=1
+% etape {$n$ grandit : la courbe s’\textbf{écrase} sur l’axe.} : n=4 2s
+% etape {L’\bleu{aire} fond.} : n=18 2.6s
+% bilan {Reste à le \textbf{démontrer} : on encadre cette aire.} : n=18
+\fill[blue!22] (0,0) -- plot[variable=\t,domain=0:1,samples=90] ({5.2*\t},{3.3*\t^\n}) -- (5.2,0) -- cycle; \draw[gray,dashed] (5.2,0) -- (5.2,3.3) -- (0,3.3); \draw[gray,->] (-.3,0) -- (6.4,0); \draw[gray,->] (0,-.3) -- (0,3.8); \draw[blue,very thick] plot[variable=\t,domain=0:1,samples=90] ({5.2*\t},{3.3*\t^\n}); \node[below] at (5.2,0) {$1$}; \node[left] at (0,3.3) {$1$};

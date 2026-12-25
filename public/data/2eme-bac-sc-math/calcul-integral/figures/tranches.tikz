@@ -1,0 +1,11 @@
+%! vue -0.6:6.7 -0.7:4
+%! description {Sous une courbe, des rectangles de plus en plus fins remplissent exactement la surface}
+% etape {Quatre rectangles : on voit bien les \orange{trous}.} : a=1, b=0, c=0
+% etape {Douze rectangles : l’erreur diminue.} : a=0 .5s, b=1 .9s
+% etape {Quarante rectangles : l’œil ne voit \textbf{plus} l’erreur.} : b=0 .5s, c=1 .9s
+% bilan {La somme des aires tend vers l’\bleu{intégrale}.} : c=1
+\fill[orange!55] (.5,0) -- plot[variable=\t,domain=.5:6,samples=50] ({\t},{.7+.085*\t^2}) -- (6,0) -- cycle;
+\foreach \k in {0,...,3} { \fill[blue!25,opacity=\a] ({.5+1.375*\k},0) rectangle ({.5+1.375*(\k+1)},{.7+.085*(.5+1.375*\k)^2}); \draw[blue,opacity=\a] ({.5+1.375*\k},0) rectangle ({.5+1.375*(\k+1)},{.7+.085*(.5+1.375*\k)^2}); }
+\foreach \k in {0,...,11} { \fill[blue!25,opacity=\b] ({.5+5.5*\k/12},0) rectangle ({.5+5.5*(\k+1)/12},{.7+.085*(.5+5.5*\k/12)^2}); \draw[blue!70,opacity=\b] ({.5+5.5*\k/12},0) rectangle ({.5+5.5*(\k+1)/12},{.7+.085*(.5+5.5*\k/12)^2}); }
+\foreach \k in {0,...,39} { \fill[blue!30,opacity=\c] ({.5+5.5*\k/40},0) rectangle ({.5+5.5*(\k+1.04)/40},{.7+.085*(.5+5.5*\k/40)^2}); }
+\draw[very thick] plot[variable=\t,domain=.2:6.2,samples=60] ({\t},{.7+.085*\t^2}); \draw[gray,->] (-.3,0) -- (6.6,0); \draw[gray,->] (0,-.3) -- (0,3.9); \node[below] at (.5,0) {$a$}; \node[below] at (6,0) {$b$};

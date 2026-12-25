@@ -1,0 +1,8 @@
+%! vue -0.4:7.2 -0.6:3.9
+%! description {Une tranche change de largeur quand on change de variable ; sa hauteur suit pour que l’aire reste la même}
+% etape {Une aire découpée en tranches, le long de $\bleu{x}{.}$} : u=0
+% etape {On passe à $\orange{t=g(x)}$ : les largeurs \textbf{changent}…} : u=1 2.6s
+% etape {…et les hauteurs compensent.} : u=.5 1s | u=1 1s
+% bilan {Chaque tranche garde \textbf{son} aire : l’intégrale ne change pas.} : u=1
+\foreach \k in {0,...,5} { \fill[blue!20] ({.4+va(.9*\k,.165*\k^2,\u)},0) rectangle ({.4+va(.9*(\k+1),.165*(\k+1)^2,\u)},{(.4+.42*\k)*.9/va(.9,.165*(2*\k+1),\u)}); \draw[blue,thick] ({.4+va(.9*\k,.165*\k^2,\u)},0) rectangle ({.4+va(.9*(\k+1),.165*(\k+1)^2,\u)},{(.4+.42*\k)*.9/va(.9,.165*(2*\k+1),\u)}); }
+\draw[gray,->] (-.2,0) -- (7.1,0); \node[blue,below,opacity={1-\u}] at (6.95,-.05) {$x$}; \node[orange,below,opacity=\u] at (6.95,-.05) {$t$};

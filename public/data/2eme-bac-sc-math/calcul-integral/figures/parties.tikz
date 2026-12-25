@@ -1,0 +1,8 @@
+%! vue -0.7:5.6 -0.75:4.3
+%! description {Un grand rectangle est coupé par une courbe en deux morceaux ; l’aire d’un morceau s’obtient en retirant l’autre}
+% etape {On cherche l’aire \bleu{bleue}, trop difficile.} : b=1, r=0, o=0
+% etape {On regarde le grand \textbf{rectangle} : son aire est $u\times v{.}$} : r=1 1.2s
+% etape {L’aire \orange{orange}, elle, se calcule bien.} : o=1 1.2s
+% bilan {\bleu{Bleu} $=$ rectangle $-$ \orange{orange} : on intègre \textbf{par parties}.} : o=1
+\fill[blue!22] (0,0) -- plot[variable=\t,domain=0:4.6,samples=50] ({\t},{3.6*(\t/4.6)^1.8}) -- (4.6,0) -- cycle; \fill[orange!32,opacity=\o] (0,0) -- plot[variable=\t,domain=0:4.6,samples=50] ({\t},{3.6*(\t/4.6)^1.8}) -- (0,3.6) -- cycle;
+\draw[line width=2pt,opacity=\r] (0,0) rectangle (4.6,3.6); \draw[gray,->] (-.3,0) -- (5.4,0); \draw[gray,->] (0,-.3) -- (0,4.2); \draw[very thick] plot[variable=\t,domain=0:4.6,samples=50] ({\t},{3.6*(\t/4.6)^1.8}); \node[below] at (4.6,0) {$v$}; \node[left] at (0,3.6) {$u$};
