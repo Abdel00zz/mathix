@@ -1,0 +1,37 @@
+%! description {Le point d'équilibre d'une barre}
+%! vue -0.9:8.9 -1.5:2.2
+%! curseur b = 3 [1:6:1] {$\beta$}
+%! affiche {$\overrightarrow{AG}=\dfrac{\num{\b}}{\num{\b+2}}\,\overrightarrow{AB}$}
+%! mission {Placez $G$ au milieu de $[AB]$.} : \b==2
+\coordinate (A) at (0,0);
+\coordinate (B) at (8,0);
+\pgfmathsetmacro{\Gx}{8*(\b/(\b+2))}
+\coordinate (G) at (\Gx,0);
+\pgfmathsetmacro{\caB}{7.8-0.06*\b}
+\pgfmathsetmacro{\caC}{8.2+0.06*\b}
+\pgfmathsetmacro{\caD}{0.05+(\caC-\caB)}
+\filldraw[black,thick,fill=blue!14] (-0.35,0.05) -- (0.35,0.05) -- (0.35,0.75) -- (-0.35,0.75) -- cycle;
+\filldraw[black,thick,fill=orange!14] (\caB,0.05) -- (\caC,0.05) -- (\caC,\caD) -- (\caB,\caD) -- cycle;
+\filldraw[black,thick,fill=black!14] (G) -- ({\Gx-0.3},-0.55) -- ({\Gx+0.3},-0.55) -- cycle;
+\draw[black,very thick] (A) -- (B);
+\node[blue] at (0,1.2) {$2$};
+\node[orange] at (8,1.5) {$\num{\b}$};
+\node[black] at (-0.4,-0.4) {$A$};
+\node[black] at (8.4,-0.4) {$B$};
+\node[black,above] at (G) {$G$};
+%~ titre "Le point d'équilibre d'une barre"
+%~ vue -0.9..8.9, -1.5..2.2
+%~ curseur b = 3 de 1 à 6 pas 1 "$\beta$"
+%~ A = (0, 0)
+%~ B = (8, 0)
+%~ G = A + b/(b + 2)*(B - A)
+%~ trace [AB] épais
+%~ trace carré((0 - 0.35, 0.05), (0.35, 0.05)) rempli en bleu
+%~ trace carré((8 - 0.2 - 0.06*b, 0.05), (8 + 0.2 + 0.06*b, 0.05)) rempli en orange
+%~ écris "$2$" en (0, 1.2) en bleu
+%~ écris "${=b}$" en (8, 1.5) en orange
+%~ trace polygone(G, G + (-0.3, -0.55), G + (0.3, -0.55)) rempli en noir
+%~ écris "$A$" en (-0.4, -0.4) ; écris "$B$" en (8.4, -0.4)
+%~ écris "$G$" au-dessus de G
+%~ affiche "$\overrightarrow{AG}=\dfrac{{=b}}{{=b+2}}\,\overrightarrow{AB}$"
+%~ mission "Placez $G$ au milieu de $[AB]$." : b == 2

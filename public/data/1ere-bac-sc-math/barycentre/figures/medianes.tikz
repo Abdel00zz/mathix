@@ -1,0 +1,53 @@
+%! description {Trois médianes, un seul point}
+%! vue -1:7.4 -1.2:5.4
+%! point A = (2,4.6)
+%! point B = (0,0)
+%! point C = (6.4,0.4)
+%! calcule caA = \Ax+\Bx+\Cx
+%! calcule caB = \Ay+\By+\Cy
+%! calcule Gx = 0.33333*\caA
+%! calcule Gy = 0.33333*\caB
+%! calcule Ix = 0.5*(\Bx+\Cx)
+%! calcule Iy = 0.5*(\By+\Cy)
+%! calcule caI = veclen(\Gx-\Ax,\Gy-\Ay)
+%! calcule caJ = veclen(\Ix-\Ax,\Iy-\Ay)
+%! affiche {$\dfrac{AG}{AI}=\num[precision=3]{\caI/\caJ}$}
+\coordinate (G) at (\Gx,\Gy);
+\coordinate (I) at (\Ix,\Iy);
+\pgfmathsetmacro{\Jx}{0.5*(\Ax+\Cx)}
+\pgfmathsetmacro{\Jy}{0.5*(\Ay+\Cy)}
+\coordinate (J) at (\Jx,\Jy);
+\pgfmathsetmacro{\Kx}{0.5*(\Ax+\Bx)}
+\pgfmathsetmacro{\Ky}{0.5*(\Ay+\By)}
+\coordinate (K) at (\Kx,\Ky);
+\draw[black,thick] (A) -- (B) -- (C) -- cycle;
+\draw[gray,thick] (A) -- (I);
+\draw[gray,thick] (B) -- (J);
+\draw[gray,thick] (C) -- (K);
+\draw[blue,very thick] (A) -- (G);
+\fill[blue] (A) circle (1.6pt);
+\fill[blue] (B) circle (1.6pt);
+\fill[blue] (C) circle (1.6pt);
+\fill[orange] (G) circle (1.6pt);
+\fill[black] (I) circle (1.6pt);
+\node[blue,above] at (A) {$A$};
+\node[blue,below left] at (B) {$B$};
+\node[blue,right] at (C) {$C$};
+\node[orange,below] at (G) {$G$};
+\node[black,below] at (I) {$I$};
+%~ titre "Trois médianes, un seul point"
+%~ vue -1..7.4, -1.2..5.4
+%~ mobile A = (2, 4.6)
+%~ mobile B = (0, 0)
+%~ mobile C = (6.4, 0.4)
+%~ G = (A + B + C)/3
+%~ trace ABC
+%~ I = milieu(B, C)
+%~ J = milieu(A, C)
+%~ K = milieu(A, B)
+%~ trace [A I], [B J], [C K] en gris
+%~ trace [A G] en bleu épais
+%~ place A, B, C
+%~ place G en orange en bas
+%~ place I en bas
+%~ affiche "$\dfrac{AG}{AI}={=distance(A, G)/distance(A, I):3}$"

@@ -1,0 +1,45 @@
+%! description {Trois droites issues des sommets}
+%! vue -0.7:7.2 -0.9:5.4
+\coordinate (A) at (2,4.6);
+\coordinate (B) at (0,0);
+\coordinate (C) at (6.4,0);
+\coordinate (P) at (1.2,2.76);
+\coordinate (Q) at (2.88,0);
+\coordinate (G) at (2.48219,2.07945);
+\coordinate (R) at (3.55294,2.97647);
+\draw[black,thick] (A) -- (B) -- (C) -- cycle;
+\draw[blue,thick] (A) -- (Q);
+\draw[blue,thick] (B) -- (R);
+\draw[blue,thick] (C) -- (P);
+\fill[black] (A) circle (1.5pt);
+\fill[black] (B) circle (1.5pt);
+\fill[black] (C) circle (1.5pt);
+\fill[black] (P) circle (1.5pt);
+\fill[black] (Q) circle (1.5pt);
+\fill[black] (R) circle (1.5pt);
+\fill[orange] (G) circle (1.5pt);
+\node[black,above] at (A) {$A$};
+\node[black,below] at (B) {$B$};
+\node[black,below] at (C) {$C$};
+\node[black,left] at (P) {$P$};
+\node[black,below] at (Q) {$Q$};
+\node[black,right] at (R) {$R$};
+\node[orange,right] at (G) {$I$};
+%~ titre "Trois droites issues des sommets"
+%~ vue -0.7..7.2, -0.9..5.4
+%~ A = (2, 4.6)
+%~ B = (0, 0)
+%~ C = (6.4, 0)
+%~ P = A + 0.4*(B - A)
+%~ Q = B + 0.45*(C - B)
+%~ G = intersection((A Q), (C P))
+%~ R = intersection((B G), (A C))
+%~ trace ABC
+%~ trace [A Q], [B R], [C P] en bleu
+%~ place A
+%~ place B en bas
+%~ place C en bas
+%~ place P à gauche
+%~ place Q en bas
+%~ place R à droite
+%~ place G en orange nommé "$I$" à droite

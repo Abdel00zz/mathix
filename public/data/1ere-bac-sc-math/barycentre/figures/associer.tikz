@@ -1,0 +1,38 @@
+%! description {Remplacer deux points par un seul}
+%! vue -0.7:7 -0.9:5.2
+% etape {On cherche le barycentre de $(A;1)$, $(B;1)$ et $(C;2)$.} :  | anA=1, anB=1 1.2s | anC=1 0.6s | anD=1 0.6s
+% etape {$B$ et $C$ d'abord : $I$, avec le poids $1+2=3$.} : anE=1 0.6s
+% etape {Il reste $(A;1)$ et $(I;3)$ : $G$ est sur $(AI)$.} : anF=1 1.2s
+% bilan {$\overrightarrow{AG}=\dfrac34\overrightarrow{AI}$} : anG=1 0.6s
+\coordinate (A) at (1.5,4.5);
+\coordinate (B) at (0,0);
+\coordinate (C) at (6,0);
+\coordinate (I) at (4,0);
+\coordinate (G) at (3.375,1.125);
+\draw[black,thick,trace=\anA] (A) -- (B) -- (C) -- cycle;
+\draw[blue,very thick,trace=\anF] (A) -- (I);
+\fill[black,pousse=\anB] (A) circle (1.46pt);
+\fill[black,pousse=\anC] (B) circle (1.46pt);
+\fill[black,pousse=\anD] (C) circle (1.46pt);
+\fill[blue,pousse=\anE] (I) circle (1.46pt);
+\fill[orange,pousse=\anG] (G) circle (1.46pt);
+\node[black,above,opacity={\anB}] at (A) {$(A;1)$};
+\node[black,below,opacity={\anC}] at (B) {$(B;1)$};
+\node[black,below,opacity={\anD}] at (C) {$(C;2)$};
+\node[blue,below,opacity={\anE}] at (I) {$(I;3)$};
+\node[orange,right,opacity={\anG}] at (G) {$G$};
+%~ titre "Remplacer deux points par un seul"
+%~ vue -0.7..7, -0.9..5.2
+%~ A = (1.5, 4.5)
+%~ B = (0, 0)
+%~ C = (6, 0)
+%~ étape "On cherche le barycentre de $(A;1)$, $(B;1)$ et $(C;2)$." :
+%~     trace ABC ; place A nommé "$(A;1)$"
+%~     place B nommé "$(B;1)$" en bas
+%~     place C nommé "$(C;2)$" en bas
+%~ étape "$B$ et $C$ d'abord : $I$, avec le poids $1+2=3$." :
+%~     place I = (4, 0) en bleu nommé "$(I;3)$" en bas
+%~ étape "Il reste $(A;1)$ et $(I;3)$ : $G$ est sur $(AI)$." :
+%~     trace [A I] en bleu épais
+%~ bilan "$\overrightarrow{AG}=\dfrac34\overrightarrow{AI}$" :
+%~     place G = A + 3/4*(I - A) en orange à droite

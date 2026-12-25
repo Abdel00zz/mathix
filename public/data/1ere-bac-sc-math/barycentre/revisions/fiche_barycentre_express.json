@@ -2,10 +2,11 @@
   "format": "express",
   "version": 1,
   "header": {
-    "title": "Le barycentre dans le plan",
+    "title": "Barycentre dans le plan",
+    "titleAr": "المرجح في المستوى",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "1BAC Sciences Mathématiques"
+    "context": "1re bac Sciences mathématiques"
   },
   "accueil": {
     "intro": [
@@ -20,479 +21,234 @@
       "alt": "Hélicoptère"
     }
   },
+  "lexique": [
+    {
+      "key": "barycentre",
+      "term": "Barycentre",
+      "arabic": "مرجح",
+      "definition": "Le point d’équilibre de points qui portent des poids.",
+      "definitionAr": "نقطة توازن نقط متزنة."
+    },
+    {
+      "key": "pondere",
+      "term": "Point pondéré",
+      "arabic": "نقطة متزنة",
+      "definition": "Un point avec un nombre, appelé poids ou coefficient.",
+      "definitionAr": "نقطة مقرونة بعدد يسمى الوزن أو المعامل."
+    },
+    {
+      "key": "associativite",
+      "term": "Associativité",
+      "arabic": "التجميعية",
+      "definition": "On peut remplacer plusieurs points par leur barycentre, avec la somme de leurs poids.",
+      "definitionAr": "يمكن تعويض عدة نقط بمرجحها مقرونا بمجموع أوزانها."
+    },
+    {
+      "key": "concourantes",
+      "term": "Droites concourantes",
+      "arabic": "مستقيمات متلاقية",
+      "definition": "Des droites qui passent par un même point.",
+      "definitionAr": "مستقيمات تمر من نفس النقطة."
+    }
+  ],
   "sections": [
     {
       "id": "a",
+      "court": "Deux points",
       "title": "Barycentre de deux points pondérés",
-      "court": "Barycentre de deux points pondérés",
+      "titleAr": "مرجح نقطتين متزنتين",
       "blocks": [
         {
           "type": "idee",
-          "title": "Définition et relation vectorielle",
           "body": [
-            "Soit $(A, \\alpha)$ et $(B, \\beta)$ un système de deux points pondérés tel que $\\alpha + \\beta \\neq \\blank[a1]{0}$.",
-            "Il existe un \\textbf{unique} point $G$ du plan vérifiant :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\alpha \\overrightarrow{GA} + \\beta \\overrightarrow{GB} = \\blank[a2]{\\overrightarrow{0}}}$"
-            },
-            "On note $G = \\textit{Bar}\\{(A, \\alpha);\\,(B, \\beta)\\}$ et on dit que $G$ est le \\textbf{barycentre} du système pondéré $\\{(A, \\alpha);\\,(B, \\beta)\\}$.",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\xrightarrow{\\text{Intuition physique}} \\text{Si } \\alpha > \\beta > 0, \\text{ alors } G \\text{ est plus proche de } \\blank[a3]{A}$"
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Soit $A$ et $B$ deux \\mot{distincts}{points distincts}. \\mot{determiner}{Déterminer} le \\textbf{barycentre} $G = \\textit{Bar}\\{(A, 2);\\,(B, 3)\\}$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Par définition, $G$ vérifie $2\\overrightarrow{GA} + 3\\overrightarrow{GB} = \\overrightarrow{0}$.",
-                "D'abord, exprimons tout en fonction de $\\overrightarrow{GA}$ grâce à la relation de Chasles :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\overrightarrow{GB} = \\overrightarrow{GA} + \\overrightarrow{AB}$"
-                },
-                "En substituant :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 2\\overrightarrow{GA} + 3(\\overrightarrow{GA} + \\overrightarrow{AB}) = \\overrightarrow{0}$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 5\\overrightarrow{GA} + 3\\overrightarrow{AB} = \\overrightarrow{0}$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 5\\overrightarrow{GA} = -3\\overrightarrow{AB}$"
-                },
-                "D'où :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{\\overrightarrow{AG} = \\frac{3}{\\blank[a4]{5}}\\overrightarrow{AB}}$"
-                },
-                "Le point $G$ se situe sur le segment $[AB]$, aux $\\frac{3}{5}$ du trajet de $A$ vers $B$, donc plus proche de $B$ car son coefficient ($\\beta = 3$) est le plus élevé."
-              ]
-            }
+            "Deux enfants sur une balançoire : le plus lourd doit s’asseoir plus près du milieu."
           ]
         },
         {
           "type": "idee",
-          "title": "Relations caractéristiques et coordonnées",
+          "title": "Point d’équilibre",
+          "titleAr": "نقطة التوازن",
           "body": [
-            "Soit $G = \\textit{Bar}\\{(A, \\alpha);\\,(B, \\beta)\\}$ avec $\\alpha + \\beta \\neq 0$.",
             {
-              "t": "ul",
-              "items": [
-                "\\textbf{Relation de définition :} $\\alpha\\overrightarrow{GA} + \\beta\\overrightarrow{GB} = \\blank[a5]{\\overrightarrow{0}}$",
-                "\\textbf{Position sur $[AB]$ :} $\\overrightarrow{AG} = \\dfrac{\\blank[a6]{\\beta}}{\\alpha+\\beta}\\overrightarrow{AB}$",
-                "\\textbf{Réduction (point $M$ quelconque) :} $(\\alpha+\\beta)\\overrightarrow{MG} = \\alpha\\overrightarrow{MA} + \\beta\\overrightarrow{\\blank[a7]{MB}}$",
-                "\\textbf{Coordonnées :} $x_G = \\dfrac{\\alpha x_A + \\beta x_B}{\\blank[a8]{\\alpha+\\beta}} \\;,\\; y_G = \\dfrac{\\alpha y_A + \\beta y_B}{\\alpha+\\beta}$"
-              ]
-            }
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "levier",
+              "aspect": 2.6486,
+              "alt": "Une barre portée par un triangle ; deux masses aux bouts A et B",
+              "caption": "Changez le poids de $B$ : le point d’appui se déplace"
+            },
+            "Soient $(A\\,;\\alpha)$ et $(B\\,;\\beta)$ deux \\terme{pondere}{points pondérés}, avec $\\alpha+\\beta\\blank[t1]{\\ne}0$. Il existe un seul point $G$ tel que :",
+            {
+              "t": "eq",
+              "text": "$\\alpha\\overrightarrow{GA}+\\beta\\overrightarrow{GB}=\\blank[t2]{\\overrightarrow0}$",
+              "encadre": true
+            },
+            "$G$ est le \\terme{barycentre}{barycentre} de $(A\\,;\\alpha)$ et $(B\\,;\\beta)$. On note $G=\\mathrm{bar}\\{(A\\,;\\alpha)\\,,(B\\,;\\beta)\\}$."
           ]
         },
         {
           "type": "idee",
-          "title": "Homogénéité des coefficients",
+          "title": "Construire $G$",
+          "titleAr": "إنشاء النقطة $G$",
           "body": [
-            "\\textbf{Non.} Le barycentre est \\textbf{invariant} par multiplication des coefficients par un même réel $k \\neq \\blank[a9]{0}$ :",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "construire",
+              "recit": true,
+              "aspect": 3.2414,
+              "legend": "Où placer $G$ sur la droite $(AB)$ ?",
+              "alt": "Le segment AB coupé en quatre parts, G après la troisième"
+            },
             {
               "t": "eq",
-              "text": "$\\displaystyle \\textit{Bar}\\{(A, \\alpha);\\,(B, \\beta)\\} = \\textit{Bar}\\{(A, k\\alpha);\\,(B, k\\beta)\\}$"
+              "text": "$\\overrightarrow{AG}=\\dfrac{\\blank[t3]{\\beta}}{\\alpha+\\beta}\\,\\overrightarrow{AB}$",
+              "encadre": true
             },
-            "\\textbf{Cas particuliers :}",
-            {
-              "t": "ul",
-              "items": [
-                "Si $\\alpha = \\beta \\neq 0$ : $G$ est l'\\textbf{isobarycentre} = \\blank[a10]{milieu} de $[AB]$",
-                "Si $\\alpha > 0$ et $\\beta > 0$ : $G$ est à l'\\blank[a11]{intérieur} du segment $[AB]$",
-                "Si $\\alpha$ et $\\beta$ de signes contraires : $G$ est à l'\\blank[a12]{extérieur} du segment $[AB]$"
-              ]
-            }
+            "$G$ est toujours sur la droite $(AB)$. Si $\\alpha=\\beta$, c’est le \\blank[t4]{milieu} de $[AB]$."
           ]
         },
         {
-          "type": "application",
-          "enonce": [
-            "Soit $A$ et $B$ deux \\mot{distincts}{points distincts}. \\mot{determiner}{Déterminer} la position de $G = \\textit{Bar}\\{(A, 3);\\,(B, -1)\\}$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Les coefficients sont de signes contraires, donc $G$ sera à l'extérieur de $[AB]$.",
-                "Calculons sa position :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\overrightarrow{AG} = \\frac{-1}{3+(-1)}\\overrightarrow{AB} = \\frac{-1}{2}\\overrightarrow{AB}$"
-                },
-                "Donc $\\overrightarrow{AG} = -\\frac{1}{2}\\overrightarrow{AB}$, ce qui signifie que $G$ est situé du côté opposé à $B$ par rapport à $A$, à une distance $\\frac{AB}{2}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{A \\text{ est entre } G \\text{ et } B \\text{ sur la droite } (AB)}$"
-                },
-                "Vérifions : $3\\overrightarrow{GA} + (-1)\\overrightarrow{GB} = 3\\overrightarrow{GA} - \\overrightarrow{GB}$. Avec $\\overrightarrow{GA} = \\frac{1}{2}\\overrightarrow{AB}$ et $\\overrightarrow{GB} = \\frac{3}{2}\\overrightarrow{AB}$ :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 3 \\cdot \\frac{1}{2}\\overrightarrow{AB} - \\frac{3}{2}\\overrightarrow{AB} = \\frac{3}{2}\\overrightarrow{AB} - \\frac{3}{2}\\overrightarrow{AB} = \\overrightarrow{0} \\quad \\text{(cohérent)}$"
-                }
-              ]
-            }
+          "type": "idee",
+          "title": "Changer les poids",
+          "titleAr": "تغيير الأوزان",
+          "body": [
+            "Multiplier tous les poids par un même nombre $k\\ne0$ ne change pas le \\blank[t5]{barycentre}. Ainsi $\\left(A\\,;\\dfrac12\\right)$, $\\left(B\\,;\\dfrac13\\right)$ et $(A\\,;3)$, $(B\\,;\\blank[t6]{2})$ donnent le même point."
           ]
         },
         {
           "type": "cadre",
-          "title": "Cas où $\\alpha+\\beta=0$",
+          "title": "Attention",
+          "titleAr": "انتبه",
           "body": [
-            "Si $\\alpha + \\beta = 0$ (par exemple $\\alpha = 2$ et $\\beta = -2$), le barycentre \\textbf{n'existe pas}.",
-            "En effet, la relation $\\alpha\\overrightarrow{GA} + \\beta\\overrightarrow{GB} = \\overrightarrow{0}$ donne alors $\\alpha(\\overrightarrow{GA} - \\overrightarrow{GB}) = \\overrightarrow{0}$, soit $\\alpha\\overrightarrow{BG} + \\alpha\\overrightarrow{GA} = \\overrightarrow{0}$, c'est-à-dire $\\alpha\\overrightarrow{BA} = \\overrightarrow{0}$, ce qui est impossible puisque $A \\neq B$ et $\\alpha \\neq 0$.",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\text{Condition d'existence : } \\alpha + \\beta \\neq \\blank[a13]{0}}$"
-            }
+            "Si $\\alpha+\\beta=0$, il n’y a pas de barycentre : $\\overrightarrow{GA}-\\overrightarrow{GB}=\\overrightarrow{BA}$ n’est jamais nul quand $A\\ne B$."
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Soit $A(1, 3)$ et $B(5, -1)$. \\mot{calculer}{Calculer} les coordonnées de $G = \\textit{Bar}\\{(A, 2);\\,(B, 3)\\}$."
+            "Soit $I$ le point tel que $\\overrightarrow{BI}=3\\overrightarrow{BC}$. \\mot{montrer}{Montrer que} $I$ est le barycentre de $(B\\,;-2)$ et $(C\\,;3)$."
           ],
+          "but": "نستعمل علاقة شال لإظهار النقطة $I$.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Faire apparaître $I$ dans chaque vecteur",
               "body": [
-                "Appliquons les formules de coordonnées :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle x_G = \\frac{2 \\times 1 + 3 \\times 5}{2 + 3} = \\frac{2 + 15}{5} = \\frac{17}{5} = \\blank[a14]{3{,}4}$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle y_G = \\frac{2 \\times 3 + 3 \\times (-1)}{2 + 3} = \\frac{6 - 3}{5} = \\frac{3}{5} = \\blank[a15]{0{,}6}$"
-                },
-                "Donc $G\\left(\\blank[a16]{3{,}4}\\,,\\, \\blank[a17]{0{,}6}\\right)$.",
-                "Vérifions que $G$ est bien plus proche de $B$ que de $A$ :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle GA = \\sqrt{(3{,}4-1)^2+(0{,}6-3)^2} = \\sqrt{5{,}76+5{,}76} = \\sqrt{11{,}52} \\approx 3{,}39$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle GB = \\sqrt{(3{,}4-5)^2+(0{,}6+1)^2} = \\sqrt{2{,}56+2{,}56} = \\sqrt{5{,}12} \\approx 2{,}26$"
-                },
-                "On a bien $GB < GA$, cohérent avec $\\beta > \\alpha$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Soit $A(-2, 4)$ et $B(6, 1)$. Retrouver la formule du milieu comme cas particulier du \\textbf{barycentre}."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Le milieu $I$ de $[AB]$ est l'isobarycentre : $I = \\textit{Bar}\\{(A, 1);\\,(B, 1)\\}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle x_I = \\frac{1 \\times (-2) + 1 \\times 6}{1 + 1} = \\frac{4}{2} = \\blank[a18]{2}$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle y_I = \\frac{1 \\times 4 + 1 \\times 1}{1 + 1} = \\frac{5}{2} = \\blank[a19]{2{,}5}$"
-                },
-                "Donc $I(\\blank[a20]{2},\\, \\blank[a21]{2{,}5})$. On retrouve la formule classique $I\\left(\\frac{x_A+x_B}{2},\\, \\frac{y_A+y_B}{2}\\right)$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Déterminer et construire un barycentre",
-          "body": [
-            "\\textbf{Méthode générale en 3 étapes :}",
-            {
-              "t": "ol",
-              "items": [
-                "Vérifier que $\\alpha+\\beta \\neq 0$ (condition d'existence)",
-                "Appliquer la formule $\\overrightarrow{AG} = \\dfrac{\\beta}{\\alpha+\\beta}\\overrightarrow{AB}$ ou les coordonnées",
-                "Vérifier la cohérence : $G$ plus proche du point à plus fort coefficient"
+                "$\\overrightarrow{BI}=3(\\overrightarrow{BI}+\\blank[t7]{\\overrightarrow{IC}})$."
               ]
             },
-            "\\textbf{Astuce :} Pour simplifier, on peut toujours diviser tous les coefficients par leur PGCD avant de calculer."
+            {
+              "q": 0,
+              "titre": "Réunir les vecteurs",
+              "body": [
+                "$-2\\overrightarrow{BI}-3\\overrightarrow{IC}=\\overrightarrow0$, donc $\\blank[t8]{-2}\\overrightarrow{IB}+3\\overrightarrow{IC}=\\overrightarrow0$.",
+                "La somme des poids est $-2+3=1\\ne0$ : c’est bien le barycentre."
+              ]
+            }
           ]
         }
       ]
     },
     {
       "id": "b",
-      "title": "Barycentre de trois points pondérés",
-      "court": "Barycentre de trois points pondérés",
+      "court": "Plusieurs points",
+      "title": "Barycentre de trois ou quatre points, coordonnées",
+      "titleAr": "مرجح ثلاث أو أربع نقط والإحداثيات",
       "blocks": [
         {
           "type": "idee",
-          "title": "Définition",
           "body": [
-            "Soit $(A, \\alpha)$, $(B, \\beta)$ et $(C, \\gamma)$ un système de trois points pondérés avec $\\alpha + \\beta + \\gamma \\neq \\blank[b1]{0}$.",
-            "Il existe un \\textbf{unique} point $G$ tel que :",
+            "Une note finale est une moyenne avec des coefficients. Avec des points, le calcul est le même."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Propriété caractéristique",
+          "titleAr": "الخاصية المميزة",
+          "body": [
+            "$G$ est le barycentre de $(A\\,;\\alpha)$, $(B\\,;\\beta)$ et $(C\\,;\\gamma)$, avec $s=\\alpha+\\beta+\\gamma\\ne0$, si et seulement si, pour tout point $M$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\alpha \\overrightarrow{GA} + \\beta \\overrightarrow{GB} + \\gamma \\overrightarrow{GC} = \\blank[b2]{\\overrightarrow{0}}}$"
+              "text": "$\\alpha\\overrightarrow{MA}+\\beta\\overrightarrow{MB}+\\gamma\\overrightarrow{MC}=\\blank[t9]{s}\\,\\overrightarrow{MG}$",
+              "encadre": true
             },
-            "On note $G = \\textit{Bar}\\{(A, \\alpha);\\,(B, \\beta);\\,(C, \\gamma)\\}$.",
-            "\\textbf{Formule de réduction :} pour tout point $M$ du plan :",
+            "On choisit $M$ pour simplifier. Avec $M=A$ : $\\overrightarrow{AG}=\\dfrac\\beta s\\overrightarrow{AB}+\\dfrac{\\blank[t10]{\\gamma}}s\\overrightarrow{AC}$. La règle est la même avec quatre points."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Centre de gravité",
+          "titleAr": "مركز الثقل",
+          "body": [
+            "Le centre de gravité du triangle $ABC$ est le barycentre de $(A\\,;1)$, $(B\\,;1)$ et $(C\\,;1)$.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "medianes",
+              "aspect": 1.2727,
+              "alt": "Un triangle et ses trois médianes, qui se coupent en G",
+              "caption": "Déplacez les sommets : le rapport ne change pas"
+            },
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{(\\alpha+\\beta+\\gamma)\\overrightarrow{MG} = \\alpha\\overrightarrow{MA} + \\beta\\overrightarrow{MB} + \\gamma\\overrightarrow{MC}}$"
+              "text": "$\\overrightarrow{AG}=\\blank[t11]{\\dfrac23}\\,\\overrightarrow{AI}$, où $I$ est le milieu de $[BC]$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Coordonnées du barycentre",
+          "title": "Coordonnées",
+          "titleAr": "الإحداثيات",
           "body": [
-            "Si $A(x_A, y_A)$, $B(x_B, y_B)$ et $C(x_C, y_C)$, alors :",
+            "Dans un repère, on applique la même moyenne à chaque coordonnée :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{x_G = \\frac{\\alpha x_A + \\beta x_B + \\gamma x_C}{\\blank[b3]{\\alpha + \\beta + \\gamma}} \\qquad y_G = \\frac{\\alpha y_A + \\beta y_B + \\gamma y_C}{\\blank[b4]{\\alpha + \\beta + \\gamma}}}$"
-            },
-            "Ce sont des \\textbf{moyennes pondérées} des coordonnées, généralisées à trois points."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Soit un triangle $ABC$ avec $A(0,0)$, $B(6,0)$ et $C(3,6)$. \\mot{calculer}{Calculer} $G = \\textit{Bar}\\{(A, 1);\\,(B, 2);\\,(C, 3)\\}$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "D'abord, vérifions la condition d'existence : $1 + 2 + 3 = 6 \\neq 0$.",
-                "Appliquons les formules de coordonnées :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle x_G = \\frac{1 \\times 0 + 2 \\times 6 + 3 \\times 3}{6} = \\frac{0 + 12 + 9}{6} = \\frac{21}{6} = \\blank[b5]{3{,}5}$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle y_G = \\frac{1 \\times 0 + 2 \\times 0 + 3 \\times 6}{6} = \\frac{0 + 0 + 18}{6} = \\blank[b6]{3}$"
-                },
-                "Donc $G(\\blank[b7]{3{,}5}\\,,\\, \\blank[b8]{3})$. Le point $G$ est plus proche de $C$ car $\\gamma = 3$ est le plus grand coefficient."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Exprimer $\\overrightarrow{AG}$ en \\textbf{fonction} de $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$ pour $G = \\textit{Bar}\\{(A, 1);\\,(B, 2);\\,(C, 3)\\}$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Par définition : $\\overrightarrow{GA} + 2\\overrightarrow{GB} + 3\\overrightarrow{GC} = \\overrightarrow{0}$.",
-                "Exprimons $\\overrightarrow{GB}$ et $\\overrightarrow{GC}$ via la relation de Chasles :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\overrightarrow{GA} + 2(\\overrightarrow{GA} + \\overrightarrow{AB}) + 3(\\overrightarrow{GA} + \\overrightarrow{AC}) = \\overrightarrow{0}$"
-                },
-                "En développant :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 6\\overrightarrow{GA} + 2\\overrightarrow{AB} + 3\\overrightarrow{AC} = \\overrightarrow{0}$"
-                },
-                "D'où :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{\\overrightarrow{AG} = \\frac{2\\overrightarrow{AB} + 3\\overrightarrow{AC}}{\\blank[b9]{6}} = \\frac{1}{3}\\overrightarrow{AB} + \\frac{1}{2}\\overrightarrow{AC}}$"
-                },
-                "Cette décomposition confirme que $G$ est un point intérieur au triangle (les deux coefficients $\\frac{1}{3}$ et $\\frac{1}{2}$ sont positifs et leur somme $\\frac{5}{6} < 1$)."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Centre de gravité d’un triangle",
-          "body": [
-            "Si $\\alpha = \\beta = \\gamma \\neq 0$, alors $G$ est le \\textbf{centre de gravité} (ou \\emph{isobarycentre}) du triangle $ABC$.",
-            {
-              "t": "ul",
-              "items": [
-                "\\textbf{Relation vectorielle :} $\\overrightarrow{GA} + \\overrightarrow{GB} + \\overrightarrow{GC} = \\blank[b10]{\\overrightarrow{0}}$",
-                "\\textbf{Position sur chaque médiane :} $G$ est aux $\\dfrac{\\blank[b11]{2}}{3}$ depuis le sommet",
-                "\\textbf{Coordonnées :} $G\\left(\\dfrac{x_A+x_B+x_C}{\\blank[b12]{3}}\\,,\\, \\dfrac{y_A+y_B+y_C}{3}\\right)$",
-                "\\textbf{Point d'intersection des} trois \\blank[b13]{médianes}"
-              ]
+              "text": "$x_G=\\dfrac{\\alpha x_A+\\beta x_B+\\gamma x_C}{\\alpha+\\beta+\\gamma}$, et de même pour $\\blank[t12]{y_G}$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Soit $A(0,0)$, $B(6,0)$ et $C(3,6)$. \\mot{calculer}{Calculer} le centre de gravité et \\mot{verifier}{vérifier} la propriété des médianes."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Le centre de gravité est l'isobarycentre :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle G = \\textit{Bar}\\{(A,1);\\,(B,1);\\,(C,1)\\}$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle x_G = \\frac{0+6+3}{3} = \\blank[b14]{3} \\qquad y_G = \\frac{0+0+6}{3} = \\blank[b15]{2}$"
-                },
-                "Donc $G(\\blank[b16]{3},\\, \\blank[b17]{2})$.",
-                "\\textbf{Vérification par la médiane issue de $C$ :}",
-                "Le milieu de $[AB]$ est $M\\left(\\frac{0+6}{2},\\frac{0+0}{2}\\right) = M(3, 0)$.",
-                "La médiane $[CM]$ a pour vecteur directeur $\\overrightarrow{CM} = (0, -6)$.",
-                "Le point $G$ doit être aux $\\frac{2}{3}$ de la médiane depuis $C$ :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\overrightarrow{CG} = \\frac{2}{3}\\overrightarrow{CM} = \\frac{2}{3}(0, -6) = (0, -4)$"
-                },
-                "Donc $G = C + (0, -4) = (3, 6-4) = (3, 2)$ On retrouve bien le même résultat."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Construction par associativité",
-          "body": [
-            "L'\\textbf{associativité} permet de construire un barycentre de trois points en \\textbf{deux étapes} :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\underset{(A,\\,\\alpha)}{\\bullet} \\xrightarrow{\\;\\text{étape 1}\\;} \\underset{G'\\text{ avec coeff. }(\\alpha+\\beta)}{\\bullet} \\xrightarrow{\\;\\text{étape 2}\\;} \\underset{G}{\\bullet}$"
-            },
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\underset{(B,\\,\\beta)}{\\bullet} \\nearrow \\qquad\\qquad\\qquad\\qquad \\nwarrow \\underset{(C,\\,\\gamma)}{\\bullet}$"
-            },
+            "On donne $A(1,2)$, $B(-3,2)$ et $C(2,4)$. Soit $G=\\mathrm{bar}\\{(A\\,;1)\\,,(B\\,;-3)\\,,(C\\,;3)\\}$.",
             {
               "t": "ol",
               "items": [
-                "$G' = \\textit{Bar}\\{(A,\\alpha);\\,(B,\\beta)\\}$ avec coefficient total $\\blank[b18]{\\alpha+\\beta}$",
-                "$G = \\textit{Bar}\\{(G',\\alpha+\\beta);\\,(C,\\gamma)\\}$"
+                "\\mot{calculer}{Calculer} les coordonnées de $G$.",
+                "\\mot{exprimer}{Exprimer} $\\overrightarrow{AG}$ avec $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$."
+              ]
+            }
+          ],
+          "but": "نحسب مجموع الأوزان أولا.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Calculer la somme des poids",
+              "body": [
+                "$1-3+3=\\blank[t13]{1}$."
               ]
             },
-            "\\textbf{Remarque :} On peut regrouper n'importe quelle paire ; le résultat est le même."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Construire $G = \\textit{Bar}\\{(A, 2);\\,(B, 3);\\,(C, 5)\\}$ par associativité."
-          ],
-          "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Appliquer la moyenne pondérée",
               "body": [
-                "D'abord, calculons le barycentre partiel de $A$ et $B$ :",
+                "$x_G=1+9+6=\\blank[t14]{16}$ et $y_G=2-6+12=\\blank[t15]{8}$.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle G' = \\textit{Bar}\\{(A, 2);\\,(B, 3)\\}$"
-                },
-                "Sa position : $\\overrightarrow{AG'} = \\frac{3}{2+3}\\overrightarrow{AB} = \\frac{3}{5}\\overrightarrow{AB}$.",
-                "Le coefficient total de $G'$ est $2 + 3 = \\blank[b19]{5}$.",
-                "Ensuite, calculons le barycentre final :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle G = \\textit{Bar}\\{(G', 5);\\,(C, 5)\\}$"
-                },
-                "Les coefficients sont égaux ($5 = 5$), donc $G$ est le \\textbf{milieu} de $[G'C]$.",
-                "\\textbf{Construction graphique :}",
-                "$1°)$ Placer $G'$ aux $\\frac{3}{5}$ de $[AB]$ depuis $A$.",
-                "$2°)$ Tracer $[G'C]$ et prendre son milieu : c'est $G$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Dans un triangle $ABC$, soit $I$ le milieu de $[BC]$ et $G$ le point tel que $\\overrightarrow{AG} = \\frac{2}{3}\\overrightarrow{AI}$. Exprimer $G$ comme \\textbf{barycentre}."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Puisque $I$ est le milieu de $[BC]$ : $I = \\textit{Bar}\\{(B,1);\\,(C,1)\\}$.",
-                "La relation $\\overrightarrow{AG} = \\frac{2}{3}\\overrightarrow{AI}$ signifie que $G$ divise $[AI]$ dans le rapport $\\frac{2}{1}$ depuis $A$ :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle G = \\textit{Bar}\\{(A, 1);\\,(I, 2)\\}$"
-                },
-                "Par associativité, en remplaçant $I$ par $\\textit{Bar}\\{(B,1);\\,(C,1)\\}$ avec coefficient $2$ :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle G = \\textit{Bar}\\{(A, 1);\\,(B, 2 \\times 1);\\,(C, 2 \\times 1)\\}$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{G = \\textit{Bar}\\{(A, 1);\\,(B, 2);\\,(C, 2)\\}}$"
-                },
-                "Par invariance des coefficients (en divisant par le PGCD), c'est aussi $\\textit{Bar}\\{(A, 1);\\,(B, 2);\\,(C, 2)\\}$. On reconnaît un point situé aux $\\frac{2}{3}$ de la médiane issue de $A$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Soit $ABC$ un triangle \\mot{rectangle}{rectangle} en $A$ avec $AB = 4$ et $AC = 3$. \\mot{calculer}{Calculer} la \\mot{distance}{distance} du centre de gravité $G$ au sommet $A$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Plaçons $A(0,0)$, $B(4,0)$, $C(0,3)$.",
-                "Le centre de gravité : $G\\left(\\frac{0+4+0}{3},\\, \\frac{0+0+3}{3}\\right) = G\\left(\\frac{4}{3},\\, 1\\right)$.",
-                "Calculons $GA$ :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle GA = \\sqrt{\\left(\\frac{4}{3}\\right)^2 + 1^2} = \\sqrt{\\frac{16}{9} + \\frac{9}{9}} = \\sqrt{\\frac{25}{9}} = \\frac{\\blank[b20]{5}}{3}$"
-                },
-                "Or l'hypoténuse vaut $BC = \\sqrt{16+9} = 5$.",
-                "On obtient la relation remarquable : $GA = \\frac{BC}{\\blank[b21]{3}}$, c'est-à-dire que la distance du centre de gravité au sommet de l'angle droit vaut le tiers de l'hypoténuse."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Dans un triangle \\mot{equilateral}{équilatéral} $ABC$ de côté $a = 6$, \\mot{calculer}{calculer} la \\mot{distance}{distance} du centre de gravité à chaque sommet."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Plaçons $A(0,0)$, $B(6,0)$, $C(3, 3\\sqrt{3})$.",
-                "Le centre de gravité : $G\\left(\\frac{0+6+3}{3},\\, \\frac{0+0+3\\sqrt{3}}{3}\\right) = G(3,\\, \\sqrt{3})$.",
-                "Calculons $GA$ :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle GA = \\sqrt{9 + 3} = \\sqrt{12} = 2\\sqrt{\\blank[b22]{3}}$"
-                },
-                "Vérifions avec la formule : dans un triangle équilatéral de côté $a$, la hauteur vaut $h = \\frac{a\\sqrt{3}}{2}$ et $G$ est aux $\\frac{2}{3}$ de la hauteur, donc :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle GA = \\frac{2}{3} \\cdot \\frac{a\\sqrt{3}}{2} = \\frac{a\\sqrt{3}}{3} = \\frac{6\\sqrt{3}}{3} = 2\\sqrt{3} \\quad \\text{(confirmé)}$"
+                  "t": "resultat",
+                  "parts": [
+                    "$G(16,8)$"
+                  ]
                 }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Choisir $M=A$",
+              "body": [
+                "$\\overrightarrow{AG}=\\blank[t16]{-3}\\overrightarrow{AB}+3\\overrightarrow{AC}$."
               ]
             }
           ]
@@ -501,143 +257,109 @@
     },
     {
       "id": "c",
-      "title": "Barycentre de $n$ points pondérés",
-      "court": "Barycentre de $n$ points pondérés",
+      "court": "Associativité",
+      "title": "Associativité du barycentre",
+      "titleAr": "تجميعية المرجح",
       "blocks": [
         {
           "type": "idee",
-          "title": "Définition générale",
           "body": [
-            "Soit $n$ points pondérés $(A_1, \\alpha_1), (A_2, \\alpha_2), \\ldots, (A_n, \\alpha_n)$ avec $\\displaystyle\\sum_{i=1}^{n} \\alpha_i \\neq \\blank[c1]{0}$.",
-            "Il existe un \\textbf{unique} point $G$ vérifiant :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\sum_{i=1}^{n} \\alpha_i \\overrightarrow{GA_i} = \\blank[c2]{\\overrightarrow{0}}}$"
-            },
-            "\\textbf{Formule de réduction :} pour tout point $M$ du plan :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\left(\\sum_{i=1}^{n} \\alpha_i\\right)\\overrightarrow{MG} = \\sum_{i=1}^{n} \\alpha_i \\overrightarrow{MA_i}$"
-            },
-            "\\textbf{Coordonnées :} $\\displaystyle x_G = \\frac{\\sum \\alpha_i x_i}{\\sum \\alpha_i}$ et $\\displaystyle y_G = \\frac{\\sum \\alpha_i y_i}{\\sum \\alpha_i}$"
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Soit un carré $ABCD$ avec $A(0,0)$, $B(4,0)$, $C(4,4)$, $D(0,4)$. \\mot{calculer}{Calculer} l'isobarycentre $G$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Avec $\\alpha = \\beta = \\gamma = \\delta = 1$ :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle x_G = \\frac{0+4+4+0}{4} = \\frac{8}{4} = \\blank[c3]{2} \\qquad y_G = \\frac{0+0+4+4}{4} = \\frac{8}{4} = \\blank[c4]{2}$"
-                },
-                "Donc $G(\\blank[c5]{2},\\, \\blank[c6]{2})$, qui est bien le centre du carré (intersection des diagonales)."
-              ]
-            }
+            "Porter deux sacs ou un seul sac qui contient tout : l’équilibre est le même."
           ]
         },
         {
           "type": "idee",
-          "title": "Isobarycentre d’un quadrilatère",
+          "title": "Barycentre partiel",
+          "titleAr": "المرجح الجزئي",
           "body": [
-            "Pour un quadrilatère $ABCD$ d'isobarycentre $G$ :",
             {
-              "t": "ul",
-              "items": [
-                "\\textbf{Relation vectorielle :} $\\overrightarrow{GA}+\\overrightarrow{GB}+\\overrightarrow{GC}+\\overrightarrow{GD} = \\blank[c7]{\\overrightarrow{0}}$",
-                "\\textbf{Milieux des diagonales :} $G = \\text{milieu de } [IJ]$ où $I = \\text{mil}[AC]$, $J = \\text{mil}[BD]$",
-                "\\textbf{Bimédianes :} $G$ est le point d'intersection des \\blank[c8]{bimédianes}",
-                "\\textbf{Parallélogramme :} $G$ coïncide avec le centre de symétrie"
-              ]
-            }
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "associer",
+              "recit": true,
+              "aspect": 1.2623,
+              "legend": "Peut-on construire $G$ en deux fois ?",
+              "alt": "B et C remplacés par leur barycentre I de poids 3, puis G sur le segment AI"
+            },
+            "Si $H=\\mathrm{bar}\\{(B\\,;\\beta)\\,,(C\\,;\\gamma)\\}$ avec $\\beta+\\gamma\\ne0$, alors :",
+            {
+              "t": "eq",
+              "text": "$G=\\mathrm{bar}\\{(A\\,;\\alpha)\\,,(H\\,;\\blank[t17]{\\beta+\\gamma})\\}$",
+              "encadre": true
+            },
+            "C’est l’\\terme{associativite}{associativité}. Elle donne un alignement : $A$, $H$ et $G$ sont sur la même droite."
           ]
         },
         {
-          "type": "application",
-          "enonce": [
-            "Soit $ABCD$ un quadrilatère quelconque. \\mot{montrer}{Montrer que} l'isobarycentre $G$ est le milieu du segment $[IJ]$ où $I$ et $J$ sont les milieux des diagonales."
-          ],
-          "etapes": [
+          "type": "cadre",
+          "title": "Méthode : Montrer que des points sont alignés",
+          "titleAr": "طريقة : إثبات استقامية نقط",
+          "body": [
             {
-              "q": 0,
-              "body": [
-                "Par définition : $\\overrightarrow{GA}+\\overrightarrow{GB}+\\overrightarrow{GC}+\\overrightarrow{GD} = \\overrightarrow{0}$.",
-                "Regroupons par diagonales :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle (\\overrightarrow{GA}+\\overrightarrow{GC}) + (\\overrightarrow{GB}+\\overrightarrow{GD}) = \\overrightarrow{0}$"
-                },
-                "Or $I$ est le milieu de $[AC]$, donc $\\overrightarrow{GA}+\\overrightarrow{GC} = 2\\overrightarrow{GI}$.",
-                "De même, $J$ est le milieu de $[BD]$, donc $\\overrightarrow{GB}+\\overrightarrow{GD} = 2\\overrightarrow{GJ}$.",
-                "On obtient :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 2\\overrightarrow{GI} + 2\\overrightarrow{GJ} = \\overrightarrow{0} \\implies \\overrightarrow{GI} + \\overrightarrow{GJ} = \\overrightarrow{0}$"
-                },
-                "Donc $\\overrightarrow{IG} = \\overrightarrow{GJ}$, ce qui signifie que $G$ est le \\textbf{milieu} de $[IJ]$."
+              "t": "ol",
+              "items": [
+                "Écrire l’un des points comme \\blank[t18]{barycentre} des deux autres.",
+                "Ou bien regrouper deux points et utiliser l’associativité."
               ]
             }
           ]
         },
         {
           "type": "cadre",
-          "title": "Construire un barycentre par associativité",
+          "title": "Méthode : Montrer que trois droites sont concourantes",
+          "titleAr": "طريقة : إثبات تلاقي ثلاثة مستقيمات",
           "body": [
-            "\\textbf{Principe :} on regroupe les points par paires (ou sous-groupes) et on procède par étapes.",
-            "\\textbf{Pour 4 points} $(A,\\alpha)$, $(B,\\beta)$, $(C,\\gamma)$, $(D,\\delta)$ :",
             {
               "t": "ol",
               "items": [
-                "$G_1 = \\textit{Bar}\\{(A,\\alpha);\\,(B,\\beta)\\}$ avec coefficient $\\blank[c9]{\\alpha+\\beta}$",
-                "$G_2 = \\textit{Bar}\\{(C,\\gamma);\\,(D,\\delta)\\}$ avec coefficient $\\blank[c10]{\\gamma+\\delta}$",
-                "$G = \\textit{Bar}\\{(G_1,\\alpha+\\beta);\\,(G_2,\\gamma+\\delta)\\}$ avec coefficient $\\alpha+\\beta+\\gamma+\\delta$"
+                "Choisir un barycentre $G$ de $A$, $B$ et $C$.",
+                "Regrouper $(B,C)$, puis $(A,C)$, puis $(A,B)$.",
+                "Conclure : $G$ est le point \\blank[t19]{commun} aux trois droites."
               ]
-            },
-            "Le regroupement est libre : on peut aussi faire $(A,B,C)$ puis $(D)$, le résultat sera identique."
+            }
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Construire $G = \\textit{Bar}\\{(A, 1);\\,(B, 2);\\,(C, 3);\\,(D, 4)\\}$ par associativité."
+            "Soit $ABC$ un triangle, $K$ le milieu de $[AB]$, et $I$, $J$ tels que $\\overrightarrow{BI}=\\dfrac23\\overrightarrow{BC}$ et $\\overrightarrow{AJ}=\\dfrac23\\overrightarrow{AC}$. \\mot{montrer}{Montrer que} $(AI)$, $(BJ)$ et $(CK)$ sont \\terme{concourantes}{concourantes}."
           ],
+          "but": "نبحث عن أوزان تجعل كل نقطة مرجحا جزئيا.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Lire $I$, $J$ et $K$ comme des barycentres",
               "body": [
-                "D'abord, regroupons $A$ et $B$ :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle G_1 = \\textit{Bar}\\{(A,1);\\,(B,2)\\} \\quad\\text{avec coefficient } 1+2 = \\blank[c11]{3}$"
-                },
+                  "t": "ul",
+                  "items": [
+                    "$I=\\mathrm{bar}\\{(B\\,;1)\\,,(C\\,;\\blank[t20]{2})\\}$",
+                    "$J=\\mathrm{bar}\\{(A\\,;1)\\,,(C\\,;\\blank[t21]{2})\\}$",
+                    "$K=\\mathrm{bar}\\{(A\\,;1)\\,,(B\\,;1)\\}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Choisir un seul point $G$",
+              "body": [
+                "$G=\\mathrm{bar}\\{(A\\,;1)\\,,(B\\,;1)\\,,(C\\,;\\blank[t22]{2})\\}$ existe, car $4\\ne0$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Regrouper de trois façons",
+              "body": [
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\overrightarrow{AG_1} = \\frac{2}{3}\\overrightarrow{AB}$"
+                  "t": "ul",
+                  "items": [
+                    "$B$ et $C$ : $G=\\mathrm{bar}\\{(A\\,;1)\\,,(I\\,;3)\\}$, donc $G\\in\\blank[t23]{(AI)}$.",
+                    "$A$ et $C$ : $G=\\mathrm{bar}\\{(B\\,;1)\\,,(J\\,;3)\\}$, donc $G\\in(BJ)$.",
+                    "$A$ et $B$ : $G=\\mathrm{bar}\\{(C\\,;2)\\,,(K\\,;\\blank[t24]{2})\\}$, donc $G\\in(CK)$."
+                  ]
                 },
-                "Ensuite, regroupons $C$ et $D$ :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle G_2 = \\textit{Bar}\\{(C,3);\\,(D,4)\\} \\quad\\text{avec coefficient } 3+4 = \\blank[c12]{7}$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\overrightarrow{CG_2} = \\frac{4}{7}\\overrightarrow{CD}$"
-                },
-                "Enfin, le barycentre final :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle G = \\textit{Bar}\\{(G_1, 3);\\,(G_2, 7)\\}$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\overrightarrow{G_1G} = \\frac{7}{3+7}\\overrightarrow{G_1G_2} = \\frac{7}{10}\\overrightarrow{G_1G_2}$"
-                },
-                "\\textbf{Construction :} placer $G_1$ aux $\\frac{2}{3}$ de $[AB]$, $G_2$ aux $\\frac{4}{7}$ de $[CD]$, puis $G$ aux $\\frac{7}{10}$ de $[G_1G_2]$ depuis $G_1$."
+                "Les trois droites se coupent en $G$, le milieu de $[CK]$."
               ]
             }
           ]
@@ -646,372 +368,106 @@
     },
     {
       "id": "d",
-      "title": "Propriétés du barycentre",
-      "court": "Propriétés du barycentre",
+      "court": "Ensembles de points",
+      "title": "Réduction et ensembles de points",
+      "titleAr": "الاختزال ومجموعات النقط",
       "blocks": [
         {
           "type": "idee",
-          "title": "Unicité, homogénéité, associativité",
           "body": [
+            "Une somme de vecteurs fait peur. Le barycentre la remplace par un seul vecteur."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Réduire",
+          "titleAr": "الاختزال",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "lieu",
+              "recit": true,
+              "aspect": 1.5094,
+              "legend": "Où sont les points $M$ tels que $\\Vert \\overrightarrow{MA}+2\\overrightarrow{MB}\\Vert =6$ ?",
+              "alt": "M tourne autour du barycentre G, à distance 2"
+            },
             {
               "t": "ul",
               "items": [
-                "\\textbf{Unicité} : Le barycentre est unique si $\\sum \\alpha_i \\neq 0$",
-                "\\textbf{Homogénéité} : $\\textit{Bar}\\{(A_i, k\\alpha_i)\\} = \\textit{Bar}\\{(A_i, \\alpha_i)\\}$ pour $k \\neq 0$",
-                "\\textbf{Associativité} : On peut regrouper des sous-systèmes",
-                "\\textbf{Réduction} : $\\left(\\sum \\alpha_i\\right)\\overrightarrow{MG} = \\sum \\alpha_i \\overrightarrow{MA_i}$",
-                "\\textbf{Alignement (2 pts)} : $A$, $B$ et $\\textit{Bar}\\{(A,\\alpha);(B,\\beta)\\}$ sont alignés"
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Fonction scalaire de Leibniz",
-          "body": [
-            "Pour tout point $M$ du plan, si $G = \\textit{Bar}\\{(A, \\alpha);\\,(B, \\beta)\\}$ avec $s = \\alpha + \\beta \\neq 0$ :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\alpha\\, MA^2 + \\beta\\, MB^2 = s \\cdot MG^2 + \\frac{\\alpha\\beta}{s} \\cdot AB^2}$"
-            },
-            "Cette formule, appelée \\textbf{formule de Leibniz}, relie les distances à $A$ et $B$ à la distance au barycentre.",
-            "\\textbf{Généralisation à trois points} $(A,\\alpha)$, $(B,\\beta)$, $(C,\\gamma)$ avec $s = \\alpha+\\beta+\\gamma$ :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\alpha\\,MA^2 + \\beta\\,MB^2 + \\gamma\\,MC^2 = s\\cdot MG^2 + \\frac{\\alpha\\beta}{s}AB^2 + \\frac{\\alpha\\gamma}{s}AC^2 + \\frac{\\beta\\gamma}{s}BC^2$"
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Soit $A$ et $B$ deux points avec $AB = 6$. \\mot{simplifier}{Simplifier} $2\\,MA^2 + 3\\,MB^2$ en utilisant la formule de Leibniz."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Posons $G = \\textit{Bar}\\{(A,2);\\,(B,3)\\}$ et $s = 2+3 = 5$.",
-                "La formule de Leibniz donne :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 2\\,MA^2 + 3\\,MB^2 = 5\\,MG^2 + \\frac{2 \\times 3}{5} \\times 6^2$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle = 5\\,MG^2 + \\frac{6}{5} \\times 36 = 5\\,MG^2 + \\frac{216}{5}$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{2\\,MA^2 + 3\\,MB^2 = 5\\,MG^2 + \\blank[d1]{\\frac{216}{5}}}$"
-                },
-                "Cette expression est minimale quand $MG = 0$, c'est-à-dire quand $M = G$. Le minimum vaut $\\frac{216}{5} = 43{,}2$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "La formule de Leibniz est l'outil principal pour résoudre les problèmes de \\textbf{lieux géométriques} impliquant des sommes de carrés de distances. Elle transforme une expression compliquée en une fonction simple de $MG^2$."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "e",
-      "title": "Applications géométriques",
-      "court": "Applications géométriques",
-      "blocks": [
-        {
-          "type": "cadre",
-          "title": "Méthode : Utiliser le barycentre dans un problème",
-          "body": [
-            "Le barycentre intervient dans trois types de problèmes :",
-            {
-              "t": "ul",
-              "items": [
-                "\\textbf{Alignement} : Prouver que 3 points sont alignés $\\longrightarrow$ Montrer que l'un est barycentre des 2 autres",
-                "\\textbf{Concours} : Prouver que 3 droites sont concourantes $\\longrightarrow$ Montrer qu'elles passent par un même barycentre",
-                "\\textbf{Lieu géom.} : Trouver l'ensemble des $M$ $\\longrightarrow$ Réduire l'expression via le barycentre"
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Alignement de trois points",
-          "body": [
-            "Trois points $P$, $Q$, $R$ sont alignés si et seulement si l'un d'eux est le barycentre des deux autres.",
-            "En pratique, si on montre qu'il existe des réels $\\alpha$ et $\\beta$ avec $\\alpha + \\beta \\neq 0$ tels que :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\alpha\\overrightarrow{RA} + \\beta\\overrightarrow{RB} = \\overrightarrow{0}$"
-            },
-            "alors $A$, $B$ et $R$ sont \\blank[e1]{alignés}."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Soit $ABC$ un triangle, $I$ le milieu de $[BC]$ et $G$ le centre de gravité. \\mot{montrer}{Montrer que} $A$, $G$ et $I$ sont alignés."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Le centre de gravité vérifie $\\overrightarrow{GA}+\\overrightarrow{GB}+\\overrightarrow{GC} = \\overrightarrow{0}$.",
-                "$I$ est le milieu de $[BC]$, donc $I = \\textit{Bar}\\{(B,1);(C,1)\\}$.",
-                "Par associativité :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle G = \\textit{Bar}\\{(A,1);(B,1);(C,1)\\} = \\textit{Bar}\\{(A,1);(I,2)\\}$"
-                },
-                "Puisque $G$ est le barycentre de $(A,1)$ et $(I,2)$, les points $A$, $G$ et $I$ sont nécessairement \\textbf{alignés}.",
-                "De plus, $\\overrightarrow{AG} = \\frac{2}{1+2}\\overrightarrow{AI} = \\frac{2}{3}\\overrightarrow{AI}$, donc $G$ est aux $\\frac{2}{3}$ de la médiane $[AI]$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Soit $ABC$ un triangle. Les points $D$, $E$, $F$ sont définis par : $D$ milieu de $[BC]$, $\\overrightarrow{BE} = \\frac{1}{3}\\overrightarrow{BA}$, $\\overrightarrow{CF} = \\frac{1}{3}\\overrightarrow{CA}$. \\mot{montrer}{Montrer que} $A$, $D$ et le milieu $M$ de $[EF]$ sont alignés."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Exprimons chaque point comme barycentre de $(A, B, C)$.",
-                "$D$ est le milieu de $[BC]$ : $D = \\textit{Bar}\\{(B,1);(C,1)\\} = \\textit{Bar}\\{(A,0);(B,1);(C,1)\\}$.",
-                "$E$ vérifie $\\overrightarrow{BE} = \\frac{1}{3}\\overrightarrow{BA}$, donc $E = \\textit{Bar}\\{(A,1);(B,2)\\} = \\textit{Bar}\\{(A,1);(B,2);(C,0)\\}$.",
-                "$F$ vérifie $\\overrightarrow{CF} = \\frac{1}{3}\\overrightarrow{CA}$, donc $F = \\textit{Bar}\\{(A,1);(C,2)\\} = \\textit{Bar}\\{(A,1);(B,0);(C,2)\\}$.",
-                "$M$ est le milieu de $[EF]$ : $M = \\textit{Bar}\\{(E,1);(F,1)\\}$.",
-                "Par associativité :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle M = \\textit{Bar}\\{(A,1+1);(B,2+0);(C,0+2)\\} = \\textit{Bar}\\{(A,2);(B,2);(C,2)\\}$"
-                },
-                "Par homogénéité : $M = \\textit{Bar}\\{(A,1);(B,1);(C,1)\\} = G$ (le centre de gravité !).",
-                "Or $G = \\textit{Bar}\\{(A,1);(D,2)\\}$, donc $A$, $G = M$ et $D$ sont \\textbf{alignés}."
+                "Si la somme des poids $s$ n’est pas nulle : $\\alpha\\overrightarrow{MA}+\\beta\\overrightarrow{MB}=s\\,\\blank[t25]{\\overrightarrow{MG}}$.",
+                "Si la somme des poids est nulle, le vecteur ne dépend pas de \\blank[t26]{$M$}."
               ]
             }
           ]
         },
         {
           "type": "cadre",
-          "title": "Méthode : Déterminer un ensemble de points",
+          "title": "Méthode : Chercher un ensemble de points",
+          "titleAr": "طريقة : تحديد مجموعة نقط",
           "body": [
-            "\\textbf{Stratégie en 4 étapes :}",
             {
               "t": "ol",
               "items": [
-                "Traduire la condition en une équation vectorielle ou scalaire",
-                "Faire apparaître un \\textbf{barycentre fixe} $G$ (indépendant de $M$)",
-                "Utiliser la \\textbf{formule de réduction} ou \\textbf{Leibniz} pour simplifier",
-                "Conclure : $MG = r \\longrightarrow$ cercle $|$ $\\overrightarrow{MG} = \\overrightarrow{0} \\longrightarrow$ point"
+                "Réduire chaque somme de vecteurs.",
+                "$GM=r$ avec $r>0$ : \\blank[t27]{cercle} de centre $G$ et de rayon $r$.",
+                "$GM=HM$ : \\blank[t28]{médiatrice} de $[GH]$.",
+                "$\\overrightarrow{GM}$ et $\\vec u$ colinéaires : \\blank[t29]{droite} passant par $G$, dirigée par $\\vec u$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "Avec $\\overrightarrow{MA}+\\overrightarrow{MB}-2\\overrightarrow{MC}$, la somme des poids est nulle. On écrit $\\overrightarrow{MA}+\\overrightarrow{MB}-2\\overrightarrow{MC}=\\overrightarrow{CA}+\\blank[t30]{\\overrightarrow{CB}}$, un vecteur fixe."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $ABC$ un triangle équilatéral de côté $3$. \\mot{determiner}{Déterminer} l’ensemble des points $M$ tels que $\\|\\overrightarrow{MA}+\\overrightarrow{MB}+\\overrightarrow{MC}\\|=\\|2\\overrightarrow{MA}-\\overrightarrow{MB}-\\overrightarrow{MC}\\|$."
+          ],
+          "but": "نختزل كل طرف على حدة، وننتبه إلى مجموع الأوزان.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Réduire le membre de gauche",
+              "body": [
+                "Avec $G$ le centre de gravité : $\\overrightarrow{MA}+\\overrightarrow{MB}+\\overrightarrow{MC}=\\blank[t31]{3}\\overrightarrow{MG}$."
               ]
             },
-            "\\textbf{Nature du lieu selon la condition :}",
-            {
-              "t": "ul",
-              "items": [
-                "Si $\\|\\sum \\alpha_i \\overrightarrow{MA_i}\\| = k > 0$ : \\textbf{Cercle} de centre $G$ et rayon $\\frac{k}{|\\sum \\alpha_i|}$",
-                "Si $\\sum \\alpha_i \\overrightarrow{MA_i} = \\overrightarrow{0}$ : \\textbf{Point unique} $G$",
-                "Si $\\sum \\alpha_i MA_i^2 = k$ : \\textbf{Cercle} (via Leibniz) ou $\\blank[e2]{\\varnothing}$"
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Soit $A$ et $B$ deux points avec $AB = 6$. \\mot{determiner}{Déterminer} l'ensemble $\\mathcal{E}$ des points $M$ tels que $\\|2\\overrightarrow{MA} + 3\\overrightarrow{MB}\\| = 10$."
-          ],
-          "etapes": [
             {
               "q": 0,
+              "titre": "Réduire le membre de droite",
               "body": [
-                "Introduisons $G = \\textit{Bar}\\{(A,2);(B,3)\\}$. Par la formule de réduction :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 2\\overrightarrow{MA} + 3\\overrightarrow{MB} = (2+3)\\overrightarrow{MG} = 5\\overrightarrow{MG}$"
-                },
-                "La condition devient :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\|5\\overrightarrow{MG}\\| = 10 \\implies 5\\,MG = 10 \\implies MG = \\blank[e3]{2}$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{\\mathcal{E} \\text{ est le cercle de centre } G \\text{ et de rayon } r = 2}$"
-                },
-                "Le centre $G$ est fixe : $\\overrightarrow{AG} = \\frac{3}{5}\\overrightarrow{AB}$, donc $G$ divise $[AB]$ aux $\\frac{3}{5}$ depuis $A$."
+                "La somme des poids est nulle. Avec $M=A$, on trouve $-\\overrightarrow{AB}-\\overrightarrow{AC}=\\blank[t32]{-2}\\overrightarrow{AI}$, où $I$ est le milieu de $[BC]$."
               ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Soit $A$ et $B$ deux points avec $AB = 4$. \\mot{determiner}{Déterminer} l'ensemble $\\mathcal{E}$ des points $M$ tels que $MA^2 + 2\\,MB^2 = 27$."
-          ],
-          "etapes": [
+            },
             {
               "q": 0,
+              "titre": "Calculer le rayon",
               "body": [
-                "Posons $G = \\textit{Bar}\\{(A,1);(B,2)\\}$ et $s = 1 + 2 = 3$.",
-                "Appliquons la \\textbf{formule de Leibniz} :",
+                "$3GM=2AI=2\\times\\dfrac{3\\sqrt3}2=3\\sqrt3$, donc $GM=\\blank[t33]{\\sqrt3}$.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle MA^2 + 2\\,MB^2 = 3\\,MG^2 + \\frac{1 \\times 2}{3} \\times AB^2$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle = 3\\,MG^2 + \\frac{2}{3} \\times 16 = 3\\,MG^2 + \\frac{32}{3}$"
-                },
-                "La condition $MA^2 + 2\\,MB^2 = 27$ devient :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 3\\,MG^2 + \\frac{32}{3} = 27 \\implies 3\\,MG^2 = 27 - \\frac{32}{3} = \\frac{81-32}{3} = \\frac{49}{3}$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle MG^2 = \\frac{49}{9} \\implies MG = \\frac{\\blank[e4]{7}}{3}$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{\\mathcal{E} \\text{ est le cercle de centre } G = \\textit{Bar}\\{(A,1);(B,2)\\} \\text{ et de rayon } r = \\frac{7}{3}}$"
+                  "t": "resultat",
+                  "parts": [
+                    "C’est le cercle de centre $G$ et de rayon $\\sqrt3$"
+                  ]
                 }
               ]
             }
           ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Soit $A$ et $B$ deux points avec $AB = 8$. \\mot{determiner}{Déterminer} l'ensemble $\\mathcal{E}$ des points $M$ tels que $MA^2 - 3\\,MB^2 = 20$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Posons $G = \\textit{Bar}\\{(A,1);(B,-3)\\}$ et $s = 1 + (-3) = -2 \\neq 0$.",
-                "Appliquons Leibniz :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle MA^2 - 3\\,MB^2 = -2\\,MG^2 + \\frac{1 \\times (-3)}{-2} \\times 64$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle = -2\\,MG^2 + \\frac{-3}{-2} \\times 64 = -2\\,MG^2 + 96$"
-                },
-                "La condition donne :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle -2\\,MG^2 + 96 = 20 \\implies MG^2 = \\frac{76}{2} = 38 \\implies MG = \\sqrt{\\blank[e5]{38}}$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{\\mathcal{E} \\text{ est le cercle de centre } G = \\textit{Bar}\\{(A,1);(B,-3)\\} \\text{ et de rayon } r = \\sqrt{38}}$"
-                },
-                "Attention : ici $G$ est à l'\\textbf{extérieur} de $[AB]$ car les coefficients sont de signes contraires."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Soit $ABC$ un triangle. \\mot{determiner}{Déterminer} l'\\mot{ensemble}{ensemble des points} $M$ tels que $\\overrightarrow{MA} + 2\\overrightarrow{MB} + 3\\overrightarrow{MC} = \\overrightarrow{0}$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Cette équation définit directement un barycentre. On a $1+2+3 = 6 \\neq 0$, donc il existe un unique point vérifiant cette relation :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{M = \\textit{Bar}\\{(A,1);\\,(B,2);\\,(C,3)\\}}$"
-                },
-                "L'ensemble $\\mathcal{E}$ est réduit à ce \\textbf{point unique}.",
-                "Calculons sa position depuis $A$ :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\overrightarrow{AM} = \\frac{2\\overrightarrow{AB} + 3\\overrightarrow{AC}}{6} = \\frac{1}{3}\\overrightarrow{AB} + \\frac{1}{2}\\overrightarrow{AC}$"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Soit $A(1, 2)$ et $B(5, 4)$. \\mot{determiner}{Déterminer} l'\\mot{ensemble}{ensemble des points} $M$ tels que $3\\,MA^2 - 3\\,MB^2 = 12$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Factorisons par $3$ : $MA^2 - MB^2 = 4$.",
-                "Introduisons $I$ le milieu de $[AB]$ : $I(3, 3)$ et $\\overrightarrow{AB} = (4, 2)$.",
-                "Utilisons l'identité : $MA^2 - MB^2 = 2\\overrightarrow{IM} \\cdot \\overrightarrow{AB}$.",
-                "En effet, si $M(x,y)$ :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle MA^2 - MB^2 = (x-1)^2+(y-2)^2 - (x-5)^2-(y-4)^2$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle = 8x + 4y - 30 + 10 - 8x - 4y + 20 \\quad\\text{(développons)}$"
-                },
-                "Développons proprement :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle = (x^2-2x+1+y^2-4y+4)-(x^2-10x+25+y^2-8y+16)$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle = 8x + 4y - 36$"
-                },
-                "La condition $MA^2 - MB^2 = 4$ donne : $8x + 4y - 36 = 4$, soit $8x + 4y = 40$, c'est-à-dire :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{2x + y = 10}$"
-                },
-                "$\\mathcal{E}$ est une \\textbf{droite} perpendiculaire à $(AB)$. C'est normal : quand les coefficients sont opposés ($\\alpha = -\\beta$), le lieu est toujours une droite perpendiculaire à $(AB)$."
-              ]
-            }
-          ]
         }
-      ]
-    },
-    {
-      "id": "f",
-      "title": "Tableau récapitulatif",
-      "court": "Tableau récapitulatif",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|l|c|c|}\\hline & \\textbf{2 points} & \\textbf{3 points} \\\\ \\hline \\textbf{Condition} & \\alpha+\\beta \\neq 0 & \\alpha+\\beta+\\gamma \\neq 0 \\\\ \\hline \\textbf{Définition} & \\alpha\\overrightarrow{GA}+\\beta\\overrightarrow{GB}=\\overrightarrow{0} & \\alpha\\overrightarrow{GA}+\\beta\\overrightarrow{GB}+\\gamma\\overrightarrow{GC}=\\overrightarrow{0} \\\\ \\hline \\textbf{Position} & \\overrightarrow{AG}=\\frac{\\beta}{\\alpha+\\beta}\\overrightarrow{AB} & \\overrightarrow{AG}=\\frac{\\beta\\overrightarrow{AB}+\\gamma\\overrightarrow{AC}}{\\alpha+\\beta+\\gamma} \\\\ \\hline \\textbf{Isobarycentre} & \\text{Milieu de } [AB] & \\text{Centre de gravité} \\\\ \\hline \\textbf{Leibniz} & \\alpha MA^2+\\beta MB^2 = & \\alpha MA^2+\\beta MB^2+\\gamma MC^2 = \\\\ & s\\cdot MG^2 + \\frac{\\alpha\\beta}{s}AB^2 & s\\cdot MG^2 + \\text{termes constants} \\\\ \\hline \\end{array}$"
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|l|l|l|}\\hline \\textbf{Nature du lieu} & \\textbf{Condition sur } M & \\textbf{Outil} \\\\ \\hline \\text{Point unique} & \\sum \\alpha_i \\overrightarrow{MA_i} = \\overrightarrow{0} & \\text{Définition} \\\\ \\hline \\text{Cercle} & \\|\\sum \\alpha_i \\overrightarrow{MA_i}\\| = k & \\text{Réduction} \\\\ \\hline \\text{Cercle} & \\sum \\alpha_i MA_i^2 = k & \\text{Leibniz} \\\\ \\hline \\text{Droite} & \\alpha MA^2 - \\alpha MB^2 = k & \\text{Identité remarquable} \\\\ \\hline \\end{array}$"
-            }
-          ]
-        }
+      ],
+      "bilan": [
+        "Je sais construire le barycentre de deux points, même avec des poids négatifs. \\voir{a}",
+        "Je sais passer d’une relation vectorielle à un barycentre. \\voir{a}",
+        "Je sais calculer les coordonnées d’un barycentre. \\voir{b}",
+        "Je sais prouver un alignement ou un point commun par associativité. \\voir{c}",
+        "Je sais réduire une somme de vecteurs et reconnaître l’ensemble cherché. \\voir{d}"
       ]
     }
   ]

@@ -1,0 +1,45 @@
+%! description {Deux vecteurs réduits en un seul}
+%! vue -1:7 -2.4:2.9
+% etape {On cherche $M$ tel que $\|\overrightarrow{MA}+2\overrightarrow{MB}\|=6$.} : tV=100 | anA=1 1.2s | anB=1 0.6s | anC=1 0.6s | anD=1 0.6s | anE=1, anF=1 1.2s
+% etape {La somme vaut $3\overrightarrow{MG}$ : on place $G$.} : anG=1, anH=1 1.2s
+% etape {Alors $MG=2$ : $M$ reste à la même distance de $G$.} : anI=1 1.2s
+% bilan {L'ensemble cherché est le cercle de centre $G$ et de rayon $2$.} : tV=460 4s
+\coordinate (A) at (0,0);
+\coordinate (B) at (6,0);
+\coordinate (G) at (4,0);
+\pgfmathsetmacro{\caA}{2*cos(\tV)}
+\pgfmathsetmacro{\My}{2*sin(\tV)}
+\pgfmathsetmacro{\Mx}{4+\caA}
+\coordinate (M) at (\Mx,\My);
+\draw[gray,thick,trace=\anA] (A) -- (B);
+\draw[gray,thick,trace=\anE,->] (M) -- (A);
+\draw[gray,thick,trace=\anF,->] (M) -- (B);
+\draw[orange,very thick,trace=\anH] (M) -- (G);
+\draw[blue,thick,trace=\anI] (G) circle (2);
+\fill[black,pousse=\anB] (A) circle (1.52pt);
+\fill[black,pousse=\anC] (B) circle (1.52pt);
+\fill[black,pousse=\anD] (M) circle (1.52pt);
+\fill[orange,pousse=\anG] (G) circle (1.52pt);
+\node[black,below,opacity={\anB}] at (A) {$A$};
+\node[black,below,opacity={\anC}] at (B) {$B$};
+\node[black,above,opacity={\anD}] at (M) {$M$};
+\node[orange,below,opacity={\anG}] at (G) {$G$};
+%~ titre "Deux vecteurs réduits en un seul"
+%~ vue -1..7, -2.4..2.9
+%~ A = (0, 0)
+%~ B = (6, 0)
+%~ G = (4, 0)
+%~ t = 100°
+%~ M = G + polaire(2, t)
+%~ étape "On cherche $M$ tel que $\|\overrightarrow{MA}+2\overrightarrow{MB}\|=6$." :
+%~     trace [AB] en gris
+%~     place A en bas
+%~     place B en bas
+%~     place M
+%~     trace vecteur(M, A) en gris ; trace vecteur(M, B) en gris
+%~ étape "La somme vaut $3\overrightarrow{MG}$ : on place $G$." :
+%~     place G en orange en bas ; trace [M G] en orange épais
+%~ étape "Alors $MG=2$ : $M$ reste à la même distance de $G$." :
+%~     trace cercle(G, 2) en bleu
+%~ bilan "L'ensemble cherché est le cercle de centre $G$ et de rayon $2$." :
+%~     t vers 460° pendant 4 s

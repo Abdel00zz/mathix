@@ -1,0 +1,34 @@
+%! description {Construire le barycentre de (A;1) et (B;3)}
+%! vue -0.7:8.7 -1.7:1.2
+% etape {La somme des poids vaut $4$.} :  | anA=1, anB=1 1.2s
+% etape {On coupe $[AB]$ en $4$ parts égales.} : anC=1 1.2s | anD=1 1.2s | anE=1 1.2s
+% etape {On avance de $3$ parts, vers le poids $3$.} : anF=1 1.2s
+% bilan {$G$ est plus près du point le plus lourd.} : anG=1 0.6s
+\coordinate (A) at (0,0);
+\coordinate (B) at (8,0);
+\coordinate (G) at (6,0);
+\draw[black,thick,trace=\anA] (A) -- (B);
+\draw[black,thick,trace=\anC] (2,-0.18) -- (2,0.18);
+\draw[black,thick,trace=\anD] (4,-0.18) -- (4,0.18);
+\draw[black,thick,trace=\anE] (6,-0.18) -- (6,0.18);
+\draw[blue,very thick,trace=\anF,->] (A) -- (G);
+\fill[black,pousse=\anB] (A) circle (1.79pt);
+\fill[black,pousse=\anB] (B) circle (1.79pt);
+\fill[orange,pousse=\anG] (G) circle (1.79pt);
+\node[black,above left,opacity={\anB}] at (A) {$A$};
+\node[black,above right,opacity={\anB}] at (B) {$B$};
+\node[blue,above,opacity={max(0,3*\anF-2)}] at (3,0) {$\dfrac34\overrightarrow{AB}$};
+\node[orange,below,opacity={\anG}] at (G) {$G$};
+%~ titre "Construire le barycentre de (A;1) et (B;3)"
+%~ vue -0.7..8.7, -1.7..1.2
+%~ A = (0, 0)
+%~ B = (8, 0)
+%~ étape "La somme des poids vaut $4$." :
+%~     trace [AB] ; place A, B
+%~ étape "On coupe $[AB]$ en $4$ parts égales." :
+%~     pour k de 1 à 3 :
+%~         trace [(2k, -0.18), (2k, 0.18)]
+%~ étape "On avance de $3$ parts, vers le poids $3$." :
+%~     trace vecteur((0, 0), (6, 0)) en bleu épais nommé "$\dfrac34\overrightarrow{AB}$"
+%~ bilan "$G$ est plus près du point le plus lourd." :
+%~     place G = (6, 0) en orange en bas
