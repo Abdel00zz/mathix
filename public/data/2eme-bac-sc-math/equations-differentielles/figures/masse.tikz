@@ -1,0 +1,11 @@
+%! vue -0.4:7.6 -3.6:1.9
+%! description {Une masse lancée au bout d’un ressort sans frottement va et vient ; dessous, sa position au cours du temps}
+% etape {À $t=0{,}$ la masse est écartée \textbf{et} déjà lancée.} : t=0 | g=1 .8s
+% etape {Sans frottement, elle va et vient toujours pareil.} : t=2.9 7s ~ lineaire
+% bilan {Elle dépasse son point de départ : jusqu’où va-t-elle ?} : k=1 .8s
+\mouvement{\t}{0:2.9}{x=3,v=20}{x'=\v,v'=-25*\x}
+\support{(0,-.5)}{(0,1)} \draw[gray,thick] (0,-.45) -- (7.2,-.45); \ressort{(0,0)}{({3.4+.36*\x},0)}
+\filldraw[fill=gray!14,draw=black,thick] ({3.4+.36*\x},-.45) rectangle ({4.3+.36*\x},.45); \node at ({3.85+.36*\x},0) {$m$};
+\draw[orange,->,very thick,opacity={\t<.02 ? \g : 0}] (4.95,.75) -- (6.1,.75); \draw[gray,dashed] (3.85,-.8) -- (3.85,1.2);
+\draw[gray,->] (.5,-2.2) -- (7.4,-2.2) node[below left] {$t$}; \draw[gray,->] (.5,-3.5) -- (.5,-.8) node[left] {$x$};
+\trajectoire[very thick]{.5+2.2*\t,-2.2+.22*\x} \fill[blue] ({.5+2.2*\t},{-2.2+.22*\x}) circle (3pt);

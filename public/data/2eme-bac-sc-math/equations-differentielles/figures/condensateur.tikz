@@ -1,0 +1,10 @@
+%! vue -1.1:6.2 -4.2:3.9
+%! description {Un circuit : les charges avancent de moins en moins vite, le condensateur se remplit, sa tension monte vers E}
+% etape {On ferme l’interrupteur.} : t=0, i=0 | i=1 .8s
+% etape {Les charges avancent, de plus en plus \bleu{lentement}.} : t=6 7s ~ lineaire
+% bilan {La tension $u$ s’approche de $E{,}$ et le courant s’arrête.} : k=1 .8s
+\mouvement{\t}{0:6}{q=0}{q'=(1-\q)/1.2}
+\circuit[courant={5*\q}]{pile/$E$;interrupteur/$K$/\i,resistance/$R$;condensateur/$C$/\q;}
+\draw[gray,->] (0,-3.8) -- (5.6,-3.8) node[below left] {$t$}; \draw[gray,->] (0,-4) -- (0,-1.1) node[left] {$u$};
+\draw[gray,dashed] (0,-1.6) -- (5.4,-1.6); \node[gray,left] at (0,-1.6) {$E$};
+\trajectoire[very thick]{.88*\t,-3.8+2.2*\q} \fill[blue] ({.88*\t},{-3.8+2.2*\q}) circle (3pt);

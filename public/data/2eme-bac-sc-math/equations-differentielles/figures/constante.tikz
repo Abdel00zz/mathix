@@ -1,0 +1,11 @@
+%! vue -0.5:6.6 -0.4:4.6
+%! description {Une droite horizontale est la solution constante ; les autres solutions s’en approchent si a est négatif, s’en éloignent si a est positif}
+% etape {Une solution est \orange{constante}.} : u=0, a=-.6 | g=1 .6s | c=1 1.4s
+% etape {Si $a<0{,}$ les autres \bleu{s’en approchent}.} : u=1 2.4s
+% etape {Si $a>0{,}$ elles \bleu{s’en éloignent}.} : u=0 .5s | a=.35 .1s | u=1 2.4s
+% bilan {Toutes gardent le même modèle : une exponentielle, plus cette constante.} : k=1 .8s
+\draw[gray,->,opacity=\g] (-.3,0) -- (6.4,0) node[below left] {$x$}; \draw[gray,->,opacity=\g] (0,-.3) -- (0,4.4) node[left] {$y$};
+\begin{scope} \clip (0,.02) rectangle (6.1,4.2);
+\foreach \d in {-1.7,-1.1,-.5,.5,1.1,1.7} { \draw[blue,thick,trace=\u] plot[domain=0:6,samples=50] (\x,{2.1+\d*(\a<0 ? 1 : .32)*exp(\a*\x)}); }
+\end{scope}
+\draw[orange,very thick,trace=\c,pulse=\k] (0,2.1) -- (6.1,2.1);

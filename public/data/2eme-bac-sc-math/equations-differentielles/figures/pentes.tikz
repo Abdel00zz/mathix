@@ -1,0 +1,9 @@
+%! vue -0.5:6.6 -0.5:3.9
+%! description {De petits traits montrent la pente donnée par l’équation en chaque point ; une courbe part d’un point et suit ces pentes}
+% etape {$y'=1-\frac y2$ donne une \textbf{pente} en chaque point.} : t=0 | g=1 1s
+% etape {On part d’un point, et on \bleu{suit les pentes}.} : m=1 .5s | t=6 4.5s ~ lineaire
+% bilan {La courbe obtenue est une \bleu{solution}.} : k=1 .8s
+\draw[gray,->,opacity=\g] (-.3,0) -- (6.4,0) node[below left] {$x$}; \draw[gray,->,opacity=\g] (0,-.3) -- (0,3.7) node[left] {$y$};
+\foreach \x in {.45,1.4,...,6} \foreach \y in {.3,.85,...,3.4} { \pgfmathsetmacro{\c}{.24/sqrt(1+(1-\y/2)^2)} \draw[gray,thick,opacity={.75*\g}] ({\x-\c},{\y-\c*(1-\y/2)}) -- ({\x+\c},{\y+\c*(1-\y/2)}); }
+\mouvement{\t}{0:6}{h=.15}{h'=1-\h/2}
+\trajectoire[line width=1.8pt,pulse=\k]{\t,\h} \fill[blue,opacity=\m] (\t,\h) circle (3.2pt);

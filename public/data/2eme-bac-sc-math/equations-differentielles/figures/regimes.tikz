@@ -1,0 +1,16 @@
+%! vue -0.5:8.3 -2.5:3.5
+%! description {Une masse au bout d’un ressort, avec de plus en plus de frottement ; dessous, les trois courbes de son retour}
+% etape {Peu de frottement, $\Delta\lt0$ : la masse \bleu{oscille}.} : t=0, r=0, s=0, m=1 | t=7 5s ~ lineaire
+% etape {$\Delta>0$ : beaucoup de frottement, le retour est \orange{lent}.} : m=2 .3s | r=7 4s ~ lineaire
+% etape {$\Delta=0$ : la limite entre les deux.} : m=3 .3s | s=7 4s ~ lineaire
+% bilan {Le signe de $\Delta$ décide de la forme des solutions.} : k=1 .8s
+\mouvement{\t}{0:7}{x=1.7,v=0}{x'=\v,v'=-4*\x-.9*\v}
+\draw[gray,->] (.3,-.4) -- (8.1,-.4) node[below left] {$t$}; \draw[gray,->] (.3,-2.4) -- (.3,1.75);
+\trajectoire[very thick]{.3+\t,-.4+1.05*\x}
+\mouvement{\r}{0:7}{p=1.7,q=0}{p'=\q,q'=-4*\p-9*\q}
+\trajectoire[orange,very thick]{.3+\r,-.4+1.05*\p}
+\mouvement{\s}{0:7}{a=1.7,b=0}{a'=\b,b'=-4*\a-4*\b}
+\trajectoire[black,very thick]{.3+\s,-.4+1.05*\a}
+\pgfmathsetmacro{\z}{\m<1.5 ? \x : (\m<2.5 ? \p : \a)}
+\support{(.3,2.1)}{(.3,3.2)} \draw[gray,thick] (.3,2.1) -- (6.4,2.1); \ressort[largeur=.4]{(.3,2.55)}{({3+\z},2.55)}
+\filldraw[fill=gray!14,draw=black,thick] ({3+\z},2.1) rectangle ({3.9+\z},3); \node at ({3.45+\z},2.55) {$m$};
