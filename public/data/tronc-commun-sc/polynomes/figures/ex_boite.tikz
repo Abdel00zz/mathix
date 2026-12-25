@@ -1,0 +1,11 @@
+% plaque 30 x 20, coins de côté x retirés
+%! vue -0.45:5.3 -0.75:3.5
+% etape {Une plaque de $30$ cm sur $20$ cm.} : x=0
+% etape {On retire \orange{quatre carrés} de côté $x{.}$} : x=4 1.8s
+% bilan {On relève les bords : le fond rétrécit quand $x$ grandit.} : x=7 2s
+\begin{tikzpicture}[scale=.155]
+\draw[thick,fill=blue!10] (0,0) rectangle (30,20);
+\foreach \a/\b in {0/0, 1/0, 0/1, 1/1} \draw[orange,thick,fill=white] ({\a*(30-\x)},{\b*(20-\x)}) rectangle ({\a*(30-\x)+\x},{\b*(20-\x)+\x});
+\draw[blue,thick,fill=blue!28] (\x,\x) rectangle (30-\x,20-\x); \node at (15,10) {fond};
+\node[below] at (15,0) {$30$}; \node[right] at (30,10) {$20$};
+\end{tikzpicture}

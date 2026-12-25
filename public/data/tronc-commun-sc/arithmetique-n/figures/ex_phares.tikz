@@ -1,0 +1,8 @@
+% éclats toutes les 12 s (rouge) et 18 s (vert) ; ensemble à 0, 36, 72
+%! vue -0.95:5.6 -0.8:1.35
+\begin{tikzpicture}[x=.066cm,y=1cm]
+\foreach \k in {0,1,2} \draw[gray,dashed] (36*\k,-.1) -- (36*\k,1.05);
+\draw[thick] (-3,.75) -- (78,.75) (-3,.2) -- (78,.2);
+\foreach \k in {0,...,6} \fill[red] (12*\k,.75) circle (3.2pt); \foreach \k in {0,...,4} \fill[green!55!black] (18*\k,.2) circle (3.2pt);
+\node[left] at (-3,.75) {$12$ s}; \node[left] at (-3,.2) {$18$ s}; \node[below] at (0,-.1) {$0$}; \node[below] at (36,-.1) {$?$};
+\end{tikzpicture}

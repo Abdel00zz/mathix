@@ -1,0 +1,12 @@
+% 1 + 3 + 5 + 7 = 4² : chaque équerre ajoute un nombre impair
+%! vue -0.75:3.35 -0.7:3.3
+% etape {Un point.} : a=0, b=0, c=0
+% etape {On ajoute une \orange{équerre de 3} : on obtient $2^2{.}$} : a=1 0.9s
+% etape {Puis une \bleu{équerre de 5} : $3^2{.}$} : b=1 0.9s
+% bilan {Puis 7 : $4^2{.}$ \textbf{Et ensuite ?}} : c=1 0.9s
+\begin{tikzpicture}[scale=.82]
+\fill (0,0) circle (5pt);
+\foreach \i in {0,...,1} { \fill[orange,opacity=\a] (1,\i) circle (5pt); } \foreach \i in {0,...,0} { \fill[orange,opacity=\a] (\i,1) circle (5pt); }
+\foreach \i in {0,...,2} { \fill[blue,opacity=\b] (2,\i) circle (5pt); } \foreach \i in {0,...,1} { \fill[blue,opacity=\b] (\i,2) circle (5pt); }
+\foreach \i in {0,...,3} { \fill[orange,opacity=\c] (3,\i) circle (5pt); } \foreach \i in {0,...,2} { \fill[orange,opacity=\c] (\i,3) circle (5pt); }
+\end{tikzpicture}

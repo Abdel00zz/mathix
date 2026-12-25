@@ -1,0 +1,16 @@
+% spirale de Théodore : hypoténuses racine(2), racine(3), ...
+%! vue -3:1.7 -2.3:2.2
+% etape {Un triangle rectangle de côtés \bleu{1 et 1} : hypoténuse \orange{$\sqrt2{.}$}} : u=1
+% etape {On ajoute un côté de longueur 1, à angle droit…} : u=3 2.4s
+% bilan {…et l'on construit $\sqrt3{,}$ $\sqrt4{,}$ $\sqrt5{,}$ …} : u=8 5s
+\begin{tikzpicture}[scale=.92]
+\draw[blue,thick] (1.000,0.000) -- (1.000,1.000); \draw[orange,thick] (0,0) -- (1.000,1.000);
+\draw[blue,thick,opacity={min(1,max(0,\u-1))}] (1.000,1.000) -- (0.293,1.707); \draw[orange,thick,opacity={min(1,max(0,\u-1))}] (0,0) -- (0.293,1.707);
+\draw[blue,thick,opacity={min(1,max(0,\u-2))}] (0.293,1.707) -- (-0.693,1.876); \draw[orange,thick,opacity={min(1,max(0,\u-2))}] (0,0) -- (-0.693,1.876);
+\draw[blue,thick,opacity={min(1,max(0,\u-3))}] (-0.693,1.876) -- (-1.631,1.530); \draw[orange,thick,opacity={min(1,max(0,\u-3))}] (0,0) -- (-1.631,1.530);
+\draw[blue,thick,opacity={min(1,max(0,\u-4))}] (-1.631,1.530) -- (-2.315,0.801); \draw[orange,thick,opacity={min(1,max(0,\u-4))}] (0,0) -- (-2.315,0.801);
+\draw[blue,thick,opacity={min(1,max(0,\u-5))}] (-2.315,0.801) -- (-2.642,-0.145); \draw[orange,thick,opacity={min(1,max(0,\u-5))}] (0,0) -- (-2.642,-0.145);
+\draw[blue,thick,opacity={min(1,max(0,\u-6))}] (-2.642,-0.145) -- (-2.587,-1.143); \draw[orange,thick,opacity={min(1,max(0,\u-6))}] (0,0) -- (-2.587,-1.143);
+\draw[blue,thick,opacity={min(1,max(0,\u-7))}] (-2.587,-1.143) -- (-2.183,-2.058); \draw[orange,thick,opacity={min(1,max(0,\u-7))}] (0,0) -- (-2.183,-2.058);
+\draw[thick] (0,0) -- (1,0); \node[below] at (.5,0) {$1$}; \node[right] at (1,.5) {$1$}; \node[orange] at (.3,.62) {$\sqrt2$};
+\end{tikzpicture}
