@@ -10,8 +10,8 @@
   },
   "accueil": {
     "intro": [
-      "À la caisse, un code-barres donne un seul produit. Jamais deux ! Mais deux boîtes du même jus portent le même code.",
-      "Associer, sans erreur, un objet à un autre : c’est le métier d’une application. Voici l’essentiel à savoir."
+      "À la caisse, chaque code-barres désigne un seul produit. Si deux produits ont le même code, la caisse se trompe.",
+      "Relier deux ensembles, savoir si l’on peut revenir en arrière : ce sont les idées de cette fiche."
     ],
     "portrait": {
       "photo": true,
@@ -144,7 +144,7 @@
         {
           "type": "application",
           "enonce": [
-            "On pose $f(x)=x+|x-2|$ sur $\\mathbb R$. \\mot{determiner}{Déterminer} la restriction de $f$ à $]-\\infty\\,;2]$, puis tous les \\terme{antecedent}{antécédents} de $2$."
+            "On pose $f(x)=x+|x-2|$ sur $\\mathbb R$. \\mot{determiner}{Déterminer} la restriction de $f$ à $\\left]-\\infty\\,;2\\right]$, puis tous les \\terme{antecedent}{antécédents} de $2$."
           ],
           "but": "نحذف القيمة المطلقة حسب إشارة $x-2$.",
           "etapes": [
@@ -165,6 +165,15 @@
               "q": 0,
               "titre": "Résoudre $f(x)=2$",
               "body": [
+                {
+                  "t": "figure",
+                  "kind": "tikz",
+                  "ref": "constante",
+                  "aspect": 1.2462,
+                  "alt": "Un plateau à la hauteur 2, puis une demi-droite qui monte",
+                  "caption": "Tout le plateau est à la hauteur $2$",
+                  "width": "85%"
+                },
                 "Tous les $x\\le2$ conviennent. Si $x>2$, alors $2x-2>2$ : aucun autre.",
                 {
                   "t": "resultat",
@@ -217,6 +226,15 @@
           "titleAr": "الصورة العكسية",
           "body": [
             {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "image_reciproque",
+              "recit": true,
+              "aspect": 1.0333,
+              "legend": "Quels nombres ont leur carré entre $1$ et $4$ ?",
+              "alt": "On part d’un intervalle de l’axe vertical, on va jusqu’à la parabole, puis on descend : deux morceaux"
+            },
+            {
               "t": "eq",
               "text": "$f^{-1}(B)=\\{x\\in E\\ /\\ f(x)\\in\\blank[t12]{B}\\}$",
               "encadre": true
@@ -234,7 +252,7 @@
               "items": [
                 "Encadrer $f(x)$ pour $x\\in A$ : cela donne $f(A)\\subset J$.",
                 "Prendre $y$ dans $J$ et résoudre $f(x)=\\blank[t13]{y}$ avec $x\\in A$.",
-                "Si une solution existe toujours, alors $J\\blank[t14]{\\subset}f(A)$, donc $f(A)=J$."
+                "Si une solution existe toujours, alors $J\\subset f(A)$, donc $f(A)\\blank[t14]{=}J$."
               ]
             }
           ]
@@ -275,6 +293,50 @@
               ]
             }
           ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f:E\\to F$, et $A$, $B$ deux parties de $E$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $f(A\\cap B)\\subset f(A)\\cap f(B)$.",
+                "Donner un exemple où il n’y a pas égalité."
+              ]
+            }
+          ],
+          "but": "نأخذ عنصرا من $f(A\\cap B)$، ثم نبحث عن مثال مضاد بسيط.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Prendre $y$ dans $f(A\\cap B)$",
+              "body": [
+                "Il \\blank[t19]{existe} $x\\in A\\cap B$ tel que $y=f(x)$.",
+                {
+                  "t": "ul",
+                  "items": [
+                    "$x\\in A$, donc $y\\in f(A)$.",
+                    "$x\\in B$, donc $y\\in\\blank[t20]{f(B)}$."
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f(A\\cap B)\\subset f(A)\\cap f(B)$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Choisir deux parties disjointes",
+              "body": [
+                "Soit $f(x)=x^2$, $A=\\{-1\\}$ et $B=\\{1\\}$. Alors $A\\cap B=\\varnothing$, donc $f(A\\cap B)$ est \\blank[t21]{vide}.",
+                "Mais $f(A)\\cap f(B)=\\blank[t22]{\\{1\\}}$ : il n’y a pas égalité."
+              ]
+            }
+          ]
         }
       ]
     },
@@ -287,7 +349,7 @@
         {
           "type": "idee",
           "body": [
-            "Un code-barres désigne un seul produit. Deux produits différents avec le même code : la caisse se trompe."
+            "Deux élèves ont reçu le même numéro. Impossible de savoir à qui rendre la copie."
           ]
         },
         {
@@ -308,22 +370,22 @@
               "items": [
                 {
                   "label": "\\terme{injective}{Injective}",
-                  "text": "chaque $y$ de $F$ a \\blank[t19]{au plus} un antécédent"
+                  "text": "chaque $y$ de $F$ a \\blank[t23]{au plus} un antécédent"
                 },
                 {
                   "label": "\\terme{surjective}{Surjective}",
-                  "text": "chaque $y$ de $F$ a \\blank[t20]{au moins} un antécédent"
+                  "text": "chaque $y$ de $F$ a \\blank[t24]{au moins} un antécédent"
                 }
               ]
             },
             {
               "t": "eq",
-              "text": "$f$ injective $\\iff(\\forall(x,x')\\in E^2)\\ \\big(f(x)=f(x')\\Rightarrow\\blank[t21]{x=x'}\\big)$",
+              "text": "$f$ injective $\\iff(\\forall(x,x')\\in E^2)\\ \\big(f(x)=f(x')\\Rightarrow\\blank[t25]{x=x'}\\big)$",
               "encadre": true
             },
             {
               "t": "eq",
-              "text": "$f$ surjective $\\iff(\\forall y\\in F)(\\blank[t22]{\\exists}\\,x\\in E)\\ y=f(x)\\iff f(E)=\\blank[t23]{F}$",
+              "text": "$f$ surjective $\\iff(\\forall y\\in F)(\\blank[t26]{\\exists}\\,x\\in E)\\ y=f(x)\\iff f(E)=\\blank[t27]{F}$",
               "encadre": true
             }
           ]
@@ -337,8 +399,8 @@
               "t": "ol",
               "items": [
                 "Injective : supposer $f(x)=f(x')$ et arriver à $x=x'$.",
-                "Non injective : donner deux nombres différents qui ont la même \\blank[t24]{image}.",
-                "Surjective : résoudre $f(x)=y$ pour tout $y$ de l’ensemble d’\\blank[t25]{arrivée}.",
+                "Non injective : donner deux nombres différents qui ont la même \\blank[t28]{image}.",
+                "Surjective : résoudre $f(x)=y$ pour tout $y$ de l’ensemble d’\\blank[t29]{arrivée}.",
                 "Non surjective : donner un $y$ sans antécédent."
               ]
             }
@@ -349,7 +411,17 @@
           "title": "Attention",
           "titleAr": "انتبه",
           "body": [
-            "La règle ne suffit pas. $x\\mapsto x^2$ n’est pas injective sur $\\mathbb R$, mais elle l’est sur $\\blank[t26]{\\mathbb R^+}$."
+            "La règle ne suffit pas : les ensembles de départ et d’arrivée comptent aussi.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "restreindre",
+              "recit": true,
+              "aspect": 0.9531,
+              "legend": "Peut-on rendre $x\\mapsto x^2$ injective et surjective ?",
+              "alt": "On retire les départs négatifs, puis les arrivées négatives"
+            },
+            "$x\\mapsto x^2$ n’est pas injective sur $\\mathbb R$, mais elle l’est sur $\\blank[t30]{\\mathbb R^+}$."
           ]
         },
         {
@@ -363,21 +435,30 @@
               "q": 0,
               "titre": "Isoler $x$",
               "body": [
-                "$f(x)=2+\\dfrac{\\blank[t27]{3}}{x-1}$."
+                "$f(x)=2+\\dfrac{\\blank[t31]{3}}{x-1}$."
               ]
             },
             {
               "q": 0,
               "titre": "Tester l’injectivité",
               "body": [
-                "$f(x)=f(x')\\Rightarrow\\dfrac3{x-1}=\\dfrac3{x'-1}\\Rightarrow\\blank[t28]{x=x'}$. Donc $f$ est injective."
+                "$f(x)=f(x')\\Rightarrow\\dfrac3{x-1}=\\dfrac3{x'-1}\\Rightarrow\\blank[t32]{x=x'}$. Donc $f$ est injective."
               ]
             },
             {
               "q": 0,
               "titre": "Chercher une valeur jamais atteinte",
               "body": [
-                "$\\dfrac3{x-1}\\ne0$, donc $f(x)\\ne\\blank[t29]{2}$ : le nombre $2$ n’a pas d’antécédent. $f$ n’est pas surjective."
+                {
+                  "t": "figure",
+                  "kind": "tikz",
+                  "ref": "asymptote",
+                  "aspect": 0.982,
+                  "alt": "Les deux branches de la courbe restent de part et d’autre de la droite y=2",
+                  "caption": "La courbe s’approche de la hauteur $2$ sans la toucher",
+                  "width": "85%"
+                },
+                "$\\dfrac3{x-1}\\ne0$, donc $f(x)\\ne\\blank[t33]{2}$ : le nombre $2$ n’a pas d’antécédent. $f$ n’est pas surjective."
               ]
             }
           ]
@@ -393,14 +474,29 @@
               "q": 0,
               "titre": "Essayer de petites valeurs",
               "body": [
-                "$f(2,0)=2$ et $f(0,\\blank[t30]{1})=2$ : $f$ n’est pas injective."
+                "$f(2,0)=2$ et $f(0,\\blank[t34]{1})=2$ : $f$ n’est pas injective."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Regarder tous les couples",
+              "body": [
+                {
+                  "t": "figure",
+                  "kind": "tikz",
+                  "ref": "lignes",
+                  "aspect": 1.46,
+                  "alt": "Une grille de points ; les points d’une même ligne donnent la même valeur",
+                  "caption": "Sur une même ligne, tous les couples ont la même image",
+                  "width": "85%"
+                }
               ]
             },
             {
               "q": 0,
               "titre": "Donner un antécédent à chaque entier",
               "body": [
-                "Pour tout $m\\in\\mathbb N$, $f(\\blank[t31]{m},0)=m$ : $f$ est surjective."
+                "Pour tout $m\\in\\mathbb N$, $f(\\blank[t35]{m},0)=m$ : $f$ est surjective."
               ]
             }
           ]
@@ -416,7 +512,16 @@
         {
           "type": "idee",
           "body": [
-            "Coder un message n’a d’intérêt que si l’on peut le décoder. Il faut pouvoir retourner chaque flèche."
+            "Coder un message n’a d’intérêt que si l’on peut le décoder. Il faut pouvoir retourner chaque flèche.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "retourner",
+              "recit": true,
+              "aspect": 2.2391,
+              "legend": "Peut-on retourner toutes les flèches ?",
+              "alt": "Deux diagrammes de flèches : à gauche le retour est unique, à droite deux flèches partent du même point"
+            }
           ]
         },
         {
@@ -424,11 +529,19 @@
           "title": "Bijection",
           "titleAr": "التقابل",
           "body": [
-            "$f$ est \\terme{bijective}{bijective} si elle est injective \\blank[t32]{et} surjective. Chaque $y$ de $F$ a alors \\blank[t33]{un seul} antécédent, noté $f^{-1}(y)$.",
+            "$f$ est \\terme{bijective}{bijective} si elle est injective \\blank[t36]{et} surjective. Chaque $y$ de $F$ a alors \\blank[t37]{un seul} antécédent, noté $f^{-1}(y)$.",
             {
               "t": "eq",
-              "text": "$y=f(x)\\iff x=\\blank[t34]{f^{-1}(y)}\\qquad(x\\in E,\\ y\\in F)$",
+              "text": "$y=f(x)\\iff x=\\blank[t38]{f^{-1}(y)}\\qquad(x\\in E,\\ y\\in F)$",
               "encadre": true
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "trois",
+              "aspect": 2.3654,
+              "alt": "Trois diagrammes de flèches, dans l’ordre : injective, surjective, bijective",
+              "caption": "À l’arrivée : au plus une flèche, au moins une flèche, une seule flèche"
             },
             {
               "t": "figure",
@@ -438,7 +551,7 @@
               "alt": "La parabole et la courbe de la racine carrée, symétriques par rapport à la droite y=x",
               "caption": "Le point $M'$ s’obtient en échangeant les coordonnées de $M$"
             },
-            "Dans un repère orthonormé, les deux courbes sont symétriques par rapport à la droite $\\blank[t35]{y=x}$."
+            "Dans un repère orthonormé, les deux courbes sont symétriques par rapport à la droite $\\blank[t39]{y=x}$."
           ]
         },
         {
@@ -450,8 +563,8 @@
               "t": "ol",
               "items": [
                 "Prendre $y$ quelconque dans l’ensemble d’arrivée $F$.",
-                "Résoudre $f(x)=y$ d’inconnue $x$ \\blank[t36]{dans $E$}.",
-                "S’il y a une solution \\blank[t37]{unique}, $f$ est bijective et cette solution est $f^{-1}(y)$."
+                "Résoudre $f(x)=y$ d’inconnue $x$ \\blank[t40]{dans $E$}.",
+                "S’il y a une solution \\blank[t41]{unique}, $f$ est bijective et cette solution est $f^{-1}(y)$."
               ]
             }
           ]
@@ -461,7 +574,7 @@
           "title": "Attention",
           "titleAr": "انتبه",
           "body": [
-            "$f^{-1}(x)$ n’est pas $\\dfrac1{f(x)}$. La réciproque de $x\\mapsto2x$ est $x\\mapsto\\blank[t38]{\\dfrac x2}$."
+            "$f^{-1}(x)$ n’est pas $\\dfrac1{f(x)}$. La réciproque de $x\\mapsto2x$ est $x\\mapsto\\blank[t42]{\\dfrac x2}$."
           ]
         },
         {
@@ -475,14 +588,14 @@
               "q": 0,
               "titre": "Résoudre $f(x)=y$",
               "body": [
-                "$(x-1)^2=\\blank[t39]{y+1}$, avec $y+1\\ge0$ et $x-1\\ge0$."
+                "$(x-1)^2=\\blank[t43]{y+1}$, avec $y+1\\ge0$ et $x-1\\ge0$."
               ]
             },
             {
               "q": 0,
               "titre": "Garder la seule solution possible",
               "body": [
-                "$x-1=\\blank[t40]{\\sqrt{y+1}}$ : une solution, et une seule, dans $[1\\,;+\\infty[$."
+                "$x-1=\\blank[t44]{\\sqrt{y+1}}$ : une solution, et une seule, dans $[1\\,;+\\infty[$."
               ]
             },
             {
@@ -523,16 +636,16 @@
               "kind": "tikz",
               "ref": "machines",
               "recit": true,
-              "aspect": 3.2258,
-              "legend": "Que donne « $f$ puis $g$ » ?",
-              "alt": "La sortie de la machine f entre dans la machine g ; l’ordre change le résultat"
+              "aspect": 2.4286,
+              "legend": "L’ordre des machines compte-t-il ?",
+              "alt": "Le nombre 2 passe dans f puis g et donne 9 ; dans g puis f il donne 5"
             },
             {
               "t": "eq",
-              "text": "$(g\\circ f)(x)=g(\\blank[t41]{f(x)})$",
+              "text": "$(g\\circ f)(x)=g(\\blank[t45]{f(x)})$",
               "encadre": true
             },
-            "En général $g\\circ f\\blank[t42]{\\ne}f\\circ g$. Mais $h\\circ(g\\circ f)=(h\\circ g)\\circ f$."
+            "En général $g\\circ f\\blank[t46]{\\ne}f\\circ g$. Mais $h\\circ(g\\circ f)=(h\\circ g)\\circ f$."
           ]
         },
         {
@@ -545,15 +658,24 @@
               "items": [
                 {
                   "label": "$f:E\\to F$ bijective",
-                  "text": "$f^{-1}\\circ f=\\mathrm{Id}_E$ et $f\\circ f^{-1}=\\blank[t43]{\\mathrm{Id}_F}$"
+                  "text": "$f^{-1}\\circ f=\\mathrm{Id}_E$ et $f\\circ f^{-1}=\\blank[t47]{\\mathrm{Id}_F}$"
                 },
                 {
                   "label": "$f$ et $g$ bijectives",
-                  "text": "$(g\\circ f)^{-1}=\\blank[t44]{f^{-1}\\circ g^{-1}}$"
+                  "text": "$(g\\circ f)^{-1}=\\blank[t48]{f^{-1}\\circ g^{-1}}$"
                 }
               ]
             },
-            "On enlève d’abord ce que l’on a mis en dernier."
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "enlever",
+              "recit": true,
+              "aspect": 2.0444,
+              "legend": "Comment revenir en arrière ?",
+              "alt": "L’aller passe par f puis g ; le retour défait g puis f"
+            },
+            "On enlève d’abord ce que l’on a mis en \\blank[t49]{dernier}."
           ]
         },
         {
@@ -561,7 +683,7 @@
           "title": "Décomposer une application",
           "titleAr": "تفكيك تطبيق",
           "body": [
-            "$h(x)=\\sqrt{x^2+1}$ s’écrit $g\\circ f$, avec $f(x)=x^2+1$ et $g(x)=\\blank[t45]{\\sqrt x}$. On lit les opérations dans l’ordre du calcul."
+            "$h(x)=\\sqrt{x^2+1}$ s’écrit $g\\circ f$, avec $f(x)=x^2+1$ et $g(x)=\\blank[t50]{\\sqrt x}$. On lit les opérations dans l’ordre du calcul."
           ]
         },
         {
@@ -573,6 +695,21 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Voir l’idée sur un dessin",
+              "body": [
+                {
+                  "t": "figure",
+                  "kind": "tikz",
+                  "ref": "confondus",
+                  "recit": true,
+                  "aspect": 2.0444,
+                  "legend": "Que se passe-t-il si $f$ confond $x$ et $x'$ ?",
+                  "alt": "Deux flèches arrivent au même point de F, d’où part une seule flèche vers G"
+                }
+              ]
+            },
+            {
+              "q": 0,
               "titre": "Supposer que deux images sont égales",
               "body": [
                 "Soient $x$, $x'$ dans $E$ avec $f(x)=f(x')$."
@@ -582,8 +719,8 @@
               "q": 0,
               "titre": "Appliquer $g$, puis utiliser l’hypothèse",
               "body": [
-                "$g(f(x))=\\blank[t46]{g(f(x'))}$, donc $(g\\circ f)(x)=(g\\circ f)(x')$.",
-                "$g\\circ f$ est injective, donc $\\blank[t47]{x=x'}$."
+                "$g(f(x))=\\blank[t51]{g(f(x'))}$, donc $(g\\circ f)(x)=(g\\circ f)(x')$.",
+                "$g\\circ f$ est injective, donc $\\blank[t52]{x=x'}$."
               ]
             }
           ]
@@ -599,14 +736,14 @@
               "q": 0,
               "titre": "Trouver un antécédent de $y$",
               "body": [
-                "$f(f(y))=y$, donc $\\blank[t48]{f(y)}$ est un antécédent de $y$."
+                "$f(f(y))=y$, donc $\\blank[t53]{f(y)}$ est un antécédent de $y$."
               ]
             },
             {
               "q": 0,
               "titre": "Montrer qu’il est unique",
               "body": [
-                "Si $f(x)=y$, on applique $f$ : $x=f(f(x))=\\blank[t49]{f(y)}$."
+                "Si $f(x)=y$, on applique $f$ : $x=f(f(x))=\\blank[t54]{f(y)}$."
               ]
             },
             {

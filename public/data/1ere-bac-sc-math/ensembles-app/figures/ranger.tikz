@@ -1,0 +1,78 @@
+%! description {Les nombres de 1 à 12 se rangent : les pairs à gauche, les multiples de 3 à droite, 6 et 12 au milieu}
+%! vue -3.9:3.9 -2.7:3.1
+% etape {$A$ : les nombres pairs. $B$ : les multiples de $3$.} : u=0, v=0, w=0 | 0.5s
+% etape {$2$, $4$, $8$ et $10$ sont seulement pairs.} : u=1 1.4s
+% etape {$3$ et $9$ sont seulement multiples de $3$.} : v=1 1.4s
+% etape {$6$ et $12$ sont les deux à la fois.} : w=1 1.4s
+% bilan {$1$, $5$, $7$ et $11$ restent dehors.} : anA=1 1.2s
+\pgfmathsetmacro{\caA}{-2.85+0.95*\u}
+\pgfmathsetmacro{\caB}{2.35+(-1.95)*\u}
+\pgfmathsetmacro{\caC}{-2.3+4*\v}
+\pgfmathsetmacro{\caD}{2.35+(-2.05)*\v}
+\pgfmathsetmacro{\caE}{-1.75+(-0.35)*\u}
+\pgfmathsetmacro{\caF}{2.35+(-2.95)*\u}
+\pgfmathsetmacro{\caG}{-0.65+0.65*\w}
+\pgfmathsetmacro{\caH}{2.35+(-2.25)*\w}
+\pgfmathsetmacro{\caI}{0.45+(-1.95)*\u}
+\pgfmathsetmacro{\caJ}{2.35+(-3.65)*\u}
+\pgfmathsetmacro{\caK}{1+0.8*\v}
+\pgfmathsetmacro{\caL}{2.35+(-3.25)*\v}
+\pgfmathsetmacro{\caM}{1.72+(-3.02)*\u}
+\pgfmathsetmacro{\caN}{2.35+(-1.55)*\u}
+\pgfmathsetmacro{\caO}{3.08+(-3.08)*\w}
+\pgfmathsetmacro{\caP}{2.35+(-3.15)*\w}
+\draw[gray,thick] (-3.7,-2.5) -- (3.7,-2.5) -- (3.7,2.9) -- (-3.7,2.9) -- cycle;
+\draw[blue,very thick] (-1.05,-0.3) circle (1.8);
+\draw[orange,very thick] (1.05,-0.3) circle (1.8);
+\draw[orange,thick,trace=\anA] (-3.6,2.05) -- (-3.2,2.05) -- (-3.2,2.65) -- (-3.6,2.65) -- cycle;
+\draw[orange,thick,trace=\anA] (-1.4,2.05) -- (-1,2.05) -- (-1,2.65) -- (-1.4,2.65) -- cycle;
+\draw[orange,thick,trace=\anA] (-0.3,2.05) -- (0.1,2.05) -- (0.1,2.65) -- (-0.3,2.65) -- cycle;
+\draw[orange,thick,trace=\anA] (2.11,2.05) -- (2.69,2.05) -- (2.69,2.65) -- (2.11,2.65) -- cycle;
+\node[black] at (3.35,-2.1) {$E$};
+\node[blue] at (-2.9,0.9) {$A$};
+\node[orange] at (2.9,0.9) {$B$};
+\node[black] at (-3.4,2.35) {$1$};
+\node[black] at (\caA,\caB) {$2$};
+\node[black] at (\caC,\caD) {$3$};
+\node[black] at (\caE,\caF) {$4$};
+\node[black] at (-1.2,2.35) {$5$};
+\node[black] at (\caG,\caH) {$6$};
+\node[black] at (-0.1,2.35) {$7$};
+\node[black] at (\caI,\caJ) {$8$};
+\node[black] at (\caK,\caL) {$9$};
+\node[black] at (\caM,\caN) {$10$};
+\node[black] at (2.4,2.35) {$11$};
+\node[black] at (\caO,\caP) {$12$};
+%~ titre "Les nombres de 1 à 12 se rangent : les pairs à gauche, les multiples de 3 à droite, 6 et 12 au milieu"
+%~ vue -3.9..3.9, -2.7..3.1
+%~ u = 0
+%~ v = 0
+%~ w = 0
+%~ trace rectangle((-3.7, -2.5), (3.7, 2.9)) en gris
+%~ trace cercle((-1.05, -0.3), 1.8) en bleu épais
+%~ trace cercle((1.05, -0.3), 1.8) en orange épais
+%~ écris "$E$" en (3.35, -2.1)
+%~ écris "$A$" en (-2.9, 0.9) en bleu
+%~ écris "$B$" en (2.9, 0.9) en orange
+%~ écris "$1$" en (-3.4, 2.35)
+%~ écris "$2$" en (-2.85 + u*(0.95), 2.35 + u*(-1.95))
+%~ écris "$3$" en (-2.3 + v*(4.0), 2.35 + v*(-2.05))
+%~ écris "$4$" en (-1.75 + u*(-0.35), 2.35 + u*(-2.95))
+%~ écris "$5$" en (-1.2, 2.35)
+%~ écris "$6$" en (-0.65 + w*(0.65), 2.35 + w*(-2.25))
+%~ écris "$7$" en (-0.1, 2.35)
+%~ écris "$8$" en (0.45 + u*(-1.95), 2.35 + u*(-3.65))
+%~ écris "$9$" en (1.0 + v*(0.8), 2.35 + v*(-3.25))
+%~ écris "$10$" en (1.72 + u*(-3.02), 2.35 + u*(-1.55))
+%~ écris "$11$" en (2.4, 2.35)
+%~ écris "$12$" en (3.08 + w*(-3.08), 2.35 + w*(-3.15))
+%~ étape "$A$ : les nombres pairs. $B$ : les multiples de $3$." :
+%~     attends 0.5 s
+%~ étape "$2$, $4$, $8$ et $10$ sont seulement pairs." :
+%~     u vers 1 pendant 1.4 s
+%~ étape "$3$ et $9$ sont seulement multiples de $3$." :
+%~     v vers 1 pendant 1.4 s
+%~ étape "$6$ et $12$ sont les deux à la fois." :
+%~     w vers 1 pendant 1.4 s
+%~ bilan "$1$, $5$, $7$ et $11$ restent dehors." :
+%~     trace rectangle((-3.6, 2.05), (-3.2, 2.65)), rectangle((-1.4, 2.05), (-1.0, 2.65)), rectangle((-0.3, 2.05), (0.1, 2.65)), rectangle((2.11, 2.05), (2.69, 2.65)) en orange

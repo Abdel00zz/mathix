@@ -346,8 +346,20 @@ impl Dessin {
                 l.extend(Self::opacite(&op));
                 let mut o = opts.clone();
                 if *avance && let Some(q) = &e.avance { if !o.is_empty() { o.push(','); } o.push_str(&format!("avance=\\{q}")); }
+                /* une zone prend la couleur demandée et passe sous les traits */
+                let zone = matches!(&**cmd, "region" | "venn");
+                if zone && let Some(t) = a.rempli.clone().flatten().or_else(|| a.couleur.clone()) {
+                    if !o.is_empty() { o.push(','); }
+                    o.push_str(&if t.contains('!') { format!("fill={t}") } else { format!("fill={t}!18") });
+                }
+                if &**cmd == "implicite" {
+                    for x in [a.couleur.as_deref(), a.trait_].into_iter().flatten() {
+                        if !o.is_empty() { o.push(','); }
+                        o.push_str(x);
+                    }
+                }
                 let corps = format!("\\{cmd}{}{args}", if o.is_empty() { String::new() } else { format!("[{o}]") });
-                pousse(self, 2, if l.is_empty() { corps } else { format!("\\begin{{scope}}[{}]\n{corps}\n\\end{{scope}}", l.join(",")) });
+                pousse(self, if zone { 0 } else { 2 }, if l.is_empty() { corps } else { format!("\\begin{{scope}}[{}]\n{corps}\n\\end{{scope}}", l.join(",")) });
                 return;
             }
             Obj::Cote(p, q, t) => {

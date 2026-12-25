@@ -10,8 +10,8 @@
   },
   "accueil": {
     "intro": [
-      "Chaque code QR de billet doit désigner une seule personne. Si deux billets ont le même code, quelqu’un reste dehors.",
-      "Ranger des objets, relier deux collections, savoir si l’on peut revenir en arrière : ce sont les idées de ce chapitre, et celles des bases de données."
+      "Un contrôleur scanne ton billet. Le code est-il dans la liste des billets vendus ? Est-il aussi dans la liste des billets déjà utilisés ?",
+      "Ranger, croiser et comparer des listes : c’est le travail des ensembles."
     ],
     "portrait": {
       "photo": true,
@@ -91,6 +91,14 @@
           "titleAr": "التضمن والتساوي",
           "body": [
             {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "inclusion",
+              "aspect": 2.3077,
+              "alt": "À gauche A est à l’intérieur de B ; à droite un point de A est en dehors de B",
+              "caption": "Un seul élément de $A$ hors de $B$ suffit pour dire non"
+            },
+            {
               "t": "eq",
               "text": "$A\\subset B\\iff(\\forall x\\in E)\\ (x\\in A\\ \\blank[t2]{\\Rightarrow}\\ x\\in B)$",
               "encadre": true
@@ -99,6 +107,15 @@
               "t": "eq",
               "text": "$A=B\\iff(A\\subset B\\text{ et }\\blank[t3]{B\\subset A})$",
               "encadre": true
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "nombres",
+              "aspect": 1.7692,
+              "alt": "Cinq ovales emboîtés : N, Z, D, Q et R",
+              "caption": "Chaque ensemble de nombres est contenu dans le suivant",
+              "width": "85%"
             }
           ]
         },
@@ -187,7 +204,56 @@
               "q": 2,
               "titre": "Chercher un élément qui manque",
               "body": [
+                {
+                  "t": "figure",
+                  "kind": "tikz",
+                  "ref": "multiples",
+                  "aspect": 3.2059,
+                  "alt": "Les multiples de trois sur une ligne, les nombres 6k+3 dessous : un sur deux manque",
+                  "caption": "$6$ et $12$ n’ont pas de point orange dessous"
+                },
                 "$6$ est un multiple de $3$, mais $6=6k+3$ donne $k=\\blank[t12]{\\dfrac12}$. Il n’y a pas égalité."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{ecrire}{Écrire} en extension $\\mathcal P(\\{1,2\\})$.",
+                "Un ensemble $E$ a $64$ parties. Combien a-t-il d’éléments ?"
+              ]
+            }
+          ],
+          "but": "لا ننسى المجموعة الفارغة والمجموعة نفسها.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Lister par taille",
+              "body": [
+                "Aucun élément : $\\varnothing$. Un élément : $\\{1\\}$ et $\\{2\\}$. Deux éléments : l’ensemble entier.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\mathcal P(\\{1,2\\})=\\{\\blank[t13]{\\varnothing}\\,;\\{1\\}\\,;\\{2\\}\\,;\\{1,2\\}\\}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Écrire une puissance de $2$",
+              "body": [
+                "$2^n=64=2^{\\blank[t14]{6}}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$E$ a $6$ éléments."
+                  ]
+                }
               ]
             }
           ]
@@ -203,7 +269,16 @@
         {
           "type": "idee",
           "body": [
-            "« Comique et marocain », « comique ou marocain », « comique mais pas récent » : trois recherches, trois opérations."
+            "On range les nombres de $1$ à $12$ : les pairs dans $A$, les multiples de $3$ dans $B$. Où mettre $6$ ?",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "ranger",
+              "recit": true,
+              "aspect": 1.3448,
+              "legend": "Où va chaque nombre ?",
+              "alt": "Les nombres de 1 à 12 glissent un par un dans deux cercles qui se coupent"
+            }
           ]
         },
         {
@@ -224,23 +299,59 @@
               "items": [
                 {
                   "label": "$x\\in A\\cap B$",
-                  "text": "$x\\in A$ \\blank[t13]{et} $x\\in B$"
+                  "text": "$x\\in A$ \\blank[t15]{et} $x\\in B$"
                 },
                 {
                   "label": "$x\\in A\\cup B$",
-                  "text": "$x\\in A$ \\blank[t14]{ou} $x\\in B$"
+                  "text": "$x\\in A$ \\blank[t16]{ou} $x\\in B$"
                 },
                 {
                   "label": "$x\\in A\\setminus B$",
-                  "text": "$x\\in A$ et $x\\blank[t15]{\\notin}B$"
+                  "text": "$x\\in A$ et $x\\blank[t17]{\\notin}B$"
                 },
                 {
                   "label": "$A\\,\\Delta\\,B$",
-                  "text": "$(A\\setminus B)\\cup(\\blank[t16]{B\\setminus A})$"
+                  "text": "$(A\\setminus B)\\cup(\\blank[t18]{B\\setminus A})$"
                 }
               ]
             },
             "Le \\terme{complementaire}{complémentaire} de $A$ dans $E$ se note $C_E^A$ ou $\\overline A$ : c’est $E\\setminus A$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Dans $E=\\{1,2,\\dots,12\\}$, $A$ contient les nombres pairs et $B$ les multiples de $3$. \\mot{determiner}{Déterminer} $A\\cap B$, $A\\setminus B$, $A\\,\\Delta\\,B$ et $\\overline{A\\cup B}$."
+          ],
+          "but": "ننظر إلى الشكل ونقرأ كل منطقة على حدة.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Lire la partie commune",
+              "body": [
+                "Un nombre pair et multiple de $3$ est un multiple de $\\blank[t19]{6}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$A\\cap B=\\{6\\,;12\\}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Lire les autres zones",
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "$A\\setminus B=\\{2\\,;4\\,;8\\,;\\blank[t20]{10}\\}$",
+                    "$A\\,\\Delta\\,B=\\{2\\,;3\\,;4\\,;8\\,;\\blank[t21]{9}\\,;10\\}$",
+                    "$\\overline{A\\cup B}=\\{1\\,;5\\,;7\\,;\\blank[t22]{11}\\}$"
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -253,13 +364,13 @@
               "kind": "tikz",
               "ref": "morgan",
               "recit": true,
-              "aspect": 1.3913,
+              "aspect": 1.4545,
               "legend": "Que reste-t-il hors de la réunion ?",
-              "alt": "La réunion de A et B, puis tout ce qui est en dehors dans E"
+              "alt": "On colorie ce qui est hors de A, puis hors de B, et on garde ce qui a été colorié deux fois"
             },
             {
               "t": "eq",
-              "text": "$\\overline{A\\cup B}=\\overline A\\blank[t17]{\\cap}\\overline B\\qquad\\overline{A\\cap B}=\\overline A\\blank[t18]{\\cup}\\overline B$",
+              "text": "$\\overline{A\\cup B}=\\overline A\\blank[t23]{\\cap}\\overline B\\qquad\\overline{A\\cap B}=\\overline A\\blank[t24]{\\cup}\\overline B$",
               "encadre": true
             },
             "Ces lois traduisent la négation de « ou » et de « et »."
@@ -271,11 +382,20 @@
           "titleAr": "قواعد أخرى",
           "body": [
             {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "distributivite",
+              "recit": true,
+              "aspect": 1.2075,
+              "legend": "Que devient $A\\cap(B\\cup C)$ ?",
+              "alt": "La réunion de B et C, puis seulement sa partie dans A, faite de deux morceaux"
+            },
+            {
               "t": "lignes",
               "items": [
                 {
                   "label": "Distributivité",
-                  "text": "$A\\cap(B\\cup C)=(A\\cap B)\\cup(\\blank[t19]{A\\cap C})$"
+                  "text": "$A\\cap(B\\cup C)=(A\\cap B)\\cup(\\blank[t25]{A\\cap C})$"
                 },
                 {
                   "label": "Distributivité",
@@ -283,7 +403,7 @@
                 },
                 {
                   "label": "Différence",
-                  "text": "$A\\setminus B=A\\cap\\blank[t20]{\\overline B}$"
+                  "text": "$A\\setminus B=A\\cap\\blank[t26]{\\overline B}$"
                 }
               ]
             }
@@ -300,12 +420,21 @@
               "q": 0,
               "titre": "Placer les bornes dans l’ordre",
               "body": [
+                {
+                  "t": "figure",
+                  "kind": "tikz",
+                  "ref": "intervalles",
+                  "recit": true,
+                  "aspect": 1.7241,
+                  "legend": "Où les deux intervalles se superposent-ils ?",
+                  "alt": "Deux intervalles au-dessus d’une droite, puis leur partie commune et leur réunion en dessous"
+                },
                 "$-2<1<3<5$. La partie commune va de $1$ à $3$.",
                 {
                   "t": "ul",
                   "items": [
                     "$A\\cap B=\\left]1\\,;3\\right[$",
-                    "$A\\cup B=[-2\\,;\\blank[t21]{5}]$"
+                    "$A\\cup B=[-2\\,;\\blank[t27]{5}]$"
                   ]
                 }
               ]
@@ -317,8 +446,8 @@
                 {
                   "t": "ul",
                   "items": [
-                    "$A\\setminus B=[-2\\,;1\\blank[t22]{]}$, car $1\\notin B$.",
-                    "$\\overline A=\\left]-\\infty\\,;-2\\right[\\cup\\left[\\blank[t23]{3}\\,;+\\infty\\right[$"
+                    "$A\\setminus B=[-2\\,;1\\blank[t28]{]}$, car $1\\notin B$.",
+                    "$\\overline A=\\left]-\\infty\\,;-2\\right[\\cup\\left[\\blank[t29]{3}\\,;+\\infty\\right[$"
                   ]
                 }
               ]
@@ -353,7 +482,7 @@
                 },
                 {
                   "label": "Par un élément",
-                  "text": "on suit $x$ avec des \\blank[t24]{équivalences}"
+                  "text": "on suit $x$ avec des \\blank[t30]{équivalences}"
                 },
                 {
                   "label": "Par double inclusion",
@@ -369,8 +498,17 @@
           "titleAr": "أربع صيغ للعبارة $A\\subset B$",
           "body": [
             {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "dedans",
+              "aspect": 1.5,
+              "alt": "A est à l’intérieur de B ; on choisit une opération et la zone se colorie",
+              "caption": "Quand $A\\subset B$, choisissez une opération",
+              "width": "80%"
+            },
+            {
               "t": "eq",
-              "text": "$A\\subset B\\iff A\\cap B=\\blank[t25]{A}\\iff A\\cup B=\\blank[t26]{B}\\iff A\\setminus B=\\blank[t27]{\\varnothing}$",
+              "text": "$A\\subset B\\iff A\\cap B=\\blank[t31]{A}\\iff A\\cup B=\\blank[t32]{B}\\iff A\\setminus B=\\blank[t33]{\\varnothing}$",
               "encadre": true
             }
           ]
@@ -384,9 +522,24 @@
           "etapes": [
             {
               "q": 0,
+              "titre": "Voir l’idée sur un dessin",
+              "body": [
+                {
+                  "t": "figure",
+                  "kind": "tikz",
+                  "ref": "difference",
+                  "recit": true,
+                  "aspect": 1.2075,
+                  "legend": "Que reste-t-il après deux coupes ?",
+                  "alt": "On part de A, on enlève B, puis on enlève C"
+                }
+              ]
+            },
+            {
+              "q": 0,
               "titre": "Remplacer chaque différence",
               "body": [
-                "$(A\\setminus B)\\setminus C=(A\\cap\\overline B)\\cap\\blank[t28]{\\overline C}$."
+                "$(A\\setminus B)\\setminus C=(A\\cap\\overline B)\\cap\\blank[t34]{\\overline C}$."
               ]
             },
             {
@@ -406,7 +559,7 @@
                       "",
                       "",
                       "=",
-                      "A\\cap\\overline{\\blank[t29]{B\\cup C}}"
+                      "A\\blank[t35]{\\cap}\\overline{B\\cup C}"
                     ],
                     [
                       "",
@@ -434,8 +587,8 @@
                 {
                   "t": "ul",
                   "items": [
-                    "Si $x\\in A$ : $x\\in A\\cap B=A\\cap C$, donc $x\\in\\blank[t30]{C}$.",
-                    "Si $x\\notin A$ : $x\\in A\\cup B=A\\cup C$, et $x\\notin A$, donc $x\\in\\blank[t31]{C}$."
+                    "Si $x\\in A$ : $x\\in A\\cap B=A\\cap C$, donc $x\\in\\blank[t36]{C}$.",
+                    "Si $x\\notin A$ : $x\\in A\\cup B=A\\cup C$, et $x\\notin A$, donc $x\\in\\blank[t37]{C}$."
                   ]
                 }
               ]
@@ -445,6 +598,46 @@
               "titre": "Conclure par symétrie",
               "body": [
                 "Ainsi $B\\subset C$. Les hypothèses ne changent pas si l’on échange $B$ et $C$ : donc $C\\subset B$, et $B=C$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $A$ et $B$ deux parties de $E$. \\mot{montrer}{Montrer que} $A\\setminus(A\\setminus B)=A\\cap B$."
+          ],
+          "but": "نستعمل قانون مورغان ثم التوزيعية.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Remplacer la différence intérieure",
+              "body": [
+                "$A\\setminus(A\\setminus B)=A\\cap\\overline{A\\cap\\overline B}=A\\cap(\\overline A\\blank[t38]{\\cup}B)$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Distribuer",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "A\\cap(\\overline A\\cup B)",
+                      "=",
+                      "(\\blank[t39]{A\\cap\\overline A})\\cup(A\\cap B)"
+                    ]
+                  ]
+                },
+                "Le premier morceau est \\blank[t40]{vide}.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$A\\setminus(A\\setminus B)=A\\cap B$"
+                  ]
+                }
               ]
             }
           ]
@@ -479,10 +672,19 @@
             },
             {
               "t": "eq",
-              "text": "$A\\times B=\\{(x,y)\\ /\\ x\\in A\\text{ \\blank[t32]{et} }y\\in B\\}$",
+              "text": "$A\\times B=\\{(x,y)\\ /\\ x\\in A\\text{ \\blank[t41]{et} }y\\in B\\}$",
               "encadre": true
             },
-            "Dans un \\terme{couple}{couple}, l’ordre compte : $(x,y)=(x',y')\\iff(x=x'\\text{ et }\\blank[t33]{y=y'})$. On note $A^2=A\\times A$."
+            "Dans un \\terme{couple}{couple}, l’ordre compte : $(x,y)=(x',y')\\iff(x=x'\\text{ et }\\blank[t42]{y=y'})$. On note $A^2=A\\times A$.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "rectangle",
+              "aspect": 1.2955,
+              "alt": "Un intervalle sur chaque axe, et le rectangle plein qu’ils forment",
+              "caption": "Avec deux intervalles, le produit est un rectangle plein",
+              "width": "85%"
+            }
           ]
         },
         {
@@ -490,7 +692,7 @@
           "title": "Attention",
           "titleAr": "انتبه",
           "body": [
-            "$(1,2)\\ne(2,1)$, mais $\\{1,2\\}\\blank[t34]{=}\\{2,1\\}$."
+            "$(1,2)\\ne(2,1)$, mais $\\{1,2\\}\\blank[t43]{=}\\{2,1\\}$."
           ]
         },
         {
@@ -514,8 +716,8 @@
                 {
                   "t": "ul",
                   "items": [
-                    "$x-y=1$ et $x+y=\\blank[t35]{15}$ : $x=8$, $y=7$.",
-                    "$x-y=3$ et $x+y=\\blank[t36]{5}$ : $x=4$, $y=\\blank[t37]{1}$."
+                    "$x-y=1$ et $x+y=\\blank[t44]{15}$ : $x=8$, $y=7$.",
+                    "$x-y=3$ et $x+y=\\blank[t45]{5}$ : $x=4$, $y=\\blank[t46]{1}$."
                   ]
                 },
                 {
@@ -539,21 +741,30 @@
               "q": 0,
               "titre": "Chercher une condition nécessaire",
               "body": [
-                "Si $X$ est solution, alors $A\\subset A\\cup X=B$. Donc si $A\\not\\subset B$, il n’y a \\blank[t38]{aucune} solution."
+                "Si $X$ est solution, alors $A\\subset A\\cup X=B$. Donc si $A\\not\\subset B$, il n’y a \\blank[t47]{aucune} solution."
               ]
             },
             {
               "q": 0,
               "titre": "Supposer $A\\subset B$ et décrire $X$",
               "body": [
-                "$X$ doit contenir ce qui manque : $\\blank[t39]{B\\setminus A}\\subset X\\subset B$."
+                "$X$ doit contenir ce qui manque : $\\blank[t48]{B\\setminus A}\\subset X\\subset B$.",
+                {
+                  "t": "figure",
+                  "kind": "tikz",
+                  "ref": "equation",
+                  "aspect": 1.561,
+                  "alt": "A est dans B ; la couronne autour de A est obligatoire, l’intérieur de A est au choix",
+                  "caption": "$X$ contient la couronne, plus ce que l’on veut dans $A$",
+                  "width": "85%"
+                }
               ]
             },
             {
               "q": 0,
               "titre": "Vérifier",
               "body": [
-                "On peut ajouter une partie quelconque de $A$. Les solutions sont $X=(B\\setminus A)\\cup Z$, avec $Z\\in\\mathcal P(\\blank[t40]{A})$."
+                "On peut ajouter une partie quelconque de $A$. Les solutions sont $X=(B\\setminus A)\\cup Z$, avec $Z\\in\\mathcal P(\\blank[t49]{A})$."
               ]
             }
           ]

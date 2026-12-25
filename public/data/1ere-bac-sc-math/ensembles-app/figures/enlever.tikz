@@ -1,0 +1,41 @@
+%! description {À l'aller f puis g ; au retour on défait d'abord g, puis f}
+%! vue -0.8:8.4 -1.9:2.6
+% etape {Aller : d'abord $f$.} :  | anA=1 1.2s | anB=1 1s
+% etape {Puis $g$ : on arrive à $z=g(f(x))$.} : anC=1 1.2s | anD=1 1s
+% etape {Retour : on défait $g$ en premier.} : anE=1 1.2s | anF=1 1s
+% bilan {Puis on défait $f$ : $(g\circ f)^{-1}=f^{-1}\circ g^{-1}$.} : anG=1 1.2s | anH=1 1s
+\draw[gray,thick] (0,0) circle (0.62);
+\draw[gray,thick] (3.8,0) circle (0.62);
+\draw[gray,thick] (7.6,0) circle (0.62);
+\draw[blue,thick,trace=\anA,->] (0.6,0.6) -- (3.2,0.6);
+\draw[orange,thick,trace=\anC,->] (4.4,0.6) -- (7,0.6);
+\draw[orange,thick,trace=\anE,->] (7,-0.6) -- (4.4,-0.6);
+\draw[blue,thick,trace=\anG,->] (3.2,-0.6) -- (0.6,-0.6);
+\node[black] at (0,0) {$x$};
+\node[black] at (3.8,0) {$f(x)$};
+\node[black] at (7.6,0) {$z$};
+\node[blue,ecris=\anB] at (1.9,1.05) {$f$};
+\node[orange,ecris=\anD] at (5.7,1.05) {$g$};
+\node[orange,ecris=\anF] at (5.7,-1.1) {$g^{-1}$};
+\node[blue,ecris=\anH] at (1.9,-1.1) {$f^{-1}$};
+%~ titre "À l'aller f puis g ; au retour on défait d'abord g, puis f"
+%~ vue -0.8..8.4, -1.9..2.6
+%~ x = 0
+%~ y = 0.35
+%~ pour k de 0 à 2 :
+%~     trace cercle((3.8*k, 0), 0.62) en gris
+%~ écris "$x$" en (0, 0)
+%~ écris "$f(x)$" en (3.8, 0)
+%~ écris "$z$" en (7.6, 0)
+%~ étape "Aller : d'abord $f$." :
+%~     trace vecteur((0.6, 0.6), (3.2, 0.6)) en bleu
+%~     écris "$f$" en (1.9, 1.05) en bleu
+%~ étape "Puis $g$ : on arrive à $z=g(f(x))$." :
+%~     trace vecteur((4.4, 0.6), (7, 0.6)) en orange
+%~     écris "$g$" en (5.7, 1.05) en orange
+%~ étape "Retour : on défait $g$ en premier." :
+%~     trace vecteur((7, -0.6), (4.4, -0.6)) en orange
+%~     écris "$g^{-1}$" en (5.7, -1.1) en orange
+%~ bilan "Puis on défait $f$ : $(g\circ f)^{-1}=f^{-1}\circ g^{-1}$." :
+%~     trace vecteur((3.2, -0.6), (0.6, -0.6)) en bleu
+%~     écris "$f^{-1}$" en (1.9, -1.1) en bleu
