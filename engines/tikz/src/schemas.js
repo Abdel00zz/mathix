@@ -5,15 +5,18 @@ import { ALGEBRE } from './algebre.js';
 import { ETUDES } from './etudes.js';
 import { SCENES } from './scenes.js';
 import { PEDAGOGIE } from './pedagogie.js';
+import { MOUVEMENT } from './mouvement.js';
+import { PHYSIQUE } from './physique.js';
 import { N, etape } from './outils-schemas.js';
-import { analyse, options, coupe, nu, groupe } from './lecture.js';
+import { analyse, options, coupe, nu, groupe, coordonnee } from './lecture.js';
+import { inv, ap } from './geometrie.js';
 
 const par = s => { s = s.trim(); return s[0] === '(' ? s : `(${s})`; };
 
 /** Trie les options : celles du schéma d'un côté, le style TikZ de l'autre. */
 class Schema {
   constructor(it, c, e, env, propres) {
-    this.it = it; this.env = env; this.a = c.a; this.n = c.n; this.O = {}; const reste = [];
+    this.it = it; this.e = e; this.env = env; this.a = c.a; this.n = c.n; this.O = {}; const reste = [];
     for (const [k, x] of options(it.subst(c.o, env))) if (propres.includes(k)) this.O[k] = x; else reste.push(x === true ? k : `${k}={${x}}`);
     this.style = reste.join(','); this.plus = this.style ? ',' + this.style : ''; this.u = it.px / it.k; /* 1 pt de texte, en cm */
   }
@@ -22,6 +25,11 @@ class Schema {
   opt(k, d) { const x = this.O[k]; return x === undefined || x === true ? d : this.num(x); }
   txt(k, d = '') { const x = this.O[k]; return x === undefined ? d : x === true ? d : x; }
   bornes(s, pas) { const q = coupe(s, ':').map(z => this.num(z)); if (q.length < 2 || q.some(z => !isFinite(z))) throw new ErreurTikz(`\\${this.n} : écrivez {début:fin:pas}`); const p = q[2] || pas; if (!(p > 0) || (q[1] - q[0]) / p > 400) throw new ErreurTikz(`\\${this.n} : pas incorrect`); return [q[0], q[1], p]; }
+  /** Un point, écrit (1,2), (A) ou A, dans l'unité du repère en cours. */
+  point(t) {
+    t = nu(t).trim(); const e = this.e, p = ap(inv(e.m), this.it.coord(coordonnee(t[0] === '(' ? t.slice(1, -1) : t), e, this.env).p), d = e.x[0] * e.y[1] - e.x[1] * e.y[0] || 1;
+    return [(p[0] * e.y[1] - p[1] * e.y[0]) / d, (p[1] * e.x[0] - p[0] * e.x[1]) / d];
+  }
   largeur(t) { return this.it.mesure(this.it.texte(t, this.env), { taille: this.it.police }).w / this.it.k; }
   suite([a, b, p]) { const L = []; for (let i = 0; a + i * p <= b + p * 1e-6; i++) L.push(N(a + i * p)); return L; }
 }
@@ -31,6 +39,8 @@ const S = {
   ...ETUDES,
   ...SCENES,
   ...PEDAGOGIE,
+  ...MOUVEMENT,
+  ...PHYSIQUE,
   droitegraduee: { o: ['nom', 'sans valeurs', 'marge'], f(s) {
     const B = s.bornes(s.arg(0), 1), m = s.opt('marge', 0.5), h = N(2.6 * s.u), L = s.suite(B);
     return `\\draw[->${s.plus}] (${N(B[0] - m)},0) -- (${N(B[1] + m)},0)${s.txt('nom') ? ` node[right] {${s.txt('nom')}}` : ''};
@@ -151,7 +161,7 @@ export const SCHEMAS = new Set(Object.keys(S));
 const memo = new Map();
 /** Le code TikZ d'un schéma, puis son programme (gardé tant que le texte ne change pas). `cases` : un tableau, dont les textes restent alignés. */
 export function schema(it, c, e, env) {
-  it.envC = env; const d = S[c.n], code = d.f(new Schema(it, c, e, env, d.o)); c.equivalent = { t: 'code', code };
+  it.envC = env; const d = S[c.n], s = new Schema(it, c, e, env, d.o), code = d.f(s); c.equivalent = { t: 'code', code: s.effet ?? code }; if (!code) return;
   let p = memo.get(code); if (!p) { p = analyse(code); if (memo.size > 80) memo.clear(); memo.set(code, p); }
   /* comme dans une boucle : rien n'est retenu instruction par instruction, le schéma entier l'est déjà */
   const l = it.ligne, k = it.cases; it.cases = k || d.cases; it.boucle++; try { it.bloc(p, e, env.enfant()); } finally { it.boucle--; it.ligne = l; it.cases = k; }

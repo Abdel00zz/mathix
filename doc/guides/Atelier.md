@@ -453,6 +453,79 @@ au sort une fois pour toutes : la figure ne tremble pas).
 \foreach \i in {1,...,40} \fill[blue!60] ({5*hasard(\i)},{3*hasard(\i,1)}) circle (2pt);
 ```
 
+### Physique : mouvements, forces, circuits, ondes, lumière
+
+**Un mouvement se calcule.** On donne le départ et l'équation ; le moteur la résout.
+
+```tikz
+%! description {Une masse au bout d'un ressort, et sa position au cours du temps}
+%! vue -.4:7.2 -3.4:1.3
+\mouvement{\t}{0:8}{x=1.4,v=0}{x'=\v,v'=-9*\x-.4*\v}
+\support{(0,-.6)}{(0,1)}
+\ressort{(0,0)}{({3.2+\x},0)}
+\draw[blue,thick] ({3.2+\x},-.4) rectangle ({4+\x},.4);
+\trajectoire{.4+.8*\t,-2.2+.8*\x}
+% etape {On lâche la masse.} : t=0 | t=8 8s ~ lineaire
+```
+
+| Partie | Ce qu'on écrit |
+|---|---|
+| `{\t}` | le nom du temps ; les étapes le font avancer (`t=8 8s ~ lineaire`) |
+| `{0:8}` | la durée étudiée |
+| `{x=1.4,v=0}` | les valeurs au départ |
+| `{x'=\v,v'=-9*\x-.4*\v}` | la dérivée de chaque grandeur |
+| `[chocs={\y<0 : y=0,v=-.8*\v}]` | facultatif : quand la condition devient vraie, de nouvelles valeurs |
+
+Une équation du second ordre s'écrit avec deux grandeurs : $x''=-9x$ devient `x'=\v,v'=-9*\x`.
+Ensuite, `\x` et `\v` valent la position et la vitesse à l'instant `\t`, et `x(2)` la position à
+l'instant 2. L'image ne dépend que de `\t` : l'animation peut reculer ou s'arrêter.
+
+`\trajectoire{…,…}` trace le chemin suivi jusqu'à `\t`. On y met ce qu'on veut : `\x,\y` pour le chemin,
+`\t,\x` pour un graphique, `\x,\v` pour un portrait de phase. Options : `releve=.2` (un point toutes les
+0,2 unités de temps), `estompe` (le passé s'efface), `de={\t-2}` (seulement la fin), `points=1500` (plus lisse).
+
+```tikz
+%! description {Une balle qui rebondit, relevée à intervalles réguliers}
+\mouvement[chocs={\y<0 : y=0,v=-.75*\v}]{\t}{0:5}{x=0,y=3.6,v=0}{x'=1.2,y'=\v,v'=-9.8}
+\support{(-.3,0)}{(6.5,0)}
+\trajectoire[releve=.1]{\x,\y}
+```
+
+| On écrit | On obtient |
+|---|---|
+| `\ressort[spires=9]{(0,0)}{(3,0)}` | un ressort entre deux points ; il s'étire sans perdre de spire |
+| `\support{(0,0)}{(3,0)}` | un sol hachuré ; de droite à gauche, un plafond |
+| `\forces[echelle=.2]{(M)}{(0,-9.8)/$\vec P$,(3,0)/$\vec T$/orange}` | des forces partant du même point |
+| `\circuit[courant=\q]{gauche;haut;droite;bas}` | un circuit ; sur chaque côté, `composant/nom/état` |
+| `\lignesdechamp[par=12,potentiels={.5,1}]{1/(-1,0),-1/(1,0)}{-3:3}{-2:2}` | lignes de champ et équipotentielles |
+| `\ondes[lambda=.5,rayon=\t,vitesse=.4]{(0,0)}{-3:3}{-2:2}` | ondes circulaires ; deux sources pour les interférences |
+| `\refraction[n1=1,n2=1.33,milieux={air,eau},avance=\u]{50}` | rayons réfracté et réfléchi ; au-delà de l'angle limite, réflexion totale |
+| `\lentille[avance=\u]{2}{-3}{1}` | les trois rayons et l'image ; distance focale négative : lentille divergente |
+| `\gaz[n=40,marque]{4}{3}{\t}` | des molécules dans une boîte ; `marque` en suit une |
+| `\noyaux[lambda=.3]{60}{\t}` | des noyaux qui se désintègrent ; `\restants` les compte |
+
+Composants d'un circuit : `pile`, `resistance`, `condensateur`, `bobine`, `interrupteur`, `lampe`, `diode`,
+`amperemetre`, `voltmetre`, `moteur`. L'état va de 0 à 1 : interrupteur fermé, lampe allumée, condensateur chargé.
+
+```tikz
+%! description {La charge d'un condensateur dans un circuit RC}
+\mouvement{\t}{0:3}{q=0}{q'=(1-\q)/1.2}
+\circuit[courant={5*\q}]{pile/$E$;interrupteur/$K$/1,resistance/$R$;condensateur/$C$/\q;}
+```
+
+```tikz
+%! description {L'image d'un objet par une lentille convergente}
+\lentille{2}{-3.4}{1}
+```
+
+```tikz
+%! description {Un rayon qui passe de l'air à l'eau}
+\refraction[n1=1,n2=1.33,milieux={air,eau}]{50}
+```
+
+Dix modèles prêts à modifier sont dans l'atelier : ressort, rebonds, circuit, désintégration, planète,
+effet Doppler, champ, réfraction, lentille, pendule double.
+
 ### Arithmétique et algèbre
 
 Le moteur calcule les valeurs ; on donne seulement les nombres. Avec `avance=\u`, le schéma se

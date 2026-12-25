@@ -154,6 +154,12 @@ Scènes (`src/scenes.js`), dans l'esprit de Manim, JSXGraph, Desmos et D3 : `\im
 `\reseau[marque={A-B}]{A-B/3,B-C}` (graphe rangé par ressorts). Fonctions de calcul : `borne(x,a,b)`, `va(a,b,u)`, `adoucit(u)`,
 `etale(u,i,n)` (n objets partent l'un après l'autre), `hasard(i,j)` (un tirage qui ne change jamais).
 
+Physique (`src/mouvement.js`, `src/physique.js`) : `\mouvement[chocs={cond : x=…}]{\t}{0:8}{x=1,v=0}{x'=\v,v'=-4*\x}` résout
+l'équation (Runge-Kutta d'ordre 4, une fois ; relue ensuite à tout instant), `\trajectoire[releve=.2,estompe]{\x,\y}` trace le chemin,
+`\ressort{A}{B}`, `\support{A}{B}`, `\forces{M}{(x,y)/nom,…}`, `\circuit[courant=\q]{gauche;haut;droite;bas}`,
+`\lignesdechamp[potentiels={…}]{q/(x,y),…}{…}{…}`, `\ondes[lambda,rayon,vitesse]{(x,y),…}{…}{…}`, `\refraction[n1,n2]{angle}`,
+`\lentille{f}{objet}{taille}`, `\gaz{L}{H}{\t}`, `\noyaux[lambda]{n}{\t}`.
+
 Comprendre pas à pas (`src/pedagogie.js`), un raisonnement par commande :
 
 | Commande | Montre |

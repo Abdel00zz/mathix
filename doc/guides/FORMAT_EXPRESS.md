@@ -351,6 +351,9 @@ de la phrase : tracer l'objet, puis écrire sa valeur, puis la faire pulser au b
 (`\courants`), sécante et tangente (`\secante`, `\tangente`), diagrammes qui montent (`\barres`) et graphes
 (`\reseau`) : voir « Scènes » dans `doc/guides/Atelier.md`.
 
+**Mouvements calculés.** `\mouvement` résout une équation différentielle, `\trajectoire` trace le chemin ; ressorts,
+forces, circuits, ondes et lentilles : voir « Physique » dans `doc/guides/Atelier.md`.
+
 **Une seule couleur.** `black` pour ce qui est donné, `blue` pour ce qu'il faut voir ou trouver, `gray` pour
 les constructions ; un angle est un secteur bleu très pâle (`\fill[blue,opacity=.1]`). Dans une phrase,
 `\bleu{…}` et `\orange{…}` reprennent la couleur du trait dont on parle. `violet` et `green` (`\viol`, `\vrai`) restent possibles,

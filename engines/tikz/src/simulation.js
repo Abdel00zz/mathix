@@ -49,7 +49,7 @@ export class Simulation {
         if (ici && !e.av) { /* on recule jusqu'à l'instant exact du choc */
           let a = 0, b = h; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; this.pas(y0, t0, m); if (e.c(env)) b = m; else a = m; }
           this.pas(y0, t0, b); this.affecte(e.a); V.t = t0 + b;
-          const y1 = Float64Array.from(f, x => V[x.n]); if (h - b > 1e-9) this.pas(y1, t0 + b, h - b);
+          const y1 = Float64Array.from(f, x => V[x.n]); if (h - b > 1e-9) { this.pas(y1, t0 + b, h - b); if (e.c(env)) this.affecte(e.a); /* déjà retombé : l'objet est posé */ }
         }
         e.av = !!e.c(env);
       }

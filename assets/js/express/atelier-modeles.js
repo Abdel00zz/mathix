@@ -318,6 +318,88 @@ export const MODELES = [
 % etape {En chaque point, le champ donne une direction.} : u=0 | g=1 1s
 % etape {On suit ces directions : l’eau tourne.} : u=2.6 ~lineaire 8s
 \courants[avance=\u]{-\y,\x-.3*\y}{-3:3}{-2:2}` },
+  { id: 'ph-ressort', titre: 'Un ressort et son graphique', code: R`%! vue -.4:7.4 -4.1:1.6
+%! description {Une masse au bout d'un ressort ; dessous, sa position au cours du temps s'écrit toute seule}
+% etape {On tire la masse, puis on la lâche.} : t=0 | g=1 .8s
+% etape {Le ressort la \bleu{rappelle} ; les frottements la freinent.} : t=9 9s ~ lineaire
+% bilan {Les oscillations s’amortissent.} : k=1 .8s
+\mouvement{\t}{0:9}{x=1.4,v=0}{x'=\v,v'=-9*\x-.5*\v}
+\support{(0,-.6)}{(0,1)} \draw[gray,thick] (0,-.45) -- (6.6,-.45);
+\ressort{(0,0)}{({3.2+\x},0)}
+\filldraw[fill=blue!18,draw=blue,thick] ({3.2+\x},-.45) rectangle ({4.1+\x},.45); \node at ({3.65+\x},0) {$m$};
+\forces[echelle=.09]{({3.65+\x},.8)}{(-9*\x,0)/$\vec T$/orange}
+\draw[gray,->] (.4,-2.4) -- (7.2,-2.4) node[below] {$t$}; \draw[gray,->] (.4,-3.9) -- (.4,-.9) node[right] {$x$};
+\trajectoire{.4+.7*\t,-2.4+.95*\x} \fill[blue] ({.4+.7*\t},{-2.4+.95*\x}) circle (3pt);` },
+  { id: 'ph-chute', titre: 'Une balle qui rebondit', code: R`%! vue -.4:7.2 -.5:4.4
+%! description {Une balle lancée rebondit de moins en moins haut ; sa position est relevée à intervalles égaux}
+% etape {On lance la balle.} : t=0 | g=1 .6s
+% etape {À chaque choc, elle perd de la \bleu{vitesse}.} : t=5.4 5.4s ~ lineaire
+% bilan {Entre deux chocs, une parabole.} : k=1 .8s
+\mouvement[chocs={\y<0 : y=0,v=-.75*\v}]{\t}{0:5.4}{x=0,y=3.6,v=0}{x'=1.2,y'=\v,v'=-9.8}
+\support{(-.3,-.12)}{(7,-.12)}
+\trajectoire[releve=.1]{\x,\y} \fill[orange] (\x,\y) circle (4pt);` },
+  { id: 'ph-circuit', titre: 'Charge d’un condensateur', code: R`%! vue -1:6 -4.2:3.7
+%! description {Un circuit RC : les charges avancent, le condensateur se remplit, la courbe de charge se trace}
+% etape {On ferme l’interrupteur.} : t=0, i=0 | i=1 .8s
+% etape {Les charges avancent, de plus en plus \bleu{lentement}.} : t=6 7s ~ lineaire
+% bilan {Le condensateur est chargé : le courant s’arrête.} : k=1 .8s
+\mouvement{\t}{0:6}{q=0}{q'=(1-\q)/1.2}
+\circuit[courant={5*\q}]{pile/$E$;interrupteur/$K$/\i,resistance/$R$;condensateur/$C$/\q;}
+\draw[gray,->] (0,-3.8) -- (5.6,-3.8) node[below] {$t$}; \draw[gray,->] (0,-4) -- (0,-1.1) node[left] {$u_C$};
+\draw[gray,dashed] (0,-1.6) -- (5.4,-1.6); \node[gray,left] at (0,-1.6) {$E$};
+\trajectoire{.88*\t,-3.8+2.2*\q} \fill[blue] ({.88*\t},{-3.8+2.2*\q}) circle (3pt);` },
+  { id: 'ph-noyaux', titre: 'La désintégration radioactive', code: R`%! vue -.4:9.3 -3.1:.9
+%! description {Des noyaux se désintègrent un à un ; leur nombre suit une exponentielle}
+% etape {Des noyaux \bleu{radioactifs}.} : t=0 | g=1 .6s
+% etape {Chacun se désintègre à son heure, sans prévenir.} : t=6 7s ~ lineaire
+% bilan {Personne n’est prévisible ; le \bleu{total}, si.} : k=1 .8s
+\mouvement{\t}{0:6}{n=63}{n'=-.5*\n}
+\noyaux[lambda=.5,colonnes=9]{63}{\t}
+\draw[gray,->] (4.6,-2.6) -- (9.1,-2.6) node[below] {$t$}; \draw[gray,->] (4.6,-2.8) -- (4.6,.7) node[right] {$N$};
+\trajectoire{4.6+.7*\t,-2.6+.048*\n} \fill[blue] ({4.6+.7*\t},{-2.6+.048*\n}) circle (3pt);` },
+  { id: 'ph-planete', titre: 'Une planète et son étoile', code: R`%! vue -4.4:2 -2.3:2.3
+%! description {Une planète sur son ellipse ; la force est toujours dirigée vers l'étoile}
+% etape {Une force dirigée vers l’étoile, qui faiblit avec la distance.} : t=0 | g=1 .8s
+% etape {Près de l’étoile, la planète va \bleu{plus vite}.} : t=23.73 12s ~ lineaire
+% bilan {Des durées égales entre deux points : elle a ralenti au loin.} : k=1 .8s
+\mouvement{\t}{0:23.73}{x=1,y=0,a=0,b=1.26}{x'=\a,y'=\b,a'=-\x/(\x^2+\y^2)^1.5,b'=-\y/(\x^2+\y^2)^1.5}
+\trajectoire[releve=.99]{\x,\y} \fill[orange] (0,0) circle (7pt);
+\forces[echelle=.8]{(\x,\y)}{({-\x/(\x^2+\y^2)^1.5},{-\y/(\x^2+\y^2)^1.5})/$\vec F$/orange} \fill (\x,\y) circle (3.4pt);` },
+  { id: 'ph-doppler', titre: 'L’effet Doppler', code: R`%! vue -3.4:3.4 -2.2:2.2
+%! description {Une source sonore avance : les fronts d'onde se serrent devant elle et s'écartent derrière}
+% etape {La source ne bouge pas : les ondes sont régulières.} : t=0, v=0 | t=3 4s ~ lineaire
+% etape {Elle avance : les ondes se \bleu{serrent} devant elle.} : t=.01, v=.55 .1s | t=4.4 6s ~ lineaire
+% bilan {Devant, le son est plus aigu ; derrière, plus grave.} : k=1 .8s
+\ondes[lambda=.5,rayon=\t,vitesse=\v]{({-2.2*\v},0)}{-3.3:3.3}{-2.1:2.1}` },
+  { id: 'ph-champ', titre: 'Le champ de deux charges', code: R`%! vue -3.4:3.4 -2.4:2.4
+%! description {Lignes de champ de deux charges opposées et courbes de même potentiel}
+% etape {Deux charges opposées.} : u=0 | g=1 .6s
+% etape {Les lignes de champ sortent de $+$ et entrent dans $-{.}$} : u=1 2.6s
+% bilan {En pointillés, le potentiel ne change pas.} : k=1 .8s
+\lignesdechamp[par=12,potentiels={.45,1,-.45,-1},avance=\u]{1/(-1.4,0),-1/(1.4,0)}{-3.3:3.3}{-2.3:2.3}` },
+  { id: 'ph-refraction', titre: 'La réfraction', code: R`%! vue -3:3 -2:2.7
+%! description {Un rayon passe de l'eau à l'air ; quand l'angle grandit, il ne sort plus}
+% etape {Un rayon sort de l’eau : il \bleu{change} de direction.} : u=0, i=20 | u=2 2s
+% etape {L’angle $i$ grandit : le rayon sortant se couche.} : i=47 3s
+% etape {Au-delà d’un certain angle, il ne sort plus.} : i=60 2s
+% bilan {Toute la lumière revient : \bleu{réflexion totale}.} : k=1 .8s
+\refraction[n1=1.33,n2=1,milieux={eau,air},avance=\u]{\i}` },
+  { id: 'ph-lentille', titre: 'L’image donnée par une lentille', code: R`%! vue -4.4:6.6 -2.4:2.4
+%! description {Trois rayons issus du même point se coupent de l'autre côté de la lentille : l'image}
+% etape {Un rayon parallèle à l’axe sort par $F'{.}$} : u=0 | u=1 1.4s
+% etape {Un rayon qui passe par $O$ continue tout droit.} : u=2 1.4s
+% etape {Un rayon qui passe par $F$ sort parallèle à l’axe.} : u=3 1.4s
+% bilan {Ils se coupent en $B'$ : c’est l’\bleu{image} de $B{.}$} : u=4 1s
+\lentille[avance=\u]{2}{-3.4}{1}` },
+  { id: 'ph-chaos', titre: 'Le pendule double', code: R`%! vue -2.3:2.3 -2.4:1.9
+%! description {Un pendule accroché à un pendule : le mouvement ne se répète jamais}
+% etape {Un pendule accroché à un autre.} : t=0 | g=1 .8s
+% etape {On lâche : la trajectoire ne se répète \bleu{jamais}.} : t=14 14s ~ lineaire
+% bilan {Des lois simples peuvent donner un mouvement imprévisible.} : k=1 .8s
+\mouvement{\t}{0:14}{a=2,b=2.4,p=0,q=0}{a'=\p,b'=\q,p'=(-9.8*3*sinr(\a)-9.8*sinr(\a-2*\b)-2*sinr(\a-\b)*(\q^2+\p^2*cosr(\a-\b)))/(3-cosr(2*\a-2*\b)),q'=2*sinr(\a-\b)*(2*\p^2+19.6*cosr(\a)+\q^2*cosr(\a-\b))/(3-cosr(2*\a-2*\b))}
+\trajectoire[de={\t-2},estompe,points=1500]{sinr(\a)+sinr(\b),-cosr(\a)-cosr(\b)}
+\coordinate (A) at ({sinr(\a)},{-cosr(\a)}); \coordinate (B) at ({sinr(\a)+sinr(\b)},{-cosr(\a)-cosr(\b)});
+\draw[very thick] (0,0) -- (A) -- (B); \fill (0,0) circle (2pt) (A) circle (4pt); \fill[blue] (B) circle (5pt);` },
   { id: 'region', titre: 'Une région du plan', code: R`%! vue -2.6:2.6 -.7:3.4
 %! description {La région située au-dessus d'une parabole et sous une droite}
 % etape {Au-dessus de la parabole : $y>x^2{.}$} : | a=1 1.2s
@@ -442,6 +524,8 @@ export const BLOCS = [
 \intervalle[blue]{[-2;3[}`, 'dessin'],
   ['Arbre de probabilités', R`\arbre{$A$:$0{,}3$ {$B$:$0{,}2$,$\bar B$:$0{,}8$},$\bar A$:$0{,}7$ {$B$:$0{,}5$,$\bar B$:$0{,}5$}}`, 'dessin'],
   ['Diagramme d’ensembles', R`\venn[region=inter,univers]{$A$}{$B$}`, 'dessin'],
+  ['Mouvement calculé', R`\mouvement{\t}{0:6}{x=1,v=0}{x'=\v,v'=-4*\x}
+\trajectoire{\t,\x} \fill[blue] (\t,\x) circle (3pt);`, 'dessin'],
   ['Table d’une loi', R`\tableloi[nom=$+$,modulo=4,classes]{0,1,2,3}{\x+\y}`, 'dessin'],
   ['Application', R`\application[depart=$E$,arrivee=$F$,nom=$f$]{$a$,$b$,$c$}{$1$,$2$}{1/1,2/1,3/2}`, 'dessin'],
 ];
@@ -535,6 +619,18 @@ export const AIDE = [
     [R`\barres[avance=\u,marque=2]{pile/12,face/18}`, 'Barres qui poussent l’une après l’autre.'],
     [R`\reseau[marque={A-B,B-D}]{A-B/3,B-C,C-A,B-D}`, 'Graphe rangé tout seul ; « oriente » met des flèches.'],
     [R`opacity={etale(\u,\i,8)}  (hasard(\i),hasard(\i,2))`, 'Dans une boucle : départs décalés, et hasard qui ne change jamais.']]],
+  ['Physique', [
+    [R`\mouvement{\t}{0:8}{x=1,v=0}{x'=\v,v'=-4*\x}`, 'Résout l’équation : temps, durée, départ, dérivées. Donne \\x, \\v et les fonctions x(…), v(…).'],
+    [R`\mouvement[chocs={\y<0 : y=0,v=-.8*\v}]{\t}{0:5}{y=3,v=0}{y'=\v,v'=-9.8}`, 'Avec des rebonds : « condition : nouvelles valeurs ».'],
+    [R`\trajectoire[releve=.2]{\x,\y}`, 'Le chemin suivi jusqu’à l’instant \\t ; « releve » marque des points réguliers, « estompe » efface le passé.'],
+    [R`\ressort{(0,0)}{(3,0)} \support{(0,-1)}{(0,1)}`, 'Un ressort qui s’étire ; un mur, un sol ou un plafond.'],
+    [R`\forces[echelle=.2]{(1,1)}{(0,-9.8)/$\vec P$,(0,9.8)/$\vec R$}`, 'Des forces partant du même point.'],
+    [R`\circuit[courant=\q]{pile/$E$;resistance/$R$;condensateur/$C$/.5;}`, 'Quatre côtés : gauche ; haut ; droite ; bas. « courant » fait avancer les charges.'],
+    [R`\lignesdechamp{1/(-1,0),-1/(1,0)}{-3:3}{-2:2}`, 'Champ électrique : charge/(position) ; « potentiels={.5,1} » ajoute les équipotentielles.'],
+    [R`\ondes[lambda=.5,rayon=\t,vitesse=.4]{(0,0)}{-3:3}{-2:2}`, 'Ondes circulaires ; une vitesse donne l’effet Doppler.'],
+    [R`\refraction[n1=1,n2=1.33,avance=\u]{50}`, 'Rayon réfracté et rayon réfléchi, réflexion totale comprise.'],
+    [R`\lentille[avance=\u]{2}{-3}{1}`, 'Distance focale (négative : divergente), place et taille de l’objet.'],
+    [R`\gaz[n=40]{4}{3}{\t} \noyaux[lambda=.3]{60}{\t}`, 'Molécules dans une boîte ; noyaux qui se désintègrent, \\restants les compte.']]],
   ['Algèbre et arithmétique', [
     [R`\tableloi[nom=$\times$,modulo=5,classes,marque=1]{1,2,3,4}{\x*\y}`, 'Table calculée. Écrite à la main : {e,a}{e,a;a,e}.'],
     [R`\horloge[pas=3]{7}`, 'Classes modulo 7, en ajoutant 3. « fois=2 » multiplie par 2.'],
