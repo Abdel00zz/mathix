@@ -1,0 +1,32 @@
+%! description {L'image d'un intervalle se lit sur l'axe vertical}
+%! vue -2.9:3.3 -1:5
+% etape {$f(x)=x^2$. On prend tout l'intervalle $[-1;2]$.} :  | anA=1 1.2s | anB=1 1.2s | anC=1, anD=1 1s
+% etape {On garde ce morceau de la courbe.} : anE=1 1.2s
+% etape {On le projette sur l'axe vertical.} : anF=1, anG=1 1.2s | anH=1 1s
+% bilan {$f([-1;2])=[0;4]$, et non $[1;4]$ !} : anI=1, anJ=1 1.2s
+\repere[sans grille,sans valeurs]{-2.6:3}{-0.7:4.8}
+\draw[gray,thick,trace=\anA] plot[domain=-2.15:2.15,samples=90] (\x,{(\x)^2});
+\draw[blue,ultra thick,trace=\anB] (-1,0) -- (2,0);
+\draw[blue,ultra thick,trace=\anE] plot[domain=-1:2,samples=90] (\x,{(\x)^2});
+\draw[gray,thick,dashed,trace=\anF] (2,4) -- (0,4);
+\draw[orange,ultra thick,trace=\anG] (0,0) -- (0,4);
+\draw[gray,thick,dashed,trace=\anI] (-1,1) -- (0,1);
+\node[black,ecris=\anC] at (-1,-0.4) {$-1$};
+\node[black,ecris=\anD] at (2,-0.4) {$2$};
+\node[black,ecris=\anH] at (-0.35,4) {$4$};
+\node[black,ecris=\anJ] at (0.3,1) {$1$};
+%~ titre "L'image d'un intervalle se lit sur l'axe vertical"
+%~ vue -2.9..3.3, -1..5
+%~ f(x) = x^2
+%~ étape "$f(x)=x^2$. On prend tout l'intervalle $[-1;2]$." :
+%~     repère -2.6..3, -0.7..4.8 sans grille sans valeurs
+%~     trace courbe(f, -2.15..2.15) en gris
+%~     trace [(-1, 0), (2, 0)] en bleu très épais
+%~     écris "$-1$" en (-1, -0.4) ; écris "$2$" en (2, -0.4)
+%~ étape "On garde ce morceau de la courbe." :
+%~     trace courbe(f, -1..2) en bleu très épais
+%~ étape "On le projette sur l'axe vertical." :
+%~     trace [(2, 4), (0, 4)] en gris tirets ; trace [(0, 0), (0, 4)] en orange très épais
+%~     écris "$4$" en (-0.35, 4)
+%~ bilan "$f([-1;2])=[0;4]$, et non $[1;4]$ !" :
+%~     trace [(-1, 1), (0, 1)] en gris tirets ; écris "$1$" en (0.3, 1)

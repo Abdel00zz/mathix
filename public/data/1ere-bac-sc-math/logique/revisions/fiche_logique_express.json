@@ -3,9 +3,10 @@
   "version": 1,
   "header": {
     "title": "Logique et raisonnements",
+    "titleAr": "المنطق والاستدلالات",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "1BAC Sciences Mathématiques"
+    "context": "1re bac Sciences mathématiques"
   },
   "accueil": {
     "intro": [
@@ -20,83 +21,139 @@
       "alt": "Puce électronique vue de près"
     }
   },
+  "lexique": [
+    {
+      "key": "proposition",
+      "term": "Proposition",
+      "arabic": "عبارة",
+      "definition": "Un énoncé qui est soit vrai, soit faux.",
+      "definitionAr": "نص رياضي إما صحيح وإما خاطئ."
+    },
+    {
+      "key": "quantificateur",
+      "term": "Quantificateur",
+      "arabic": "مكمم",
+      "definition": "Un symbole qui dit « pour tout » ou « il existe ».",
+      "definitionAr": "رمز يعني «لكل» أو «يوجد»."
+    },
+    {
+      "key": "contraposee",
+      "term": "Contraposée",
+      "arabic": "الاستلزام المضاد للعكس",
+      "definition": "La contraposée de $P\\Rightarrow Q$ est $\\overline Q\\Rightarrow\\overline P$.",
+      "definitionAr": "الاستلزام المضاد للعكس ل $P\\Rightarrow Q$ هو $\\overline Q\\Rightarrow\\overline P$."
+    },
+    {
+      "key": "reciproque",
+      "term": "Réciproque",
+      "arabic": "الاستلزام العكسي",
+      "definition": "La réciproque de $P\\Rightarrow Q$ est $Q\\Rightarrow P$.",
+      "definitionAr": "الاستلزام العكسي ل $P\\Rightarrow Q$ هو $Q\\Rightarrow P$."
+    },
+    {
+      "key": "contreexemple",
+      "term": "Contre-exemple",
+      "arabic": "مثال مضاد",
+      "definition": "Un cas qui rend fausse une proposition « pour tout ».",
+      "definitionAr": "حالة تجعل عبارة «لكل» خاطئة."
+    },
+    {
+      "key": "heredite",
+      "term": "Hérédité",
+      "arabic": "الوراثة",
+      "definition": "Le passage du rang $n$ au rang $n+1$.",
+      "definitionAr": "المرور من الرتبة $n$ إلى الرتبة $n+1$."
+    }
+  ],
   "sections": [
     {
       "id": "a",
-      "title": "Propositions et valeurs de vérité",
-      "court": "Propositions et valeurs de vérité",
+      "court": "Propositions",
+      "title": "Propositions, opérations logiques",
+      "titleAr": "العبارات والعمليات المنطقية",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Vous manipulez quotidiennement des phrases comme « $7$ est premier » ou « $x + 3 = 5$ », mais toutes ne sont pas de même nature. La différence fondamentale réside dans la \\textbf{valeur de vérité} : peut-on trancher définitivement si l'énoncé est vrai ou faux ?"
+            "« Elle a raison » n’est pas une phrase de mathématiques. « $7$ est pair » en est une : on sait dire qu’elle est fausse."
           ]
         },
         {
           "type": "idee",
-          "title": "Définition d’une proposition",
+          "title": "Proposition et fonction propositionnelle",
+          "titleAr": "العبارة والدالة العبارية",
           "body": [
-            "On appelle \\textbf{proposition} tout énoncé mathématique auquel on peut attribuer exactement une valeur de vérité : \\textbf{Vrai} ($V$) ou \\textbf{Faux} ($F$).",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|l|c|}\\hline \\textbf{Énoncé} & \\textbf{Valeur} \\\\\\hline \\text{« } 7 \\text{ est un nombre premier »} & V \\\\\\hline \\text{« } \\sqrt{2} \\text{ est rationnel »} & F \\\\\\hline \\text{« La somme des angles d'un triangle vaut } 180° \\text{ »} & V \\\\\\hline \\text{« } 0{,}333\\ldots = \\frac{1}{3} \\text{ »} & V \\\\\\hline\\end{array}$"
-            }
+            "Une \\terme{proposition}{proposition} est soit vraie, soit fausse.",
+            "L’énoncé « $x^2>4$ » dépend de $x$ : c’est une fonction propositionnelle, notée $P(x)$. Pour $x=3$, elle devient une proposition \\blank[t1]{vraie}, car $9>4$."
           ]
         },
         {
           "type": "idee",
-          "title": "Fonction propositionnelle",
+          "title": "Les mots « et », « ou », « non »",
+          "titleAr": "الروابط المنطقية",
           "body": [
-            "Une \\textbf{fonction propositionnelle}, notée $P(x)$, est un énoncé dépendant d'une variable $x \\in E$. Cet énoncé ne devient une proposition que lorsque l'on remplace $x$ par une valeur précise.",
-            "L'\\textbf{ensemble de vérité} est l'ensemble des éléments qui rendent la proposition vraie :",
+            "Deux interrupteurs, une lampe : cochez, et regardez quand elle s’allume.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\mathcal{V}_{P} = \\{x \\in E \\mid P(x) \\text{ est vraie}\\}$"
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Soit $P(x)$ : « $x^2 - 5x + 6 = 0$ » définie sur $\\mathbb{R}$. Déterminons son ensemble de vérité."
-          ],
-          "etapes": [
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "circuits",
+              "aspect": 1.8864,
+              "alt": "Un circuit en série pour « et », un circuit en parallèle pour « ou »",
+              "caption": "La lampe s’allume quand la proposition est vraie"
+            },
             {
-              "q": 0,
-              "body": [
-                "Résolvons l'équation :",
+              "t": "lignes",
+              "items": [
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "x^2 - 5x + 6",
-                      "=",
-                      "0"
-                    ],
-                    [
-                      "",
-                      "(x - 2)(x - 3)",
-                      "=",
-                      "0"
-                    ]
-                  ]
+                  "label": "$P$ et $Q$",
+                  "text": "vraie seulement si les \\blank[t2]{deux} sont vraies"
                 },
-                "On en déduit $x = 2$ ou $x = 3$.",
-                "L'ensemble de vérité est donc $\\mathcal{V}_{P} = \\blank[a1]{\\{2\\,;\\, 3\\}}$."
+                {
+                  "label": "$P$ ou $Q$",
+                  "text": "vraie dès que l’\\blank[t3]{une} des deux est vraie"
+                },
+                {
+                  "label": "Négation $\\overline P$",
+                  "text": "vraie quand $P$ est fausse"
+                }
               ]
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "title": "Lois de Morgan",
+          "titleAr": "قوانين مورغان",
           "body": [
-            "Certains énoncés ne sont \\textbf{jamais} des propositions logiques :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|l|l|}\\hline \\textbf{Énoncé} & \\textbf{Raison} \\\\\\hline \\text{« } x^2 = 4 \\text{ »} & \\text{Dépend de } x \\text{ : fonction propositionnelle} \\\\\\hline \\text{« Fermez la porte ! »} & \\text{Ordre, pas affirmation} \\\\\\hline \\text{« Quelle heure est-il ? »} & \\text{Question, pas affirmation} \\\\\\hline\\end{array}$"
+              "text": "$\\overline{P\\text{ et }Q}\\iff\\overline P\\text{ \\blank[t4]{ou} }\\overline Q\\qquad\\overline{P\\text{ ou }Q}\\iff\\overline P\\text{ \\blank[t5]{et} }\\overline Q$",
+              "encadre": true
+            },
+            "Dire non à « et », c’est refuser l’un des deux. Dire non à « ou », c’est refuser les deux."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{ecrire}{Écrire} la négation de $1\\le x<4$, puis celle de « $x=0$ ou $y=0$ »."
+          ],
+          "but": "نفكك العبارة إلى جزأين ثم ننفي كل جزء.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Faire apparaître « et »",
+              "body": [
+                "$1\\le x<4$ signifie $x\\ge1$ et $x<4$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Nier chaque morceau et changer le mot",
+              "body": [
+                "Sa négation est : $x<1$ \\blank[t6]{ou} $x\\blank[t7]{\\ge}4$.",
+                "La négation de « $x=0$ ou $y=0$ » est : $x\\ne0$ \\blank[t8]{et} $y\\ne0$."
+              ]
             }
           ]
         }
@@ -104,167 +161,216 @@
     },
     {
       "id": "b",
-      "title": "Connecteurs logiques",
-      "court": "Connecteurs logiques",
+      "court": "Quantificateurs",
+      "title": "Quantificateurs et propositions quantifiées",
+      "titleAr": "المكممات والعبارات المكممة",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Pour construire des raisonnements, il faut assembler des briques élémentaires. Les connecteurs logiques permettent de combiner des propositions simples en propositions composées."
+            "Pour rendre « $x^2>4$ » vraie ou fausse, il faut dire de quels $x$ on parle."
           ]
         },
         {
           "type": "idee",
-          "title": "Négation d’une proposition",
+          "title": "Les deux quantificateurs",
+          "titleAr": "المكممان",
           "body": [
-            "La \\textbf{négation} d'une proposition $P$, notée $\\overline{P}$, est la proposition qui affirme le contraire de $P$.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|c|c|}\\hline P & \\overline{P} \\\\\\hline V & F \\\\\\hline F & V \\\\\\hline\\end{array}$"
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$(\\forall x\\in E)\\ P(x)$",
+                  "text": "tous les $x$ de $E$ vérifient $P(x)$"
+                },
+                {
+                  "label": "$(\\exists x\\in E)\\ P(x)$",
+                  "text": "\\blank[t9]{au moins} un $x$ de $E$ vérifie $P(x)$"
+                },
+                {
+                  "label": "$(\\exists!\\,x\\in E)\\ P(x)$",
+                  "text": "\\blank[t10]{un seul} $x$ de $E$ vérifie $P(x)$"
+                }
+              ]
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Conjonction et disjonction",
+          "title": "L’ordre compte",
+          "titleAr": "ترتيب المكممات مهم",
           "body": [
             {
-              "t": "ul",
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "quantif",
+              "recit": true,
+              "aspect": 2.4103,
+              "legend": "Peut-on échanger « pour tout » et « il existe » ?",
+              "alt": "En haut, y suit x et reste devant ; en bas, y est fixé et x le dépasse"
+            },
+            "Dans $(\\forall x)(\\exists y)$, le réel $y$ peut dépendre de \\blank[t11]{$x$}. Dans $(\\exists y)(\\forall x)$, un même $y$ doit servir à \\blank[t12]{tous} les $x$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "$(\\forall x\\in\\mathbb R)(\\exists y\\in\\mathbb R)\\ y>x$ est \\blank[t13]{vraie} : prendre $y=x+1$.",
+            "$(\\exists y\\in\\mathbb R)(\\forall x\\in\\mathbb R)\\ y>x$ est \\blank[t14]{fausse} : aucun réel ne dépasse tous les autres.",
+            "On peut échanger deux « $\\forall$ », ou deux « $\\exists$ », mais jamais un « $\\forall$ » et un « $\\exists$ »."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Nier une proposition quantifiée",
+          "titleAr": "طريقة : نفي عبارة مكممة",
+          "body": [
+            {
+              "t": "ol",
               "items": [
-                "La \\textbf{conjonction} $P \\land Q$ (« $P$ \\textbf{et} $Q$ ») : vraie si et seulement si \\blank[b1]{$P$ et $Q$ sont vraies simultanément}.",
-                "La \\textbf{disjonction} $P \\lor Q$ (« $P$ \\textbf{ou} $Q$ ») : vraie si \\blank[b2]{au moins l'une des deux est vraie}."
+                "Échanger les symboles $\\forall$ et $\\exists$, sans toucher à leur \\blank[t15]{ordre}.",
+                "Nier ce qui reste à la fin."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $P$ : $(\\forall x\\in\\mathbb R)(\\exists n\\in\\mathbb N)\\ n>x$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{ecrire}{Écrire} la négation de $P$.",
+                "\\mot{montrer}{Montrer que} la proposition $(\\forall x\\in\\mathbb R)\\ x^2\\ge x$ est fausse."
+              ]
+            }
+          ],
+          "but": "لإثبات أن عبارة تبدأ ب «لكل» خاطئة، يكفي مثال مضاد واحد.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Changer les symboles, puis nier la fin",
+              "body": [
+                "$\\overline P$ : $(\\blank[t16]{\\exists}\\,x\\in\\mathbb R)(\\blank[t17]{\\forall}\\,n\\in\\mathbb N)\\ n\\blank[t18]{\\le}x$."
               ]
             },
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|c|c|c|c|}\\hline P & Q & P \\land Q & P \\lor Q \\\\\\hline V & V & V & V \\\\\\hline V & F & F & V \\\\\\hline F & V & F & V \\\\\\hline F & F & F & F \\\\\\hline\\end{array}$"
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Soit $P$ : « $6$ est pair » et $Q$ : « $6$ est divisible par $3$ ». Déterminons la valeur de $P \\land Q$ et $P \\lor Q$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
+              "q": 2,
+              "titre": "Chercher un contre-exemple",
               "body": [
-                "$P$ est vraie (car $6 = 2 \\times 3$) et $Q$ est vraie (car $6 = 3 \\times 2$).",
-                "D'après la table de vérité : $P \\land Q$ est \\blank[b3]{Vraie} et $P \\lor Q$ est \\blank[b4]{Vraie}."
+                "Pour $x=\\dfrac12$, on a $x^2=\\blank[t19]{\\dfrac14}$, et $\\dfrac14<\\dfrac12$.",
+                "Ce seul \\terme{contreexemple}{contre-exemple} suffit : la proposition est fausse."
               ]
             }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Soit $P$ : « $9$ est pair » et $Q$ : « $9$ est divisible par $3$ ». Quelle est la valeur de $P \\land Q$ et $P \\lor Q$ ?"
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "$P$ est fausse ($9 = 2 \\times 4 + 1$) et $Q$ est vraie ($9 = 3 \\times 3$).",
-                "D'après la table : $P \\land Q$ est \\blank[b5]{Fausse} (il suffit qu'une soit fausse) et $P \\lor Q$ est \\blank[b6]{Vraie} (au moins une est vraie)."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "En logique, le « ou » est \\textbf{inclusif} : $P \\lor Q$ est vrai même si $P$ et $Q$ sont vraies en même temps. C'est différent du « ou » exclusif du langage courant (« fromage ou dessert » signifie souvent l'un \\textbf{mais pas} les deux)."
           ]
         }
       ]
     },
     {
       "id": "c",
+      "court": "Implication",
       "title": "Implication et équivalence",
-      "court": "Implication et équivalence",
+      "titleAr": "الاستلزام والتكافؤ",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "L'implication est la pierre angulaire de la démonstration mathématique. Elle formalise la relation de cause à effet : « si... alors... »."
+            "« S’il pleut, le sol est mouillé. » Le sol peut être mouillé sans pluie : la phrase reste vraie."
           ]
         },
         {
           "type": "idee",
           "title": "Implication",
+          "titleAr": "الاستلزام",
           "body": [
-            "L'\\textbf{implication} $P \\Rightarrow Q$ se lit « si $P$, alors $Q$ ».",
-            "Elle est fausse dans \\textbf{un seul cas} : lorsque l'hypothèse $P$ est \\blank[c1]{vraie} et la conclusion $Q$ est \\blank[c2]{fausse}.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|c|c|c|}\\hline P & Q & P \\Rightarrow Q \\\\\\hline V & V & V \\\\\\hline V & F & F \\\\\\hline F & V & V \\\\\\hline F & F & V \\\\\\hline\\end{array}$"
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "Si l'hypothèse $P$ est fausse, l'implication $P \\Rightarrow Q$ est automatiquement \\blank[c3]{Vraie}, quelle que soit $Q$. C'est pourquoi « si $2+2=5$, alors je suis le roi du monde » est une proposition mathématiquement vraie."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Équivalence",
-          "body": [
-            "L'\\textbf{équivalence} $P \\Leftrightarrow Q$ signifie que $P$ et $Q$ ont exactement la même valeur de vérité. Cela revient à une \\textbf{double implication} :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle P \\Leftrightarrow Q \\quad \\text{si et seulement si} \\quad (P \\Rightarrow Q) \\;\\land\\; (Q \\Rightarrow P)$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "inclusion",
+              "recit": true,
+              "aspect": 1.5185,
+              "legend": "Que veut dire $P\\Rightarrow Q$ ?",
+              "alt": "Le disque des x qui vérifient P est contenu dans le disque des x qui vérifient Q"
             },
+            "$P\\Rightarrow Q$ n’est fausse que dans un seul cas : $P$ est \\blank[t20]{vraie} et $Q$ ne l’est pas.",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|c|c|c|}\\hline P & Q & P \\Leftrightarrow Q \\\\\\hline V & V & V \\\\\\hline V & F & F \\\\\\hline F & V & F \\\\\\hline F & F & V \\\\\\hline\\end{array}$"
+              "text": "$(P\\Rightarrow Q)\\iff(\\overline P\\text{ ou }Q)\\qquad\\overline{P\\Rightarrow Q}\\iff(P\\text{ et }\\blank[t21]{\\overline Q})$",
+              "encadre": true
             }
           ]
         },
         {
-          "type": "application",
-          "enonce": [
-            "\\textbf{Pour} $x \\in \\mathbb{R}$, la condition « $x = 3$ » est-elle nécessaire, suffisante, ou les deux, pour « $x^2 = 9$ » ?"
-          ],
-          "etapes": [
+          "type": "idee",
+          "title": "Trois phrases à ne pas confondre",
+          "titleAr": "ثلاث عبارات لا يجب الخلط بينها",
+          "body": [
             {
-              "q": 0,
-              "body": [
-                "D'abord, vérifions $P \\Rightarrow Q$ (« $x = 3$» implique « $x^2 = 9$ ») : si $x = 3$, alors $x^2 = 9$. C'est \\blank[c4]{vrai}.",
-                "Ensuite, vérifions $Q \\Rightarrow P$ (« $x^2 = 9$ » implique « $x = 3$ ») : si $x^2 = 9$, alors $x = 3$ ou $x = -3$. C'est \\blank[c5]{faux} (contre-exemple : $x = -3$).",
-                "On en déduit : $x = 3$ est condition \\textbf{suffisante} mais \\textbf{pas nécessaire} pour $x^2 = 9$."
+              "t": "table",
+              "rows": [
+                [
+                  "Réciproque",
+                  "$Q\\Rightarrow P$",
+                  "aucun : elle peut être fausse"
+                ],
+                [
+                  "Contraposée",
+                  "$\\overline Q\\Rightarrow\\overline P$",
+                  "\\blank[t22]{équivalente}"
+                ],
+                [
+                  "Négation",
+                  "$P$ et $\\overline Q$",
+                  "contraire"
+                ]
+              ],
+              "head": [
+                "Nom",
+                "Écriture",
+                "Lien avec $P\\Rightarrow Q$"
               ]
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Condition nécessaire, condition suffisante",
+          "title": "Équivalence",
+          "titleAr": "التكافؤ",
           "body": [
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|c|c|c|}\\hline \\textbf{Type de condition} & \\textbf{Formulation} & \\textbf{Signification} \\\\\\hline P \\text{ suffisante pour } Q & P \\Rightarrow Q & \\text{Il suffit que } P \\text{ soit vraie} \\\\\\hline P \\text{ nécessaire pour } Q & Q \\Rightarrow P & \\text{Il faut que } P \\text{ soit vraie} \\\\\\hline P \\text{ néc. et suff. pour } Q & P \\Leftrightarrow Q & P \\text{ et } Q \\text{ sont équivalentes} \\\\\\hline\\end{array}$"
-            }
+            "$P\\iff Q$ veut dire : $P\\Rightarrow Q$ et $\\blank[t23]{Q\\Rightarrow P}$. Les deux propositions sont vraies ensemble, ou fausses ensemble.",
+            "Une proposition composée, vraie quelles que soient $P$, $Q$ et $R$, est une loi logique."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "$x=2\\Rightarrow x^2=4$ est vraie, mais sa \\terme{reciproque}{réciproque} est fausse : $x$ peut valoir $\\blank[t24]{-2}$."
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "\\textbf{La condition} « $n$ est divisible par $6$ » est-elle nécessaire, suffisante, ou les deux, pour « $n$ est divisible par $3$ » ?"
+            "Soit $f$ une fonction définie sur $\\mathbb R$. \\mot{ecrire}{Écrire}, avec des quantificateurs, « $f$ est croissante sur $\\mathbb R$ », puis sa négation."
           ],
+          "but": "نفي الاستلزام ليس استلزاما، بل عبارة تحتوي على «و».",
           "etapes": [
             {
               "q": 0,
+              "titre": "Traduire la définition",
               "body": [
-                "D'abord : si $6 \\mid n$, alors $n = 6k = 3 \\times 2k$, donc $3 \\mid n$. Ainsi « $6 \\mid n$ » est \\textbf{suffisante} pour « $3 \\mid n$ ».",
-                "Ensuite : si $3 \\mid n$, est-ce que $6 \\mid n$ ? Contre-exemple : $n = 9$. On a $3 \\mid 9$ mais $6 \\nmid 9$. Donc « $6 \\mid n$ » n'est \\textbf{pas nécessaire} pour « $3 \\mid n$ ».",
-                "Conclusion : condition \\textbf{suffisante mais pas nécessaire}."
+                "$(\\forall x\\in\\mathbb R)(\\forall y\\in\\mathbb R)\\quad x\\le y\\ \\blank[t25]{\\Rightarrow}\\ f(x)\\le f(y)$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Nier les quantificateurs, puis l’implication",
+              "body": [
+                "$(\\exists x\\in\\mathbb R)(\\exists y\\in\\mathbb R)\\quad x\\le y\\ \\text{\\blank[t26]{et}}\\ f(x)\\blank[t27]{>}f(y)$."
               ]
             }
           ]
@@ -273,47 +379,52 @@
     },
     {
       "id": "d",
-      "title": "Lois logiques et négation",
-      "court": "Lois logiques et négation",
+      "court": "Déduction, équivalence",
+      "title": "Raisonnement déductif, raisonnement par équivalence",
+      "titleAr": "الاستدلال الاستنتاجي والاستدلال بالتكافؤ",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "L'intuition nous trompe souvent lorsqu'il s'agit de nier une phrase complexe. Les lois de De Morgan offrent une règle infaillible pour nier correctement les propositions composées."
+            "Résoudre $\\sqrt{x+2}=x$ en élevant au carré donne deux nombres. Un seul est solution : une équivalence manquait."
           ]
         },
         {
           "type": "idee",
-          "title": "Lois de De Morgan",
+          "title": "Raisonnement déductif",
+          "titleAr": "الاستدلال الاستنتاجي",
           "body": [
-            "Pour nier une proposition composée, on \\textbf{inverse les connecteurs} et on nie chaque partie :",
+            "Si $P$ est vraie et si $P\\Rightarrow Q$ est vraie, alors \\blank[t28]{$Q$} est vraie. On part de ce que l’on sait, et on avance."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Raisonnement par équivalence",
+          "titleAr": "الاستدلال بالتكافؤ",
+          "body": [
+            "On passe d’une ligne à la suivante par $\\iff$, jusqu’à une proposition que l’on sait vraie.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\overline{P \\land Q} = \\overline{P} \\;\\blank[d1]{\\lor}\\; \\overline{Q}}$"
-            },
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\overline{P \\lor Q} = \\overline{P} \\;\\blank[d2]{\\land}\\; \\overline{Q}}$"
-            },
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|c|c|c|}\\hline \\textbf{Proposition} & \\textbf{Négation} & \\textbf{Règle} \\\\\\hline P \\land Q & \\overline{P} \\lor \\overline{Q} & \\text{ET} \\to \\text{OU} \\\\\\hline P \\lor Q & \\overline{P} \\land \\overline{Q} & \\text{OU} \\to \\text{ET} \\\\\\hline\\end{array}$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "exif",
+              "recit": true,
+              "aspect": 1.2241,
+              "legend": "D’où vient la fausse solution ?",
+              "alt": "La courbe de racine de x+2 et la droite y=x se coupent en 2 ; la valeur -1 vient de l’autre branche"
             }
           ]
         },
         {
-          "type": "application",
-          "enonce": [
-            "Nions la proposition : « $n$ est pair et $n$ est divisible par $3$ »."
-          ],
-          "etapes": [
+          "type": "cadre",
+          "title": "Méthode : Garder l’équivalence en élevant au carré",
+          "titleAr": "طريقة : الحفاظ على التكافؤ عند التربيع",
+          "body": [
             {
-              "q": 0,
-              "body": [
-                "Par De Morgan, on inverse « et » en « ou » et on nie chaque partie :",
-                "La négation est : « $n$ est \\blank[d3]{impair} \\textbf{ou} $n$ n'est \\blank[d4]{pas divisible par $3$} ».",
-                "Il suffit qu'une seule des deux conditions tombe pour que la proposition initiale soit fausse."
+              "t": "ol",
+              "items": [
+                "Repérer le membre dont le \\blank[t29]{signe} n’est pas connu.",
+                "Écrire $\\sqrt A=B\\iff(B\\ge0\\text{ et }A=\\blank[t30]{B^2})$.",
+                "Garder seulement les solutions qui vérifient la condition."
               ]
             }
           ]
@@ -321,53 +432,80 @@
         {
           "type": "application",
           "enonce": [
-            "Nions la proposition : « $x \\leq -1$ ou $x \\geq 3$ »."
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ l’équation $\\sqrt{x+2}=x$."
           ],
+          "but": "ننتبه إلى إشارة الطرف الثاني قبل التربيع.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Élever au carré sans perdre l’équivalence",
               "body": [
-                "Par De Morgan, « ou » devient « et », et on nie chaque inégalité :",
-                "La négation est : « $x > \\blank[d5]{-1}$ \\textbf{et} $x < \\blank[d6]{3}$ », c'est-à-dire $x \\in \\,]-1\\,,\\, 3[\\,$."
+                "$\\sqrt{x+2}=x\\iff\\big(x\\blank[t31]{\\ge}0\\text{ et }x+2=x^2\\big)$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Résoudre, puis trier",
+              "body": [
+                "$x^2-x-2=(x-\\blank[t32]{2})(x+\\blank[t33]{1})$.",
+                "On garde $x=2$, et on rejette $-1$, qui est négatif.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\{2\\}$"
+                  ]
+                }
               ]
             }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Négation d’une implication",
-          "body": [
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\overline{P \\Rightarrow Q} = P \\;\\blank[d7]{\\land}\\; \\overline{Q}}$"
-            },
-            "Pour nier « si $P$ alors $Q$ », on dit : « $P$ est vraie \\textbf{et} $Q$ est fausse ».",
-            "C'est logique : le seul cas où l'implication est fausse, c'est quand l'hypothèse est vraie et la conclusion est fausse."
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "\\textbf{Nions la proposition} : « Si $n$ est un carré parfait, alors $n$ est positif »."
+            "Soient $x$ et $y$ deux réels de $\\left]-1\\,;1\\right[$. \\mot{montrer}{Montrer que} $\\left|\\dfrac{x+y}{1+xy}\\right|<1$."
           ],
+          "but": "نحول المتفاوتة إلى عبارة مكافئة نعرف أنها صحيحة.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Se débarrasser de la valeur absolue",
               "body": [
-                "On applique $\\overline{P \\Rightarrow Q} = P \\land \\overline{Q}$ :",
-                "La négation est : « $n$ est un carré parfait \\textbf{et} $n$ est \\blank[d8]{strictement négatif} ».",
-                "Cette négation est d'ailleurs fausse (car tout carré est $\\geq 0$), ce qui confirme que la proposition initiale est vraie."
+                "$|xy|<1$, donc $1+xy>0$. Les deux membres étant positifs :",
+                {
+                  "t": "eq",
+                  "text": "$\\left|\\dfrac{x+y}{1+xy}\\right|<1\\iff(x+y)^2<(\\blank[t34]{1+xy})^2$ $$"
+                }
               ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Distributivité des connecteurs",
-          "body": [
+            },
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|c|c|}\\hline \\textbf{Distributivité de } \\land \\text{ sur } \\lor & P \\land (Q \\lor R) = (P \\land Q) \\lor (P \\land R) \\\\\\hline \\textbf{Distributivité de } \\lor \\text{ sur } \\land & P \\lor (Q \\land R) = (P \\lor Q) \\land (P \\lor R) \\\\\\hline\\end{array}$"
+              "q": 0,
+              "titre": "Factoriser la différence",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "(1+xy)^2-(x+y)^2",
+                      "=",
+                      "1+x^2y^2-x^2-y^2"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "(1-x^2)(\\blank[t35]{1-y^2})"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
+                "Les deux facteurs sont strictement \\blank[t36]{positifs} : l’inégalité est vraie."
+              ]
             }
           ]
         }
@@ -375,114 +513,117 @@
     },
     {
       "id": "e",
-      "title": "Quantificateurs",
-      "court": "Quantificateurs",
+      "court": "Disjonction des cas",
+      "title": "Raisonnement par disjonction des cas",
+      "titleAr": "الاستدلال بفصل الحالات",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "En mathématiques, on veut souvent préciser si une propriété est vraie pour « tout le monde » ou juste pour « quelqu'un ». Les quantificateurs $\\forall$ et $\\exists$ gèrent cette nuance essentielle."
+            "Une valeur absolue change de formule quand on traverse sa borne. On coupe alors la droite en morceaux."
           ]
         },
         {
           "type": "idee",
-          "title": "Quantificateur universel et quantificateur existentiel",
+          "title": "Découper, puis réunir",
+          "titleAr": "نجزئ ثم نجمع",
           "body": [
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|c|c|c|}\\hline \\textbf{Symbole} & \\textbf{Lecture} & \\textbf{Signification} \\\\\\hline \\forall & \\text{« pour tout »} & P(x) \\text{ est vraie pour } \\textbf{tous} \\text{ les } x \\in E \\\\\\hline \\exists & \\text{« il existe »} & P(x) \\text{ est vraie pour } \\textbf{au moins un} \\text{ } x \\in E \\\\\\hline \\exists ! & \\text{« il existe un unique »} & P(x) \\text{ est vraie pour } \\textbf{exactement un} \\text{ } x \\in E \\\\\\hline\\end{array}$"
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\textbf{Traduisons les propositions suivantes en} langage symbolique et déterminons leur valeur de vérité."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\begin{array}{|l|c|c|}\\hline \\textbf{Proposition en français} & \\textbf{Écriture symbolique} & \\textbf{Valeur} \\\\\\hline \\text{Tout nombre pair est divisible par 2} & (\\forall n \\in \\mathbb{N})\\;(n \\text{ pair} \\Rightarrow 2 \\mid n) & \\blank[e1]{V} \\\\\\hline \\text{Il existe un entier dont le carré vaut 2} & (\\exists n \\in \\mathbb{N})\\; n^2 = 2 & \\blank[e2]{F} \\\\\\hline \\text{Il existe un unique réel de cube nul} & (\\exists ! x \\in \\mathbb{R})\\; x^3 = 0 & \\blank[e3]{V} \\\\\\hline \\text{Tout réel est positif ou négatif} & (\\forall x \\in \\mathbb{R})\\;(x \\geq 0 \\lor x \\leq 0) & \\blank[e4]{V} \\\\\\hline\\end{array}$"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Négation d’une proposition quantifiée",
-          "body": [
-            "On \\textbf{inverse le quantificateur} et on nie la propriété :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\overline{(\\forall x \\in E)\\, P(x)} = (\\blank[e5]{\\exists}\\, x \\in E)\\, \\overline{P(x)}}$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "distances",
+              "aspect": 2.6875,
+              "alt": "La somme des distances de x aux points -1 et 1",
+              "caption": "En bleu, la distance à $-1$ ; en orange, la distance à $1$"
             },
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\overline{(\\exists x \\in E)\\, P(x)} = (\\blank[e6]{\\forall}\\, x \\in E)\\, \\overline{P(x)}}$"
-            },
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|c|c|}\\hline \\textbf{Quantificateur initial} & \\textbf{Après négation} \\\\\\hline \\forall & \\exists \\\\\\hline \\exists & \\forall \\\\\\hline\\end{array}$"
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\textbf{Nions les propositions quantifiées suivantes}."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "D'abord, nions $(\\forall x \\in \\mathbb{R})\\; x^2 + 1 > 0$ :",
-                "On inverse $\\forall$ en $\\exists$ et on nie l'inégalité :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\overline{(\\forall x \\in \\mathbb{R})\\; x^2 + 1 > 0} = (\\exists x \\in \\mathbb{R})\\; x^2 + 1 \\leq \\blank[e7]{0}$"
-                },
-                "Cette négation est fausse car $x^2 + 1 \\geq 1 > 0$ pour tout $x$.",
-                "À présent, nions $(\\exists n \\in \\mathbb{N})\\; n^2 = n + 1$ :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\overline{(\\exists n \\in \\mathbb{N})\\; n^2 = n + 1} = (\\forall n \\in \\mathbb{N})\\; n^2 \\neq \\blank[e8]{n + 1}$"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\textbf{Nions la proposition à double} quantificateur : $(\\forall x \\in \\mathbb{R})(\\exists y \\in \\mathbb{R})\\; x + y = 0$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "On procède de gauche à droite, en inversant chaque quantificateur :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\overline{(\\forall x)(\\exists y)\\; x + y = 0} = (\\blank[e9]{\\exists}\\, x \\in \\mathbb{R})(\\blank[e10]{\\forall}\\, y \\in \\mathbb{R})\\; x + y \\neq 0$"
-                },
-                "La proposition initiale est vraie (pour tout $x$, il suffit de prendre $y = -x$), donc sa négation est fausse."
-              ]
-            }
+            "Si $P\\Rightarrow R$ et $Q\\Rightarrow R$ sont vraies, alors $(P\\text{ ou }Q)\\Rightarrow\\blank[t37]{R}$ est vraie."
           ]
         },
         {
           "type": "cadre",
-          "title": "Attention",
+          "title": "Méthode : Raisonner par disjonction des cas",
+          "titleAr": "طريقة : الاستدلال بفصل الحالات",
           "body": [
-            "L'ordre des quantificateurs change radicalement le sens :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|l|c|l|}\\hline \\textbf{Proposition} & \\textbf{Valeur} & \\textbf{Explication} \\\\\\hline (\\forall x \\in \\mathbb{R})(\\exists y \\in \\mathbb{R})\\; y > x & V & y \\text{ peut dépendre de } x \\text{ (prendre } y = x+1 \\text{)} \\\\\\hline (\\exists y \\in \\mathbb{R})(\\forall x \\in \\mathbb{R})\\; y > x & F & y \\text{ doit être le même pour tous les } x \\\\\\hline\\end{array}$"
+              "t": "ol",
+              "items": [
+                "Chercher les bornes où une expression change de forme.",
+                "Vérifier que les cas couvrent \\blank[t38]{toutes} les valeurs possibles.",
+                "Traiter chaque cas, puis réunir les résultats."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ l’équation $|x+1|+|x-1|=4$."
+          ],
+          "but": "نجزئ المستقيم حسب إشارتي $x+1$ و $x-1$.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Choisir les cas",
+              "body": [
+                "Les expressions $x+1$ et $x-1$ s’annulent en $-1$ et en $1$ : il y a \\blank[t39]{trois} cas."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Traiter chaque cas",
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "Si $x\\le-1$ : $-2x=4$, donc $x=\\blank[t40]{-2}$, accepté.",
+                    "Si $-1<x<1$ : la somme vaut $\\blank[t41]{2}$, donc aucune solution.",
+                    "Si $x\\ge1$ : $2x=4$, donc $x=\\blank[t42]{2}$, accepté."
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Réunir",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\{-2\\,;2\\}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{montrer}{Montrer que} $n(n^2-1)$ est divisible par $3$ pour tout $n\\in\\mathbb N$."
+          ],
+          "but": "كل عدد طبيعي يكتب على أحد الأشكال $3k$ أو $3k+1$ أو $3k+2$.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Écrire les restes possibles",
+              "body": [
+                "Dans la division par $3$, on a $n=3k$, $n=3k+1$ ou $n=\\blank[t43]{3k+2}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Trouver le multiple de $3$ dans chaque cas",
+              "body": [
+                "Or $n(n^2-1)=(n-1)\\,n\\,(n+1)$.",
+                {
+                  "t": "ul",
+                  "items": [
+                    "Si $n=3k$, c’est le facteur \\blank[t44]{$n$}.",
+                    "Si $n=3k+1$, c’est le facteur \\blank[t45]{$n-1$}.",
+                    "Si $n=3k+2$, c’est le facteur \\blank[t46]{$n+1$}."
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -490,84 +631,40 @@
     },
     {
       "id": "f",
-      "title": "Raisonnement direct",
-      "court": "Raisonnement direct",
+      "court": "Contraposée",
+      "title": "Raisonnement par contraposée",
+      "titleAr": "الاستدلال بالاستلزام المضاد للعكس",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Le raisonnement direct est la méthode de preuve la plus naturelle. On part de l'hypothèse et on avance pas à pas, par déductions logiques, jusqu'à la conclusion."
+            "« Si $n^2$ est pair, alors $n$ est pair. » Partir de $n^2$ bloque. Partir de $n$ impair, c’est facile."
           ]
         },
         {
           "type": "idee",
-          "title": "Principe du raisonnement direct",
+          "title": "Prendre l’implication par l’autre bout",
+          "titleAr": "البدء من نفي النتيجة",
           "body": [
-            "Pour démontrer $P \\Rightarrow Q$ par raisonnement direct :",
+            {
+              "t": "eq",
+              "text": "$(P\\Rightarrow Q)\\iff(\\overline Q\\Rightarrow\\blank[t47]{\\overline P})$",
+              "encadre": true
+            },
+            "Sur le dessin des deux disques : être hors du grand oblige à être hors du petit (paragraphe C)."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Raisonner par contraposée",
+          "titleAr": "طريقة : الاستدلال بالاستلزام المضاد للعكس",
+          "body": [
             {
               "t": "ol",
               "items": [
-                "On \\textbf{suppose} que $P$ est vraie (hypothèse).",
-                "On enchaîne les déductions logiques.",
-                "On \\textbf{aboutit} à $Q$ (conclusion)."
-              ]
-            },
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\underbrace{P}_{\\text{Hypothèse}} \\;\\longrightarrow\\; P_1 \\;\\longrightarrow\\; P_2 \\;\\longrightarrow\\; \\cdots \\;\\longrightarrow\\; \\underbrace{Q}_{\\text{Conclusion}}}$"
-            },
-            "\\textbf{Quand l'utiliser ?} Quand le passage de $P$ à $Q$ se fait naturellement par calcul ou par définition."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Montrons par raisonnement direct que la somme de deux entiers pairs est paire."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "\\textbf{Hypothèse :} $a$ et $b$ sont des entiers pairs.",
-                "D'abord, par définition de la parité, il existe $k, l \\in \\mathbb{Z}$ tels que :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "a",
-                      "=",
-                      "2k"
-                    ],
-                    [
-                      "",
-                      "b",
-                      "=",
-                      "2l"
-                    ]
-                  ]
-                },
-                "Calculons leur somme :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "a + b",
-                      "=",
-                      "2k + 2l"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "2(\\blank[f1]{k + l})"
-                    ]
-                  ]
-                },
-                "Comme $k + l \\in \\mathbb{Z}$, la somme $a + b$ s'écrit $2m$ avec $m$ entier.",
-                "\\textbf{Conclusion :} $a + b$ est \\blank[f2]{pair}."
+                "Repérer $P$ et $Q$, puis écrire leurs négations.",
+                "Supposer $\\blank[t48]{\\overline Q}$, qui donne souvent une égalité.",
+                "En déduire $\\blank[t49]{\\overline P}$, puis conclure pour $P\\Rightarrow Q$."
               ]
             }
           ]
@@ -575,91 +672,53 @@
         {
           "type": "application",
           "enonce": [
-            "Montrons que le \\mot{produit}{produit} de deux entiers consécutifs est toujours pair."
-          ],
-          "etapes": [
             {
-              "q": 0,
-              "body": [
-                "\\textbf{Hypothèse :} $n$ est un entier. Montrons que $n(n+1)$ est pair.",
-                "On distingue deux situations (mais c'est du raisonnement direct dans chaque cas) :",
-                "Si $n$ est pair, alors $n = 2k$, donc :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "n(n+1)",
-                      "=",
-                      "2k(2k+1)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "2 \\cdot \\underbrace{k(2k+1)}_{\\in \\mathbb{Z}}"
-                    ]
-                  ]
-                },
-                "C'est de la forme $2m$, donc le produit est pair.",
-                "Si $n$ est impair, alors $n+1$ est pair, donc $n+1 = 2l$, et :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "n(n+1)",
-                      "=",
-                      "n \\cdot 2l"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "2 \\cdot \\underbrace{nl}_{\\in \\mathbb{Z}}"
-                    ]
-                  ]
-                },
-                "Dans les deux cas, $n(n+1)$ est \\blank[f3]{pair}."
+              "t": "ol",
+              "items": [
+                "Soit $n\\in\\mathbb N$. \\mot{montrer}{Montrer que} si $n^2$ est pair, alors $n$ est pair.",
+                "Soient $x$ et $y$ deux réels. \\mot{montrer}{Montrer que} si $x\\ne y$ et $x+y\\ne2$, alors $x^2-2x\\ne y^2-2y$."
               ]
             }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Montrons \\textbf{que} pour tous réels $a$ et $b$ : $(a+b)^2 \\leq 2(a^2+b^2)$."
           ],
+          "but": "عندما تحتوي النتيجة على «يخالف»، يعطينا الاستلزام المضاد للعكس متساوية.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Supposer que $n$ est impair",
               "body": [
-                "\\textbf{Stratégie :} montrons que la différence est positive.",
+                "$n=2k+1$, donc $n^2=2(2k^2+2k)+\\blank[t50]{1}$ est \\blank[t51]{impair}.",
+                "Par \\terme{contraposee}{contraposée}, si $n^2$ est pair, alors $n$ est pair."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Supposer l’égalité",
+              "body": [
+                "Supposons $x^2-2x=y^2-2y$. Alors :",
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "2(a^2+b^2) - (a+b)^2",
+                      "x^2-y^2-2(x-y)",
                       "=",
-                      "2a^2 + 2b^2 - a^2 - 2ab - b^2"
+                      "0"
                     ],
                     [
                       "",
-                      "",
+                      "(x-y)(\\blank[t52]{x+y-2})",
                       "=",
-                      "a^2 - 2ab + b^2"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "(a-b)^2"
+                      "0"
                     ]
                   ]
-                },
-                "Or $(a-b)^2 \\geq 0$ pour tous réels $a, b$.",
-                "Donc $2(a^2+b^2) - (a+b)^2 \\geq 0$, ce qui donne $(a+b)^2 \\leq \\blank[f4]{2(a^2+b^2)}$."
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Conclure",
+              "body": [
+                "Donc $x=y$ \\blank[t53]{ou} $x+y=2$ : c’est la négation de l’hypothèse."
               ]
             }
           ]
@@ -668,103 +727,52 @@
     },
     {
       "id": "g",
-      "title": "Raisonnement par disjonction des cas",
-      "court": "Raisonnement par disjonction des cas",
+      "court": "Absurde",
+      "title": "Raisonnement par l’absurde",
+      "titleAr": "الاستدلال بالخلف",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Parfois, il est impossible de traiter un problème en un seul bloc. On découpe alors l'univers en plusieurs cas exhaustifs et on démontre le résultat dans chacun d'eux."
+            "Pour prouver que $\\sqrt2$ n’est pas une fraction, on ne peut pas essayer toutes les fractions."
           ]
         },
         {
           "type": "idee",
-          "title": "Principe de la disjonction des cas",
+          "title": "Supposer le contraire",
+          "titleAr": "نفترض العكس",
           "body": [
-            "Pour démontrer une propriété $P(x)$ pour tout $x \\in E$ :",
+            "On suppose que $P$ est \\blank[t54]{fausse}. On arrive à une contradiction. Donc $P$ est vraie."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Le cas de $\\sqrt2$",
+          "titleAr": "حالة العدد $\\sqrt2$",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "racine2",
+              "recit": true,
+              "aspect": 1.0169,
+              "legend": "Un grand carré peut-il valoir deux petits carrés égaux ?",
+              "alt": "Deux carrés de côté q posés dans un carré de côté p ; le carré central vaut les deux coins"
+            },
+            "Les nouveaux entiers vérifient la même égalité, et $2q-p\\blank[t55]{<}p$. On recommencerait sans fin : impossible avec des entiers positifs."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Raisonner par l’absurde",
+          "titleAr": "طريقة : الاستدلال بالخلف",
+          "body": [
             {
               "t": "ol",
               "items": [
-                "On \\textbf{partitionne} $E$ en cas exhaustifs : $E = E_1 \\cup E_2 \\cup \\cdots \\cup E_k$.",
-                "On démontre $P(x)$ \\textbf{dans chaque cas} $E_i$.",
-                "Comme les cas recouvrent tout $E$, la propriété est vraie partout."
-              ]
-            },
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\underbrace{E_1 : P \\text{ vrai}}_{\\text{Cas 1}} \\;+\\; \\underbrace{E_2 : P \\text{ vrai}}_{\\text{Cas 2}} \\;+\\; \\cdots \\;\\longrightarrow\\; P \\text{ vrai sur } E}$"
-            },
-            "\\textbf{Quand l'utiliser ?} Quand un traitement unifié semble impossible (valeur absolue, parité, signe...)."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Montrons \\textbf{que} pour tout entier $n \\in \\mathbb{Z}$, le nombre $n^2 + n$ est pair."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "On distingue deux cas selon la parité de $n$.",
-                "\\textbf{Cas 1 : $n$ est pair.} Il existe $k \\in \\mathbb{Z}$ tel que $n = 2k$.",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "n^2 + n",
-                      "=",
-                      "(2k)^2 + 2k"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "4k^2 + 2k"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "2(\\blank[g1]{2k^2 + k})"
-                    ]
-                  ]
-                },
-                "C'est de la forme $2m$, donc $n^2 + n$ est pair.",
-                "\\textbf{Cas 2 : $n$ est impair.} Il existe $k \\in \\mathbb{Z}$ tel que $n = 2k + 1$.",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "n^2 + n",
-                      "=",
-                      "(2k+1)^2 + (2k+1)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "4k^2 + 4k + 1 + 2k + 1"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "4k^2 + 6k + 2"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "2(\\blank[g2]{2k^2 + 3k + 1})"
-                    ]
-                  ]
-                },
-                "C'est de la forme $2m$, donc $n^2 + n$ est pair.",
-                "Dans les deux cas, $n^2 + n$ est pair. On pouvait aussi le voir : $n^2 + n = n(n+1)$, produit de deux entiers consécutifs."
+                "Écrire « supposons que… » suivi de la \\blank[t56]{négation} du résultat.",
+                "Calculer jusqu’à contredire une hypothèse ou un résultat connu.",
+                "Conclure que la supposition est fausse."
               ]
             }
           ]
@@ -772,86 +780,30 @@
         {
           "type": "application",
           "enonce": [
-            "Montrons \\textbf{que} pour tout $x \\in \\mathbb{R}$ : $|x - 1| + |x + 1| \\geq 2$."
+            "\\mot{montrer}{Montrer que} $\\sqrt2\\notin\\mathbb Q$, avec la parité."
           ],
+          "but": "نكتب الكسر في شكله المختزل ثم ندرس زوجية البسط والمقام.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Supposer le contraire",
               "body": [
-                "On distingue trois cas selon le signe des expressions dans les valeurs absolues.",
-                "\\textbf{Cas 1 : $x \\geq 1$.} Alors $x - 1 \\geq 0$ et $x + 1 > 0$ :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "|x-1| + |x+1|",
-                      "=",
-                      "(x-1) + (x+1)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "2x"
-                    ],
-                    [
-                      "",
-                      "",
-                      "\\geq",
-                      "\\blank[g3]{2}"
-                    ]
-                  ]
-                },
-                "\\textbf{Cas 2 : $-1 \\leq x < 1$.} Alors $x - 1 < 0$ et $x + 1 \\geq 0$ :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "|x-1| + |x+1|",
-                      "=",
-                      "-(x-1) + (x+1)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "-x + 1 + x + 1"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[g4]{2}"
-                    ]
-                  ]
-                },
-                "\\textbf{Cas 3 : $x < -1$.} Alors $x - 1 < 0$ et $x + 1 < 0$ :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "|x-1| + |x+1|",
-                      "=",
-                      "-(x-1) - (x+1)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "-2x"
-                    ],
-                    [
-                      "",
-                      "",
-                      "\\geq",
-                      "\\blank[g5]{2}"
-                    ]
-                  ]
-                },
-                "Dans les trois cas, $|x-1| + |x+1| \\geq 2$."
+                "Supposons $\\sqrt2=\\dfrac pq$, avec $p$, $q$ dans $\\mathbb N^*$ et la fraction \\blank[t57]{irréductible}."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Étudier la parité de $p$, puis de $q$",
+              "body": [
+                "$p^2=\\blank[t58]{2}q^2$, donc $p^2$ est pair, et $p$ aussi (paragraphe F).",
+                "Avec $p=2k$ : $4k^2=2q^2$, soit $q^2=\\blank[t59]{2k^2}$, donc $q$ est pair."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Trouver la contradiction",
+              "body": [
+                "$p$ et $q$ sont tous deux pairs : la fraction se simplifie par \\blank[t60]{$2$}. C’est absurde."
               ]
             }
           ]
@@ -859,17 +811,22 @@
         {
           "type": "application",
           "enonce": [
-            "Montrons \\textbf{que} pour tout entier $n$ : $n^3 - n$ est divisible par $6$."
+            "\\mot{montrer}{Montrer que} l’équation $\\sqrt{x^2+4x+5}=x+2$ n’a pas de solution réelle."
           ],
+          "but": "نفترض وجود حل ثم نربع الطرفين.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Supposer qu’il existe une solution $x_0$",
               "body": [
-                "On factorise d'abord : $n^3 - n = n(n^2-1) = (n-1) \\cdot n \\cdot (n+1)$.",
-                "C'est le produit de trois entiers consécutifs.",
-                "\\textbf{Divisibilité par $2$ :} Parmi trois entiers consécutifs, l'un au moins est pair. Donc $2 \\mid (n-1)n(n+1)$.",
-                "\\textbf{Divisibilité par $3$ :} Parmi trois entiers consécutifs, l'un a un reste $0$ modulo $3$, un autre un reste $1$, et le dernier un reste $2$. Donc exactement un est divisible par $3$.",
-                "Puisque $\\text{pgcd}(2, 3) = 1$, on conclut que $6 \\mid \\blank[g6]{n^3 - n}$."
+                "Alors $x_0^2+4x_0+5=(x_0+2)^2=x_0^2+4x_0+\\blank[t61]{4}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
+                "On obtient $5=4$ : c’est absurde, donc l’équation n’a pas de solution."
               ]
             }
           ]
@@ -878,68 +835,114 @@
     },
     {
       "id": "h",
-      "title": "Raisonnement par contraposée",
-      "court": "Raisonnement par contraposée",
+      "court": "Récurrence",
+      "title": "Raisonnement par récurrence",
+      "titleAr": "الاستدلال بالترجع",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Quand la preuve directe semble bloquée, on peut emprunter un chemin détourné mais logiquement équivalent : prouver la contraposée."
+            "On vérifie une formule pour $n=1$, $2$, $3$… Et pour tous les autres entiers ?"
           ]
         },
         {
           "type": "idee",
-          "title": "Principe du raisonnement par contraposée",
+          "title": "Principe de récurrence",
+          "titleAr": "مبدأ الترجع",
           "body": [
-            "L'implication $P \\Rightarrow Q$ et sa \\textbf{contraposée} $\\overline{Q} \\Rightarrow \\overline{P}$ sont logiquement équivalentes :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{(P \\Rightarrow Q) \\;\\Leftrightarrow\\; (\\overline{Q} \\Rightarrow \\overline{P})}$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "dominos",
+              "recit": true,
+              "aspect": 3.0323,
+              "legend": "Comment atteindre tous les entiers en deux étapes ?",
+              "alt": "Une file de dominos : le premier tombe, et chacun entraîne le suivant"
             },
             {
               "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{ccc}\\textbf{Directe} & & \\textbf{Contraposée} \\\\P \\Rightarrow Q & \\Longleftrightarrow & \\overline{Q} \\Rightarrow \\overline{P} \\\\\\text{« si } P \\text{, alors } Q \\text{ »} & & \\text{« si non } Q \\text{, alors non } P \\text{ »}\\end{array}$"
+              "text": "$P(n_0)$ vraie, et $(\\forall n\\ge n_0)\\ P(n)\\Rightarrow P(\\blank[t62]{n+1})$",
+              "encadre": true
             },
-            "\\textbf{Quand l'utiliser ?} Quand nier $Q$ donne une hypothèse plus exploitable que $P$ elle-même."
+            "Alors $P(n)$ est vraie pour tout entier $n\\ge\\blank[t63]{n_0}$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Rédiger une récurrence",
+          "titleAr": "طريقة : تحرير برهان بالترجع",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Initialisation : vérifier $P(n_0)$.",
+                "\\terme{heredite}{Hérédité} : soit $n\\ge n_0$. Supposer $\\blank[t64]{P(n)}$, c’est l’hypothèse de récurrence.",
+                "Démontrer $\\blank[t65]{P(n+1)}$ en faisant apparaître cette hypothèse.",
+                "Conclure pour tout $n\\ge n_0$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "Pour $P(n)$ : « $10^n+1$ est divisible par $9$ », l’hérédité est vraie. Pourtant $P(0)$ est fausse, car $10^0+1=\\blank[t66]{2}$, et tous les $P(n)$ sont faux. Sans premier domino, rien ne tombe."
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Montrons par contraposée : pour tout $n \\in \\mathbb{N}$, si $n^2$ est impair, alors $n$ est impair."
+            "\\mot{montrer}{Montrer que} $1+3+5+\\dots+(2n-1)=n^2$ pour tout $n\\in\\mathbb N^*$.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "impairs",
+              "recit": true,
+              "aspect": 1.0217,
+              "legend": "Pourquoi trouve-t-on un carré ?",
+              "alt": "Des carreaux ajoutés en équerre : 1, puis 3, puis 5, puis 7"
+            }
           ],
+          "but": "نضيف الحد الموالي إلى طرفي المتساوية.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Initialiser",
               "body": [
-                "La contraposée est : « si $n$ est \\textbf{pair}, alors $n^2$ est \\textbf{pair} ».",
-                "Supposons $n$ pair. Il existe $k \\in \\mathbb{N}$ tel que $n = 2k$.",
+                "Pour $n=1$ : la somme vaut $\\blank[t67]{1}$, et $1^2=1$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Passer de $n$ à $n+1$",
+              "body": [
+                "Supposons $1+3+\\dots+(2n-1)=n^2$. Le terme suivant est $\\blank[t68]{2n+1}$, donc :",
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "n^2",
+                      "1+3+\\dots+(2n-1)+(2n+1)",
                       "=",
-                      "(2k)^2"
+                      "n^2+(2n+1)"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "4k^2"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "2(\\blank[h1]{2k^2})"
+                      "(\\blank[t69]{n+1})^2"
                     ]
                   ]
-                },
-                "$n^2$ s'écrit $2m$ avec $m = 2k^2$, donc $n^2$ est pair.",
-                "La contraposée est prouvée, ce qui démontre la proposition initiale."
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
+                "La formule est vraie pour tout $n\\in\\mathbb N^*$."
               ]
             }
           ]
@@ -947,49 +950,59 @@
         {
           "type": "application",
           "enonce": [
-            "Montrons par contraposée : pour $a, b \\in \\mathbb{R}$, si $ab \\neq 0$, alors $a \\neq 0$ et $b \\neq 0$."
-          ],
-          "etapes": [
             {
-              "q": 0,
-              "body": [
-                "La contraposée est : « si $a = 0$ \\textbf{ou} $b = 0$, alors $ab = 0$ ».",
-                "(On a nié « $a \\neq 0$ et $b \\neq 0$ » en « $a = 0$ ou $b = 0$ » par De Morgan.)",
-                "Supposons $a = 0$ ou $b = 0$. Dans les deux cas, le produit $ab = \\blank[h2]{0}$.",
-                "La contraposée est vraie, donc la proposition initiale est démontrée."
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $4^n+6n-1$ est divisible par $9$ pour tout $n\\in\\mathbb N$.",
+                "\\mot{montrer}{Montrer que} $2^n>n$ pour tout $n\\in\\mathbb N$."
               ]
             }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Montrons par contraposée : pour $x, y \\in \\mathbb{R}$, si $x + y \\neq 2$ ou $xy \\neq 1$, alors $x \\neq 1$ ou $y \\neq 1$."
           ],
+          "but": "نبحث عن عبارة الترجع داخل عبارة الرتبة $n+1$.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Initialiser",
               "body": [
-                "La contraposée est : « si $x = 1$ \\textbf{et} $y = 1$, alors $x+y = 2$ \\textbf{et} $xy = 1$ ».",
-                "Supposons $x = 1$ et $y = 1$. Alors :",
+                "Pour $n=0$ : $4^0+0-1=\\blank[t70]{0}$, divisible par $9$."
+              ]
+            },
+            {
+              "q": 1,
+              "titre": "Faire apparaître l’hypothèse",
+              "body": [
+                "Supposons $4^n+6n-1=9k$, soit $4^n=9k-6n+1$.",
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "x + y",
+                      "4^{n+1}+6(n+1)-1",
                       "=",
-                      "1 + 1 = \\blank[h3]{2}"
+                      "4(9k-6n+1)+6n+5"
                     ],
                     [
                       "",
-                      "xy",
+                      "",
                       "=",
-                      "1 \\times 1 = \\blank[h4]{1}"
+                      "36k-18n+\\blank[t71]{9}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "9(4k-2n+1)"
                     ]
                   ]
-                },
-                "Donc $x+y = 2$ et $xy = 1$. La contraposée est prouvée."
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Multiplier l’inégalité par 2",
+              "body": [
+                "Pour $n=0$ : $2^0=1>0$. Pour $n=1$ : $2>1$.",
+                "Si $2^n>n$ avec $n\\ge1$, alors $2^{n+1}>\\blank[t72]{2n}$, et $2n=n+n\\ge n+\\blank[t73]{1}$. Donc $2^{n+1}>n+1$."
               ]
             }
           ]
@@ -998,469 +1011,106 @@
     },
     {
       "id": "i",
-      "title": "Raisonnement par l’absurde",
-      "court": "Raisonnement par l’absurde",
+      "court": "Choix du raisonnement",
+      "title": "Choix du raisonnement",
+      "titleAr": "اختيار نوع الاستدلال",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Le raisonnement par l'absurde est une arme redoutable : on suppose le contraire de ce qu'on veut prouver, et on montre que cela mène à une contradiction."
+            "Le plus dur est souvent la première ligne. La forme de la question donne un indice."
           ]
         },
         {
           "type": "idee",
-          "title": "Principe du raisonnement par l’absurde",
+          "title": "Reconnaître la forme",
+          "titleAr": "التعرف على الشكل",
           "body": [
-            "Pour démontrer qu'une proposition $P$ est vraie :",
             {
-              "t": "ol",
+              "t": "table",
+              "rows": [
+                [
+                  "« pour tout $x$… » qui semble fausse",
+                  "un \\blank[t74]{contre-exemple}"
+                ],
+                [
+                  "$\\dots\\Rightarrow A\\ne B$",
+                  "la \\blank[t75]{contraposée}"
+                ],
+                [
+                  "« n’existe pas », « n’est pas rationnel »",
+                  "\\blank[t76]{l’absurde}"
+                ],
+                [
+                  "une valeur absolue, une parité, un reste",
+                  "la \\blank[t77]{disjonction des cas}"
+                ],
+                [
+                  "« pour tout $n\\in\\mathbb N$ » avec une somme ou une puissance",
+                  "la \\blank[t78]{récurrence}"
+                ]
+              ],
+              "head": [
+                "La question ressemble à…",
+                "Essayer"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Choisir un raisonnement pour chaque énoncé, sans le démontrer.",
+            {
+              "t": "ul",
               "items": [
-                "On \\textbf{suppose} que $P$ est fausse (on suppose $\\overline{P}$).",
-                "On raisonne à partir de cette hypothèse.",
-                "On aboutit à une \\blank[i1]{contradiction}.",
-                "On conclut que $\\overline{P}$ est fausse, donc $P$ est \\blank[i2]{vraie}."
+                "$A$ : $(\\forall n\\in\\mathbb N)\\ n^2+n+41$ est premier.",
+                "$B$ : $(\\forall n\\in\\mathbb N^*)\\ 1^3+2^3+\\dots+n^3=\\left(\\dfrac{n(n+1)}2\\right)^2$.",
+                "$C$ : $(\\forall(x,y)\\in\\mathbb R^2)\\ x\\ne y\\Rightarrow(x+1)(y-1)\\ne(x-1)(y+1)$.",
+                "$D$ : $1+\\sqrt2\\notin\\mathbb Q$."
+              ]
+            }
+          ],
+          "but": "نقرأ شكل السؤال قبل البدء في الحساب.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Tester l’énoncé qui semble trop beau",
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "$A$ est fausse : pour $n=\\blank[t79]{40}$, on trouve $40\\times41+41=41^2$. C’est un contre-exemple."
+                  ]
+                }
               ]
             },
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\text{Supposons } \\overline{P} \\;\\longrightarrow\\; \\cdots \\;\\longrightarrow\\; \\text{Contradiction !} \\;\\longrightarrow\\; P \\text{ est vraie}}$"
-            },
-            "\\textbf{Quand l'utiliser ?} Quand on veut prouver une impossibilité ou une non-existence, ou quand les autres méthodes semblent bloquées."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Montrons par l'absurde que $\\sqrt{2}$ est irrationnel."
-          ],
-          "etapes": [
-            {
               "q": 0,
+              "titre": "Lire la forme des trois autres",
               "body": [
-                "\\textbf{Supposons}, par l'absurde, que $\\sqrt{2} \\in \\mathbb{Q}$.",
-                "Alors il existe $p, q \\in \\mathbb{N}^*$ avec $\\text{pgcd}(p, q) = 1$ tels que $\\sqrt{2} = \\displaystyle\\frac{p}{q}$.",
-                "En élevant au carré : $2 = \\displaystyle\\frac{p^2}{q^2}$, donc $p^2 = 2q^2$.",
-                "Ainsi $p^2$ est pair, ce qui entraîne $p$ pair (contraposée du résultat précédent).",
-                "Il existe $k \\in \\mathbb{N}^*$ tel que $p = 2k$. En remplaçant :",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "(2k)^2",
-                      "=",
-                      "2q^2"
-                    ],
-                    [
-                      "",
-                      "4k^2",
-                      "=",
-                      "2q^2"
-                    ],
-                    [
-                      "",
-                      "q^2",
-                      "=",
-                      "2k^2"
-                    ]
+                  "t": "ul",
+                  "items": [
+                    "$B$ : une somme jusqu’à $n$, donc une \\blank[t80]{récurrence}.",
+                    "$C$ : une conclusion avec $\\ne$, donc une \\blank[t81]{contraposée}.",
+                    "$D$ : une irrationalité, donc un raisonnement par \\blank[t82]{l’absurde}."
                   ]
-                },
-                "Donc $q^2$ est pair, ce qui entraîne $q$ \\blank[i3]{pair}.",
-                "Or $p$ et $q$ sont tous les deux pairs, ce qui contredit $\\text{pgcd}(p, q) = 1$.",
-                "\\textbf{Contradiction !} L'hypothèse est fausse. Donc $\\sqrt{2}$ est \\blank[i4]{irrationnel}."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Montrons par l'absurde que $\\mathbb{N}$ n'admet pas de plus grand élément."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "\\textbf{Supposons}, par l'absurde, qu'il existe $N \\in \\mathbb{N}$ tel que $\\forall n \\in \\mathbb{N},\\; n \\leq N$.",
-                "Considérons $N + 1$. On a $N + 1 \\in \\mathbb{N}$ et $N + 1 > N$.",
-                "Cela contredit l'hypothèse que $N$ est le plus grand élément.",
-                "\\textbf{Contradiction !} Donc $\\mathbb{N}$ n'admet \\blank[i5]{pas de plus grand élément}."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Montrons par l'absurde que si $a$ et $b$ sont des entiers tels que $a + b \\geq 3$, alors $a \\geq 2$ ou $b \\geq 2$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "\\textbf{Supposons}, par l'absurde, que $a < 2$ \\textbf{et} $b < 2$.",
-                "(C'est la négation de « $a \\geq 2$ ou $b \\geq 2$ » par De Morgan.)",
-                "Puisque $a, b \\in \\mathbb{Z}$, on a $a \\leq 1$ et $b \\leq 1$.",
-                "Par suite :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "a + b",
-                      "\\leq",
-                      "1 + 1"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "2"
-                    ],
-                    [
-                      "",
-                      "",
-                      "<",
-                      "3"
-                    ]
-                  ]
-                },
-                "Cela contredit $a + b \\geq 3$.",
-                "\\textbf{Contradiction !} Donc $a \\geq 2$ ou $b \\geq \\blank[i6]{2}$."
+                }
               ]
             }
           ]
         }
-      ]
-    },
-    {
-      "id": "j",
-      "title": "Raisonnement par récurrence",
-      "court": "Raisonnement par récurrence",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Le raisonnement par récurrence est la méthode privilégiée pour démontrer une propriété portant sur tous les entiers naturels. Son principe est simple : on renverse une infinité de dominos en en poussant un seul."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Principe du raisonnement par récurrence",
-          "body": [
-            "Pour démontrer que $P(n)$ est vraie pour tout $n \\geq n_0$ :",
-            {
-              "t": "ol",
-              "items": [
-                "\\textbf{Initialisation :} on vérifie que $P(\\blank[j1]{n_0})$ est vraie.",
-                "\\textbf{Hérédité :} on suppose $P(n)$ vraie pour un $n \\geq n_0$ fixé (\\textbf{hypothèse de récurrence}) et on montre $P(\\blank[j2]{n+1})$.",
-                "\\textbf{Conclusion :} par le principe de récurrence, $P(n)$ est vraie pour tout $n \\geq n_0$."
-              ]
-            },
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{\\underbrace{P(n_0)}_{\\text{1er domino}} \\;+\\; \\underbrace{P(n) \\Rightarrow P(n+1)}_{\\text{chaque domino pousse le suivant}} \\;\\longrightarrow\\; (\\forall n \\geq n_0)\\; P(n)}$"
-            },
-            "\\textbf{Quand l'utiliser ?} Pour prouver des formules de somme, des inégalités, ou des propriétés indexées par $\\mathbb{N}$."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Montrons par récurrence que $\\displaystyle\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}$ pour tout $n \\in \\mathbb{N}^*$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Notons $P(n)$ : « $1 + 2 + \\cdots + n = \\displaystyle\\frac{n(n+1)}{2}$ ».",
-                "\\textbf{Initialisation ($n = 1$) :}",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\text{Gauche}",
-                      "=",
-                      "1"
-                    ],
-                    [
-                      "",
-                      "\\text{Droite}",
-                      "=",
-                      "\\frac{1 \\times 2}{2} = \\blank[j3]{1}"
-                    ]
-                  ]
-                },
-                "$P(1)$ est vraie.",
-                "\\textbf{Hérédité.} Supposons $P(n)$ vraie : $1 + 2 + \\cdots + n = \\displaystyle\\frac{n(n+1)}{2}$.",
-                "Montrons $P(n+1)$ :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\sum_{k=1}^{n+1} k",
-                      "=",
-                      "\\underbrace{\\left(\\sum_{k=1}^{n} k\\right)}_{= \\frac{n(n+1)}{2}} + (n+1)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\frac{n(n+1)}{2} + (n+1)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\frac{n(n+1) + 2(n+1)}{2}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\frac{(n+1)(\\blank[j4]{n+2})}{2}"
-                    ]
-                  ]
-                },
-                "C'est la formule pour $n+1$. Donc $P(n+1)$ est vraie.",
-                "\\textbf{Conclusion.} Par récurrence, $P(n)$ est vraie pour tout $n \\in \\mathbb{N}^*$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Montrons par récurrence que $2^n \\geq n + 1$ pour tout $n \\in \\mathbb{N}$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Notons $P(n)$ : « $2^n \\geq n + 1$ ».",
-                "\\textbf{Initialisation ($n = 0$) :} $2^0 = 1$ et $0 + 1 = 1$, donc $2^0 \\geq 0 + 1$. $P(0)$ est \\blank[j5]{vraie}.",
-                "\\textbf{Hérédité.} Supposons $P(n)$ : $2^n \\geq n + 1$.",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "2^{n+1}",
-                      "=",
-                      "2 \\times 2^n"
-                    ],
-                    [
-                      "",
-                      "",
-                      "\\geq",
-                      "2(n+1) \\quad \\text{(par hypothèse de récurrence)}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "2n + 2"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "(n+2) + n"
-                    ],
-                    [
-                      "",
-                      "",
-                      "\\geq",
-                      "\\blank[j6]{n + 2} \\quad \\text{(car } n \\geq 0 \\text{)}"
-                    ]
-                  ]
-                },
-                "Donc $P(n+1)$ est vraie.",
-                "\\textbf{Conclusion.} Par récurrence, $2^n \\geq n + 1$ pour tout $n \\in \\mathbb{N}$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Montrons par récurrence que $\\displaystyle\\sum_{k=0}^{n} 2^k = 2^{n+1} - 1$ pour tout $n \\in \\mathbb{N}$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Notons $P(n)$ : « $1 + 2 + 4 + \\cdots + 2^n = 2^{n+1} - 1$ ».",
-                "\\textbf{Initialisation ($n = 0$) :} Gauche $= 2^0 = 1$. Droite $= 2^1 - 1 = 1$. $P(0)$ est \\blank[j7]{vraie}.",
-                "\\textbf{Hérédité.} Supposons $P(n)$ : $\\displaystyle\\sum_{k=0}^{n} 2^k = 2^{n+1} - 1$.",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\sum_{k=0}^{n+1} 2^k",
-                      "=",
-                      "\\underbrace{\\left(\\sum_{k=0}^{n} 2^k\\right)}_{= 2^{n+1}-1} + 2^{n+1}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "(2^{n+1} - 1) + 2^{n+1}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "2 \\cdot 2^{n+1} - 1"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[j8]{2^{n+2} - 1}"
-                    ]
-                  ]
-                },
-                "C'est la formule attendue pour $n+1$.",
-                "\\textbf{Conclusion.} Par récurrence, $P(n)$ est vraie pour tout $n \\in \\mathbb{N}$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "L'\\textbf{initialisation} et l'\\textbf{hérédité} sont \\textbf{toutes les deux indispensables} :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|l|c|c|c|}\\hline \\textbf{Propriété} & \\textbf{Init.} & \\textbf{Héréd.} & \\textbf{Vraie ?} \\\\\\hline \\text{« } n > 1000 \\text{ »} & \\text{Non} & \\text{Oui} & \\text{Non (fausse pour } n=0 \\text{)} \\\\\\hline \\text{« } n = 0 \\text{ »} & \\text{Oui} & \\text{Non} & \\text{Non (fausse pour } n \\geq 1 \\text{)} \\\\\\hline\\end{array}$"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "k",
-      "title": "Raisonnement par équivalences",
-      "court": "Raisonnement par équivalences",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            "Le raisonnement par équivalence transforme une propriété difficile en une plus simple, tout en préservant l'exactitude logique à chaque étape."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Principe du raisonnement par équivalences",
-          "body": [
-            "Pour résoudre une équation ou inéquation, on enchaîne des équivalences :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle P \\;\\Leftrightarrow\\; P_1 \\;\\Leftrightarrow\\; P_2 \\;\\Leftrightarrow\\; \\cdots \\;\\Leftrightarrow\\; Q$"
-            },
-            "Si toutes les étapes sont des \\textbf{équivalences}, alors $P$ et $Q$ ont la même valeur de vérité et les mêmes solutions.",
-            "\\textbf{Quand l'utiliser ?} Pour résoudre des équations, inéquations, ou ramener un problème à un plus simple."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Résolvons dans $\\mathbb{R}$ l'in\\textbf{équation} $\\displaystyle\\frac{2x-1}{x+3} \\geq 0$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "L'expression est définie pour $x \\neq -3$. On étudie le signe par équivalences :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\frac{2x-1}{x+3} \\geq 0",
-                      "\\Leftrightarrow",
-                      "(2x-1)(x+3) \\geq 0 \\quad \\text{(même signe)}"
-                    ]
-                  ]
-                },
-                "Étudions le signe de chaque facteur :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\begin{array}{|c|ccccccc|}\\hline x & -\\infty & & -3 & & \\frac{1}{2} & & +\\infty \\\\\\hline 2x-1 & & - & - & - & 0 & + & \\\\\\hline x+3 & & - & 0 & + & + & + & \\\\\\hline \\frac{2x-1}{x+3} & & + & || & - & 0 & + & \\\\\\hline\\end{array}$"
-                },
-                "L'ensemble des solutions est $\\mathcal{S} = \\blank[k1]{]-\\infty,\\, -3[\\; \\cup \\;[\\frac{1}{2},\\, +\\infty[}$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Résolvons \\textbf{$2x + 3 = 7$} par équivalences successives."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "2x + 3 = 7",
-                      "\\Leftrightarrow",
-                      "2x = 4"
-                    ],
-                    [
-                      "",
-                      "",
-                      "\\Leftrightarrow",
-                      "x = \\blank[k2]{2}"
-                    ]
-                  ]
-                },
-                "Chaque passage est une équivalence. Donc $\\mathcal{S} = \\{2\\}$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "Toute opération ne conserve pas l'équivalence ! Par exemple, élever au carré peut créer des solutions parasites :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle x = 2 \\;\\Rightarrow\\; x^2 = 4 \\quad \\text{mais} \\quad x^2 = 4 \\;\\not\\Rightarrow\\; x = 2$"
-            },
-            "Car $x = -2$ est aussi solution de $x^2 = 4$. Il faut alors utiliser des implications ($\\Rightarrow$) et vérifier à la fin."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "l",
-      "title": "Choisir un type de raisonnement",
-      "court": "Choisir un type de raisonnement",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "Tableau des raisonnements",
-          "body": [
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|l|l|l|}\\hline \\textbf{Méthode} & \\textbf{Principe} & \\textbf{Quand l'utiliser} \\\\\\hline \\text{Directe} & P \\Rightarrow \\cdots \\Rightarrow Q & \\text{Passage naturel de } P \\text{ à } Q \\\\\\hline \\text{Disjonction} & \\text{Cas } 1 + \\text{Cas } 2 + \\cdots & \\text{Valeur absolue, parité, signe} \\\\\\hline \\text{Contraposée} & \\overline{Q} \\Rightarrow \\overline{P} & \\text{Nier } Q \\text{ est plus exploitable que } P \\\\\\hline \\text{Absurde} & \\overline{P} \\Rightarrow \\text{Contradiction} & \\text{Impossibilité, irrationalité} \\\\\\hline \\text{Récurrence} & P(n_0) + P(n) \\Rightarrow P(n+1) & \\text{Propriété indexée par } \\mathbb{N} \\\\\\hline \\text{Équivalence} & P \\Leftrightarrow \\cdots \\Leftrightarrow Q & \\text{Résolution d'équations} \\\\\\hline\\end{array}$"
-            }
-          ]
-        }
+      ],
+      "bilan": [
+        "Je sais nier une proposition avec « et », « ou » et des quantificateurs. \\voir{b}",
+        "Je sais distinguer réciproque, contraposée et négation. \\voir{c}",
+        "Je sais résoudre par équivalence, sans oublier la condition de signe. \\voir{d}",
+        "Je sais découper un problème en cas qui couvrent tout. \\voir{e}",
+        "Je sais écrire une contraposée, puis la démontrer. \\voir{f}",
+        "Je sais rédiger une démonstration par l’absurde. \\voir{g}",
+        "Je sais rédiger une récurrence en quatre temps. \\voir{h}",
+        "Je sais choisir le raisonnement d’après la forme de la question. \\voir{i}"
       ]
     }
   ]

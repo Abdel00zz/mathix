@@ -1,0 +1,31 @@
+%! description {Composer, c'est brancher deux machines}
+%! vue -0.6:9.4 -0.9:2.2
+% etape {La machine $f$ ajoute $1$.} :  | anA=1 1s | anB=1, anC=1, anD=1 1.2s | anE=1, anF=1 1.2s
+% etape {Sa sortie entre dans $g$, qui élève au carré.} : anG=1, anH=1, anI=1 1.2s | anJ=1, anK=1 1.2s
+% etape {Dans l'autre sens : $2\mapsto4\mapsto5$.} : anL=1 1s
+% bilan {$g\circ f$ : on commence par $f$, écrite à droite.} : anM=1 1s
+\filldraw[black,thick,trace=\anC,flash=\anL,fill=blue!14] (1.5,0) -- (3,0) -- (3,1.2) -- (1.5,1.2) -- cycle;
+\filldraw[black,thick,trace=\anH,fill=orange!14] (5.9,0) -- (7.4,0) -- (7.4,1.2) -- (5.9,1.2) -- cycle;
+\draw[black,thick,trace=\anB,->] (0.4,0.6) -- (1.4,0.6);
+\draw[black,thick,trace=\anE,->] (3.1,0.6) -- (4.1,0.6);
+\draw[black,thick,trace=\anG,->] (4.9,0.6) -- (5.8,0.6);
+\draw[black,thick,trace=\anJ,->] (7.5,0.6) -- (8.4,0.6);
+\node[black,ecris=\anA] at (0,0.6) {$2$};
+\node[black,ecris=\anD] at (2.25,0.6) {$f$};
+\node[black,ecris=\anF] at (4.5,0.6) {$3$};
+\node[black,ecris=\anI] at (6.65,0.6) {$g$};
+\node[black,ecris=\anK] at (8.8,0.6) {$9$};
+\node[black,ecris=\anM] at (4.5,1.8) {$g(f(2))=9\qquad f(g(2))=5$};
+%~ titre "Composer, c'est brancher deux machines"
+%~ vue -0.6..9.4, -0.9..2.2
+%~ étape "La machine $f$ ajoute $1$." :
+%~     écris "$2$" en (0, 0.6)
+%~     trace vecteur((0.4, 0.6), (1.4, 0.6)) ; trace rectangle((1.5, 0), (3, 1.2)) rempli en bleu ; écris "$f$" en (2.25, 0.6)
+%~     trace vecteur((3.1, 0.6), (4.1, 0.6)) ; écris "$3$" en (4.5, 0.6)
+%~ étape "Sa sortie entre dans $g$, qui élève au carré." :
+%~     trace vecteur((4.9, 0.6), (5.8, 0.6)) ; trace rectangle((5.9, 0), (7.4, 1.2)) rempli en orange ; écris "$g$" en (6.65, 0.6)
+%~     trace vecteur((7.5, 0.6), (8.4, 0.6)) ; écris "$9$" en (8.8, 0.6)
+%~ étape "Dans l'autre sens : $2\mapsto4\mapsto5$." :
+%~     signale rectangle((1.5, 0), (3, 1.2))
+%~ bilan "$g\circ f$ : on commence par $f$, écrite à droite." :
+%~     écris "$g(f(2))=9\qquad f(g(2))=5$" en (4.5, 1.8)

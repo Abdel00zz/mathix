@@ -3,9 +3,10 @@
   "version": 1,
   "header": {
     "title": "Applications",
+    "titleAr": "التطبيقات",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "1ère Bac Sciences Mathématiques"
+    "context": "1re bac Sciences mathématiques"
   },
   "accueil": {
     "intro": [
@@ -20,45 +21,257 @@
       "alt": "Caisses d’un supermarché"
     }
   },
+  "lexique": [
+    {
+      "key": "application",
+      "term": "Application",
+      "arabic": "تطبيق",
+      "definition": "Chaque élément de départ a une image, et une seule.",
+      "definitionAr": "لكل عنصر من مجموعة الانطلاق صورة وحيدة."
+    },
+    {
+      "key": "antecedent",
+      "term": "Antécédent",
+      "arabic": "سابق",
+      "definition": "$x$ est un antécédent de $y$ quand $f(x)=y$.",
+      "definitionAr": "$x$ سابق للعنصر $y$ إذا كان $f(x)=y$."
+    },
+    {
+      "key": "injective",
+      "term": "Injective",
+      "arabic": "تباين",
+      "definition": "Deux éléments différents ont deux images différentes.",
+      "definitionAr": "عنصران مختلفان لهما صورتان مختلفتان."
+    },
+    {
+      "key": "surjective",
+      "term": "Surjective",
+      "arabic": "شمول",
+      "definition": "Tout élément d’arrivée a au moins un antécédent.",
+      "definitionAr": "لكل عنصر من مجموعة الوصول سابق على الأقل."
+    },
+    {
+      "key": "bijective",
+      "term": "Bijective",
+      "arabic": "تقابل",
+      "definition": "Tout élément d’arrivée a un antécédent, et un seul.",
+      "definitionAr": "لكل عنصر من مجموعة الوصول سابق وحيد."
+    }
+  ],
   "sections": [
     {
       "id": "a",
-      "title": "Généralités sur les applications",
-      "court": "Généralités sur les applications",
+      "court": "Application",
+      "title": "Application, égalité, restriction",
+      "titleAr": "التطبيق والتساوي والاقتصار",
       "blocks": [
         {
           "type": "idee",
-          "title": "Définition",
           "body": [
-            "Une \\textbf{application} $f$ est définie par son ensemble de départ $E$, son ensemble d'arrivée $F$, et une relation qui permet d'associer à tout $x \\in E$ un élément \\textbf{unique} $y$ dans $F$. On note ce dernier $f(x)$.",
-            "Les applications de $E$ dans $F$ forment un ensemble noté $\\mathcal{F}(E, F)$."
+            "Au collège, chaque élève a un numéro d’inscription, et un seul. Associer sans hésiter : voilà une application."
           ]
         },
         {
           "type": "idee",
-          "title": "Définition : application identique",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
-            "L'\\textbf{application identité} de $E$ est l'application de $E$ dans $E$ définie par $x \\mapsto x$. On la note $Id_E$."
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "fleches",
+              "recit": true,
+              "aspect": 1.3171,
+              "legend": "Quand des flèches forment-elles une application ?",
+              "alt": "Trois éléments de départ envoient chacun une flèche vers l’ensemble d’arrivée"
+            },
+            "Une \\terme{application}{application} $f:E\\to F$ associe à chaque $x$ de $E$ \\blank[t1]{un seul} élément de $F$, noté $f(x)$.",
+            {
+              "t": "eq",
+              "text": "$f(x)=y$ : $y$ est l’\\blank[t2]{image} de $x$, et $x$ est un \\blank[t3]{antécédent} de $y$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Égalité, restriction, prolongement",
+          "titleAr": "التساوي والاقتصار والتمديد",
+          "body": [
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$f=g$",
+                  "text": "mêmes ensembles de départ et d’arrivée, et $f(x)=\\blank[t4]{g(x)}$ pour tout $x$"
+                },
+                {
+                  "label": "Restriction de $f$ à $A$",
+                  "text": "on garde la même règle, mais seulement pour $x\\in\\blank[t5]{A}$"
+                },
+                {
+                  "label": "Prolongement",
+                  "text": "on ajoute des images à des éléments nouveaux"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Partie entière",
+          "titleAr": "الجزء الصحيح",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "entiere",
+              "aspect": 1.1129,
+              "alt": "La courbe de la partie entière, en marches d’escalier",
+              "caption": "Déplacez $x$ : son image est une marche"
+            },
+            "$E(x)$ est l’unique entier $p$ tel que $p\\le x<\\blank[t6]{p+1}$. Par exemple $E(-1{,}5)=\\blank[t7]{-2}$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "$x\\mapsto\\sqrt{x-1}$ n’est pas une application de $\\mathbb R$ dans $\\mathbb R$ : $0$ n’a pas d’image. Elle le devient sur $[\\blank[t8]{1}\\,;+\\infty[$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On pose $f(x)=x+|x-2|$ sur $\\mathbb R$. \\mot{determiner}{Déterminer} la restriction de $f$ à $]-\\infty\\,;2]$, puis tous les \\terme{antecedent}{antécédents} de $2$."
+          ],
+          "but": "نحذف القيمة المطلقة حسب إشارة $x-2$.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Enlever la valeur absolue",
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "Si $x\\le2$ : $f(x)=x+2-x=\\blank[t9]{2}$. La restriction est constante.",
+                    "Si $x>2$ : $f(x)=\\blank[t10]{2x-2}$."
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Résoudre $f(x)=2$",
+              "body": [
+                "Tous les $x\\le2$ conviennent. Si $x>2$, alors $2x-2>2$ : aucun autre.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "L’ensemble des antécédents de $2$ est $\\left]-\\infty\\,;2\\right]$"
+                  ]
+                }
+              ]
+            }
           ]
         }
       ]
     },
     {
       "id": "b",
-      "title": "Restriction et prolongement",
-      "court": "Restriction et prolongement",
+      "court": "Images de parties",
+      "title": "Image directe et image réciproque d’une partie",
+      "titleAr": "الصورة المباشرة والصورة العكسية لجزء",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Soit $f$ une application de $A$ dans $F$, et $g$ une application de $B$ dans $F$.",
-            "Si $A \\subset B$ et si, pour tout $x$ de $A$, on a $f(x) = g(x)$, on dit que :",
+            "Une photo de groupe donne d’un coup toutes les images. On peut aussi partir de l’arrivée et remonter."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Image directe",
+          "titleAr": "الصورة المباشرة",
+          "body": [
             {
-              "t": "ul",
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "image_partie",
+              "recit": true,
+              "aspect": 1.0333,
+              "legend": "Quelle est l’image de $[-1;2]$ par $x\\mapsto x^2$ ?",
+              "alt": "Le morceau de parabole au-dessus de l’intervalle, projeté sur l’axe vertical"
+            },
+            {
+              "t": "eq",
+              "text": "$f(A)=\\{f(x)\\ /\\ x\\in A\\}\\qquad y\\in f(A)\\iff(\\blank[t11]{\\exists}\\,x\\in A)\\ y=f(x)$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Image réciproque",
+          "titleAr": "الصورة العكسية",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$f^{-1}(B)=\\{x\\in E\\ /\\ f(x)\\in\\blank[t12]{B}\\}$",
+              "encadre": true
+            },
+            "Cette écriture existe pour toute application, même si $f$ n’a pas de réciproque."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Déterminer $f(A)$",
+          "titleAr": "طريقة : تحديد الصورة المباشرة",
+          "body": [
+            {
+              "t": "ol",
               "items": [
-                "$f$ est une \\textbf{restriction} de $g$ (à l'ensemble $A$).",
-                "$g$ est un \\textbf{prolongement} de $f$ (à l'ensemble $B$)."
+                "Encadrer $f(x)$ pour $x\\in A$ : cela donne $f(A)\\subset J$.",
+                "Prendre $y$ dans $J$ et résoudre $f(x)=\\blank[t13]{y}$ avec $x\\in A$.",
+                "Si une solution existe toujours, alors $J\\blank[t14]{\\subset}f(A)$, donc $f(A)=J$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=x^2-2x$ sur $\\mathbb R$. \\mot{determiner}{Déterminer} $f([0\\,;3])$, puis $f^{-1}(\\{3\\})$."
+          ],
+          "but": "نكتب $f(x)$ على الشكل القانوني.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Écrire la forme canonique",
+              "body": [
+                "$f(x)=(x-1)^2-\\blank[t15]{1}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Encadrer, puis atteindre toutes les valeurs",
+              "body": [
+                "$-1\\le x-1\\le2$, donc $0\\le(x-1)^2\\le\\blank[t16]{4}$ et $-1\\le f(x)\\le3$.",
+                "Pour $y\\in[-1\\,;3]$, $x=1+\\sqrt{\\blank[t17]{y+1}}$ est dans $[1\\,;3]$ et $f(x)=y$. Donc $f([0\\,;3])=[-1\\,;3]$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Résoudre $f(x)=3$",
+              "body": [
+                "$(x-1)^2=4$, donc $x=3$ ou $x=\\blank[t18]{-1}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f^{-1}(\\{3\\})=\\{-1\\,;3\\}$"
+                  ]
+                }
               ]
             }
           ]
@@ -67,18 +280,128 @@
     },
     {
       "id": "c",
-      "title": "Composée de deux applications",
-      "court": "Composée de deux applications",
+      "court": "Injection, surjection",
+      "title": "Applications injectives, applications surjectives",
+      "titleAr": "التطبيق التبايني والتطبيق الشمولي",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Soient $E, F, G$ trois ensembles, $f$ une application de $E$ dans $F$, $g$ une application de $F$ dans $G$.",
-            "La \\textbf{composée} de $f$ et de $g$, notée $g \\circ f$, est l'application de $E$ dans $G$ définie par :",
+            "Un code-barres désigne un seul produit. Deux produits différents avec le même code : la caisse se trompe."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Compter les antécédents",
+          "titleAr": "عدد السوابق",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "antecedents",
+              "aspect": 1.0308,
+              "alt": "Une droite horizontale coupe la parabole en deux, un ou aucun point",
+              "caption": "Montez et descendez la droite : combien de points ?"
+            },
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "\\terme{injective}{Injective}",
+                  "text": "chaque $y$ de $F$ a \\blank[t19]{au plus} un antécédent"
+                },
+                {
+                  "label": "\\terme{surjective}{Surjective}",
+                  "text": "chaque $y$ de $F$ a \\blank[t20]{au moins} un antécédent"
+                }
+              ]
+            },
             {
               "t": "eq",
-              "text": "$\\displaystyle x \\mapsto g(f(x)) = (g \\circ f)(x)$"
+              "text": "$f$ injective $\\iff(\\forall(x,x')\\in E^2)\\ \\big(f(x)=f(x')\\Rightarrow\\blank[t21]{x=x'}\\big)$",
+              "encadre": true
+            },
+            {
+              "t": "eq",
+              "text": "$f$ surjective $\\iff(\\forall y\\in F)(\\blank[t22]{\\exists}\\,x\\in E)\\ y=f(x)\\iff f(E)=\\blank[t23]{F}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Étudier l’injectivité et la surjectivité",
+          "titleAr": "طريقة : دراسة التباين والشمول",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Injective : supposer $f(x)=f(x')$ et arriver à $x=x'$.",
+                "Non injective : donner deux nombres différents qui ont la même \\blank[t24]{image}.",
+                "Surjective : résoudre $f(x)=y$ pour tout $y$ de l’ensemble d’\\blank[t25]{arrivée}.",
+                "Non surjective : donner un $y$ sans antécédent."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "La règle ne suffit pas. $x\\mapsto x^2$ n’est pas injective sur $\\mathbb R$, mais elle l’est sur $\\blank[t26]{\\mathbb R^+}$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f:\\mathbb R\\setminus\\{1\\}\\to\\mathbb R$, $x\\mapsto\\dfrac{2x+1}{x-1}$. $f$ est-elle injective ? surjective ?"
+          ],
+          "but": "نكتب $f(x)=2+\\dfrac3{x-1}$ لتسهيل الحساب.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Isoler $x$",
+              "body": [
+                "$f(x)=2+\\dfrac{\\blank[t27]{3}}{x-1}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Tester l’injectivité",
+              "body": [
+                "$f(x)=f(x')\\Rightarrow\\dfrac3{x-1}=\\dfrac3{x'-1}\\Rightarrow\\blank[t28]{x=x'}$. Donc $f$ est injective."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Chercher une valeur jamais atteinte",
+              "body": [
+                "$\\dfrac3{x-1}\\ne0$, donc $f(x)\\ne\\blank[t29]{2}$ : le nombre $2$ n’a pas d’antécédent. $f$ n’est pas surjective."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f:\\mathbb N\\times\\mathbb N\\to\\mathbb N$, $(n,p)\\mapsto n+2p$. $f$ est-elle injective ? surjective ?"
+          ],
+          "but": "نجرب قيما صغيرة لإيجاد مثال مضاد.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Essayer de petites valeurs",
+              "body": [
+                "$f(2,0)=2$ et $f(0,\\blank[t30]{1})=2$ : $f$ n’est pas injective."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Donner un antécédent à chaque entier",
+              "body": [
+                "Pour tout $m\\in\\mathbb N$, $f(\\blank[t31]{m},0)=m$ : $f$ est surjective."
+              ]
             }
           ]
         }
@@ -86,139 +409,228 @@
     },
     {
       "id": "d",
-      "title": "Application injective",
-      "court": "Application injective",
+      "court": "Bijection",
+      "title": "Application bijective, application réciproque",
+      "titleAr": "التطبيق التقابلي والتطبيق العكسي",
       "blocks": [
         {
           "type": "idee",
-          "title": "Définition",
           "body": [
-            "Une application $f$ de $E$ dans $F$ est dite \\textbf{injective} (ou est une \\textbf{injection}) si elle vérifie l'une des deux propriétés équivalentes :",
+            "Coder un message n’a d’intérêt que si l’on peut le décoder. Il faut pouvoir retourner chaque flèche."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Bijection",
+          "titleAr": "التقابل",
+          "body": [
+            "$f$ est \\terme{bijective}{bijective} si elle est injective \\blank[t32]{et} surjective. Chaque $y$ de $F$ a alors \\blank[t33]{un seul} antécédent, noté $f^{-1}(y)$.",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\forall x \\in E, \\forall x' \\in E, \\quad x \\neq x' \\implies f(x) \\neq f(x')$"
+              "text": "$y=f(x)\\iff x=\\blank[t34]{f^{-1}(y)}\\qquad(x\\in E,\\ y\\in F)$",
+              "encadre": true
             },
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\forall x \\in E, \\forall x' \\in E, \\quad f(x) = f(x') \\implies x = x'$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "reciproque",
+              "aspect": 1,
+              "alt": "La parabole et la courbe de la racine carrée, symétriques par rapport à la droite y=x",
+              "caption": "Le point $M'$ s’obtient en échangeant les coordonnées de $M$"
+            },
+            "Dans un repère orthonormé, les deux courbes sont symétriques par rapport à la droite $\\blank[t35]{y=x}$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Montrer une bijection et trouver $f^{-1}$",
+          "titleAr": "طريقة : إثبات التقابل وتحديد التطبيق العكسي",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Prendre $y$ quelconque dans l’ensemble d’arrivée $F$.",
+                "Résoudre $f(x)=y$ d’inconnue $x$ \\blank[t36]{dans $E$}.",
+                "S’il y a une solution \\blank[t37]{unique}, $f$ est bijective et cette solution est $f^{-1}(y)$."
+              ]
             }
           ]
         },
         {
           "type": "cadre",
           "title": "Attention",
+          "titleAr": "انتبه",
           "body": [
-            "Ne confondez pas avec la définition d'une application qui s'écrit : $\\forall x, x' \\in E, x=x' \\implies f(x)=f(x')$."
+            "$f^{-1}(x)$ n’est pas $\\dfrac1{f(x)}$. La réciproque de $x\\mapsto2x$ est $x\\mapsto\\blank[t38]{\\dfrac x2}$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f:[1\\,;+\\infty[\\to[-1\\,;+\\infty[$, $x\\mapsto x^2-2x$. \\mot{montrer}{Montrer que} $f$ est bijective et \\mot{determiner}{déterminer} $f^{-1}$."
+          ],
+          "but": "نحل المعادلة $f(x)=y$ مع مراعاة $x\\ge1$.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Résoudre $f(x)=y$",
+              "body": [
+                "$(x-1)^2=\\blank[t39]{y+1}$, avec $y+1\\ge0$ et $x-1\\ge0$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Garder la seule solution possible",
+              "body": [
+                "$x-1=\\blank[t40]{\\sqrt{y+1}}$ : une solution, et une seule, dans $[1\\,;+\\infty[$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f^{-1}(x)=1+\\sqrt{x+1}$, pour $x\\ge-1$"
+                  ]
+                }
+              ]
+            }
           ]
         }
       ]
     },
     {
       "id": "e",
-      "title": "Application surjective",
-      "court": "Application surjective",
+      "court": "Composée",
+      "title": "Composée de deux applications",
+      "titleAr": "مركب تطبيقين",
       "blocks": [
         {
           "type": "idee",
-          "title": "Définition",
           "body": [
-            "Une application $f$ de $E$ dans $F$ est dite \\textbf{surjective} (ou est une \\textbf{surjection}) si tout élément $y$ de $F$ est l'image d'au moins un élément $x$ de $E$, soit :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\forall y \\in F, \\quad \\exists x \\in E : y = f(x)$"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "f",
-      "title": "Application bijective",
-      "court": "Application bijective",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "Définition",
-          "body": [
-            "Une application $f$ de $E$ dans $F$ est dite \\textbf{bijective} (ou est une \\textbf{bijection}) si elle est à la fois \\textbf{injective} et \\textbf{surjective}.",
-            "Dans ce cas, tout élément $y$ de $F$ est l'image d'un, et \\textbf{un seul}, élément $x$ de $E$."
+            "On scanne une photo, puis on l’imprime. Changer l’ordre des deux machines n’a aucun sens."
           ]
         },
         {
           "type": "idee",
-          "title": "Propriété",
+          "title": "Brancher deux machines",
+          "titleAr": "ربط آلتين",
           "body": [
-            "À tout $y$ de $F$, on associe ainsi un unique $x$ dans $E$, appelé \\textbf{antécédent} et noté $f^{-1}(y)$.",
-            "$f^{-1}$ est la \\textbf{bijection réciproque} de $f$. On a donc :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle x = f^{-1}(y) \\iff y = f(x)$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "machines",
+              "recit": true,
+              "aspect": 3.2258,
+              "legend": "Que donne « $f$ puis $g$ » ?",
+              "alt": "La sortie de la machine f entre dans la machine g ; l’ordre change le résultat"
             },
-            "Ce qui entraîne $f \\circ f^{-1} = Id_F$ et $f^{-1} \\circ f = Id_E$."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "g",
-      "title": "Composition et injectivité, surjectivité",
-      "court": "Composition et injectivité, surjectivité",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "Théorème",
-          "body": [
-            "Soit $f$ une application de $E$ dans $F$, et $g$ une application de $F$ dans $G$. On a les implications qui suivent :",
-            {
-              "t": "ul",
-              "items": [
-                "Si $f$ et $g$ sont injectives, alors $g \\circ f$ est injective.",
-                "Si $g \\circ f$ est injective, alors $f$ est injective.",
-                "Si $f$ et $g$ sont surjectives, alors $g \\circ f$ est surjective.",
-                "Si $g \\circ f$ est surjective, alors $g$ est surjective.",
-                "Si $f$ et $g$ sont bijectives, alors $g \\circ f$ est bijective, et $(g \\circ f)^{-1} = f^{-1} \\circ g^{-1}$."
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "h",
-      "title": "Image directe et image réciproque",
-      "court": "Image directe et image réciproque",
-      "blocks": [
-        {
-          "type": "idee",
-          "title": "Définition",
-          "body": [
-            "Soit $f$ une application de $E$ dans $F$.",
-            "1. Si $A \\subset E$, on appelle \\textbf{image directe} de $A$ par $f$, la partie de $F$ constituée par les images par $f$ des éléments de $A$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle f(A) = \\{f(x) ; x \\in A\\}$"
+              "text": "$(g\\circ f)(x)=g(\\blank[t41]{f(x)})$",
+              "encadre": true
             },
-            "2. Si $B \\subset F$, on appelle \\textbf{image réciproque} de $B$, la partie de $E$ constituée par les $x$ dont l'image par $f$ est dans $B$ :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle f^{-1}(B) = \\{x \\in E ; f(x) \\in B\\}$"
-            }
+            "En général $g\\circ f\\blank[t42]{\\ne}f\\circ g$. Mais $h\\circ(g\\circ f)=(h\\circ g)\\circ f$."
           ]
         },
         {
           "type": "idee",
-          "title": "Théorème",
+          "title": "Composée et bijection",
+          "titleAr": "المركب والتقابل",
           "body": [
             {
-              "t": "ul",
+              "t": "lignes",
               "items": [
-                "$A_1 \\subset A_2 \\implies f(A_1) \\subset f(A_2)$ ; $B_1 \\subset B_2 \\implies f^{-1}(B_1) \\subset f^{-1}(B_2)$",
-                "$f(A_1 \\cup A_2) = f(A_1) \\cup f(A_2)$ ; $f(A_1 \\cap A_2) \\subset f(A_1) \\cap f(A_2)$",
-                "$f^{-1}(B_1 \\cup B_2) = f^{-1}(B_1) \\cup f^{-1}(B_2)$ ; $f^{-1}(B_1 \\cap B_2) = f^{-1}(B_1) \\cap f^{-1}(B_2)$"
+                {
+                  "label": "$f:E\\to F$ bijective",
+                  "text": "$f^{-1}\\circ f=\\mathrm{Id}_E$ et $f\\circ f^{-1}=\\blank[t43]{\\mathrm{Id}_F}$"
+                },
+                {
+                  "label": "$f$ et $g$ bijectives",
+                  "text": "$(g\\circ f)^{-1}=\\blank[t44]{f^{-1}\\circ g^{-1}}$"
+                }
+              ]
+            },
+            "On enlève d’abord ce que l’on a mis en dernier."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Décomposer une application",
+          "titleAr": "تفكيك تطبيق",
+          "body": [
+            "$h(x)=\\sqrt{x^2+1}$ s’écrit $g\\circ f$, avec $f(x)=x^2+1$ et $g(x)=\\blank[t45]{\\sqrt x}$. On lit les opérations dans l’ordre du calcul."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $f:E\\to F$ et $g:F\\to G$. \\mot{montrer}{Montrer que} si $g\\circ f$ est injective, alors $f$ est injective."
+          ],
+          "but": "نفترض $f(x)=f(x')$ ثم نطبق $g$.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Supposer que deux images sont égales",
+              "body": [
+                "Soient $x$, $x'$ dans $E$ avec $f(x)=f(x')$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Appliquer $g$, puis utiliser l’hypothèse",
+              "body": [
+                "$g(f(x))=\\blank[t46]{g(f(x'))}$, donc $(g\\circ f)(x)=(g\\circ f)(x')$.",
+                "$g\\circ f$ est injective, donc $\\blank[t47]{x=x'}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f:\\mathbb R\\to\\mathbb R$ telle que $f\\circ f=\\mathrm{Id}_{\\mathbb R}$. \\mot{montrer}{Montrer que} $f$ est bijective et donner $f^{-1}$."
+          ],
+          "but": "نبحث عن سابق للعدد $y$ باستعمال العلاقة المعطاة.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Trouver un antécédent de $y$",
+              "body": [
+                "$f(f(y))=y$, donc $\\blank[t48]{f(y)}$ est un antécédent de $y$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Montrer qu’il est unique",
+              "body": [
+                "Si $f(x)=y$, on applique $f$ : $x=f(f(x))=\\blank[t49]{f(y)}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f$ est bijective, et $f^{-1}=f$"
+                  ]
+                }
               ]
             }
           ]
         }
+      ],
+      "bilan": [
+        "Je sais reconnaître une application et vérifier que deux applications sont égales. \\voir{a}",
+        "Je sais déterminer $f(A)$ et $f^{-1}(B)$ par le calcul et sur une courbe. \\voir{b}",
+        "Je sais prouver qu’une application est injective, ou donner un contre-exemple. \\voir{c}",
+        "Je sais prouver qu’une application est surjective, ou trouver une valeur jamais atteinte. \\voir{c}",
+        "Je sais résoudre $f(x)=y$ pour trouver $f^{-1}$. \\voir{d}",
+        "Je sais composer, dans le bon ordre, et décomposer. \\voir{e}"
       ]
     }
   ]

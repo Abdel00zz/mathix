@@ -1,0 +1,22 @@
+%! description {Quatre opérations sur deux ensembles}
+%! vue -3.2:3.2 -2.1:2.1
+%! choix m = 1 {$A\cap B$, $A\cup B$, $A\setminus B$, $A\Delta B$}
+\pgfmathtruncatemacro{\siA}{\m==1}
+\pgfmathtruncatemacro{\siB}{\m==2}
+\pgfmathtruncatemacro{\siC}{\m==3}
+\pgfmathtruncatemacro{\siD}{\m==4}
+\ifnum\siA=1 \venn[region={inter}]{$A$}{$B$}\fi
+\ifnum\siB=1 \venn[region={union}]{$A$}{$B$}\fi
+\ifnum\siC=1 \venn[region={diff}]{$A$}{$B$}\fi
+\ifnum\siD=1 \venn[region={sym}]{$A$}{$B$}\fi
+%~ titre "Quatre opérations sur deux ensembles"
+%~ vue -3.2..3.2, -2.1..2.1
+%~ choix m = 1 "$A\cap B$", "$A\cup B$", "$A\setminus B$", "$A\Delta B$"
+%~ si m == 1 :
+%~     trace venn("$A$", "$B$", region="inter")
+%~ si m == 2 :
+%~     trace venn("$A$", "$B$", region="union")
+%~ si m == 3 :
+%~     trace venn("$A$", "$B$", region="diff")
+%~ si m == 4 :
+%~     trace venn("$A$", "$B$", region="sym")

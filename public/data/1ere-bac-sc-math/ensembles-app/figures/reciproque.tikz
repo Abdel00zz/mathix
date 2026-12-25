@@ -1,0 +1,28 @@
+%! description {La courbe de la réciproque, par symétrie}
+%! vue -0.95:4.55 -0.95:4.55
+%! curseur a = 1.5 [0:1.95:0.05] {$x$}
+%! affiche {$f(\num{\a})=\num{(\a)^2}$, donc $f^{-1}(\num{(\a)^2})=\num{\a}$}
+\repere[sans grille,sans valeurs]{-0.6:4.2}{-0.6:4.2}
+\pgfmathsetmacro{\My}{(\a)^2}
+\coordinate (M) at (\a,\My);
+\pgfmathsetmacro{\Nx}{(\a)^2}
+\coordinate (N) at (\Nx,\a);
+\draw[gray,semithick,dashed] (-0.95,-0.95) -- (4.55,4.55);
+\draw[blue,very thick] plot[domain=0:2,samples=90] (\x,{(\x)^2});
+\draw[orange,very thick] plot[domain=0:4,samples=90] (\x,{sqrt(\x)});
+\draw[gray,thick,dashed] (M) -- (N);
+\fill[black] (M) circle (1.05pt);
+\fill[orange] (N) circle (1.05pt);
+\node[black,left] at (M) {$M$};
+\node[orange,below] at (N) {$M'$};
+%~ titre "La courbe de la réciproque, par symétrie"
+%~ repère -0.6..4.2, -0.6..4.2 sans grille sans valeurs
+%~ f(x) = x^2
+%~ curseur a = 1.5 de 0 à 1.95 pas 0.05 "$x$"
+%~ trace droite((0, 0), (1, 1)) en gris tirets
+%~ trace courbe(f, 0..2) en bleu épais
+%~ trace courbe(racine(x), 0..4) en orange épais
+%~ place M = (a, a^2) nommé "$M$"
+%~ place N = (a^2, a) en orange nommé "$M'$" en bas
+%~ trace [M N] en gris tirets
+%~ affiche "$f({=a})={=a^2}$, donc $f^{-1}({=a^2})={=a}$"

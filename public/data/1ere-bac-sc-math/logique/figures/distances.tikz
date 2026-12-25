@@ -1,0 +1,24 @@
+%! description {La somme des distances de x à -1 et à 1}
+%! vue -4.3:4.3 -1:2.2
+%! curseur xV = 2.45 [-3.55:3.55:0.1] {$x$}
+%! affiche {$|x+1|+|x-1|=\num{abs(\xV+1)+abs(\xV-1)}$}
+%! mission {Trouvez un $x$ pour lequel la somme vaut $2$.} : abs(\xV)<1
+\coordinate (M) at (\xV,0);
+\droitegraduee{-4:4}
+\draw[gray,thick,dashed] (-1,0) -- (-1,1.7);
+\draw[gray,thick,dashed] (1,0) -- (1,1);
+\draw[gray,thick,dashed] (M) -- (\xV,1.7);
+\draw[blue,ultra thick] (-1,1.5) -- (\xV,1.5);
+\draw[orange,ultra thick] (1,0.8) -- (\xV,0.8);
+\fill[black] (M) circle (1.63pt);
+\node[black,above] at (M) {$x$};
+%~ titre "La somme des distances de x à -1 et à 1"
+%~ vue -4.3..4.3, -1..2.2
+%~ curseur x = 2.45 de -3.55 à 3.55 pas 0.1 "$x$"
+%~ trace droite_graduée(-4..4)
+%~ trace [(-1, 0), (-1, 1.7)], [(1, 0), (1, 1)], [(x, 0), (x, 1.7)] en gris tirets
+%~ trace [(-1, 1.5), (x, 1.5)] en bleu très épais
+%~ trace [(1, 0.8), (x, 0.8)] en orange très épais
+%~ place M = (x, 0) nommé "$x$" au-dessus
+%~ affiche "$|x+1|+|x-1|={=abs(x+1)+abs(x-1)}$"
+%~ mission "Trouvez un $x$ pour lequel la somme vaut $2$." : abs(x) < 1

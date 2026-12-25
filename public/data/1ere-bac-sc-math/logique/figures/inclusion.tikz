@@ -1,0 +1,28 @@
+%! description {Une implication est une inclusion}
+%! vue -3.6:4.6 -2.7:2.7
+% etape {Ce disque réunit les $x$ qui vérifient $P(x)$.} :  | anA=1 1.2s | anB=1 1s
+% etape {Celui-ci, plus grand, ceux qui vérifient $Q(x)$.} : anC=1 1.2s | anD=1 1s
+% etape {Être dans $P$ oblige à être dans $Q$ : $P\Rightarrow Q$.} : anE=1 0.6s
+% bilan {Hors de $Q$, on est hors de $P$ : $\overline Q\Rightarrow\overline P$.} : anF=1 0.6s
+\coordinate (A) at (-0.7,-0.6);
+\coordinate (B) at (3.4,-0.8);
+\filldraw[black,thick,trace=\anA,fill=blue!14] (-0.6,-0.3) circle (1);
+\draw[black,thick,trace=\anC] (0,0) circle (2.2);
+\fill[black,pousse=\anE] (A) circle (1.56pt);
+\fill[orange,pousse=\anF] (B) circle (1.56pt);
+\node[black,ecris=\anB] at (-0.6,0.35) {$P$};
+\node[black,ecris=\anD] at (1.1,1.35) {$Q$};
+\node[black,above right,opacity={\anE}] at (A) {$x$};
+\node[orange,above right,opacity={\anF}] at (B) {$x$};
+%~ titre "Une implication est une inclusion"
+%~ vue -3.6..4.6, -2.7..2.7
+%~ étape "Ce disque réunit les $x$ qui vérifient $P(x)$." :
+%~     trace cercle((-0.6, -0.3), 1) rempli en bleu
+%~     écris "$P$" en (-0.6, 0.35)
+%~ étape "Celui-ci, plus grand, ceux qui vérifient $Q(x)$." :
+%~     trace cercle((0, 0), 2.2)
+%~     écris "$Q$" en (1.1, 1.35)
+%~ étape "Être dans $P$ oblige à être dans $Q$ : $P\Rightarrow Q$." :
+%~     place A = (-0.7, -0.6) nommé "$x$"
+%~ bilan "Hors de $Q$, on est hors de $P$ : $\overline Q\Rightarrow\overline P$." :
+%~     place B = (3.4, -0.8) en orange nommé "$x$"

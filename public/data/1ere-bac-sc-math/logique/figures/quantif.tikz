@@ -1,0 +1,36 @@
+%! description {L'ordre des quantificateurs change le sens}
+%! vue -0.7:8.7 -0.9:3
+% etape {Pour ce $x$, voici un $y$ plus grand.} : Xx=1, Xy=2.1, Yx=2, Yy=2.1, XpVx=1, XpVy=0.2 | anA=1 1.2s | anB=1, anC=1 0.6s
+% etape {$x$ avance : on choisit un autre $y$.} : Xx=6, Xy=2.1, Yx=7, Yy=2.1 2s
+% etape {Et si le même $y$ devait servir à tous ?} : anD=1 1.2s | anE=1, anF=1 0.6s
+% bilan {$x$ finit par le dépasser : c'est impossible.} : XpVx=6.6, XpVy=0.2 2s
+\coordinate (X) at (\Xx,\Xy);
+\coordinate (Y) at (\Yx,\Yy);
+\coordinate (XpV) at (\XpVx,\XpVy);
+\coordinate (YpV) at (5,0.2);
+\draw[gray,semithick,trace=\anA] (-0.4,2.1) -- (8.7,2.1);
+\draw[gray,semithick,trace=\anD] (-0.4,0.2) -- (8.7,0.2);
+\fill[black,pousse=\anB] (X) circle (1.79pt);
+\fill[blue,pousse=\anC] (Y) circle (1.79pt);
+\fill[black,pousse=\anE] (XpV) circle (1.79pt);
+\fill[orange,pousse=\anF] (YpV) circle (1.79pt);
+\node[black,above,opacity={\anB}] at (X) {$x$};
+\node[blue,above,opacity={\anC}] at (Y) {$y$};
+\node[black,above,opacity={\anE}] at (XpV) {$x$};
+\node[orange,above,opacity={\anF}] at (YpV) {$y$};
+%~ titre "L'ordre des quantificateurs change le sens"
+%~ vue -0.7..8.7, -0.9..3
+%~ X = (1, 2.1)
+%~ Y = (2, 2.1)
+%~ X' = (1, 0.2)
+%~ Y' = (5, 0.2)
+%~ étape "Pour ce $x$, voici un $y$ plus grand." :
+%~     trace demi_droite((-0.4, 2.1), (8, 2.1)) en gris
+%~     place X nommé "$x$" ; place Y en bleu nommé "$y$"
+%~ étape "$x$ avance : on choisit un autre $y$." :
+%~     bouge X vers (6, 2.1) pendant 2 s ; bouge Y vers (7, 2.1) pendant 2 s
+%~ étape "Et si le même $y$ devait servir à tous ?" :
+%~     trace demi_droite((-0.4, 0.2), (8, 0.2)) en gris
+%~     place X' nommé "$x$" ; place Y' en orange nommé "$y$"
+%~ bilan "$x$ finit par le dépasser : c'est impossible." :
+%~     bouge X' vers (6.6, 0.2) pendant 2 s

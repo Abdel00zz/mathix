@@ -1,0 +1,23 @@
+%! description {Le complémentaire d'une réunion}
+%! vue -3.2:3.2 -2.3:2.3
+% etape {Voici la réunion $A\cup B$.} :  | anA=1 0.8s
+% etape {Son complémentaire : tout ce qui reste dans $E$.} : anB=1 0.8s | anC=1 0.8s
+% bilan {Hors de $A$ et hors de $B$ : $\overline{A\cup B}=\overline A\cap\overline B$.} : anD=1 0.6s
+\coordinate (P) at (2.3,-1.4);
+\begin{scope}[opacity={(1-\anB)*\anA}]
+\venn[region={union}]{$A$}{$B$}
+\end{scope}
+\begin{scope}[opacity={\anC}]
+\venn[region={hors},univers={$E$}]{$A$}{$B$}
+\end{scope}
+\fill[orange,pousse=\anD] (P) circle (1.22pt);
+\node[orange,right,opacity={\anD}] at (P) {$x$};
+%~ titre "Le complémentaire d'une réunion"
+%~ vue -3.2..3.2, -2.3..2.3
+%~ étape "Voici la réunion $A\cup B$." :
+%~     montre venn("$A$", "$B$", region="union")
+%~ étape "Son complémentaire : tout ce qui reste dans $E$." :
+%~     cache venn("$A$", "$B$", region="union")
+%~     montre venn("$A$", "$B$", region="hors", univers="$E$")
+%~ bilan "Hors de $A$ et hors de $B$ : $\overline{A\cup B}=\overline A\cap\overline B$." :
+%~     place P = (2.3, -1.4) en orange nommé "$x$" à droite

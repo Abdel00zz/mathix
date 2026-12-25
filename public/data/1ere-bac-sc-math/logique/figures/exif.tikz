@@ -1,0 +1,27 @@
+%! description {Élever au carré ajoute une solution}
+%! vue -2.7:4.4 -2.6:3.2
+% etape {La courbe $y=\sqrt{x+2}$ et la droite $y=x$.} :  | anA=1, anB=1 1.2s
+% etape {Elles se coupent une seule fois.} : anC=1 0.6s
+% etape {Au carré, on ajoute la courbe $y=-\sqrt{x+2}$.} : anD=1 0.8s
+% bilan {$-1$ vient de cette autre courbe : on le rejette.} : anE=1 0.6s
+\repere[sans grille,sans valeurs]{-2.4:4}{-2.4:2.9}
+\coordinate (A) at (2,2);
+\coordinate (B) at (-1,-1);
+\draw[blue,very thick,trace=\anA] plot[domain=-2:4,samples=90] (\x,{sqrt(\x+2)});
+\draw[black,thick,trace=\anB] plot[domain=-2.2:2.8,samples=90] (\x,{\x});
+\draw[orange,thick,densely dotted,opacity={\anD}] plot[domain=-2:4,samples=90] (\x,{-sqrt(\x+2)});
+\fill[black,pousse=\anC] (A) circle (1.35pt);
+\fill[orange,pousse=\anE] (B) circle (1.35pt);
+\node[black,below,opacity={\anC}] at (A) {$2$};
+\node[orange,right,opacity={\anE}] at (B) {$-1$};
+%~ titre "Élever au carré ajoute une solution"
+%~ vue -2.7..4.4, -2.6..3.2
+%~ étape "La courbe $y=\sqrt{x+2}$ et la droite $y=x$." :
+%~     repère -2.4..4, -2.4..2.9 sans grille sans valeurs
+%~     trace courbe(racine(x + 2), -2..4) en bleu épais ; trace courbe(x, -2.2..2.8)
+%~ étape "Elles se coupent une seule fois." :
+%~     place A = (2, 2) nommé "$2$" en bas
+%~ étape "Au carré, on ajoute la courbe $y=-\sqrt{x+2}$." :
+%~     montre courbe(-racine(x + 2), -2..4) en orange pointillés
+%~ bilan "$-1$ vient de cette autre courbe : on le rejette." :
+%~     place B = (-1, -1) en orange nommé "$-1$" à droite

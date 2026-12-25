@@ -1,0 +1,42 @@
+%! description {La somme des nombres impairs est un carré}
+%! vue -0.4:4.3 -0.4:4.2
+% etape {Un carreau.} :  | anA=1 0.8s
+% etape {On l'entoure de $3$ carreaux, puis de $5$.} : anB=1 0.8s | anC=1 0.8s | anD=1 0.8s | anE=1 0.8s | anF=1 0.8s | anG=1 0.8s | anH=1 0.8s | anI=1 0.8s
+% etape {Autour d'un carré de côté $n$ : $2n+1$ carreaux.} : anJ=1 0.8s | anK=1 0.8s | anL=1 0.8s | anM=1 0.8s | anN=1 0.8s | anO=1 0.8s | anP=1 0.8s
+% bilan {$1+3+5+7=4^2$, et ainsi de suite.} : anQ=1 1.2s
+\filldraw[black,thick,opacity={\anA},fill=blue!14] (0,0) -- (0.9,0) -- (0.9,0.9) -- (0,0.9) -- cycle;
+\filldraw[black,thick,opacity={\anB},fill=orange!14] (0,1) -- (0.9,1) -- (0.9,1.9) -- (0,1.9) -- cycle;
+\filldraw[black,thick,opacity={\anC},fill=orange!14] (1,1) -- (1.9,1) -- (1.9,1.9) -- (1,1.9) -- cycle;
+\filldraw[black,thick,opacity={\anD},fill=orange!14] (1,0) -- (1.9,0) -- (1.9,0.9) -- (1,0.9) -- cycle;
+\filldraw[black,thick,opacity={\anE},fill=blue!14] (0,2) -- (0.9,2) -- (0.9,2.9) -- (0,2.9) -- cycle;
+\filldraw[black,thick,opacity={\anF},fill=blue!14] (1,2) -- (1.9,2) -- (1.9,2.9) -- (1,2.9) -- cycle;
+\filldraw[black,thick,opacity={\anG},fill=blue!14] (2,2) -- (2.9,2) -- (2.9,2.9) -- (2,2.9) -- cycle;
+\filldraw[black,thick,opacity={\anH},fill=blue!14] (2,0) -- (2.9,0) -- (2.9,0.9) -- (2,0.9) -- cycle;
+\filldraw[black,thick,opacity={\anI},fill=blue!14] (2,1) -- (2.9,1) -- (2.9,1.9) -- (2,1.9) -- cycle;
+\filldraw[black,thick,opacity={\anJ},fill=orange!14] (0,3) -- (0.9,3) -- (0.9,3.9) -- (0,3.9) -- cycle;
+\filldraw[black,thick,opacity={\anK},fill=orange!14] (1,3) -- (1.9,3) -- (1.9,3.9) -- (1,3.9) -- cycle;
+\filldraw[black,thick,opacity={\anL},fill=orange!14] (2,3) -- (2.9,3) -- (2.9,3.9) -- (2,3.9) -- cycle;
+\filldraw[black,thick,opacity={\anM},fill=orange!14] (3,3) -- (3.9,3) -- (3.9,3.9) -- (3,3.9) -- cycle;
+\filldraw[black,thick,opacity={\anN},fill=orange!14] (3,0) -- (3.9,0) -- (3.9,0.9) -- (3,0.9) -- cycle;
+\filldraw[black,thick,opacity={\anO},fill=orange!14] (3,1) -- (3.9,1) -- (3.9,1.9) -- (3,1.9) -- cycle;
+\filldraw[black,thick,opacity={\anP},fill=orange!14] (3,2) -- (3.9,2) -- (3.9,2.9) -- (3,2.9) -- cycle;
+\draw[black,thick,trace=\anQ] (-0.1,-0.1) -- (4,-0.1) -- (4,4) -- (-0.1,4) -- cycle;
+%~ titre "La somme des nombres impairs est un carré"
+%~ vue -0.4..4.3, -0.4..4.2
+%~ étape "Un carreau." :
+%~     montre rectangle((0, 0), (0.9, 0.9)) rempli en bleu
+%~ étape "On l'entoure de $3$ carreaux, puis de $5$." :
+%~     pour i de 0 à 1 :
+%~         montre rectangle((i, 1), (i + 0.9, 1.9)) rempli en orange
+%~     montre rectangle((1, 0), (1.9, 0.9)) rempli en orange
+%~     pour i de 0 à 2 :
+%~         montre rectangle((i, 2), (i + 0.9, 2.9)) rempli en bleu
+%~     pour i de 0 à 1 :
+%~         montre rectangle((2, i), (2.9, i + 0.9)) rempli en bleu
+%~ étape "Autour d'un carré de côté $n$ : $2n+1$ carreaux." :
+%~     pour i de 0 à 3 :
+%~         montre rectangle((i, 3), (i + 0.9, 3.9)) rempli en orange
+%~     pour i de 0 à 2 :
+%~         montre rectangle((3, i), (3.9, i + 0.9)) rempli en orange
+%~ bilan "$1+3+5+7=4^2$, et ainsi de suite." :
+%~     trace rectangle((-0.1, -0.1), (4, 4))

@@ -1,0 +1,31 @@
+%! description {Deux carrés égaux remplissent-ils exactement un grand carré ?}
+%! vue -0.6:5.4 -0.9:5
+% etape {Supposons $p^2=2q^2$ avec $p$ et $q$ entiers.} :  | anA=1 1.2s | anB=1 1.2s
+% etape {On pose deux carrés de côté $q$ dans le grand.} : anC=1 0.8s | anD=1 0.8s
+% etape {Le centre est couvert deux fois, deux coins jamais.} : anE=1 1.2s | anF=1, anG=1 1.2s
+% bilan {$(2q-p)^2=2(p-q)^2$ : des entiers plus petits !} : anH=1, anI=1, anJ=1 1s
+\filldraw[black,thick,opacity={\anC},fill=blue!14] (0,0) -- (3,0) -- (3,3) -- (0,3) -- cycle;
+\filldraw[black,thick,opacity={\anD},fill=blue!14] (1.2,1.2) -- (4.2,1.2) -- (4.2,4.2) -- (1.2,4.2) -- cycle;
+\filldraw[black,thick,trace=\anE,fill=orange!14] (1.2,1.2) -- (3,1.2) -- (3,3) -- (1.2,3) -- cycle;
+\draw[black,very thick,trace=\anA] (0,0) -- (4.2,0) -- (4.2,4.2) -- (0,4.2) -- cycle;
+\draw[orange,very thick,trace=\anF] (3,0) -- (4.2,0) -- (4.2,1.2) -- (3,1.2) -- cycle;
+\draw[orange,very thick,trace=\anG] (0,3) -- (1.2,3) -- (1.2,4.2) -- (0,4.2) -- cycle;
+\begin{scope}[opacity={\anB}]
+\cote{(0,0)}{(4.2,0)}{$p$}
+\end{scope}
+\node[black,ecris=\anH] at (2.1,2.1) {$2q-p$};
+\node[black,ecris=\anI] at (3.6,0.6) {$p-q$};
+\node[black,ecris=\anJ] at (0.6,3.6) {$p-q$};
+%~ titre "Deux carrés égaux remplissent-ils exactement un grand carré ?"
+%~ vue -0.6..5.4, -0.9..5
+%~ étape "Supposons $p^2=2q^2$ avec $p$ et $q$ entiers." :
+%~     trace rectangle((0, 0), (4.2, 4.2)) épais
+%~     trace cote((0, 0), (4.2, 0), "$p$")
+%~ étape "On pose deux carrés de côté $q$ dans le grand." :
+%~     montre rectangle((0, 0), (3, 3)) rempli en bleu
+%~     montre rectangle((1.2, 1.2), (4.2, 4.2)) rempli en bleu
+%~ étape "Le centre est couvert deux fois, deux coins jamais." :
+%~     trace rectangle((1.2, 1.2), (3, 3)) rempli en orange
+%~     trace rectangle((3, 0), (4.2, 1.2)) en orange épais ; trace rectangle((0, 3), (1.2, 4.2)) en orange épais
+%~ bilan "$(2q-p)^2=2(p-q)^2$ : des entiers plus petits !" :
+%~     écris "$2q-p$" en (2.1, 2.1) ; écris "$p-q$" en (3.6, 0.6) ; écris "$p-q$" en (0.6, 3.6)

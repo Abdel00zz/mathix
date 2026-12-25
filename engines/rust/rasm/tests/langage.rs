@@ -202,3 +202,11 @@ fn compiler_est_instantane() {
     assert!(s.juste(), "{:?}", s.avis.first());
     println!("{ms} ms"); assert!(ms < if cfg!(debug_assertions) { 4000 } else { 250 }, "{ms} ms pour 450 lignes");
 }
+
+#[test]
+fn une_condition_ne_se_perd_pas_sur_un_objet_deja_trace() {
+    let r = compile("titre \"t\"\nvue 0..4, 0..4\nbascule p = 1 \"a\"\nbascule q = 0 \"b\"\ntrace cercle((1, 1), 0.4)\nsi p + q == 2 :\n    trace cercle((1, 1), 0.4) rempli en orange\n");
+    assert!(r.juste(), "{:?}", r.avis);
+    let l: Vec<&str> = r.tikz.lines().filter(|l| !l.starts_with('%') && l.contains("circle")).collect();
+    assert!(l.len() == 2 && l[0].starts_with("\\ifnum") && l[0].contains("fill=orange") && !l[1].contains("fill"), "{l:?}");
+}

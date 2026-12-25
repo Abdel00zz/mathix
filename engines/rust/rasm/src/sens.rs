@@ -639,7 +639,8 @@ impl Scene {
                             let sans;
                             fusionne(&mut asp, if rang == dernier { a } else { sans = Aspect { nom: None, position: None, ..a.clone() }; &sans });
                             if let Some(t) = &mut asp.nom { t.0 = self.gabarit(&t.0.clone(), t.1)?; }
-                            if let Some(i) = self.index.get(&k).copied().filter(|i| !self.elems[*i].eclat) {
+                            /* sous une autre condition, c'est un autre objet : une lampe tracée puis « rempli » si … garde ses deux états */
+                            if let Some(i) = self.index.get(&k).copied().filter(|i| !self.elems[*i].eclat && self.elems[*i].garde == self.gardes) {
                                 fusionne(&mut self.elems[i].aspect, &asp);
                                 match (&self.elems[i].absent, self.dans_etape) {
                                     (Some(z), true) if self.etat.get(z) == Some(&1.0) => v.push((z.clone(), "0".into())),

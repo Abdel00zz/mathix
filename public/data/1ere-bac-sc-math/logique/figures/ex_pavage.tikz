@@ -1,0 +1,29 @@
+%! description {Paver un damier privé d'une case avec des pièces en L}
+%! vue -0.4:4.5 -0.4:4.4
+% etape {Un damier $4\times4$ privé d'une case.} :  | anA=1 1.2s | anB=1, anC=1 1.2s | anD=1, anE=1 1.2s | anF=1, anG=1 1.2s | anH=1 0.8s
+% etape {On le coupe en quatre damiers $2\times2$.}
+% etape {Une pièce en L occupe le centre de trois d'entre eux.} : anK=1 1.2s
+% bilan {Chaque quart a maintenant une case en moins.} : anL=1 1s
+\filldraw[black,thick,opacity={\anH},fill=black!14] (3,2) -- (4,2) -- (4,3) -- (3,3) -- cycle;
+\filldraw[black,thick,trace=\anK,fill=orange!14] (1,1) -- (3,1) -- (3,2) -- (2,2) -- (2,3) -- (1,3) -- cycle;
+\draw[black,very thick,trace=\anA] (0,0) -- (4,0) -- (4,4) -- (0,4) -- cycle;
+\draw[gray,thick,trace=\anB] (1,0) -- (1,4);
+\draw[gray,thick,trace=\anC] (0,1) -- (4,1);
+\draw[blue,very thick,trace=\anD] (2,0) -- (2,4);
+\draw[blue,very thick,trace=\anE] (0,2) -- (4,2);
+\draw[gray,thick,trace=\anF] (3,0) -- (3,4);
+\draw[gray,thick,trace=\anG] (0,3) -- (4,3);
+\draw[orange,line width=3.4pt,opacity=.5,passe=\anL] (0,0) -- (2,0) -- (2,2) -- (0,2) -- cycle;
+%~ titre "Paver un damier privé d'une case avec des pièces en L"
+%~ vue -0.4..4.5, -0.4..4.4
+%~ étape "Un damier $4\times4$ privé d'une case." :
+%~     trace rectangle((0, 0), (4, 4)) épais
+%~     pour k de 1 à 3 :
+%~         trace [(k, 0), (k, 4)] en gris ; trace [(0, k), (4, k)] en gris
+%~     montre rectangle((3, 2), (4, 3)) rempli en noir
+%~ étape "On le coupe en quatre damiers $2\times2$." :
+%~     trace [(2, 0), (2, 4)] en bleu épais ; trace [(0, 2), (4, 2)] en bleu épais
+%~ étape "Une pièce en L occupe le centre de trois d'entre eux." :
+%~     trace polygone((1, 1), (3, 1), (3, 2), (2, 2), (2, 3), (1, 3)) rempli en orange
+%~ bilan "Chaque quart a maintenant une case en moins." :
+%~     signale rectangle((0, 0), (2, 2))
