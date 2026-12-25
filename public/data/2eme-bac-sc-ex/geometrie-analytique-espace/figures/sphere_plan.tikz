@@ -1,0 +1,40 @@
+%! description {Une sphère coupée par un plan, vue de profil}
+%! vue -6:6.4 -5.6:5.8
+%! curseur d = 3 [0.4:5.6:0.2] {$d$}
+%! calcule r = sqrt(max(25-(\d)^2,0))
+%! affiche {$r=\sqrt{R^2-d^2}=\num[precision=1]{\r}$} si \d<=5
+%! affiche {Le plan ne coupe pas la sphère.} si \d>5
+\coordinate (O) at (0,0);
+\coordinate (H) at (0,{-\d});
+\pgfmathtruncatemacro{\siA}{\d<5}
+\pgfmathsetmacro{\caB}{0.2976*(\d/veclen(0,\d))-\d}
+\pgfmathsetmacro{\caC}{0.2976*(\r/veclen(\r,0))}
+\ifnum\siA=1 \draw[black,semithick] (0,\caB) -- (\caC,\caB) -- (\caC,{-\d});\fi
+\draw[gray,thick] (O) circle (5);
+\draw[black,thick] (-8.222,{-\d}) -- (8.622,{-\d});
+\ifnum\siA=1 \draw[blue,very thick] ({-\r},{-\d}) -- (\r,{-\d});\fi
+\ifnum\siA=1 \draw[orange,thick] (O) -- (H);\fi
+\ifnum\siA=1 \draw[black,thick] (O) -- (\r,{-\d});\fi
+\fill[black] (O) circle (2.36pt);
+\fill[black] (H) circle (2.36pt);
+\ifnum\siA=1 \node[orange,left] at (0,{0.5*(-\d)}) {$d$};\fi
+\ifnum\siA=1 \node[black,below left] at ({0.5*\r},{0.5*(-\d)}) {$R$};\fi
+\node[black,above] at (O) {$\Omega$};
+\node[black,below] at (H) {$H$};
+%~ titre "Une sphère coupée par un plan, vue de profil"
+%~ vue -6..6.4, -5.6..5.8
+%~ curseur d = 3 de 0.4 à 5.6 pas 0.2 "$d$"
+%~ O = (0, 0)
+%~ H = (0, -d)
+%~ r = racine(max(25 - d^2, 0))
+%~ trace cercle(O, 5) en gris
+%~ trace droite(H, H + (1, 0))
+%~ si d < 5 :
+%~     trace [(-r, -d), (r, -d)] en bleu épais
+%~     trace [OH] en orange nommé "$d$"
+%~     trace [O, (r, -d)] nommé "$R$"
+%~     trace angle_droit(O, H, (r, -d))
+%~ place O nommé "$\Omega$"
+%~ place H en bas
+%~ affiche "$r=\sqrt{R^2-d^2}={=r:1}$" si d <= 5
+%~ affiche "Le plan ne coupe pas la sphère." si d > 5

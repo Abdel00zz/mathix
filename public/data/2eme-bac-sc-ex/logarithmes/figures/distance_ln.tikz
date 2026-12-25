@@ -1,0 +1,23 @@
+%! description {Le point A(0 ; 2), la courbe de ln et un point M mobile sur la courbe}
+%! vue -0.95:4.35 -1.95:3.65
+%! point M = (2.6,0.96) sur courbe {ln(\x)} dans 0.25:3.8
+%! calcule caA = veclen(\Mx,\My-2)
+%! affiche {$AM=\num[precision=3]{\caA}$}
+\repere[sans grille]{-0.6:4}{-1.6:3.3}
+\coordinate (A) at (0,2);
+\draw[black,thick] plot[domain=0.2:4,samples=90] (\x,{ln(\x)});
+\draw[blue,very thick] (A) -- (M);
+\fill[blue] (M) circle (1.06pt);
+\fill[black] (A) circle (1.06pt);
+\node[black,above left] at (4,1.38629) {$y=\ln x$};
+\node[blue,below] at (M) {$M$};
+\node[black,above right] at (A) {$A$};
+%~ titre "Le point A(0 ; 2), la courbe de ln et un point M mobile sur la courbe"
+%~ repère -0.6..4, -1.6..3.3 sans grille
+%~ f(x) = ln(x)
+%~ A = (0, 2)
+%~ trace courbe(f, 0.2..4) nommé "$y=\ln x$"
+%~ mobile M = (2.6, 0.96) sur courbe(f, 0.25..3.8)
+%~ trace [AM] en bleu épais
+%~ place A en haut à droite
+%~ affiche "$AM={=AM:3}$"

@@ -1,0 +1,131 @@
+{
+  "id": "ex-exponentielles-s01",
+  "theme": "exponentielles",
+  "difficulty": "difficile",
+  "topic": "Analyse - Problème : étude de $\\dfrac{x}{x+e^{-x}}$ et suite récurrente",
+  "questions": [
+    {
+      "id": "p1",
+      "type": "partie",
+      "title": "Une inégalité utile",
+      "content": "Soit $g$ la fonction définie sur $\\mathbb{R}$ par $g(x)=e^{-x}+x-1$."
+    },
+    {
+      "id": "p1q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p1q1a",
+          "content": "Calculer $g'(x)$ pour tout $x\\in\\mathbb{R}$.",
+          "hint": "$\\left(e^{-x}\\right)'=-e^{-x}$."
+        },
+        {
+          "id": "p1q1b",
+          "content": "Dresser le tableau de variations de $g$, sans les limites.",
+          "hint": "$1-e^{-x}\\geq0$ équivaut à $x\\geq0$."
+        }
+      ]
+    },
+    {
+      "id": "p1q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p1q2a",
+          "content": "Montrer que, pour tout $x\\in\\mathbb{R}$, $g(x)\\geq0$.",
+          "hint": "$g$ a un minimum en $0$."
+        },
+        {
+          "id": "p1q2b",
+          "content": "En déduire que, pour tout $x\\in\\mathbb{R}$, $x+e^{-x}\\geq1$.",
+          "hint": "C'est la même inégalité, écrite autrement."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "type": "partie",
+      "title": "Étude de la fonction",
+      "content": "Soit $f$ la fonction définie par $f(x)=\\dfrac{x}{x+e^{-x}}$ et $(\\mathscr C)$ sa courbe dans un repère orthonormé."
+    },
+    {
+      "id": "p2q1",
+      "content": "Montrer que l'ensemble de définition de $f$ est $\\mathbb{R}$.",
+      "hint": "Le dénominateur peut-il s'annuler ?"
+    },
+    {
+      "id": "p2q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p2q2a",
+          "content": "Montrer que, pour tout $x\\in\\mathbb{R}^*$, $f(x)=\\dfrac{1}{1+\\dfrac1{xe^x}}$.",
+          "hint": "Divisez en haut et en bas par $x$."
+        },
+        {
+          "id": "p2q2b",
+          "content": "Montrer que $\\displaystyle\\lim_{x\\to+\\infty}f(x)=1$ et $\\displaystyle\\lim_{x\\to-\\infty}f(x)=0$. Interpréter graphiquement.",
+          "hint": "$\\displaystyle\\lim_{x\\to-\\infty}xe^x=0^-$."
+        }
+      ]
+    },
+    {
+      "id": "p2q3",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p2q3a",
+          "content": "Montrer que, pour tout $x\\in\\mathbb{R}$, $f'(x)=\\dfrac{(x+1)e^{-x}}{(x+e^{-x})^2}$.",
+          "hint": "$(x+e^{-x})'=1-e^{-x}$."
+        },
+        {
+          "id": "p2q3b",
+          "content": "Dresser le tableau de variations de $f$.",
+          "hint": "Le minimum est atteint en $-1$ : $f(-1)=\\dfrac{1}{1-e}$."
+        }
+      ]
+    },
+    {
+      "id": "p2q4",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p2q4a",
+          "content": "Écrire l'équation de la tangente $(T)$ à $(\\mathscr C)$ à l'origine.",
+          "hint": "$f(0)=0$ et $f'(0)=1$."
+        },
+        {
+          "id": "p2q4b",
+          "content": "Vérifier que, pour tout $x\\in\\mathbb{R}$, $x-f(x)=\\dfrac{x\\,g(x)}{g(x)+1}$. En déduire la position de $(\\mathscr C)$ par rapport à $(T)$.",
+          "hint": "$x+e^{-x}=g(x)+1$."
+        }
+      ]
+    },
+    {
+      "id": "p2q5",
+      "content": "Tracer $(T)$ et $(\\mathscr C)$.",
+      "hint": "Deux asymptotes horizontales, un minimum, une tangente que la courbe traverse."
+    },
+    {
+      "id": "p3",
+      "type": "partie",
+      "title": "Une suite récurrente",
+      "content": "Soit $(u_n)$ la suite définie par $u_0=1$ et $u_{n+1}=f(u_n)$ pour tout $n\\in\\mathbb{N}$."
+    },
+    {
+      "id": "p3q1",
+      "content": "Montrer par récurrence que, pour tout $n\\in\\mathbb{N}$, $0\\leq u_n\\leq1$.",
+      "hint": "$f$ est croissante sur $[0\\,;1]$."
+    },
+    {
+      "id": "p3q2",
+      "content": "Montrer que la suite $(u_n)$ est décroissante.",
+      "hint": "Signe de $x-f(x)$ sur $[0\\,;1]$."
+    },
+    {
+      "id": "p3q3",
+      "content": "En déduire que $(u_n)$ converge et déterminer sa limite.",
+      "hint": "$f(x)=x$ équivaut à $x\\,g(x)=0$."
+    }
+  ]
+}

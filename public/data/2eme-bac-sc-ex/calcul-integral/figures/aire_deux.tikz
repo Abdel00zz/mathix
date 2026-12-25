@@ -1,0 +1,11 @@
+%! description {La courbe de f et l'aire comprise entre 0 et 1}
+%! vue -1.15:6.95 -1.55:2.75
+\repere[sans grille]{-0.8:6.6}{-1.2:2.4}
+\fill[blue!18] plot[domain=0:1,samples=70] (\x,{(2*(\x)^3-4*(\x)^2)*exp(-\x)}) -- (1,0) -- (0,0) -- cycle;
+\draw[blue,thick] plot[domain=-0.44932:6.5,samples=90] (\x,{(2*(\x)^3-4*(\x)^2)*exp(-\x)});
+\node[blue,below left] at (6.5,0.57168) {$(\mathscr C)$};
+%~ titre "La courbe de f et l'aire comprise entre 0 et 1"
+%~ repère -0.8..6.6, -1.2..2.4 sans grille
+%~ f(x) = (2x^3 - 4x^2)*exp(-x)
+%~ trace aire(f, 0..1) rempli en bleu
+%~ trace courbe(f, -0.5..6.5) en bleu nommé "$(\mathscr C)$"

@@ -1,0 +1,102 @@
+{
+  "id": "ex-logarithmes-s05",
+  "theme": "logarithmes",
+  "difficulty": "difficile",
+  "topic": "Analyse - Problème : la plus courte distance d'un point à la courbe de $\\ln$",
+  "context": "Dans un repère orthonormé, on cherche le point de la courbe de $\\ln$ le plus proche du point $A(0\\,;2)$.",
+  "media": {
+    "src": "data/2eme-bac-sc-ex/logarithmes/figures/distance_ln.tikz",
+    "position": "bottom",
+    "width": "330px",
+    "aspect": 0.946,
+    "alt": "Le point A(0 ; 2), la courbe de ln et un point M mobile sur la courbe",
+    "caption": "Déplacez $M$ : pour quelle position la distance $AM$ est-elle la plus petite ?"
+  },
+  "questions": [
+    {
+      "id": "p1",
+      "type": "partie",
+      "title": "Une fonction auxiliaire",
+      "content": "Soit $u$ la fonction définie sur $]0\\,;+\\infty[$ par $u(x)=x^2-2+\\ln x$."
+    },
+    {
+      "id": "p1q1",
+      "content": "Étudier les variations de $u$ et préciser ses limites en $0$ et en $+\\infty$.",
+      "hint": "$u$ est la somme de deux fonctions croissantes."
+    },
+    {
+      "id": "p1q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p1q2a",
+          "content": "Montrer que l'équation $u(x)=0$ admet une solution unique $\\alpha$ dans $]0\\,;+\\infty[$.",
+          "hint": "$u$ est continue, strictement croissante, et change de signe."
+        },
+        {
+          "id": "p1q2b",
+          "content": "Vérifier que $1{,}3<\\alpha<1{,}4$. On donne $\\ln1{,}3\\approx0{,}26$ et $\\ln1{,}4\\approx0{,}34$.",
+          "hint": "Calculez $u(1{,}3)$ et $u(1{,}4)$."
+        }
+      ]
+    },
+    {
+      "id": "p1q3",
+      "content": "Déterminer le signe de $u(x)$ suivant les valeurs de $x$.",
+      "hint": "$u(\\alpha)=0$ et $u$ est croissante."
+    },
+    {
+      "id": "p1q4",
+      "content": "Justifier que $\\ln\\alpha=2-\\alpha^2$.",
+      "hint": "C'est une autre écriture de $u(\\alpha)=0$."
+    },
+    {
+      "id": "p2",
+      "type": "partie",
+      "title": "Une fonction distance",
+      "content": "Soit $f$ la fonction définie sur $]0\\,;+\\infty[$ par $f(x)=\\sqrt{x^2+(2-\\ln x)^2}$."
+    },
+    {
+      "id": "p2q1",
+      "content": "Montrer que, pour tout $x>0$, $f'(x)=\\dfrac{u(x)}{x\\,f(x)}$.",
+      "hint": "$\\left(\\sqrt w\\right)'=\\dfrac{w'}{2\\sqrt w}$ avec $w(x)=x^2+(2-\\ln x)^2$."
+    },
+    {
+      "id": "p2q2",
+      "content": "En déduire les variations de $f$.",
+      "hint": "$f'$ a le signe de $u$."
+    },
+    {
+      "id": "p3",
+      "type": "partie",
+      "title": "Le point le plus proche",
+      "content": "Soit $(\\Gamma)$ la courbe de la fonction $\\ln$ et $M$ le point de $(\\Gamma)$ d'abscisse $x$."
+    },
+    {
+      "id": "p3q1",
+      "content": "Montrer que $AM=f(x)$.",
+      "hint": "$M(x\\,;\\ln x)$ et $A(0\\,;2)$."
+    },
+    {
+      "id": "p3q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p3q2a",
+          "content": "Montrer que la distance $AM$ est minimale en un point $P$ de $(\\Gamma)$ dont on donnera les coordonnées en fonction de $\\alpha$.",
+          "hint": "Lisez le tableau de variations de $f$."
+        },
+        {
+          "id": "p3q2b",
+          "content": "Montrer que $AP=\\alpha\\sqrt{1+\\alpha^2}$.",
+          "hint": "$2-\\ln\\alpha=\\alpha^2$."
+        }
+      ]
+    },
+    {
+      "id": "p3q3",
+      "content": "La droite $(AP)$ est-elle perpendiculaire à la tangente à $(\\Gamma)$ en $P$ ? Justifier.",
+      "hint": "Comparez les coefficients directeurs $-\\alpha$ et $\\dfrac1\\alpha$."
+    }
+  ]
+}

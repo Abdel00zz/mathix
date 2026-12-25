@@ -1,0 +1,88 @@
+{
+  "id": "ex-calcul-integral-s03",
+  "theme": "calcul-integral",
+  "difficulty": "difficile",
+  "topic": "Analyse - Problème : calculer $\\ln3$ avec des intégrales",
+  "context": "Pour tout $n\\in\\mathbb{N}$, on pose $u_n=\\displaystyle\\int_0^{\\frac12}\\dfrac{x^n}{1-x^2}\\,dx$.",
+  "questions": [
+    {
+      "id": "p1",
+      "type": "partie",
+      "title": "Premiers termes",
+      "content": ""
+    },
+    {
+      "id": "p1q1",
+      "content": "Déterminer les réels $a$ et $b$ tels que, pour tout $x\\in\\left[0\\,;\\dfrac12\\right]$, $\\dfrac1{1-x^2}=\\dfrac a{1-x}+\\dfrac b{1+x}$.",
+      "hint": "Réduisez au même dénominateur et identifiez."
+    },
+    {
+      "id": "p1q2",
+      "content": "En déduire que $u_0=\\dfrac{\\ln3}2$.",
+      "hint": "Une primitive de $\\dfrac1{1-x}$ sur $\\left[0\\,;\\dfrac12\\right]$ est $-\\ln(1-x)$."
+    },
+    {
+      "id": "p1q3",
+      "content": "Calculer $u_1$.",
+      "hint": "Reconnaissez $\\dfrac{w'}w$ avec $w(x)=1-x^2$."
+    },
+    {
+      "id": "p2",
+      "type": "partie",
+      "title": "Une relation et une limite",
+      "content": ""
+    },
+    {
+      "id": "p2q1",
+      "content": "Montrer que, pour tout $n\\in\\mathbb{N}$, $u_n-u_{n+2}=\\dfrac1{(n+1)2^{n+1}}$.",
+      "hint": "$x^n-x^{n+2}=x^n(1-x^2)$."
+    },
+    {
+      "id": "p2q2",
+      "content": "En déduire $u_2$ et $u_3$.",
+      "hint": "Prenez $n=0$, puis $n=1$."
+    },
+    {
+      "id": "p2q3",
+      "content": "Montrer que la suite $(u_n)$ est décroissante et positive. Que peut-on en déduire ?",
+      "hint": "Sur $\\left[0\\,;\\dfrac12\\right]$, $x^{n+1}\\leq x^n$."
+    },
+    {
+      "id": "p2q4",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p2q4a",
+          "content": "Montrer que, pour tout $n\\in\\mathbb{N}$, $u_n\\leq\\dfrac4{3(n+1)2^{n+1}}$.",
+          "hint": "Si $0\\leq x\\leq\\dfrac12$, alors $\\dfrac1{1-x^2}\\leq\\dfrac43$."
+        },
+        {
+          "id": "p2q4b",
+          "content": "En déduire la limite de $(u_n)$.",
+          "hint": "Encadrez $u_n$."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "type": "partie",
+      "title": "Une valeur approchée de $\\ln3$",
+      "content": "Pour tout entier $n\\geq1$, on pose $S_n=1+\\dfrac1{3\\times4}+\\dfrac1{5\\times4^2}+\\dots+\\dfrac1{(2n-1)4^{n-1}}$."
+    },
+    {
+      "id": "p3q1",
+      "content": "En additionnant des égalités de la forme $u_{2k}-u_{2k+2}=\\dfrac1{(2k+1)2^{2k+1}}$, montrer que $\\ln3=S_n+2u_{2n}$.",
+      "hint": "$\\dfrac2{2^{2k+1}}=\\dfrac1{4^k}$."
+    },
+    {
+      "id": "p3q2",
+      "content": "Montrer que $0\\leq\\ln3-S_n\\leq\\dfrac4{3(2n+1)4^n}$.",
+      "hint": "Majorez $u_{2n}$ avec la question 4 de la partie précédente."
+    },
+    {
+      "id": "p3q3",
+      "content": "Calculer $S_4$ et donner un encadrement de $\\ln3$ d'amplitude inférieure à $10^{-3}$.",
+      "hint": "$S_4=1+\\dfrac1{12}+\\dfrac1{80}+\\dfrac1{448}$."
+    }
+  ]
+}

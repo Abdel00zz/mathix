@@ -1,0 +1,39 @@
+%! description {OBGK est un carré}
+%! vue -3.35:3.15 -1.35:3.85
+% etape {Le point $B$.} :  | anA=1 1.2s | anB=1 0.6s
+% etape {Multiplier par $i$ : un quart de tour.} : anC=1 1.2s | anD=1 1.2s | anE=1 0.6s | anF=1 1.2s
+% bilan {Le parallélogramme est un carré.} : anG=1 1.2s | anH=1 0.6s
+\repere[sans grille]{-3:2.8}{-1:3.5}
+\coordinate (O) at (0,0);
+\coordinate (B) at (1,1.73205);
+\coordinate (K) at (-1.73205,1);
+\coordinate (G) at (-0.73205,2.73205);
+\draw[black,semithick,trace=\anF] (0.078,0.1351) -- (-0.0571,0.2131) -- (-0.1351,0.078);
+\draw[blue,thick,trace=\anA] (O) -- (B);
+\draw[gray,thick,dashed,trace=\anC] (1,1.73205) arc (60:150:2);
+\draw[blue,thick,trace=\anD] (O) -- (K);
+\draw[orange,thick,trace=\anG] (B) -- (G);
+\draw[orange,thick,trace=\anG] (K) -- (G);
+\fill[blue,pousse=\anB] (B) circle (1.23pt);
+\fill[blue,pousse=\anE] (K) circle (1.23pt);
+\fill[orange,pousse=\anH] (G) circle (1.23pt);
+\node[blue,right,opacity={\anB}] at (B) {$B$};
+\node[blue,left,opacity={\anE}] at (K) {$K$};
+\node[orange,above,opacity={\anH}] at (G) {$G$};
+%~ titre "OBGK est un carré"
+%~ repère -3..2.8, -1..3.5 sans grille
+%~ O = (0, 0)
+%~ B = (1, racine(3))
+%~ K = (-racine(3), 1)
+%~ G = B + vecteur(O, K)
+%~ étape "Le point $B$." :
+%~     trace [OB] en bleu
+%~     place B en bleu
+%~ étape "Multiplier par $i$ : un quart de tour." :
+%~     trace arc(O, 2, 60°, 150°) en gris tirets
+%~     trace [OK] en bleu
+%~     place K en bleu
+%~     trace angle_droit(B, O, K)
+%~ bilan "Le parallélogramme est un carré." :
+%~     trace [BG], [KG] en orange
+%~     place G en orange

@@ -1,0 +1,119 @@
+{
+  "id": "ex-exponentielles-s02",
+  "theme": "exponentielles",
+  "difficulty": "difficile",
+  "topic": "Analyse - Problème : une fonction en deux morceaux et une suite",
+  "questions": [
+    {
+      "id": "p1",
+      "type": "partie",
+      "title": "Limites et dérivabilité",
+      "content": "Soit $f$ la fonction définie sur $\\mathbb{R}$ par $\\begin{cases}f(x)=x^2+2x\\ln(-x)&\\text{si }x<0\\\\ f(x)=\\sqrt{1-e^{-2x}}&\\text{si }x\\geq0\\end{cases}$ et $(\\mathscr C)$ sa courbe dans un repère orthonormé."
+    },
+    {
+      "id": "p1q1",
+      "content": "Montrer que $f$ est continue en $0$.",
+      "hint": "Posez $t=-x$ : $\\displaystyle\\lim_{t\\to0^+}t\\ln t=0$."
+    },
+    {
+      "id": "p1q2",
+      "content": "Calculer $\\displaystyle\\lim_{x\\to-\\infty}f(x)$ et $\\displaystyle\\lim_{x\\to+\\infty}f(x)$.",
+      "hint": "$f(x)=x^2\\left(1+\\dfrac{2\\ln(-x)}x\\right)$ si $x<0$."
+    },
+    {
+      "id": "p1q3",
+      "content": "Étudier les branches infinies de $(\\mathscr C)$.",
+      "hint": "En $-\\infty$, calculez la limite de $\\dfrac{f(x)}x$."
+    },
+    {
+      "id": "p1q4",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p1q4a",
+          "content": "Montrer que, pour tout $x>0$, $\\dfrac{f(x)}x=\\sqrt{\\dfrac2x\\times\\dfrac{e^{-2x}-1}{-2x}}$.",
+          "hint": "$\\dfrac{\\sqrt a}x=\\sqrt{\\dfrac a{x^2}}$ si $x>0$."
+        },
+        {
+          "id": "p1q4b",
+          "content": "En déduire que $f$ n'est pas dérivable à droite en $0$, et interpréter graphiquement.",
+          "hint": "$\\displaystyle\\lim_{t\\to0}\\dfrac{e^t-1}t=1$."
+        },
+        {
+          "id": "p1q4c",
+          "content": "Étudier la dérivabilité de $f$ à gauche en $0$ et interpréter graphiquement.",
+          "hint": "$\\dfrac{f(x)}x=x+2\\ln(-x)$."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "type": "partie",
+      "title": "Variations et courbe",
+      "content": ""
+    },
+    {
+      "id": "p2q1",
+      "content": "Montrer que, pour tout $x>0$, $f'(x)=\\dfrac{e^{-2x}}{\\sqrt{1-e^{-2x}}}$.",
+      "hint": "$\\left(\\sqrt w\\right)'=\\dfrac{w'}{2\\sqrt w}$."
+    },
+    {
+      "id": "p2q2",
+      "content": "Soit $g$ la fonction définie sur $]-\\infty\\,;0[$ par $g(x)=x+1+\\ln(-x)$.",
+      "subQuestions": [
+        {
+          "id": "p2q2a",
+          "content": "Calculer $g'(x)$ et dresser le tableau de variations de $g$.",
+          "hint": "$g'(x)=\\dfrac{x+1}x$, et ici $x<0$."
+        },
+        {
+          "id": "p2q2b",
+          "content": "En déduire que, pour tout $x<0$, $g(x)\\leq0$.",
+          "hint": "Le maximum de $g$ est $g(-1)$."
+        }
+      ]
+    },
+    {
+      "id": "p2q3",
+      "content": "Montrer que, pour tout $x<0$, $f'(x)=2g(x)$, puis dresser le tableau de variations de $f$ sur $\\mathbb{R}$.",
+      "hint": "$\\left(\\ln(-x)\\right)'=\\dfrac1x$."
+    },
+    {
+      "id": "p2q4",
+      "content": "Tracer $(\\mathscr C)$.",
+      "hint": "Deux demi-tangentes verticales en $0$, une tangente horizontale au point d'abscisse $-1$."
+    },
+    {
+      "id": "p3",
+      "type": "partie",
+      "title": "Une suite liée à la fonction",
+      "content": "Soit $(u_n)_{n\\geq1}$ la suite définie par $u_1=1$ et $u_{n+1}=\\sqrt{u_n^2+e^{-2n}}$ pour tout $n\\geq1$. Pour $n\\geq2$, on pose $v_n=u_n^2-u_{n-1}^2$."
+    },
+    {
+      "id": "p3q1",
+      "content": "Calculer $u_2$ puis $v_2$.",
+      "hint": "$u_2^2=1+e^{-2}$."
+    },
+    {
+      "id": "p3q2",
+      "content": "Montrer que la suite $(v_n)_{n\\geq2}$ est géométrique de raison $e^{-2}$.",
+      "hint": "$v_n=e^{-2(n-1)}$."
+    },
+    {
+      "id": "p3q3",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p3q3a",
+          "content": "Exprimer en fonction de $n$ la somme $S_n=v_2+v_3+\\dots+v_n$.",
+          "hint": "Elle compte $n-1$ termes."
+        },
+        {
+          "id": "p3q3b",
+          "content": "En déduire que, pour tout $n\\geq2$, $u_n=\\dfrac{f(n)}{f(1)}$, puis calculer $\\displaystyle\\lim_{n\\to+\\infty}u_n$.",
+          "hint": "La somme se simplifie aussi : $S_n=u_n^2-u_1^2$."
+        }
+      ]
+    }
+  ]
+}

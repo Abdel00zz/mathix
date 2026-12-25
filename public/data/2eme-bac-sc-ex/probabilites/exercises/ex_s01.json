@@ -1,0 +1,80 @@
+{
+  "id": "ex-probabilites-s01",
+  "theme": "probabilites",
+  "difficulty": "moyen",
+  "topic": "Probabilités - Problème : l'urne cachée",
+  "context": "L'urne $U_1$ contient $20$ boules, dont une rouge et $19$ blanches. L'urne $U_2$ contient $20$ boules, dont $3$ rouges et $17$ blanches. Une partie consiste à choisir une urne au hasard, à y tirer une boule, à noter sa couleur, puis à la remettre.",
+  "media": {
+    "src": "data/2eme-bac-sc-ex/probabilites/figures/arbre_urnes.tikz",
+    "position": "bottom",
+    "width": "360px",
+    "aspect": 1.5,
+    "recit": true,
+    "alt": "Arbre pondéré : choix de l'urne, puis couleur de la boule"
+  },
+  "questions": [
+    {
+      "id": "p1",
+      "type": "partie",
+      "title": "Une seule partie",
+      "content": "Soit $R$ l'événement « la boule tirée est rouge »."
+    },
+    {
+      "id": "p1q1",
+      "content": "Compléter un arbre pondéré qui traduit la situation.",
+      "hint": "Deux niveaux : l'urne, puis la couleur."
+    },
+    {
+      "id": "p1q2",
+      "content": "Montrer que $P(R)=\\dfrac1{10}$.",
+      "hint": "Formule des probabilités totales."
+    },
+    {
+      "id": "p1q3",
+      "content": "La boule tirée est rouge. Quelle est la probabilité qu'elle vienne de $U_1$ ? Et de $U_2$ ?",
+      "hint": "$P_R(U_1)=\\dfrac{P(U_1\\cap R)}{P(R)}$."
+    },
+    {
+      "id": "p1q4",
+      "content": "Les événements $R$ et $U_1$ sont-ils indépendants ?",
+      "hint": "Comparez $P_{U_1}(R)$ et $P(R)$."
+    },
+    {
+      "id": "p2",
+      "type": "partie",
+      "title": "Plusieurs parties",
+      "content": "On joue $n$ parties indépendantes et on note $X$ le nombre de fois où la boule est rouge."
+    },
+    {
+      "id": "p2q1",
+      "content": "Quelle est la loi de $X$ ? Donner ses paramètres.",
+      "hint": "Même épreuve répétée, deux issues."
+    },
+    {
+      "id": "p2q2",
+      "content": "Pour $n=3$, donner la loi de $X$ et calculer $E(X)$.",
+      "hint": "$P(X=k)=C_3^k\\left(\\dfrac1{10}\\right)^k\\left(\\dfrac9{10}\\right)^{3-k}$."
+    },
+    {
+      "id": "p2q3",
+      "content": "Pour $n=40$, combien de boules rouges obtient-on en moyenne ? Calculer aussi la variance de $X$.",
+      "hint": "$E(X)=np$ et $V(X)=np(1-p)$."
+    },
+    {
+      "id": "p2q4",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p2q4a",
+          "content": "Exprimer en fonction de $n$ la probabilité $p_n$ d'obtenir au moins une boule rouge.",
+          "hint": "Passez par l'événement contraire."
+        },
+        {
+          "id": "p2q4b",
+          "content": "Déterminer le plus petit entier $n$ tel que $p_n\\geq0{,}99$.",
+          "hint": "$\\left(\\dfrac9{10}\\right)^n\\leq0{,}01$ : prenez le logarithme, et attention au sens."
+        }
+      ]
+    }
+  ]
+}

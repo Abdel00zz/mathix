@@ -1,0 +1,25 @@
+%! description {Le point M tourne sur le cercle, son image reste sur l'axe des réels}
+%! vue -5.15:5.15 -3.05:3.05
+%! point M = (1.2,1.6) sur cercle O 2
+\repere[sans grille]{-4.8:4.8}{-2.7:2.7}
+\coordinate (O) at (0,0);
+\pgfmathsetmacro{\MpVx}{2*\Mx}
+\coordinate (MpV) at (\MpVx,0);
+\draw[gray,thick] (O) circle (2);
+\draw[orange,very thick] (-4,0) -- (4,0);
+\draw[gray,thick,dashed] (M) -- (MpV);
+\fill[blue] (M) circle (1.96pt);
+\fill[orange] (MpV) circle (1.96pt);
+\node[blue,above right] at (M) {$M$};
+\node[orange,below] at (MpV) {$M'$};
+%~ titre "Le point M tourne sur le cercle, son image reste sur l'axe des réels"
+%~ repère -4.8..4.8, -2.7..2.7 sans grille
+%~ O = (0, 0)
+%~ c = cercle(O, 2)
+%~ trace c en gris
+%~ mobile M = (1.2, 1.6) sur c
+%~ M' = (2*M.x, 0)
+%~ trace [(-4, 0), (4, 0)] en orange épais
+%~ trace [MM'] en gris tirets
+%~ place M en bleu
+%~ place M' en orange nommé "$M'$" en bas

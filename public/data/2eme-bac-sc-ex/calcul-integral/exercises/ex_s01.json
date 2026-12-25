@@ -1,0 +1,107 @@
+{
+  "id": "ex-calcul-integral-s01",
+  "theme": "calcul-integral",
+  "difficulty": "difficile",
+  "topic": "Analyse - Problème : une courbe, une suite d'intégrales, une aire",
+  "questions": [
+    {
+      "id": "p1",
+      "type": "partie",
+      "title": "Étude de la fonction",
+      "content": "Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x)=(2x^3-4x^2)e^{-x}$ et $(\\mathscr C)$ sa courbe dans un repère orthonormé."
+    },
+    {
+      "id": "p1q1",
+      "content": "Calculer $\\displaystyle\\lim_{x\\to+\\infty}f(x)$ et $\\displaystyle\\lim_{x\\to-\\infty}f(x)$, puis étudier les branches infinies de $(\\mathscr C)$.",
+      "hint": "$\\displaystyle\\lim_{x\\to+\\infty}x^ne^{-x}=0$."
+    },
+    {
+      "id": "p1q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p1q2a",
+          "content": "Montrer que, pour tout $x\\in\\mathbb{R}$, $f'(x)=-2x(x^2-5x+4)e^{-x}$.",
+          "hint": "$(uv)'=u'v+uv'$, puis $-2x$ en facteur."
+        },
+        {
+          "id": "p1q2b",
+          "content": "Étudier le signe de $f'(x)$ et dresser le tableau de variations de $f$.",
+          "hint": "$x^2-5x+4$ s'annule en $1$ et en $4$."
+        }
+      ]
+    },
+    {
+      "id": "p1q3",
+      "content": "Étudier le signe de $f(x)$, puis tracer $(\\mathscr C)$.",
+      "hint": "$f(x)=2x^2(x-2)e^{-x}$."
+    },
+    {
+      "id": "p2",
+      "type": "partie",
+      "title": "Une suite d'intégrales",
+      "content": "Pour tout entier $n\\geq1$, on pose $I_n=\\displaystyle\\int_0^1x^ne^{-x}\\,dx$."
+    },
+    {
+      "id": "p2q1",
+      "content": "À l'aide d'une intégration par parties, calculer $I_1$.",
+      "hint": "Dérivez $x$ et intégrez $e^{-x}$."
+    },
+    {
+      "id": "p2q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p2q2a",
+          "content": "Montrer que, pour tout $n\\geq1$, $I_{n+1}=(n+1)I_n-\\dfrac1e$.",
+          "hint": "Encore une intégration par parties."
+        },
+        {
+          "id": "p2q2b",
+          "content": "En déduire $I_2$ et $I_3$.",
+          "hint": "$I_1=1-\\dfrac2e$."
+        }
+      ]
+    },
+    {
+      "id": "p2q3",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p2q3a",
+          "content": "Montrer que, pour tout $n\\geq1$, $0\\leq I_n\\leq\\dfrac1{n+1}$.",
+          "hint": "Sur $[0\\,;1]$, $0\\leq e^{-x}\\leq1$."
+        },
+        {
+          "id": "p2q3b",
+          "media": {
+            "src": "data/2eme-bac-sc-ex/calcul-integral/figures/aire_deux.tikz",
+            "position": "bottom",
+            "width": "340px",
+            "aspect": 1.884,
+            "alt": "La courbe de f et la surface comprise entre la courbe et l'axe des abscisses de 0 à 1",
+            "caption": "Le domaine est sous l'axe des abscisses : attention au signe."
+          },
+          "content": "En déduire la limite de $(I_n)$.",
+          "hint": "Théorème des gendarmes."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "type": "partie",
+      "title": "Une aire",
+      "content": "Soit $\\mathscr A$ l'aire, en unités d'aire, du domaine limité par $(\\mathscr C)$, l'axe des abscisses et les droites d'équations $x=0$ et $x=1$."
+    },
+    {
+      "id": "p3q1",
+      "content": "Exprimer $\\mathscr A$ à l'aide de $I_2$ et $I_3$.",
+      "hint": "Sur $[0\\,;1]$, $f(x)\\leq0$."
+    },
+    {
+      "id": "p3q2",
+      "content": "En déduire que $\\mathscr A=\\dfrac{12}e-4$.",
+      "hint": "Remplacez $I_2$ et $I_3$ par leurs valeurs."
+    }
+  ]
+}
