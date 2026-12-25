@@ -1,0 +1,24 @@
+%! description {Tous les cercles passent par deux points}
+%! vue -5.6:5.6 -4.6:6.4
+%! curseur m = 1 [-2:2:0.1] {$m$}
+\coordinate (A) at (1,0);
+\coordinate (B) at (-1,2);
+\pgfmathsetmacro{\Wy}{\m+1}
+\coordinate (W) at (\m,\Wy);
+\draw[gray,semithick,dashed] (-5.6,-4.6) -- (5.4,6.4);
+\draw[blue,very thick] (\m,{\m+1}) circle ({sqrt(2*(\m)^2+2)});
+\fill[orange] (A) circle (2.58pt);
+\fill[orange] (B) circle (2.58pt);
+\fill[black] (W) circle (2.58pt);
+\node[gray,above left] at (4.84563,5.84563) {$(D)$};
+\node[orange,below right] at (A) {$A$};
+\node[orange,above left] at (B) {$B$};
+\node[black,below right] at (W) {$\Omega_m$};
+%~ titre "Tous les cercles passent par deux points"
+%~ vue -5.6..5.6, -4.6..6.4
+%~ curseur m = 1 de -2 à 2 pas 0.1 "$m$"
+%~ trace droite((0, 1), (1, 2)) en gris tirets nommé "$(D)$"
+%~ trace cercle((m, m + 1), racine(2*m^2 + 2)) en bleu épais
+%~ place A = (1, 0) en orange en bas à droite
+%~ place B = (-1, 2) en orange en haut à gauche
+%~ place W = (m, m + 1) nommé "$\Omega_m$" en bas à droite

@@ -134,7 +134,7 @@ pub const SCHEMAS: [Schema; 40] = [
     s("rectangles", "rectangles", "fr", "n,cote,avance,sans courbe", "l’aire approchée par des rectangles", "f(x) = x^2/5 + 1|repère -1..5, -1..5|S = rectangles(f, 0..4, n=8)|montre S"),
     s("racines_unité", "racinesunite", "n", "module,argument,avance,nom,sans noms", "les solutions de zⁿ = a", "S = racines_unité(5)|montre S"),
     s("implicite", "implicite", "Frr", "finesse,avance", "la courbe F(x, y) = 0", "F(x, y) = x^2 + y^2 - 4|S = implicite(F, -3..3, -3..3)|montre S"),
-    s("région", "region", "Frr", "finesse", "là où F(x, y) > 0", "F(x, y) = 4 - x^2 - y^2|S = région(F, -3..3, -3..3)|montre S"),
+    s("région", "region", "Frr", "finesse", "là où F(x, y) > 0 ; « rempli en bleu » choisit la couleur", "F(x, y) = 4 - x^2 - y^2|S = région(F, -3..3, -3..3)|montre S"),
     s("champ", "champ", "trr", "pente,taille", "un champ de vecteurs", "S = champ(\"-\\y,\\x\", -2..2, -2..2)|montre S"),
     s("table_loi", "tableloi", "tt", "nom,modulo,classes,marque,diagonale,ligne,colonne,cote,avance", "la table d’une loi", "S = table_loi(\"0,1,2,3,4\", \"\\x*\\y\", modulo=5)|montre S"),
     s("horloge", "horloge", "n", "pas,fois,depart,rayon,classes,avance,centre", "le calcul modulo n", "S = horloge(7, pas=3)|montre S"),

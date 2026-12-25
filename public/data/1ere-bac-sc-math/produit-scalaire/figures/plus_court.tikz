@@ -1,0 +1,34 @@
+%! description {Le plus court chemin vers la droite}
+%! vue -3.4:4 -0.9:3.6
+% etape {Quel est le plus court chemin de $A$ à la droite ?} : xV=-2.6 | anA=1, anB=1 1.2s
+% etape {On essaie plusieurs points $M$ de $\mathcal D$.} : anC=1, anD=1 1.2s | xV=2.4 3s
+% etape {$AM$ est minimale quand $(AM)\perp\mathcal D$.} : xV=0 2s
+% bilan {La distance de $A$ à $\mathcal D$ est $AH$.} : anE=1, anF=1, anG=1 1.2s
+\coordinate (A) at (0,3);
+\coordinate (M) at (\xV,0);
+\coordinate (H) at (0,0);
+\draw[black,semithick,trace=\anF] (0,0.1776) -- (0.1776,0.1776) -- (0.1776,0);
+\draw[blue,very thick,trace=\anA] (-3.4,0) -- (4,0);
+\draw[orange,very thick,trace=\anD] (A) -- (M);
+\fill[black,pousse=\anB] (A) circle (1.7pt);
+\fill[orange,pousse=\anC,opacity={1-\anE}] (M) circle (1.7pt);
+\fill[black,pousse=\anG] (H) circle (1.7pt);
+\node[blue,below,opacity={max(0,3*\anA-2)}] at (3.482,0) {$\mathcal D$};
+\node[black,above,opacity={\anB}] at (A) {$A$};
+\node[orange,below,opacity={(1-\anE)*\anC}] at (M) {$M$};
+\node[black,below,opacity={\anG}] at (H) {$H$};
+%~ titre "Le plus court chemin vers la droite"
+%~ vue -3.4..4, -0.9..3.6
+%~ A = (0, 3)
+%~ x = -2.6
+%~ M = (x, 0)
+%~ H = (0, 0)
+%~ étape "Quel est le plus court chemin de $A$ à la droite ?" :
+%~     trace droite((0, 0), (1, 0)) en bleu épais nommé "$\mathcal D$" ; place A en haut
+%~ étape "On essaie plusieurs points $M$ de $\mathcal D$." :
+%~     place M en orange en bas ; trace [A M] en orange épais
+%~     x vers 2.4 pendant 3 s
+%~ étape "$AM$ est minimale quand $(AM)\perp\mathcal D$." :
+%~     x vers 0 pendant 2 s
+%~ bilan "La distance de $A$ à $\mathcal D$ est $AH$." :
+%~     cache M ; trace angle_droit(A, H, (1, 0)) ; place H en bas

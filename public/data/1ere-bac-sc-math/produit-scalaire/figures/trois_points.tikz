@@ -1,0 +1,39 @@
+%! description {Un cercle par trois points}
+%! vue -3.4:5.4 -2.4:6
+% etape {On cherche un point à égale distance de $A$, $B$ et $C$.} :  | anA=1, anB=1, anC=1, anD=1 1.2s
+% etape {Sur la médiatrice de $[AB]$ : $\Omega A=\Omega B$.} : anE=1 1.2s
+% etape {Sur la médiatrice de $[BC]$ : $\Omega B=\Omega C$.} : anF=1 1.2s
+% etape {Elles se coupent en $\Omega$ : les trois distances sont égales.} : anG=1 0.6s
+% bilan {Le cercle passe par les trois points.} : anH=1 1.2s
+\coordinate (A) at (4,3);
+\coordinate (B) at (-2,3);
+\coordinate (C) at (2,-1);
+\coordinate (W) at (1,2);
+\draw[gray,thick,trace=\anD] (A) -- (B) -- (C) -- cycle;
+\draw[blue,very thick,trace=\anE] (1,6) -- (1,-2.4);
+\draw[orange,very thick,trace=\anF] (-3.4,-2.4) -- (5,6);
+\draw[green,very thick,trace=\anH] (W) circle (3.16228);
+\fill[black,pousse=\anA] (A) circle (2.02pt);
+\fill[black,pousse=\anB] (B) circle (2.02pt);
+\fill[black,pousse=\anC] (C) circle (2.02pt);
+\fill[black,pousse=\anG] (W) circle (2.02pt);
+\node[black,right,opacity={\anA}] at (A) {$A$};
+\node[black,left,opacity={\anB}] at (B) {$B$};
+\node[black,below right,opacity={\anC}] at (C) {$C$};
+\node[black,above left,opacity={\anG}] at (W) {$\Omega$};
+%~ titre "Un cercle par trois points"
+%~ vue -3.4..5.4, -2.4..6
+%~ A = (4, 3)
+%~ B = (-2, 3)
+%~ C = (2, -1)
+%~ W = (1, 2)
+%~ étape "On cherche un point à égale distance de $A$, $B$ et $C$." :
+%~     place A à droite ; place B à gauche ; place C en bas à droite ; trace ABC en gris
+%~ étape "Sur la médiatrice de $[AB]$ : $\Omega A=\Omega B$." :
+%~     trace médiatrice(A, B) en bleu épais
+%~ étape "Sur la médiatrice de $[BC]$ : $\Omega B=\Omega C$." :
+%~     trace médiatrice(B, C) en orange épais
+%~ étape "Elles se coupent en $\Omega$ : les trois distances sont égales." :
+%~     place W nommé "$\Omega$"
+%~ bilan "Le cercle passe par les trois points." :
+%~     trace cercle(W, A) en vert épais

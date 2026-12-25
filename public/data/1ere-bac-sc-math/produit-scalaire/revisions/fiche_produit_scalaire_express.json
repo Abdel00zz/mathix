@@ -3,14 +3,15 @@
   "version": 1,
   "header": {
     "title": "Produit scalaire dans le plan",
+    "titleAr": "الجداء السلمي في المستوى",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "1BAC Sciences Mathématiques"
+    "context": "1re bac Sciences mathématiques"
   },
   "accueil": {
     "intro": [
-      "Une intelligence artificielle range chaque mot sous forme d’une liste de nombres, un vecteur. Pour savoir si deux mots se ressemblent, elle calcule leur produit scalaire.",
-      "Dans le plan, avec deux coordonnées, c’est le même calcul. Il donne les angles, les distances et les cercles."
+      "Une intelligence artificielle range chaque mot sous forme d’un vecteur. Pour savoir si deux mots se ressemblent, elle calcule leur produit scalaire.",
+      "Avec deux coordonnées, c’est le même calcul. Il donne les angles, les distances et les cercles."
     ],
     "portrait": {
       "photo": true,
@@ -20,150 +21,276 @@
       "alt": "Le superordinateur Frontier"
     }
   },
+  "lexique": [
+    {
+      "key": "normal",
+      "term": "Vecteur normal",
+      "arabic": "متجهة منظمية",
+      "definition": "Vecteur non nul, orthogonal à la direction de la droite.",
+      "definitionAr": "متجهة غير منعدمة عمودية على اتجاه المستقيم."
+    },
+    {
+      "key": "projete",
+      "term": "Projeté orthogonal",
+      "arabic": "المسقط العمودي",
+      "definition": "Le pied de la perpendiculaire abaissée du point sur la droite.",
+      "definitionAr": "موقع العمود النازل من النقطة على المستقيم."
+    },
+    {
+      "key": "tangente",
+      "term": "Tangente",
+      "arabic": "المماس",
+      "definition": "Droite qui touche le cercle en un seul point.",
+      "definitionAr": "مستقيم يقطع الدائرة في نقطة واحدة."
+    },
+    {
+      "key": "mediatrice",
+      "term": "Médiatrice",
+      "arabic": "واسط",
+      "definition": "Ensemble des points à égale distance de deux points.",
+      "definitionAr": "مجموعة النقط المتساوية المسافة عن نقطتين."
+    }
+  ],
   "sections": [
     {
       "id": "a",
-      "title": "Introduction",
-      "court": "Introduction",
-      "depart": "Le produit scalaire permet de mesurer un angle, tester l'orthogonalite et calculer une longueur a partir de coordonnees ou d'une lecture geometrique. Il fait le lien entre vecteurs, distances, projections et equations cartesiennes dans le plan. La \\textbf{difficulte} vient du passage entre la formule analytique et l'interpretation geometrique : il faut savoir laquelle utiliser selon la question posee. Josiah Willard Gibbs a joue un role majeur dans la diffusion du calcul vectoriel moderne, aujourd'hui indispensable en geometrie, en physique et en traitement des donnees.",
+      "court": "Expression analytique",
+      "title": "Expression analytique du produit scalaire",
+      "titleAr": "الصيغة التحليلية للجداء السلمي",
       "blocks": [
         {
           "type": "idee",
-          "title": "Introduction",
           "body": [
+            "Deux personnes tirent un chariot. Si elles tirent à angle droit, l’une n’aide pas l’autre.",
             {
               "t": "figure",
-              "kind": "media",
-              "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Josiah_Willard_Gibbs_-from_MMS-.jpg",
-              "alt": "J. W. Gibbs (1839-1903)",
-              "caption": "J. W. Gibbs (1839-1903)",
-              "width": "30%",
-              "float": "right"
+              "kind": "tikz",
+              "ref": "projeter",
+              "recit": true,
+              "aspect": 1.8378,
+              "legend": "Que mesure le produit scalaire ?",
+              "alt": "Un vecteur tourne autour de O ; on suit le pied H de la perpendiculaire sur l’autre vecteur"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "",
+          "title": "Coordonnées, norme, distance",
+          "titleAr": "الإحداثيات والمنظم والمسافة",
           "body": [
-            "\\textbf{L'idée en une phrase :} le produit scalaire $\\overrightarrow{u} \\cdot \\overrightarrow{v}$ transforme deux vecteurs en un nombre réel qui mesure « à quel point $\\overrightarrow{u}$ et $\\overrightarrow{v}$ pointent dans la même direction ».",
+            "Le plan est rapporté à un repère orthonormé $(O\\,;\\vec i,\\vec j)$. Pour $\\vec u(x\\,;y)$ et $\\vec v(x'\\,;y')$ :",
             {
-              "t": "ul",
+              "t": "eq",
+              "text": "$\\vec u\\cdot\\vec v=xx'+\\blank[t1]{yy'}$",
+              "encadre": true
+            },
+            {
+              "t": "eq",
+              "text": "$\\|\\vec u\\|=\\sqrt{\\blank[t2]{x^2+y^2}}$",
+              "encadre": true
+            },
+            "Donc $AB=\\sqrt{(x_B-x_A)^2+(y_B-y_A)^2}$.",
+            {
+              "t": "eq",
+              "text": "$\\vec u\\perp\\vec v\\iff xx'+yy'=\\blank[t3]{0}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "Ces formules demandent un repère \\blank[t4]{orthonormé}. Dans un autre repère, elles sont fausses."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $A(-1\\,;2)$, $B(-3\\,;6)$ et $C(7\\,;6)$.",
+            {
+              "t": "ol",
               "items": [
-                "Si $\\overrightarrow{u} \\cdot \\overrightarrow{v} > 0$ : les vecteurs forment un angle \\textbf{aigu} (même tendance).",
-                "Si $\\overrightarrow{u} \\cdot \\overrightarrow{v} = 0$ : les vecteurs sont \\textbf{perpendiculaires}.",
-                "Si $\\overrightarrow{u} \\cdot \\overrightarrow{v} < 0$ : les vecteurs forment un angle \\textbf{obtus} (tendances opposées)."
+                "\\mot{montrer}{Montrer que} $ABC$ est rectangle en $A$.",
+                "\\mot{calculer}{Calculer} l’aire de $ABC$."
+              ]
+            }
+          ],
+          "but": "نحسب إحداثيات المتجهتين ثم جداءهما السلمي.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Calculer deux vecteurs",
+              "body": [
+                "$\\overrightarrow{AB}(-2\\,;4)$ et $\\overrightarrow{AC}(\\blank[t5]{8}\\,;4)$."
               ]
             },
-            "Dans un repère orthonormé, tout se calcule avec une formule remarquablement simple : $\\overrightarrow{u}(x,y) \\cdot \\overrightarrow{v}(x',y') = xx' + yy'$. C'est cette formule qui rend la géométrie analytique si puissante."
+            {
+              "q": 1,
+              "titre": "Calculer leur produit scalaire",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\overrightarrow{AB}\\cdot\\overrightarrow{AC}",
+                      "=",
+                      "-2\\times8+4\\times4 = \\blank[t6]{0}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$ABC$ est rectangle en $A$."
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Multiplier les côtés de l’angle droit",
+              "body": [
+                "$AB=\\sqrt{4+16}=2\\sqrt5$ et $AC=\\sqrt{64+16}=\\blank[t7]{4}\\sqrt5$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "L’aire est $\\dfrac{AB\\times AC}2=20$."
+                  ]
+                }
+              ]
+            }
           ]
         }
       ]
     },
     {
       "id": "b",
-      "title": "Base et repère orthonormés",
-      "court": "Base et repère orthonormés",
+      "court": "Angle et inégalités",
+      "title": "Angle de deux vecteurs, inégalités",
+      "titleAr": "زاوية متجهتين والمتفاوتات",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Avant de calculer des produits scalaires, il faut fixer le cadre : un repère \\textbf{orthonormé}, où les axes sont perpendiculaires et gradués avec la même unité. C'est dans ce cadre que la formule $\\overrightarrow{u} \\cdot \\overrightarrow{v} = xx' + yy'$ est valable."
+            "Un robot connaît deux directions par leurs coordonnées. De quel angle doit-il tourner, et dans quel sens ?"
           ]
         },
         {
           "type": "idee",
-          "title": "Base orthonormée",
+          "title": "Cosinus et sinus",
+          "titleAr": "جيب التمام والجيب",
           "body": [
-            "Soit $\\mathcal{B}(\\overrightarrow{i}, \\overrightarrow{j})$ une base du plan vectoriel $V_2$.",
+            "Soit $\\theta$ une mesure de l’angle orienté $(\\vec u,\\vec v)$, avec $\\vec u$ et $\\vec v$ non nuls.",
+            {
+              "t": "eq",
+              "text": "$\\cos\\theta=\\dfrac{\\blank[t8]{xx'+yy'}}{\\|\\vec u\\|\\,\\|\\vec v\\|}$",
+              "encadre": true
+            },
+            {
+              "t": "eq",
+              "text": "$\\sin\\theta=\\dfrac{xy'-\\blank[t9]{yx'}}{\\|\\vec u\\|\\,\\|\\vec v\\|}$",
+              "encadre": true
+            },
+            "Le nombre $xy'-yx'$ est le déterminant $\\det(\\vec u,\\vec v)$. L’aire de $ABC$ vaut $\\dfrac12\\left\\lvert\\det(\\overrightarrow{AB},\\overrightarrow{AC})\\right\\rvert$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $A(1\\,;-1)$, $B(4\\,;-1)$ et $C(-2\\,;2)$. \\mot{determiner}{Déterminer} une mesure $\\alpha$ de $(\\overrightarrow{AB},\\overrightarrow{AC})$, puis l’aire de $ABC$.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "obtus",
+              "aspect": 1.5263,
+              "alt": "Deux vecteurs partent de A(1 ; -1) : l’un horizontal vers B, l’autre vers C en haut à gauche",
+              "caption": "L’angle est obtus : le cosinus sera négatif",
+              "width": "85%"
+            }
+          ],
+          "but": "نحتاج إلى جيب التمام والجيب معا لتحديد الزاوية.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Calculer le produit et le déterminant",
+              "body": [
+                "$\\overrightarrow{AB}(3\\,;0)$ et $\\overrightarrow{AC}(-3\\,;3)$.",
+                {
+                  "t": "ul",
+                  "items": [
+                    "$\\overrightarrow{AB}\\cdot\\overrightarrow{AC}=\\blank[t10]{-9}$",
+                    "$\\det(\\overrightarrow{AB},\\overrightarrow{AC})=\\blank[t11]{9}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Diviser par les longueurs",
+              "body": [
+                "$AB=3$ et $AC=3\\sqrt2$, donc $\\cos\\alpha=-\\dfrac{\\sqrt2}2$ et $\\sin\\alpha=\\dfrac{\\sqrt2}2$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\alpha\\equiv\\dfrac{\\blank[t12]{3\\pi}}4\\ [2\\pi]$ et l’aire est $\\dfrac92$."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Deux inégalités",
+          "titleAr": "متفاوتتان",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "detour",
+              "recit": true,
+              "aspect": 1.5909,
+              "legend": "Le détour peut-il être plus court ?",
+              "alt": "Deux vecteurs mis bout à bout, comparés au chemin direct ; le second tourne jusqu’à s’aligner"
+            },
             {
               "t": "ul",
               "items": [
-                "La base $\\mathcal{B}$ est dite \\textbf{orthogonale} si et seulement si $\\overrightarrow{i} \\cdot \\overrightarrow{j} = \\blank[b1]{0}$.",
-                "Elle est dite \\textbf{normée} si et seulement si $\\|\\overrightarrow{i}\\| = \\|\\overrightarrow{j}\\| = \\blank[b2]{1}$.",
-                "Une base est \\textbf{orthonormée} (ou \\emph{orthonormale}) si elle est simultanément \\blank[b3]{orthogonale} et \\blank[b4]{normée}."
+                "Cauchy-Schwarz : $\\lvert\\vec u\\cdot\\vec v\\rvert\\le\\blank[t13]{\\|\\vec u\\|\\times\\|\\vec v\\|}$",
+                "Triangulaire : $\\|\\vec u+\\vec v\\|\\le\\|\\vec u\\|\\blank[t14]{+}\\|\\vec v\\|$"
               ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Vérifions que le repère $(O; \\overrightarrow{i}, \\overrightarrow{j})$ avec $\\overrightarrow{i}(1, 0)$ et $\\overrightarrow{j}(0, 1)$ est orthonormé."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "\\textbf{Orthogonalité :}",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\overrightarrow{i} \\cdot \\overrightarrow{j} = 1 \\times 0 + 0 \\times 1 = \\blank[b5]{0}$"
-                },
-                "Donc $(\\overrightarrow{i}, \\overrightarrow{j})$ sont orthogonaux. $\\checkmark$",
-                "\\textbf{Normes :}",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\|\\overrightarrow{i}\\| = \\sqrt{1^2+0^2} = \\blank[b6]{1} \\qquad \\|\\overrightarrow{j}\\| = \\sqrt{0^2+1^2} = \\blank[b7]{1}$"
-                },
-                "La base est \\textbf{orthonormée}. C'est le repère cartésien canonique."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Repère orthonormé",
-          "body": [
-            "Un repère $\\mathcal{R}(O; \\overrightarrow{i}, \\overrightarrow{j})$ est dit \\textbf{orthonormé} (abrégé ron) si la base associée $(\\overrightarrow{i}, \\overrightarrow{j})$ est \\blank[b8]{orthonormée}. Cela équivaut à dire que les axes $(O, \\overrightarrow{i})$ et $(O, \\overrightarrow{j})$ sont \\blank[b9]{perpendiculaires} en $O$ et gradués avec la même unité de longueur."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "Dans un repère orthonormé, les formules de \\emph{distance} et d'\\emph{angle} se simplifient considérablement. Par exemple, la distance entre deux points $A(x_A,y_A)$ et $B(x_B,y_B)$ s'exprime par",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle AB = \\sqrt{(x_B-x_A)^2 + (y_B-y_A)^2}$"
             },
-            "ce qui constitue une application directe du \\emph{théorème de Pythagore} dans le triangle rectangle formé par les projections."
+            "La première vient de $\\lvert\\cos\\theta\\rvert\\le1$. Elle devient une égalité quand les vecteurs sont \\blank[t15]{colinéaires}."
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "\\textbf{La base} $(\\overrightarrow{u}, \\overrightarrow{v})$ avec $\\overrightarrow{u}\\!\\left(\\frac{1}{\\sqrt{2}},\\, \\frac{1}{\\sqrt{2}}\\right)$ et $\\overrightarrow{v}\\!\\left(-\\frac{1}{\\sqrt{2}},\\, \\frac{1}{\\sqrt{2}}\\right)$ est-elle orthonormée ?"
+            "\\mot{montrer}{Montrer que} si $x^2+y^2=1$, alors $-5\\le3x+4y\\le5$."
           ],
+          "but": "نعتبر $3x+4y$ جداء سلميا لمتجهتين.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Reconnaître un produit scalaire",
               "body": [
-                "\\textbf{Orthogonalité :}",
+                "Soient $\\vec u(3\\,;4)$ et $\\vec v(x\\,;y)$. Alors $\\vec u\\cdot\\vec v=3x+4y$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Utiliser Cauchy-Schwarz",
+              "body": [
+                "$\\|\\vec u\\|=\\blank[t16]{5}$ et $\\|\\vec v\\|=1$, donc $\\lvert3x+4y\\rvert\\le5$.",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\overrightarrow{u} \\cdot \\overrightarrow{v}",
-                      "=",
-                      "\\frac{1}{\\sqrt{2}} \\times \\left(-\\frac{1}{\\sqrt{2}}\\right) + \\frac{1}{\\sqrt{2}} \\times \\frac{1}{\\sqrt{2}}"
-                    ],
-                    [
-                      "",
-                      "[4pt]",
-                      "=",
-                      "-\\frac{1}{2} + \\frac{1}{2} = \\blank[b10]{0} \\quad \\checkmark"
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "$-5\\le3x+4y\\le5$"
                   ]
-                },
-                "\\textbf{Normes :}",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\|\\overrightarrow{u}\\| = \\sqrt{\\frac{1}{2}+\\frac{1}{2}} = \\blank[b11]{1} \\qquad \\|\\overrightarrow{v}\\| = \\blank[b12]{1} \\quad \\checkmark$"
-                },
-                "La base est \\textbf{orthonormée}. Elle correspond à une rotation de $\\dfrac{\\pi}{\\blank[b13]{4}}$ du repère canonique."
+                }
               ]
             }
           ]
@@ -172,219 +299,91 @@
     },
     {
       "id": "c",
-      "title": "Expressions du produit scalaire",
-      "court": "Expressions du produit scalaire",
+      "court": "Droite et vecteur normal",
+      "title": "Vecteur normal et équation d’une droite",
+      "titleAr": "المتجهة المنظمية ومعادلة مستقيم",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Le cadre orthonormé est posé. Place aux deux visages du produit scalaire : la forme \\textbf{géométrique} (projection d'un vecteur sur l'autre) et la forme \\textbf{analytique} ($xx' + yy'$). Maîtriser ce va-et-vient entre intuition géométrique et calcul algébrique est la clé de cette fiche."
+            "Une règle posée contre une équerre ne peut plus tourner. Un point et une direction perpendiculaire suffisent pour une droite.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "normal",
+              "recit": true,
+              "aspect": 1.3818,
+              "legend": "Où sont les points $M$ tels que $\\overrightarrow{AM}\\cdot\\vec n=0$ ?",
+              "alt": "On tourne le segment AM jusqu’à l’angle droit avec n, puis M glisse et dessine une droite"
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Définition par projection orthogonale",
+          "title": "Équation cartésienne",
+          "titleAr": "معادلة ديكارتية",
           "body": [
-            "Soient $\\overrightarrow{u} = \\overrightarrow{OA}$ et $\\overrightarrow{v} = \\overrightarrow{OB}$ deux vecteurs non nuls. Si $H$ désigne le \\emph{projeté orthogonal} de $B$ sur la droite $(OA)$, alors le \\textbf{produit scalaire} de $\\overrightarrow{u}$ et $\\overrightarrow{v}$ est défini par :",
+            "La droite qui passe par $A(x_0\\,;y_0)$ et de \\terme{normal}{vecteur normal} $\\vec n(a\\,;b)$ a pour équation :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\overrightarrow{u} \\cdot \\overrightarrow{v} = \\overrightarrow{OA} \\cdot \\overrightarrow{OB} = \\overline{OA} \\times \\blank[c1]{\\overline{OH}}$"
+              "text": "$a(x-\\blank[t17]{x_0})+b(y-y_0)=0$",
+              "encadre": true
             },
-            "où $\\overline{OH}$ est la \\emph{mesure algébrique} du segment $[OH]$ sur l'axe orienté par $\\overrightarrow{u}$."
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "lire",
+              "aspect": 1.0845,
+              "alt": "La droite 2x+y-4=0, un vecteur normal (2 ; 1) et un vecteur directeur (-1 ; 2)",
+              "caption": "On lit les deux vecteurs dans l’équation",
+              "width": "85%"
+            },
+            "Si $\\mathcal D:ax+by+c=0$, alors $\\vec n(a\\,;b)$ est normal et $\\vec u(\\blank[t18]{-b}\\,;a)$ est directeur."
           ]
         },
         {
-          "type": "idee",
-          "title": "Expression analytique",
+          "type": "cadre",
+          "title": "Méthode : Reconnaître deux droites perpendiculaires",
+          "titleAr": "طريقة : التعرف على مستقيمين متعامدين",
           "body": [
-            "Dans un repère orthonormé $(O; \\overrightarrow{i}, \\overrightarrow{j})$, si $\\overrightarrow{u}(x; y)$ et $\\overrightarrow{v}(x'; y')$, alors :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\overrightarrow{u} \\cdot \\overrightarrow{v} = \\blank[c2]{xx'} + \\blank[c3]{yy'}$"
-            },
-            "Cette formule permet de ramener le calcul du produit scalaire à une simple opération \\emph{arithmétique}."
+              "t": "ol",
+              "items": [
+                "Lire un vecteur normal de chaque droite.",
+                "\\mot{calculer}{Calculer} leur produit scalaire $aa'+bb'$.",
+                "Les droites sont perpendiculaires si et seulement si $aa'+bb'=\\blank[t19]{0}$."
+              ]
+            }
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Calculons \\textbf{$\\overrightarrow{u} \\cdot \\overrightarrow{v}$} pour $\\overrightarrow{u}(3, -2)$ et $\\overrightarrow{v}(4, 5)$."
+            "Soient $A(1\\,;-2)$, $B(4\\,;3)$ et $C(-2\\,;1)$. \\mot{determiner}{Déterminer} une équation de la hauteur issue de $C$, puis de la \\terme{mediatrice}{médiatrice} de $[BC]$."
           ],
+          "but": "نبحث عن متجهة منظمية لكل مستقيم.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Écrire la hauteur issue de $C$",
               "body": [
-                "\\textbf{Calcul :}",
+                "Elle passe par $C$ et $\\overrightarrow{AB}(3\\,;\\blank[t20]{5})$ lui est normal.",
+                "$3(x+2)+5(y-1)=0$, soit $3x+5y+\\blank[t21]{1}=0$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Écrire la médiatrice de $[BC]$",
+              "body": [
+                "Elle passe par le \\blank[t22]{milieu} $I(1\\,;2)$ et $\\overrightarrow{BC}(-6\\,;-2)$ lui est normal.",
+                "$-6(x-1)-2(y-2)=0$, soit $3x+y-\\blank[t23]{5}=0$.",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\overrightarrow{u} \\cdot \\overrightarrow{v}",
-                      "=",
-                      "3 \\times 4 + (-2) \\times 5"
-                    ],
-                    [
-                      "",
-                      "[4pt]",
-                      "=",
-                      "\\blank[c4]{12} + (\\blank[c5]{-10})"
-                    ],
-                    [
-                      "",
-                      "[4pt]",
-                      "=",
-                      "\\blank[c6]{2}"
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "Hauteur : $3x+5y+1=0$",
+                    "médiatrice : $3x+y-5=0$"
                   ]
-                },
-                "\\textbf{Interprétation :} Le résultat est positif, donc $\\cos\\theta > 0$, ce qui signifie que l'angle entre $\\overrightarrow{u}$ et $\\overrightarrow{v}$ est \\blank[c7]{aigu} ($\\theta \\in \\left]0,\\, \\frac{\\pi}{2}\\right[$)."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Norme d’un vecteur et distance",
-          "body": [
-            "La \\textbf{norme} d'un vecteur $\\overrightarrow{u}(x; y)$ s'exprime en fonction du produit scalaire par :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\|\\overrightarrow{u}\\| = \\sqrt{\\overrightarrow{u} \\cdot \\overrightarrow{u}} = \\sqrt{\\blank[c8]{x^2} + \\blank[c9]{y^2}}$"
-            },
-            "Cette relation établit un lien direct entre le produit scalaire et la notion de \\emph{longueur}."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Calculons \\textbf{la norme} de $\\overrightarrow{w}(5, -12)$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\|\\overrightarrow{w}\\|",
-                      "=",
-                      "\\sqrt{5^2 + (-12)^2}"
-                    ],
-                    [
-                      "",
-                      "[4pt]",
-                      "=",
-                      "\\sqrt{25 + 144} = \\sqrt{\\blank[c10]{169}} = \\blank[c11]{13}"
-                    ]
-                  ]
-                },
-                "Le triplet $(5, 12, 13)$ est un \\emph{triplet pythagoricien} : $5^2 + 12^2 = 13^2$."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Condition d’orthogonalité",
-          "body": [
-            "Deux vecteurs $\\overrightarrow{u}(x; y)$ et $\\overrightarrow{v}(x'; y')$ sont \\textbf{orthogonaux} si et seulement si :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\overrightarrow{u} \\perp \\overrightarrow{v} \\iff \\overrightarrow{u} \\cdot \\overrightarrow{v} = \\blank[c12]{0} \\iff xx' + yy' = \\blank[c13]{0}$"
-            },
-            "Cette caractérisation \\emph{analytique} de l'orthogonalité est fondamentale pour l'étude des configurations géométriques."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Les \\textbf{vecteurs} $\\overrightarrow{a}(-1, 3)$ et $\\overrightarrow{b}(6, 2)$ sont-ils orthogonaux ?"
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "\\textbf{Calcul :}",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\overrightarrow{a} \\cdot \\overrightarrow{b}",
-                      "=",
-                      "(-1) \\times 6 + 3 \\times 2"
-                    ],
-                    [
-                      "",
-                      "[4pt]",
-                      "=",
-                      "-6 + 6 = \\blank[c14]{0}"
-                    ]
-                  ]
-                },
-                "\\textbf{Conclusion :} $\\overrightarrow{a} \\cdot \\overrightarrow{b} = 0$, donc les vecteurs sont \\blank[c15]{orthogonaux}. Ils forment un angle de $\\dfrac{\\pi}{\\blank[c16]{2}}$ radians."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Cosinus et sinus d’un angle de vecteurs",
-          "body": [
-            "Soit $\\theta$ une mesure de l'\\emph{angle orienté} $(\\overrightarrow{u}, \\overrightarrow{v})$ avec $\\overrightarrow{u}$ et $\\overrightarrow{v}$ non nuls. On a les relations fondamentales :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\cos\\theta = \\frac{\\overrightarrow{u} \\cdot \\overrightarrow{v}}{\\|\\overrightarrow{u}\\|\\|\\overrightarrow{v}\\|} = \\frac{xx'+yy'}{\\sqrt{x^2+y^2}\\sqrt{x'^2+y'^2}}$"
-            },
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\sin\\theta = \\frac{\\det(\\overrightarrow{u},\\overrightarrow{v})}{\\|\\overrightarrow{u}\\|\\|\\overrightarrow{v}\\|} = \\frac{\\blank[c17]{xy'}-\\blank[c18]{yx'}}{\\sqrt{x^2+y^2}\\sqrt{x'^2+y'^2}}$"
-            },
-            "où $\\det(\\overrightarrow{u},\\overrightarrow{v}) = xy' - yx'$ désigne le \\textbf{déterminant} des vecteurs $\\overrightarrow{u}$ et $\\overrightarrow{v}$."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Calculons \\textbf{l'angle entre $\\overrightarrow{u}(1, 0)$ et} $\\overrightarrow{v}(1, 1)$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "\\textbf{Produit scalaire :} $\\overrightarrow{u} \\cdot \\overrightarrow{v} = 1 \\times 1 + 0 \\times 1 = \\blank[c19]{1}$",
-                "\\textbf{Normes :} $\\|\\overrightarrow{u}\\| = \\blank[c20]{1}$ et $\\|\\overrightarrow{v}\\| = \\sqrt{1^2 + 1^2} = \\sqrt{\\blank[c21]{2}}$",
-                "\\textbf{Angle :}",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\cos\\theta = \\frac{\\overrightarrow{u} \\cdot \\overrightarrow{v}}{\\|\\overrightarrow{u}\\| \\cdot \\|\\overrightarrow{v}\\|} = \\frac{1}{1 \\times \\sqrt{2}} = \\frac{\\sqrt{2}}{\\blank[c22]{2}}$"
-                },
-                "Donc $\\theta = \\dfrac{\\pi}{\\blank[c23]{4}}$ radians. Le vecteur $\\overrightarrow{v}(1, 1)$ est la bissectrice du premier quadrant."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Calculons \\textbf{l'angle entre $\\overrightarrow{p}(\\sqrt{3}, 1)$ et} $\\overrightarrow{q}(0, 2)$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "\\textbf{Produit scalaire :} $\\overrightarrow{p} \\cdot \\overrightarrow{q} = \\sqrt{3} \\times 0 + 1 \\times 2 = \\blank[c24]{2}$",
-                "\\textbf{Normes :} $\\|\\overrightarrow{p}\\| = \\sqrt{3 + 1} = \\blank[c25]{2}$ et $\\|\\overrightarrow{q}\\| = \\sqrt{0 + 4} = \\blank[c26]{2}$",
-                "\\textbf{Angle :}",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\cos\\theta = \\frac{2}{2 \\times 2} = \\frac{1}{\\blank[c27]{2}} \\qquad \\Longrightarrow \\qquad \\theta = \\frac{\\pi}{\\blank[c28]{3}}$"
-                },
-                "Cet angle de $60°$ apparaît naturellement dans les triangles équilatéraux."
+                }
               ]
             }
           ]
@@ -393,168 +392,109 @@
     },
     {
       "id": "d",
-      "title": "Relations métriques",
-      "court": "Relations métriques",
+      "court": "Distance à une droite",
+      "title": "Distance d’un point à une droite",
+      "titleAr": "مسافة نقطة عن مستقيم",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Le produit scalaire donne accès à deux théorèmes métriques puissants. Le \\textbf{théorème d'Al-Kashi} généralise Pythagore à tout triangle (même non rectangle). La \\textbf{relation de la médiane} relie les distances d'un point aux extrémités d'un segment à sa distance au milieu."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Théorème d’Al-Kashi",
-          "body": [
-            "Dans un triangle $ABC$, posons $a=BC$, $b=AC$ et $c=AB$. Alors, pour tout sommet (ici $A$), on a :",
+            "Une maison doit être reliée à une route par le chemin le plus court. Où arrive-t-il ?",
             {
-              "t": "eq",
-              "text": "$\\displaystyle a^2 = \\blank[d1]{b^2} + \\blank[d2]{c^2} - 2bc \\cos \\blank[d3]{\\hat{A}}$"
-            },
-            "Cette relation généralise le \\emph{théorème de Pythagore} : lorsque $\\hat{A} = \\frac{\\pi}{\\blank[d4]{2}}$, on retrouve $a^2 = b^2 + c^2$ car $\\cos\\frac{\\pi}{2} = \\blank[d5]{0}$."
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Dans un triangle $ABC$, on donne $AB = 7$, $AC = 5$ et $\\hat{A} = \\dfrac{\\pi}{3}$. Calculons $BC$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "\\textbf{Application d'Al-Kashi :}",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "BC^2",
-                      "=",
-                      "AC^2 + AB^2 - 2 \\cdot AC \\cdot AB \\cdot \\cos\\hat{A}"
-                    ],
-                    [
-                      "",
-                      "[4pt]",
-                      "=",
-                      "25 + 49 - 2 \\times 5 \\times 7 \\times \\cos\\frac{\\pi}{3}"
-                    ],
-                    [
-                      "",
-                      "[4pt]",
-                      "=",
-                      "74 - 70 \\times \\frac{1}{2} = 74 - 35 = \\blank[d6]{39}"
-                    ]
-                  ]
-                },
-                "Donc $BC = \\sqrt{\\blank[d7]{39}} \\approx 6{,}24$.",
-                "\\textbf{Vérification :} $BC < AC + AB$ (inégalité triangulaire). $\\checkmark$"
-              ]
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "plus_court",
+              "recit": true,
+              "aspect": 1.6444,
+              "legend": "Quel est le plus court chemin de $A$ à $\\mathcal D$ ?",
+              "alt": "Un point M parcourt la droite ; la longueur AM est minimale quand l’angle est droit"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "title": "La formule",
+          "titleAr": "الصيغة",
           "body": [
-            "Le théorème d'Al-Kashi est également connu sous le nom de \\emph{loi des cosinus} ou \\emph{théorème de Pythagore généralisé}. Il a été formulé par le mathématicien et astronome persan \\textbf{Al-Kashi} au XVe siècle, bien que des formes équivalentes existaient déjà dans l'œuvre d'Euclide."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Théorème de la médiane",
-          "body": [
-            "Soit $[AB]$ un segment et $I$ son \\emph{milieu}. Pour tout point $M$ du plan, on a :",
+            "Soit $H$ le \\terme{projete}{projeté orthogonal} de $A(x_0\\,;y_0)$ sur $\\mathcal D:ax+by+c=0$.",
             {
               "t": "eq",
-              "text": "$\\displaystyle MA^2 + MB^2 = \\blank[d8]{2MI^2} + \\frac{1}{2}\\blank[d9]{AB^2}$"
+              "text": "$d(A,\\mathcal D)=AH=\\dfrac{\\lvert ax_0+by_0+c\\rvert}{\\blank[t24]{\\sqrt{a^2+b^2}}}$",
+              "encadre": true
             },
-            "Cette formule, dite \\emph{théorème de la médiane} ou \\emph{relation de la médiane}, relie les distances d'un point aux extrémités d'un segment à sa distance au \\blank[d10]{milieu} de ce segment."
+            "On remplace les coordonnées de $A$ dans l’équation, puis on divise par la \\blank[t25]{norme} de $\\vec n$."
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "\\textbf{Triangle} $ABC$ \\mot{rectangle}{rectangle} en $A$ avec $AB = 3$ et $AC = 4$. Calculons la médiane $AI$ issue de $A$ vers le milieu $I$ de $[BC]$."
-          ],
-          "etapes": [
+            "Soient $A(4\\,;3)$ et $\\mathcal D:3x+4y-4=0$.",
             {
-              "q": 0,
-              "body": [
-                "\\textbf{Étape 1 — Hypoténuse :} $BC = \\sqrt{9 + 16} = \\blank[d11]{5}$.",
-                "\\textbf{Étape 2 — Relation de la médiane} (avec $M = A$) :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "AB^2 + AC^2",
-                      "=",
-                      "2\\,AI^2 + \\frac{1}{2}\\,BC^2"
-                    ],
-                    [
-                      "",
-                      "[4pt]25",
-                      "=",
-                      "2\\,AI^2 + \\frac{25}{2}"
-                    ],
-                    [
-                      "",
-                      "[4pt]2\\,AI^2",
-                      "=",
-                      "25 - 12{,}5 = \\blank[d12]{12{,}5}"
-                    ],
-                    [
-                      "",
-                      "[4pt]AI",
-                      "=",
-                      "\\sqrt{6{,}25} = \\blank[d13]{2{,}5}"
-                    ]
-                  ]
-                },
-                "\\textbf{Propriété remarquable :} Dans un triangle rectangle, la médiane vers l'hypoténuse vaut la \\textbf{moitié} de l'hypoténuse : $AI = \\dfrac{BC}{2} = 2{,}5$."
+              "t": "ol",
+              "items": [
+                "\\mot{calculer}{Calculer} $d(A,\\mathcal D)$.",
+                "\\mot{determiner}{Déterminer} les coordonnées de $H$."
               ]
             }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\textbf{Triangle équilatéral} $ABC$ de côté $6$. Calculons la \\mot{distance}{distance} $AG$ du centre de gravité $G$ à un sommet."
           ],
+          "but": "نستعمل التمثيل البارامتري للمستقيم $(AH)$.",
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Appliquer la formule",
               "body": [
-                "\\textbf{Étape 1 — Médiane $AI$ :} ($I$ milieu de $[BC]$)",
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "AB^2 + AC^2",
+                      "d(A,\\mathcal D)",
                       "=",
-                      "2\\,AI^2 + \\frac{1}{2}\\,BC^2"
+                      "\\dfrac{\\lvert3\\times4+4\\times3-4\\rvert}{\\sqrt{9+16}}"
                     ],
                     [
                       "",
-                      "[4pt]36 + 36",
-                      "=",
-                      "2\\,AI^2 + 18"
-                    ],
-                    [
                       "",
-                      "[4pt]AI^2",
                       "=",
-                      "\\blank[d14]{27} \\qquad \\Longrightarrow \\qquad AI = 3\\sqrt{\\blank[d15]{3}}"
+                      "\\dfrac{20}{\\blank[t26]{5}}"
                     ]
                   ]
                 },
-                "\\textbf{Étape 2 — Centre de gravité :} $G$ est aux $\\frac{2}{3}$ de la médiane depuis le sommet :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle AG = \\frac{2}{3} \\times 3\\sqrt{3} = \\blank[d16]{2\\sqrt{3}} \\approx 3{,}46$"
+                  "t": "resultat",
+                  "parts": [
+                    "$d(A,\\mathcal D)=4$"
+                  ]
+                },
+                {
+                  "t": "figure",
+                  "kind": "tikz",
+                  "ref": "calcul_distance",
+                  "aspect": 1.254,
+                  "alt": "Le point A(4 ; 3), la droite et le segment [AH] de longueur 4",
+                  "caption": "On trouve $4$ sans connaître $H$",
+                  "width": "85%"
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Partir de $A$ dans la direction de $\\vec n(3\\,;4)$",
+              "body": [
+                "$H(4+3t\\,;3+4t)$ pour un certain réel $t$."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Écrire que $H$ est sur $\\mathcal D$",
+              "body": [
+                "$3(4+3t)+4(3+4t)-4=0$",
+                "Soit $20+\\blank[t27]{25}t=0$, donc $t=\\blank[t28]{-\\dfrac45}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$H\\left(\\dfrac85\\,;-\\dfrac15\\right)$"
+                  ]
                 }
               ]
             }
@@ -564,173 +504,483 @@
     },
     {
       "id": "e",
-      "title": "Droite dans le plan",
-      "court": "Droite dans le plan",
+      "court": "Équations d’un cercle",
+      "title": "Équations d’un cercle",
+      "titleAr": "معادلات دائرة",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Le produit scalaire débouche sur un outil fondamental : le \\textbf{vecteur normal} à une droite. Grâce à lui, toute droite du plan s'écrit sous la forme $ax + by + c = 0$, et les questions géométriques (parallélisme, perpendicularité, intersection) deviennent des calculs algébriques."
+            "Un téléphone capte une antenne à moins de $R$ kilomètres. La limite de la zone est un cercle : tous ses points sont à la distance $R$."
           ]
         },
         {
           "type": "idee",
-          "title": "Vecteur normal à une droite",
+          "title": "Centre et rayon",
+          "titleAr": "المركز والشعاع",
           "body": [
-            "Un vecteur $\\overrightarrow{n}$ non nul est dit \\textbf{normal} à une droite $(D)$ s'il est \\blank[e1]{orthogonal} à tout vecteur \\emph{directeur} de $(D)$. Autrement dit, si $\\overrightarrow{u}$ est un vecteur directeur de $(D)$, alors :",
+            "Un point $M(x\\,;y)$ est sur le cercle de centre $\\Omega(a\\,;b)$ et de rayon $R$ quand $\\Omega M^2=R^2$.",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\overrightarrow{n} \\cdot \\overrightarrow{u} = \\blank[e2]{0}$"
+              "text": "$(x-a)^2+(y-b)^2=\\blank[t29]{R^2}$",
+              "encadre": true
             },
-            "La notion de vecteur normal est fondamentale pour l'obtention de l'\\emph{équation cartésienne} d'une droite."
+            "Avec un angle $\\theta$, on écrit aussi : $x=a+R\\blank[t30]{\\cos\\theta}$ et $y=b+R\\sin\\theta$. C’est une représentation paramétrique.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "tourne",
+              "aspect": 1.1034,
+              "alt": "Un cercle, un rayon qui tourne et les coordonnées du point M projetées sur les axes",
+              "caption": "Faites tourner le rayon : $M$ fait tout le cercle",
+              "width": "90%"
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Équation cartésienne d’une droite",
+          "title": "Cercle de diamètre $[AB]$",
+          "titleAr": "الدائرة التي قطرها $[AB]$",
           "body": [
-            "Toute droite $(D)$ passant par un point $A(x_0, y_0)$ et admettant $\\overrightarrow{n}(a, b)$ comme vecteur normal a pour \\textbf{équation cartésienne} :",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "angle_droit_partout",
+              "recit": true,
+              "aspect": 1.1228,
+              "legend": "D’où voit-on $[AB]$ sous un angle droit ?",
+              "alt": "Le point M se déplace en gardant un angle droit ; il décrit le cercle de diamètre [AB]"
+            },
             {
               "t": "eq",
-              "text": "$\\displaystyle a(x-\\blank[e3]{x_0}) + b(y-\\blank[e4]{y_0}) = \\blank[e5]{0}$"
+              "text": "$\\overrightarrow{MA}\\cdot\\overrightarrow{MB}=\\blank[t31]{0}$",
+              "encadre": true
             },
-            "Après développement, cette équation s'écrit sous la forme canonique : $\\boxed{ax + by + c = 0}$ où $c = -ax_0 - by_0$.",
-            "Réciproquement, l'ensemble des points $M(x,y)$ vérifiant une équation $ax+by+c=0$ (avec $(a,b) \\neq (0,0)$) est une droite admettant $\\overrightarrow{n}(\\blank[e6]{a}, \\blank[e7]{b})$ comme vecteur normal."
+            "Soit : $(x-x_A)(x-x_B)+(y-y_A)(y-y_B)=0$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "L’équation $x^2+y^2+ax+by+c=0$",
+          "titleAr": "صيغة أخرى لمعادلة دائرة",
+          "body": [
+            "Le centre est caché. Pour le trouver, on complète un carré.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "carre",
+              "recit": true,
+              "aspect": 1.1923,
+              "legend": "Comment écrire $x^2+6x$ avec un seul carré ?",
+              "alt": "Un carré et deux bandes forment un grand carré auquel il manque un petit coin"
+            },
+            {
+              "t": "eq",
+              "text": "$x^2+ax=\\left(x+\\blank[t32]{\\dfrac a2}\\right)^2-\\dfrac{a^2}4$",
+              "encadre": true
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "rayon",
+              "aspect": 1.0845,
+              "alt": "Le cercle x²+y²-4x-2y+c=0 rétrécit quand c augmente, devient un point, puis disparaît",
+              "caption": "$x^2+y^2-4x-2y+c=0$ : changez $c$",
+              "width": "90%"
+            }
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Déterminons l'\\mot{equation}{équation} de la droite $(D)$ passant par $A(2, -1)$ et de \\textbf{vecteur} normal $\\overrightarrow{n}(3, 4)$."
+            "\\mot{determiner}{Déterminer} la nature de l’ensemble d’équation $x^2+y^2-4x+6y+9=0$."
           ],
+          "but": "نكمل المربعين ثم ننظر إلى إشارة الطرف الأيمن.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Compléter les deux carrés",
               "body": [
-                "\\textbf{Formule :} $a(x - x_0) + b(y - y_0) = 0$ donne :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle 3(x - 2) + 4(y + 1) = 0$"
-                },
-                "\\textbf{Développement :}",
                 {
                   "t": "calc",
                   "rows": [
                     [
+                      "x^2-4x",
                       "",
-                      "3x - 6 + 4y + 4",
                       "=",
-                      "0"
+                      "(x-2)^2-\\blank[t33]{4}"
                     ],
                     [
+                      "y^2+6y",
                       "",
-                      "[4pt]3x + 4y - \\blank[e8]{2}",
                       "=",
-                      "0"
+                      "(y+3)^2-9"
                     ]
                   ]
-                },
-                "\\textbf{Vérification :} $3(2) + 4(-1) - 2 = 6 - 4 - 2 = \\blank[e9]{0}$. $\\checkmark$"
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Regrouper",
+              "body": [
+                "$(x-2)^2-4+(y+3)^2-9+9=0$",
+                "Donc $(x-2)^2+(y+3)^2=\\blank[t34]{4}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "C’est le cercle de centre $\\Omega(2\\,;-3)$ et de rayon $2$."
+                  ]
+                }
               ]
             }
           ]
         },
         {
-          "type": "idee",
-          "title": "Vecteur directeur et vecteur normal",
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
           "body": [
-            "Si une droite $(D)$ admet pour équation $ax+by+c=0$ avec $\\overrightarrow{n}(a,b)$ comme vecteur normal, alors un vecteur \\emph{directeur} de $(D)$ est $\\overrightarrow{u}(\\blank[e10]{-b}, \\blank[e11]{a})$.",
-            "En effet, vérifions l'orthogonalité : $\\overrightarrow{u}\\cdot\\overrightarrow{n} = (-b) \\times a + a \\times b = \\blank[e12]{-ab} + \\blank[e13]{ab} = \\blank[e14]{0}$. Cette construction fournit systématiquement un vecteur directeur."
+            "Si le nombre à droite est négatif, l’ensemble est \\blank[t35]{vide}. S’il est nul, il reste un seul point."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Cercle passant par trois points",
+          "titleAr": "الدائرة المارة من ثلاث نقط",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "trois_points",
+              "recit": true,
+              "aspect": 1.0476,
+              "legend": "Où est le centre ?",
+              "alt": "Les médiatrices de deux côtés se coupent en un point à égale distance des trois sommets"
+            }
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Soit $(D) : 2x - 5y + 7 = 0$. Déterminons un \\textbf{vecteur} normal et un \\textbf{vecteur} directeur."
+            "\\mot{determiner}{Déterminer} une équation du cercle qui passe par $A(4\\,;3)$, $B(-2\\,;3)$ et $C(2\\,;-1)$."
           ],
+          "but": "المركز هو نقطة تقاطع واسطين.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Écrire deux médiatrices",
               "body": [
-                "\\textbf{Vecteur normal :} on lit directement dans $ax + by + c = 0$ :",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\overrightarrow{n}(\\blank[e15]{2},\\, \\blank[e16]{-5})$"
-                },
-                "\\textbf{Vecteur directeur :} $\\overrightarrow{u}(-b,\\, a) = \\overrightarrow{u}(\\blank[e17]{5},\\, \\blank[e18]{2})$",
-                "\\textbf{Vérification :} $\\overrightarrow{n} \\cdot \\overrightarrow{u} = 2 \\times 5 + (-5) \\times 2 = \\blank[e19]{0}$. $\\checkmark$"
+                  "t": "ul",
+                  "items": [
+                    "$[AB]$ est horizontal, de milieu $(1\\,;3)$ : $x=\\blank[t36]{1}$.",
+                    "$[BC]$ a pour milieu $(0\\,;1)$ et $\\overrightarrow{BC}(4\\,;-4)$ : $x-y+1=0$."
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Trouver le centre et le rayon",
+              "body": [
+                "$x=1$ donne $y=\\blank[t37]{2}$, donc $\\Omega(1\\,;2)$ et $\\Omega A^2=9+1=\\blank[t38]{10}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$(x-1)^2+(y-2)^2=10$"
+                  ]
+                }
               ]
             }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "Le passage de la forme \\emph{paramétrique} ($\\overrightarrow{u}$ directeur) à la forme \\emph{cartésienne} ($\\overrightarrow{n}$ normal) et réciproquement est une technique fondamentale en géométrie analytique. La \\textbf{rotation} de $\\frac{\\pi}{2}$ transforme un vecteur directeur $(x, y)$ en vecteur normal $(-y, x)$ ou $(y, -x)$."
           ]
         }
       ]
     },
     {
       "id": "f",
-      "title": "Étude analytique du cercle",
-      "court": "Étude analytique du cercle",
+      "court": "Droite et cercle",
+      "title": "Positions d’une droite et d’un cercle",
+      "titleAr": "الأوضاع النسبية لمستقيم ودائرة",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Après les droites, les \\textbf{cercles}. Le produit scalaire fournit deux caractérisations : par \\textbf{centre et rayon} (forme canonique) ou par \\textbf{diamètre} (condition d'angle droit). On apprend aussi à reconnaître un cercle à partir de son équation développée."
+            "Le Soleil descend vers l’horizon. Il est au-dessus, il touche la ligne, puis elle le coupe.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "positions",
+              "aspect": 1.2542,
+              "alt": "Une droite descend sous le centre d’un cercle de rayon 2 : deux points, un point, aucun point",
+              "caption": "Descendez la droite : quand touche-t-elle le cercle ?",
+              "width": "90%"
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Équation cartésienne d’un cercle",
+          "title": "Comparer $d$ et $R$",
+          "titleAr": "مقارنة $d$ و $R$",
           "body": [
-            "Le cercle $(\\mathcal{C})$ de centre $\\Omega(a, b)$ et de rayon $R > 0$ est l'ensemble des points $M(x, y)$ du plan vérifiant $\\Omega M = R$, soit $\\Omega M^2 = \\blank[f1]{R^2}$. Son \\textbf{équation cartésienne} est :",
+            "On pose $d=d(\\Omega,\\mathcal D)$.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle (x-a)^2 + (y-b)^2 = \\blank[f2]{R^2}$"
+              "t": "ul",
+              "items": [
+                "$d<R$ : \\blank[t39]{deux} points communs",
+                "$d=R$ : la droite est \\terme{tangente}{tangente}",
+                "$d>R$ : \\blank[t40]{aucun} point commun"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Tangente en un point du cercle",
+          "titleAr": "المماس في نقطة من الدائرة",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "tangente",
+              "aspect": 1.3175,
+              "alt": "Le cercle de centre (3 ; -1), le rayon [ΩA] et la tangente perpendiculaire en A",
+              "caption": "La tangente en $A$ est perpendiculaire au rayon $[\\Omega A]$",
+              "width": "85%"
             },
-            "Développée, cette équation prend la forme :",
             {
               "t": "eq",
-              "text": "$\\displaystyle x^2 + y^2 - \\blank[f3]{2a}x - \\blank[f4]{2b}y + (a^2+b^2-R^2)=0$"
+              "text": "$M\\in\\mathcal T\\iff\\overrightarrow{A\\Omega}\\cdot\\blank[t41]{\\overrightarrow{AM}}=0$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Déterminons \\textbf{l'équation} du \\mot{cercle}{cercle} de centre $\\Omega(2, -3)$ et de \\mot{rayon}{rayon} $R = 5$."
+            "Soit $\\mathcal C:x^2+y^2-6x+2y+5=0$. \\mot{verifier}{Vérifier que} $A(1\\,;-2)\\in\\mathcal C$, puis \\mot{determiner}{déterminer} une équation de la tangente en $A$."
           ],
+          "but": "متجهة الشعاع منظمية على المماس.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Remplacer les coordonnées de $A$",
               "body": [
-                "\\textbf{Forme canonique :}",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle (x - \\blank[f5]{2})^2 + (y + \\blank[f6]{3})^2 = \\blank[f7]{25}$"
-                },
-                "\\textbf{Forme développée :}",
+                "$1+4-6-4+5=\\blank[t42]{0}$, donc $A\\in\\mathcal C$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Utiliser le rayon comme vecteur normal",
+              "body": [
+                "$\\Omega(3\\,;-1)$, donc $\\overrightarrow{A\\Omega}(2\\,;\\blank[t43]{1})$.",
                 {
                   "t": "calc",
                   "rows": [
                     [
+                      "2(x-1)+1(y+2)=0",
                       "",
-                      "x^2 - 4x + 4 + y^2 + 6y + 9",
-                      "=",
-                      "25"
-                    ],
-                    [
-                      "",
-                      "[4pt]x^2 + y^2 - 4x + 6y - \\blank[f8]{12}",
-                      "=",
-                      "0"
+                      "\\iff",
+                      "2x+y=\\blank[t44]{0}"
                     ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\mathcal T:2x+y=0$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $\\mathcal C:x^2+y^2=5$. \\mot{determiner}{Déterminer} les tangentes à $\\mathcal C$ qui passent par $A(3\\,;1)$.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "deux_tangentes",
+              "aspect": 1.2222,
+              "alt": "Deux droites issues de A(3 ; 1) touchent le cercle en S(1 ; 2) et T(2 ; -1)",
+              "caption": "$A$ est à l’extérieur : il y a deux tangentes",
+              "width": "85%"
+            }
+          ],
+          "but": "نكتب المستقيمات المارة من $A$ ثم نستعمل شرط المسافة.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Écrire une droite passant par $A$",
+              "body": [
+                "Avec $\\vec n(a\\,;b)$ : $ax+by-3a-b=0$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Écrire que $d(O,\\mathcal D)=\\sqrt5$",
+              "body": [
+                "$(3a+b)^2=5(a^2+b^2)$, soit $2a^2+3ab-2b^2=0$.",
+                "On factorise : $(2a-b)(a+\\blank[t45]{2}b)=0$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Choisir $a$ et $b$ dans chaque cas",
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "$b=2a$ : on prend $a=1$, $b=2$.",
+                    "$a=-2b$ : on prend $a=2$, $b=\\blank[t46]{-1}$."
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$x+2y-5=0$ et $2x-y-5=0$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "Avec $y=mx+p$, on oublie les droites \\blank[t47]{verticales}. L’écriture $ax+by+c=0$ les garde toutes."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Intérieur et extérieur",
+          "titleAr": "داخل الدائرة وخارجها",
+          "body": [
+            "On remplace les coordonnées de $M$ dans $x^2+y^2+ax+by+c$. Résultat \\blank[t48]{négatif} : $M$ est à l’intérieur. Résultat positif : $M$ est à l’extérieur."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} graphiquement le système : $x^2+y^2-4x<0$ et $x-y-1>0$."
+          ],
+          "but": "نرسم الدائرة والمستقيم ثم نختبر نقطة.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Tracer les deux frontières",
+              "body": [
+                "$(x-2)^2+y^2<\\blank[t49]{4}$ : c’est l’intérieur du cercle de centre $\\Omega(2\\,;0)$ et de rayon $2$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Tester un point",
+              "body": [
+                "Pour $\\Omega(2\\,;0)$ : $2-0-1=\\blank[t50]{1}>0$. On garde le côté de la droite qui contient $\\Omega$.",
+                {
+                  "t": "figure",
+                  "kind": "tikz",
+                  "ref": "region",
+                  "aspect": 1.1311,
+                  "alt": "L’intérieur du cercle, sous la droite y = x-1",
+                  "caption": "Les frontières en tirets ne sont pas comprises",
+                  "width": "85%"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "court": "Ensembles de points",
+      "title": "Ensembles de points",
+      "titleAr": "مجموعات النقط",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Deux balises sont à $4$ km l’une de l’autre. Une règle sur les distances aux balises dessine une ligne. Laquelle ?"
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Passer par le milieu $I$ de $[AB]$",
+          "titleAr": "استعمال المنتصف $I$",
+          "body": [
+            "Avec $\\overrightarrow{MA}=\\overrightarrow{MI}+\\overrightarrow{IA}$ et $\\overrightarrow{MB}=\\overrightarrow{MI}-\\overrightarrow{IA}$ :",
+            {
+              "t": "ul",
+              "items": [
+                "$MA^2+MB^2=\\blank[t51]{2}MI^2+\\dfrac{AB^2}2$",
+                "$\\overrightarrow{MA}\\cdot\\overrightarrow{MB}=MI^2-\\blank[t52]{\\dfrac{AB^2}4}$",
+                "$MA^2-MB^2=2\\,\\overrightarrow{IM}\\cdot\\blank[t53]{\\overrightarrow{AB}}$"
+              ]
+            },
+            "Les deux premières donnent souvent un cercle de centre $I$. La troisième donne une droite perpendiculaire à $(AB)$.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "niveau",
+              "aspect": 1.1818,
+              "alt": "Un cercle de centre I grandit avec k ; pour k = 8 il se réduit à I",
+              "caption": "$AB=4$ et $MA^2+MB^2=k$ : changez $k$",
+              "width": "90%"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $A$ et $B$ avec $AB=4$, et $I$ le milieu de $[AB]$. \\mot{determiner}{Déterminer} l’ensemble des points $M$ tels que :",
+            {
+              "t": "ol",
+              "items": [
+                "$MA^2+MB^2=26$",
+                "$MA^2-MB^2=8$"
+              ]
+            }
+          ],
+          "but": "نستعمل النقطة $I$ في كل حالة.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Calculer $MI$",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "2MI^2+\\dfrac{16}2=26",
+                      "",
+                      "\\iff",
+                      "MI^2=\\blank[t54]{9}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "Le cercle de centre $I$ et de rayon $3$."
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Trouver un point de la droite",
+              "body": [
+                "$\\overrightarrow{IM}\\cdot\\overrightarrow{AB}=\\blank[t55]{4}$. Soit $H$ le projeté de $M$ sur $(AB)$ : $\\overline{IH}\\times4=4$, donc $\\overline{IH}=\\blank[t56]{1}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "La droite perpendiculaire à $(AB)$ en $H$, avec $\\overrightarrow{IH}=\\dfrac14\\overrightarrow{AB}$."
                   ]
                 }
               ]
@@ -739,133 +989,61 @@
         },
         {
           "type": "idee",
-          "title": "Cercle de diamètre $[AB]$",
+          "title": "Rapport de distances",
+          "titleAr": "نسبة مسافتين",
           "body": [
-            "L'ensemble des points $M$ tels que $\\overrightarrow{MA} \\cdot \\overrightarrow{MB} = \\blank[f9]{0}$ est le cercle de \\blank[f10]{diamètre} $[AB]$. Cette propriété découle du \\emph{théorème de l'angle inscrit} dans un demi-cercle (théorème de Thalès).",
-            "Si $A(x_A,y_A)$ et $B(x_B,y_B)$, l'équation développée s'écrit :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle (x-x_A)(x-x_B) + (y-y_A)(y-y_B) = \\blank[f11]{0}$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "deux_fois",
+              "recit": true,
+              "aspect": 1.4615,
+              "legend": "Où est-on deux fois plus loin de $A$ que de $B$ ?",
+              "alt": "Deux points J et K sur la droite (AB), puis un cercle de diamètre [JK]"
             }
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Trouvons \\textbf{l'équation} du \\mot{cercle}{cercle} de \\mot{diametre}{diamètre} $[AB]$ avec $A(1, 2)$ et $B(5, 4)$."
+            "Soient $A(0\\,;0)$ et $B(3\\,;0)$. \\mot{determiner}{Déterminer} l’ensemble des points $M(x\\,;y)$ tels que $MA=2MB$."
           ],
+          "but": "نربع طرفي المتساوية.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Élever au carré",
               "body": [
-                "\\textbf{Condition :} $M(x,y)$ est sur le cercle $\\Longleftrightarrow$ $\\overrightarrow{MA} \\cdot \\overrightarrow{MB} = \\blank[f12]{0}$",
-                "\\textbf{Calcul :} $\\overrightarrow{MA}(1-x,\\, 2-y)$ et $\\overrightarrow{MB}(5-x,\\, 4-y)$",
+                "$MA^2=4MB^2$ donne $x^2+y^2=4\\left[(x-3)^2+y^2\\right]$.",
+                "Soit $3x^2+3y^2-24x+\\blank[t57]{36}=0$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Compléter le carré",
+              "body": [
+                "On divise par $3$ : $x^2+y^2-8x+12=0$, soit $(x-\\blank[t58]{4})^2+y^2=4$.",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "(1-x)(5-x) + (2-y)(4-y)",
-                      "=",
-                      "0"
-                    ],
-                    [
-                      "",
-                      "[4pt]x^2 - 6x + 5 + y^2 - 6y + 8",
-                      "=",
-                      "0"
-                    ],
-                    [
-                      "",
-                      "[4pt]x^2 + y^2 - 6x - 6y + \\blank[f13]{13}",
-                      "=",
-                      "0"
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "Le cercle de centre $(4\\,;0)$ et de rayon $2$."
                   ]
-                },
-                "\\textbf{Vérification :} Centre $\\Omega(\\blank[f14]{3},\\, \\blank[f15]{3})$ (milieu de $[AB]$), rayon $R = \\dfrac{AB}{2} = \\dfrac{\\sqrt{20}}{2} = \\sqrt{\\blank[f16]{5}}$."
+                }
               ]
             }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Reconnaître l’équation d’un cercle",
-          "body": [
-            "Soit une équation de la forme $x^2+y^2+\\alpha x+\\beta y+\\gamma=0$ avec $\\alpha, \\beta, \\gamma \\in \\mathbb{R}$. Posons $\\Delta = \\alpha^2+\\beta^2-4\\gamma$ (\\emph{discriminant géométrique}). Alors :",
-            {
-              "t": "ul",
-              "items": [
-                "Si $\\Delta > \\blank[f17]{0}$ : l'équation représente un \\textbf{cercle} de centre $\\Omega\\left(-\\frac{\\alpha}{2},-\\frac{\\beta}{2}\\right)$ et de rayon $R = \\frac{1}{2}\\sqrt{\\blank[f18]{\\Delta}}$.",
-                "Si $\\Delta = \\blank[f19]{0}$ : l'équation représente un \\textbf{point} (cercle dégénéré).",
-                "Si $\\Delta < 0$ : l'équation représente \\textbf{l'ensemble vide}."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Étudions \\textbf{la nature} de l'ensemble défini par $x^2 + y^2 - 4x + 6y + 9 = 0$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "\\textbf{Coefficients :} $\\alpha = \\blank[f20]{-4}$, $\\beta = \\blank[f21]{6}$, $\\gamma = \\blank[f22]{9}$.",
-                "\\textbf{Discriminant géométrique :}",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\Delta",
-                      "=",
-                      "\\alpha^2 + \\beta^2 - 4\\gamma"
-                    ],
-                    [
-                      "",
-                      "[4pt]",
-                      "=",
-                      "16 + 36 - 36 = \\blank[f23]{16} > 0"
-                    ]
-                  ]
-                },
-                "C'est un \\textbf{cercle}.",
-                "\\textbf{Centre :} $\\Omega\\!\\left(-\\dfrac{\\alpha}{2},\\, -\\dfrac{\\beta}{2}\\right) = (\\blank[f24]{2},\\, \\blank[f25]{-3})$",
-                "\\textbf{Rayon :} $R = \\dfrac{1}{2}\\sqrt{\\Delta} = \\dfrac{\\sqrt{16}}{2} = \\blank[f26]{2}$",
-                "\\textbf{Forme canonique :} $(x-2)^2 + (y+3)^2 = 4$"
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\textbf{Analysons l'équation} $x^2 + y^2 + 2x - 4y + 10 = 0$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "\\textbf{Coefficients :} $\\alpha = 2$, $\\beta = -4$, $\\gamma = 10$.",
-                "\\textbf{Discriminant :}",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\Delta = 4 + 16 - 40 = \\blank[f27]{-20} < 0$"
-                },
-                "Puisque $\\Delta < 0$, l'équation représente l'\\textbf{ensemble vide}. On aurait $R^2 = \\frac{\\Delta}{4} = -5 < 0$, impossible pour un rayon réel."
-              ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "Pour reconnaître un cercle dans une équation $ax^2 + bxy + cy^2 + \\ldots = 0$, deux conditions : les coefficients de $x^2$ et $y^2$ doivent être \\textbf{égaux} (tous deux $= \\blank[f28]{1}$ après simplification) et le terme en $\\blank[f29]{xy}$ doit être absent. Sinon, il s'agit d'une ellipse ou d'une autre conique."
           ]
         }
+      ],
+      "bilan": [
+        "Je sais calculer un produit scalaire, une norme et une distance avec les coordonnées. \\voir{a}",
+        "Je sais trouver un angle avec son cosinus et son sinus. \\voir{b}",
+        "Je sais écrire l’équation d’une droite avec un vecteur normal. \\voir{c}",
+        "Je sais calculer la distance d’un point à une droite et trouver son projeté. \\voir{d}",
+        "Je sais trouver le centre et le rayon en complétant deux carrés. \\voir{e}",
+        "Je sais écrire l’équation d’un cercle avec un diamètre ou trois points. \\voir{e}",
+        "Je sais comparer $d$ et $R$, et écrire une tangente. \\voir{f}",
+        "Je sais résoudre graphiquement un système avec un cercle et une droite. \\voir{f}",
+        "Je sais trouver un ensemble de points avec le milieu ou avec les coordonnées. \\voir{g}"
       ]
     }
   ]

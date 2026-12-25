@@ -1,0 +1,39 @@
+%! description {Les points M tels que le vecteur AM est orthogonal à n}
+%! vue -3.6:4 -2.3:3.2
+% etape {On connaît un point $A$ et un vecteur $\vec n$.} : a=10, s=2.4 | anA=1, anB=1 1.2s
+% etape {Ce point $M$ ne va pas : l'angle n'est pas droit.} : anC=1, anD=1 1.2s
+% etape {On tourne jusqu'à $\overrightarrow{AM}\cdot\vec n=0$.} : a=-26.565 2s | anE=1 1.2s
+% etape {$M$ peut glisser : le produit reste nul.} : s=-2.6 3s
+% bilan {On obtient toute la droite perpendiculaire à $\vec n$.} : anF=1 1.2s
+\coordinate (A) at (0,0);
+\coordinate (D) at (1,2);
+\pgfmathsetmacro{\Mx}{\s*cos(\a)}
+\pgfmathsetmacro{\My}{\s*sin(\a)}
+\coordinate (M) at (\Mx,\My);
+\draw[black,semithick,trace=\anE] (0.08157,0.16314) -- (0.24472,0.08157) -- (0.16314,-0.08157);
+\draw[orange,very thick,trace=\anB,->] (A) -- (D);
+\draw[blue,thick,trace=\anD] (A) -- (M);
+\draw[blue,very thick,trace=\anF] (-3.6,1.8) -- (4,-2);
+\fill[black,pousse=\anA] (A) circle (1.75pt);
+\fill[blue,pousse=\anC] (M) circle (1.75pt);
+\node[black,below left,opacity={\anA}] at (A) {$A$};
+\node[orange,right,opacity={max(0,3*\anB-2)}] at (0.5,1) {$\vec n$};
+\node[blue,above left,opacity={\anC}] at (M) {$M$};
+%~ titre "Les points M tels que le vecteur AM est orthogonal à n"
+%~ vue -3.6..4, -2.3..3.2
+%~ A = (0, 0)
+%~ D = (1, 2)
+%~ a = 10°
+%~ s = 2.4
+%~ M = polaire(s, a)
+%~ étape "On connaît un point $A$ et un vecteur $\vec n$." :
+%~     place A en bas à gauche ; trace vecteur(A, D) en orange épais nommé "$\vec n$" à droite
+%~ étape "Ce point $M$ ne va pas : l'angle n'est pas droit." :
+%~     place M en bleu ; trace [A M] en bleu
+%~ étape "On tourne jusqu'à $\overrightarrow{AM}\cdot\vec n=0$." :
+%~     a vers -26.565° pendant 2 s
+%~     trace angle_droit(D, A, (2, -1))
+%~ étape "$M$ peut glisser : le produit reste nul." :
+%~     s vers -2.6 pendant 3 s
+%~ bilan "On obtient toute la droite perpendiculaire à $\vec n$." :
+%~     trace droite(A, (2, -1)) en bleu épais

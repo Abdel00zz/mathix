@@ -1,0 +1,35 @@
+%! description {Un angle suffit pour placer M}
+%! vue -1.05:5.35 -1.05:4.75
+%! curseur a = 40 [0:360:5] {$\theta$ (degrés)}
+%! affiche {$\cos\theta=\num{cos(deg(0.01745*\a))}$ et $\sin\theta=\num{sin(deg(0.01745*\a))}$}
+\repere[sans grille,sans valeurs]{-0.7:5}{-0.7:4.4}
+\coordinate (W) at (2.6,2);
+\pgfmathsetmacro{\caA}{1.6*cos(deg(0.01745*\a))}
+\pgfmathsetmacro{\caB}{1.6*sin(deg(0.01745*\a))}
+\pgfmathsetmacro{\Mx}{2.6+\caA}
+\pgfmathsetmacro{\My}{2+\caB}
+\coordinate (M) at (\Mx,\My);
+\pgfmathsetmacro{\caC}{2.6+1.6*cos(deg(0.01745*\a))}
+\pgfmathsetmacro{\caD}{2+1.6*sin(deg(0.01745*\a))}
+\draw[blue,very thick] (W) circle (1.6);
+\draw[orange,very thick] (W) -- (M);
+\draw[gray,thick,dashed] (W) -- (4.2,2);
+\draw[gray,thick,dashed] (M) -- (\caC,0);
+\draw[gray,thick,dashed] (M) -- (0,\caD);
+\fill[black] (W) circle (1.47pt);
+\fill[orange] (M) circle (1.47pt);
+\node[black,below] at (W) {$\Omega$};
+\node[orange,above right] at (M) {$M$};
+%~ titre "Un angle suffit pour placer M"
+%~ repère -0.7..5, -0.7..4.4 sans grille sans valeurs
+%~ curseur a = 40 de 0 à 360 pas 5 "$\theta$ (degrés)"
+%~ W = (2.6, 2)
+%~ M = W + polaire(1.6, a*1°)
+%~ trace cercle(W, 1.6) en bleu épais
+%~ trace [W M] en orange épais
+%~ trace [W, (4.2, 2)] en gris tirets
+%~ place W nommé "$\Omega$" en bas
+%~ place M en orange
+%~ trace [M, (2.6 + 1.6*cos(a*1°), 0)] en gris tirets
+%~ trace [M, (0, 2 + 1.6*sin(a*1°))] en gris tirets
+%~ affiche "$\cos\theta={=cos(a*1°)}$ et $\sin\theta={=sin(a*1°)}$"

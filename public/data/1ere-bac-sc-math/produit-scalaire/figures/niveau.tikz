@@ -1,0 +1,35 @@
+%! description {Les points tels que la somme des carrés vaut k}
+%! vue -3.9:3.9 -3.3:3.3
+%! curseur k = 20 [4:26:1] {$k$}
+%! affiche {$MI^2=\dfrac{k-8}2=\num{(\k-8)/2}$ : un cercle}
+%! affiche {$MI=0$ : le seul point $I$}
+%! affiche {$MI^2=\num{(\k-8)/2}$ : aucun point}
+\coordinate (A) at (-2,0);
+\coordinate (B) at (2,0);
+\pgfmathtruncatemacro{\siA}{\k>8}
+\pgfmathtruncatemacro{\siB}{\k==8}
+\draw[black,thick] (A) -- (B);
+\ifnum\siA=1 \draw[blue,very thick] (0,0) circle ({sqrt(max((\k-8)/2,0))});\fi
+\fill[black] (A) circle (1.79pt);
+\fill[black] (B) circle (1.79pt);
+\ifnum\siA=1 \fill[black] (0,0) circle (1.79pt);\fi
+\ifnum\siB=1 \fill[blue] (0,0) circle (1.79pt);\fi
+\node[black,below] at (A) {$A$};
+\node[black,below] at (B) {$B$};
+\ifnum\siA=1 \node[black,below] at (0,0) {$I$};\fi
+\ifnum\siB=1 \node[blue,below] at (0,0) {$I$};\fi
+%~ titre "Les points tels que la somme des carrés vaut k"
+%~ vue -3.9..3.9, -3.3..3.3
+%~ curseur k = 20 de 4 à 26 pas 1 "$k$"
+%~ place A = (-2, 0) en bas
+%~ place B = (2, 0) en bas
+%~ trace [AB]
+%~ si k > 8 :
+%~     trace cercle((0, 0), racine(max((k - 8)/2, 0))) en bleu épais
+%~     place (0, 0) nommé "$I$" en bas
+%~     affiche "$MI^2=\dfrac{k-8}2={=(k-8)/2}$ : un cercle"
+%~ si k == 8 :
+%~     place (0, 0) en bleu nommé "$I$" en bas
+%~     affiche "$MI=0$ : le seul point $I$"
+%~ si k < 8 :
+%~     affiche "$MI^2={=(k-8)/2}$ : aucun point"

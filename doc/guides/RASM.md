@@ -653,7 +653,7 @@ modifiez pas à la main.
 | `rectangles(f, 0..4, n=8)` | l’aire approchée par des rectangles ; se construit avec `avance` | `n`, `cote`, `sans_courbe` |
 | `racines_unité(5)` | les solutions de zⁿ = a ; se construit avec `avance` | `module`, `argument`, `nom`, `sans_noms` |
 | `implicite(F, -3..3, -3..3)` | la courbe F(x, y) = 0 ; se construit avec `avance` | `finesse` |
-| `région(F, -3..3, -3..3)` | là où F(x, y) > 0 ; `rempli en bleu` choisit la couleur, et la zone passe sous les traits | `finesse` |
+| `région(F, -3..3, -3..3)` | là où F(x, y) > 0 ; « rempli en bleu » choisit la couleur | `finesse` |
 | `champ("-\y,\x", -2..2, -2..2)` | un champ de vecteurs | `pente`, `taille` |
 | `table_loi("0,1,2,3,4", "\x*\y", modulo=5)` | la table d’une loi ; se construit avec `avance` | `nom`, `modulo`, `classes`, `marque`, `diagonale`, `ligne`, `colonne`, `cote` |
 | `horloge(7, pas=3)` | le calcul modulo n ; se construit avec `avance` | `pas`, `fois`, `depart`, `rayon`, `classes`, `centre` |

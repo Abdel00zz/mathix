@@ -1,0 +1,51 @@
+%! description {Deux fois plus loin de A que de B}
+%! vue -0.7:6.9 -2.5:2.7
+% etape {On cherche $M$ tel que $MA=2MB$.} : tV=70 | anA=1, anB=1, anC=1 1.2s
+% etape {Sur $(AB)$, deux points conviennent : $J$ et $K$.} : anD=1, anE=1 0.6s
+% etape {Ailleurs, l'angle $\widehat{JMK}$ est droit.} : anF=1, anG=1, anH=1, anI=1 1.2s
+% bilan {$M$ décrit le cercle de diamètre $[JK]$.} : anJ=1, tV=430 5s
+\coordinate (A) at (0,0);
+\coordinate (B) at (3,0);
+\coordinate (J) at (2,0);
+\coordinate (K) at (6,0);
+\pgfmathsetmacro{\caA}{2*cos(\tV)}
+\pgfmathsetmacro{\My}{2*sin(\tV)}
+\pgfmathsetmacro{\Mx}{4+\caA}
+\coordinate (M) at (\Mx,\My);
+\pgfmathsetmacro{\caC}{\Mx+0.1824*((2-\Mx)/veclen(2-\Mx,-\My))}
+\pgfmathsetmacro{\caD}{\My+0.1824*((-\My)/veclen(2-\Mx,-\My))}
+\pgfmathsetmacro{\caE}{\Mx+0.1824*((6-\Mx)/veclen(6-\Mx,-\My))}
+\pgfmathsetmacro{\caF}{\My+0.1824*((-\My)/veclen(6-\Mx,-\My))}
+\pgfmathsetmacro{\caG}{\caC+0.1824*((6-\Mx)/veclen(6-\Mx,-\My))}
+\pgfmathsetmacro{\caH}{\caD+0.1824*((-\My)/veclen(6-\Mx,-\My))}
+\draw[black,semithick,trace=\anI] (\caC,\caD) -- (\caG,\caH) -- (\caE,\caF);
+\draw[black,thick,trace=\anA] (A) -- (B);
+\draw[gray,thick,trace=\anG] (M) -- (J);
+\draw[gray,thick,trace=\anH] (M) -- (K);
+\draw[blue,very thick,trace=\anJ] (4,0) circle (2);
+\fill[black,pousse=\anB] (A) circle (1.75pt);
+\fill[black,pousse=\anC] (B) circle (1.75pt);
+\fill[orange,pousse=\anD] (J) circle (1.75pt);
+\fill[orange,pousse=\anE] (K) circle (1.75pt);
+\fill[black,pousse=\anF] (M) circle (1.75pt);
+\node[black,below,opacity={\anB}] at (A) {$A$};
+\node[black,below,opacity={\anC}] at (B) {$B$};
+\node[orange,below,opacity={\anD}] at (J) {$J$};
+\node[orange,below,opacity={\anE}] at (K) {$K$};
+\node[black,above,opacity={\anF}] at (M) {$M$};
+%~ titre "Deux fois plus loin de A que de B"
+%~ vue -0.7..6.9, -2.5..2.7
+%~ A = (0, 0)
+%~ B = (3, 0)
+%~ J = (2, 0)
+%~ K = (6, 0)
+%~ t = 70°
+%~ M = (4, 0) + polaire(2, t)
+%~ étape "On cherche $M$ tel que $MA=2MB$." :
+%~     trace [AB] ; place A en bas ; place B en bas
+%~ étape "Sur $(AB)$, deux points conviennent : $J$ et $K$." :
+%~     place J en orange en bas ; place K en orange en bas
+%~ étape "Ailleurs, l'angle $\widehat{JMK}$ est droit." :
+%~     place M ; trace [M J] en gris ; trace [M K] en gris ; trace angle_droit(J, M, K)
+%~ bilan "$M$ décrit le cercle de diamètre $[JK]$." :
+%~     trace cercle((4, 0), 2) en bleu épais ; t vers 430° pendant 5 s

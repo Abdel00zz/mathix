@@ -1,0 +1,26 @@
+%! description {Cercle, point ou ensemble vide ?}
+%! vue -1.95:5.75 -2.55:4.55
+%! curseur c = 1 [0:7:0.25] {$c$}
+%! affiche {$R^2=5-c=\num{5-\c}$ : un cercle}
+%! affiche {$R^2=0$ : un seul point}
+%! affiche {$5-c=\num{5-\c}$, négatif : aucun point}
+\repere[sans grille,sans valeurs]{-1.6:5.4}{-2.2:4.2}
+\pgfmathtruncatemacro{\siA}{\c<5}
+\pgfmathtruncatemacro{\siB}{\c==5}
+\ifnum\siA=1 \draw[blue,very thick] (2,1) circle ({sqrt(max(5-\c,0))});\fi
+\ifnum\siA=1 \fill[black] (2,1) circle (1.77pt);\fi
+\ifnum\siB=1 \fill[blue] (2,1) circle (1.77pt);\fi
+\ifnum\siA=1 \node[black,above right] at (2,1) {$\Omega$};\fi
+\ifnum\siB=1 \node[blue,above right] at (2,1) {$\Omega$};\fi
+%~ titre "Cercle, point ou ensemble vide ?"
+%~ repère -1.6..5.4, -2.2..4.2 sans grille sans valeurs
+%~ curseur c = 1 de 0 à 7 pas 0.25 "$c$"
+%~ si c < 5 :
+%~     trace cercle((2, 1), racine(max(5 - c, 0))) en bleu épais
+%~     place (2, 1) nommé "$\Omega$"
+%~     affiche "$R^2=5-c={=5-c}$ : un cercle"
+%~ si c == 5 :
+%~     place (2, 1) en bleu nommé "$\Omega$"
+%~     affiche "$R^2=0$ : un seul point"
+%~ si c > 5 :
+%~     affiche "$5-c={=5-c}$, négatif : aucun point"

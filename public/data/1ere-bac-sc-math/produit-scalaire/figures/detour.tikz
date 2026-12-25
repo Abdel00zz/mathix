@@ -1,0 +1,35 @@
+%! description {Le chemin direct est le plus court}
+%! vue -0.7:6.3 -1:3.4
+% etape {On avance de $\vec u$, puis de $\vec v$.} : tV=80 | anA=1, anB=1, anC=1 1.2s
+% etape {En ligne droite, on parcourt $\|\vec u+\vec v\|$.} : anD=1 1.2s
+% etape {Le détour est plus long : $\|\vec u+\vec v\|\le\|\vec u\|+\|\vec v\|$.} : anE=1 1s
+% bilan {Égalité seulement si $\vec u$ et $\vec v$ ont le même sens.} : tV=0 3s
+\coordinate (A) at (0,0);
+\coordinate (B) at (3,0);
+\pgfmathsetmacro{\caA}{2.4*cos(\tV)}
+\pgfmathsetmacro{\Cy}{2.4*sin(\tV)}
+\pgfmathsetmacro{\Cx}{3+\caA}
+\coordinate (C) at (\Cx,\Cy);
+\pgfmathsetmacro{\caC}{0.5*(3+\Cx)}
+\draw[blue,very thick,trace=\anB,->] (A) -- (B);
+\draw[orange,very thick,trace=\anC,->] (B) -- (C);
+\draw[green,very thick,trace=\anD,->] (A) -- (C);
+\draw[orange,line width=3.4pt,opacity=.5,passe=\anE] (A) -- (C);
+\fill[black,pousse=\anA] (A) circle (1.61pt);
+\node[black,below,opacity={\anA}] at (A) {$A$};
+\node[blue,below,opacity={max(0,3*\anB-2)}] at (1.5,0) {$\vec u$};
+\node[orange,right,opacity={max(0,3*\anC-2)}] at (\caC,{0.5*\Cy}) {$\vec v$};
+%~ titre "Le chemin direct est le plus court"
+%~ vue -0.7..6.3, -1..3.4
+%~ t = 80°
+%~ A = (0, 0)
+%~ B = (3, 0)
+%~ C = B + polaire(2.4, t)
+%~ étape "On avance de $\vec u$, puis de $\vec v$." :
+%~     place A en bas ; trace vecteur(A, B) en bleu épais nommé "$\vec u$" en bas ; trace vecteur(B, C) en orange épais nommé "$\vec v$" à droite
+%~ étape "En ligne droite, on parcourt $\|\vec u+\vec v\|$." :
+%~     trace vecteur(A, C) en vert épais
+%~ étape "Le détour est plus long : $\|\vec u+\vec v\|\le\|\vec u\|+\|\vec v\|$." :
+%~     signale [A C]
+%~ bilan "Égalité seulement si $\vec u$ et $\vec v$ ont le même sens." :
+%~     t vers 0° pendant 3 s

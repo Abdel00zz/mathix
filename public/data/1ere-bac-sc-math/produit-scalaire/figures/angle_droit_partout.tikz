@@ -1,0 +1,42 @@
+%! description {D'où voit-on le segment AB sous un angle droit ?}
+%! vue -3.2:3.2 -2.7:3
+% etape {On cherche $M$ tel que $\overrightarrow{MA}\cdot\overrightarrow{MB}=0$.} : tV=60 | anA=1, anB=1, anC=1 1.2s
+% etape {En voici un : l'angle en $M$ est droit.} : anD=1, anE=1, anF=1, anG=1 1.2s
+% etape {On déplace $M$ en gardant l'angle droit.} : tV=330 5s
+% bilan {$M$ décrit le cercle de diamètre $[AB]$.} : anH=1 1.2s
+\coordinate (A) at (-2.2,0);
+\coordinate (B) at (2.2,0);
+\pgfmathsetmacro{\Mx}{2.2*cos(\tV)}
+\pgfmathsetmacro{\My}{2.2*sin(\tV)}
+\coordinate (M) at (\Mx,\My);
+\pgfmathsetmacro{\caC}{\Mx+0.1536*((-2.2-\Mx)/veclen(-2.2-\Mx,-\My))}
+\pgfmathsetmacro{\caD}{\My+0.1536*((-\My)/veclen(-2.2-\Mx,-\My))}
+\pgfmathsetmacro{\caE}{\Mx+0.1536*((2.2-\Mx)/veclen(2.2-\Mx,-\My))}
+\pgfmathsetmacro{\caF}{\My+0.1536*((-\My)/veclen(2.2-\Mx,-\My))}
+\pgfmathsetmacro{\caG}{\caC+0.1536*((2.2-\Mx)/veclen(2.2-\Mx,-\My))}
+\pgfmathsetmacro{\caH}{\caD+0.1536*((-\My)/veclen(2.2-\Mx,-\My))}
+\draw[black,semithick,trace=\anG] (\caC,\caD) -- (\caG,\caH) -- (\caE,\caF);
+\draw[black,thick,trace=\anA] (A) -- (B);
+\draw[orange,thick,trace=\anE] (M) -- (A);
+\draw[orange,thick,trace=\anF] (M) -- (B);
+\draw[blue,very thick,trace=\anH] (0,0) circle (2.2);
+\fill[black,pousse=\anB] (A) circle (1.47pt);
+\fill[black,pousse=\anC] (B) circle (1.47pt);
+\fill[orange,pousse=\anD] (M) circle (1.47pt);
+\node[black,left,opacity={\anB}] at (A) {$A$};
+\node[black,right,opacity={\anC}] at (B) {$B$};
+\node[orange,below right,opacity={\anD}] at (M) {$M$};
+%~ titre "D'où voit-on le segment AB sous un angle droit ?"
+%~ vue -3.2..3.2, -2.7..3
+%~ A = (-2.2, 0)
+%~ B = (2.2, 0)
+%~ t = 60°
+%~ M = polaire(2.2, t)
+%~ étape "On cherche $M$ tel que $\overrightarrow{MA}\cdot\overrightarrow{MB}=0$." :
+%~     trace [AB] ; place A à gauche ; place B à droite
+%~ étape "En voici un : l'angle en $M$ est droit." :
+%~     place M en orange ; trace [M A] en orange ; trace [M B] en orange ; trace angle_droit(A, M, B)
+%~ étape "On déplace $M$ en gardant l'angle droit." :
+%~     t vers 330° pendant 5 s
+%~ bilan "$M$ décrit le cercle de diamètre $[AB]$." :
+%~     trace cercle((0, 0), 2.2) en bleu épais
