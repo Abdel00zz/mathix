@@ -1,0 +1,9 @@
+% hauteur h(t) = 2 + 15 t - 5 t² ; mesures à t = 0, 1, 2
+%! vue -0.8:4.6 -0.7:3.6
+\begin{tikzpicture}[x=1.2cm,y=.22cm]
+\draw[->,darkgray] (-.2,0) -- (3.5,0) node[below] {$t$}; \draw[->,darkgray] (0,-1) -- (0,15.6) node[left] {$h$};
+\draw[blue,very thick] plot[domain=0:3.128,samples=60] (\x,{2+15*\x-5*\x*\x});
+\draw[gray,dashed] (0,12) -- (2,12) -- (2,0) (1,12) -- (1,0);
+\fill[orange] (0,2) circle (3pt); \fill[orange] (1,12) circle (3pt); \fill[orange] (2,12) circle (3pt);
+\node[left] at (0,2) {$2$}; \node[left] at (0,12) {$12$}; \node[below] at (1,0) {$1$}; \node[below] at (2,0) {$2$};
+\end{tikzpicture}

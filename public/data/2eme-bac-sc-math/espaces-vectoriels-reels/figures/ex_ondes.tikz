@@ -1,0 +1,10 @@
+% cos x + cos(x - p) ; p : déphasage en degrés
+%! vue -0.55:5.2 -1.95:2.05
+% etape {Deux ondes \textbf{en phase} : l'amplitude double.} : p=0
+% etape {On décale la seconde : \orange{la somme} change de taille.} : p=120 3s
+% bilan {En opposition, il ne reste rien. Toujours une sinusoïde ?} : p=180 2s
+\begin{tikzpicture}[x=.0068cm,y=.82cm]
+\draw[->,darkgray] (0,0) -- (735,0) node[below] {$x$}; \draw[->,darkgray] (0,-2.2) -- (0,2.3);
+\draw[gray,thick] plot[domain=0:700,samples=90] (\x,{cos(\x)}); \draw[blue,thick] plot[domain=0:700,samples=90] (\x,{cos(\x-\p)});
+\draw[orange,line width=2pt] plot[domain=0:700,samples=90] (\x,{cos(\x)+cos(\x-\p)});
+\end{tikzpicture}
