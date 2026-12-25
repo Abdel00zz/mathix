@@ -1,0 +1,15 @@
+% échelle de longueur 8 ; enveloppe x^(2/3)+y^(2/3)=4
+%! vue -0.65:4.75 -0.6:4.6
+%! calcule p = 8*cos(\q)
+%! calcule s = 8*sin(\q)
+% etape {L'échelle est presque verticale, puis elle \orange{glisse}.} : q=84, g=0, c=0 | q=50 1.8s
+% etape {Son pied s'éloigne, son sommet descend.} : q=12 1.8s
+% bilan {Toutes les positions \bleu{touchent la même courbe}.} : g=1 0.9s | c=1 1.4s | q=45 1.2s
+\begin{tikzpicture}[x=.52cm,y=.52cm]
+\draw[->,darkgray] (-.5,0) -- (8.9,0) node[below] {$x$};
+\draw[->,darkgray] (0,-.5) -- (0,8.7) node[left] {$y$};
+\foreach \k in {10,20,...,80} \draw[gray!70,opacity=\g] ({8*cos(\k)},0) -- (0,{8*sin(\k)});
+\draw[blue,very thick,trace=\c] plot[domain=0:90,samples=70] ({8*cos(\x)*cos(\x)*cos(\x)},{8*sin(\x)*sin(\x)*sin(\x)});
+\draw[orange,line width=1.8pt] (\p,0) -- (0,\s);
+\fill[orange] (\p,0) circle (2.2pt) node[below] {$A$}; \fill[orange] (0,\s) circle (2.2pt) node[left] {$B$};
+\end{tikzpicture}

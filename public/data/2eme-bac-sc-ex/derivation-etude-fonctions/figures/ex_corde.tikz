@@ -1,0 +1,11 @@
+% y = sin x entre sa corde y = 2x/pi et sa tangente y = x
+%! vue -0.75:4.35 -0.85:3.9
+\begin{tikzpicture}[x=2.3cm,y=2.3cm]
+\draw[->,darkgray] (-.15,0) -- (1.8,0) node[below] {$x$};
+\draw[->,darkgray] (0,-.15) -- (0,1.6) node[left] {$y$};
+\draw[orange,thick] (0,0) -- (1.42,1.42) node[pos=.8,above left] {$y=x$};
+\draw[gray,thick] (0,0) -- (1.5708,1) node[pos=.72,below right=-1pt] {$y=\frac{2}{\pi}x$};
+\draw[blue,very thick,domain=0:1.5708,samples=60] plot (\x,{sin(deg(\x))});
+\draw[dashed,gray] (1.5708,0) node[below,black] {$\frac{\pi}{2}$} -- (1.5708,1) -- (0,1) node[left,black] {$1$};
+\node[below left] at (0,0) {$O$};
+\end{tikzpicture}

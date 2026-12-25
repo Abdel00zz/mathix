@@ -1,0 +1,14 @@
+% f(x) = (x^3-3x)/2 + 1 (expression non donnée) et trois tangentes
+%! vue -2.75:2.85 -2.55:2.85
+\begin{tikzpicture}
+\draw[gray!35,very thin] (-2,-2) grid (2,2);
+\draw[->,darkgray] (-2.5,0) -- (2.65,0) node[below] {$x$};
+\draw[->,darkgray] (0,-2.35) -- (0,2.65) node[left] {$y$};
+\draw[orange,thick] (-.8,2.2) -- (2.15,-2.225) node[pos=.93,left=2pt] {$(T)$};
+\draw[<->,orange,thick] (-1.55,2) -- (-.45,2); \draw[<->,orange,thick] (.45,0) -- (1.55,0);
+\draw[blue,very thick,domain=-2:2,samples=80] plot (\x,{(\x*\x*\x-3*\x)/2+1});
+\foreach \p in {(-2,0),(-1,2),(0,1),(1,0),(2,2)} \fill[blue] \p circle (2.2pt);
+\foreach \k in {-2,-1,1,2} \node[below,scale=.8] at (\k,0) {$\k$};
+\foreach \k in {-2,-1,1,2} \node[left,scale=.8] at (0,\k) {$\k$};
+\node[blue] at (1.35,1.45) {$\mathcal{C}_f$};
+\end{tikzpicture}
