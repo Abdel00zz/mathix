@@ -1,0 +1,12 @@
+%! vue -1.0:4.7 -0.95:4.2
+%! description {Une droite ; quand x augmente de 1, y augmente toujours de a}
+% etape {La droite coupe l’axe $(Oy)$ à la hauteur $\orange{b}{.}$} : u=0 | b=1 1s
+% etape {On avance de $1$ : on monte de $\bleu{a}{.}$} : u=1 1.4s
+% etape {Encore de $1$ : on monte encore de $\bleu{a}{.}$} : u=2 1.4s
+% bilan {La montée est \textbf{toujours la même}.} : k=1 0.8s
+\begin{tikzpicture}[x=1.05cm,y=.72cm]
+\draw[->] (-.7,0) -- (4.2,0) node[below] {$x$}; \draw[->] (0,-1) -- (0,5.5) node[right] {$y$};
+\draw[very thick] (-.7,.05) -- (3.1,5.18);
+\fill[orange,opacity=\b] (0,1) circle (3pt); \node[orange,left,opacity=\b] at (-.05,1.05) {$b$};
+\foreach \i in {0,1} { \draw[gray,thick,->,trace={min(1,max(0,2*(\u-\i)))}] (\i,{1+1.35*\i}) -- ({\i+1},{1+1.35*\i}); \draw[blue,very thick,->,trace={min(1,max(0,2*(\u-\i)-1))}] ({\i+1},{1+1.35*\i}) -- ({\i+1},{2.35+1.35*\i}); \node[below,opacity={min(1,max(0,2*(\u-\i)))}] at ({\i+.55},{1+1.35*\i}) {$1$}; \node[blue,right,opacity={min(1,max(0,2*(\u-\i)-1))}] at ({\i+1},{1.6+1.35*\i}) {$a$}; }
+\end{tikzpicture}

@@ -1,0 +1,14 @@
+%! vue -0.4:5.7 -0.75:3.95
+%! description {Deux bougies de 24 cm et 18 cm brûlent ; elles ont la même hauteur au bout de six heures}
+%! calcule p = max(0,24-2*t)
+%! calcule q = 18-t
+% etape {Deux bougies, allumées au même moment.} : t=0 | a=1 .8s
+% etape {La grande brûle \textbf{deux fois plus vite}.} : t=9 4s ~ lineaire
+% bilan {À quelle heure ont-elles la \orange{même hauteur} ?} : t=3 2s
+\begin{tikzpicture}[y=.13cm]
+\draw[thick] (0,0) -- (5.4,0);
+\draw[thick,fill=blue!18] (1,0) rectangle (1.7,\p); \draw[thick,fill=orange!25] (3.6,0) rectangle (4.3,\q);
+\draw[thick] (1.35,\p) -- (1.35,\p+1.2); \draw[thick] (3.95,\q) -- (3.95,\q+1.2);
+\fill[orange] (1.35,\p+2.2) circle (3.6pt); \fill[orange] (3.95,\q+2.2) circle (3.6pt);
+\node[left] at (.95,\p/2+.4) {$\num[precision=0]{\p}$ cm}; \node[right] at (4.35,\q/2+.4) {$\num[precision=0]{\q}$ cm}; \node[below] at (2.65,-.2) {$t=\num[precision=0]{\t}$ h};
+\end{tikzpicture}

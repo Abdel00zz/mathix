@@ -1,0 +1,11 @@
+%! vue -0.9:4.4 -0.7:4.05
+%! description {Un carré de côté a+b découpé en un carré a², un carré b² et deux rectangles ab}
+% etape {Un carré de côté $a+b{.}$} : c=0, r=0, i=0 | a=1 1s
+% etape {On le découpe : voici $\bleu{a^2}$ et $\bleu{b^2}{.}$} : c=1 1s | i=1 1.2s
+% etape {Il reste \orange{deux rectangles} de côtés $a$ et $b{.}$} : r=1 1.4s
+% bilan {Les \orange{deux rectangles}, c’est le terme qu’on oublie !} : k=1 0.8s
+\fill[blue!22,opacity=\i] (0,1.2) rectangle (2.4,3.6); \fill[blue!22,opacity=\i] (2.4,0) rectangle (3.6,1.2);
+\fill[orange!40,opacity=\r] (2.4,1.2) rectangle (3.6,3.6); \fill[orange!40,opacity=\r] (0,0) rectangle (2.4,1.2);
+\draw[trace=\c] (2.4,0) -- (2.4,3.6); \draw[trace=\c] (0,1.2) -- (3.6,1.2); \draw[very thick] (0,0) rectangle (3.6,3.6);
+\node[blue,opacity=\i] at (1.2,2.4) {$a^2$}; \node[blue,opacity=\i] at (3,.6) {$b^2$}; \node[orange,opacity=\r,pulse=\k] at (3,2.4) {$ab$}; \node[orange,opacity=\r,pulse=\k] at (1.2,.6) {$ab$};
+\node[left] at (0,2.4) {$a$}; \node[left] at (0,.6) {$b$}; \node[below] at (1.2,0) {$a$}; \node[below] at (3,0) {$b$};

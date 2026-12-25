@@ -1,0 +1,11 @@
+%! vue -1.15:4.95 -0.75:3.85
+%! description {Un carré a² privé d’un carré b² ; un rectangle se déplace et forme un rectangle de côtés a−b et a+b}
+%! calcule t = 90*d
+% etape {On enlève $b^2$ au carré $a^2{.}$} : r=0, d=0, e=0 | m=1 1s | e=1 1.2s
+% etape {On découpe ce qui reste en \textbf{deux rectangles}.} : r=1 1.2s
+% etape {On fait tourner \orange{l’un} pour le coller à l’autre.} : d=1 2.6s
+% bilan {Même aire, mais c’est maintenant un \textbf{produit} !} : k=1 0.8s
+\draw[gray,dashed,opacity={1-.6*\e}] (2.4,2.4) rectangle (3.6,3.6); \node[gray,opacity={1-\d}] at (3,3) {$b^2$};
+\draw[thick,fill=blue!18] (0,0) rectangle (3.6,2.4);
+\begin{scope}[shift={({1.2+3*\d},{3-1.8*\d})}]\draw[orange,thick,fill=orange!40] ({-1.2*cos(\t)+.6*sin(\t)},{-1.2*sin(\t)-.6*cos(\t)}) -- ({1.2*cos(\t)+.6*sin(\t)},{1.2*sin(\t)-.6*cos(\t)}) -- ({1.2*cos(\t)-.6*sin(\t)},{1.2*sin(\t)+.6*cos(\t)}) -- ({-1.2*cos(\t)-.6*sin(\t)},{-1.2*sin(\t)+.6*cos(\t)}) -- cycle;\end{scope}
+\node[below] at (1.8,0) {$a$}; \node[below,orange,opacity=\k] at (4.2,0) {$b$}; \node[left,opacity=\r] at (0,1.2) {$a-b$};

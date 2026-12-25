@@ -1,0 +1,13 @@
+%! vue -0.4:5.5 -0.6:3.75
+%! description {Un triangle rectangle qui grandit en gardant son angle ; le quotient adjacent sur hypoténuse reste égal à 0,8}
+%! calcule h = 1.25*x
+% etape {L’angle $\alpha$ est fixé. On mesure deux côtés.} : x=2 | a=1 1s
+% etape {Le triangle grandit : les \textbf{longueurs} changent…} : x=4 2.6s
+% etape {…mais pas leur \orange{quotient} : $\frac45{.}$} : q=1 1s
+% bilan {Ce quotient ne dépend que de $\alpha$ : c’est $\cos\alpha{.}$} : k=1 0.8s
+\begin{tikzpicture}[scale=1.15]
+\draw[gray] (0,0) -- (4.3,0) (0,0) -- (4.2,3.15);
+\fill[blue,opacity=.15] (0,0) -- (.7,0) arc[start angle=0,end angle=36.87,radius=.7] -- cycle; \node[blue] at (.95,.32) {$\alpha$};
+\draw[blue,very thick] (0,0) -- (\x,0); \draw[orange,very thick] (0,0) -- (\x,{.75*\x}); \draw[thick] (\x,0) -- (\x,{.75*\x}); \draw ({\x-.2},0) -- ({\x-.2},.2) -- (\x,.2);
+\node[blue,below] at ({\x/2},0) {$\num[precision=1]{\x}$}; \node[orange,above left] at ({\x/2},{.375*\x}) {$\num[precision=1]{\h}$};
+\end{tikzpicture}

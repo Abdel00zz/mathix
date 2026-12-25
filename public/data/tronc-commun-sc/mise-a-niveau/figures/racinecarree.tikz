@@ -1,0 +1,11 @@
+%! vue -0.9:4.3 -0.8:3.9
+%! description {Un carré d’aire 50 découpé en 25 petits carrés d’aire 2}
+% etape {L’aire de ce carré est $50{.}$ Son côté est $\sqrt{50}{.}$} : g=0, c=0 | a=1 1s
+% etape {$50=25\times2$ : on le coupe en $25$ carrés d’aire $2{.}$} : g=1 2s
+% etape {Un côté contient \orange{cinq} petits côtés, de longueur $\sqrt2{.}$} : c=1 1.6s
+% bilan {$\sqrt{50}=\orange5\sqrt2$} : k=1 0.8s
+\fill[blue!10,opacity=\a] (0,0) rectangle (3.6,3.6);
+\foreach \i in {1,...,4} { \draw[blue,trace=\g] ({.72*\i},0) -- ({.72*\i},3.6); \draw[blue,trace=\g] (0,{.72*\i}) -- (3.6,{.72*\i}); }
+\draw[very thick] (0,0) rectangle (3.6,3.6);
+\foreach \i in {0,...,4} \draw[orange,ultra thick,opacity={etale(\c,\i,5)}] ({.72*\i+.05},0) -- ({.72*\i+.67},0);
+\node[left] at (0,1.8) {$\sqrt{50}$}; \node[orange,below,opacity=\c] at (.36,-.02) {$\sqrt2$};

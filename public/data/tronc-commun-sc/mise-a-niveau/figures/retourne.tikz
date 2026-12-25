@@ -1,0 +1,11 @@
+%! vue -3.4:3.4 -0.8:2.2
+%! description {Les nombres 1 et 3 sont multipliés par −1 : ils passent de l’autre côté de zéro et changent d’ordre}
+%! calcule t = 180*u
+% etape {$1<3$ : $\bleu{1}$ est à gauche de $\orange{3}{.}$} : u=0 | a=1 1s
+% etape {On multiplie par $-1$ : tout passe de l’autre côté de $0{.}$} : u=1 3s
+% bilan {L’ordre s’est \textbf{retourné} : $\bleu{-1}>\orange{-3}{.}$} : k=1 0.8s
+\begin{tikzpicture}[scale=.85]
+\draw[->] (-3.8,0) -- (3.8,0); \foreach \x in {-3,-1,0,1,3} { \draw (\x,.1) -- (\x,-.1); \node[below] at (\x,-.1) {$\x$}; }
+\draw[blue,dashed,opacity={.6*(\u>0)}] (1,0) arc[start angle=0,end angle=\t,x radius=1,y radius=.7]; \draw[orange,dashed,opacity={.6*(\u>0)}] (3,0) arc[start angle=0,end angle=\t,x radius=3,y radius=2.1];
+\fill[blue] ({cos(\t)},{.7*sin(\t)}) circle (3.4pt); \fill[orange] ({3*cos(\t)},{2.1*sin(\t)}) circle (3.4pt);
+\end{tikzpicture}

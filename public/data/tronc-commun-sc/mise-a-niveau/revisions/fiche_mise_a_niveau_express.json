@@ -3,31 +3,897 @@
   "version": 1,
   "header": {
     "title": "Mise à niveau",
+    "titleAr": "الدعم والتقوية",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "Mathématiques"
+    "context": "Tronc commun scientifique"
   },
   "accueil": {
     "intro": [
-      "Rappels indispensables"
+      "Avant une longue route, on vérifie les pneus, les freins et l’essence. Cette fiche fait la même chose avec tes outils de calcul.",
+      "Six outils du collège reviennent dans presque tous les chapitres de l’année. Lesquels sont prêts, et lesquels demandent une révision ?"
     ]
   },
+  "lexique": [
+    {
+      "key": "inverse",
+      "term": "Inverse",
+      "arabic": "مقلوب",
+      "definition": "L’inverse de $\\dfrac ab$ est $\\dfrac ba$ ; leur produit vaut $1$.",
+      "definitionAr": "مقلوب $\\dfrac ab$ هو $\\dfrac ba$ ؛ جداؤهما يساوي $1$."
+    },
+    {
+      "key": "facteurcommun",
+      "term": "Facteur commun",
+      "arabic": "عامل مشترك",
+      "definition": "Un même facteur présent dans chaque terme d’une somme.",
+      "definitionAr": "عامل يظهر في كل حد من حدود المجموع."
+    },
+    {
+      "key": "hypotenuse",
+      "term": "Hypoténuse",
+      "arabic": "الوتر",
+      "definition": "Le côté opposé à l’angle droit, le plus long.",
+      "definitionAr": "الضلع المقابل للزاوية القائمة، وهو الأطول."
+    }
+  ],
   "sections": [
     {
       "id": "a",
-      "title": "Rappels essentiels",
-      "court": "Rappels essentiels",
-      "depart": "Cette fiche regroupe les rappels indispensables pour bien démarrer l'année.",
+      "court": "Fractions et puissances",
+      "title": "Fractions et puissances",
+      "titleAr": "الأعداد الكسرية والقوى",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Contenu à compléter par votre professeur."
+            "Une demi-pizza et un tiers de pizza : combien en tout ? Les parts n’ont pas la même taille.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "memepart",
+              "recit": true,
+              "aspect": 1.6923,
+              "legend": "Pourquoi faut-il le même dénominateur ?",
+              "alt": "Une bande coupée en deux et une bande coupée en trois sont recoupées en six parts égales, puis réunies"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Calculer avec des fractions",
+          "titleAr": "حساب الأعداد الكسرية",
+          "body": [
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Somme",
+                  "text": "$\\dfrac ab+\\dfrac cd=\\dfrac{\\blank[t1]{ad+bc}}{bd}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Produit",
+                  "text": "$\\dfrac ab\\times\\dfrac cd=\\dfrac{\\blank[t2]{ac}}{bd}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Quotient",
+                  "text": "$\\dfrac ab\\div\\dfrac cd=\\dfrac ab\\times\\blank[t3]{\\dfrac dc}$",
+                  "encadre": true
+                }
+              ]
+            },
+            "Diviser par une fraction, c’est multiplier par son \\terme{inverse}{inverse}."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Calculer avec des puissances",
+          "titleAr": "حساب القوى",
+          "body": [
+            "Pour $a$ et $b$ non nuls, $m$ et $n$ entiers relatifs :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Même base",
+                  "text": "$a^m\\times a^n=a^{\\blank[t4]{m+n}}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Quotient",
+                  "text": "$\\dfrac{a^m}{a^n}=a^{\\blank[t5]{m-n}}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Puissance de puissance",
+                  "text": "$\\left(a^m\\right)^n=a^{\\blank[t6]{mn}}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Même exposant",
+                  "text": "$(ab)^n=a^n\\,b^n$",
+                  "encadre": true
+                }
+              ]
+            },
+            "On a aussi $a^0=\\blank[t7]{1}$ et $a^{-n}=\\blank[t8]{\\dfrac1{a^n}}$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer}, et donner le résultat le plus simple possible.",
+            {
+              "t": "ol",
+              "items": [
+                "$A=\\dfrac23+\\dfrac54\\times\\dfrac8{15}$",
+                "$B=\\dfrac{2^5\\times3^4}{6^3}$",
+                "$C=0{,}000\\,45\\times2\\times10^7$, en écriture scientifique"
+              ]
+            }
+          ],
+          "but": "نبدأ بالضرب قبل الجمع، ونفكك $6$ إلى $2\\times3$.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Commencer par le produit",
+              "body": [
+                "La multiplication est prioritaire : $\\dfrac54\\times\\dfrac8{15}=\\dfrac{40}{60}=\\blank[t9]{\\dfrac23}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$A=\\dfrac23+\\dfrac23=\\blank[t10]{\\dfrac43}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Décomposer la base $6$",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "B",
+                      "=",
+                      "\\dfrac{2^5\\times3^4}{2^{\\blank[t11]{3}}\\times3^3}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "2^2\\times3=\\blank[t12]{12}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Séparer les puissances de $10$",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "C",
+                      "=",
+                      "4{,}5\\times10^{-4}\\times2\\times10^7"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "9\\times10^{\\blank[t13]{3}}"
+                    ]
+                  ]
+                }
+              ]
+            }
           ]
         }
       ]
+    },
+    {
+      "id": "b",
+      "court": "Racines carrées",
+      "title": "Racines carrées",
+      "titleAr": "الجذور المربعة",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Un carré a une aire de $50$ m². Son côté mesure $\\sqrt{50}$ m : peut-on l’écrire plus simplement ?",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "racinecarree",
+              "recit": true,
+              "aspect": 1.1064,
+              "legend": "Que cache $\\sqrt{50}$ ?",
+              "alt": "Un carré d’aire 50 coupé en 25 petits carrés d’aire 2 ; un côté contient cinq petits côtés"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Règles de calcul",
+          "titleAr": "قواعد الحساب",
+          "body": [
+            "Pour $a\\ge0$ et $b\\ge0$ :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Carré",
+                  "text": "$\\left(\\sqrt a\\right)^2=\\blank[t14]{a}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Produit",
+                  "text": "$\\sqrt{ab}=\\blank[t15]{\\sqrt a\\times\\sqrt b}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Quotient, $b\\ne0$",
+                  "text": "$\\sqrt{\\dfrac ab}=\\blank[t16]{\\dfrac{\\sqrt a}{\\sqrt b}}$",
+                  "encadre": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "La racine d’une somme n’est pas la somme des racines : $\\sqrt{9+16}=5$, mais $\\sqrt9+\\sqrt{16}=\\blank[t17]{7}$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{simplifier}{Simplifier} $A=\\sqrt{12}+\\sqrt{27}-\\sqrt{48}$.",
+                "\\mot{ecrire}{Écrire} $B=\\dfrac6{\\sqrt3}$ et $C=\\dfrac1{\\sqrt5-2}$ sans racine au dénominateur."
+              ]
+            }
+          ],
+          "but": "نبحث عن مربع كامل داخل كل جذر، ثم نستعمل المرافق في المقام.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Chercher un carré parfait",
+              "body": [
+                "On écrit $12=4\\times3$, $27=9\\times3$ et $48=\\blank[t18]{16}\\times3$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "A",
+                      "=",
+                      "2\\sqrt3+3\\sqrt3-4\\sqrt3=\\blank[t19]{\\sqrt3}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Multiplier par la racine",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "B",
+                      "=",
+                      "\\dfrac{6\\times\\sqrt3}{\\sqrt3\\times\\sqrt3}=\\dfrac{6\\sqrt3}{3}=\\blank[t20]{2\\sqrt3}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Multiplier par le conjugué",
+              "body": [
+                "On multiplie en haut et en bas par $\\sqrt5\\blank[t21]{+}2$. Le dénominateur devient $5-4=1$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$C=\\blank[t22]{\\sqrt5+2}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "court": "Développer et factoriser",
+      "title": "Développer et factoriser",
+      "titleAr": "النشر والتعميل",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Développer, c’est écrire une somme. Factoriser, c’est revenir au produit : c’est l’outil des équations."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Carré d’une somme",
+          "titleAr": "مربع مجموع",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "identite",
+              "recit": true,
+              "aspect": 1.1158,
+              "legend": "D’où vient le terme du milieu ?",
+              "alt": "Un carré de côté a+b découpé en deux carrés et deux rectangles égaux"
+            },
+            {
+              "t": "eq",
+              "text": "$(a+b)^2=a^2+\\blank[t23]{2ab}+b^2$",
+              "encadre": true
+            },
+            {
+              "t": "eq",
+              "text": "$(a-b)^2=a^2\\blank[t24]{-2ab}+b^2$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Différence de deux carrés",
+          "titleAr": "فرق مربعين",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "difference",
+              "recit": true,
+              "aspect": 1.3261,
+              "legend": "Comment changer $a^2-b^2$ en produit ?",
+              "alt": "Un carré privé d’un petit carré est découpé, puis réassemblé en un rectangle"
+            },
+            {
+              "t": "eq",
+              "text": "$a^2-b^2=\\blank[t25]{(a-b)(a+b)}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Factoriser une expression",
+          "titleAr": "طريقة : تعميل تعبير",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Chercher un \\terme{facteurcommun}{facteur commun} à tous les termes.",
+                "Sinon, chercher deux carrés séparés par un signe \\blank[t26]{moins}.",
+                "Sinon, chercher $a^2\\pm2ab+b^2$, puis vérifier le \\blank[t27]{double produit}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{factoriser}{Factoriser} $E=(2x+3)^2-(x-1)(2x+3)$.",
+                "\\mot{factoriser}{Factoriser} $F=9x^2-25$.",
+                "\\mot{calculer}{Calculer} $101\\times99$ sans poser l’opération."
+              ]
+            }
+          ],
+          "but": "نبحث عن العامل المشترك أولا، ثم عن فرق مربعين.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Sortir le facteur commun",
+              "body": [
+                "Le facteur \\blank[t28]{$2x+3$} est présent dans les deux termes.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "E",
+                      "=",
+                      "(2x+3)\\left[(2x+3)-(x-1)\\right]"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "(2x+3)(\\blank[t29]{x+4})"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Reconnaître deux carrés",
+              "body": [
+                "$9x^2=(3x)^2$ et $25=5^2$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$F=(3x-5)(\\blank[t30]{3x+5})$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Écrire une différence de carrés",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "101\\times99",
+                      "=",
+                      "(100+1)(100-1)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "100^2-1=\\blank[t31]{9999}"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "court": "Équations et inéquations",
+      "title": "Équations et inéquations du premier degré",
+      "titleAr": "المعادلات والمتراجحات من الدرجة الأولى",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "On peut ajouter le même nombre des deux côtés, ou multiplier par le même nombre. Pour une inégalité, un cas demande de l’attention.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "retourne",
+              "recit": true,
+              "aspect": 2.2667,
+              "legend": "Que devient l’ordre quand on multiplie par $-1$ ?",
+              "alt": "Les nombres 1 et 3 passent de l’autre côté de zéro et changent d’ordre"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Règle des inégalités",
+          "titleAr": "قاعدة المتفاوتات",
+          "body": [
+            "Quand on multiplie ou divise une inégalité par un nombre \\blank[t32]{négatif}, on change son sens."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Équation produit nul",
+          "titleAr": "جداء منعدم",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$A\\times B=0\\iff A=0\\ \\blank[t33]{\\text{ou}}\\ B=0$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$.",
+            {
+              "t": "ol",
+              "items": [
+                "$\\dfrac{x+1}2-\\dfrac{x-2}3=3$",
+                "$3-2x\\ge11$",
+                "$(2x+3)(x+4)=0$"
+              ]
+            }
+          ],
+          "but": "نحذف المقامات أولا، وننتبه إلى الإشارة عند القسمة على عدد سالب.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Supprimer les dénominateurs",
+              "body": [
+                "On multiplie les deux membres par $\\blank[t34]{6}$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "3(x+1)-2(x-2)=18"
+                    ],
+                    [
+                      "",
+                      "\\iff",
+                      "",
+                      "x+\\blank[t35]{7}=18"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\{\\blank[t36]{11}\\}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Isoler $x$ et changer le sens",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "-2x\\ge8"
+                    ],
+                    [
+                      "",
+                      "\\iff",
+                      "",
+                      "x\\blank[t37]{\\le}-4"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\left]-\\infty\\,;-4\\right]$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Utiliser le produit nul",
+              "body": [
+                "$2x+3=0$ ou $x+4=0$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S=\\left\\{\\blank[t38]{-\\dfrac32}\\,;-4\\right\\}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Un club propose deux tarifs : $25$ DH par séance, ou une carte à $60$ DH puis $15$ DH par séance.",
+            "À partir de combien de séances la carte est-elle plus avantageuse ?"
+          ],
+          "but": "نعبر عن الثمنين بدلالة عدد الحصص $n$، ثم نقارنهما.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Traduire avec une lettre",
+              "body": [
+                "Soit $n$ le nombre de séances. Sans carte, on paie $25n$. Avec la carte, on paie $\\blank[t39]{60+15n}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Résoudre l’inéquation",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "60+15n\\lt25n"
+                    ],
+                    [
+                      "",
+                      "\\iff",
+                      "",
+                      "60\\lt\\blank[t40]{10n}"
+                    ],
+                    [
+                      "",
+                      "\\iff",
+                      "",
+                      "n\\gt6"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Répondre avec un entier",
+              "body": [
+                "La carte est avantageuse à partir de \\blank[t41]{$7$} séances. À $6$ séances, les deux prix sont égaux : $150$ DH."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "court": "Triangle rectangle",
+      "title": "Triangle rectangle : Pythagore et trigonométrie",
+      "titleAr": "المثلث القائم الزاوية",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Un angle droit relie trois longueurs. Avec un angle de plus, on calcule même ce qu’on ne peut pas mesurer."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Théorème de Pythagore et sa réciproque",
+          "titleAr": "مبرهنة فيثاغورس وعكسها",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "pythagore",
+              "recit": true,
+              "aspect": 0.9884,
+              "legend": "Où sont passés les deux carrés ?",
+              "alt": "Quatre triangles rectangles se déplacent dans un carré ; le vide c² devient a² et b²"
+            },
+            {
+              "t": "eq",
+              "text": "$ABC\\text{ est rectangle en }A\\iff BC^2=\\blank[t42]{AB^2+AC^2}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Cosinus, sinus et tangente",
+          "titleAr": "جيب التمام والجيب والظل",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "rapport",
+              "recit": true,
+              "aspect": 1.3563,
+              "legend": "Pourquoi $\\cos\\alpha$ ne dépend-il pas de la taille ?",
+              "alt": "Un triangle rectangle grandit en gardant son angle ; le quotient de deux côtés reste le même"
+            },
+            "Pour un angle aigu $\\alpha$ d’un triangle rectangle :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Cosinus",
+                  "text": "$\\cos\\alpha=\\dfrac{\\blank[t43]{\\text{côté adjacent}}}{\\text{hypoténuse}}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Sinus",
+                  "text": "$\\sin\\alpha=\\dfrac{\\blank[t44]{\\text{côté opposé}}}{\\text{hypoténuse}}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Tangente",
+                  "text": "$\\tan\\alpha=\\dfrac{\\text{côté opposé}}{\\blank[t45]{\\text{côté adjacent}}}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Relation",
+                  "text": "$\\cos^2\\alpha+\\sin^2\\alpha=\\blank[t46]{1}$",
+                  "encadre": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            {
+              "t": "ol",
+              "items": [
+                "Un triangle a pour côtés $9$, $40$ et $41$. Est-il rectangle ?",
+                "Un angle aigu $\\alpha$ vérifie $\\cos\\alpha=0{,}8$. \\mot{calculer}{Calculer} $\\sin\\alpha$ et $\\tan\\alpha$.",
+                "À $20$ m du pied d’un arbre, on voit son sommet sous un angle de $35^\\circ$. Quelle est sa hauteur ?"
+              ]
+            }
+          ],
+          "but": "نقارن مربع أطول ضلع مع مجموع المربعين الآخرين، ثم نختار النسبة المثلثية المناسبة.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Comparer avec le plus grand côté",
+              "body": [
+                "$41^2=1681$ et $9^2+40^2=81+1600=\\blank[t47]{1681}$. D’après la réciproque du théorème de Pythagore, il est \\blank[t48]{rectangle}."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Utiliser la relation entre cosinus et sinus",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\sin^2\\alpha",
+                      "=",
+                      "1-0{,}8^2=\\blank[t49]{0{,}36}"
+                    ]
+                  ]
+                },
+                "Un sinus d’angle aigu est positif : $\\sin\\alpha=0{,}6$ et $\\tan\\alpha=\\dfrac{0{,}6}{0{,}8}=\\blank[t50]{0{,}75}$."
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Choisir la tangente",
+              "body": [
+                "On connaît le côté adjacent, on cherche le côté \\blank[t51]{opposé} : on utilise la tangente.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$h=20\\times\\tan35^\\circ\\approx\\blank[t52]{14}\\text{ m}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "court": "Fonctions affines",
+      "title": "Fonctions linéaires et affines",
+      "titleAr": "الدوال الخطية والتآلفية",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Un taxi facture un prix fixe, puis un prix par kilomètre. La fonction affine décrit exactement cela.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "pentedroite",
+              "recit": true,
+              "aspect": 1.1068,
+              "legend": "Que mesure le nombre $a$ ?",
+              "alt": "Une droite coupe l’axe des ordonnées à la hauteur b ; chaque pas de 1 fait monter de a"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Définition",
+          "titleAr": "تعريف",
+          "body": [
+            "Une fonction affine s’écrit $f(x)=ax+b$. Sa représentation graphique est une \\blank[t53]{droite}.",
+            {
+              "t": "eq",
+              "text": "$a=\\dfrac{f(x_2)-f(x_1)}{\\blank[t54]{x_2-x_1}}\\quad(x_1\\ne x_2)$",
+              "encadre": true
+            },
+            {
+              "t": "ul",
+              "items": [
+                "$a\\gt0$ : $f$ est croissante ; $a\\lt0$ : $f$ est \\blank[t55]{décroissante}.",
+                "Si $b=0$, $f$ est \\textbf{linéaire} : elle traduit une situation de \\blank[t56]{proportionnalité}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "$f$ est une fonction affine telle que $f(2)=7$ et $f(5)=1$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{determiner}{Déterminer} l’expression de $f(x)$.",
+                "\\mot{resoudre}{Résoudre} l’équation $f(x)=0$."
+              ]
+            }
+          ],
+          "but": "نحسب المعامل $a$ أولا، ثم نعوض لإيجاد $b$.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Calculer le coefficient",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "a",
+                      "=",
+                      "\\dfrac{1-7}{5-2}=\\blank[t57]{-2}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 1,
+              "titre": "Remplacer pour trouver $b$",
+              "body": [
+                "$f(2)=7$ s’écrit $-2\\times2+b=7$, donc $b=\\blank[t58]{11}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f(x)=-2x+11$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Résoudre et vérifier",
+              "body": [
+                "$-2x+11=0$ donne $x=\\blank[t59]{5{,}5}$. C’est cohérent : $f$ est décroissante et $f(5)=1$ est encore positif."
+              ]
+            }
+          ]
+        }
+      ],
+      "bilan": [
+        "Je sais calculer avec des fractions et des puissances. \\voir{a}",
+        "Je sais simplifier une racine carrée et rendre rationnel un dénominateur. \\voir{b}",
+        "Je sais développer et factoriser avec les identités remarquables. \\voir{c}",
+        "Je sais résoudre une équation et une inéquation du premier degré. \\voir{d}",
+        "Je sais mettre un problème en équation. \\voir{d}",
+        "Je sais utiliser le théorème de Pythagore et sa réciproque. \\voir{e}",
+        "Je sais utiliser le cosinus, le sinus et la tangente. \\voir{e}",
+        "Je sais déterminer une fonction affine. \\voir{f}"
+      ]
     }
-  ],
-  "origine": "data/tronc-commun-sc/mise-a-niveau/revisions/fiche_mise_a_niveau_cours.json"
+  ]
 }
