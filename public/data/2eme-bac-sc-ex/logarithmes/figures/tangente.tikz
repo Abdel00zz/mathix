@@ -1,0 +1,9 @@
+%! vue -0.7:5.5 -1.9:3
+%! description {La courbe de ln et sa tangente au point d’abscisse 1 : l’écart ne change pas de signe}
+% etape {La droite touche la courbe de $\bleu{\ln}$ en un seul point.} : a=1
+% etape {À droite, un \orange{écart} s’ouvre…} : a=3.4 2s
+% etape {…à gauche aussi !} : a=.25 2.4s
+% bilan {La courbe reste \textbf{sous} la droite.} : a=2.6 1.8s
+\draw[gray,->] (-.3,0) -- (5.4,0); \draw[gray,->] (0,-1.8) -- (0,2.9);
+\draw[thick] (-.6,-1.6) -- (3.9,2.9); \draw[blue,very thick] plot[variable=\t,domain=.17:5.2,samples=70] ({\t},{ln(\t)});
+\draw[orange,line width=3pt] (\a,{ln(\a)}) -- (\a,{\a-1}); \fill (1,0) circle (2.6pt); \node[below right] at (1,0) {$1$};

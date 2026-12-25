@@ -1,0 +1,12 @@
+%! vue -0.3:6.7 -1:1.6
+%! description {Un nombre traverse deux boîtes ln ; chaque boîte refuse les nombres négatifs ou nuls}
+% etape {Deux boîtes $\ln$ à la suite. On envoie $\orange{0{,}5}{.}$} : p=0, q=0, w=0
+% etape {La première l’accepte, mais il ressort \textbf{négatif}…} : p=1 1.6s
+% etape {…et la seconde le refuse !} : p=1.45 .9s
+% etape {On envoie $\bleu{5}$ : il passe les deux portes.} : w=1 .5s | q=2 3s ~ lineaire
+% bilan {On contrôle \textbf{chaque} porte, de l’intérieur vers l’extérieur.} : q=2
+\draw[thick,fill=gray!10] (1.25,-.55) rectangle (2.35,.55); \node at (1.8,0) {$\ln$}; \draw[thick,fill=gray!10] (4.15,-.55) rectangle (5.25,.55); \node at (4.7,0) {$\ln$};
+\node[gray,above] at (1.25,.6) {$\gt0$ ?}; \node[gray,above] at (4.15,.6) {$\gt0$ ?}; \draw[gray] (-.2,0) -- (1.25,0) (2.35,0) -- (4.15,0) (5.25,0) -- (6.6,0);
+\node[orange,fill=white,opacity={(1-\w)*(\p<.35)}] at ({.4+1.4*\p/.5},0) {$0{,}5$}; \node[orange,fill=white,opacity={(1-\w)*(\p>.65)}] at ({min(1.8+2.6*(\p-.5),3.4)},0) {$-0{,}7$};
+\draw[red,line width=3pt,opacity={(1-\w)*(\p>1.4)}] (4.02,-.45) -- (4.02,.45);
+\node[blue,fill=white,opacity={\w*(\q<.28)}] at ({.4+1.4*\q/.5},0) {$5$}; \node[blue,fill=white,opacity={\w*(\q>.72)*(\q<1.25)}] at ({1.8+2.9*(\q-.5)},0) {$1{,}6$}; \node[blue,fill=white,opacity={\w*(\q>1.82)}] at ({4.7+2.6*(\q-1.5)},0) {$0{,}5$};

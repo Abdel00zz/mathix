@@ -1,0 +1,11 @@
+%! vue -3.5:3.5 -2.3:2.3
+%! description {La courbe de ln|x| a deux branches ; la pente vaut 1/x des deux côtés}
+% etape {À droite, la courbe de $\ln$ : la pente vaut $\frac1x{.}$} : a=.6, m=0
+% etape {} : a=2.2 1.8s
+% etape {Le \orange{miroir} donne $\ln(-x)$ : la courbe descend.} : m=1 1.6s
+% etape {La pente change de signe… et $x$ aussi !} : a=.7 2s
+% bilan {Des \textbf{deux} côtés, la pente de $\ln\lvert x\rvert$ vaut $\frac1x{.}$} : a=1.3 1s
+\draw[gray,->] (-3.3,0) -- (3.4,0); \draw[gray,->] (0,-2.2) -- (0,2.2);
+\draw[blue,very thick] plot[variable=\t,domain=.11:3.3,samples=60] ({\t},{ln(\t)}); \draw[orange,very thick,opacity=\m] plot[variable=\t,domain=.11:3.3,samples=60] ({\t*(1-2*\m)},{ln(\t)});
+\draw[thick] ({\a-.75*cos(atan(1/\a))},{ln(\a)-.75*sin(atan(1/\a))}) -- ({\a+.75*cos(atan(1/\a))},{ln(\a)+.75*sin(atan(1/\a))}); \fill (\a,{ln(\a)}) circle (2.6pt);
+\draw[thick,opacity={(\m>.98)}] ({-\a-.75*cos(atan(1/\a))},{ln(\a)+.75*sin(atan(1/\a))}) -- ({-\a+.75*cos(atan(1/\a))},{ln(\a)-.75*sin(atan(1/\a))}); \fill[opacity={(\m>.98)}] (-\a,{ln(\a)}) circle (2.6pt);

@@ -1,0 +1,10 @@
+%! vue -0.5:6.4 -2.4:2.6
+%! description {La courbe du logarithme de base a change de pente et de sens selon a}
+% etape {Base $\bleu{a=e}$ : c’est la courbe de $\ln{.}$} : k=1
+% etape {Base plus grande : la courbe s’aplatit.} : k=.4343 1.8s
+% etape {Base entre $0$ et $1$ : la courbe se \orange{retourne} !} : k=.25 .8s | k=-1.1 2.2s
+% bilan {Toutes passent par le \textbf{même} point de l’axe.} : k=-1.1
+\draw[gray,->] (-.3,0) -- (6.3,0); \draw[gray,->] (0,-2.3) -- (0,2.5);
+\draw[blue!35,thick] plot[variable=\t,domain=.12:6.1,samples=60] ({\t},{ln(\t)});
+\begin{scope} \clip (0,-2.3) rectangle (6.3,2.5); \draw[blue,very thick,opacity={(\k>0)}] plot[variable=\t,domain=.05:6.1,samples=80] ({\t},{\k*ln(\t)}); \draw[orange,very thick,opacity={(\k<=0)}] plot[variable=\t,domain=.05:6.1,samples=80] ({\t},{\k*ln(\t)}); \end{scope}
+\fill (1,0) circle (2.7pt);

@@ -1,0 +1,11 @@
+%! vue -0.5:6.4 -1.7:2.6
+%! description {Une droite horizontale à la hauteur 1 coupe la courbe de ln ; on descend sur l’axe et on lit e}
+% etape {Quel nombre a pour logarithme $1$ ? On trace la hauteur $\bleu{1}{.}$} : r=1, u=0
+% etape {On descend sur l’axe : ce nombre s’appelle $\orange{e}{.}$} : u=1 1.4s
+% etape {Chaque hauteur $\bleu{r}$ a aussi son nombre.} : r=-.9 1.8s | r=1.6 2.2s
+% bilan {Une hauteur, \textbf{un seul} nombre $x\gt0{.}$} : r=1.6
+\draw[gray,->] (-.3,0) -- (6.3,0); \draw[gray,->] (0,-1.6) -- (0,2.5);
+\draw[very thick] plot[variable=\t,domain=.2:6.1,samples=70] ({\t},{ln(\t)});
+\draw[blue,thick] (0,\r) -- ({(1-\u)*6.1+\u*exp(\r)},\r); \draw[orange,thick,dashed,opacity=\u] ({exp(\r)},\r) -- ({exp(\r)},0); \fill[opacity=\u] ({exp(\r)},\r) circle (2.7pt); \fill[orange,opacity=\u] ({exp(\r)},0) circle (2.2pt);
+\node[blue,left,opacity={(abs(\r-1)<.02)}] at (0,\r) {$1$}; \node[blue,left,opacity={(abs(\r-1)>=.02)}] at (0,\r) {$r$};
+\node[orange,opacity={\u*(abs(\r-1)<.02)}] at ({exp(\r)},-.3) {$e$}; \node[orange,opacity={\u*(abs(\r-1)>=.02)}] at ({exp(\r)},{(\r>0)?-.3:.3}) {$x$};

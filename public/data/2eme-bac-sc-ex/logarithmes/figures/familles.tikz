@@ -1,0 +1,10 @@
+%! vue -3.5:3.5 -2.6:2.8
+%! description {Sur chaque intervalle, on déplace la courbe de ln|x| vers le haut ou vers le bas sans changer ses pentes}
+% etape {À droite de $0$, une primitive de $\frac1x$ : la courbe $\bleu{\ln}{.}$} : c=0, d=0, m=0
+% etape {On la monte : les pentes ne changent pas.} : c=1.1 1.6s | c=-.7 1.8s
+% etape {À gauche de $0$, une \orange{autre} courbe, et une autre constante.} : m=1 1s | d=.9 1.4s
+% bilan {On choisit un \textbf{intervalle}, puis une constante.} : c=.4 1s
+\draw[gray,->] (-3.3,0) -- (3.4,0); \draw[gray,->] (0,-2.4) -- (0,2.7);
+\begin{scope} \clip (-3.4,-2.3) rectangle (3.4,2.7); \foreach \k in {-1,0,1} { \draw[blue!25,thick] plot[variable=\t,domain=.07:3.3,samples=50] ({\t},{ln(\t)+\k*.8}); \draw[orange!30,thick,opacity=\m] plot[variable=\t,domain=.07:3.3,samples=50] ({-\t},{ln(\t)+\k*.8}); }
+\draw[blue,very thick] plot[variable=\t,domain=.07:3.3,samples=60] ({\t},{ln(\t)+\c}); \draw[orange,very thick,opacity=\m] plot[variable=\t,domain=.07:3.3,samples=60] ({-\t},{ln(\t)+\d}); \end{scope}
+\draw[thick] ({1.6-.53},{ln(1.6)+\c-.33}) -- ({1.6+.53},{ln(1.6)+\c+.33}); \fill (1.6,{ln(1.6)+\c}) circle (2.4pt);
