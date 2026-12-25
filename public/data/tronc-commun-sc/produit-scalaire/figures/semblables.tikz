@@ -1,0 +1,9 @@
+%! vue -0.6:6 -0.7:3.4
+%! description {Dans un triangle rectangle, la hauteur crée un petit triangle ; retourné et agrandi, il recouvre exactement le grand}
+% etape {La hauteur $[AH]$ découpe un petit triangle \bleu{$ABH$}.} : u=0
+% etape {Il a l’angle $\widehat B$ et un angle droit, comme le \textbf{grand}.} : u=0
+% etape {On le retourne, puis on l’agrandit.} : u=1 3s
+% bilan {Il recouvre le grand : $\frac{BH}{BA}=\frac{BA}{BC}{.}$} : u=1
+\draw[thick] (0,0) -- (5.5,0) -- (1.98,2.64) -- cycle; \draw[gray,thick] (1.98,2.64) -- (1.98,0) (1.98,.2) -- (2.18,.2) -- (2.18,0);
+\draw[blue,very thick,fill=blue!28,fill opacity=.6] (0,0) -- ({1.98+3.52*\u},{2.64*(1-\u)}) -- (1.98,{2.64*\u}) -- cycle;
+\node[below left] at (0,0) {$B$}; \node[below right] at (5.4,0) {$C$}; \node[above] at (1.98,2.64) {$A$}; \node[below] at (1.98,0) {$H$};

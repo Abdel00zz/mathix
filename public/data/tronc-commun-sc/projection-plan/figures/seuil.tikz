@@ -1,0 +1,8 @@
+%! vue -0.1:6.2 -0.65:3.4
+%! description {Le point M est fixé au tiers du côté AB ; N avance sur AC, et MN devient parallèle à BC quand N est aussi au tiers}
+% etape {$M$ est fixé : $\vv{AM}=\frac13\,\vv{AB}{.}$ $N$ se promène sur $[AC]{.}$} : n=.75
+% etape {$N$ est trop loin : les droites se couperont.} : n=.75
+% etape {$N$ remonte vers $A{.}$ La droite pivote autour de $M{.}$} : n=.3333 2.8s
+% bilan {Même coefficient $\frac13$ : la droite est \textbf{parallèle} à $(BC){.}$} : k=1 .8s
+\draw[very thick] (2.6,2.6) -- (.4,0) -- (5.6,0) -- cycle; \draw[orange,very thick,opacity={1-\k}] ({1.8667-.5*(.7333+3*\n)},{1.7333-.5*(.8667-2.6*\n)}) -- ({1.8667+1.4*(.7333+3*\n)},{1.7333+1.4*(.8667-2.6*\n)}); \draw[blue,line width=2.6pt,opacity=\k] (1,1.7333) -- (4.4,1.7333); \draw[blue,line width=2.6pt,opacity=\k] (.4,0) -- (5.6,0);
+\fill (1.8667,1.7333) circle (3pt); \node[above left] at (1.8667,1.75) {$M$}; \fill[orange] ({2.6+3*\n},{2.6-2.6*\n}) circle (3pt); \node[orange,above right=1pt] at ({2.6+3*\n},{2.6-2.6*\n}) {$N$}; \node[above] at (2.6,2.62) {$A$}; \node[below] at (.4,0) {$B$}; \node[below] at (5.6,0) {$C$};

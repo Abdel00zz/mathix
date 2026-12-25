@@ -1,0 +1,11 @@
+%! vue -0.5:6.6 -1.5:2.3
+%! description {Des billes posées sur une règle aux graduations 2, 3, 4 et 11 ; la règle est en équilibre quand le pivot est en 5}
+%! calcule r = borne(9*(p-5),-9,9)
+%! calcule k = 2.7475
+% etape {Quatre valeurs : $2{,}$ $3{,}$ $4$ et $11{.}$ Pivot en $7$ : ça penche.} : p=7
+% etape {Pivot en $4$ : ça penche de l’\textbf{autre} côté.} : p=4 2s
+% etape {Pivot en $5$ : \textbf{équilibre}. C’est la moyenne.} : p=5 1.6s
+% bilan {À gauche $\bleu{3+2+1}{,}$ à droite $\orange6$ : les écarts se compensent.} : q=1 1s
+\begin{scope}[shift={({.52*\p},0)},rotate={\r}] \begin{scope}[shift={({-.52*\p},0)}] \draw[very thick,fill=gray!15] (.3,0) rectangle (6.24,.16); \foreach \v in {1,...,11} { \draw[gray] ({.52*\v},0) -- ({.52*\v},.16); } \foreach \v in {2,3,4} { \fill[blue] ({.52*\v},.42) circle (6.5pt); } \fill[orange] (5.72,.42) circle (6.5pt); \end{scope} \end{scope}
+\fill (.52*\p,-.02) -- ({.52*\p-.28},-.55) -- ({.52*\p+.28},-.55) -- cycle; \node[below] at ({.52*\p},-.58) {$\pgfmathprintnumber[fixed,precision=0]{\p}$};
+\foreach \v/\y in {2/1.75,3/1.4,4/1.05} { \draw[blue,<->,opacity=\q] ({.52*\v},\y) -- (2.6,\y); } \draw[orange,<->,opacity=\q] (2.6,1.4) -- (5.72,1.4); \draw[gray,dashed,opacity=\q] (2.6,.2) -- (2.6,2);

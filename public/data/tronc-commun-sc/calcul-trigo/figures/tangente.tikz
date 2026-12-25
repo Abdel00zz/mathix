@@ -1,0 +1,12 @@
+%! vue -1.9:3.2 -2:3.7
+%! description {Le rayon OM prolongé coupe la droite tangente au cercle en I ; la hauteur de ce point est la tangente de l’angle}
+%! calcule c = cos(a)
+%! calcule s = sin(a)
+%! calcule h = 1.5*s/c
+% etape {On prolonge $[OM)$ jusqu’à la droite verticale posée en $I{.}$} : a=35, p=0 | p=1 1.2s
+% etape {La hauteur atteinte est $\orange{\tan x}{.}$} : q=1 .8s
+% etape {$x$ approche de $\frac\pi2$ : cette hauteur \textbf{explose}.} : a=65 2.4s
+% bilan {Sous l’axe, $\orange{\tan x}$ devient \textbf{négative}.} : a=-40 2.6s
+\draw[gray,->] (-1.8,0) -- (3,0); \draw[gray,->] (0,-1.8) -- (0,2.4); \draw[very thick] (0,0) circle (1.5); \draw[gray,thick] (1.5,-1.8) -- (1.5,3.5);
+\draw[thick] (0,0) -- ({1.5*\c},{1.5*\s}); \draw[gray,dashed,opacity=\p] (0,0) -- (1.5,\h); \draw[orange,line width=3pt,opacity=\q] (1.5,0) -- (1.5,\h); \fill[orange,opacity=\p] (1.5,\h) circle (3pt); \fill ({1.5*\c},{1.5*\s}) circle (3pt);
+\node[above=2pt] at ({1.42*\c-.12},{1.5*\s+.02}) {$M$}; \node[below right] at (1.5,0) {$I$}; \node[below left] at (0,0) {$O$}; \node[orange,right,opacity=\q] at (1.55,{\h/2}) {$\tan x$}; \draw[blue] (.45,0) arc (0:{\a}:.45); \node[blue] at ({.68*cos(\a/2)},{.68*sin(\a/2)}) {$x$};

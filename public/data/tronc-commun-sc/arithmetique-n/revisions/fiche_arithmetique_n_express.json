@@ -1,424 +1,755 @@
 {
- "format": "express",
- "version": 1,
- "header": {
-  "title": "Notions d’arithmétique",
-  "titleAr": "مبادئ في الحسابيات",
-  "subtitle": "Révision express",
-  "subtitleAr": "مراجعة سريعة"
- },
- "accueil": {
-  "intro": [
-   "Certaines cigales d’Amérique restent sous terre pendant $17$ ans, puis sortent toutes ensemble. D’autres attendent $13$ ans. Pourquoi ces nombres-là ?",
-   "Ce sont des nombres premiers : ils ne tombent presque jamais en même temps que d’autres cycles. Les mêmes nombres protègent aujourd’hui les secrets d’Internet."
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Notions d’arithmétique",
+    "titleAr": "مبادئ في الحسابيات",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "Tronc commun scientifique"
+  },
+  "accueil": {
+    "intro": [
+      "Certaines cigales d’Amérique restent sous terre pendant $17$ ans, puis sortent toutes ensemble. D’autres attendent $13$ ans. Pourquoi ces nombres-là ?",
+      "Ce sont des nombres premiers : ils ne tombent presque jamais en même temps que d’autres cycles. Les mêmes nombres protègent aujourd’hui les secrets d’Internet."
+    ],
+    "portrait": {
+      "photo": true,
+      "name": "Cigale d’Amérique",
+      "dates": "Pmjacoby · CC BY-SA 3.0",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/17_Year_Cicada_-_Brood_X.jpg/500px-17_Year_Cicada_-_Brood_X.jpg",
+      "alt": "Cigale d’Amérique"
+    }
+  },
+  "lexique": [
+    {
+      "key": "diviseur",
+      "term": "Diviseur",
+      "arabic": "قاسم",
+      "definition": "$b$ est un diviseur de $a$ quand la division de $a$ par $b$ tombe juste.",
+      "definitionAr": "$b$ قاسم للعدد $a$ إذا كان باقي قسمة $a$ على $b$ منعدما."
+    },
+    {
+      "key": "premier",
+      "term": "Nombre premier",
+      "arabic": "عدد أولي",
+      "definition": "Un entier qui a exactement deux diviseurs.",
+      "definitionAr": "عدد صحيح طبيعي له قاسمان بالضبط."
+    },
+    {
+      "key": "irreductible",
+      "term": "Fraction irréductible",
+      "arabic": "كسر مختزل",
+      "definition": "Une fraction que l’on ne peut plus simplifier.",
+      "definitionAr": "كسر لا يمكن اختزاله."
+    }
   ],
-  "portrait": {
-   "photo": true,
-   "name": "Cigale d’Amérique",
-   "dates": "Pmjacoby · CC BY-SA 3.0",
-   "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/17_Year_Cicada_-_Brood_X.jpg/500px-17_Year_Cicada_-_Brood_X.jpg",
-   "alt": "Cigale d’Amérique"
-  }
- },
- "sections": [
-  {
-   "id": "a",
-   "court": "Nombres pairs et nombres impairs",
-   "title": "Nombres pairs et nombres impairs",
-   "titleAr": "الأعداد الزوجية والأعداد الفردية",
-   "blocks": [
+  "sections": [
     {
-     "type": "idee",
-     "title": "",
-     "body": [
-      "$n$ est un entier naturel : $n\\in\\mathbb N$.",
-      {
-       "t": "lignes",
-       "items": [
+      "id": "a",
+      "court": "Parité",
+      "title": "Nombres pairs et nombres impairs",
+      "titleAr": "الأعداد الزوجية والأعداد الفردية",
+      "blocks": [
         {
-         "label": "Pair",
-         "text": "$n=\\blank[c1]{2k},\\ \\text{avec }k\\in\\mathbb N$"
-        },
-        {
-         "label": "Impair",
-         "text": "$n=\\blank[c2]{2k+1},\\ \\text{avec }k\\in\\mathbb N$"
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "type": "idee",
-     "title": "Parité d’une somme et d’un produit",
-     "body": [
-      {
-       "t": "figure",
-       "kind": "tikz",
-       "ref": "parite",
-       "recit": true,
-       "aspect": 2.9032,
-       "alt": "7 et 5 points rangés par deux : chacun a un point seul, les deux points seuls forment une paire",
-       "legend": "Pourquoi impair + impair = pair ?"
-      },
-      {
-       "t": "table",
-       "head": [
-        "",
-        "$a+b$",
-        "$a\\times b$"
-       ],
-       "rows": [
-        [
-         "Deux pairs",
-         "\\blank[c3]{pair}",
-         "\\blank[c4]{pair}"
-        ],
-        [
-         "Deux impairs",
-         "\\blank[c5]{pair}",
-         "\\blank[c6]{impair}"
-        ],
-        [
-         "Un pair, un impair",
-         "\\blank[c7]{impair}",
-         "\\blank[c8]{pair}"
-        ]
-       ]
-      }
-     ]
-    },
-    {
-     "type": "application",
-     "enonce": [
-      "\\mot{montrer}{Montrer que} $n(n+1)$ est pair pour tout $n\\in\\mathbb N$."
-     ],
-     "etapes": [
-      {
-       "q": 0,
-       "titre": "Si $n$ est pair",
-       "body": [
-        "$n=2k$, donc $n(n+1)=\\blank[a9]{2}\\times k(2k+1)$ : pair."
-       ]
-      },
-      {
-       "q": 0,
-       "titre": "Si $n$ est impair",
-       "body": [
-        "$n=2k+1$, donc $n+1=\\blank[a10]{2(k+1)}$ : le produit est encore pair."
-       ]
-      },
-      {
-       "q": 0,
-       "titre": "Conclure",
-       "body": [
-        "Dans les deux cas, $n(n+1)$ est \\blank[a11]{pair}."
-       ]
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "b",
-   "court": "Diviseurs",
-   "title": "Multiples et diviseurs d’un entier",
-   "titleAr": "المضاعفات والقواسم",
-   "blocks": [
-    {
-     "type": "idee",
-     "title": "",
-     "body": [
-      "$a=b\\times q$, avec des entiers naturels :",
-      {
-       "t": "lignes",
-       "items": [
-        {
-         "label": "",
-         "text": "$a\\text{ est un \\blank[c12]{multiple} de }b$"
-        },
-        {
-         "label": "",
-         "text": "$b\\text{ est un \\blank[c13]{diviseur} de }a$"
-        }
-       ]
-      },
-      "$1$ divise tous les entiers. $0$ est multiple de \\blank[c14]{tous} les entiers."
-     ]
-    },
-    {
-     "type": "idee",
-     "title": "Division euclidienne",
-     "body": [
-      "La division euclidienne de $a$ par $b\\neq0$ :",
-      {
-       "t": "eq",
-       "text": "$a=b\\times q+r,\\quad\\text{avec }0\\le r\\lt\\blank[c15]{b}$",
-       "encadre": true
-      }
-     ]
-    },
-    {
-     "type": "idee",
-     "title": "Critères de divisibilité",
-     "body": [
-      {
-       "t": "lignes",
-       "items": [
-        {
-         "label": "Par $2$ ou $5$",
-         "text": "$\\text{on regarde le chiffre des \\blank[c16]{unités}}$"
-        },
-        {
-         "label": "Par $3$ ou $9$",
-         "text": "$\\text{on regarde la \\blank[c17]{somme} des chiffres}$"
-        },
-        {
-         "label": "Par $4$",
-         "text": "$\\text{on regarde les \\blank[c18]{deux} derniers chiffres}$"
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "type": "application",
-     "enonce": [
-      "Trouver les entiers $n$ tels que $\\dfrac{n+7}{n+1}$ soit un entier naturel."
-     ],
-     "etapes": [
-      {
-       "q": 0,
-       "titre": "Séparer",
-       "body": [
-        {
-         "t": "calc",
-         "rows": [
-          [
-           "",
-           "\\dfrac{n+7}{n+1}",
-           "=",
-           "1+\\dfrac{\\blank[a19]{6}}{n+1}"
+          "type": "idee",
+          "rang": 101,
+          "body": [
+            "Des élèves se rangent deux par deux. Quelqu’un reste-t-il seul ? Toute la parité est dans cette question.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "parite",
+              "recit": true,
+              "aspect": 2.8571,
+              "legend": "Pourquoi impair $+$ impair donne-t-il un nombre pair ?",
+              "alt": "7 et 5 points rangés par deux : chacun a un point seul, et les deux points seuls forment une paire"
+            }
           ]
-         ]
-        }
-       ]
-      },
-      {
-       "q": 0,
-       "titre": "Utiliser les diviseurs",
-       "body": [
-        "$n+1$ doit diviser $6$ : $n+1\\in\\{1\\,;2\\,;3\\,;\\blank[a20]{6}\\}$.",
-        {
-         "t": "resultat",
-         "parts": [
-          "$n\\in\\{0\\,;1\\,;\\blank[a21]{2}\\,;\\blank[a22]{5}\\}$"
-         ]
-        }
-       ]
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "c",
-   "court": "Nombres premiers",
-   "title": "Nombres premiers",
-   "titleAr": "الأعداد الأولية",
-   "blocks": [
-    {
-     "type": "idee",
-     "title": "",
-     "body": [
-      "Un nombre premier a exactement \\blank[c23]{deux} diviseurs : $1$ et lui-même. Donc $1$ n’est \\blank[c24]{pas} premier.",
-      {
-       "t": "figure",
-       "kind": "tikz",
-       "ref": "crible",
-       "recit": true,
-       "aspect": 2.0976,
-       "alt": "Le crible jusqu’à 50 : on efface 1, puis les multiples de 2, 3, 5 et 7 ; il reste 15 nombres premiers",
-       "legend": "Comment trouver tous les nombres premiers ?"
-      }
-     ]
-    },
-    {
-     "type": "idee",
-     "title": "Reconnaître un nombre premier",
-     "body": [
-      "On essaie les nombres premiers $p$ tels que $p^2\\le\\blank[c25]{n}$. Si aucun ne divise $n$, alors $n$ est premier."
-     ]
-    },
-    {
-     "type": "idee",
-     "title": "Décomposition en facteurs premiers",
-     "body": [
-      "Tout entier plus grand que $1$ est premier, ou s’écrit comme un \\blank[c26]{produit} de nombres premiers. Il n’y a qu’une seule façon."
-     ]
-    },
-    {
-     "type": "application",
-     "enonce": [
-      "Décomposer $540$, puis compter ses diviseurs."
-     ],
-     "etapes": [
-      {
-       "q": 0,
-       "titre": "Diviser par les nombres premiers",
-       "body": [
-        {
-         "t": "calc",
-         "rows": [
-          [
-           "",
-           "540",
-           "=",
-           "2\\times270=2^2\\times135"
-          ],
-          [
-           "",
-           "",
-           "=",
-           "2^2\\times\\blank[a27]{3^3}\\times5"
-          ]
-         ]
-        }
-       ]
-      },
-      {
-       "q": 0,
-       "titre": "Compter les choix",
-       "body": [
-        "Pour l’exposant de $2$ : $3$ choix ($0$, $1$, $2$). Pour $3$ : $\\blank[a28]{4}$ choix. Pour $5$ : $2$ choix.",
-        {
-         "t": "resultat",
-         "parts": [
-          "$3\\times4\\times2=\\blank[a29]{24}$ diviseurs"
-         ]
-        }
-       ]
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "d",
-   "court": "PGCD et PPCM de deux entiers",
-   "title": "PGCD et PPCM de deux entiers",
-   "titleAr": "القاسم المشترك الأكبر والمضاعف المشترك الأصغر",
-   "blocks": [
-    {
-     "type": "idee",
-     "title": "Calcul à l’aide des décompositions",
-     "body": [
-      {
-       "t": "figure",
-       "kind": "tikz",
-       "ref": "facteurs",
-       "recit": true,
-       "aspect": 1.56,
-       "alt": "60 = 2×2×3×5 et 72 = 2×2×2×3×3 : les facteurs communs 2, 2, 3 donnent le PGCD 12 ; tous ensemble donnent le PPCM 360",
-       "legend": "Quels facteurs prend-on ?"
-      },
-      {
-       "t": "lignes",
-       "items": [
-        {
-         "label": "PGCD",
-         "text": "$\\text{facteurs \\blank[c30]{communs}, avec le plus \\blank[c31]{petit} exposant}$"
         },
         {
-         "label": "PPCM",
-         "text": "$\\text{\\blank[c32]{tous} les facteurs, avec le plus \\blank[c33]{grand} exposant}$"
-        }
-       ]
-      },
-      {
-       "t": "eq",
-       "text": "$\\mathrm{PGCD}(a\\,;b)\\times\\mathrm{PPCM}(a\\,;b)=\\blank[c34]{a\\times b}$",
-       "encadre": true
-      }
-     ]
-    },
-    {
-     "type": "idee",
-     "title": "Algorithme d’Euclide",
-     "body": [
-      {
-       "t": "figure",
-       "kind": "tikz",
-       "ref": "euclide",
-       "recit": true,
-       "aspect": 2.0435,
-       "alt": "Un sol de 15 sur 6 : deux carrés de 6, puis deux carrés de 3 ; le plus grand carreau mesure 3",
-       "legend": "Quel est le plus grand carreau possible ?"
-      },
-      "On remplace $(a\\,;b)$ par $(b\\,;\\blank[c35]{r})$, encore et encore. Le PGCD est le dernier reste \\blank[c36]{non nul}."
-     ]
-    },
-    {
-     "type": "application",
-     "enonce": [
-      "\\mot{calculer}{Calculer} $\\mathrm{PGCD}(252\\,;90)$, puis rendre irréductible $\\dfrac{90}{252}$."
-     ],
-     "etapes": [
-      {
-       "q": 0,
-       "titre": "Faire les divisions",
-       "body": [
-        {
-         "t": "calc",
-         "rows": [
-          [
-           "",
-           "252",
-           "=",
-           "90\\times2+\\blank[a37]{72}"
-          ],
-          [
-           "",
-           "90",
-           "=",
-           "72\\times1+\\blank[a38]{18}"
-          ],
-          [
-           "",
-           "72",
-           "=",
-           "18\\times4+\\blank[a39]{0}"
+          "type": "idee",
+          "rang": 1,
+          "title": "Définition",
+          "titleAr": "تعريف",
+          "body": [
+            "$n$ est un entier naturel : $n\\in\\mathbb N$.",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Pair",
+                  "text": "$n=\\blank[c1]{2k}$, avec $k\\in\\mathbb N$"
+                },
+                {
+                  "label": "Impair",
+                  "text": "$n=\\blank[c2]{2k+1}$, avec $k\\in\\mathbb N$"
+                }
+              ]
+            }
           ]
-         ]
         },
         {
-         "t": "resultat",
-         "parts": [
-          "$\\mathrm{PGCD}(252\\,;90)=\\blank[a40]{18}$"
-         ]
-        }
-       ]
-      },
-      {
-       "q": 0,
-       "titre": "Simplifier la fraction",
-       "body": [
+          "type": "idee",
+          "rang": 2,
+          "title": "Parité d’une somme et d’un produit",
+          "titleAr": "زوجية مجموع وجداء",
+          "body": [
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "Deux pairs",
+                  "\\blank[c3]{pair}",
+                  "\\blank[c4]{pair}"
+                ],
+                [
+                  "Deux impairs",
+                  "\\blank[c5]{pair}",
+                  "\\blank[c6]{impair}"
+                ],
+                [
+                  "Un pair, un impair",
+                  "\\blank[c7]{impair}",
+                  "\\blank[c8]{pair}"
+                ]
+              ],
+              "head": [
+                "Cas",
+                "$a+b$",
+                "$a\\times b$"
+              ]
+            }
+          ]
+        },
         {
-         "t": "resultat",
-         "parts": [
-          "$\\dfrac{90}{252}=\\dfrac{90\\div18}{252\\div18}=\\blank[a41]{\\dfrac{5}{14}}$"
-         ]
+          "type": "cadre",
+          "title": "Méthode : Étudier la parité d’un nombre",
+          "titleAr": "طريقة : دراسة زوجية عدد",
+          "rang": 102,
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Écrire $n=2k$ ou $n=2k+1$ selon sa parité.",
+                "Remplacer dans l’expression, puis développer.",
+                "Mettre $2$ en facteur : on lit $2\\times(\\dots)$ ou $2\\times(\\dots)+1$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 3,
+          "enonce": [
+            "\\mot{montrer}{Montrer que} $n(n+1)$ est pair pour tout $n\\in\\mathbb N$."
+          ],
+          "but": "نميز بين حالتين : $n$ زوجي أو فردي.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Traiter le cas où $n$ est pair",
+              "body": [
+                "$n=2k$, donc $n(n+1)=\\blank[a9]{2}\\times k(2k+1)$ : ce nombre est pair."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Traiter le cas où $n$ est impair",
+              "body": [
+                "$n=2k+1$, donc $n+1=\\blank[a10]{2(k+1)}$ : le produit est encore pair."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
+                "Dans les deux cas, $n(n+1)$ est \\blank[a11]{pair}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 103,
+          "enonce": [
+            "$n$ est un entier impair. \\mot{montrer}{Montrer que} $n^2$ est impair."
+          ],
+          "but": "نكتب $n=2k+1$ ثم ننشر المربع.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Écrire $n$ avec $k$, puis développer",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "n^2",
+                      "=",
+                      "(2k+1)^2=4k^2+\\blank[t1]{4k}+1"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Mettre $2$ en facteur",
+              "body": [
+                "$n^2=2\\left(2k^2+\\blank[t2]{2k}\\right)+1$ : ce nombre est impair."
+              ]
+            }
+          ]
         }
-       ]
-      }
-     ]
+      ]
+    },
+    {
+      "id": "b",
+      "court": "Diviseurs",
+      "title": "Multiples et diviseurs d’un entier",
+      "titleAr": "المضاعفات والقواسم",
+      "blocks": [
+        {
+          "type": "idee",
+          "rang": 104,
+          "body": [
+            "On pose $12$ jetons sur une table. De combien de façons peut-on en faire un rectangle plein ?",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "rectangles",
+              "recit": true,
+              "aspect": 2.8986,
+              "legend": "Que montrent les côtés du rectangle ?",
+              "alt": "Douze jetons rangés en une ligne, puis en deux lignes de six, puis en trois lignes de quatre"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 4,
+          "title": "Définition",
+          "titleAr": "تعريف",
+          "body": [
+            "$a$, $b$ et $q$ sont des entiers naturels tels que $a=b\\times q$.",
+            {
+              "t": "ul",
+              "items": [
+                "$a$ est un \\blank[c12]{multiple} de $b$, et $b$ est un \\terme{diviseur}{\\blank[c13]{diviseur}} de $a$.",
+                "$1$ divise tous les entiers. $0$ est multiple de \\blank[c14]{tous} les entiers."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 5,
+          "title": "Division euclidienne",
+          "titleAr": "القسمة الإقليدية",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "rangees",
+              "recit": true,
+              "aspect": 1.4253,
+              "legend": "Pourquoi le reste est-il plus petit que le diviseur ?",
+              "alt": "Vingt-trois jetons rangés par lignes de cinq : quatre lignes complètes et trois jetons qui restent"
+            },
+            "Pour $a$ et $b\\ne0$, il existe un seul quotient $q$ et un seul reste $r$ :",
+            {
+              "t": "eq",
+              "text": "$a=b\\times q+r\\qquad 0\\le r\\lt\\blank[c15]{b}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 6,
+          "title": "Critères de divisibilité",
+          "titleAr": "معايير قابلية القسمة",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "neuf",
+              "recit": true,
+              "aspect": 1.881,
+              "legend": "Pourquoi additionner les chiffres pour savoir si $9$ divise ?",
+              "alt": "234 représenté par des plaques de cent, des barres de dix et des unités ; une case est mise à part dans chaque pièce"
+            },
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Par $2$ ou $5$",
+                  "text": "on regarde le chiffre des \\blank[c16]{unités}"
+                },
+                {
+                  "label": "Par $3$ ou $9$",
+                  "text": "on regarde la \\blank[c17]{somme} des chiffres"
+                },
+                {
+                  "label": "Par $4$",
+                  "text": "on regarde les \\blank[c18]{deux} derniers chiffres"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 105,
+          "enonce": [
+            "\\mot{determiner}{Déterminer} le chiffre $x$ pour que le nombre $51x$ soit divisible à la fois par $3$ et par $5$."
+          ],
+          "but": "نبدأ بشرط القسمة على $5$ لأنه يعطي حالات قليلة.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Utiliser le chiffre des unités",
+              "body": [
+                "Il est divisible par $5$ : $x=0$ ou $x=\\blank[t3]{5}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Tester la somme des chiffres",
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "Si $x=0$ : $5+1+0=\\blank[t4]{6}$, divisible par $3$.",
+                    "Si $x=5$ : $5+1+5=11$, non divisible par $3$."
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$x=\\blank[t5]{0}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 7,
+          "enonce": [
+            "\\mot{determiner}{Déterminer} les entiers $n$ tels que $\\frac{n+7}{n+1}$ soit un entier naturel."
+          ],
+          "but": "نفصل الكسر حتى يظهر المقام في البسط.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Faire apparaître le dénominateur",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\frac{n+7}{n+1}",
+                      "=",
+                      "\\frac{(n+1)+6}{n+1}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "1+\\frac{\\blank[a19]{6}}{n+1}"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Utiliser les diviseurs",
+              "body": [
+                "$n+1$ doit diviser $6$ : $n+1\\in\\{1\\,;2\\,;3\\,;\\blank[a20]{6}\\}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$n\\in\\{0\\,;1\\,;\\blank[a21]{2}\\,;\\blank[a22]{5}\\}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "court": "Nombres premiers",
+      "title": "Nombres premiers",
+      "titleAr": "الأعداد الأولية",
+      "blocks": [
+        {
+          "type": "idee",
+          "rang": 106,
+          "body": [
+            "Avec $7$ jetons, les rectangles deviennent rares. Certains nombres refusent de se partager.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "seul",
+              "recit": true,
+              "aspect": 2.7857,
+              "legend": "Peut-on ranger $7$ jetons en rectangle ?",
+              "alt": "Sept jetons par lignes de quatre, de trois, puis de deux : la dernière ligne n’est jamais complète"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 8,
+          "title": "Définition",
+          "titleAr": "تعريف",
+          "body": [
+            "Un \\terme{premier}{nombre premier} a exactement \\blank[c23]{deux} diviseurs : $1$ et lui-même.",
+            {
+              "t": "ul",
+              "items": [
+                "$1$ n’est \\blank[c24]{pas} premier : il n’a qu’un diviseur.",
+                "$2$ est le seul nombre premier pair."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Le crible d’Ératosthène",
+          "titleAr": "غربال إراتوستينس",
+          "rang": 107,
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "crible",
+              "recit": true,
+              "aspect": 2.2609,
+              "legend": "Comment trouver tous les nombres premiers ?",
+              "alt": "Le crible jusqu’à 50 : on efface 1, puis les multiples de 2, 3, 5 et 7 ; il reste 15 nombres premiers"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "rang": 9,
+          "title": "Méthode : Reconnaître un nombre premier",
+          "titleAr": "طريقة : التعرف على عدد أولي",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Essayer les nombres premiers $p$ dans l’ordre : $2$, $3$, $5$, $7$…",
+                "S’arrêter dès que $p^2$ dépasse $\\blank[c25]{n}$.",
+                "Si aucun ne divise $n$, alors $n$ est premier."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 108,
+          "enonce": [
+            "Les nombres $149$ et $221$ sont-ils \\mot{premier}{premiers} ?"
+          ],
+          "but": "نجرب الأعداد الأولية التي لا يتجاوز مربعها العدد.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Borner la recherche pour $149$",
+              "body": [
+                "$13^2=169$ dépasse $149$ : on essaie seulement $2$, $3$, $5$, $7$ et $\\blank[t6]{11}$.",
+                "Aucun ne divise $149$, donc $149$ est \\blank[t7]{premier}."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Trouver un diviseur de $221$",
+              "body": [
+                "$221=13\\times\\blank[t8]{17}$, donc $221$ n’est pas premier."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 10,
+          "title": "Décomposition en facteurs premiers",
+          "titleAr": "التفكيك إلى جداء عوامل أولية",
+          "body": [
+            "Tout entier plus grand que $1$ est premier, ou s’écrit comme un \\blank[c26]{produit} de nombres premiers. Il n’y a qu’une seule façon, à l’ordre près."
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 11,
+          "enonce": [
+            "Décomposer $540$ en facteurs premiers, puis \\mot{determiner}{déterminer} le nombre de ses \\mot{diviseur}{diviseurs}."
+          ],
+          "but": "نقسم على الأعداد الأولية ثم نعد اختيارات كل أس.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Diviser par les nombres premiers",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "540",
+                      "=",
+                      "2\\times270=2^2\\times135"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "2^2\\times\\blank[a27]{3^3}\\times5"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Compter les choix pour chaque exposant",
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "Pour $2$ : $3$ choix ($0$, $1$ ou $2$).",
+                    "Pour $3$ : $\\blank[a28]{4}$ choix. Pour $5$ : $2$ choix."
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$3\\times4\\times2=\\blank[a29]{24}\\text{ diviseurs}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "court": "PGCD et PPCM",
+      "title": "PGCD et PPCM de deux entiers",
+      "titleAr": "القاسم المشترك الأكبر والمضاعف المشترك الأصغر",
+      "blocks": [
+        {
+          "type": "idee",
+          "rang": 109,
+          "body": [
+            "Deux espèces de cigales sortent tous les $4$ ans et tous les $6$ ans. Quand se croisent-elles ?",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "rencontre",
+              "recit": true,
+              "aspect": 2.6176,
+              "legend": "Quand les deux insectes se retrouvent-ils ?",
+              "alt": "Deux insectes sautent sur une droite graduée, l’un de 4 en 4, l’autre de 6 en 6 ; ils se retrouvent en 12"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Définitions",
+          "titleAr": "تعاريف",
+          "rang": 110,
+          "body": [
+            "$a$ et $b$ sont deux entiers naturels non nuls.",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "PPCM",
+                  "text": "leur plus petit multiple commun non nul"
+                },
+                {
+                  "label": "PGCD",
+                  "text": "leur plus grand diviseur commun"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 12,
+          "title": "Avec les décompositions",
+          "titleAr": "باستعمال التفكيك",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "facteurs",
+              "recit": true,
+              "aspect": 1.56,
+              "legend": "Quels facteurs faut-il prendre ?",
+              "alt": "60 et 72 décomposés : les facteurs communs sont au milieu, les autres sur les côtés"
+            },
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "PGCD",
+                  "text": "facteurs \\blank[c30]{communs}, avec le plus \\blank[c31]{petit} exposant"
+                },
+                {
+                  "label": "PPCM",
+                  "text": "\\blank[c32]{tous} les facteurs, avec le plus \\blank[c33]{grand} exposant"
+                }
+              ]
+            },
+            {
+              "t": "eq",
+              "text": "$\\mathrm{PGCD}(a\\,;b)\\times\\mathrm{PPCM}(a\\,;b)=\\blank[c34]{a\\times b}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 111,
+          "enonce": [
+            "Deux bus partent ensemble à $8$ h. L’un part toutes les $12$ minutes, l’autre toutes les $18$ minutes. À quelle heure partent-ils de nouveau ensemble ?"
+          ],
+          "but": "نبحث عن أصغر مضاعف مشترك.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Décomposer les deux durées",
+              "body": [
+                "$12=2^2\\times3$ et $18=2\\times\\blank[t9]{3^2}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Prendre tous les facteurs",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\mathrm{PPCM}(12\\,;18)",
+                      "=",
+                      "2^2\\times3^2=\\blank[t10]{36}"
+                    ]
+                  ]
+                },
+                "Ils partent ensemble à $8$ h $36$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "rang": 13,
+          "title": "Algorithme d’Euclide",
+          "titleAr": "خوارزمية إقليدس",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "euclide",
+              "recit": true,
+              "aspect": 2.0435,
+              "legend": "Quel est le plus grand carreau possible ?",
+              "alt": "Un sol de 15 sur 6 : deux carrés de 6, puis deux carrés de 3 ; le plus grand carreau mesure 3"
+            },
+            "On remplace $(a\\,;b)$ par $(b\\,;\\blank[c35]{r})$, encore et encore. Le PGCD est le dernier reste \\blank[c36]{non nul}."
+          ]
+        },
+        {
+          "type": "application",
+          "rang": 14,
+          "enonce": [
+            "\\mot{calculer}{Calculer} $\\mathrm{PGCD}(252\\,;90)$, puis rendre $\\frac{90}{252}$ \\terme{irreductible}{irréductible}."
+          ],
+          "but": "نطبق خوارزمية إقليدس حتى نحصل على باق منعدم.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Enchaîner les divisions",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "252",
+                      "=",
+                      "90\\times2+\\blank[a37]{72}"
+                    ],
+                    [
+                      "",
+                      "90",
+                      "=",
+                      "72\\times1+\\blank[a38]{18}"
+                    ],
+                    [
+                      "",
+                      "72",
+                      "=",
+                      "18\\times4+\\blank[a39]{0}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\mathrm{PGCD}(252\\,;90)=\\blank[a40]{18}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Simplifier la fraction",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\frac{90}{252}=\\frac{90\\div18}{252\\div18}=\\blank[a41]{\\frac5{14}}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتباه",
+          "rang": 112,
+          "body": [
+            "Le PGCD divise les deux nombres : il ne dépasse jamais le plus petit. Le PPCM est un multiple des deux : il est au moins égal au plus grand."
+          ]
+        }
+      ],
+      "bilan": [
+        "Je sais étudier la parité d’un nombre. \\voir{a}",
+        "Je sais utiliser les diviseurs et la division euclidienne. \\voir{b}",
+        "Je sais utiliser les critères de divisibilité. \\voir{b}",
+        "Je sais reconnaître un nombre premier et décomposer un entier. \\voir{c}",
+        "Je sais calculer un PGCD et un PPCM. \\voir{d}",
+        "Je sais reconnaître un problème de PGCD ou de PPCM. \\voir{d}"
+      ]
     }
-   ],
-   "bilan": [
-    "Je sais prouver qu’un nombre est pair ou impair. \\voir{a}",
-    "Je sais utiliser les diviseurs et la division euclidienne. \\voir{b}",
-    "Je sais reconnaître un nombre premier et décomposer un entier. \\voir{c}",
-    "Je sais calculer un PGCD et un PPCM. \\voir{d}"
-   ]
-  }
- ]
+  ]
 }

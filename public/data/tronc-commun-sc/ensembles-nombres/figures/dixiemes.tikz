@@ -1,0 +1,9 @@
+%! vue -0.7:6.7 -2.35:1.3
+%! description {On agrandit la droite graduée en dixièmes : trois quarts tombent sur une graduation au deuxième zoom, deux tiers jamais}
+% etape {$\bleu{\frac34}$ et $\orange{\frac23}$, entre $0$ et $1$, sur les dixièmes.} : a=0, b=0
+% etape {On agrandit : $\bleu{\frac34}$ tombe \textbf{sur} un trait. Il est décimal.} : a=1 1.4s
+% etape {$\orange{\frac23}$ tombe entre deux traits. On agrandit encore…} : b=1 1.4s
+% bilan {…et encore ! $\orange{\frac23}$ n’est \textbf{jamais} sur un trait.} : b=1
+\begin{scope} \draw[thick] (0,0.6) -- (6,0.6); \foreach \i in {0,...,10} {\draw (.6*\i,0.68) -- (.6*\i,0.52);} \node[above left] at (.4,0.65) {$0$}; \node[above right] at (5.6,0.65) {$1$}; \fill[blue] (4.5,.6) circle (3pt); \fill[orange] (4,.6) circle (3pt); \end{scope}
+\begin{scope}[opacity=\a] \fill[gray!14] (3.6,.5) -- (4.8,.5) -- (6,-.6) -- (0,-.6) -- cycle; \draw[thick] (0,-0.7) -- (6,-0.7); \foreach \i in {0,...,20} {\draw (.3*\i,-0.62) -- (.3*\i,-0.78);} \node[above left] at (.4,-0.65) {$0{,}6$}; \node[above right] at (5.6,-0.65) {$0{,}8$}; \fill[blue] (4.5,-.7) circle (3pt); \fill[orange] (2,-.7) circle (3pt); \end{scope}
+\begin{scope}[opacity=\b] \fill[gray!14] (1.8,-.8) -- (2.1,-.8) -- (6,-1.85) -- (0,-1.85) -- cycle; \draw[thick] (0,-1.95) -- (6,-1.95); \foreach \i in {0,...,10} {\draw (.6*\i,-1.87) -- (.6*\i,-2.03);} \node[above left] at (.4,-1.90) {$0{,}66$}; \node[above right] at (5.6,-1.90) {$0{,}67$}; \fill[orange] (4,-1.95) circle (3pt); \end{scope}

@@ -1,0 +1,9 @@
+%! vue -0.4:6.6 -1.75:3.6
+%! description {Au même moment, le Soleil donne une ombre à un bâton et à un arbre ; les deux triangles ont la même forme}
+% etape {Un bâton de $1$ m a une ombre de $1{,}5$ m.} : a=0, b=0 | a=1 1.2s
+% etape {Au \textbf{même} moment, l’arbre a une ombre de $4{,}5$ m.} : b=1 1.4s
+% etape {Les rayons sont parallèles : le petit triangle grandit…} : g=3 2.4s
+% bilan {…et recouvre le grand. Ombre $\times3{,}$ hauteur \textbf{fois trois} !} : g=3
+\draw[gray,thick] (-.2,0) -- (6.4,0); \draw[line width=5pt,brown] (1.4,0) -- (1.4,1.9); \fill[green!45!black,opacity=.75] (1.4,2.2) ellipse (.62 and .8); \draw[orange,thick,dashed,trace=\b] (1.4,3) -- (5.9,0); \draw[orange,thick,dashed,opacity=\a] (4.4,1) -- (5.9,0);
+\draw[blue,line width=3pt] (4.4,0) -- (4.4,1); \draw[blue,very thick,fill=blue!22,fill opacity=.55,opacity=\a] (5.9,0) -- ({5.9-1.5*\g*(\g>1)-1.5*(\g<=1)},0) -- ({5.9-1.5*\g*(\g>1)-1.5*(\g<=1)},{max(\g,1)}) -- cycle;
+\draw[<->,blue,opacity=\a] (4.4,-.25) -- (5.9,-.25); \node[blue,below,opacity=\a] at (5.15,-.27) {$1{,}5$}; \draw[<->,opacity=\b] (1.4,-1.15) -- (5.9,-1.15); \node[below,opacity=\b] at (3.65,-1.15) {$4{,}5$};

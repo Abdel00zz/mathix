@@ -86,13 +86,23 @@
           "type": "application",
           "rang": 3,
           "enonce": [
-            "$\\Vert\\vec u\\Vert=4$, $\\Vert\\vec v\\Vert=3$ et l’angle entre $\\vec u$ et $\\vec v$ mesure $\\dfrac\\pi3$. \\mot{calculer}{Calculer} $\\vec u\\cdot\\vec v$."
+            "$\\Vert\\vec u\\Vert=4$, $\\Vert\\vec v\\Vert=3$ et l’angle entre $\\vec u$ et $\\vec v$ mesure $\\frac\\pi3$. \\mot{calculer}{Calculer} $\\vec u\\cdot\\vec v$."
           ],
           "but": "نطبق التعريف مباشرة.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Appliquer la définition",
+              "titre": "Écrire la définition",
+              "body": [
+                {
+                  "t": "eq",
+                  "text": "$\\vec u\\cdot\\vec v=\\Vert\\vec u\\Vert\\times\\blank[a1]{\\Vert\\vec v\\Vert}\\times\\cos\\frac\\pi3$"
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Remplacer et calculer",
               "body": [
                 {
                   "t": "calc",
@@ -101,19 +111,13 @@
                       "",
                       "\\vec u\\cdot\\vec v",
                       "=",
-                      "\\Vert\\vec u\\Vert\\times\\blank[a1]{\\Vert\\vec v\\Vert}\\times\\cos\\dfrac\\pi3"
+                      "4\\times3\\times\\blank[a2]{\\frac12}"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "4\\times3\\times\\blank[a2]{\\dfrac12}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "12\\times\\blank[a3]{\\dfrac12}=\\blank[a4]{6}"
+                      "12\\times\\blank[a3]{\\frac12}=\\blank[a4]{6}"
                     ]
                   ]
                 }
@@ -218,7 +222,16 @@
           "type": "idee",
           "rang": 7,
           "body": [
-            "On calcule avec les vecteurs presque comme avec les nombres : on développe, on utilise les identités remarquables."
+            "On calcule avec les vecteurs presque comme avec les nombres : on développe, on utilise les identités remarquables.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "ombres",
+              "recit": true,
+              "aspect": 1.5909,
+              "legend": "Pourquoi a-t-on le droit de développer ?",
+              "alt": "Deux vecteurs v et w mis bout à bout ; leurs projections sur la direction de u se suivent et donnent la projection de la somme"
+            }
           ]
         },
         {
@@ -276,7 +289,17 @@
           "etapes": [
             {
               "q": 0,
-              "titre": "Utiliser les trois longueurs",
+              "titre": "Écrire la formule des trois longueurs",
+              "body": [
+                {
+                  "t": "eq",
+                  "text": "$\\vv{AB}\\cdot\\vv{AC}=\\frac12\\left(AB^2+AC^2-\\blank[b1]{BC^2}\\right)$"
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Remplacer et calculer",
               "body": [
                 {
                   "t": "calc",
@@ -285,19 +308,13 @@
                       "",
                       "\\vv{AB}\\cdot\\vv{AC}",
                       "=",
-                      "\\dfrac12\\left(AB^2+AC^2-\\blank[b1]{BC^2}\\right)"
+                      "\\frac12(\\blank[b2]{16}+25-\\blank[b3]{36})"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "\\dfrac12(\\blank[b2]{16}+25-\\blank[b3]{36})"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\dfrac12\\times\\blank[b4]{5}=\\blank[b5]{2{,}5}"
+                      "\\frac12\\times\\blank[b4]{5}=\\blank[b5]{2{,}5}"
                     ]
                   ]
                 }
@@ -559,6 +576,15 @@
           "rang": 104,
           "body": [
             "$ABC$ est rectangle en $A$, et $H$ est le projeté orthogonal de $A$ sur $(BC)$.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "semblables",
+              "recit": true,
+              "aspect": 1.6098,
+              "legend": "Où se cache un petit triangle semblable au grand ?",
+              "alt": "Dans un triangle rectangle, la hauteur crée un petit triangle ; retourné et agrandi, il recouvre exactement le grand"
+            },
             {
               "t": "lignes",
               "items": [

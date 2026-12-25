@@ -1,0 +1,9 @@
+%! vue -0.4:6.4 -1.9:2.1
+%! description {Une bande partagée en parts de 50, 30 et 20 pour cent est enroulée pour former un disque : 100 pour cent font un tour complet}
+% etape {Une classe : $\bleu{50\,\%}$ à pied, $\orange{30\,\%}$ en bus, $20\,\%$ à vélo.} : b=1, e=0
+% etape {On enroule la bande : elle fait un \textbf{tour} complet.} : e=360 3s ~ lineaire
+% bilan {La moitié de la bande donne la moitié du \textbf{tour}.} : e=360
+\fill[blue!30] (0,1.2) rectangle (3,1.85); \fill[orange!40] (3,1.2) rectangle (4.8,1.85); \fill[gray!30] (4.8,1.2) rectangle (6,1.85); \draw[thick] (0,1.2) rectangle (6,1.85) (3,1.2) -- (3,1.85) (4.8,1.2) -- (4.8,1.85); \node at (1.5,1.55) {$50\,\%$}; \node at (3.9,1.55) {$30\,\%$}; \node at (5.4,1.55) {$20\,\%$};
+\draw[very thick] ({6*\e/360},1.05) -- ({6*\e/360},2);
+\fill[blue!30] (3,-.5) -- (4.3,-.5) arc (0:{min(\e,180)+.01}:1.3) -- cycle; \fill[orange!40,opacity={\e>180}] (3,-.5) -- (1.7,-.5) arc (180:{borne(\e,180.01,288)}:1.3) -- cycle; \fill[gray!30,opacity={\e>288}] (3,-.5) -- ({3+1.3*cos(288)},{-.5+1.3*sin(288)}) arc (288:{max(\e,288.01)}:1.3) -- cycle;
+\draw[thick] (3,-.5) circle (1.3); \draw[very thick] (3,-.5) -- ({3+1.3*cos(\e)},{-.5+1.3*sin(\e)}); \draw[thick] (3,-.5) -- (4.3,-.5); \draw[thick,opacity={\e>180}] (3,-.5) -- (1.7,-.5); \draw[thick,opacity={\e>288}] (3,-.5) -- ({3+1.3*cos(288)},{-.5+1.3*sin(288)});

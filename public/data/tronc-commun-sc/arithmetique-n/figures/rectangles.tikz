@@ -1,0 +1,10 @@
+%! vue -1:9 -2.1:1.35
+%! description {Douze jetons rangés en une ligne, puis en deux lignes de six, puis en trois lignes de quatre}
+% etape {$12$ jetons sur une seule ligne : $12=1\times12{.}$} : a=0, b=0
+% etape {Sur deux lignes, le rectangle est complet : $12=2\times6{.}$} : a=1 1.6s
+% etape {Sur trois lignes aussi : $12=3\times4{.}$} : b=1 1.6s
+% bilan {Chaque rectangle donne \textbf{deux} diviseurs de $\bleu{12}{.}$} : b=1
+\foreach \k/\p/\q/\r/\s in {0/0/0/0/0,1/1/0/1/0,2/2/0/2/0,3/3/0/3/0,4/4/0/0/-1,5/5/0/1/-1,6/0/-1/2/-1,7/1/-1/3/-1,8/2/-1/0/-2,9/3/-1/1/-2,10/4/-1/2/-2,11/5/-1/3/-2} { \fill[blue] ({4+.72*(va(va(\k,\p,\a),\r,\b)-va(va(5.5,2.5,\a),1.5,\b))},{.72*va(va(0,\q,\a),\s,\b)}) circle (6.5pt); }
+\draw[gray,rounded corners=5pt] ({4-.36-.72*va(va(5.5,2.5,\a),1.5,\b)},.36) rectangle ({4+.36+.72*va(va(5.5,2.5,\a),1.5,\b)},{.72*va(va(0,-1,\a),-2,\b)-.36});
+\node[orange,above=1pt,opacity={1-\a}] at (4,.38) {$12$}; \node[orange,above=1pt,opacity={\a*(1-\b)}] at (4,.38) {$6$}; \node[orange,above=1pt,opacity=\b] at (4,.38) {$4$};
+\node[orange,left,opacity={\a*(1-\b)}] at (1.7,-.36) {$2$}; \node[orange,left,opacity=\b] at (2.45,-.72) {$3$};

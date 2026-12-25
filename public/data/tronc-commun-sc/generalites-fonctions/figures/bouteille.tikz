@@ -1,0 +1,11 @@
+%! vue -1.6:6.4 -0.6:3.7
+%! description {Un flacon large en bas et étroit en haut se remplit à débit constant ; le niveau monte lentement, puis vite}
+%! calcule h = (t<1.55) ? (1.2-sqrt(max(1.44-.85*t,0)))/.425 : 2+(t-1.55)/.35
+% etape {L’eau coule toujours \textbf{pareil}. Le niveau suit-il une droite ?} : t=0.001
+% etape {En bas, le flacon est large : le niveau monte \bleu{lentement}.} : t=.9 2.4s ~ lineaire
+% etape {Dans le col étroit, il monte \orange{vite}.} : t=1.88 2.6s ~ lineaire
+% bilan {Le \textbf{taux d’accroissement} mesure cette rapidité.} : t=1.88
+\fill[blue!30] (0,0) -- (1.2,0) -- ({1.2-.425*min(\h,2)},{min(\h,2)}) -- ({-1.2+.425*min(\h,2)},{min(\h,2)}) -- (-1.2,0) -- cycle; \fill[blue!30,opacity={\h>2}] (-.35,2) rectangle (.35,{max(\h,2.001)});
+\draw[very thick] (-.35,3.3) -- (-.35,2) -- (-1.2,0) -- (1.2,0) -- (.35,2) -- (.35,3.3);
+\draw[gray,->] (2.2,0) -- (6.2,0); \draw[gray,->] (2.2,0) -- (2.2,3.5); \node[below left] at (6.2,-.02) {temps}; \node[right] at (2.25,3.35) {niveau};
+\draw[blue,very thick] plot[variable=\s,domain=0:{min(\t,1.55)},samples=50] ({2.2+1.9*\s},{(1.2-sqrt(max(1.44-.85*\s,0)))/.425}); \draw[orange,very thick,opacity={\t>1.55}] (5.145,2) -- ({2.2+1.9*max(\t,1.551)},{max(\h,2)}); \fill ({2.2+1.9*\t},\h) circle (3pt); \draw[gray!60,dashed] ({max(.35,1.2-.425*\h)},\h) -- ({2.2+1.9*\t},\h);

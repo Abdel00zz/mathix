@@ -1,0 +1,9 @@
+%! vue -0.5:6.5 -2.3:2.9
+%! description {Un cavalier va de A à la rivière, puis à B ; en remplaçant B par son symétrique, le chemin le plus court devient une ligne droite}
+% etape {De $A$, on va boire à la rivière, puis on rentre en $B{.}$} : m=4.9, s=0
+% etape {On remplace $B$ par son \bleu{symétrique} $B'$ : même longueur.} : s=1 1.8s
+% etape {$M$ avance : le chemin $AMB'$ se \textbf{redresse}.} : m=2.0571 2.8s
+% bilan {Le plus court est une \textbf{ligne droite} de $A$ à $\bleu{B'}{.}$} : k=1 .8s
+\fill[blue!12] (-.4,-.14) rectangle (6.3,.14); \draw[blue!50,thick] (-.4,0) -- (6.3,0);
+\draw[orange,very thick] (.6,1.2) -- (\m,0) -- (5.4,2); \draw[blue,very thick,dashed,opacity=\s] (\m,0) -- (5.4,{2-4*\s}); \draw[gray,dotted,thick,opacity=\s] (5.4,2) -- (5.4,-2); \draw[line width=2.6pt,opacity=\k] (.6,1.2) -- (5.4,-1.99);
+\fill (.6,1.2) circle (3pt); \node[above] at (.6,1.25) {$A$}; \fill (5.4,2) circle (3pt); \node[above] at (5.4,2.05) {$B$}; \fill[orange] (\m,0) circle (3.2pt); \node[orange,below left] at (\m,-.1) {$M$}; \fill[blue,opacity=\s] (5.4,{2-4*\s}) circle (3pt); \node[blue,right,opacity=\s] at (5.45,{2-4*\s}) {$B'$};

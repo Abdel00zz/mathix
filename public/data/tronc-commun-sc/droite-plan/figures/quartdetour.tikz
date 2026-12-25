@@ -1,0 +1,9 @@
+%! vue -2.4:4.2 -1.7:3.6
+%! description {Un triangle de pente, avancer de 2 et monter de 1, tourne d’un quart de tour : il devient reculer de 1 et monter de 2}
+% etape {Avancer de $\bleu2$, monter de $\orange1$ : la pente est $\frac{\orange1}{\bleu2}{.}$} : r=0
+% etape {On tourne tout d’un \textbf{quart de tour}.} : r=90 2.4s
+% etape {Maintenant : reculer de $\orange1$, monter de $\bleu2{.}$} : r=90
+% bilan {La nouvelle pente est $-\frac{\bleu2}{\orange1}$ : produit $\frac12\times(-2)=-1{.}$} : r=90
+\draw[gray!45] (-2,-1) grid (4,3); \draw[gray,very thick] (-2,-1) -- (4,2);
+\begin{scope}[rotate={\r}] \draw[very thick] (-1.6,-.8) -- (3.1,1.55); \draw[blue,line width=3pt] (0,0) -- (2,0); \draw[orange,line width=3pt] (2,0) -- (2,1); \end{scope} \fill (0,0) circle (3pt);
+\node[blue] at ({1*cos(\r)+.32*sin(\r)},{1*sin(\r)-.32*cos(\r)}) {$2$}; \node[orange] at ({2.3*cos(\r)-.5*sin(\r)},{2.3*sin(\r)+.5*cos(\r)}) {$1$}; \draw[thick,opacity={\r>89}] (.224,.112) -- (.112,.336) -- (-.112,.224);

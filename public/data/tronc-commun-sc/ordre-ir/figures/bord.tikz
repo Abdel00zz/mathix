@@ -1,0 +1,9 @@
+%! vue -0.6:6.7 -1.1:1.5
+%! description {Un point s’approche du bord exclu d’un intervalle : il reste toujours de la place entre le point et le bord}
+% etape {L’intervalle $\left[1\,;2\right[$ : $2$ est \textbf{refusé}.} : n=0, t=0
+% etape {$\bleu x$ s’approche de $2$ : $1{,}9$, puis $1{,}99$…} : n=1 1.3s | n=2 1.3s
+% etape {Il y a \textbf{toujours} de la place entre $\bleu x$ et $2{.}$} : t=1 1s
+% bilan {On s’approche autant qu’on veut, sans \textbf{jamais} atteindre le bord.} : t=1
+\draw[->,gray] (-.3,0) -- (6.5,0); \draw[blue!60,line width=3pt] (.6,0) -- (5.4,0); \draw[very thick] (.75,.3) -- (.6,.3) -- (.6,-.3) -- (.75,-.3); \draw[orange,very thick] (5.55,.3) -- (5.4,.3) -- (5.4,-.3) -- (5.55,-.3);
+\node[below=4pt] at (.6,-.25) {$1$}; \node[orange,below=4pt] at (5.4,-.25) {$2$}; \fill[blue] ({5.4-3*.5^\n},0) circle (3.4pt); \node[blue,above=3pt,opacity={1-\t}] at ({5.4-3*.5^\n},.1) {$x$};
+\draw[orange,<->,opacity=\t] ({5.4-3*.5^\n},.8) -- (5.4,.8); \node[orange,above,opacity=\t] at (4.9,.85) {un écart};

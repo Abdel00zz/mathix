@@ -1,0 +1,9 @@
+%! vue -0.4:6.6 -1:1.5
+%! description {Une flèche va de b à a sur la droite graduée ; elle change de sens quand a passe de l’autre côté de b}
+% etape {Pour aller de $b$ à $\bleu a$, on ajoute $\bleu{a-b}{.}$} : a=5, t=0 | t=1 1.2s
+% etape {La flèche va vers la droite : $\bleu{a-b}$ est positif et $a>b{.}$} : t=1
+% etape {$a$ passe à gauche de $b$ : la flèche se \textbf{retourne}.} : a=.9 2.8s
+% bilan {Le \textbf{signe} de $a-b$ donne l’ordre.} : a=.9
+\draw[->,thick] (-.2,0) -- (6.4,0); \draw[gray!60,dashed] (3,0) -- (3,.75) (\a,0) -- (\a,.75);
+\draw[blue,line width=2.4pt,->,opacity={(abs(\a-3)>.15)*(\t>.02)}] (3,.75) -- ({3+(\a-3)*\t},.75); \node[blue,above=2pt,opacity=\t] at ({(\a+3)/2},.8) {$a-b$};
+\fill (3,0) circle (3pt); \node[below=3pt] at (3,0) {$b$}; \fill[blue] (\a,0) circle (3pt); \node[blue,below=3pt] at (\a,0) {$a$};

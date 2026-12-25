@@ -1,0 +1,9 @@
+%! vue -0.3:7.6 -1.7:2.5
+%! description {234 représenté par deux plaques de cent, trois barres de dix et quatre unités ; une case orange est mise à part dans chaque pièce}
+% etape {$234$ : deux centaines, trois dizaines, quatre unités.} : s=0, g=0
+% etape {$100=99+\orange1$ et $10=9+\orange1$ : on détache une case.} : s=1 1.4s
+% etape {Le \bleu{bleu} se partage toujours par $9{.}$ Il reste l’\orange{orange}.} : g=1 1.8s
+% bilan {$\orange{2+3+4=9}$ : la \textbf{somme des chiffres} décide.} : g=1
+\foreach \k in {0,1} { \fill[blue!22] ({2.3*\k},.2) rectangle ({2.3*\k+2},2.2); \draw[blue!60] ({2.3*\k},.2) grid[step=.2] ({2.3*\k+2},2.2); \fill[white,opacity=\s] ({2.3*\k+1.79},1.99) rectangle ({2.3*\k+2.05},2.25); }
+\foreach \k in {0,1,2} { \fill[blue!22] ({4.7+.4*\k},.2) rectangle ({4.9+.4*\k},2.2); \draw[blue!60] ({4.7+.4*\k},.2) grid[step=.2] ({4.9+.4*\k},2.2); \fill[white,opacity=\s] ({4.67+.4*\k},1.99) rectangle ({4.93+.4*\k},2.25); }
+\foreach \x/\y/\k in {1.8/2/0,4.1/2/1,4.7/2/2,5.1/2/3,5.5/2/4,6.2/.2/5,6.2/.6/6,6.2/1/7,6.2/1.4/8} { \fill[orange,opacity={max(\s,\k>4)}] ({va(\x,1.4+.42*\k,\g)},{va(\y,-1.1,\g)}) rectangle ({va(\x,1.4+.42*\k,\g)+.2+.1*\g},{va(\y,-1.1,\g)+.2+.1*\g}); }

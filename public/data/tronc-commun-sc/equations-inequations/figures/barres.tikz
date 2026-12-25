@@ -1,0 +1,8 @@
+%! vue -1:6.5 -1:2.4
+%! description {Deux barres : x et y ; leur différence est 4, leur somme 10 ; on enlève la différence pour obtenir deux barres égales}
+% etape {La somme vaut $10$ et $\bleu x$ dépasse $\orange y$ de $4{.}$} : d=0, e=0
+% etape {On enlève le dépassement : le total devient $10-4=6{.}$} : d=1 1.2s
+% etape {Deux barres \textbf{égales} : chacune vaut $6\div2=3{.}$} : e=1 1s
+% bilan {$\orange y=3$, puis $\bleu x=3+4=7{.}$} : d=.35 1s
+\draw[thick,fill=blue!25] (0,1) rectangle (2.4,1.7); \begin{scope}[opacity={1-.8*\d}] \draw[thick,fill=blue!10] (2.4,1) rectangle (5.6,1.7); \node at (4,1.35) {$4$}; \end{scope}
+\draw[thick,fill=orange!35] (0,0) rectangle (2.4,.7); \draw[gray,dashed] (2.4,-.25) -- (2.4,1.95); \node[blue,left] at (-.05,1.35) {$x$}; \node[orange,left] at (-.05,.35) {$y$}; \node[opacity=\e] at (1.2,1.35) {$3$}; \node[opacity=\e] at (1.2,.35) {$3$};

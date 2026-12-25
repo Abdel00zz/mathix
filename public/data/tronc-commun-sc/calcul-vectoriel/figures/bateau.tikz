@@ -1,0 +1,9 @@
+%! vue -0.6:6.2 -0.7:3.9
+%! description {Un bateau traverse une rivière ; le courant le pousse vers la droite pendant qu’il avance, et il suit la diagonale}
+% etape {Sans courant, le bateau traverse \bleu{tout droit}.} : t=0, c=0 | t=1 1.8s
+% etape {Moteur coupé, le \orange{courant} l’emporte sur le côté.} : t=0 .3s, c=.001 .3s | c=1 1.8s
+% etape {Les deux \textbf{ensemble} : le bateau suit la diagonale.} : c=0 .3s, d=0 | t=1 2.4s, c=1 2.4s, d=1 2.4s
+% bilan {Le vrai déplacement est la \textbf{somme} des deux flèches.} : d=1
+\fill[blue!9] (-.5,0) rectangle (6,3); \draw[gray,thick] (-.5,0) -- (6,0) (-.5,3) -- (6,3); \foreach \y in {.6,1.5,2.4} { \draw[blue!35,->] (4.6,\y) -- (5.6,\y); }
+\draw[blue,line width=2.2pt,->,opacity={max(\t>.05,\d>.02)}] (.8,0) -- (.8,{3*max(\t,.06)}); \draw[orange,line width=2.2pt,->,opacity={(\c>.05)*(\d<.02)+(\d>.02)}] ({.8},{3*\t*(\d>.02)}) -- ({.8+3*max(\c,.06)},{3*\t*(\d>.02)}); \draw[line width=2.6pt,->,opacity={\d>.05}] (.8,0) -- ({.8+3*max(\d,.06)},{3*max(\d,.06)});
+\begin{scope}[shift={({.8+3*\c},{3*\t})}] \draw[thick,fill=white] (0,.32) .. controls (.22,.1) .. (.17,-.26) -- (-.17,-.26) .. controls (-.22,.1) .. (0,.32); \end{scope}

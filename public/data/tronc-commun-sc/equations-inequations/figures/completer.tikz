@@ -1,0 +1,10 @@
+%! vue -0.9:6.3 -0.6:4.1
+%! description {Le carré d’Al-Khwarizmi : un rectangle de largeur 10 est coupé en deux, une moitié passe dessous, et il manque un petit carré de côté 5}
+% etape {$x^2+10x=39$ : un \bleu{carré} et un \orange{rectangle}.} : m=0, c=0
+% etape {On coupe le rectangle en deux. Une moitié passe dessous.} : m=1 2.4s
+% etape {Il manque un coin : $5\times5=25{.}$ On l’ajoute aux deux membres.} : c=1 1.2s
+% bilan {Grand carré : $39+25=64=8^2{,}$ donc $x+5=\textbf{8}{.}$} : c=1
+\draw[thick,fill=blue!22] (0,2.25) rectangle (1.35,3.6); \node at (.675,2.925) {$\bleu{x^2}$}; \draw[thick,fill=orange!35] (1.35,2.25) rectangle (3.6,3.6); \node[opacity=\m] at (2.475,2.925) {$5x$};
+\begin{scope}[shift={({va(4.725,.675,\m)},{va(2.925,1.125,\m)})},rotate={-90*\m}] \draw[thick,fill=orange!35] (-1.125,-.675) rectangle (1.125,.675); \end{scope} \node[opacity=\m] at ({va(4.725,.675,\m)},{va(2.925,1.125,\m)}) {$5x$}; \fill[orange!35,opacity={1-2*\m}] (3.3,2.6) rectangle (3.9,3.25); \node[opacity={1-2*\m}] at (3.6,2.925) {$10x$};
+\draw[gray,dashed,thick,opacity={\m>.98}] (1.35,0) rectangle (3.6,2.25); \fill[gray!28,opacity=\c] (1.35,0) rectangle (3.6,2.25); \node[opacity=\c] at (2.475,1.125) {$25$};
+\node[blue,left] at (0,2.925) {$x$}; \node[blue,above] at (.675,3.6) {$x$}; \node[orange,above,opacity={1-2*\m}] at (3.6,3.6) {$10$}; \node[orange,above,opacity=\m] at (2.475,3.6) {$5$}; \node[orange,left,opacity=\m] at (0,1.125) {$5$};

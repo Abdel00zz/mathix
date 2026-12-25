@@ -1,0 +1,10 @@
+%! vue -3.2:3.2 -0.5:3.6
+%! description {Une feuille est pliée le long d’une droite ; chaque point vient se poser sur son image, et la droite coupe chaque segment en son milieu}
+%! calcule c = cos(180*u)
+% etape {Un dessin à gauche de la droite $\orange{(D)}{.}$} : u=0, m=0
+% etape {On \textbf{plie} la feuille le long de $\orange{(D)}{.}$} : u=1 2.8s
+% etape {On relie $M$ et $\bleu{M'}$ : à la même distance du pli.} : m=1 1.2s
+% bilan {$\orange{(D)}$ passe au milieu de $[MM']$, à angle droit.} : m=1
+\draw[orange,very thick] (0,-.3) -- (0,3.4); \node[orange,right] at (.05,.05) {$(D)$};
+\draw[thick,fill=gray!15] (-2.4,.7) -- (-1,1.1) -- (-.7,2) -- (-1.9,2.7) -- cycle; \draw[blue,very thick,fill=blue!22,fill opacity=.6,opacity={\u>.01}] ({-2.4*\c},.7) -- ({-1*\c},1.1) -- ({-.7*\c},2) -- ({-1.9*\c},2.7) -- cycle;
+\draw[gray,dashed,thick,trace=\m] (-1.9,2.7) -- (1.9,2.7); \draw[thick,opacity=\m] (0,2.5) -- (.2,2.5) -- (.2,2.7) (-1,2.6) -- (-.9,2.8) (.9,2.6) -- (1,2.8); \fill (-1.9,2.7) circle (2.8pt); \node[above] at (-1.9,2.75) {$M$}; \fill[blue,opacity={\u>.98}] (1.9,2.7) circle (2.8pt); \node[blue,above,opacity={\u>.98}] at (1.9,2.75) {$M'$};

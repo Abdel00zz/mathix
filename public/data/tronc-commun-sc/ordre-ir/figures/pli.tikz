@@ -1,0 +1,10 @@
+%! vue -3.7:3.7 -0.9:3.3
+%! description {On replie la droite graduée en zéro : le point −3 vient se poser sur le point 3}
+% etape {$-3$ et $3$ : lequel est le plus \textbf{loin} de $0$ ?} : u=0
+% etape {On replie la droite en $0{.}$} : u=.55 1.6s
+% etape {$-3$ se pose exactement sur $3{.}$} : u=1 1.4s
+% bilan {Ils sont à la \textbf{même} distance de $0$ : $\lvert-3\rvert=\lvert3\rvert=3{.}$} : u=1
+\draw[thick,->] (0,0) -- (3.5,0); \foreach \k in {1,2,3} { \draw ({\k},-.08) -- ({\k},.08); \node[below=2pt] at ({\k},-.02) {$\k$}; } \fill (0,0) circle (2.4pt); \node[below=2pt] at (0,-.02) {$0$};
+\draw[blue,line width=2.6pt,opacity={\u>.98}] (0,0) -- (3,0);
+\begin{scope}[rotate={-180*\u}] \draw[orange,very thick] (0,0) -- (-3.4,0); \foreach \k in {1,2,3} { \draw[orange,thick] ({-\k},-.09) -- ({-\k},.09); } \fill[orange] (-3,0) circle (3.4pt); \end{scope}
+\node[orange] at ({-3.05*cos(180*\u)},{3.05*sin(180*\u)+.42}) {$-3$}; \draw[gray,dashed,->,opacity={(\u>.02)*(\u<.98)}] (-3,0) arc (180:{180-180*\u+4}:3);

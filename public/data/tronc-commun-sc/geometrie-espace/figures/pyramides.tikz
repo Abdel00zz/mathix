@@ -1,0 +1,12 @@
+%! vue -1.1:5.2 -1.6:4.9
+%! description {Un cube s’ouvre en trois pyramides identiques, qui ont le même sommet et chacune une face du cube pour base}
+% etape {Un cube. On choisit un \textbf{sommet} caché, au fond.} : g=0
+% etape {On relie ce sommet aux trois faces visibles.} : l=1 1.2s
+% etape {Le cube s’ouvre en trois morceaux.} : g=.55 2.4s
+% bilan {Trois \textbf{pyramides} identiques remplissent le cube !} : g=.55
+\begin{tikzpicture}[3d view={25}{20},scale=2.1]
+\begin{scope}[opacity=.92] \draw[thick,fill=orange!22] ({1+\g},1,0) -- ({\g},1,0) -- ({1+\g},1,1) -- cycle; \draw[thick,fill=orange!22] ({\g},1,0) -- ({1+\g},0,1) -- ({1+\g},1,1) -- cycle; \draw[thick,fill=orange!22] ({\g},1,0) -- ({1+\g},0,0) -- ({1+\g},0,1) -- cycle; \draw[thick,fill=orange!45] ({1+\g},0,0) -- ({1+\g},1,0) -- ({1+\g},1,1) -- ({1+\g},0,1) -- cycle; \end{scope}
+\begin{scope}[opacity=.92] \draw[thick,fill=gray!14] (0,1,{\g}) -- (0,0,{1+\g}) -- (1,0,{1+\g}) -- cycle; \draw[thick,fill=gray!22] (0,1,{\g}) -- (1,0,{1+\g}) -- (1,1,{1+\g}) -- cycle; \draw[thick,fill=gray!30] (0,0,{1+\g}) -- (1,0,{1+\g}) -- (1,1,{1+\g}) -- (0,1,{1+\g}) -- cycle; \end{scope}
+\begin{scope}[opacity=.92] \draw[thick,fill=blue!16] (0,{1-\g},0) -- (1,{-\g},0) -- (1,{-\g},1) -- cycle; \draw[thick,fill=blue!16] (0,{1-\g},0) -- (0,{-\g},1) -- (1,{-\g},1) -- cycle; \draw[thick,fill=blue!32] (0,{-\g},0) -- (1,{-\g},0) -- (1,{-\g},1) -- (0,{-\g},1) -- cycle; \end{scope}
+\draw[orange,thick,dashed,opacity={\l*(\g<.02)}] (0,1,0) -- (0,0,0) (0,1,0) -- (1,0,0) (0,1,0) -- (1,1,0) (0,1,0) -- (1,0,1) (0,1,0) -- (1,1,1) (0,1,0) -- (0,0,1) (0,1,0) -- (0,1,1); \fill[orange,opacity={\g<.02}] (0,1,0) circle (1.6pt);
+\end{tikzpicture}
