@@ -1,11 +1,11 @@
-// Chaque attendu du programme officiel de 2e bac a son paragraphe, et chaque fiche dit à l'élève
-// ce qu'il doit savoir faire, avec le paragraphe à relire. Carte : doc/programme/2eme-bac.json
+// Chaque attendu du programme officiel a son paragraphe, et chaque fiche dit à l'élève ce qu'il doit
+// savoir faire, avec le paragraphe à relire. Cartes : doc/programme/*.json (2e bac, 1re bac Sc. Math)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const lis = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
-const { classes } = lis('doc/programme/2eme-bac.json');
+const classes = Object.assign({}, ...fs.readdirSync('doc/programme').filter((f) => f.endsWith('.json')).map((f) => lis(`doc/programme/${f}`).classes));
 const express = (classe) => fs.readdirSync(`public/data/${classe}`, { recursive: true }).map(String).filter((f) => /\/revisions\/[^/]+_express\.json$/.test(f));
 /** Tout le texte d'un paragraphe : titres, cours, exercices, corrections. */
 const texte = (v) => (typeof v === 'string' ? v : v && typeof v === 'object' ? Object.values(v).map(texte).join('\n') : '');

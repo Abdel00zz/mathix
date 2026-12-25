@@ -192,6 +192,7 @@ autre éditeur (Vuibert, Hatier, Bordas…), ouvrir le livre avant d'en parler.
 **But.** Tout le programme, rien que le programme.
 
 - **2e bac** : lire la partie du chapitre dans [doc/programme/2eme-bac.json](../programme/2eme-bac.json). Chaque attendu officiel y a son paragraphe.
+- **1re bac Sc. Math** : même chose avec [doc/programme/1ere-bac-sc-math.json](../programme/1ere-bac-sc-math.json).
 - **Autre classe** : prendre le programme officiel de la classe. S'il manque, le demander ; ne pas le deviner.
 
 | Pour chaque attendu, écrire | Exemple |
@@ -853,7 +854,7 @@ Refais la révision express d'un chapitre.
 Classe : <2eme-bac-sc-ex, 2eme-bac-sc-math, …>
 Chapitre : <nom et dossier>
 Exemplaire : <chemin de la fiche, du PDF, ou texte collé>
-Programme : <doc/programme/2eme-bac.json, ou texte officiel>
+Programme : <carte de la classe dans doc/programme/, ou texte officiel>
 
 Lis en entier doc/guides/GUIDE_REVISION_EXPRESS_V2.md, puis FORMAT_EXPRESS.md et les parties 3, 7 et 10
 d'Atelier.md. Suis les huit étapes dans l'ordre et respecte chaque porte de sortie.
