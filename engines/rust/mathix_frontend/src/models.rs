@@ -375,14 +375,21 @@ mod tests {
     #[test]
     fn deserializes_real_exercises_and_national_exams() {
         let root = repo_root();
-        let ex_raw = std::fs::read_to_string(
-            root.join("public/data/2eme-bac-sc-math/suites-numeriques/exercises/ex_01.json"),
+        // Tous les exercices publiés du chapitre : chacun se lit et pose au moins une question.
+        let man: serde_json::Value = parse_json_stripped(
+            &std::fs::read_to_string(root.join("public/data/2eme-bac-sc-math/suites-numeriques/manifest.json")).unwrap(),
         )
         .unwrap();
-        let ex: ExerciseDoc = parse_json_stripped(&ex_raw).unwrap();
-        assert_eq!(ex.id, "ex-suites-numeriques-01");
-        assert_eq!(ex.display_topic(), Some("Suites numeriques"));
-        assert_eq!(ex.question_count(), 3);
+        let paths: Vec<&str> =
+            man["exercises"].as_array().unwrap().iter().map(|e| e["path"].as_str().unwrap()).collect();
+        assert!(paths.len() >= 11, "11 à 29 problèmes par chapitre");
+        for path in &paths {
+            let raw = std::fs::read_to_string(root.join("public").join(path)).unwrap();
+            let ex: ExerciseDoc = parse_json_stripped(&raw).unwrap();
+            assert!(!ex.id.is_empty(), "{path}");
+            assert!(ex.display_topic().is_some_and(|t| !t.is_empty()), "{path}");
+            assert!(ex.question_count() > 0, "{path}");
+        }
 
         let exam_raw = std::fs::read_to_string(
             root.join("public/data/2eme-bac-sc-math/examen/nat_2023_rattrapage.json"),
