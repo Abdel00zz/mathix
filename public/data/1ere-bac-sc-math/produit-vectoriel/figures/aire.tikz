@@ -1,0 +1,17 @@
+% le triangle est la moitié du parallélogramme
+%! vue -2.1:4.6 -1.2:2.9
+%! calcule c = cos(\t)
+%! calcule s = sin(\t)
+% etape {Un triangle $ABC$ dans l’espace.} : t=0 | a=1 1s
+% etape {On copie, puis on fait un demi-tour.} : b=1 0.5s | t=180 2.8s
+% etape {On obtient un parallélogramme.} : d=1 0.6s
+% etape {Son aire est la longueur de $\bleu{\overrightarrow{AB}\wedge\overrightarrow{AC}}{.}$} : n=1 1.2s
+% bilan {Triangle : $\bleu{\frac12\lVert\overrightarrow{AB}\wedge\overrightarrow{AC}\rVert}{.}$} : p=1 0.8s
+\begin{scope}[3d view={20}{32}]
+\fill[orange,opacity={.28*\b}] ({1.75-1.75*\c+.85*\s},{.85-1.75*\s-.85*\c},0) -- ({1.75+.85*\c+.85*\s},{.85+.85*\s-.85*\c},0) -- ({1.75-.85*\c-.85*\s},{.85-.85*\s+.85*\c},0) -- cycle;
+\draw[orange,thick,opacity=\b] ({1.75-1.75*\c+.85*\s},{.85-1.75*\s-.85*\c},0) -- ({1.75+.85*\c+.85*\s},{.85+.85*\s-.85*\c},0) -- ({1.75-.85*\c-.85*\s},{.85-.85*\s+.85*\c},0) -- cycle;
+\filldraw[fill=blue!18,draw=blue,thick,opacity=\a] (0,0,0) -- (2.6,0,0) -- (.9,1.7,0) -- cycle;
+\draw[->,line width=1.5pt,opacity=\a] (0,0,0) -- (2.6,0,0); \draw[->,line width=1.5pt,opacity=\a] (0,0,0) -- (.9,1.7,0);
+\draw[->,blue,line width=2.2pt,trace=\n] (0,0,0) -- (0,0,2.3);
+\node[below left=1pt,opacity=\a] at (0,0,0) {$A$}; \node[below=3pt,opacity=\a] at (2.6,0,0) {$B$}; \node[above left=1pt,opacity=\a] at (.9,1.7,0) {$C$};
+\end{scope}

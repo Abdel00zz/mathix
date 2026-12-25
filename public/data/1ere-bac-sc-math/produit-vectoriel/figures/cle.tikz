@@ -1,0 +1,15 @@
+% une clé : l'angle de la force compte
+%! vue -1.4:5.1 -1.1:2.7
+%! curseur t = 90 [0:180:15] {$\theta$ (degrés)}
+%! calcule f = 100*sin(\t)
+\draw[gray,fill=gray!18,rounded corners=3pt] (.35,-.2) rectangle (3.3,.2);
+\draw[gray,fill=gray!30] (0,0) circle (.62);
+\fill[white] plot[domain=0:360,samples=7] ({.38*cos(\x)},{.38*sin(\x)}); \draw[thick] plot[domain=0:360,samples=7] ({.38*cos(\x)},{.38*sin(\x)});
+\draw[gray,dashed] (3,0) -- (4.7,0);
+\draw[orange,thick] (3.6,0) arc[start angle=0,end angle=\t,radius=.6];
+\draw[->,blue,line width=2pt] (3,0) -- ({3+1.7*cos(\t)},{1.7*sin(\t)});
+\fill (0,0) circle (2pt); \fill (3,0) circle (2.4pt);
+\node[below=12pt] at (0,0) {$B$}; \node[below=7pt] at (3,0) {$A$};
+\node[orange] at ({3+.92*cos(.5*\t)},{.92*sin(.5*\t)}) {$\theta$};
+\node[blue] at ({3+2*cos(\t)},{2*sin(\t)+.12}) {$\vec F$};
+\node at (.6,1.9) {effet : $\num[precision=0]{\f}\,\%$};

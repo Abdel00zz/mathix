@@ -2,10 +2,11 @@
   "format": "express",
   "version": 1,
   "header": {
-    "title": "Le produit vectoriel",
+    "title": "Produit vectoriel",
+    "titleAr": "الجداء المتجهي",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "1BAC SM"
+    "context": "1re bac Sciences mathématiques"
   },
   "accueil": {
     "intro": [
@@ -20,55 +21,77 @@
       "alt": "Aurore polaire en Alaska"
     }
   },
+  "lexique": [
+    {
+      "key": "directe",
+      "term": "Base directe",
+      "arabic": "أساس مباشر",
+      "definition": "Base où le bonhomme d’Ampère voit $\\vec j$ à sa gauche.",
+      "definitionAr": "أساس يرى فيه رجل أمبير المتجهة الثانية على يساره."
+    },
+    {
+      "key": "vectoriel",
+      "term": "Produit vectoriel",
+      "arabic": "الجداء المتجهي",
+      "definition": "Vecteur perpendiculaire à deux vecteurs donnés.",
+      "definitionAr": "متجهة عمودية على متجهتين معلومتين."
+    },
+    {
+      "key": "antisym",
+      "term": "Antisymétrique",
+      "arabic": "تخالفي",
+      "definition": "Qui change de signe quand on échange les deux vecteurs.",
+      "definitionAr": "تتغير إشارته عند تبديل المتجهتين."
+    },
+    {
+      "key": "colineaires",
+      "term": "Colinéaires",
+      "arabic": "مستقيميتان",
+      "definition": "Deux vecteurs dont l’un est un multiple de l’autre.",
+      "definitionAr": "متجهتان إحداهما جداء الأخرى في عدد."
+    },
+    {
+      "key": "normal",
+      "term": "Vecteur normal",
+      "arabic": "متجهة منظمية",
+      "definition": "Vecteur non nul, perpendiculaire au plan.",
+      "definitionAr": "متجهة غير منعدمة عمودية على المستوى."
+    }
+  ],
   "sections": [
     {
       "id": "a",
-      "title": "Orientation de l’espace et définition",
-      "court": "Orientation de l’espace et définition",
+      "court": "Orientation",
+      "title": "Orientation de l’espace",
+      "titleAr": "توجيه الفضاء",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Avant de créer un nouveau vecteur, il faut définir comment l'espace est orienté pour pouvoir décider de son sens exact."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Base directe",
-          "body": [
-            "L'espace est muni d'un repère $(O; \\overrightarrow{i}, \\overrightarrow{j}, \\overrightarrow{k})$.",
-            "On imagine un observateur placé sur l'axe $[Oz)$ qui regarde vers l'axe $[Ox)$.",
+            "Une vis tourne : monte-t-elle ou descend-elle ? Il faut se mettre d’accord sur un sens.",
             {
-              "t": "ul",
-              "items": [
-                "Si l'axe $[Oy)$ se trouve à sa gauche, on dit que la base est \\textbf{directe}.",
-                "Si l'axe $[Oy)$ se trouve à sa droite, la base est \\textbf{indirecte}."
-              ]
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "ampere",
+              "recit": true,
+              "aspect": 1.3333,
+              "legend": "Où est la gauche du bonhomme ?",
+              "alt": "Un bonhomme debout le long de k regarde vers i ; j est à sa gauche, puis passe à sa droite"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Règle de la main droite",
+          "title": "Base directe",
+          "titleAr": "أساس مباشر",
           "body": [
-            "Pour repérer une base directe rapidement, utilisez la règle de la main droite : votre pouce est $\\overrightarrow{i}$, votre index est $\\overrightarrow{j}$ et votre majeur plié indique naturellement la direction de $\\overrightarrow{k}$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Définition géométrique du produit vectoriel",
-          "body": [
-            "Soient $\\overrightarrow{u}$ et $\\overrightarrow{v}$ deux vecteurs de l'espace.",
-            "Le \\textbf{produit vectoriel} de $\\overrightarrow{u}$ et $\\overrightarrow{v}$ est un nouveau vecteur noté $\\overrightarrow{u} \\wedge \\overrightarrow{v}$.",
-            "Si $\\overrightarrow{u}$ et $\\overrightarrow{v}$ sont colinéaires, alors $\\overrightarrow{u} \\wedge \\overrightarrow{v} = \\overrightarrow{0}$.",
-            "S'ils ne sont pas colinéaires, le vecteur $\\overrightarrow{w} = \\overrightarrow{u} \\wedge \\overrightarrow{v}$ vérifie trois conditions :",
+            "La base $(\\vec i\\,;\\vec j\\,;\\vec k)$ est \\terme{directe}{directe} quand le bonhomme voit $\\vec j$ à sa \\blank[t1]{gauche}.",
             {
               "t": "ul",
               "items": [
-                "Il est orthogonal aux deux vecteurs : $\\overrightarrow{w} \\perp \\overrightarrow{u}$ et $\\overrightarrow{w} \\perp \\overrightarrow{v}$",
-                "La base $(\\overrightarrow{u}, \\overrightarrow{v}, \\overrightarrow{w})$ est directe",
-                "Sa norme dépend de l'angle géométrique $\\theta$ entre les vecteurs : $\\displaystyle \\boxed{\\|\\overrightarrow{u} \\wedge \\overrightarrow{v}\\| = \\|\\overrightarrow{u}\\| \\cdot \\|\\overrightarrow{v}\\| \\cdot \\sin \\theta}$"
+                "On tourne dans l’ordre : $(\\vec j\\,;\\vec k\\,;\\vec i)$ et $(\\vec k\\,;\\vec i\\,;\\vec j)$ sont \\blank[t2]{directes}.",
+                "On échange deux vecteurs : l’orientation \\blank[t3]{change}.",
+                "On remplace $\\vec k$ par $-\\vec k$ : la base devient indirecte."
               ]
             }
           ]
@@ -76,40 +99,35 @@
         {
           "type": "application",
           "enonce": [
-            "Calculons \\textbf{la norme} de $\\overrightarrow{u} \\wedge \\overrightarrow{v}$ sachant que $\\|\\overrightarrow{u}\\| = 3$, $\\|\\overrightarrow{v}\\| = 4$ et l'angle est $\\frac{\\pi}{6}$."
+            "$ABCDEFGH$ est un cube et $(\\overrightarrow{AB}\\,;\\overrightarrow{AD}\\,;\\overrightarrow{AE})$ est directe. Étudier l’orientation des bases $(\\overrightarrow{AE}\\,;\\overrightarrow{AB}\\,;\\overrightarrow{AD})$ et $(\\overrightarrow{GF}\\,;\\overrightarrow{AB}\\,;\\overrightarrow{AE})$.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "cube",
+              "aspect": 1.06,
+              "alt": "Un cube ABCDEFGH, la face ABCD en bas, EFGH au-dessus",
+              "caption": "Le cube $ABCDEFGH$",
+              "width": "62%"
+            }
           ],
+          "but": "نقارن مع الأساس المباشر المعطى.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Repérer l’ordre",
               "body": [
-                "On applique la formule trigonométrique de la définition :",
+                "$(\\overrightarrow{AE}\\,;\\overrightarrow{AB}\\,;\\overrightarrow{AD})$ : on a tourné dans l’ordre. Cette base est directe."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Échanger et changer un signe",
+              "body": [
+                "$\\overrightarrow{GF}=\\blank[t4]{-\\overrightarrow{AD}}$. On change un signe et on échange deux vecteurs : deux changements.",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\|\\overrightarrow{u} \\wedge \\overrightarrow{v}\\|",
-                      "=",
-                      "\\|\\overrightarrow{u}\\| \\times \\|\\overrightarrow{v}\\| \\times \\blank[a1]{\\sin\\left(\\frac{\\pi}{6}\\right)}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "3 \\times 4 \\times \\blank[a2]{\\frac{1}{2}}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[a3]{12} \\times \\frac{1}{2}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[a4]{6}"
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "Les deux bases sont directes."
                   ]
                 }
               ]
@@ -120,62 +138,81 @@
     },
     {
       "id": "b",
-      "title": "Propriétés et calcul d’aires",
-      "court": "Propriétés et calcul d’aires",
+      "court": "Définition",
+      "title": "Définition du produit vectoriel",
+      "titleAr": "تعريف الجداء المتجهي",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Le produit vectoriel a des règles de calcul spécifiques. L'une de ses plus belles applications géométriques est de relier directement la norme obtenue à l'aire d'une surface."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Propriétés algébriques",
-          "body": [
-            "Le calcul avec le produit vectoriel est distributif, mais attention à l'ordre des vecteurs :",
+            "Pour desserrer un écrou, on pousse à angle droit. Pousser dans l’axe de la clé ne sert à rien.",
             {
-              "t": "ul",
-              "items": [
-                "\\textbf{Anti-symétrie} : $\\overrightarrow{v} \\wedge \\overrightarrow{u} = -(\\overrightarrow{u} \\wedge \\overrightarrow{v})$",
-                "\\textbf{Vecteur avec lui-même} : $\\overrightarrow{u} \\wedge \\overrightarrow{u} = \\overrightarrow{0}$",
-                "\\textbf{Bilinéarité} : $(\\overrightarrow{u} + \\overrightarrow{v}) \\wedge \\overrightarrow{w} = (\\overrightarrow{u} \\wedge \\overrightarrow{w}) + (\\overrightarrow{v} \\wedge \\overrightarrow{w})$",
-                "\\textbf{Multiplication par un réel} : $(\\lambda\\overrightarrow{u}) \\wedge \\overrightarrow{v} = \\lambda(\\overrightarrow{u} \\wedge \\overrightarrow{v}) = \\overrightarrow{u} \\wedge (\\lambda\\overrightarrow{v})$"
-              ]
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "cle",
+              "aspect": 1.7105,
+              "alt": "Une clé tenue en A tourne un écrou B ; un curseur change l’angle de la force et l’effet s’affiche",
+              "caption": "Réglez $\\theta$ : quand l’effet est-il maximal ?",
+              "width": "88%"
             }
           ]
         },
         {
-          "type": "cadre",
-          "title": "Attention",
+          "type": "idee",
+          "title": "Trois informations",
+          "titleAr": "ثلاث معلومات",
           "body": [
-            "Contrairement au produit usuel, l'ordre compte beaucoup ! Écrire $\\overrightarrow{u} \\wedge \\overrightarrow{v} = \\overrightarrow{v} \\wedge \\overrightarrow{u}$ est une erreur grave qui fausse tout le résultat à cause du signe."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Calculer l’aire d’un triangle ou d’un parallélogramme",
-          "body": [
-            "La norme du produit vectoriel correspond exactement à des aires géométriques.",
-            "\\textbf{Pour un parallélogramme} construit sur trois points non alignés $A$, $B$ et $C$ :",
-            "On calcule la norme directe : $S = \\|\\overrightarrow{AB} \\wedge \\overrightarrow{AC}\\|$.",
-            "\\textbf{Pour le triangle} $ABC$ :",
-            "On calcule la norme et on divise par deux (puisqu'un triangle est la moitié d'un parallélogramme) : $S_{ABC} = \\frac{1}{2}\\|\\overrightarrow{AB} \\wedge \\overrightarrow{AC}\\|$."
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "vectoriel",
+              "recit": true,
+              "aspect": 1.3864,
+              "legend": "Quel vecteur est perpendiculaire aux deux ?",
+              "alt": "Deux vecteurs dans un plan ; un troisième monte, sa longueur suit l’aire du parallélogramme"
+            },
+            "Si $\\vec u$ et $\\vec v$ ne sont pas colinéaires, le \\terme{vectoriel}{produit vectoriel} $\\vec u\\wedge\\vec v$ est le vecteur :",
+            {
+              "t": "ul",
+              "items": [
+                "de direction \\blank[t5]{orthogonale} à $\\vec u$ et à $\\vec v$ ;",
+                "de sens tel que $(\\vec u\\,;\\vec v\\,;\\vec u\\wedge\\vec v)$ est directe ;",
+                "de norme donnée par la formule :"
+              ]
+            },
+            {
+              "t": "eq",
+              "text": "$\\lVert\\vec u\\wedge\\vec v\\rVert=\\lVert\\vec u\\rVert\\,\\lVert\\vec v\\rVert\\,\\blank[t6]{\\sin\\theta}$",
+              "encadre": true
+            },
+            "$\\theta$ est l’angle géométrique des deux vecteurs."
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Vérifions \\textbf{si les points $A$, $B$} et $C$ sont alignés."
+            "$\\lVert\\vec u\\rVert=2$, $\\lVert\\vec v\\rVert=5$ et $\\vec u\\cdot\\vec v=5$. Calculer $\\lVert\\vec u\\wedge\\vec v\\rVert$."
           ],
+          "but": "نحسب جيب التمام ثم الجيب.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Calculer $\\cos\\theta$",
               "body": [
-                "On rappelle que trois points forment un triangle d'aire nulle s'ils sont alignés. Si les points sont sur la même droite, les deux vecteurs $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$ sont forcément $\\blank[b1]{colinéaires}$.",
-                "D'après les propriétés du produit vectoriel, le calcul donne alors $\\overrightarrow{AB} \\wedge \\overrightarrow{AC} = \\blank[b2]{\\overrightarrow{0}}$.",
-                "C'est la condition stricte pour affirmer que les trois points sont $\\blank[b3]{alignés}$."
+                "$\\cos\\theta=\\dfrac5{2\\times5}=\\blank[t7]{\\dfrac12}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Calculer $\\sin\\theta$",
+              "body": [
+                "$\\sin\\theta=\\sqrt{1-\\blank[t8]{\\frac14}}=\\frac{\\sqrt3}2$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\lVert\\vec u\\wedge\\vec v\\rVert=10\\times\\dfrac{\\sqrt3}2=5\\sqrt3$"
+                  ]
+                }
               ]
             }
           ]
@@ -184,62 +221,76 @@
     },
     {
       "id": "c",
-      "title": "Expression analytique",
-      "court": "Expression analytique",
+      "court": "Propriétés",
+      "title": "Propriétés du produit vectoriel",
+      "titleAr": "خاصيات الجداء المتجهي",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Dessiner les angles n'est pas toujours pratique. En travaillant avec les coordonnées dans une base orthonormée directe, on peut calculer le produit vectoriel facilement de façon purement algébrique."
+            "Avec les nombres, l’ordre ne compte pas : $2\\times3=3\\times2$. Ici, l’ordre change tout.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "antisym",
+              "recit": true,
+              "aspect": 1.16,
+              "legend": "Que se passe-t-il si on échange ?",
+              "alt": "Le vecteur monte de u vers v ; on échange l’ordre et il descend"
+            }
           ]
         },
         {
-          "type": "cadre",
-          "title": "Méthode : Calculer les coordonnées du produit vectoriel",
+          "type": "idee",
+          "title": "Règles de calcul",
+          "titleAr": "قواعد الحساب",
           "body": [
-            "Soient $\\overrightarrow{u}(x; y; z)$ et $\\overrightarrow{v}(x'; y'; z')$. On utilise des petits déterminants extraits de taille $2 \\times 2$.",
             {
               "t": "ul",
               "items": [
-                "Pour l'abscisse (sur $\\overrightarrow{i}$) : cacher la 1ère ligne et calculer $\\begin{vmatrix} y & y' \\\\ z & z' \\end{vmatrix}$",
-                "Pour l'ordonnée (sur $\\overrightarrow{j}$) : cacher la 2ème ligne, calculer $\\begin{vmatrix} x & x' \\\\ z & z' \\end{vmatrix}$ et \\textbf{ajouter un signe moins} devant.",
-                "Pour la cote (sur $\\overrightarrow{k}$) : cacher la 3ème ligne et calculer $\\begin{vmatrix} x & x' \\\\ y & y' \\end{vmatrix}$"
+                "\\terme{antisym}{Antisymétrie} : $\\vec v\\wedge\\vec u=\\blank[t9]{-}\\,\\vec u\\wedge\\vec v$",
+                "$(k\\vec u)\\wedge\\vec v=k(\\vec u\\wedge\\vec v)$",
+                "$\\vec u\\wedge(\\vec v+\\vec w)=\\vec u\\wedge\\vec v+\\blank[t10]{\\vec u\\wedge\\vec w}$"
               ]
             }
           ]
         },
         {
+          "type": "idee",
+          "title": "Produit nul",
+          "titleAr": "جداء منعدم",
+          "body": [
+            {
+              "t": "eq",
+              "text": "$\\vec u\\wedge\\vec v=\\vec0\\iff\\vec u\\text{ et }\\vec v\\text{ colinéaires}$",
+              "encadre": true
+            },
+            "$A$, $B$ et $C$ sont \\blank[t11]{alignés} quand $\\overrightarrow{AB}\\wedge\\overrightarrow{AC}=\\vec0$. Pour tout vecteur, $\\vec u\\wedge\\vec u=\\vec0$."
+          ]
+        },
+        {
           "type": "application",
           "enonce": [
-            "Calculons les coordonnées de $\\overrightarrow{u} \\wedge \\overrightarrow{v}$ sachant que $\\overrightarrow{u}(1; 1; 1)$ et $\\overrightarrow{v}(2; 1; 2)$."
+            "Simplifier $(\\vec u+\\vec v)\\wedge(\\vec u-\\vec v)$."
           ],
+          "but": "ننشر مع احترام الترتيب.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Développer",
               "body": [
-                "On applique la technique des déterminants par ligne :",
+                "$\\vec u\\wedge\\vec u-\\vec u\\wedge\\vec v+\\blank[t12]{\\vec v\\wedge\\vec u}-\\vec v\\wedge\\vec v$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Enlever les produits nuls",
+              "body": [
+                "Il reste $-\\vec u\\wedge\\vec v+\\vec v\\wedge\\vec u$. On échange l’ordre du second terme : son signe \\blank[t13]{change}.",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\overrightarrow{u} \\wedge \\overrightarrow{v}",
-                      "=",
-                      "\\left( (1 \\times 2) - (1 \\times 1) \\right)\\overrightarrow{i} - \\left( (1 \\times 2) - (1 \\times 2) \\right)\\overrightarrow{j} + \\left( (1 \\times 1) - (1 \\times 2) \\right)\\overrightarrow{k}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[c1]{1}\\overrightarrow{i} - \\blank[c2]{0}\\overrightarrow{j} + (\\blank[c3]{-1})\\overrightarrow{k}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[c4]{\\overrightarrow{i} - \\overrightarrow{k}}"
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "$(\\vec u+\\vec v)\\wedge(\\vec u-\\vec v)=-2\\,\\vec u\\wedge\\vec v$"
                   ]
                 }
               ]
@@ -250,77 +301,374 @@
     },
     {
       "id": "d",
-      "title": "Applications : intersection et distance",
-      "court": "Applications : intersection et distance",
+      "court": "Calcul",
+      "title": "Expression analytique",
+      "titleAr": "الصيغة التحليلية",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Le produit vectoriel révèle tout son potentiel dans la résolution de problèmes géométriques dans l'espace, que ce soit pour trouver l'intersection de deux plans ou calculer la distance jusqu'à une droite."
+            "Pas besoin de mesurer un angle. Six produits et trois soustractions suffisent.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "colonnes",
+              "recit": true,
+              "aspect": 1.2766,
+              "legend": "Comment calculer sans se tromper ?",
+              "alt": "Deux colonnes de nombres ; une fenêtre descend et donne les trois coordonnées"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Trois coordonnées",
+          "titleAr": "ثلاث إحداثيات",
+          "body": [
+            "Dans une base orthonormée directe, avec $\\vec u(x\\,;y\\,;z)$ et $\\vec v(x'\\,;y'\\,;z')$ :",
+            {
+              "t": "eq",
+              "text": "$\\vec u\\wedge\\vec v\\ \\begin{pmatrix}yz'-zy'\\\\zx'-xz'\\\\\\blank[t14]{xy'-yx'}\\end{pmatrix}$",
+              "encadre": true
+            }
           ]
         },
         {
           "type": "cadre",
-          "title": "Méthode : Déterminer l’intersection de deux plans",
+          "title": "Méthode : vérifier le résultat",
+          "titleAr": "التحقق من النتيجة",
           "body": [
-            "Objectif : Trouver le vecteur directeur de la droite d'intersection entre deux plans sécants $(P)$ et $(Q)$.",
-            {
-              "t": "ul",
-              "items": [
-                "Déterminer le vecteur normal $\\overrightarrow{n}$ du plan $(P)$ et le vecteur normal $\\overrightarrow{m}$ du plan $(Q)$.",
-                "S'assurer qu'ils ne sont pas colinéaires pour confirmer que les plans se coupent bien.",
-                "Calculer analytiquement le produit vectoriel $\\overrightarrow{n} \\wedge \\overrightarrow{m}$."
-              ]
-            },
-            "\\textbf{Résultat} : Le vecteur obtenu est exactement le vecteur directeur de la droite d'intersection $\\Delta$."
+            "On pose $\\vec w=\\vec u\\wedge\\vec v$. On contrôle que $\\vec u\\cdot\\vec w=\\blank[t15]{0}$ et $\\vec v\\cdot\\vec w=0$."
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Déterminons la direction de l'\\textbf{intersection} des plans $(P)$ et $(Q)$."
+            "Calculer $\\vec u\\wedge\\vec v$ avec $\\vec u(1\\,;-2\\,;3)$ et $\\vec v(3\\,;1\\,;-1)$. Vérifier."
           ],
+          "but": "نكتب العمودين ثم نحسب ثلاث محددات.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Calculer les trois nombres",
               "body": [
-                "Le plan $(P)$ possède le vecteur normal $\\overrightarrow{n}(1; 0; 0)$ et $(Q)$ a pour vecteur normal $\\overrightarrow{m}(0; 1; 0)$. Puisqu'ils ne sont pas colinéaires, on sait que les plans se $\\blank[d1]{coupent}$ selon une droite.",
-                "On cherche le vecteur directeur en calculant $\\overrightarrow{n} \\wedge \\overrightarrow{m}$. Ces vecteurs correspondent à $\\overrightarrow{i}$ et $\\overrightarrow{j}$ dans la base. Le produit de base $\\overrightarrow{i} \\wedge \\overrightarrow{j}$ donne directement $\\blank[d2]{\\overrightarrow{k}}$.",
-                "La droite d'intersection est donc dirigée par $\\blank[d3]{\\overrightarrow{k}}$."
+                {
+                  "t": "ul",
+                  "items": [
+                    "$(-2)\\times(-1)-3\\times1=\\blank[t16]{-1}$",
+                    "$3\\times3-1\\times(-1)=\\blank[t17]{10}$",
+                    "$1\\times1-(-2)\\times3=\\blank[t18]{7}$"
+                  ]
+                }
               ]
+            },
+            {
+              "q": 0,
+              "titre": "Vérifier avec $\\vec u$ et $\\vec v$",
+              "body": [
+                "$-1-20+21=0$ et $-3+10-7=0$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\vec u\\wedge\\vec v\\,(-1\\,;10\\,;7)$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "court": "Aire",
+      "title": "Aire d’un triangle",
+      "titleAr": "مساحة مثلث",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Un toit triangulaire est penché. Comment trouver sa surface sans monter dessus ?",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "aire",
+              "recit": true,
+              "aspect": 1.6341,
+              "legend": "Quelle part du parallélogramme ?",
+              "alt": "Un triangle ABC, sa copie fait un demi-tour et complète un parallélogramme ; le vecteur AB vectoriel AC se dresse"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Distance d’un point à une droite",
+          "title": "La formule",
+          "titleAr": "الصيغة",
           "body": [
-            "Soit une droite $(D)$ de l'espace passant par un point $A$ et dirigée par le vecteur $\\overrightarrow{u}$.",
-            "Pour tout point $M$ de l'espace, la distance entre $M$ et la droite $(D)$ est donnée par :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{d(M; (D)) = \\frac{\\|\\overrightarrow{u} \\wedge \\overrightarrow{AM}\\|}{\\|\\overrightarrow{u}\\|}}$"
+              "text": "$\\text{Aire}(ABC)=\\blank[t19]{\\dfrac12}\\left\\lVert\\overrightarrow{AB}\\wedge\\overrightarrow{AC}\\right\\rVert$",
+              "encadre": true
+            },
+            "L’aire du parallélogramme $ABDC$ vaut $\\lVert\\overrightarrow{AB}\\wedge\\overrightarrow{AC}\\rVert$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On donne $A(1\\,;0\\,;1)$, $B(2\\,;2\\,;3)$ et $C(3\\,;1\\,;-1)$. Calculer l’aire du triangle $ABC$."
+          ],
+          "but": "نحسب الجداء المتجهي ثم منظمه.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Calculer deux vecteurs",
+              "body": [
+                "$\\overrightarrow{AB}(1\\,;2\\,;2)$ et $\\overrightarrow{AC}(2\\,;1\\,;\\blank[t20]{-2})$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Calculer le produit vectoriel",
+              "body": [
+                "$\\overrightarrow{AB}\\wedge\\overrightarrow{AC}\\,(-6\\,;6\\,;\\blank[t21]{-3})$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Calculer sa norme",
+              "body": [
+                "$\\sqrt{36+36+9}=\\blank[t22]{9}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\text{Aire}(ABC)=\\dfrac92$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "court": "Plan",
+      "title": "Plan passant par trois points",
+      "titleAr": "مستوى يمر من ثلاث نقط",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Un trépied ne bascule jamais. Trois points non alignés fixent un seul plan.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "normaltrois",
+              "recit": true,
+              "aspect": 1.4667,
+              "legend": "Comment fabriquer un vecteur normal ?",
+              "alt": "Trois points A, B, C ; le vecteur AB vectoriel AC se dresse, perpendiculaire au plan"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Le vecteur normal est offert",
+          "titleAr": "المتجهة المنظمية جاهزة",
+          "body": [
+            "Si $A$, $B$ et $C$ ne sont pas \\blank[t23]{alignés}, $\\overrightarrow{AB}\\wedge\\overrightarrow{AC}$ est un \\terme{normal}{vecteur normal} au plan :",
+            {
+              "t": "eq",
+              "text": "$M\\in(ABC)\\iff\\overrightarrow{AM}\\cdot(\\overrightarrow{AB}\\wedge\\overrightarrow{AC})=\\blank[t24]{0}$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Calculons la \\mot{distance}{distance} du point $M$ à la droite $D(A; \\overrightarrow{u})$."
+            "On garde $A(1\\,;0\\,;1)$, $B(2\\,;2\\,;3)$ et $C(3\\,;1\\,;-1)$, avec $\\overrightarrow{AB}\\wedge\\overrightarrow{AC}\\,(-6\\,;6\\,;-3)$. \\mot{determiner}{Déterminer} une équation du plan $(ABC)$."
           ],
+          "but": "نبسط المتجهة المنظمية أولا.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Simplifier le vecteur normal",
               "body": [
-                "On connait la norme du vecteur directeur $\\|\\overrightarrow{u}\\| = 2$. On a déjà calculé le produit vectoriel $\\overrightarrow{u} \\wedge \\overrightarrow{AM}$ dont les coordonnées trouvées sont $(0; 3; 4)$.",
-                "On calcule d'abord la norme au numérateur : $\\sqrt{0^2 + 3^2 + 4^2} = \\sqrt{\\blank[d4]{25}} = \\blank[d5]{5}$.",
-                "On remplace ensuite dans la formule globale : on divise le numérateur par la norme de $\\overrightarrow{u}$ qui vaut $\\blank[d6]{2}$.",
-                "La distance finale est donc égale à $\\blank[d7]{\\frac{5}{2}}$."
+                "$(-6\\,;6\\,;-3)=-3\\,(2\\,;\\blank[t25]{-2}\\,;1)$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Utiliser le point $A$",
+              "body": [
+                "$2x-2y+z+d=0$ avec $2-0+1+d=0$, donc $d=\\blank[t26]{-3}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Contrôler avec $B$ et $C$",
+              "body": [
+                "$4-4+3-3=0$ et $6-2-1-3=0$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$(ABC):2x-2y+z-3=0$"
+                  ]
+                }
               ]
             }
           ]
         }
+      ]
+    },
+    {
+      "id": "g",
+      "court": "Distance",
+      "title": "Distance d’un point à une droite",
+      "titleAr": "مسافة نقطة عن مستقيم",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Une aire divisée par une base donne une hauteur. Cette hauteur est la distance cherchée.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "glisse",
+              "recit": true,
+              "aspect": 1.7073,
+              "legend": "Pourquoi diviser une aire ?",
+              "alt": "Un parallélogramme est découpé puis recomposé en rectangle de même aire ; sa hauteur est la distance"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "La formule",
+          "titleAr": "الصيغة",
+          "body": [
+            "$\\mathcal D$ passe par $A$, de vecteur directeur $\\vec u$ :",
+            {
+              "t": "eq",
+              "text": "$d(M\\,;\\mathcal D)=\\dfrac{\\lVert\\overrightarrow{AM}\\wedge\\vec u\\rVert}{\\blank[t27]{\\lVert\\vec u\\rVert}}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Calculer la distance de $M(-1\\,;0\\,;1)$ à la droite $\\mathcal D:\\begin{cases}x=1+2t\\\\y=-1-t\\\\z=2t\\end{cases}$"
+          ],
+          "but": "نقرأ نقطة ومتجهة موجهة للمستقيم.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Lire un point et un vecteur",
+              "body": [
+                "$A(1\\,;-1\\,;0)$ et $\\vec u(2\\,;\\blank[t28]{-1}\\,;2)$, donc $\\overrightarrow{AM}(-2\\,;1\\,;1)$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Calculer $\\overrightarrow{AM}\\wedge\\vec u$",
+              "body": [
+                "On trouve $(3\\,;\\blank[t29]{6}\\,;0)$, de norme $3\\sqrt5$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Diviser par $\\lVert\\vec u\\rVert$",
+              "body": [
+                "$\\lVert\\vec u\\rVert=\\sqrt{4+1+4}=\\blank[t30]{3}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$d(M\\,;\\mathcal D)=\\sqrt5$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "court": "Intersection",
+      "title": "Intersection de deux plans",
+      "titleAr": "تقاطع مستويين",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Un livre ouvert : les deux pages se coupent le long de la reliure. Quelle est sa direction ?",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "plans",
+              "recit": true,
+              "aspect": 1.3922,
+              "legend": "Quelle direction est dans les deux plans ?",
+              "alt": "Deux plans sécants et leurs vecteurs normaux ; la droite commune est dirigée par leur produit vectoriel"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Vecteur directeur",
+          "titleAr": "متجهة موجهة",
+          "body": [
+            "$\\mathcal P$ et $\\mathcal P'$ ont pour vecteurs normaux $\\vec n$ et $\\vec n'$. S’ils sont sécants, la droite $\\mathcal P\\cap\\mathcal P'$ est dirigée par :",
+            {
+              "t": "eq",
+              "text": "$\\vec u=\\vec n\\blank[t31]{\\wedge}\\vec n'$",
+              "encadre": true
+            },
+            "Il manque un point : on choisit $z=0$ et on résout, si c’est possible."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Déterminer l’intersection des plans $\\mathcal P:x-y+2z+1=0$ et $\\mathcal P':2x+y-z+2=0$."
+          ],
+          "but": "متجهة موجهة ثم نقطة.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Trouver la direction",
+              "body": [
+                "$\\vec n(1\\,;-1\\,;2)$ et $\\vec n'(2\\,;1\\,;-1)$ : $\\vec n\\wedge\\vec n'\\,(-1\\,;\\blank[t32]{5}\\,;3)$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Trouver un point",
+              "body": [
+                "Avec $z=0$ : $x-y=-1$ et $2x+y=-2$, donc $x=\\blank[t33]{-1}$ et $y=0$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\begin{cases}x=-1-t\\\\y=5t\\\\z=3t\\end{cases}\\quad(t\\in\\mathbb R)$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "bilan": [
+        "Je sais reconnaître une base directe. \\voir{a}",
+        "Je sais donner la direction, le sens et la norme de $\\vec u\\wedge\\vec v$. \\voir{b}",
+        "Je sais développer un produit vectoriel sans changer l’ordre. \\voir{c}",
+        "Je sais calculer les coordonnées et les vérifier. \\voir{d}",
+        "Je sais calculer l’aire d’un triangle de l’espace. \\voir{e}",
+        "Je sais écrire l’équation d’un plan passant par trois points. \\voir{f}",
+        "Je sais calculer la distance d’un point à une droite. \\voir{g}",
+        "Je sais trouver la droite commune à deux plans. \\voir{h}"
       ]
     }
   ]

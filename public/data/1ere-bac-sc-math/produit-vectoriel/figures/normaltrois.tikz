@@ -1,0 +1,14 @@
+% trois points donnent un vecteur normal
+%! vue -3.1:3.5 -1.5:3
+% etape {Trois points non alignés.} : t=60 | a=1 0.9s
+% etape {Deux vecteurs du plan.} : u=1 0.9s | v=1 0.9s
+% etape {$\bleu{\overrightarrow{AB}\wedge\overrightarrow{AC}}$ est perpendiculaire aux deux.} : n=1 1.3s | c=1 0.4s | t=24 2.2s
+% bilan {C’est un vecteur \bleu{normal} au plan $(ABC){.}$} : p=1 1.1s
+\begin{scope}[3d view={\t}{22}]
+\draw[blue!60,fill=blue!9,opacity=\p] (-2.1,-1.6,0) -- (2.7,-1.6,0) -- (2.7,2.1,0) -- (-2.1,2.1,0) -- cycle;
+\draw[->,line width=1.6pt,trace=\u] (-.6,-.5,0) -- (1.9,-.7,0); \draw[->,line width=1.6pt,trace=\v] (-.6,-.5,0) -- (.6,1.4,0);
+\draw[->,blue,line width=2.1pt,trace=\n] (-.6,-.5,0) -- (-.6,-.5,2.3);
+\draw[opacity=\c] (-.28,-.526,0) -- (-.28,-.526,.32) -- (-.6,-.5,.32) (-.43,-.23,0) -- (-.43,-.23,.32) -- (-.6,-.5,.32);
+\foreach \x/\y in {-.6/-.5,1.9/-.7,.6/1.4} \fill[opacity=\a] (\x,\y,0) circle (2.4pt);
+\node[left=4pt,opacity=\a] at (-.6,-.5,0) {$A$}; \node[below=3pt,opacity=\a] at (1.9,-.7,0) {$B$}; \node[above right=1pt,opacity=\a] at (.6,1.4,0) {$C$};
+\end{scope}

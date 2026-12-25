@@ -1,0 +1,20 @@
+% changer l'ordre retourne le vecteur
+%! vue -2.2:3.6 -2.5:2.5
+%! calcule up = max(0,\w)
+%! calcule dn = max(0,-\w)
+% etape {De $\vec u$ vers $\vec v{,}$ la vis monte.} : w=0.02 | u=1 0.7s | v=1 0.7s | r=1 1s | w=1.7 1.5s | h=1 0.4s
+% etape {On échange l’ordre : de $\vec v$ vers $\vec u{.}$} : h=0 0.3s | r=0 0.6s | s=1 1.1s
+% etape {La vis descend.} : w=-1.7 2.4s | d=1 0.4s
+% bilan {$\orange{\vec v\wedge\vec u}=-(\bleu{\vec u\wedge\vec v}){.}$} : g=1 0.9s | h=1 0.5s
+\begin{scope}[3d view={24}{22}]
+\draw[->,orange,line width=2.2pt,opacity={min(1,8*\dn)}] (0,0,0) -- (0,0,{min(-0.02,\w)});
+\draw[gray,fill=gray!14,opacity=.72] (-1.5,-1.4,0) -- (3,-1.4,0) -- (3,2,0) -- (-1.5,2,0) -- cycle;
+\draw[->,line width=1.8pt,trace=\u] (0,0,0) -- (1.9,0,0); \draw[->,line width=1.8pt,trace=\v] (0,0,0) -- (.8,1.4,0);
+\draw[->,blue,thick,trace=\r] plot[domain=0:58,samples=24] ({.8*cos(\x)},{.8*sin(\x)},0);
+\draw[->,orange,thick,trace=\s] plot[domain=60:2,samples=24] ({.8*cos(\x)},{.8*sin(\x)},0);
+\draw[->,blue,line width=2.2pt,opacity={min(1,8*\up)}] (0,0,0) -- (0,0,{max(.02,\w)});
+\draw[->,blue,line width=2.2pt,opacity={.45*\g}] (0,0,0) -- (0,0,1.7);
+\fill (0,0,0) circle (2.2pt);
+\node[below=3pt,opacity=\u] at (1.8,0,0) {$\vec u$}; \node[above right=1pt,opacity=\v] at (.8,1.4,0) {$\vec v$};
+\node[blue,left=4pt,opacity=\h] at (0,0,1.4) {$\vec u\wedge\vec v$}; \node[orange,left=4pt,opacity=\d] at (0,0,-1.4) {$\vec v\wedge\vec u$};
+\end{scope}

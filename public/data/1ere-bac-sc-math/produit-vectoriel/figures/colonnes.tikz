@@ -1,0 +1,17 @@
+% calculer les trois coordonnées avec une fenêtre qui descend
+%! vue -1.1:4.9 -3.7:1
+%! calcule a = -.75*\p
+%! calcule b = -.75*\p-.75
+% etape {On recopie les deux premières lignes.} : p=1 | t=1 0.8s | r=1 1s
+% etape {Lignes 2 et 3 : $\bleu{1\times2}-\orange{0\times3}=2{.}$} : f=1 0.8s | x=1 0.7s
+% etape {On descend : $\bleu{0\times1}-\orange{2\times2}=-4{.}$} : p=2 1.4s | y=1 0.7s
+% etape {Encore : $\bleu{2\times3}-\orange{1\times1}=5{.}$} : p=3 1.4s | z=1 0.7s
+% bilan {$\vec u\wedge\vec v$ a pour coordonnées $(2\,;-4\,;5){.}$} : f=0 0.4s | q=1 0.8s
+\filldraw[fill=yellow!25,draw=gray,opacity=\f] (-.45,{\a+.36}) rectangle (1.65,{\b-.36});
+\draw[blue,line width=1.6pt,opacity=\f] (.2,{\a-.13}) -- (1,{\b+.13}); \draw[orange,line width=1.6pt,opacity=\f] (.2,{\b+.13}) -- (1,{\a-.13});
+\foreach \y/\m/\n in {0/2/1,1/1/3,2/0/2} { \node[opacity=\t] at (0,{-.75*\y}) {$\m$}; \node[opacity=\t] at (1.2,{-.75*\y}) {$\n$}; }
+\foreach \y/\m/\n in {3/2/1,4/1/3} { \node[gray,opacity=\r] at (0,{-.75*\y}) {$\m$}; \node[gray,opacity=\r] at (1.2,{-.75*\y}) {$\n$}; }
+\draw[gray,dashed,opacity=\r] (-.5,-1.88) -- (1.7,-1.88);
+\node[opacity=\t] at (0,.65) {$\vec u$}; \node[opacity=\t] at (1.2,.65) {$\vec v$}; \node[opacity=\t] at (3.7,.65) {$\vec u\wedge\vec v$};
+\draw[->,gray,opacity=\t] (2.1,-.75) -- (2.8,-.75);
+\node[blue,opacity=\x,pulse=\q] at (3.7,0) {$2$}; \node[blue,opacity=\y,pulse=\q] at (3.7,-.75) {$-4$}; \node[blue,opacity=\z,pulse=\q] at (3.7,-1.5) {$5$};
