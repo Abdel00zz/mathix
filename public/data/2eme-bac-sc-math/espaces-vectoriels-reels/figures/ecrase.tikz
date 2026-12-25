@@ -1,0 +1,8 @@
+%! vue -0.7:6.4 -0.6:4
+%! description {Le parallélogramme construit sur deux vecteurs s’aplatit quand ils deviennent colinéaires ; son aire est le déterminant}
+% etape {$\bleu{u}$ et $\orange{v}$ dessinent un parallélogramme.} : a=62
+% etape {On tourne $\orange{v}$ vers $\bleu{u}$ : l’aire diminue.} : a=30 2s
+% etape {Ils sont alignés : l’aire est \textbf{nulle}.} : a=9.46 1.8s
+% bilan {Déterminant \textbf{non nul} : deux vraies directions, donc une base.} : a=62 2.2s
+\draw[gray!55] (-.5,0) -- (6.2,0) (0,-.4) -- (0,3.8); \fill[blue!14] (0,0) -- (3,.5) -- ({3+3*cos(\a)},{.5+3*sin(\a)}) -- ({3*cos(\a)},{3*sin(\a)}) -- cycle; \draw[gray,dashed] (3,.5) -- ({3+3*cos(\a)},{.5+3*sin(\a)}) -- ({3*cos(\a)},{3*sin(\a)});
+\draw[blue,line width=2.2pt,->] (0,0) -- (3,.5); \draw[orange,line width=2.2pt,->] (0,0) -- ({3*cos(\a)},{3*sin(\a)}); \fill (0,0) circle (2.4pt); \node[blue,below] at (1.7,.22) {$u$}; \node[orange,above left] at ({1.6*cos(\a)},{1.6*sin(\a)}) {$v$};
