@@ -1,0 +1,16 @@
+% f(x) = x+3-2 racine(x+1) sur [0;+inf[ et sa réciproque
+%! vue -0.75:5.6 -0.7:5.5
+% etape {La courbe $\mathcal{C}$ part de $(0\,;1)$ et coupe $y=x{.}$} : a=0, m=0, b=0 | a=1 1.6s
+% etape {On échange les coordonnées : \orange{$(0\,;1)$ devient $(1\,;0)$}.} : m=1 1.2s
+% bilan {La symétrie d'axe $y=x$ donne \bleu{toute la courbe $\mathcal{C}'$}.} : b=1 1.8s
+\begin{tikzpicture}
+\draw[->,darkgray] (-.4,0) -- (5.4,0) node[below] {$x$};
+\draw[->,darkgray] (0,-.4) -- (0,5.3) node[left] {$y$};
+\draw[gray,dashed] (-.3,-.3) -- (5,5) node[pos=.93,below right=-1pt] {$y=x$};
+\draw[thick,trace=\a,domain=0:5.1,samples=80] plot (\x,{\x+3-2*sqrt(\x+1)});
+\draw[blue,very thick,trace=\b] plot[domain=0:5.1,samples=80] ({\x+3-2*sqrt(\x+1)},\x);
+\node[opacity=\a] at (4.6,2.35) {$\mathcal{C}$}; \node[blue,opacity=\b] at (2.3,4.6) {$\mathcal{C}'$};
+\draw[orange,thick,->,trace=\m] (0,1) -- (.95,.05);
+\fill (0,1) circle (2pt) node[left,scale=.85] {$1$}; \fill[orange,opacity=\m] (1,0) circle (2.4pt) node[below,scale=.85,opacity=\m] {$1$};
+\fill[gray] (1.25,1.25) circle (2pt);
+\end{tikzpicture}

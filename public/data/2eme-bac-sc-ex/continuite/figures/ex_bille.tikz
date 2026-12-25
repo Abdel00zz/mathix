@@ -1,0 +1,19 @@
+% même volume d'eau, deux billes : coupe d'un cylindre de rayon 8 (échelle 1/4)
+%! vue -2.6:3.4 -0.55:4.35
+% etape {La bille de rayon $4$ est juste recouverte.} : e=2, s=0, t=0 | s=0 0.6s
+% etape {On la retire : le \bleu{niveau baisse}, l'eau est la même.} : s=2.6 1.2s | e=1.66667 0.9s
+% bilan {Une \orange{bille plus grosse} fait remonter l'eau à sa hauteur.} : t=1 1.2s | e=3.58258 1.4s
+\begin{tikzpicture}
+\fill[blue!18] (-2,0) rectangle (2,\e);
+\draw[blue,thick] (-2,\e) -- (2,\e);
+\begin{scope}[shift={(0,\s)},opacity={max(0,1-\s/1.4)}]
+\filldraw[fill=gray!35,thick] (0,1) circle (1);
+\draw[->] (0,1) -- (1,1) node[midway,above,scale=.85] {$4$};
+\end{scope}
+\begin{scope}[opacity=\t]
+\filldraw[fill=orange!30,draw=orange,thick] (0,1.79129) circle (1.79129);
+\draw[orange,->] (0,1.79129) -- (1.79129,1.79129) node[midway,above] {$R$};
+\end{scope}
+\draw[very thick] (-2,4.1) -- (-2,0) -- (2,0) -- (2,4.1);
+\draw[<->,darkgray] (0,-.25) -- (2,-.25) node[midway,below,scale=.85] {$8$};
+\end{tikzpicture}

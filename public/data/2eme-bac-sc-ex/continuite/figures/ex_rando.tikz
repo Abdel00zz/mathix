@@ -1,0 +1,15 @@
+% montée le premier jour, descente le second, mêmes horaires
+%! vue -0.85:6.7 -0.75:3.7
+% etape {Premier jour : il \bleu{monte}, avec des pauses.} : a=0, b=0, p=0 | a=1 1.8s
+% etape {Second jour, mêmes heures : il \orange{descend}.} : b=1 1.8s
+% bilan {Les deux courbes se coupent : même endroit, \textbf{même heure}.} : p=1 0.8s
+\begin{tikzpicture}
+\draw[->,darkgray] (-.3,0) -- (6.5,0) node[below] {$t$};
+\draw[->,darkgray] (0,-.3) -- (0,3.55) node[left] {km};
+\draw[gray,dashed] (0,3) -- (6,3); \node[left] at (0,3) {$L$};
+\draw[blue,very thick,trace=\a] (0,0) .. controls (1.4,.2) and (1.2,1.5) .. (2.2,1.5) -- (3,1.5) .. controls (4.2,1.5) and (4.4,3) .. (6,3);
+\draw[orange,very thick,trace=\b] (0,3) .. controls (1.2,2.9) and (1.6,2.4) .. (2.6,1.9) .. controls (3.6,1.4) and (3.4,.3) .. (6,0);
+\draw[dashed,opacity=\p] (3.18,1.52) -- (3.18,0) node[below,opacity=\p] {$t_0$};
+\fill[opacity=\p] (3.18,1.52) circle (2.6pt);
+\node[below] at (0.1,-.05) {$8$ h}; \node[below] at (6,0) {$14$ h};
+\end{tikzpicture}
