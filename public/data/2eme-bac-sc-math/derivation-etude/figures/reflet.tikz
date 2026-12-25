@@ -1,0 +1,22 @@
+% x² et sa réciproque : les pentes s'inversent, l'horizontale devient verticale
+%! vue -1.1:7.4 -1.1:7
+% etape {La courbe de $f(x)=x^2$ sur $[0\,;+\infty[$ et la droite $y=x{.}$} : a=1.2 | g=1 0.6s | d=1 0.8s | c=1 1.4s
+% etape {On la retourne autour de $y=x$ : voici $f^{-1}(x)=\sqrt x{.}$} : r=1 2.2s
+% etape {$M$ et $M'$ se répondent : leurs \orange{pentes} sont inverses.} : t=1 0.8s | a=.6 2.4s
+% bilan {En $O$, l’horizontale devient \orange{verticale}.} : a=0 2.2s | p=1 0.8s
+\begin{tikzpicture}[x=2.6cm,y=2.6cm]
+\pgfmathsetmacro{\q}{.62/sqrt(1+4*\a*\a)}
+\repere[x=$x$,y=$y$,sans grille]{-.3:2.65}{-.3:2.55}
+\draw[gray,dashed,trace=\d] (0,0) -- (2.4,2.4) node[right=1pt] {$y=x$};
+\draw[blue,very thick,trace=\c] plot[domain=0:1.52,samples=60] (\x,{\x*\x});
+\draw[blue,very thick,opacity=min(1,8*\r)] plot[domain=0:1.52,samples=60] ({\x*(1-\r)+\x*\x*\r},{\x*\x*(1-\r)+\x*\r});
+\node[blue,left=2pt,opacity=\c] at (1.46,2.2) {$\mathcal C_f$};
+\node[blue,below=3pt,opacity=\r] at (2.2,1.46) {$\mathcal C_{f^{-1}}$};
+\draw[gray,opacity=\t] (\a,{\a*\a}) -- ({\a*\a},\a);
+\draw[orange,very thick,opacity=\t] ({max(0,\a-\q)},{\a*\a-2*\a*(\a-max(0,\a-\q))}) -- ({\a+\q},{\a*\a+2*\a*\q});
+\draw[orange,very thick,opacity=\t] ({\a*\a-2*\a*(\a-max(0,\a-\q))},{max(0,\a-\q)}) -- ({\a*\a+2*\a*\q},{\a+\q});
+\fill[opacity=\t] (\a,{\a*\a}) circle (2.6pt);
+\fill[opacity=\t] ({\a*\a},\a) circle (2.6pt);
+\node[right=4pt,opacity=\t*(\a>.45)] at (\a,{\a*\a-.03}) {$M$};
+\node[above=4pt,opacity=\t*(\a>.45)] at ({\a*\a-.05},\a) {$M'$};
+\end{tikzpicture}

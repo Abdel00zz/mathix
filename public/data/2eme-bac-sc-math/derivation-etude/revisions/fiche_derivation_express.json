@@ -30,7 +30,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "La dérivation commence par l'étude du taux d'accroissement près d'un point. Sa limite, lorsqu'elle existe et reste finie, mesure la variation instantanée de la fonction."
+            "Entre deux points, on calcule une pente moyenne. On rapproche les points : cette pente devient celle de la tangente.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "pente",
+              "recit": true,
+              "aspect": 1.0597,
+              "legend": "Comment passe-t-on d’une droite à une tangente ?",
+              "alt": "Une droite coupe la courbe en deux points ; quand le second se rapproche du premier, elle devient tangente"
+            }
           ],
           "rang": 1
         },
@@ -64,7 +73,7 @@
           "type": "cadre",
           "title": "Attention",
           "body": [
-            "\\textbf{Condition indispensable :} la limite du taux d'accroissement doit être \\textbf{finie}. Une limite égale à $+\\infty$ ou à $-\\infty$ ne définit pas un nombre dérivé."
+            "La limite doit être \\textbf{finie}. Si elle vaut $+\\infty$ ou $-\\infty$, il n’y a pas de nombre dérivé."
           ],
           "rang": 4
         },
@@ -72,20 +81,28 @@
           "type": "cadre",
           "title": "Méthode : Choisir l’écriture du taux d’accroissement",
           "body": [
-            "On utilise l'écriture en $x$ lorsqu'une factorisation par $x-a$ est naturelle. On préfère l'écriture en $h$ lorsqu'une quantité conjuguée ou une limite de référence en $0$ apparaît. Dans les deux cas, on simplifie avant de passer à la limite."
+            {
+              "t": "ol",
+              "items": [
+                "L’écriture en $x$ : si on peut factoriser par $x-a{.}$",
+                "L’écriture en $h$ : s’il faut une limite connue en $0{.}$",
+                "Dans les deux cas : simplifier avant de passer à la limite."
+              ]
+            }
           ],
           "rang": 5
         },
         {
           "type": "application",
           "enonce": [
-            "Montrons par la définition que $f(x)=2x^2+x-3$ est \\mot{derivable}{dérivable} en $2$, puis déterminons $f'(2)$."
+            "Soit $f(x)=2x^2+x-3{.}$ \\mot{montrer}{Montrer}, avec la définition, que $f$ est \\mot{derivable}{dérivable} en $2{.}$ Donner $f'(2){.}$"
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Simplifier le taux d’accroissement",
               "body": [
-                "On calcule d'abord $f(2)=7$. Pour $x\\ne2$, le taux d'accroissement vaut :",
+                "$f(2)=7{.}$ Pour $x\\neq2$ :",
                 {
                   "t": "calc",
                   "rows": [
@@ -105,52 +122,48 @@
                       "",
                       "",
                       "=",
-                      "\\blank[a3]{2x+5}."
+                      "\\blank[a3]{2x+5}"
                     ]
                   ]
-                },
-                "Ainsi :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f'(2)",
-                      "=",
-                      "\\lim_{x\\to2}(2x+5)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\boxed{\\blank[a4]{9}}."
-                    ]
-                  ]
-                },
-                "La limite existe et elle est finie, donc $f$ est dérivable en $2$."
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Passer à la limite",
+              "body": [
+                "Quand $x\\to2$, on obtient $\\blank[a4]{9}{.}$ Cette limite est finie : $f$ est dérivable en $2$, et c’est $f'(2){.}$"
               ]
             }
           ],
-          "rang": 6
+          "rang": 6,
+          "but": "نحسب معدل التغير ثم نختزل بـ $x-2$."
         },
         {
           "type": "cadre",
           "title": "Méthode : Traiter une racine dans le taux d’accroissement",
           "body": [
-            "On sépare les termes dont le taux d'accroissement est immédiat. Pour une différence de racines carrées, on multiplie par la quantité conjuguée afin de faire apparaître le facteur $x-a$, puis on simplifie."
+            {
+              "t": "ol",
+              "items": [
+                "Mettre de côté les termes simples.",
+                "Multiplier la différence de racines par sa quantité conjuguée.",
+                "Simplifier par $x-a$, puis passer à la limite."
+              ]
+            }
           ],
           "rang": 7
         },
         {
           "type": "application",
           "enonce": [
-            "Étudions la \\mot{derivabilite}{dérivabilité} en $1$ de $g(x)=\\sqrt{x^2+1}+x$."
+            "\\mot{etudier}{Étudier} la \\mot{derivabilite}{dérivabilité} en $1$ de $g(x)=\\sqrt{x^2+1}+x{.}$"
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Multiplier par la quantité conjuguée",
               "body": [
-                "Le terme $x$ fournit un taux d'accroissement égal à $1$. Pour le radical, on utilise la quantité conjuguée :",
                 {
                   "t": "calc",
                   "rows": [
@@ -164,19 +177,22 @@
                       "",
                       "",
                       "=",
-                      "\\dfrac{\\blank[a7]{x+1}}{\\sqrt{x^2+1}+\\sqrt2}."
+                      "\\dfrac{\\blank[a7]{x+1}}{\\sqrt{x^2+1}+\\sqrt2}"
                     ]
                   ]
-                },
-                "Ce quotient tend vers $\\dfrac{2}{2\\sqrt2}=\\dfrac{\\sqrt2}{2}$. En ajoutant la contribution du terme $x$, on obtient :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{g'(1)=1+\\blank[a8]{\\dfrac{\\sqrt2}{2}}}$"
                 }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Passer à la limite",
+              "body": [
+                "Ce quotient tend vers $\\dfrac2{2\\sqrt2}{.}$ Le terme $x$ ajoute $1{.}$ Donc $g'(1)=1+\\blank[a8]{\\dfrac{\\sqrt2}2}{.}$"
               ]
             }
           ],
-          "rang": 8
+          "rang": 8,
+          "but": "نضرب في المرافق."
         }
       ],
       "titleAr": "العدد المشتق ومعدل التغير"
@@ -190,7 +206,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Une fonction définie par morceaux peut avoir des comportements différents de chaque côté du point de raccordement. On étudie alors séparément les taux d'accroissement à droite et à gauche."
+            "La formule change en un point ? La courbe peut y tourner brusquement. On étudie alors chaque côté séparément.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "raccords",
+              "recit": true,
+              "aspect": 2.1224,
+              "legend": "À quoi ressemble la courbe en un point ?",
+              "alt": "Trois raccords : pentes égales, pentes différentes, pente infinie"
+            }
           ],
           "rang": 9
         },
@@ -198,7 +223,8 @@
           "type": "idee",
           "title": "Définition des dérivées à droite et à gauche",
           "body": [
-            "La fonction $f$ est \\textbf{dérivable à droite en $a$} si la limite $\\displaystyle\\lim_{x\\to a^+}\\dfrac{f(x)-f(a)}{x-a}$ existe et est finie ; elle se note $f'_d(a)$. Elle est \\textbf{dérivable à gauche en $a$} si la limite analogue lorsque $x\\to a^-$ existe et est finie ; elle se note $f'_g(a)$."
+            "La \\textbf{dérivée à droite} de $f$ en $a$, notée $f'_d(a)$, est la limite finie de $\\dfrac{f(x)-f(a)}{x-a}$ quand $x\\to a^+{.}$",
+            "La \\textbf{dérivée à gauche}, notée $f'_g(a)$, est la limite finie du même quotient quand $x\\to a^-{.}$"
           ],
           "rang": 10
         },
@@ -219,72 +245,65 @@
           "type": "cadre",
           "title": "Méthode : Étudier la dérivabilité en un point de raccordement",
           "body": [
-            "On vérifie d'abord que $f(a)$ et les deux limites latérales coïncident, car la continuité est nécessaire. On calcule ensuite $f'_g(a)$ avec l'expression située à gauche, puis $f'_d(a)$ avec l'expression située à droite. La fonction est dérivable seulement si ces deux nombres sont égaux."
+            {
+              "t": "ol",
+              "items": [
+                "Vérifier d’abord la continuité en $a{.}$",
+                "Calculer $f'_g(a)$ avec la formule de gauche.",
+                "Calculer $f'_d(a)$ avec la formule de droite.",
+                "Comparer : $f$ est dérivable en $a$ si les deux nombres sont égaux."
+              ]
+            }
           ],
           "rang": 12
         },
         {
           "type": "application",
           "enonce": [
-            "Étudions la \\mot{derivabilite}{dérivabilité} en $1$ de la fonction définie par $f(x)=2x^2+x$ pour $x\\le1$ et $f(x)=\\dfrac{4x+2}{x+1}$ pour $x>1$."
+            "\\mot{etudier}{Étudier} la \\mot{derivabilite}{dérivabilité} en $1$ de $f$ :",
+            {
+              "t": "eq",
+              "text": "$f(x)=\\begin{cases}2x^2+x,&x\\leq1\\\\\\dfrac{4x+2}{x+1},&x\\gt1\\end{cases}$"
+            }
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Vérifier la continuité",
               "body": [
-                "On a $f(1)=3$ et la limite à droite vaut aussi $3$ ; la fonction est continue en $1$.",
-                "À gauche :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\dfrac{f(x)-f(1)}{x-1}",
-                      "=",
-                      "\\dfrac{2x^2+x-3}{x-1}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[b1]{2x+3},"
-                    ]
-                  ]
-                },
-                "donc $f'_g(1)=\\blank[b2]{5}$.",
-                "À droite :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\dfrac{f(x)-f(1)}{x-1}",
-                      "=",
-                      "\\dfrac{1}{x-1}\\left(\\dfrac{4x+2}{x+1}-3\\right)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\dfrac{1}{\\blank[b3]{x+1}},"
-                    ]
-                  ]
-                },
-                "donc $f'_d(1)=\\blank[b4]{\\dfrac12}$. Les deux nombres sont différents. Ainsi :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{f\\text{ n'est pas dérivable en }1}$"
-                }
+                "$f(1)=3$ et la limite à droite vaut aussi $3{.}$ $f$ est continue en $1{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Étudier à gauche",
+              "body": [
+                "$\\dfrac{2x^2+x-3}{x-1}=\\blank[b1]{2x+3}$, donc $f'_g(1)=\\blank[b2]{5}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Étudier à droite",
+              "body": [
+                "$\\dfrac1{x-1}\\left(\\dfrac{4x+2}{x+1}-3\\right)=\\dfrac1{\\blank[b3]{x+1}}$, donc $f'_d(1)=\\blank[b4]{\\dfrac12}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
+                "Les deux nombres sont différents : $f$ n’est pas dérivable en $1{.}$"
               ]
             }
           ],
-          "rang": 13
+          "rang": 13,
+          "but": "نتحقق من الاتصال ثم ندرس كل جهة."
         },
         {
           "type": "idee",
           "title": "Remarque",
           "body": [
-            "Le recours aux dérivées unilatérales est particulièrement adapté aux fonctions définies par morceaux et aux expressions contenant une valeur absolue qui s'annule au point étudié."
+            "Une fonction définie par morceaux, une valeur absolue qui s’annule : ce sont les deux cas où l’on étudie chaque côté."
           ],
           "rang": 14
         }
@@ -300,7 +319,7 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Le nombre dérivé possède une interprétation géométrique immédiate. Il donne le coefficient directeur de la droite qui approche le mieux la courbe au voisinage du point considéré."
+            "Le nombre dérivé est une pente. Avec un point et une pente, on écrit l’équation d’une droite."
           ],
           "rang": 15
         },
@@ -320,68 +339,63 @@
           "type": "idee",
           "title": "Équations des demi-tangentes",
           "body": [
-            "Lorsque les nombres dérivés unilatéraux existent, la courbe admet :",
+            "Quand les dérivées à droite et à gauche existent, la courbe a deux demi-tangentes :",
             {
               "t": "ul",
               "items": [
-                "$(T_d):\\ y=f'_d(a)(x-a)+f(a)$ avec $x\\ge a$",
-                "$(T_g):\\ y=f'_g(a)(x-a)+f(a)$ avec $x\\le a$"
+                "à droite, $y=f'_d(a)(x-a)+f(a)$ avec $x\\geq a$ ;",
+                "à gauche, $y=f'_g(a)(x-a)+f(a)$ avec $x\\leq a{.}$"
               ]
-            },
-            "La condition portée sur $x$ est indispensable : elle distingue une demi-droite d'une droite entière."
+            }
           ],
           "rang": 17
         },
         {
           "type": "application",
           "enonce": [
-            "Déterminons les demi-tangentes en $A(1\\,;0)$ à la courbe de $f(x)=|-2x^2+x+1|$."
+            "\\mot{determiner}{Déterminer} les demi-tangentes en $A(1\\,;0)$ à la courbe de $f(x)=\\lvert-2x^2+x+1\\rvert{.}$"
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Enlever la valeur absolue",
               "body": [
-                "On factorise $-2x^2+x+1=\\blank[c1]{(1-x)(2x+1)}$. Au voisinage de $1$ :",
-                {
-                  "t": "ul",
-                  "items": [
-                    "$f(x)=-2x^2+x+1$ pour $x\\le1$",
-                    "$f(x)=2x^2-x-1$ pour $x\\ge1$"
-                  ]
-                },
-                "À gauche :",
+                "$-2x^2+x+1=\\blank[c1]{(1-x)(2x+1)}{.}$ Près de $1$, c’est positif à gauche et négatif à droite."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Étudier les deux côtés",
+              "body": [
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "\\lim_{x \\to 1^-}\\dfrac{f(x)-f(1)}{x-1}",
+                      "\\displaystyle\\lim_{x\\to1^-}\\dfrac{f(x)}{x-1}",
                       "=",
-                      "\\lim_{x \\to 1^-}-(2x+1)=\\blank[c2]{-3}."
-                    ]
-                  ]
-                },
-                "À droite :",
-                {
-                  "t": "calc",
-                  "rows": [
+                      "\\displaystyle\\lim_{x\\to1^-}-(2x+1)=\\blank[c2]{-3}"
+                    ],
                     [
                       "",
-                      "\\lim_{x \\to 1^+}\\dfrac{f(x)-f(1)}{x-1}",
+                      "\\displaystyle\\lim_{x\\to1^+}\\dfrac{f(x)}{x-1}",
                       "=",
-                      "\\lim_{x \\to 1^+}(2x+1)=\\blank[c3]{3}."
+                      "\\displaystyle\\lim_{x\\to1^+}(2x+1)=\\blank[c3]{3}"
                     ]
                   ]
-                },
-                "Donc $f'_g(1)=-3$ et $f'_d(1)=3$. La courbe présente un point anguleux et admet :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{(T_g):\\ y=\\blank[c4]{-3(x-1)},\\ x\\le1\\qquad (T_d):\\ y=3(x-1),\\ x\\ge1}$"
                 }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Écrire les demi-tangentes",
+              "body": [
+                "À gauche : $y=\\blank[c4]{-3(x-1)}$ avec $x\\leq1{.}$ À droite : $y=3(x-1)$ avec $x\\geq1{.}$ $A$ est un point anguleux."
               ]
             }
           ],
-          "rang": 18
+          "rang": 18,
+          "but": "نعمل ما بداخل القيمة المطلقة إلى جداء."
         },
         {
           "type": "idee",
@@ -394,13 +408,14 @@
         {
           "type": "application",
           "enonce": [
-            "Étudions la \\mot{derivabilite}{dérivabilité} \\mot{droite}{à droite} en $-1$ de $f(x)=x^2\\sqrt{1+x}$."
+            "\\mot{etudier}{Étudier} la \\mot{derivabilite}{dérivabilité} \\mot{droite}{à droite} en $-1$ de $f(x)=x^2\\sqrt{1+x}{.}$"
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Simplifier le taux d’accroissement",
               "body": [
-                "La fonction est définie sur $[-1\\,;+\\infty[$ et $f(-1)=0$. Pour $x>-1$ :",
+                "$f(-1)=0{.}$ Pour $x\\gt-1$ :",
                 {
                   "t": "calc",
                   "rows": [
@@ -414,19 +429,22 @@
                       "",
                       "",
                       "=",
-                      "\\dfrac{x^2}{\\blank[c6]{\\sqrt{1+x}}}."
+                      "\\dfrac{x^2}{\\blank[c6]{\\sqrt{1+x}}}"
                     ]
                   ]
-                },
-                "Le numérateur tend vers $1$ et le dénominateur vers $0^+$, donc le quotient tend vers $\\blank[c7]{+\\infty}$. Ainsi, $f$ n'est pas dérivable à droite en $-1$, mais la courbe admet :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{x=-1\\text{ comme demi-tangente \\blank[c8]{\\text{verticale}}}}$"
                 }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Passer à la limite",
+              "body": [
+                "Ce quotient tend vers $\\blank[c7]{+\\infty}$ : $f$ n’est pas dérivable à droite en $-1{.}$ La courbe a une demi-tangente $\\blank[c8]{\\text{verticale}}$, portée par $x=-1{.}$"
               ]
             }
           ],
-          "rang": 20
+          "rang": 20,
+          "but": "نبسط الخارج ثم نحسب النهاية."
         }
       ],
       "titleAr": "المماس ونصف المماس"
@@ -440,7 +458,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "La tangente ne sert pas uniquement à représenter la courbe. Près du point de contact, sa fonction affine fournit une approximation numérique simple et souvent très précise."
+            "De tout près, une courbe ressemble à une droite. On peut donc remplacer un calcul difficile par un calcul de droite.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "loupe",
+              "recit": true,
+              "aspect": 1.7391,
+              "legend": "Pourquoi remplacer la courbe par sa tangente ?",
+              "alt": "À gauche une courbe et une loupe posée sur elle ; à droite, ce que montre la loupe : la courbe y devient presque une droite"
+            }
           ],
           "rang": 21
         },
@@ -461,32 +488,40 @@
           "type": "cadre",
           "title": "Méthode : Calculer une valeur approchée",
           "body": [
-            "On choisit un point $a$ proche de la valeur étudiée et pour lequel $f(a)$ ainsi que $f'(a)$ sont connus. On écrit la valeur sous la forme $a+h$, avec $h$ petit, puis on utilise $f(a+h)\\simeq f(a)+hf'(a)$."
+            {
+              "t": "ol",
+              "items": [
+                "Choisir un nombre $a$ tout proche, où $f(a)$ et $f'(a)$ sont faciles.",
+                "Écrire la valeur cherchée sous la forme $a+h{.}$",
+                "Calculer $f(a)+hf'(a){.}$"
+              ]
+            }
           ],
           "rang": 23
         },
         {
           "type": "application",
           "enonce": [
-            "Donnons une \\mot{approchee}{valeur approchée} de $\\sin 3$ sans calculatrice."
+            "\\mot{determiner}{Donner} une \\mot{approchee}{valeur approchée} de $\\sin3$, sans calculatrice."
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Choisir $a$ et $h$",
               "body": [
-                "Le réel remarquable le plus proche de $3$ est $\\pi$. On pose $h=3-\\pi$, donc $3=\\pi+h$. Comme $\\sin\\pi=0$ et $\\cos\\pi=-1$ :",
+                "$3$ est proche de $\\pi{.}$ On pose $h=3-\\pi{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Appliquer la formule",
+              "body": [
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "\\sin3",
-                      "=",
-                      "\\sin(\\pi+h)"
-                    ],
-                    [
-                      "",
-                      "",
+                      "\\sin(\\pi+h)",
                       "\\simeq",
                       "\\blank[d1]{\\sin\\pi+h\\cos\\pi}"
                     ],
@@ -500,19 +535,16 @@
                       "",
                       "",
                       "=",
-                      "\\blank[d3]{\\pi-3}."
+                      "\\blank[d3]{\\pi-3}"
                     ]
                   ]
                 },
-                "Avec $\\pi\\simeq3{,}1416$, on obtient :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{\\sin3\\simeq\\blank[d4]{0{,}1416}}$"
-                }
+                "Avec $\\pi\\simeq3{,}1416$, on trouve $\\sin3\\simeq\\blank[d4]{0{,}1416}{.}$"
               ]
             }
           ],
-          "rang": 24
+          "rang": 24,
+          "but": "العدد $3$ قريب من $\\pi$."
         },
         {
           "type": "idee",
@@ -540,7 +572,7 @@
           "type": "idee",
           "title": "",
           "body": [
-            "La dérivabilité impose une régularité plus forte que la continuité. Cette relation permet d'écarter immédiatement certains points avant tout calcul de taux d'accroissement."
+            "Une fonction dérivable a une courbe sans coupure, et sans angle. « Sans coupure », c’est déjà la continuité."
           ],
           "rang": 25
         },
@@ -580,7 +612,7 @@
           "type": "cadre",
           "title": "Attention",
           "body": [
-            "\\textbf{La réciproque est fausse :} la continuité en $a$ ne garantit pas la dérivabilité. Par exemple, $f(x)=|x|$ est continue en $0$, mais son taux d'accroissement tend vers $-1$ à gauche et vers $1$ à droite."
+            "La réciproque est fausse. $f(x)=\\lvert x\\rvert$ est continue en $0$, mais son taux d’accroissement vaut $-1$ à gauche et $1$ à droite."
           ],
           "rang": 28
         },
@@ -588,47 +620,40 @@
           "type": "idee",
           "title": "Déterminer deux paramètres de raccordement",
           "body": [
-            "Pour une fonction définie par morceaux avec deux paramètres, on impose d'abord la continuité au point de raccordement. On impose ensuite l'égalité des nombres dérivés à droite et à gauche. Les deux relations obtenues forment le système qui détermine les paramètres."
+            "Pour trouver deux paramètres, on écrit deux équations :",
+            {
+              "t": "ol",
+              "items": [
+                "la continuité au point de raccordement ;",
+                "l’égalité des dérivées à gauche et à droite."
+              ]
+            }
           ],
           "rang": 29
         },
         {
           "type": "application",
           "enonce": [
-            "Calculons $\\displaystyle\\lim_{x\\to1}\\dfrac{x^n-1}{x-1}$ sans \\mot{factoriser}{factoriser}, où $n\\in\\mathbb N^*$."
+            "Soit $n\\in\\mathbb N^*{.}$ \\mot{calculer}{Calculer} $\\displaystyle\\lim_{x\\to1}\\dfrac{x^n-1}{x-1}$ sans \\mot{factoriser}{factoriser}."
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Reconnaître un nombre dérivé",
               "body": [
-                "Le quotient est le taux d'accroissement en $1$ de la fonction $f(x)=x^n$. Comme $f'(x)=\\blank[e1]{nx^{n-1}}$ :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\lim_{x\\to1}\\dfrac{x^n-1}{x-1}",
-                      "=",
-                      "\\blank[e2]{f'(1)}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "n\\times1^{n-1}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\boxed{\\blank[e3]{n}}."
-                    ]
-                  ]
-                }
+                "Avec $f(x)=x^n$, c’est le taux d’accroissement de $f$ en $1{.}$ On a $f'(x)=\\blank[e1]{nx^{n-1}}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
+                "La limite est $\\blank[e2]{f'(1)}$, c’est-à-dire $\\blank[e3]{n}{.}$"
               ]
             }
           ],
-          "rang": 30
+          "rang": 30,
+          "but": "نتعرف على عدد مشتق."
         }
       ],
       "titleAr": "الاشتقاق والاتصال"
@@ -642,7 +667,7 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Lorsque le nombre dérivé existe en chaque point d'un intervalle, ces valeurs forment une nouvelle fonction. Les formules usuelles évitent alors de revenir à la définition pour chaque calcul."
+            "En chaque point, il y a une pente. Toutes ces pentes forment une nouvelle fonction. On la connaît par cœur pour les fonctions usuelles."
           ],
           "rang": 31
         },
@@ -650,7 +675,7 @@
           "type": "idee",
           "title": "Définition de la fonction dérivée",
           "body": [
-            "Si $f$ est dérivable en tout point d'un intervalle ouvert $I$, la fonction qui associe à chaque $x\\in I$ le nombre $f'(x)$ est appelée \\textbf{fonction dérivée de $f$ sur $I$}."
+            "Soit $f$ dérivable en tout point d’un intervalle $I{.}$ La \\textbf{fonction dérivée} $f'$ associe à chaque $x$ de $I$ le nombre $f'(x){.}$"
           ],
           "rang": 32
         },
@@ -679,7 +704,7 @@
           "type": "cadre",
           "title": "Attention",
           "body": [
-            "La fonction $x\\mapsto\\sqrt{x}$ est définie en $0$, mais elle n'y est pas dérivable. Son taux d'accroissement vaut $\\dfrac1{\\sqrt{x}}$ à droite et tend vers $+\\infty$ ; la courbe possède une demi-tangente verticale."
+            "$\\sqrt x$ existe en $0$, mais n’y est pas dérivable : son taux d’accroissement $\\dfrac1{\\sqrt x}$ tend vers $+\\infty{.}$ La demi-tangente est verticale."
           ],
           "rang": 34
         }
@@ -695,7 +720,7 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Les fonctions étudiées sont souvent construites à partir de plusieurs expressions simples. Les règles opératoires permettent de dériver l'ensemble sans développer inutilement les calculs."
+            "Une fonction compliquée est un assemblage de fonctions simples. On dérive les morceaux, puis on assemble."
           ],
           "rang": 35
         },
@@ -723,20 +748,36 @@
           "type": "cadre",
           "title": "Méthode : Calculer la dérivée d’un quotient",
           "body": [
-            "On identifie le numérateur $u$ et le dénominateur $v$, puis on calcule séparément $u'$ et $v'$. On applique ensuite $\\left(\\dfrac uv\\right)'=\\dfrac{u'v-uv'}{v^2}$ avant de simplifier le numérateur."
+            {
+              "t": "ol",
+              "items": [
+                "Nommer $u$ le numérateur et $v$ le dénominateur.",
+                "Calculer $u'$ et $v'{.}$",
+                "Appliquer $\\left(\\dfrac uv\\right)'=\\dfrac{u'v-uv'}{v^2}{.}$",
+                "Réduire le numérateur, sans développer $v^2{.}$"
+              ]
+            }
           ],
           "rang": 37
         },
         {
           "type": "application",
           "enonce": [
-            "Dérivons $f(x)=\\dfrac{x^2+x+1}{x-1}$ sur son \\mot{domaine}{domaine}."
+            "\\mot{calculer}{Calculer} la \\mot{derivee}{dérivée} de $f(x)=\\dfrac{x^2+x+1}{x-1}$ sur son \\mot{domaine}{domaine}."
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Dériver les deux morceaux",
               "body": [
-                "On pose $u(x)=x^2+x+1$ et $v(x)=x-1$. Alors $u'(x)=\\blank[g1]{2x+1}$ et $v'(x)=1$. Pour $x\\ne1$ :",
+                "$u(x)=x^2+x+1$ et $v(x)=x-1$, donc $u'(x)=\\blank[g1]{2x+1}$ et $v'(x)=1{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Appliquer la formule",
+              "body": [
+                "Pour $x\\neq1$ :",
                 {
                   "t": "calc",
                   "rows": [
@@ -750,19 +791,15 @@
                       "",
                       "",
                       "=",
-                      "\\dfrac{\\blank[g3]{x^2-2x-2}}{(x-1)^2}."
+                      "\\dfrac{\\blank[g3]{x^2-2x-2}}{(x-1)^2}"
                     ]
                   ]
-                },
-                "Ainsi :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{f'(x)=\\dfrac{x^2-2x-2}{(x-1)^2}\\quad\\text{pour }x\\ne1}$"
                 }
               ]
             }
           ],
-          "rang": 38
+          "rang": 38,
+          "but": "نستعمل صيغة مشتقة الخارج."
         }
       ],
       "titleAr": "العمليات على الدوال القابلة للاشتقاق"
@@ -776,7 +813,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Une fonction composée contient une expression intérieure placée dans une fonction extérieure. La dérivation doit tenir compte des variations des deux niveaux."
+            "$x$ agit sur $u$, puis $u$ agit sur $y{.}$ Les deux effets se multiplient.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "relais",
+              "recit": true,
+              "aspect": 1.7143,
+              "legend": "Pourquoi faut-il multiplier par $u^{\\prime}$ ?",
+              "alt": "Trois axes superposés ; quand x avance d’un pas, u avance deux fois plus et y avance encore trois fois plus"
+            }
           ],
           "rang": 39
         },
@@ -813,83 +859,56 @@
           "type": "cadre",
           "title": "Méthode : Dériver une fonction composée",
           "body": [
-            "On repère d'abord l'expression intérieure $u$. On dérive la fonction extérieure en conservant $u$ à sa place, puis on multiplie par $u'$. Ce dernier facteur est indispensable."
+            {
+              "t": "ol",
+              "items": [
+                "Repérer $u$, la fonction de l’intérieur.",
+                "Dériver la fonction extérieure, en laissant $u$ à sa place.",
+                "Multiplier par $u'{.}$ C’est ce facteur qu’on oublie le plus souvent."
+              ]
+            }
           ],
           "rang": 42
         },
         {
           "type": "application",
           "enonce": [
-            "Dérivons trois fonctions composées indépendantes.",
+            "\\mot{calculer}{Calculer} la \\mot{derivee}{dérivée} de :",
             {
               "t": "ol",
               "items": [
-                "$f(x)=\\sin(2x^2+1)$.",
-                "$g(x)=\\cos\\!\\left(\\dfrac1{x^2+1}\\right)$.",
-                "$h(x)=\\tan(\\cos x)$."
+                "$f(x)=\\sin(2x^2+1)$",
+                "$g(x)=\\cos\\left(\\dfrac1{x^2+1}\\right)$",
+                "$h(x)=\\tan(\\cos x)$"
               ]
             }
           ],
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Choisir $u=2x^2+1$",
               "body": [
-                {
-                  "t": "ol",
-                  "items": [
-                    "Pour $f$, on prend $u(x)=2x^2+1$, donc $u'(x)=\\blank[h1]{4x}$ :"
-                  ]
-                },
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f'(x)",
-                      "=",
-                      "4x\\cos(2x^2+1)."
-                    ]
-                  ]
-                },
-                {
-                  "t": "ol",
-                  "items": [
-                    "Pour $g$, on pose $u(x)=\\dfrac1{x^2+1}$, d'où $u'(x)=\\blank[h2]{-\\dfrac{2x}{(x^2+1)^2}}$ :"
-                  ]
-                },
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "g'(x)",
-                      "=",
-                      "\\dfrac{2x}{(x^2+1)^2}\\sin\\!\\left(\\dfrac1{x^2+1}\\right)."
-                    ]
-                  ]
-                },
-                {
-                  "t": "ol",
-                  "items": [
-                    "Pour $h$, on prend $u(x)=\\cos x$, donc $u'(x)=\\blank[h3]{-\\sin x}$ :"
-                  ]
-                },
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "h'(x)",
-                      "=",
-                      "-\\sin x\\left(1+\\tan^2(\\cos x)\\right)."
-                    ]
-                  ]
-                },
-                "Comme $\\cos x\\in[-1\\,;1]\\subset\\blank[h4]{\\left]-\\dfrac\\pi2\\,;\\dfrac\\pi2\\right[}$, la fonction $h$ est dérivable sur $\\mathbb R$."
+                "$u'(x)=\\blank[h1]{4x}$, donc $f'(x)=u'(x)\\cos(2x^2+1){.}$"
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Choisir $u=\\dfrac1{x^2+1}$",
+              "body": [
+                "$u'(x)=\\blank[h2]{-\\dfrac{2x}{(x^2+1)^2}}$, et $g'(x)=-u'(x)\\sin\\left(\\dfrac1{x^2+1}\\right){.}$"
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Choisir $u=\\cos x$",
+              "body": [
+                "$u'(x)=\\blank[h3]{-\\sin x}$, donc $h'(x)=u'(x)\\left(1+\\tan^2(\\cos x)\\right){.}$",
+                "$\\cos x$ reste dans $[-1\\,;1]$, donc dans $\\blank[h4]{\\left]-\\dfrac\\pi2\\,;\\dfrac\\pi2\\right[}$ : $h$ est dérivable sur $\\mathbb R{.}$"
               ]
             }
           ],
-          "rang": 43
+          "rang": 43,
+          "but": "نحدد $u$ في كل مرة."
         }
       ],
       "titleAr": "مشتقة دالة مركبة"
@@ -903,7 +922,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Une fonction continue et strictement monotone possède une réciproque sur son intervalle image. La dérivée de cette réciproque se calcule à partir de la dérivée de la fonction initiale."
+            "Une fonction et sa réciproque ont des courbes symétriques. Si l’une monte vite, l’autre monte lentement.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "reflet",
+              "recit": true,
+              "aspect": 1.0494,
+              "legend": "Que devient une pente dans le miroir ?",
+              "alt": "La courbe de x au carré se retourne autour de y = x ; les pentes de deux points symétriques sont inverses"
+            }
           ],
           "rang": 44
         },
@@ -923,20 +951,41 @@
           "type": "cadre",
           "title": "Méthode : Calculer $(f^{-1})^{\\prime}(x_0)$",
           "body": [
-            "On cherche le réel $y_0$ tel que $f(y_0)=x_0$. On calcule ensuite $f'(y_0)$, puis on prend son inverse. Cette démarche évite de déterminer une expression explicite de $f^{-1}$."
+            {
+              "t": "ol",
+              "items": [
+                "Chercher $y_0$ tel que $f(y_0)=x_0{.}$ Souvent, un essai suffit.",
+                "Calculer $f'(y_0){.}$",
+                "Prendre l’inverse. On n’a pas besoin de l’expression de $f^{-1}{.}$"
+              ]
+            }
           ],
           "rang": 46
         },
         {
           "type": "application",
           "enonce": [
-            "Soit $f(x)=x^3+x^2$ sur $\\mathbb R_+$. Calculons $(f^{-1})'(2)$ sans \\mot{resoudre}{résoudre} une \\mot{equation}{équation} du troisième degré."
+            "Soit $f(x)=x^3+x^2$ sur $\\mathbb R_+{.}$ \\mot{calculer}{Calculer} $(f^{-1})'(2){.}$"
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Dériver $f$",
               "body": [
-                "On a $f'(x)=\\blank[i1]{3x^2+2x}=x(3x+2)$. La fonction est strictement croissante sur $\\mathbb R_+$ et son image est $\\mathbb R_+$. On remarque que $f(1)=2$, donc $f^{-1}(2)=\\blank[i2]{1}$. Par conséquent :",
+                "$f'(x)=\\blank[i1]{3x^2+2x}{.}$ Donc $f$ est strictement croissante de $\\mathbb R_+$ vers $\\mathbb R_+{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Trouver l’antécédent",
+              "body": [
+                "$f(1)=2$, donc $f^{-1}(2)=\\blank[i2]{1}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Appliquer la formule",
+              "body": [
                 {
                   "t": "calc",
                   "rows": [
@@ -950,32 +999,33 @@
                       "",
                       "",
                       "=",
-                      "\\dfrac1{3+2}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\boxed{\\blank[i4]{\\dfrac15}}."
+                      "\\blank[i4]{\\dfrac15}"
                     ]
                   ]
                 }
               ]
             }
           ],
-          "rang": 47
+          "rang": 47,
+          "but": "نبحث عن عدد صورته $2$."
         },
         {
           "type": "application",
           "enonce": [
-            "Soit $g(x)=\\cos(2x)$ sur $I=\\left]0\\,;\\dfrac\\pi2\\right[$. Déterminons le \\mot{domaine}{domaine} de $g^{-1}$ puis sa \\mot{derivee}{dérivée}."
+            "Soit $g(x)=\\cos(2x)$ sur $I=\\left]0\\,;\\dfrac\\pi2\\right[{.}$ \\mot{determiner}{Déterminer} le \\mot{domaine}{domaine} de $g^{-1}$, puis sa \\mot{derivee}{dérivée}."
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Étudier $g$ sur $I$",
               "body": [
-                "Sur $I$, on a $g'(x)=\\blank[i5]{-2\\sin(2x)}<0$, donc $g$ est continue et strictement décroissante. De plus, $g(I)=\\blank[i6]{]-1\\,;1[}$. Ainsi, $g^{-1}$ est définie sur $]-1\\,;1[$.",
-                "Pour $x\\in]-1\\,;1[$ :",
+                "$g'(x)=\\blank[i5]{-2\\sin(2x)}$, négative sur $I{.}$ $g$ est strictement décroissante et $g(I)=\\blank[i6]{\\left]-1\\,;1\\right[}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Appliquer la formule",
+              "body": [
                 {
                   "t": "calc",
                   "rows": [
@@ -983,19 +1033,26 @@
                       "",
                       "(g^{-1})'(x)",
                       "=",
-                      "\\dfrac1{\\blank[i7]{-2\\sin\\!\\left(2g^{-1}(x)\\right)}}."
+                      "\\dfrac1{\\blank[i7]{-2\\sin\\left(2g^{-1}(x)\\right)}}"
                     ]
                   ]
-                },
-                "Posons $\\alpha=g^{-1}(x)$. Comme $2\\alpha\\in]0\\,;\\pi[$, son sinus est positif. Or $\\cos(2\\alpha)=x$, donc $\\sin(2\\alpha)=\\blank[i8]{\\sqrt{1-x^2}}$. Finalement :",
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Éliminer $g^{-1}(x)$",
+              "body": [
+                "On pose $\\alpha=g^{-1}(x){.}$ $\\cos(2\\alpha)=x$ et $\\sin(2\\alpha)\\gt0$, donc $\\sin(2\\alpha)=\\blank[i8]{\\sqrt{1-x^2}}{.}$",
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle \\boxed{(g^{-1})'(x)=\\blank[i9]{-\\dfrac1{2\\sqrt{1-x^2}}}}$"
+                  "text": "$(g^{-1})'(x)=\\blank[i9]{-\\dfrac1{2\\sqrt{1-x^2}}}$"
                 }
               ]
             }
           ],
-          "rang": 48
+          "rang": 48,
+          "but": "ندرس رتابة $g$ ثم نحسب صورة المجال."
         }
       ],
       "titleAr": "مشتقة الدالة العكسية"
@@ -1009,7 +1066,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "La fonction Arctangente est la réciproque de la tangente restreinte à un intervalle où celle-ci est bijective. Sa dérivée découle directement de la formule de dérivation d'une fonction réciproque."
+            "$\\operatorname{Arctan}$ est la réciproque de $\\tan$ sur $\\left]-\\dfrac\\pi2\\,;\\dfrac\\pi2\\right[{.}$ Sa pente s’obtient donc par le miroir.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "plafonds",
+              "recit": true,
+              "aspect": 1.8298,
+              "legend": "Comment évolue la pente de la fonction $\\operatorname{Arctan}$ ?",
+              "alt": "La courbe d’Arctan entre deux droites horizontales ; sa tangente est la plus raide en 0, puis elle s’aplatit"
+            }
           ],
           "rang": 49
         },
@@ -1066,7 +1132,7 @@
           "type": "cadre",
           "title": "Attention",
           "body": [
-            "Une erreur très fréquente, que vous ne devez pas commettre : le numérateur doit contenir $u'(x)$. Écrire seulement $\\dfrac1{1+u(x)^2}$ revient à oublier la dérivation en chaîne."
+            "Le numérateur est $u'(x)$, pas $1{.}$ Oublier $u'$ est l’erreur la plus fréquente."
           ],
           "rang": 53
         }
@@ -1082,7 +1148,7 @@
           "type": "idee",
           "title": "",
           "body": [
-            "La dérivée de la fonction Arctangente permet aussi d'établir des identités sans utiliser directement les formules d'addition. On montre que deux expressions diffèrent d'une constante, puis on détermine cette constante en un point simple."
+            "Deux expressions différentes peuvent avoir la même valeur partout. Pour le prouver, on montre que leur différence ne bouge pas."
           ],
           "rang": 54
         },
@@ -1090,20 +1156,28 @@
           "type": "cadre",
           "title": "Méthode : Démontrer qu’une fonction est constante",
           "body": [
-            "On dérive la fonction sur l'intervalle considéré. Si la dérivée est identiquement nulle, la fonction est constante sur cet intervalle. Une valeur particulière suffit ensuite pour identifier cette constante."
+            {
+              "t": "ol",
+              "items": [
+                "Dériver la fonction sur l’intervalle.",
+                "Vérifier que la dérivée est nulle partout : la fonction est constante.",
+                "Calculer sa valeur en un point facile."
+              ]
+            }
           ],
           "rang": 55
         },
         {
           "type": "application",
           "enonce": [
-            "Montrons que $f(x)=\\operatorname{Arctan}x+\\operatorname{Arctan}\\!\\left(\\dfrac1x\\right)$ est constante sur $]0\\,;+\\infty[$, puis déterminons sa valeur."
+            "\\mot{montrer}{Montrer que} $f(x)=\\operatorname{Arctan}x+\\operatorname{Arctan}\\left(\\dfrac1x\\right)$ est constante sur $]0\\,;+\\infty[{.}$ Donner sa valeur."
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Dériver",
               "body": [
-                "Pour $x>0$ :",
+                "Pour $x\\gt0$ :",
                 {
                   "t": "calc",
                   "rows": [
@@ -1111,70 +1185,55 @@
                       "",
                       "f'(x)",
                       "=",
-                      "\\dfrac1{1+x^2}+\\dfrac{\\blank[k1]{-\\frac1{x^2}}}{1+\\frac1{x^2}}"
+                      "\\dfrac1{1+x^2}+\\dfrac{\\blank[k1]{-\\dfrac1{x^2}}}{1+\\dfrac1{x^2}}"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "\\dfrac1{1+x^2}-\\dfrac1{x^2+1}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "0."
+                      "\\dfrac1{1+x^2}-\\dfrac1{x^2+1}=0"
                     ]
                   ]
-                },
-                "La fonction est donc constante sur $]0\\,;+\\infty[$. En prenant $x=1$ :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f(1)",
-                      "=",
-                      "2\\operatorname{Arctan}(\\blank[k2]{1})"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "2\\times\\blank[k3]{\\dfrac\\pi4}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\boxed{\\blank[k4]{\\dfrac\\pi2}}."
-                    ]
-                  ]
-                },
-                "Ainsi, pour tout $x>0$, $\\operatorname{Arctan}x+\\operatorname{Arctan}\\!\\left(\\dfrac1x\\right)=\\dfrac\\pi2$."
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Choisir un point facile",
+              "body": [
+                "En $x=1$ : $f(1)=2\\operatorname{Arctan}(\\blank[k2]{1})=2\\times\\blank[k3]{\\dfrac\\pi4}=\\blank[k4]{\\dfrac\\pi2}{.}$ C’est la valeur de $f$ partout."
               ]
             }
           ],
-          "rang": 56
+          "rang": 56,
+          "but": "المشتقة منعدمة، إذن الدالة ثابتة."
         },
         {
           "type": "cadre",
           "title": "Méthode : Démontrer une égalité par dérivation",
           "body": [
-            "Lorsque deux fonctions ont la même dérivée sur un intervalle, leur différence est constante. On calcule cette constante en choisissant une valeur simple appartenant à l'intervalle."
+            {
+              "t": "ol",
+              "items": [
+                "Dériver les deux membres sur le même intervalle.",
+                "Les dérivées sont égales : la différence est constante.",
+                "Calculer cette constante en un point facile."
+              ]
+            }
           ],
           "rang": 57
         },
         {
           "type": "application",
           "enonce": [
-            "Soit $F(x)=\\operatorname{Arctan}\\!\\left(\\dfrac{1-x}{1+x}\\right)$. Montrons que $F(x)=\\dfrac\\pi4-\\operatorname{Arctan}x$ pour $x>-1$."
+            "Soit $F(x)=\\operatorname{Arctan}\\left(\\dfrac{1-x}{1+x}\\right){.}$ Exprimer $F(x)$ avec $\\operatorname{Arctan}x$, pour $x\\gt-1{.}$"
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Dériver",
               "body": [
-                "Posons $u(x)=\\dfrac{1-x}{1+x}$. On obtient :",
+                "Avec $u(x)=\\dfrac{1-x}{1+x}$ :",
                 {
                   "t": "calc",
                   "rows": [
@@ -1182,49 +1241,38 @@
                       "",
                       "u'(x)",
                       "=",
-                      "\\blank[k5]{-\\dfrac2{(1+x)^2}},"
+                      "\\blank[k5]{-\\dfrac2{(1+x)^2}}"
                     ],
                     [
                       "",
                       "1+u(x)^2",
                       "=",
-                      "\\blank[k6]{\\dfrac{2(1+x^2)}{(1+x)^2}}."
-                    ]
-                  ]
-                },
-                "Ainsi :",
-                {
-                  "t": "calc",
-                  "rows": [
+                      "\\blank[k6]{\\dfrac{2(1+x^2)}{(1+x)^2}}"
+                    ],
                     [
                       "",
                       "F'(x)",
                       "=",
-                      "\\dfrac{u'(x)}{\\blank[k7]{1+u(x)^2}}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "-\\dfrac1{1+x^2}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\left(-\\operatorname{Arctan}x\\right)'."
+                      "\\dfrac{u'(x)}{\\blank[k7]{1+u(x)^2}}=-\\dfrac1{1+x^2}"
                     ]
                   ]
-                },
-                "La fonction $F(x)+\\operatorname{Arctan}x$ est donc constante sur $]-1\\,;+\\infty[$. En $x=0$, elle vaut $\\operatorname{Arctan}(1)=\\blank[k8]{\\dfrac\\pi4}$. D'où :",
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Trouver la constante",
+              "body": [
+                "$F(x)+\\operatorname{Arctan}x$ est donc constante sur $\\left]-1\\,;+\\infty\\right[{.}$ En $0$, elle vaut $\\blank[k8]{\\dfrac\\pi4}{.}$",
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle \\boxed{F(x)=\\blank[k9]{\\dfrac\\pi4-\\operatorname{Arctan}x}}$"
+                  "text": "$F(x)=\\blank[k9]{\\dfrac\\pi4-\\operatorname{Arctan}x}$"
                 }
               ]
             }
           ],
-          "rang": 58
+          "rang": 58,
+          "but": "نشتق ثم نقارن مع مشتقة $\\operatorname{Arctan}$."
         }
       ],
       "titleAr": "متساويات بواسطة قوس الظل"
@@ -1238,7 +1286,7 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Les dérivées des puissances entières se prolongent aux exposants rationnels sur les intervalles où les expressions sont strictement positives. Le domaine de dérivabilité doit être distingué du domaine de définition."
+            "$\\sqrt[n]x$ est une puissance : $x^{1/n}{.}$ La règle $nx^{n-1}$ continue de marcher, mais seulement pour $x\\gt0{.}$"
           ],
           "rang": 59
         },
@@ -1276,81 +1324,83 @@
           "type": "cadre",
           "title": "Méthode : Déterminer le domaine de dérivabilité",
           "body": [
-            "On détermine d'abord le domaine de définition en imposant que le radicande soit positif ou nul. Pour appliquer la formule de dérivation, on conserve ensuite les points où ce radicande est strictement positif. Les zéros du radicande peuvent correspondre à des demi-tangentes verticales."
+            {
+              "t": "ol",
+              "items": [
+                "Le domaine de définition : le radicande est positif \\textbf{ou nul}.",
+                "La formule de dérivation : le radicande est \\textbf{strictement} positif.",
+                "Aux zéros du radicande : étudier à part, une demi-tangente verticale est possible."
+              ]
+            }
           ],
           "rang": 62
         },
         {
           "type": "application",
           "enonce": [
-            "Déterminons le \\mot{domaine}{domaine} de \\mot{derivabilite}{dérivabilité} et la \\mot{derivee}{dérivée} de $f(x)=\\sqrt[3]{3x^2+x-4}$."
+            "\\mot{determiner}{Déterminer} le \\mot{domaine}{domaine} de $f(x)=\\sqrt[3]{3x^2+x-4}$, puis sa \\mot{derivee}{dérivée}."
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Étudier le signe du radicande",
               "body": [
-                "On factorise :",
+                "$3x^2+x-4=\\blank[l1]{(x-1)(3x+4)}{.}$ Il est positif ou nul sur :",
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle 3x^2+x-4=\\blank[l1]{(x-1)(3x+4)}.$"
-                },
-                "Le radicande est positif ou nul pour $x\\le-\\dfrac43$ ou $x\\ge1$. Ainsi :",
+                  "text": "$D_f=\\blank[l2]{\\left]-\\infty\\,;-\\dfrac43\\right]\\cup[1\\,;+\\infty[}$"
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Garder le signe strict",
+              "body": [
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle D_f=\\blank[l2]{\\left]-\\infty\\,;-\\dfrac43\\right]\\cup[1\\,;+\\infty[}.$"
-                },
-                "La formule de dérivation exige un radicande strictement positif, donc :",
+                  "text": "$D_{f'}=\\blank[l3]{\\left]-\\infty\\,;-\\dfrac43\\right[\\cup]1\\,;+\\infty[}$"
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Dériver",
+              "body": [
+                "$u(x)=3x^2+x-4$ et $u'(x)=6x+1$, donc :",
                 {
                   "t": "eq",
-                  "text": "$\\displaystyle D_{f'}=\\blank[l3]{\\left]-\\infty\\,;-\\dfrac43\\right[\\cup]1\\,;+\\infty[}.$"
+                  "text": "$f'(x)=\\blank[l4]{\\dfrac{6x+1}{3\\left(\\sqrt[3]{3x^2+x-4}\\right)^2}}$"
                 },
-                "Avec $u(x)=3x^2+x-4$ et $u'(x)=6x+1$ :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{f'(x)=\\blank[l4]{\\dfrac{6x+1}{3\\left(\\sqrt[3]{3x^2+x-4}\\right)^2}}}$"
-                },
-                "Aux points $-\\dfrac43$ et $1$, le dénominateur tend vers $0$ tandis que le numérateur ne s'annule pas ; la courbe admet des demi-tangentes verticales."
+                "En $-\\dfrac43$ et en $1$, la courbe a des demi-tangentes verticales."
               ]
             }
           ],
-          "rang": 63
+          "rang": 63,
+          "but": "ندرس إشارة ما بداخل الجذر."
         },
         {
           "type": "application",
           "enonce": [
-            "Calculons $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sqrt[5]{1+x}-1}{x}$ en reconnaissant un nombre dérivé."
+            "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sqrt[5]{1+x}-1}x{.}$"
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Reconnaître un nombre dérivé",
               "body": [
-                "Posons $g(x)=(1+x)^{\\blank[l5]{1/5}}$. Le quotient est le taux d'accroissement de $g$ en $0$. Or :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "g'(x)",
-                      "=",
-                      "\\dfrac15(1+x)^{\\blank[l6]{-4/5}},"
-                    ],
-                    [
-                      "",
-                      "g'(0)",
-                      "=",
-                      "\\blank[l7]{\\dfrac15}."
-                    ]
-                  ]
-                },
-                "Par conséquent :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{\\displaystyle\\lim_{x\\to0}\\dfrac{\\sqrt[5]{1+x}-1}{x}=\\dfrac15}$"
-                }
+                "C’est le taux d’accroissement en $0$ de $g(x)=(1+x)^{\\blank[l5]{1/5}}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Dériver",
+              "body": [
+                "$g'(x)=\\dfrac15(1+x)^{\\blank[l6]{-4/5}}{.}$ La limite cherchée est $g'(0)=\\blank[l7]{\\dfrac15}{.}$"
               ]
             }
           ],
-          "rang": 64
+          "rang": 64,
+          "but": "نتعرف على عدد مشتق."
         }
       ],
       "titleAr": "الجذور من الرتبة n والقوى الجذرية"
@@ -1364,7 +1414,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "La dérivée première transforme l'étude des variations en une étude de signe. Les changements de signe de $f'$ permettent ensuite d'identifier les extremums locaux."
+            "Pente positive : la courbe monte. Pente négative : elle descend. Un signe suffit pour connaître les variations.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "signe-pente",
+              "recit": true,
+              "aspect": 1.1882,
+              "legend": "Comment lire les variations sur la tangente ?",
+              "alt": "La tangente parcourt la courbe et le tableau de signes se remplit en même temps"
+            }
           ],
           "rang": 65
         },
@@ -1388,7 +1447,7 @@
           "type": "cadre",
           "title": "Attention",
           "body": [
-            "Le mot \\textbf{intervalle} est essentiel. Une dérivée nulle sur $\\mathbb R^*$ n'impose pas une seule constante sur tout $\\mathbb R^*$, car cet ensemble n'est pas un intervalle. De plus, l'annulation isolée de $f'$ ne détruit pas nécessairement la stricte monotonie."
+            "Le mot \\textbf{intervalle} compte. Sur $\\mathbb R^*$, une dérivée nulle n’oblige pas la fonction à garder la même valeur des deux côtés de $0{.}$"
           ],
           "rang": 67
         },
@@ -1411,7 +1470,16 @@
           "type": "cadre",
           "title": "Attention",
           "body": [
-            "L'égalité $f'(x_0)=0$ ne suffit pas. Pour $f(x)=x^3$, on a $f'(0)=0$, mais $f'(x)=3x^2$ reste positive de part et d'autre de $0$ ; il n'y a donc aucun extremum."
+            "$f'(x_0)=0$ ne suffit pas : il faut un changement de signe.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "plat",
+              "recit": true,
+              "aspect": 1.1961,
+              "legend": "Tangente horizontale : est-ce toujours un extremum ?",
+              "alt": "La tangente glisse le long de la courbe de x au cube ; elle devient horizontale en 0 sans que la courbe change de sens"
+            }
           ],
           "rang": 69
         },
@@ -1419,20 +1487,28 @@
           "type": "cadre",
           "title": "Méthode : Dresser un tableau de variations",
           "body": [
-            "On calcule puis on factorise $f'$. On place ses zéros et les points interdits, puis on détermine son signe sur chaque intervalle. On traduit enfin ce signe par les variations de $f$ et on calcule les valeurs aux points critiques."
+            {
+              "t": "ol",
+              "items": [
+                "Calculer $f'$, puis la factoriser.",
+                "Placer ses zéros et les valeurs interdites.",
+                "Étudier son signe sur chaque intervalle.",
+                "Dessiner les flèches, puis calculer les valeurs aux extremums."
+              ]
+            }
           ],
           "rang": 70
         },
         {
           "type": "application",
           "enonce": [
-            "Étudions les variations et les extremums de $f(x)=\\dfrac13x^3+\\dfrac12x^2-2x$."
+            "\\mot{etudiervar}{Étudier les variations} et les extremums de $f(x)=\\dfrac13x^3+\\dfrac12x^2-2x{.}$"
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Dériver et factoriser",
               "body": [
-                "On dérive :",
                 {
                   "t": "calc",
                   "rows": [
@@ -1446,20 +1522,32 @@
                       "",
                       "",
                       "=",
-                      "\\blank[m2]{(x-1)(x+2)}."
+                      "\\blank[m2]{(x-1)(x+2)}"
                     ]
                   ]
-                },
-                "Le trinôme est positif sur $]-\\infty\\,;-2[$ et $]1\\,;+\\infty[$, puis négatif sur $]-2\\,;1[$. On obtient :",
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Dresser le tableau",
+              "body": [
                 {
                   "t": "tkz",
-                  "src": "\\begin{array}{c|ccccccc}x&-\\infty&&-2&&1&&+\\infty\\\\\\hline f'(x)&&+&0&-&0&+&\\\\\\hline f(x)&&\\nearrow&\\frac{10}{3}&\\searrow&-\\frac76&\\nearrow&\\end{array}"
-                },
-                "La dérivée passe de $+$ à $-$ en $-2$, donc $f$ admet un maximum local de valeur $\\blank[m3]{\\dfrac{10}{3}}$. Elle passe de $-$ à $+$ en $1$, donc $f$ admet un minimum local de valeur $\\blank[m4]{-\\dfrac76}$."
+                  "src": "\\begin{array}{c|ccccccc}x&-\\infty&&-2&&1&&+\\infty\\\\\\hline f'(x)&&+&0&-&0&+&\\\\\\hline f(x)&&\\nearrow&&\\searrow&&\\nearrow&\\end{array}"
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Calculer les extremums",
+              "body": [
+                "En $-2$, un maximum local : $f(-2)=\\blank[m3]{\\dfrac{10}3}{.}$ En $1$, un minimum local : $f(1)=\\blank[m4]{-\\dfrac76}{.}$"
               ]
             }
           ],
-          "rang": 71
+          "rang": 71,
+          "but": "نشتق، نعمل إلى جداء، ثم ندرس الإشارة."
         },
         {
           "type": "cadre",
@@ -1575,10 +1663,11 @@
             {
               "t": "figure",
               "kind": "tikz",
-              "code": "\\begin{tikzpicture}[x=1.15cm,y=1.1cm]\\draw[->,darkgray] (-.3,0)--(6.9,0);\\draw[->,darkgray] (0,-.3)--(0,3.6);\\draw[gray,dashed] (1,0)--(1,1)--(5.4,1)--(5.4,0);\\draw[very thick] plot[domain=.7:5.7,samples=70] (\\x,{1+.44*(\\x-1)*(5.4-\\x)});\\draw[blue,very thick] (1.9,3.13)--(4.5,3.13);\\draw[blue,dashed] (3.2,3.13)--(3.2,0);\\fill (1,1) circle (2pt) (5.4,1) circle (2pt);\\fill[blue] (3.2,3.13) circle (2.4pt);\\node[below] at (1,0) {$a$};\\node[below] at (5.4,0) {$b$};\\node[below,blue] at (3.2,0) {$c$};\\node[left] at (1,1.15) {$A$};\\node[right] at (5.4,1.15) {$B$};\\end{tikzpicture}",
-              "aspect": 1.85,
-              "alt": "Une courbe dont les extrémités A et B ont la même hauteur ; au point d’abscisse c la tangente est horizontale",
-              "legend": "Une tangente horizontale entre $A$ et $B$"
+              "ref": "rolle",
+              "recit": true,
+              "aspect": 1.5484,
+              "legend": "Que se passe-t-il entre deux points de même hauteur ?",
+              "alt": "Une tangente parcourt la courbe de A à B, deux points de même hauteur ; en montant puis en descendant, elle passe par l’horizontale"
             }
           ],
           "rang": 104
@@ -1786,10 +1875,11 @@
             {
               "t": "figure",
               "kind": "tikz",
-              "code": "\\begin{tikzpicture}[x=1.1cm,y=.85cm]\\fill[blue!10] (0.6,0.6)--(6,1.95)--(6,4.92)--cycle;\\draw[->,darkgray] (-.2,0)--(6.8,0);\\draw[->,darkgray] (0,-.2)--(0,5.2);\\draw[blue,thick] (.6,.6)--(6,1.95);\\draw[blue,thick] (.6,.6)--(6,4.92);\\draw[very thick] plot[domain=.6:6,samples=70] (\\x,{.6+.525*(\\x-.6)+.2*sin(75*(\\x-.6))});\\fill (.6,.6) circle (2.2pt);\\node[left] at (.6,.75) {$A$};\\node[right,blue] at (6,4.92) {pente $M$};\\node[right,blue] at (6,1.95) {pente $m$};\\end{tikzpicture}",
-              "aspect": 1.75,
-              "alt": "La courbe part de A et reste entre deux demi-droites, l’une de pente m, l’autre de pente M",
-              "legend": "La courbe reste entre deux droites"
+              "ref": "couloir",
+              "recit": true,
+              "aspect": 1.6122,
+              "legend": "Où peut passer la courbe ?",
+              "alt": "Une courbe part de A ; sa pente reste entre m et M, donc elle reste entre deux droites issues de A"
             }
           ],
           "rang": 114
@@ -1804,7 +1894,16 @@
               "text": "$|f(x)-f(y)|\\leq\\blank[p35]{k\\,|x-y|}$",
               "encadre": true
             },
-            "Quand $k\\lt1$, $f$ \\blank[p36]{rapproche} les nombres."
+            "Quand $k\\lt1$, $f$ \\blank[p36]{rapproche} les nombres.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "rapproche",
+              "recit": true,
+              "aspect": 1.8605,
+              "legend": "Que fait $f$ à l’écart entre deux nombres ?",
+              "alt": "À chaque étape, la fonction divise l’écart entre deux nombres ; les deux suites de points se rejoignent"
+            }
           ],
           "rang": 115
         },
@@ -1893,7 +1992,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "La dérivée seconde décrit la manière dont les pentes évoluent. Son signe indique de quel côté des tangentes se situe la courbe et ses changements de signe révèlent les points d'inflexion."
+            "Deux courbes peuvent monter toutes les deux, l’une en se creusant, l’autre en s’aplatissant. C’est $f''$ qui les distingue.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "courbure",
+              "recit": true,
+              "aspect": 1.029,
+              "legend": "De quel côté de sa tangente est la courbe ?",
+              "alt": "La tangente glisse sur la courbe, qui passe d’en dessous à au-dessus en traversant le point d’inflexion"
+            }
           ],
           "rang": 72
         },
@@ -1924,7 +2032,7 @@
           "type": "cadre",
           "title": "Attention",
           "body": [
-            "L'annulation de $f''(x_0)$ ne suffit pas. Pour $f(x)=x^4$, on a $f''(0)=0$, mais $f''(x)=12x^2$ reste positive des deux côtés ; la courbe est convexe et ne possède aucun point d'inflexion en $0$."
+            "$f''(x_0)=0$ ne suffit pas. Pour $f(x)=x^4$, $f''(x)=12x^2$ s’annule en $0$ sans changer de signe : il n’y a pas de point d’inflexion."
           ],
           "rang": 75
         },
@@ -1932,82 +2040,68 @@
           "type": "cadre",
           "title": "Méthode : Étudier la concavité d’une courbe",
           "body": [
-            "On calcule $f''$, puis on résout $f''(x)=0$ sur l'intervalle considéré. On étudie son signe de part et d'autre de chaque solution. Seules les solutions où le signe change fournissent des points d'inflexion."
+            {
+              "t": "ol",
+              "items": [
+                "Calculer $f''$, puis résoudre $f''(x)=0{.}$",
+                "Étudier le signe de $f''$ des deux côtés de chaque solution.",
+                "Garder seulement les solutions où le signe change."
+              ]
+            }
           ],
           "rang": 76
         },
         {
           "type": "application",
           "enonce": [
-            "Étudions la \\mot{concavite}{concavité} de $f(x)=\\sin^2x$ sur $[0\\,;\\pi]$ et déterminons ses points d'inflexion."
+            "\\mot{etudier}{Étudier} la \\mot{concavite}{concavité} de $f(x)=\\sin^2x$ sur $[0\\,;\\pi]{.}$ Donner ses points d’inflexion."
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Dériver deux fois",
               "body": [
-                "On dérive deux fois :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f'(x)",
-                      "=",
-                      "2\\sin x\\cos x=\\blank[n1]{\\sin(2x)},"
-                    ],
-                    [
-                      "",
-                      "f''(x)",
-                      "=",
-                      "\\blank[n2]{2\\cos(2x)}."
-                    ]
-                  ]
-                },
-                "Sur $[0\\,;\\pi]$, la dérivée seconde s'annule pour $x=\\dfrac\\pi4$ et $x=\\blank[n3]{\\dfrac{3\\pi}4}$. Son signe donne :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\begin{array}{c|ccccc}x&0&\\frac\\pi4&&\\frac{3\\pi}4&\\pi\\\\\\hline f''(x)&+&0&-&0&+\\\\\\hline (C_f)&\\text{convexe}&&\\text{concave}&&\\text{convexe}\\end{array}$"
-                },
-                "Le signe change aux deux valeurs. Comme $\\sin^2\\!\\left(\\dfrac\\pi4\\right)=\\sin^2\\!\\left(\\dfrac{3\\pi}4\\right)=\\blank[n4]{\\dfrac12}$, les points d'inflexion sont :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{\\left(\\dfrac\\pi4\\,;\\dfrac12\\right)\\text{ et }\\left(\\dfrac{3\\pi}4\\,;\\dfrac12\\right)}$"
-                }
+                "$f'(x)=2\\sin x\\cos x=\\blank[n1]{\\sin(2x)}$ et $f''(x)=\\blank[n2]{2\\cos(2x)}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Étudier le signe de $f^{\\prime\\prime}$",
+              "body": [
+                "$f''$ s’annule en $\\dfrac\\pi4$ et en $\\blank[n3]{\\dfrac{3\\pi}4}{.}$ Elle est positive, puis négative, puis positive.",
+                "La courbe est convexe, puis concave, puis convexe."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Donner les points d’inflexion",
+              "body": [
+                "Aux deux valeurs, le signe change et $\\sin^2x=\\blank[n4]{\\dfrac12}{.}$ Il y a donc deux points d’inflexion, à cette hauteur."
               ]
             }
           ],
-          "rang": 77
+          "rang": 77,
+          "but": "نشتق مرتين ثم ندرس الإشارة."
         },
         {
           "type": "application",
           "enonce": [
-            "Soit $f(x)=4\\sin x+\\cos(2x)$. Factorisons $f''(x)$ puis déterminons les abscisses des points d'inflexion."
+            "Soit $f(x)=4\\sin x+\\cos(2x){.}$ \\mot{determiner}{Déterminer} les abscisses de ses points d’inflexion."
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Dériver deux fois",
               "body": [
-                "On a :",
+                "$f'(x)=\\blank[n5]{4\\cos x-2\\sin(2x)}{.}$ Avec $\\cos(2x)=1-2\\sin^2x$ :",
                 {
                   "t": "calc",
                   "rows": [
-                    [
-                      "",
-                      "f'(x)",
-                      "=",
-                      "\\blank[n5]{4\\cos x-2\\sin(2x)},"
-                    ],
                     [
                       "",
                       "f''(x)",
                       "=",
                       "-4\\sin x-4\\cos(2x)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "-4\\sin x-4(1-2\\sin^2x)"
                     ],
                     [
                       "",
@@ -2019,19 +2113,23 @@
                       "",
                       "",
                       "=",
-                      "\\blank[n7]{4(2\\sin x+1)(\\sin x-1)}."
+                      "\\blank[n7]{4(2\\sin x+1)(\\sin x-1)}"
                     ]
                   ]
-                },
-                "Le facteur $\\sin x-1$ s'annule sans changer de signe. Le changement de signe provient donc de $2\\sin x+1=0$, soit $\\sin x=\\blank[n8]{-\\dfrac12}$. Les abscisses recherchées sont :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{x=\\blank[n9]{-\\dfrac\\pi6}+2k\\pi\\quad\\text{ou}\\quad x=\\dfrac{7\\pi}6+2k\\pi,\\ k\\in\\mathbb Z}$"
                 }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Chercher les changements de signe",
+              "body": [
+                "$\\sin x-1$ ne change jamais de signe. Il reste $\\sin x=\\blank[n8]{-\\dfrac12}{.}$",
+                "Les abscisses sont $x=\\blank[n9]{-\\dfrac\\pi6}+2k\\pi$ ou $x=\\dfrac{7\\pi}6+2k\\pi$, avec $k\\in\\mathbb Z{.}$"
               ]
             }
           ],
-          "rang": 78
+          "rang": 78,
+          "but": "نعمل المشتقة الثانية إلى جداء."
         }
       ],
       "titleAr": "التقعر ونقط الانعطاف"
@@ -2045,7 +2143,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Aux bornes du domaine, la courbe peut s'approcher d'une droite ou adopter une direction parabolique. Les limites permettent de distinguer précisément ces comportements."
+            "Loin de l’origine, une courbe suit parfois une droite, parfois seulement une direction.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "asymptotes",
+              "recit": true,
+              "aspect": 1.0899,
+              "legend": "Quelles droites guident cette courbe ?",
+              "alt": "Un point s’éloigne sur la courbe, qui se colle à une droite verticale puis à une droite horizontale"
+            }
           ],
           "rang": 79
         },
@@ -2061,6 +2168,15 @@
                 "Si $\\displaystyle\\lim_{x\\to\\pm\\infty}\\bigl(f(x)-(\\alpha x+\\beta)\\bigr)=0$, la droite $y=\\alpha x+\\beta$ est une asymptote oblique.",
                 "Si $f(x)\\to\\pm\\infty$ et $\\displaystyle\\lim\\dfrac{f(x)}x=0$, la branche est parabolique de direction $(Ox)$ ; si cette limite vaut $\\pm\\infty$, sa direction est $(Oy)$."
               ]
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "branches",
+              "recit": true,
+              "aspect": 1.012,
+              "legend": "Pas d’asymptote : quelle direction suit la courbe ?",
+              "alt": "Trois courbes vues de plus en plus loin prennent trois directions différentes"
             }
           ],
           "rang": 80
@@ -2069,67 +2185,71 @@
           "type": "cadre",
           "title": "Méthode : Déterminer une asymptote oblique",
           "body": [
-            "Lorsque $f(x)$ tend vers l'infini avec $x$, on calcule $\\alpha=\\displaystyle\\lim\\dfrac{f(x)}x$. Si $\\alpha$ est fini et non nul, on calcule $\\beta=\\displaystyle\\lim\\bigl(f(x)-\\alpha x\\bigr)$. Si $\\beta$ est fini, la droite $y=\\alpha x+\\beta$ est l'asymptote. Pour une fraction rationnelle, la division euclidienne fournit souvent directement sa partie affine."
+            {
+              "t": "ol",
+              "items": [
+                "Calculer $\\alpha=\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{f(x)}x{.}$ Il doit être fini et non nul.",
+                "Calculer $\\beta=\\displaystyle\\lim_{x\\to+\\infty}\\bigl(f(x)-\\alpha x\\bigr){.}$ S’il est fini, $y=\\alpha x+\\beta$ est asymptote.",
+                "Pour une fraction rationnelle, faire plutôt la division euclidienne."
+              ]
+            }
           ],
           "rang": 81
         },
         {
           "type": "application",
           "enonce": [
-            "Étudions les branches infinies de $f(x)=\\sqrt{x^2-x-2}$."
+            "\\mot{etudier}{Étudier} les branches infinies de $f(x)=\\sqrt{x^2-x-2}{.}$"
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Déterminer le domaine",
               "body": [
-                "Le radicande se factorise en $(x-2)(x+1)$, donc :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle D_f=\\blank[o1]{]-\\infty\\,;-1]\\cup[2\\,;+\\infty[}.$"
-                },
-                "En $+\\infty$, comme $x>0$ :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\lim_{x \\to +\\infty}\\dfrac{f(x)}x",
-                      "=",
-                      "\\lim_{x \\to +\\infty}\\sqrt{1-\\dfrac1x-\\dfrac2{x^2}}=\\blank[o2]{1},"
-                    ],
-                    [
-                      "",
-                      "\\lim_{x \\to +\\infty}\\left[f(x)-x\\right]",
-                      "=",
-                      "\\lim_{x \\to +\\infty}\\dfrac{-x-2}{\\sqrt{x^2-x-2}+x}=\\blank[o3]{-\\dfrac12}."
-                    ]
-                  ]
-                },
-                "La droite $y=x-\\dfrac12$ est asymptote en $+\\infty$.",
-                "En $-\\infty$, $\\sqrt{x^2}=|x|=-x$, donc $\\lim_{x \\to -\\infty}\\dfrac{f(x)}x=\\blank[o4]{-1}$. Puis :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\lim_{x \\to -\\infty}\\left[f(x)+x\\right]",
-                      "=",
-                      "\\lim_{x \\to -\\infty}\\dfrac{-x-2}{\\sqrt{x^2-x-2}-x}=\\dfrac12."
-                    ]
-                  ]
-                },
-                "La droite $y=-x+\\dfrac12$ est asymptote en $-\\infty$.",
-                "Aux bornes $2^+$ et $-1^-$, les taux d'accroissement deviennent infinis. La courbe admet donc deux demi-tangentes \\blank[o5]{\\text{verticales}}."
+                "$x^2-x-2=(x-2)(x+1)$, donc $D_f=\\blank[o1]{\\left]-\\infty\\,;-1\\right]\\cup[2\\,;+\\infty[}{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Étudier en $+\\infty$",
+              "body": [
+                "$\\dfrac{f(x)}x=\\sqrt{1-\\dfrac1x-\\dfrac2{x^2}}$ tend vers $\\blank[o2]{1}{.}$",
+                "$f(x)-x=\\dfrac{-x-2}{f(x)+x}$ tend vers $\\blank[o3]{-\\dfrac12}{.}$ On obtient l’équation de l’asymptote."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Étudier en $-\\infty$",
+              "body": [
+                "Ici $\\sqrt{x^2}=-x$, donc $\\dfrac{f(x)}x$ tend vers $\\blank[o4]{-1}{.}$",
+                "$f(x)+x=\\dfrac{-x-2}{f(x)-x}$ tend vers $\\dfrac12$ : l’asymptote est $y=-x+\\dfrac12{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Étudier en $-1$ et en $2$",
+              "body": [
+                "Les taux d’accroissement deviennent infinis : les deux demi-tangentes sont $\\blank[o5]{\\text{verticales}}{.}$"
               ]
             }
           ],
-          "rang": 82
+          "rang": 82,
+          "but": "ندرس $+\\infty$ ثم $-\\infty$ على حدة."
         },
         {
           "type": "cadre",
           "title": "Attention",
           "body": [
-            "Lors d'une étude en $-\\infty$, il faut utiliser $\\sqrt{x^2}=|x|=-x$. Remplacer $\\sqrt{x^2}$ par $x$ modifierait le coefficient directeur et conduirait à une asymptote incorrecte."
+            "En $-\\infty$, $x$ est négatif : $\\sqrt{x^2}=\\lvert x\\rvert=-x{.}$ Écrire $\\sqrt{x^2}=x$ donne une mauvaise asymptote.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "ecart",
+              "recit": true,
+              "aspect": 1.4857,
+              "legend": "Où est la courbe par rapport à la droite ?",
+              "alt": "L’écart entre la courbe et la droite rétrécit au loin ; son signe dit qui est au-dessus"
+            }
           ],
           "rang": 83
         }
@@ -2145,7 +2265,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Certaines régularités permettent de réduire le domaine d'étude avant tout calcul détaillé. La courbe complète se reconstruit ensuite par une symétrie ou une translation."
+            "Une courbe qui se répète ou se replie ne demande qu’un morceau d’étude. Le reste s’obtient en recopiant.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "periodique",
+              "recit": true,
+              "aspect": 1.8,
+              "legend": "Comment tracer une courbe périodique ?",
+              "alt": "Le motif étudié sur une période est recopié à droite et à gauche"
+            }
           ],
           "rang": 84
         },
@@ -2168,7 +2297,16 @@
           "type": "idee",
           "title": "Axe de symétrie et centre de symétrie",
           "body": [
-            "La droite $x=a$ est un axe de symétrie de $(C_f)$ lorsque, pour tout $x$ du domaine, $2a-x$ appartient aussi au domaine et $f(2a-x)=f(x)$. Le point $\\Omega(a\\,;b)$ est un centre de symétrie lorsque $f(2a-x)+f(x)=2b$."
+            "La droite $x=a$ est un axe de symétrie de $(C_f)$ lorsque, pour tout $x$ du domaine, $2a-x$ appartient aussi au domaine et $f(2a-x)=f(x)$. Le point $\\Omega(a\\,;b)$ est un centre de symétrie lorsque $f(2a-x)+f(x)=2b$.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "pliage",
+              "recit": true,
+              "aspect": 1.5789,
+              "legend": "Que donne $f(2a-x)=f(x)$ sur le dessin ?",
+              "alt": "On plie la feuille le long d’une droite verticale ; les deux moitiés de la courbe se superposent"
+            }
           ],
           "rang": 86
         },
@@ -2176,32 +2314,43 @@
           "type": "cadre",
           "title": "Méthode : Démontrer une symétrie",
           "body": [
-            "On calcule d'abord $2a-x$ et on vérifie que le domaine est stable par cette transformation. Pour un axe, on compare $f(2a-x)$ à $f(x)$. Pour un centre, on simplifie la somme $f(2a-x)+f(x)$ et on vérifie qu'elle vaut $2b$."
+            {
+              "t": "ol",
+              "items": [
+                "Vérifier que $2a-x$ reste dans le domaine.",
+                "Pour un axe : montrer que $f(2a-x)=f(x){.}$",
+                "Pour un centre : montrer que $f(2a-x)+f(x)=2b{.}$"
+              ]
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "demi-tour",
+              "recit": true,
+              "aspect": 1.0135,
+              "legend": "Que donne $f(2a-x)+f(x)=2b$ sur le dessin ?",
+              "alt": "La moitié droite de la courbe fait un demi-tour autour d’un point et donne l’autre moitié"
+            }
           ],
           "rang": 87
         },
         {
           "type": "application",
           "enonce": [
-            "Vérifions deux symétries indépendantes.",
             {
               "t": "ol",
               "items": [
-                "\\mot{montrer}{Montrer que} $x=\\dfrac12$ est un \\mot{axe}{axe de symétrie} de $f(x)=\\sqrt{x-x^2}$ sur $[0\\,;1]$.",
-                "Montrer que $\\Omega\\!\\left(\\dfrac\\pi4\\,;0\\right)$ est un \\mot{centre}{centre de symétrie} de $g(x)=\\sin x-\\cos x$."
+                "\\mot{montrer}{Montrer que} $x=\\dfrac12$ est un \\mot{axe}{axe de symétrie} de $f(x)=\\sqrt{x-x^2}$ sur $[0\\,;1]{.}$",
+                "Montrer que $\\Omega\\left(\\dfrac\\pi4\\,;0\\right)$ est un \\mot{centre}{centre de symétrie} de $g(x)=\\sin x-\\cos x{.}$"
               ]
             }
           ],
           "etapes": [
             {
-              "q": 0,
+              "q": 1,
+              "titre": "Calculer $f(2a-x)$",
               "body": [
-                {
-                  "t": "ol",
-                  "items": [
-                    "Pour $a=\\dfrac12$, on a $2a-x=\\blank[p1]{1-x}\\in[0\\,;1]$. De plus :"
-                  ]
-                },
+                "$2a-x=\\blank[p1]{1-x}$, qui reste dans $[0\\,;1]{.}$",
                 {
                   "t": "calc",
                   "rows": [
@@ -2216,28 +2365,23 @@
                       "",
                       "=",
                       "\\blank[p2]{\\sqrt{x-x^2}}"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "f(x)."
                     ]
                   ]
                 },
-                "La droite $x=\\dfrac12$ est donc un axe de symétrie.",
-                {
-                  "t": "ol",
-                  "items": [
-                    "Pour $a=\\dfrac\\pi4$, on a $2a-x=\\blank[p3]{\\dfrac\\pi2-x}$. Alors :"
-                  ]
-                },
+                "C’est $f(x)$ : la droite $x=\\dfrac12$ est axe de symétrie."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Calculer $g(2a-x)+g(x)$",
+              "body": [
+                "$2a-x=\\blank[p3]{\\dfrac\\pi2-x}{.}$ Le sinus et le cosinus s’échangent :",
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "g\\!\\left(\\dfrac\\pi2-x\\right)+g(x)",
+                      "g\\left(\\dfrac\\pi2-x\\right)+g(x)",
                       "=",
                       "(\\cos x-\\sin x)+(\\sin x-\\cos x)"
                     ],
@@ -2245,34 +2389,41 @@
                       "",
                       "",
                       "=",
-                      "\\blank[p4]{0}."
+                      "\\blank[p4]{0}"
                     ]
                   ]
                 },
-                "Comme $0=2\\times0$, le point $\\Omega\\!\\left(\\dfrac\\pi4\\,;0\\right)$ est un \\blank[p5]{\\text{centre de symétrie}}."
+                "C’est $2b$ avec $b=0$ : $\\Omega$ est un $\\blank[p5]{\\text{centre de symétrie}}{.}$"
               ]
             }
           ],
-          "rang": 88
+          "rang": 88,
+          "but": "نحسب $2a-x$ في كل حالة."
         },
         {
           "type": "cadre",
           "title": "Méthode : Déterminer une période",
           "body": [
-            "On cherche un réel $T>0$ tel que l'argument de la fonction trigonométrique augmente d'une période complète lorsque $x$ est remplacé par $x+T$. On choisit ensuite un intervalle d'étude de longueur $T$."
+            {
+              "t": "ol",
+              "items": [
+                "Chercher $T\\gt0$ tel que l’angle augmente d’un tour, $2\\pi$, quand $x$ augmente de $T{.}$",
+                "Choisir un intervalle d’étude de longueur $T{.}$"
+              ]
+            }
           ],
           "rang": 89
         },
         {
           "type": "application",
           "enonce": [
-            "Déterminons une période de $f(x)=2\\cos\\!\\left(2x+\\dfrac\\pi4\\right)$ et un \\mot{intervalle}{intervalle} d'étude possible."
+            "\\mot{determiner}{Déterminer} une période de $f(x)=2\\cos\\left(2x+\\dfrac\\pi4\\right)$ et un \\mot{intervalle}{intervalle} d’étude."
           ],
           "etapes": [
             {
               "q": 0,
+              "titre": "Ajouter un tour à l’angle",
               "body": [
-                "Pour tout $x$ :",
                 {
                   "t": "calc",
                   "rows": [
@@ -2280,31 +2431,29 @@
                       "",
                       "f(x+\\blank[p6]{\\pi})",
                       "=",
-                      "2\\cos\\!\\left(2x+2\\pi+\\dfrac\\pi4\\right)"
+                      "2\\cos\\left(2x+2\\pi+\\dfrac\\pi4\\right)"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "2\\cos\\!\\left(2x+\\dfrac\\pi4\\right)"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "f(x)."
+                      "f(x)"
                     ]
                   ]
                 },
-                "Ainsi, $\\pi$ est une \\blank[p7]{\\text{période}}. Il suffit donc d'étudier la fonction sur un intervalle de longueur $\\pi$, par exemple :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{\\blank[p8]{\\left[-\\dfrac\\pi2\\,;\\dfrac\\pi2\\right]}}$"
-                }
+                "On a trouvé une $\\blank[p7]{\\text{période}}$ de $f{.}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Choisir un intervalle",
+              "body": [
+                "On étudie $f$ par exemple sur $\\blank[p8]{\\left[-\\dfrac\\pi2\\,;\\dfrac\\pi2\\right]}{.}$"
               ]
             }
           ],
-          "rang": 90
+          "rang": 90,
+          "but": "نزيد $2\\pi$ على الزاوية."
         }
       ],
       "titleAr": "الزوجية والدورية وعناصر التماثل"
@@ -2318,7 +2467,16 @@
           "type": "idee",
           "title": "",
           "body": [
-            "Une étude de fonction devient plus sûre lorsque les recherches sont menées dans un ordre stable. Chaque résultat prépare le suivant et évite les calculs inutiles."
+            "Tableau, asymptotes, tangentes, symétries : chaque résultat donne un morceau du dessin.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "tableau-courbe",
+              "recit": true,
+              "aspect": 1.1034,
+              "legend": "Comment passer du tableau à la courbe ?",
+              "alt": "Les points et les tangentes du tableau sont placés ; chaque flèche devient un morceau de courbe"
+            }
           ],
           "rang": 91
         },
@@ -2329,14 +2487,11 @@
             {
               "t": "ol",
               "items": [
-                "Déterminer le domaine de définition et, si nécessaire, le domaine de dérivabilité.",
-                "Chercher une réduction par parité, périodicité, axe ou centre de symétrie.",
-                "Calculer les limites aux bornes du domaine, y compris les limites latérales.",
-                "Identifier les branches infinies et étudier la position par rapport aux asymptotes.",
-                "Calculer $f'$, étudier son signe et préciser les tangentes aux points particuliers.",
-                "Construire le tableau de variations avec les limites et les valeurs remarquables.",
-                "Étudier, selon le besoin, les extremums, les intersections, $f''$ et les points d'inflexion.",
-                "Placer les asymptotes, les tangentes et quelques points avant de tracer la courbe."
+                "Déterminer le domaine, puis chercher une symétrie ou une période.",
+                "Calculer les limites, puis trouver les asymptotes.",
+                "Calculer $f'$, puis dresser le tableau de variations.",
+                "Calculer $f''$ si l’énoncé parle de concavité.",
+                "Placer les asymptotes et les tangentes, puis tracer."
               ]
             }
           ],
@@ -2345,71 +2500,55 @@
         {
           "type": "application",
           "enonce": [
-            "Soit $f(x)=\\dfrac{x^2+x+1}{x-1}$. Déterminons ses asymptotes, sa position par rapport à l'\\mot{asymptote}{asymptote} oblique et un \\mot{centre}{centre de symétrie} de $(C_f)$."
-          ],
-          "etapes": [
+            "Soit $f(x)=\\dfrac{x^2+x+1}{x-1}{.}$",
             {
-              "q": 0,
-              "body": [
-                "La division euclidienne donne :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f(x)",
-                      "=",
-                      "\\blank[q1]{x+2+\\dfrac3{x-1}}."
-                    ]
-                  ]
-                },
-                "Comme $\\dfrac3{x-1}$ devient infini lorsque $x$ tend vers $1$, la droite $x=\\blank[q2]{1}$ est une asymptote verticale. Comme ce reste tend vers $0$ à l'infini, la droite $y=\\blank[q3]{x+2}$ est une asymptote oblique.",
-                "La position de la courbe dépend du signe de :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f(x)-(x+2)",
-                      "=",
-                      "\\blank[q4]{\\dfrac{3}{x-1}}."
-                    ]
-                  ]
-                },
-                "La courbe est donc au-dessous de l'asymptote pour $x<1$ et au-dessus pour $x>1$.",
-                "Enfin :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f(2-x)+f(x)",
-                      "=",
-                      "6"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "2\\times3."
-                    ]
-                  ]
-                },
-                "Ainsi :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\boxed{\\Omega(1\\,;\\blank[q5]{3})\\text{ est un centre de symétrie de }(C_f)}$"
-                }
+              "t": "ol",
+              "items": [
+                "\\mot{determiner}{Déterminer} ses \\mot{asymptote}{asymptotes}.",
+                "Étudier la position de la courbe et de l’asymptote oblique.",
+                "Trouver un \\mot{centre}{centre de symétrie}."
               ]
             }
           ],
-          "rang": 93
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Faire la division",
+              "body": [
+                "$f(x)=\\blank[q1]{x+2+\\dfrac3{x-1}}{.}$ Les asymptotes sont $x=\\blank[q2]{1}$ et $y=\\blank[q3]{x+2}{.}$"
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Étudier le signe de la différence",
+              "body": [
+                "$f(x)-(x+2)=\\blank[q4]{\\dfrac3{x-1}}{.}$ La courbe est au-dessous pour $x\\lt1$, au-dessus pour $x\\gt1{.}$"
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Calculer $f(2-x)+f(x)$",
+              "body": [
+                "On trouve $6$, c’est-à-dire $2b{.}$ Le centre est $\\Omega(1\\,;\\blank[q5]{3}){.}$"
+              ]
+            }
+          ],
+          "rang": 93,
+          "but": "نقوم بالقسمة الإقليدية أولا."
         },
         {
           "type": "cadre",
           "title": "Attention",
           "body": [
-            "Voici les points de vigilance à ne pas oublier : ne pas confondre domaine de définition et domaine de dérivabilité ; ne pas conclure à un extremum avec la seule égalité $f'(x_0)=0$ ; ne pas conclure à une inflexion avec la seule égalité $f''(x_0)=0$ ; ne pas étudier la dérivabilité en un point où la fonction n'est pas continue."
+            {
+              "t": "ul",
+              "items": [
+                "Le domaine de définition n’est pas toujours le domaine de dérivabilité.",
+                "$f'(x_0)=0$ ne prouve pas un extremum.",
+                "$f''(x_0)=0$ ne prouve pas une inflexion.",
+                "On vérifie la continuité avant la dérivabilité."
+              ]
+            }
           ],
           "rang": 94
         }

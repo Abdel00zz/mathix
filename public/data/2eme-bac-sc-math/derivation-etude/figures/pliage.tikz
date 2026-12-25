@@ -1,0 +1,14 @@
+% on plie la feuille le long de x = 3
+%! vue -1:8 -1:4.7
+% etape {La courbe pour $x\geq3$, et la droite $x=3{.}$} : r=1 | g=1 0.6s | a=1 0.8s | c=1 1.5s
+% etape {On plie la feuille le long de cette droite.} : o=1 0.2s | r=-1 3s
+% etape {$M$ et $M'$ ont la \orange{même hauteur}.} : m=1 0.8s
+% bilan {$f(6-x)=f(x)$ : la droite $x=3$ est un \bleu{axe de symétrie}.} : p=1 1s
+\repere[x=$x$,y=$y$,sans grille]{-.7:7.6}{-.6:4.3}
+\draw[thick,dashed,trace=\a] (3,.05) -- (3,4.2);
+\draw[blue,very thick,trace=\c] plot[domain=0:2.78,samples=60] ({3+\x},{(\x*\x-4)^2/8+.5});
+\draw[blue,very thick,opacity=\o] plot[domain=0:2.78,samples=60] ({3+\r*\x},{(\x*\x-4)^2/8+.5});
+\draw[orange,very thick,opacity=\m] (.4,{(2.6*2.6-4)^2/8+.5}) -- (5.6,{(2.6*2.6-4)^2/8+.5});
+\fill[opacity=\m] (.4,{(2.6*2.6-4)^2/8+.5}) circle (2.6pt);
+\fill[opacity=\m] (5.6,{(2.6*2.6-4)^2/8+.5}) circle (2.6pt);
+\node[left=3pt,opacity=\m] at (.4,1.45) {$M'$}; \node[right=3pt,opacity=\m] at (5.6,1.45) {$M$};

@@ -1,0 +1,9 @@
+%! vue -0.7:6.5 -0.5:3.7
+%! description {Trois axes superposés ; quand x avance d’un pas, u avance deux fois plus et y avance encore trois fois plus}
+% etape {$x$ avance. En dessous, $u$ avance $2$ fois plus.} : h=.02, y=0 | h=.85 2.2s
+% etape {$y$ dépend de $u$ : il avance $3$ fois plus que $u{.}$} : h=.02 .5s | y=1 .1s | h=.85 2.4s
+% bilan {De $x$ à $y$, l’effet est $2\times3=6{.}$ Les pentes se \textbf{multiplient}.} : h=.85
+\foreach \l/\n in {3/x,1.7/u,.4/y} { \draw[gray,thick,->] (0,\l) -- (6.3,\l); \node[left] at (-.05,\l) {$\n$}; }
+\draw[line width=4pt] (.5,3) -- ({.5+\h},3); \draw[blue,line width=4pt] (.5,1.7) -- ({.5+2*\h},1.7); \draw[orange,line width=4pt,opacity=\y] (.5,.4) -- ({.5+6*\h},.4);
+\draw[gray,dashed] (.5,3) -- (.5,.4); \draw[gray,->] ({.5+\h},2.88) -- ({.5+2*\h},1.84); \draw[gray,->,opacity=\y] ({.5+2*\h},1.58) -- ({.5+6*\h},.55); \fill ({.5+\h},3) circle (3.2pt); \fill[blue] ({.5+2*\h},1.7) circle (3.2pt); \fill[orange,opacity=\y] ({.5+6*\h},.4) circle (3.2pt);
+\node[blue,right] at ({.5+1.75*\h+.15},2.38) {$\times 2$}; \node[orange,right,opacity=\y] at ({.5+4.6*\h+.1},1.12) {$\times 3$};

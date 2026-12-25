@@ -1,0 +1,9 @@
+%! vue -0.6:7.3 -0.5:4.4
+%! description {Une courbe part de A ; sa pente reste entre m et M, donc elle reste entre deux droites issues de A}
+% etape {La pente reste entre $m$ et $M{.}$ Au \textbf{moins} vite : pente $m{.}$} : u=.6, m=0, k=0 | m=1 1.2s
+% etape {Au \textbf{plus} vite : pente $M{.}$} : k=1 1.2s
+% etape {La vraie courbe avance \bleu{entre les deux}.} : u=6 3.4s ~ lineaire
+% bilan {Pente encadrée : la hauteur est \textbf{encadrée} aussi.} : u=6
+\fill[blue!10,opacity={min(\m,\k)}] (.6,.5) -- (6,1.65) -- (6,4.05) -- cycle; \draw[gray,->] (-.3,0) -- (6.8,0); \draw[gray,->] (0,-.3) -- (0,4.3);
+\draw[orange,thick,opacity=\m] (.6,.5) -- ({.6+5.4*\m},{.5+1.15*\m}); \draw[orange,thick,opacity=\k] (.6,.5) -- ({.6+5.4*\k},{.5+3.55*\k}); \node[orange,right,opacity=\m] at (6,1.65) {pente $m$}; \node[orange,right,opacity=\k] at (6,4.05) {pente $M$};
+\draw[blue,very thick] plot[variable=\t,domain=.6:{\u+.001},samples=60] ({\t},{.5+.43*(\t-.6)+.2*sin(78*(\t-.6))}); \fill[blue] (\u,{.5+.43*(\u-.6)+.2*sin(78*(\u-.6))}) circle (3pt); \fill (.6,.5) circle (2.6pt); \node[left] at (.55,.65) {$A$};

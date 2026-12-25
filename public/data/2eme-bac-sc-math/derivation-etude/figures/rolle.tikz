@@ -1,0 +1,9 @@
+%! vue -0.6:6.6 -0.75:3.9
+%! description {Une tangente parcourt la courbe de A à B, deux points de même hauteur ; en montant puis en descendant, elle passe par l’horizontale}
+% etape {$A$ et $B$ sont à la \textbf{même hauteur}. On part de $A{.}$} : a=.75
+% etape {D’abord la \orange{tangente} monte…} : a=1.9 1.8s
+% etape {…puis elle descend, pour revenir en $B{.}$} : a=5.35 3s
+% bilan {Entre les deux, elle est passée par l’\textbf{horizontale}.} : a=2.6837 2s
+\draw[gray,->] (-.3,0) -- (6.4,0); \draw[gray,->] (0,-.3) -- (0,3.8); \draw[gray,dashed] (.75,0) -- (.75,.9) -- (5.35,.9) -- (5.35,0); \draw[blue,very thick] plot[variable=\t,domain=.6:5.5,samples=80] ({\t},{.9+.23*(\t-.75)*(5.35-\t)*(1.75-.18*\t)});
+\draw[orange,very thick] ({\a-.9*cos(atan(.23*((6.1-2*\a)*(1.75-.18*\a)-.18*(\a-.75)*(5.35-\a))))},{.9+.23*(\a-.75)*(5.35-\a)*(1.75-.18*\a)-.9*sin(atan(.23*((6.1-2*\a)*(1.75-.18*\a)-.18*(\a-.75)*(5.35-\a))))}) -- ({\a+.9*cos(atan(.23*((6.1-2*\a)*(1.75-.18*\a)-.18*(\a-.75)*(5.35-\a))))},{.9+.23*(\a-.75)*(5.35-\a)*(1.75-.18*\a)+.9*sin(atan(.23*((6.1-2*\a)*(1.75-.18*\a)-.18*(\a-.75)*(5.35-\a))))});
+\fill (.75,.9) circle (2.6pt) (5.35,.9) circle (2.6pt); \fill[orange] (\a,{.9+.23*(\a-.75)*(5.35-\a)*(1.75-.18*\a)}) circle (3pt); \node[left] at (.68,1.05) {$A$}; \node[right] at (5.42,1.05) {$B$}; \node[below] at (.75,0) {$a$}; \node[below] at (5.35,0) {$b$};

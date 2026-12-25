@@ -1,0 +1,9 @@
+%! vue -0.6:7.4 -0.4:3.9
+%! description {À chaque étape, la fonction divise l’écart entre deux nombres ; les deux suites de points se rejoignent}
+% etape {Deux nombres $\bleu{x}$ et $\orange{y}{.}$ On leur applique $f{.}$} : n=0
+% etape {Leur \textbf{écart} est multiplié par $k$, au plus.} : n=1 1.6s
+% etape {On recommence, encore et encore.} : n=4 3.4s ~ lineaire
+% bilan {Avec $k\lt1$, l’écart \textbf{fond} : tout converge vers $\alpha{.}$} : n=4
+\foreach \j in {0,...,4} { \draw[gray!60,opacity={borne(\n-\j+1,0,1)}] (.2,{3.5-.85*\j}) -- (6.2,{3.5-.85*\j}); \draw[line width=4pt,gray!45,opacity={borne(\n-\j+1,0,1)}] ({3.4-2.9*.55^\j},{3.5-.85*\j}) -- ({3.4+2.5*.55^\j},{3.5-.85*\j}); \fill[blue,opacity={borne(\n-\j+1,0,1)}] ({3.4-2.9*.55^\j},{3.5-.85*\j}) circle (3.2pt); \fill[orange,opacity={borne(\n-\j+1,0,1)}] ({3.4+2.5*.55^\j},{3.5-.85*\j}) circle (3.2pt); }
+\foreach \j in {0,...,3} { \draw[blue,->,opacity={borne(\n-\j,0,1)}] ({3.4-2.9*.55^\j+.05},{3.5-.85*\j-.14}) -- ({3.4-2.9*.55^(\j+1)-.03},{3.5-.85*(\j+1)+.16}); \draw[orange,->,opacity={borne(\n-\j,0,1)}] ({3.4+2.5*.55^\j-.05},{3.5-.85*\j-.14}) -- ({3.4+2.5*.55^(\j+1)+.03},{3.5-.85*(\j+1)+.16}); }
+\draw[gray,dashed] (3.4,3.75) -- (3.4,-.05); \node[blue,above] at (.5,3.55) {$x$}; \node[orange,above] at (5.9,3.55) {$y$}; \node[below] at (3.4,-.02) {$\alpha$};

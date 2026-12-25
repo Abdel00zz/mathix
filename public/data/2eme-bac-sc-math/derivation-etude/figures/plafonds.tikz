@@ -1,0 +1,8 @@
+%! vue -4.3:4.3 -2.35:2.35
+%! description {La courbe d’Arctan entre deux droites horizontales ; sa tangente est la plus raide en 0, puis elle s’aplatit}
+% etape {La courbe d’$\operatorname{Arctan}$, et sa \orange{tangente} en $0$ : pente $1{.}$} : a=0
+% etape {On s’éloigne : la pente $\frac1{1+x^2}$ devient \textbf{minuscule}.} : a=3.3 3s
+% etape {À gauche, on retrouve les \textbf{mêmes} pentes.} : a=-3.3 3.4s
+% bilan {La courbe monte \textbf{toujours}, mais ne sort jamais du couloir.} : a=0 1.8s
+\draw[gray,->] (-4.2,0) -- (4.2,0); \draw[gray,->] (0,-2.2) -- (0,2.2); \draw[gray,dashed] (-4,1.5708) -- (4,1.5708); \draw[gray,dashed] (-4,-1.5708) -- (4,-1.5708); \node[above left] at (0,1.55) {$\frac\pi2$}; \node[below right] at (0,-1.55) {$-\frac\pi2$};
+\draw[blue,very thick] plot[variable=\t,domain=-4:4,samples=90] ({\t},{atan(\t)/57.2958}); \draw[orange,very thick] ({\a-.85*cos(atan(1/(1+\a^2)))},{atan(\a)/57.2958-.85*sin(atan(1/(1+\a^2)))}) -- ({\a+.85*cos(atan(1/(1+\a^2)))},{atan(\a)/57.2958+.85*sin(atan(1/(1+\a^2)))}); \fill (\a,{atan(\a)/57.2958}) circle (2.8pt);

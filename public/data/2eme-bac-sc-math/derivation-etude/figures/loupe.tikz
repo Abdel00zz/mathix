@@ -1,0 +1,10 @@
+%! vue -0.6:7.4 -0.7:3.9
+%! description {À gauche une courbe et une loupe posée sur elle ; à droite, ce que montre la loupe : la courbe y devient presque une droite}
+% etape {On pose une \orange{loupe} sur la courbe.} : z=1
+% etape {On grossit : le morceau se \textbf{redresse}.} : z=3 1.8s
+% etape {On grossit encore…} : z=14 2.4s
+% bilan {De tout près, la courbe se confond avec sa \bleu{tangente}.} : z=14
+\draw[gray,->] (-.3,0) -- (3.4,0); \draw[gray,->] (0,-.3) -- (0,3.6); \draw[very thick] plot[variable=\t,domain=.15:3.15,samples=50] ({\t},{.45+.3*\t^2}); \fill (1.7,1.317) circle (2pt); \draw[orange,very thick] (1.7,1.317) circle ({.13+.62/\z^.7});
+\draw[gray!50,dashed] ({1.7+.05},{1.317+.13+.62/\z^.7}) -- (5.5,3.25); \draw[gray!50,dashed] ({1.7+.05},{1.317-.13-.62/\z^.7}) -- (5.5,.15);
+\draw[orange,very thick,fill=white] (5.6,1.7) circle (1.55); \draw[blue,thick,dashed] ({5.6-1.08},{1.7-1.08*1.02}) -- ({5.6+1.08},{1.7+1.08*1.02});
+\begin{scope} \clip (5.6,1.7) circle (1.5); \draw[very thick] plot[variable=\t,domain=-1.5:1.5,samples=40] ({5.6+\t},{1.7+1.02*\t+.42*\t^2/\z}); \end{scope} \fill (5.6,1.7) circle (2.6pt);
