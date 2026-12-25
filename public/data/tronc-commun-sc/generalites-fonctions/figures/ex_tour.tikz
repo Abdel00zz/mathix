@@ -1,0 +1,12 @@
+% M parcourt ABCD ; aire du triangle AMD
+%! vue -0.5:5.5 -0.65:2.45
+%! calcule p = min(min(x,6),15-x)
+%! calcule q = min(3,max(0,x-6))
+%! calcule s = min(min(1.5*x,9),1.5*(15-x))
+% etape {$M$ part de $A$ et longe $[AB]{.}$ L'aire \bleu{augmente}.} : x=0.6 | x=6 1.8s ~ lineaire
+% etape {Sur $[BC]{,}$ elle ne change plus…} : x=9 1.2s ~ lineaire
+% bilan {…puis elle diminue jusqu'à $D{.}$} : x=12 1.2s ~ lineaire
+\begin{tikzpicture}
+\begin{scope}[scale=.36] \fill[blue!20] (0,0) -- (\p,\q) -- (0,3) -- cycle; \draw[very thick] (0,0) rectangle (6,3); \draw[blue,thick] (0,0) -- (\p,\q) -- (0,3); \fill[orange] (\p,\q) circle (7pt); \node[below left] at (0,.1) {$A$}; \node[below right] at (6,.1) {$B$}; \node[above right] at (6,2.9) {$C$}; \node[above left] at (0,2.9) {$D$}; \end{scope}
+\begin{scope}[shift={(3.15,0)},x=.14cm,y=.2cm] \draw[->] (0,0) -- (16.2,0) node[below] {$x$}; \draw[->] (0,0) -- (0,10.8); \draw[gray!70,thick] (0,0) -- (6,9) -- (9,9) -- (15,0); \draw[orange,very thick] (0,0) -- (\x,0); \fill[blue] (\x,\s) circle (3.4pt); \draw[blue,dashed] (\x,0) -- (\x,\s); \end{scope}
+\end{tikzpicture}

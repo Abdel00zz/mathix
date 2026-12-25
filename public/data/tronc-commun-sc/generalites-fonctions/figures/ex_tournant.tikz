@@ -1,0 +1,10 @@
+% carré MNPQ inscrit dans un carré de côté 2 : aire x² + (2-x)²
+%! vue -0.5:5.45 -0.65:3
+%! calcule s = x*x+(2-x)*(2-x)
+% etape {$AM=BN=CP=DQ=x{.}$} : x=0.2
+% etape {Le carré \bleu{tourne} et change de taille…} : x=1.8 3s ~ lineaire
+% bilan {…quand son \orange{aire} est-elle minimale ?} : x=0.7 1.6s
+\begin{tikzpicture}
+\begin{scope}[scale=1.15] \draw[very thick] (0,0) rectangle (2,2); \draw[blue,very thick,fill=blue!18] (\x,0) -- (2,\x) -- (2-\x,2) -- (0,2-\x) -- cycle; \node[below left] at (0,.05) {$A$}; \node[below right] at (2,.05) {$B$}; \node[above right] at (2,1.95) {$C$}; \node[above left] at (0,1.95) {$D$}; \node[below] at (\x,0) {$M$}; \end{scope}
+\begin{scope}[shift={(3.2,0)},x=.95cm,y=.6cm] \draw[->] (0,0) -- (2.2,0) node[below] {$x$}; \draw[->] (0,0) -- (0,4.4); \draw[gray!70,thick] plot[domain=0:2,samples=50,variable=\u] (\u,{2*(\u-1)^2+2}); \draw[orange,dashed] (\x,0) -- (\x,\s); \fill[orange] (\x,\s) circle (3.6pt); \end{scope}
+\end{tikzpicture}

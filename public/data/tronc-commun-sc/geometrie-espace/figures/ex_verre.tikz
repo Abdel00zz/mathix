@@ -1,0 +1,11 @@
+% verre conique : hauteur 3, rayon 1,25 ; volume proportionnel au cube de la hauteur
+%! vue -1.6:3.4 -0.45:3.65
+%! calcule r = h*1.25/3
+%! calcule v = 3*(h/3)^3
+% etape {On remplit un verre \textbf{conique}.} : h=0.5
+% etape {À \bleu{mi-hauteur}, regardez la jauge de volume…} : h=1.5 2s ~ lineaire
+% bilan {…il reste presque tout à verser !} : h=2.4 1.6s ~ lineaire
+\begin{tikzpicture}
+\fill[blue!30] (0,0) -- (\r,\h) arc[start angle=0,end angle=-180,x radius=\r,y radius={.22*\r}] -- cycle; \draw[blue,thick,fill=blue!18] (0,\h) ellipse[x radius=\r,y radius={.22*\r}]; \draw[very thick] (-1.25,3) -- (0,0) -- (1.25,3); \draw[very thick] (0,3) ellipse[x radius=1.25,y radius=.275];
+\draw[thick] (2.3,0) rectangle (2.8,3); \fill[orange!75] (2.3,0) rectangle (2.8,\v); \draw[gray,dashed] (0,\h) -- (-1.5,\h); \node[below] at (2.55,0) {volume};
+\end{tikzpicture}

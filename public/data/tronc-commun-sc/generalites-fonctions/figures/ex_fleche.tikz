@@ -1,0 +1,10 @@
+% h(t) = 20 t - 5 t²
+%! vue -1.35:4.85 -0.65:3.35
+%! calcule h = 20*t-5*t^2
+% etape {Une balle est lancée vers le haut.} : t=0
+% etape {Elle monte de moins en moins vite, s'arrête…} : t=2 1.8s ~ lineaire
+% bilan {…puis retombe : la \bleu{courbe} raconte tout le trajet.} : t=3.2 1.1s ~ lineaire
+\begin{tikzpicture}[x=1.05cm,y=.14cm]
+\draw[thick] (-1.2,0) -- (-.3,0); \draw[gray,dashed] (-.75,0) -- (-.75,20); \fill[orange] (-.75,\h) circle (5pt); \draw[gray,dashed] (-.75,\h) -- (\t,\h);
+\draw[->] (0,0) -- (4.4,0) node[below] {$t$}; \draw[->] (0,0) -- (0,22.6) node[right] {$h$}; \draw[gray!50] plot[domain=0:4,samples=60,variable=\u] (\u,{20*\u-5*\u^2}); \draw[blue,very thick] plot[domain=0:\t,samples=60,variable=\u] (\u,{20*\u-5*\u^2}); \fill[blue] (\t,\h) circle (3.6pt); \foreach \x in {1,2,3,4} \node[below] at (\x,0) {$\x$}; \node[left] at (0,20) {$20$};
+\end{tikzpicture}

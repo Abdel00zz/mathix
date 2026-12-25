@@ -1,0 +1,12 @@
+% AM = x, BM = f(x) = sqrt(16-x²)
+%! vue -0.45:5.55 -0.55:2.75
+%! calcule y = sqrt(16-x^2)
+%! calcule p = x*x/4
+%! calcule q = x*y/4
+% etape {$M$ se déplace sur le demi-cercle. On suit \orange{$AM$} et \bleu{$BM{.}$}} : x=0.8
+% etape {Quand $AM$ augmente, $BM$ diminue…} : x=3.7 3s ~ lineaire
+% bilan {…$BM$ est une \textbf{fonction} de $AM{.}$} : x=2.4 1.6s
+\begin{tikzpicture}[scale=.56]
+\draw[thick] (4,0) arc[start angle=0,end angle=180,radius=2] -- cycle; \draw[orange,very thick] (0,0) -- (\p,\q); \draw[blue,very thick] (4,0) -- (\p,\q); \fill (\p,\q) circle (4.4pt); \node[below] at (0,0) {$A$}; \node[below] at (4,0) {$B$}; \node[above] at (\p,\q+.05) {$M$};
+\draw[->] (5.1,0) -- (9.7,0) node[below] {$x$}; \draw[->] (5.1,0) -- (5.1,4.6); \draw[gray!60,thick] (9.1,0) arc[start angle=0,end angle=90,radius=4]; \draw[orange,very thick] (5.1,0) -- (5.1+\x,0); \draw[blue,very thick] (5.1+\x,0) -- (5.1+\x,\y); \fill (5.1+\x,\y) circle (4.4pt);
+\end{tikzpicture}

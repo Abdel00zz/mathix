@@ -1,0 +1,9 @@
+% rectangles d'aire 36
+%! vue -0.6:5.2 -0.65:3.7
+%! calcule y = 36/x
+% etape {Un rectangle d'aire $36{.}$} : x=2.6
+% etape {On l'étire : l'aire reste la même…} : x=18 3s
+% bilan {…quand son \orange{périmètre} est-il le plus petit ?} : x=6 2s
+\begin{tikzpicture}[scale=.2]
+\draw[->] (0,0) -- (24,0) node[below] {$x$}; \draw[->] (0,0) -- (0,17) node[right] {$y$}; \draw[blue,thick] plot[domain=2.3:23,samples=80,variable=\u] (\u,{36/\u}); \draw[orange,very thick,fill=orange!18] (0,0) rectangle (\x,\y); \fill[blue] (\x,\y) circle (15pt);
+\end{tikzpicture}

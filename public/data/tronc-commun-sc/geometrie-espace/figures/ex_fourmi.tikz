@@ -1,0 +1,9 @@
+% une fourmi sur une boîte 4 x 3 x 2, et le même chemin sur le patron
+%! vue -0.45:5.75 -1.05:3.05
+% etape {Une fourmi va de $A$ à $G$ en marchant sur la \bleu{boîte}.} : u=0
+% etape {Déplions deux faces : le chemin devient une \orange{ligne droite}.} : u=1 3s ~ lineaire
+% bilan {Le plus court chemin se lit sur le \textbf{patron}.} : u=1
+\begin{tikzpicture}
+\begin{scope}[3d view={25}{20},scale=.55] \fill[blue!14] (0,0,0) -- (4,0,0) -- (4,0,2) -- (0,0,2) -- cycle; \fill[blue!26] (0,0,2) -- (4,0,2) -- (4,3,2) -- (0,3,2) -- cycle; \draw[gray,dashed] (0,0,0) -- (0,3,0) -- (4,3,0) (0,3,0) -- (0,3,2); \draw[thick] (0,0,0) -- (4,0,0) -- (4,3,0) -- (4,3,2) -- (0,3,2) -- (0,0,2) -- (0,0,0) (0,0,2) -- (4,0,2) -- (4,0,0) (4,0,2) -- (4,3,2); \draw[orange,very thick] (0,0,0) -- (1.6,0,2) -- (4,3,2); \fill ({4*\u},{max(0,5*\u-2)},{min(2,5*\u)}) circle (5pt); \node[left] at (0,0,0) {$A$}; \node[above right] at (4,3,2) {$G$}; \end{scope}
+\begin{scope}[shift={(3.55,-.25)},scale=.5] \draw[thick,fill=blue!14] (0,0) rectangle (4,2); \draw[thick,fill=blue!26] (0,2) rectangle (4,5); \draw[orange,very thick] (0,0) -- (4,5); \fill ({4*\u},{5*\u}) circle (5pt); \node[below left] at (0,.2) {$A$}; \node[above right] at (4,4.8) {$G$}; \end{scope}
+\end{tikzpicture}
