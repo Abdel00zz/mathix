@@ -1,0 +1,31 @@
+%! description {f mène de x à y, la réciproque revient de y à x}
+%! vue -1:6.6 -0.9:4.3
+\coordinate (M) at (4,2.64);
+\draw[gray,thick,->] (-0.4,0) -- (6.4,0);
+\draw[gray,thick,->] (0,-0.4) -- (0,4.1);
+\draw[black,very thick] plot[domain=0.3:5,samples=90] (\x,{0.4+0.14*(\x)^2});
+\draw[blue,thick,->] (3.88,0.05) -- (3.88,2.54);
+\draw[blue,thick,->] (3.8,2.76) -- (0.08,2.76);
+\draw[orange,thick,->] (0.08,2.52) -- (3.8,2.52);
+\draw[orange,thick,->] (4.12,2.54) -- (4.12,0.05);
+\fill[black] (M) circle (1.75pt);
+\node[black] at (4,-0.4) {$x$};
+\node[black] at (-0.4,2.64) {$y$};
+\node[blue] at (2,3.1) {$f$};
+\node[orange] at (4.7,1.2) {$f^{-1}$};
+%~ titre "f mène de x à y, la réciproque revient de y à x"
+%~ vue -1..6.6, -0.9..4.3
+%~ f(x) = 0.4 + 0.14*x^2
+%~ trace vecteur((-0.4, 0), (6.4, 0)) en gris
+%~ trace vecteur((0, -0.4), (0, 4.1)) en gris
+%~ trace courbe(f, 0.3..5) épais
+%~ M = (4, f(4))
+%~ trace vecteur((3.88, 0.05), (3.88, f(4) - 0.1)) en bleu
+%~ trace vecteur((3.8, f(4) + 0.12), (0.08, f(4) + 0.12)) en bleu
+%~ trace vecteur((0.08, f(4) - 0.12), (3.8, f(4) - 0.12)) en orange
+%~ trace vecteur((4.12, f(4) - 0.1), (4.12, 0.05)) en orange
+%~ place M très épais sans nom
+%~ écris "$x$" en (4, -0.4)
+%~ écris "$y$" en (-0.4, f(4))
+%~ écris "$f$" en (2, 3.1) en bleu
+%~ écris "$f^{-1}$" en (4.7, 1.2) en orange

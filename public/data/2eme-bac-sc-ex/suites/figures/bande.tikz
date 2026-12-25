@@ -1,8 +1,107 @@
-%! vue -0.5:6.4 -0.6:4
-%! description {Les termes d’une suite entrent dans une bande autour de la limite et n’en sortent plus ; la bande se resserre}
-% etape {On trace une \bleu{bande} autour du nombre $\ell{.}$} : h=.85
-% etape {À partir d’un certain rang, \textbf{tous} les termes sont dedans.} : h=.85 1s
-% etape {On resserre la bande : il faut aller plus loin…} : h=.3 2.2s
-% bilan {…mais les termes finissent \textbf{toujours} par y rester.} : h=.16 1.4s
-\fill[blue!18] (0,{2-\h}) rectangle (6.2,{2+\h}); \draw[blue] (0,2) -- (6.2,2); \draw[gray,->] (-.3,0) -- (6.3,0); \draw[gray,->] (0,-.4) -- (0,3.9); \node[blue,left] at (0,2) {$\ell$};
-\foreach \n in {1,...,20} { \fill[blue,opacity={(abs(1.9*cos(180*\n)*(.8^(\n)))<=\h)}] ({.3*\n},{2+1.9*cos(180*\n)*(.8^(\n))}) circle (2.5pt); \fill[orange,opacity={(abs(1.9*cos(180*\n)*(.8^(\n)))>\h)}] ({.3*\n},{2+1.9*cos(180*\n)*(.8^(\n))}) circle (2.5pt); }
+%! description {Les termes d'une suite entrent dans une bande autour de la limite et n'en sortent plus}
+%! vue -0.7:6.7 -0.4:4.1
+% etape {On trace une bande autour du nombre $\ell$.} : h=0.85 | 0.4s
+% etape {Après quelques termes, tous les suivants sont dedans.} : anA=1 1.2s
+% etape {On resserre la bande : il faut aller plus loin.} : anB=1 0.8s | h=0.3 2.4s
+% bilan {Les termes finissent toujours par y rester.} : anC=1 1.2s
+\coordinate (PbV) at (0.42,0.48);
+\pgfmathtruncatemacro{\siA}{1.52>\h}
+\pgfmathtruncatemacro{\siB}{1.52<=\h}
+\coordinate (PcV) at (0.84,3.216);
+\pgfmathtruncatemacro{\siC}{1.216>\h}
+\pgfmathtruncatemacro{\siD}{1.216<=\h}
+\coordinate (PdV) at (1.26,1.0272);
+\pgfmathtruncatemacro{\siE}{0.9728>\h}
+\pgfmathtruncatemacro{\siF}{0.9728<=\h}
+\coordinate (PeV) at (1.68,2.77824);
+\pgfmathtruncatemacro{\siG}{0.77824>\h}
+\pgfmathtruncatemacro{\siH}{0.77824<=\h}
+\coordinate (PfV) at (2.1,1.37741);
+\pgfmathtruncatemacro{\siI}{0.62259>\h}
+\pgfmathtruncatemacro{\siJ}{0.62259<=\h}
+\coordinate (PgV) at (2.52,2.49807);
+\pgfmathtruncatemacro{\siK}{0.49807>\h}
+\pgfmathtruncatemacro{\siL}{0.49807<=\h}
+\coordinate (PhV) at (2.94,1.60154);
+\pgfmathtruncatemacro{\siM}{0.39846>\h}
+\pgfmathtruncatemacro{\siN}{0.39846<=\h}
+\coordinate (PiV) at (3.36,2.31877);
+\pgfmathtruncatemacro{\siO}{0.31877>\h}
+\pgfmathtruncatemacro{\siP}{0.31877<=\h}
+\coordinate (PjV) at (3.78,1.74499);
+\pgfmathtruncatemacro{\siQ}{0.25501>\h}
+\pgfmathtruncatemacro{\siR}{0.25501<=\h}
+\coordinate (PbaV) at (4.2,2.20401);
+\pgfmathtruncatemacro{\siS}{0.20401>\h}
+\pgfmathtruncatemacro{\siT}{0.20401<=\h}
+\coordinate (PbbV) at (4.62,1.83679);
+\pgfmathtruncatemacro{\siU}{0.16321>\h}
+\pgfmathtruncatemacro{\siV}{0.16321<=\h}
+\coordinate (PbcV) at (5.04,2.13057);
+\pgfmathtruncatemacro{\siW}{0.13057>\h}
+\pgfmathtruncatemacro{\siX}{0.13057<=\h}
+\coordinate (PbdV) at (5.46,1.89555);
+\pgfmathtruncatemacro{\siY}{0.10445>\h}
+\pgfmathtruncatemacro{\siZ}{0.10445<=\h}
+\coordinate (PbeV) at (5.88,2.08356);
+\pgfmathtruncatemacro{\siAA}{0.08356>\h}
+\pgfmathtruncatemacro{\siAB}{0.08356<=\h}
+\filldraw[black,thick,fill=blue!14] (0,{2-\h}) -- (6.4,{2-\h}) -- (6.4,{2+\h}) -- (0,{2+\h}) -- cycle;
+\draw[blue,thick] (0,2) -- (6.4,2);
+\draw[gray,thick,->] (-0.3,0) -- (6.6,0);
+\draw[gray,thick,->] (0,-0.3) -- (0,4);
+\draw[gray,thick,dashed,trace=\anA,opacity={1-\anB}] (1.47,0.3) -- (1.47,3.8);
+\draw[gray,thick,dashed,trace=\anC] (3.57,0.3) -- (3.57,3.8);
+\ifnum\siA=1 \fill[orange] (PbV) circle (1.7pt);\fi
+\ifnum\siB=1 \fill[blue] (PbV) circle (1.7pt);\fi
+\ifnum\siC=1 \fill[orange] (PcV) circle (1.7pt);\fi
+\ifnum\siD=1 \fill[blue] (PcV) circle (1.7pt);\fi
+\ifnum\siE=1 \fill[orange] (PdV) circle (1.7pt);\fi
+\ifnum\siF=1 \fill[blue] (PdV) circle (1.7pt);\fi
+\ifnum\siG=1 \fill[orange] (PeV) circle (1.7pt);\fi
+\ifnum\siH=1 \fill[blue] (PeV) circle (1.7pt);\fi
+\ifnum\siI=1 \fill[orange] (PfV) circle (1.7pt);\fi
+\ifnum\siJ=1 \fill[blue] (PfV) circle (1.7pt);\fi
+\ifnum\siK=1 \fill[orange] (PgV) circle (1.7pt);\fi
+\ifnum\siL=1 \fill[blue] (PgV) circle (1.7pt);\fi
+\ifnum\siM=1 \fill[orange] (PhV) circle (1.7pt);\fi
+\ifnum\siN=1 \fill[blue] (PhV) circle (1.7pt);\fi
+\ifnum\siO=1 \fill[orange] (PiV) circle (1.7pt);\fi
+\ifnum\siP=1 \fill[blue] (PiV) circle (1.7pt);\fi
+\ifnum\siQ=1 \fill[orange] (PjV) circle (1.7pt);\fi
+\ifnum\siR=1 \fill[blue] (PjV) circle (1.7pt);\fi
+\ifnum\siS=1 \fill[orange] (PbaV) circle (1.7pt);\fi
+\ifnum\siT=1 \fill[blue] (PbaV) circle (1.7pt);\fi
+\ifnum\siU=1 \fill[orange] (PbbV) circle (1.7pt);\fi
+\ifnum\siV=1 \fill[blue] (PbbV) circle (1.7pt);\fi
+\ifnum\siW=1 \fill[orange] (PbcV) circle (1.7pt);\fi
+\ifnum\siX=1 \fill[blue] (PbcV) circle (1.7pt);\fi
+\ifnum\siY=1 \fill[orange] (PbdV) circle (1.7pt);\fi
+\ifnum\siZ=1 \fill[blue] (PbdV) circle (1.7pt);\fi
+\ifnum\siAA=1 \fill[orange] (PbeV) circle (1.7pt);\fi
+\ifnum\siAB=1 \fill[blue] (PbeV) circle (1.7pt);\fi
+\node[blue] at (-0.35,2) {$\ell$};
+%~ titre "Les termes d'une suite entrent dans une bande autour de la limite et n'en sortent plus"
+%~ vue -0.7..6.7, -0.4..4.1
+%~ h = 0.85
+%~ trace rectangle((0, 2 - h), (6.4, 2 + h)) rempli en bleu
+%~ trace [(0, 2), (6.4, 2)] en bleu
+%~ trace vecteur((-0.3, 0), (6.6, 0)) en gris
+%~ trace vecteur((0, -0.3), (0, 4)) en gris
+%~ écris "$\ell$" en (-0.35, 2) en bleu
+%~ pour k de 1 à 14 :
+%~     P[k] = (0.42*k, 2 + 1.9*(-1)^k*0.8^k)
+%~     si 1.9*0.8^k > h :
+%~         place P[k] en orange très épais sans nom
+%~     si 1.9*0.8^k <= h :
+%~         place P[k] en bleu très épais sans nom
+%~ étape "On trace une bande autour du nombre $\ell$." :
+%~     attends 0.4 s
+%~ r1 = segment((1.47, 0.3), (1.47, 3.8))
+%~ étape "Après quelques termes, tous les suivants sont dedans." :
+%~     trace r1 en gris tirets
+%~ étape "On resserre la bande : il faut aller plus loin." :
+%~     cache r1
+%~     h vers 0.3 pendant 2.4 s
+%~ bilan "Les termes finissent toujours par y rester." :
+%~     trace [(3.57, 0.3), (3.57, 3.8)] en gris tirets

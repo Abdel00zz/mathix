@@ -456,6 +456,21 @@ fn mk_display(s: &str, c: &Ctx) -> String {
     mk_avec(s, c, "\\displaystyle ")
 }
 
+/// La ponctuation collée à ce qui précède : elle est lue, et `i` avance.
+fn ponctuation(s: &str, i: &mut usize) -> String {
+    let ponct = &s[*i..*i + s[*i..].bytes().take_while(|b| matches!(b, b'.' | b',' | b')')).count()];
+    *i += ponct.len();
+    // « : ; ? ! » : l'espace fine ne suffit pas à les retenir en fin de ligne (Safari).
+    let suite = s[*i..].trim_start_matches([' ', '~', '\u{a0}', '\u{202f}']);
+    match suite.chars().next() {
+        Some(p @ (':' | ';' | '?' | '!' | '»')) => {
+            *i = s.len() - suite.len() + p.len_utf8();
+            format!("{ponct}\u{202f}{p}")
+        }
+        _ => ponct.to_string(),
+    }
+}
+
 fn mk_avec(s: &str, c: &Ctx, pre: &str) -> String {
     let mut out = String::with_capacity(s.len() + 32);
     let mut buf = String::new();
@@ -469,17 +484,7 @@ fn mk_avec(s: &str, c: &Ctx, pre: &str) -> String {
                     let tex = &s[i + 1..end];
                     i = end + 1;
                     if pre.is_empty() {
-                        let ponct = &s[i..i + s[i..].bytes().take_while(|b| matches!(b, b'.' | b',' | b')')).count()];
-                        i += ponct.len();
-                        // « : ; ? ! » : l'espace fine ne suffit pas à les retenir en fin de ligne (Safari).
-                        let suite = s[i..].trim_start_matches([' ', '~', '\u{a0}', '\u{202f}']);
-                        let ponct = match suite.chars().next() {
-                            Some(p @ (':' | ';' | '?' | '!' | '»')) => {
-                                i = s.len() - suite.len() + p.len_utf8();
-                                format!("{ponct}\u{202f}{p}")
-                            }
-                            _ => ponct.to_string(),
-                        };
+                        let ponct = ponctuation(s, &mut i);
                         out.push_str(&math_en_ligne(tex, c, &ponct));
                     } else {
                         out.push_str(&formule_coupable(tex, c));
@@ -497,8 +502,12 @@ fn mk_avec(s: &str, c: &Ctx, pre: &str) -> String {
                     "blank" => {
                         if let Some(b) = scan_blanks(&s[i..]).into_iter().next().filter(|b| b.start == 0) {
                             flush_text(&mut buf, &mut out);
-                            out.push_str(&blank_html(&b, c, false));
+                            let trou = blank_html(&b, c, false);
                             i += b.end;
+                            // Le signe qui suit un trou ne commence jamais une ligne.
+                            let large = boite_trou(b.answer.trim(), &choix_du_trou(c, b.id.as_deref().unwrap_or("")), false).w;
+                            let ponct = if pre.is_empty() && large < LIGNE { ponctuation(s, &mut i) } else { String::new() };
+                            if ponct.is_empty() { out.push_str(&trou) } else { let _ = write!(out, r#"<span class="court">{trou}{ponct}</span>"#); }
                             continue;
                         }
                     }
@@ -1667,6 +1676,14 @@ mod tests {
         assert!(html.contains("data-mode=\"choix\"") && html.contains("data-choices=\"[&quot;2&quot;,&quot;3&quot;]\""));
         assert!(html.contains(r#"<span class="n">car</span>"#));
         assert!(html.contains(r#"Application <span class="nb">1</span>"#) && html.contains(r#"data-xp-go="a""#));
+    }
+
+    #[test]
+    fn la_ponctuation_reste_avec_le_trou() {
+        let c = Ctx { trous: None, bid_prefix: None, colonnes: None };
+        let h = mk(r"est \blank[a]{positif}. Donc \blank[b]{vrai} ; et \blank[c]{non} fini", &c);
+        assert_eq!(h.matches(r#"<span class="court">"#).count(), 2, "{h}");
+        assert!(h.contains(".</span> Donc") && h.contains("\u{202f};</span> et"), "{h}");
     }
 
     #[test]

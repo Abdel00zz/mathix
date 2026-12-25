@@ -1,0 +1,38 @@
+%! description {La courbe monte vers la hauteur 2 sans jamais l'atteindre}
+%! vue -1.1:9.8 -0.9:5
+\coordinate (A) at (2,0.66667);
+\coordinate (C) at (2,0);
+\coordinate (B) at (0,0.66667);
+\filldraw[black,thick,fill=white!14] (0,4) circle (0.12);
+\draw[gray,thick,->] (-0.4,0) -- (9.6,0);
+\draw[gray,thick,->] (0,-0.4) -- (0,4.9);
+\draw[gray,thick,dashed] (0,4) -- (9.4,4);
+\draw[black,very thick] plot[domain=2:9.2,samples=90] (\x,{2*(2*\x-3)/(\x+1)});
+\draw[blue,ultra thick] (C) -- (9.2,0);
+\draw[orange,ultra thick] (B) -- (0,3.88);
+\draw[gray,thick,dashed] (B) -- (A);
+\fill[black] (A) circle (2.51pt);
+\fill[blue] (C) circle (2.51pt);
+\fill[orange] (B) circle (2.51pt);
+\node[blue] at (2,-0.55) {$2$};
+\node[orange] at (-0.5,4) {$2$};
+\node[orange] at (-0.5,0.67) {$\frac13$};
+\node[orange] at (5.5,4.45) {limite, non atteinte};
+%~ titre "La courbe monte vers la hauteur 2 sans jamais l'atteindre"
+%~ vue -1.1..9.8, -0.9..5
+%~ f(x) = 2*(2x - 3)/(x + 1)
+%~ trace vecteur((-0.4, 0), (9.6, 0)) en gris
+%~ trace vecteur((0, -0.4), (0, 4.9)) en gris
+%~ trace [(0, 4), (9.4, 4)] en gris tirets
+%~ trace courbe(f, 2..9.2) épais
+%~ trace [(2, 0), (9.2, 0)] en bleu très épais
+%~ trace [(0, 2/3), (0, 3.88)] en orange très épais
+%~ trace [(0, 2/3), (2, 2/3)] en gris tirets
+%~ trace cercle((0, 4), 0.12) rempli en blanc
+%~ place A = (2, 2/3) sans nom
+%~ place C = (2, 0) en bleu très épais sans nom
+%~ place B = (0, 2/3) en orange très épais sans nom
+%~ écris "$2$" en (2, -0.55) en bleu
+%~ écris "$2$" en (-0.5, 4) en orange
+%~ écris "$\frac13$" en (-0.5, 0.67) en orange
+%~ écris "limite, non atteinte" en (5.5, 4.45) en orange

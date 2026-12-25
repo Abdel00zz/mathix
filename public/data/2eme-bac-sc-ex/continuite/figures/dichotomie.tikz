@@ -1,34 +1,39 @@
-% f(x) = 2 ln(x/π) est croissante et s’annule en α = π ; [1 ; 6] est coupé en deux n fois
-%! vue -1.0256:8.974 -6.9228:3.0768
-%! curseur n = 1 [0:6:1] {$n$}
-%! calcule l = 5/2^\n
-%! calcule a = 1+\l*floor((pi-1)/\l)
-%! calcule b = \a+\l
-%! affiche {$\num[precision=6]{\a}\lt\alpha\lt\num[precision=6]{\b}$}
-%! affiche {\\ au départ} si \n<1
-%! affiche {\\ après $1$ étape} si \n==1
-%! affiche {\\ après $\n$ étapes} si \n>1
-%! affiche {$\num[precision=6]{\l}$ \\ amplitude}
-\begin{tikzpicture}[x=1.282cm,y=1.282cm]
-\draw[->,darkgray] (-0.644,0) -- (6.844,0) node[below left] {$x$};
-\draw[->,darkgray] (0,-5.244) -- (0,2.244) node[below right] {$y$};
-\node[below left] at (0,0) {$O$};
-\tikzset{declare function={f(\x)=2*ln(\x/pi);}}
-\fill[blue,opacity=.12] (\a,-2.45) rectangle (\b,1.75);
-\draw[blue,dashed] (\a,-5) -- (\a,1.75) (\b,-5) -- (\b,1.75);
-\draw[very thick,domain=1:6.3,samples=80] plot (\x,{f(\x)}) node[right] {$\mathcal C_f$};
-\foreach \k in {0,...,\n} {
-  \pgfmathsetmacro{\w}{5/2^\k}
-  \pgfmathsetmacro{\p}{1+\w*floor((pi-1)/\w)}
-  \pgfmathsetmacro{\y}{-2.8-.36*\k}
-  \ifnum\k=\n
-    \draw[blue,line width=2.8pt] (\p,\y) -- (\p+\w,\y);
-  \else
-    \draw[gray!65,thick] (\p,\y) -- (\p+\w,\y);
-  \fi
-  \draw[gray] (\p,\y-.1) -- (\p,\y+.1) (\p+\w,\y-.1) -- (\p+\w,\y+.1);
-  \node[gray] at (-.35,\y) {$\k$};
-}
-\fill (\a,{f(\a)}) circle (2.2pt) (\b,{f(\b)}) circle (2.2pt);
-\fill[red] (pi,0) circle (2.4pt) node[below right] {$\alpha$};
-\end{tikzpicture}
+%! description {L'intervalle qui contient alpha est coupé en deux à chaque étape}
+%! vue -0.7:8.7 -3.6:1.5
+% etape {$f(0)<0$ et $f(1)>0$ : $\alpha$ est entre $0$ et $1$.} :  | anA=1 1.2s
+% etape {$f(0{,}5)<0$ : on garde la moitié droite.} : anB=1 1.2s | anC=1 1s
+% etape {$f(0{,}75)<0$ : encore la moitié droite.} : anD=1 1.2s | anE=1 1s
+% bilan {Chaque étape divise la longueur par $2$.} : anF=1 1.2s | anG=1 1s
+\draw[orange,thick,dashed] (7.0368,0.35) -- (7.0368,-3.2);
+\draw[black,very thick] (0,-0.15) -- (0,0.15);
+\draw[black,very thick] (8,-0.15) -- (8,0.15);
+\draw[blue,ultra thick,trace=\anA] (0,0) -- (8,0);
+\draw[blue,ultra thick,trace=\anB] (4,-1) -- (8,-1);
+\draw[blue,ultra thick,trace=\anD] (6,-2) -- (8,-2);
+\draw[blue,ultra thick,trace=\anF] (7,-3) -- (8,-3);
+\node[orange] at (7.0368,0.75) {$\alpha$};
+\node[black] at (0,0.6) {$0$};
+\node[black] at (8,0.6) {$1$};
+\node[black,ecris=\anC] at (3.4,-1) {$0{,}5$};
+\node[black,ecris=\anE] at (5.2,-2) {$0{,}75$};
+\node[black,ecris=\anG] at (6,-3) {$0{,}875$};
+%~ titre "L'intervalle qui contient alpha est coupé en deux à chaque étape"
+%~ vue -0.7..8.7, -3.6..1.5
+%~ z = 8*0.8796
+%~ trace [(z, 0.35), (z, -3.2)] en orange tirets
+%~ écris "$\alpha$" en (z, 0.75) en orange
+%~ pour k de 0 à 1 :
+%~     trace [(8*k, -0.15), (8*k, 0.15)] épais
+%~ écris "$0$" en (0, 0.6)
+%~ écris "$1$" en (8, 0.6)
+%~ étape "$f(0)<0$ et $f(1)>0$ : $\alpha$ est entre $0$ et $1$." :
+%~     trace [(0, 0), (8, 0)] en bleu très épais
+%~ étape "$f(0{,}5)<0$ : on garde la moitié droite." :
+%~     trace [(4, -1), (8, -1)] en bleu très épais
+%~     écris "$0{,}5$" en (3.4, -1)
+%~ étape "$f(0{,}75)<0$ : encore la moitié droite." :
+%~     trace [(6, -2), (8, -2)] en bleu très épais
+%~     écris "$0{,}75$" en (5.2, -2)
+%~ bilan "Chaque étape divise la longueur par $2$." :
+%~     trace [(7, -3), (8, -3)] en bleu très épais
+%~     écris "$0{,}875$" en (6, -3)

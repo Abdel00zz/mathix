@@ -1,9 +1,69 @@
-%! vue -0.5:6.4 -2.3:3.7
-%! description {Les termes de q puissance n sont tracés pour q plus petit que 1, plus grand que 1, puis négatif}
-% etape {$0\lt q\lt1$ : chaque pas \textbf{réduit}. On va vers $0{.}$} : q=.5
-% etape {} : q=.85 2s
-% etape {$q\gt1$ : chaque pas \orange{agrandit}, sans fin.} : q=1.1 1.8s
-% etape {$-1\lt q\lt0$ : on change de côté, mais on va vers $0{.}$} : q=-.8 2.6s
-% bilan {Entre $-1$ et $1$, la limite est \textbf{toujours} $0{.}$} : q=-.62 1.6s
-\draw[gray,->] (-.3,0) -- (6.3,0); \draw[gray,->] (0,-2.2) -- (0,3.6); \draw[gray!60,dashed] (0,1) -- (6.2,1); \node[left] at (0,1) {$1$};
-\foreach \n in {0,...,13} { \draw[blue,line width=2pt,opacity={(\q<1)}] ({.15+.45*\n},0) -- ({.15+.45*\n},{(\q)^(\n)}); \fill[blue,opacity={(\q<1)}] ({.15+.45*\n},{(\q)^(\n)}) circle (2.5pt); \draw[orange,line width=2pt,opacity={(\q>=1)}] ({.15+.45*\n},0) -- ({.15+.45*\n},{(\q)^(\n)}); \fill[orange,opacity={(\q>=1)}] ({.15+.45*\n},{(\q)^(\n)}) circle (2.5pt); }
+%! description {Quatre suites q puissance n : q plus grand que un, q entre zéro et un, q entre moins un et zéro, q plus petit que moins un}
+%! vue -0.4:9.6 -6.5:3.2
+\draw[gray,thick] (0,0.3) -- (4,0.3);
+\draw[gray,thick] (5,0.3) -- (9,0.3);
+\draw[gray,thick] (0,-3.4) -- (4,-3.4);
+\draw[gray,thick] (5,-3.4) -- (9,-3.4);
+\draw[orange,ultra thick] (0.3,0.3) -- (0.3,0.8);
+\draw[blue,ultra thick] (5.3,0.3) -- (5.3,2);
+\draw[blue,ultra thick] (0.3,-3.4) -- (0.3,-1.8);
+\draw[orange,ultra thick] (5.3,-3.4) -- (5.3,-3.06);
+\draw[orange,ultra thick] (0.7,0.3) -- (0.7,0.905);
+\draw[blue,ultra thick] (5.7,0.3) -- (5.7,1.456);
+\draw[blue,ultra thick] (0.7,-3.4) -- (0.7,-4.552);
+\draw[orange,ultra thick] (5.7,-3.4) -- (5.7,-3.8114);
+\draw[orange,ultra thick] (1.1,0.3) -- (1.1,1.03205);
+\draw[blue,ultra thick] (6.1,0.3) -- (6.1,1.08608);
+\draw[blue,ultra thick] (1.1,-3.4) -- (1.1,-2.57056);
+\draw[orange,ultra thick] (6.1,-3.4) -- (6.1,-2.90221);
+\draw[orange,ultra thick] (1.5,0.3) -- (1.5,1.18578);
+\draw[blue,ultra thick] (6.5,0.3) -- (6.5,0.83453);
+\draw[blue,ultra thick] (1.5,-3.4) -- (1.5,-3.9972);
+\draw[orange,ultra thick] (6.5,-3.4) -- (6.5,-4.00233);
+\draw[orange,ultra thick] (1.9,0.3) -- (1.9,1.37179);
+\draw[blue,ultra thick] (6.9,0.3) -- (6.9,0.66348);
+\draw[blue,ultra thick] (1.9,-3.4) -- (1.9,-2.97002);
+\draw[orange,ultra thick] (6.9,-3.4) -- (6.9,-2.67118);
+\draw[orange,ultra thick] (2.3,0.3) -- (2.3,1.59687);
+\draw[blue,ultra thick] (7.3,0.3) -- (7.3,0.54717);
+\draw[blue,ultra thick] (2.3,-3.4) -- (2.3,-3.70959);
+\draw[orange,ultra thick] (7.3,-3.4) -- (7.3,-4.28187);
+\draw[orange,ultra thick] (2.7,0.3) -- (2.7,1.86921);
+\draw[blue,ultra thick] (7.7,0.3) -- (7.7,0.46807);
+\draw[blue,ultra thick] (2.7,-3.4) -- (2.7,-3.1771);
+\draw[orange,ultra thick] (7.7,-3.4) -- (7.7,-2.33293);
+\draw[orange,ultra thick] (3.1,0.3) -- (3.1,2.19875);
+\draw[blue,ultra thick] (8.1,0.3) -- (8.1,0.41429);
+\draw[blue,ultra thick] (3.1,-3.4) -- (3.1,-3.56049);
+\draw[orange,ultra thick] (8.1,-3.4) -- (8.1,-4.69115);
+\draw[orange,ultra thick] (3.5,0.3) -- (3.5,2.59749);
+\draw[blue,ultra thick] (8.5,0.3) -- (8.5,0.37772);
+\draw[blue,ultra thick] (3.5,-3.4) -- (3.5,-3.28445);
+\draw[orange,ultra thick] (8.5,-3.4) -- (8.5,-1.83771);
+\node[black] at (2,-0.35) {$q>1$};
+\node[orange] at (2,-1.05) {vers $+\infty$};
+\node[black] at (7.2,-0.35) {$0<q<1$};
+\node[blue] at (7.2,-1.05) {vers $0$};
+\node[black] at (2,-5.3) {$-1<q<0$};
+\node[blue] at (2,-6) {vers $0$};
+\node[black] at (7.2,-5.3) {$q<-1$};
+\node[orange] at (7.2,-6) {pas de limite};
+%~ titre "Quatre suites q puissance n : q plus grand que un, q entre zéro et un, q entre moins un et zéro, q plus petit que moins un"
+%~ vue -0.4..9.6, -6.5..3.2
+%~ trace [(0, 0.3), (4, 0.3)] en gris
+%~ trace [(5, 0.3), (9, 0.3)] en gris
+%~ trace [(0, -3.4), (4, -3.4)] en gris
+%~ trace [(5, -3.4), (9, -3.4)] en gris
+%~ pour k de 0 à 8 :
+%~     trace [(0.4*k + 0.3, 0.3), (0.4*k + 0.3, 0.3 + 0.5*1.21^k)] en orange très épais
+%~     trace [(0.4*k + 5.3, 0.3), (0.4*k + 5.3, 0.3 + 1.7*0.68^k)] en bleu très épais
+%~     trace [(0.4*k + 0.3, -3.4), (0.4*k + 0.3, -3.4 + 1.6*(-0.72)^k)] en bleu très épais
+%~     trace [(0.4*k + 5.3, -3.4), (0.4*k + 5.3, -3.4 + 0.34*(-1.21)^k)] en orange très épais
+%~ écris "$q>1$" en (2, -0.35)
+%~ écris "vers $+\infty$" en (2, -1.05) en orange
+%~ écris "$0<q<1$" en (7.2, -0.35)
+%~ écris "vers $0$" en (7.2, -1.05) en bleu
+%~ écris "$-1<q<0$" en (2, -5.3)
+%~ écris "vers $0$" en (2, -6) en bleu
+%~ écris "$q<-1$" en (7.2, -5.3)
+%~ écris "pas de limite" en (7.2, -6) en orange

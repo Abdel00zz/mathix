@@ -1,44 +1,52 @@
-% f(a) = 0,6 ; f(b) = 3,85 ; max local 2,625 ; min local 1,825. Avec x = 3,5+s, f(x) = λ devient s³−3s = w
-%! vue -1.4875:8.5085 -1.1817:8.8173
-%! curseur l = 3.2 [0.25:4.2:0.05] {$\lambda$}
-% suivre l = y/1.818
-%! calcule w = 5*(\l-2.225)
-%! calcule n = \l<0.599 || \l>3.851 ? 0 : (abs(\w)<2 ? 3 : 1)
-%! calcule h = abs(\w)<2 ? 1 : ln(abs(\w)/2+sqrt((\w)^2/4-1))/3
-%! calcule t = abs(\w)<2 ? acos(\w/2)/3 : 0
-%! affiche {$f(x)=\l$}
-%! affiche {\\ $\lambda$ est entre $f(a)$ et $f(b)$} si \n>0
-%! affiche {\\ $\lambda$ est hors de $[f(a)\,;f(b)]$} si \n<1
-%! affiche {$\n$ \\ solutions dans $[a\,;b]$} si \n>1
-%! affiche {$\n$ \\ solution dans $[a\,;b]$} si \n<2
-\begin{tikzpicture}[x=1.19cm,y=1.818cm]
-\draw[->,darkgray] (-1.082,0) -- (6.982,0) node[below left] {$x$};
-\draw[->,darkgray] (0,-0.54) -- (0,4.74) node[below right] {$y$};
-\node[below left] at (0,0) {$O$};
-\tikzset{declare function={f(\x)=0.6*(\x^3/3-3.5*\x^2+11.25*\x)-4.25;}}
-\pgfmathsetmacro{\e}{abs(\l-.6)}
-\pgfmathsetmacro{\g}{abs(\l-3.85)}
-\draw[gray,dashed] (1,0) -- (1,.6) -- (0,.6) (6,0) -- (6,3.85) -- (0,3.85);
-\draw[blue!40,line width=2.6pt] (0,.6) -- (0,3.85);
-\draw[very thick,domain=1:6,samples=100] plot (\x,{f(\x)});
-\draw[blue,thick] (-.1,\l) -- (6.75,\l);
-\fill (1,.6) circle (2.2pt) (6,3.85) circle (2.2pt);
-\ifnum\n=1
-  \pgfmathsetmacro{\s}{3.5+sign(\w)*(exp(\h)+exp(-\h))}
-  \draw[blue,dashed] (\s,0) -- (\s,\l);
-  \fill[blue] (\s,\l) circle (2.4pt);
-\fi
-\ifnum\n=3
-  \foreach \k in {0,1,2} {
-    \pgfmathsetmacro{\s}{3.5+2*cos(\t+120*\k)}
-    \draw[blue,dashed] (\s,0) -- (\s,\l);
-    \fill[blue] (\s,\l) circle (2.4pt);
-  }
-\fi
-\node[below] at (1,0) {$a$};
-\node[below] at (6,0) {$b$};
-\ifdim\e pt>0.28pt \node[left] at (0,.6) {$f(a)$};\fi
-\ifdim\g pt>0.28pt \node[left] at (0,3.85) {$f(b)$};\fi
-\node[left,blue] at (0,\l) {$\lambda$};
-\node at (4.75,{abs(\l-3.1)<.4 ? 3.75 : 3.1}) {$\mathcal C_f$};
-\end{tikzpicture}
+%! description {Une droite horizontale monte de f(a) à f(b) et coupe toujours la courbe}
+%! vue -1.5:7 -0.9:4.4
+% etape {Une courbe sans coupure va de $f(a)$ à $f(b)$.} : tV=2 | anA=1 1.2s
+% etape {On choisit une hauteur $\lambda$ entre les deux.} : anB=1 1.2s | anC=1 0.6s
+% etape {On fait varier $\lambda$.} : tV=4.8 2.5s | tV=3 1.5s
+% bilan {La droite coupe toujours la courbe : il y a une solution.} : anD=1 1.2s
+\pgfmathsetmacro{\Py}{0.7+3*(\tV-1)/4.6+0.28*sin(deg(1.9*(\tV-1)))}
+\coordinate (P) at (\tV,\Py);
+\coordinate (A) at (1,0.7);
+\coordinate (B) at (5.6,3.8771);
+\draw[gray,thick,->] (-0.4,0) -- (6.8,0);
+\draw[gray,thick,->] (0,-0.4) -- (0,4.2);
+\draw[blue,very thick] plot[domain=1:5.6,samples=90] (\x,{0.7+3*(\x-1)/4.6+0.28*sin(deg(1.9*(\x-1)))});
+\draw[gray,thick,dashed] (1,0) -- (A);
+\draw[gray,thick,dashed] (5.6,0) -- (B);
+\draw[orange,ultra thick,trace=\anA] (0,0.7) -- (0,3.8771);
+\draw[orange,thick,trace=\anB] (0,\Py) -- (6.3,\Py);
+\draw[orange,thick,dashed,trace=\anD] (3,0) -- (P);
+\fill[blue] (A) circle (1.95pt);
+\fill[blue] (B) circle (1.95pt);
+\fill[orange,pousse=\anC] (P) circle (1.95pt);
+\node[black] at (1,-0.45) {$a$};
+\node[black] at (5.6,-0.45) {$b$};
+\node[black] at (-0.8,0.7) {$f(a)$};
+\node[black] at (-0.8,3.8771) {$f(b)$};
+%~ titre "Une droite horizontale monte de f(a) à f(b) et coupe toujours la courbe"
+%~ vue -1.5..7, -0.9..4.4
+%~ f(x) = 0.7 + 3*(x - 1)/4.6 + 0.28*sin(1.9*(x - 1))
+%~ t = 2
+%~ P = (t, f(t))
+%~ trace vecteur((-0.4, 0), (6.8, 0)) en gris
+%~ trace vecteur((0, -0.4), (0, 4.2)) en gris
+%~ trace courbe(f, 1..5.6) en bleu épais
+%~ A = (1, f(1))
+%~ B = (5.6, f(5.6))
+%~ trace [(1, 0), A] en gris tirets
+%~ trace [(5.6, 0), B] en gris tirets
+%~ place A, B en bleu sans nom
+%~ écris "$a$" en (1, -0.45)
+%~ écris "$b$" en (5.6, -0.45)
+%~ écris "$f(a)$" en (-0.8, f(1))
+%~ écris "$f(b)$" en (-0.8, f(5.6))
+%~ étape "Une courbe sans coupure va de $f(a)$ à $f(b)$." :
+%~     trace [(0, f(1)), (0, f(5.6))] en orange très épais
+%~ étape "On choisit une hauteur $\lambda$ entre les deux." :
+%~     trace [(0, f(t)), (6.3, f(t))] en orange
+%~     place P en orange très épais sans nom
+%~ étape "On fait varier $\lambda$." :
+%~     t vers 4.8 pendant 2.5 s
+%~     t vers 3 pendant 1.5 s
+%~ bilan "La droite coupe toujours la courbe : il y a une solution." :
+%~     trace [(3, 0), P] en orange tirets

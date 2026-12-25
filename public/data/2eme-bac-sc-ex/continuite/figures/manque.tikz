@@ -1,0 +1,23 @@
+%! description {Avec un saut, la droite passe dans le vide}
+%! vue -0.8:6.6 -0.8:4
+\coordinate (A) at (3,1.05);
+\filldraw[black,thick,fill=white!14] (3,2.75) circle (0.09);
+\draw[gray,thick,->] (-0.4,0) -- (6.4,0);
+\draw[gray,thick,->] (0,-0.4) -- (0,3.8);
+\draw[blue,very thick] plot[domain=0.6:3,samples=90] (\x,{0.6+0.15*\x});
+\draw[blue,very thick] plot[domain=3:5.8,samples=90] (\x,{2+0.25*\x});
+\draw[orange,thick,dashed] (0,1.9) -- (6.1,1.9);
+\fill[blue] (A) circle (1.7pt);
+\node[orange] at (-0.4,1.9) {$\lambda$};
+\node[orange] at (4.3,1.55) {aucun point commun};
+%~ titre "Avec un saut, la droite passe dans le vide"
+%~ vue -0.8..6.6, -0.8..4
+%~ trace vecteur((-0.4, 0), (6.4, 0)) en gris
+%~ trace vecteur((0, -0.4), (0, 3.8)) en gris
+%~ trace courbe(0.6 + 0.15*x, 0.6..3) en bleu épais
+%~ trace courbe(2 + 0.25*x, 3..5.8) en bleu épais
+%~ place A = (3, 1.05) en bleu très épais sans nom
+%~ trace cercle((3, 2.75), 0.09) rempli en blanc
+%~ trace [(0, 1.9), (6.1, 1.9)] en orange tirets
+%~ écris "$\lambda$" en (-0.4, 1.9) en orange
+%~ écris "aucun point commun" en (4.3, 1.55) en orange

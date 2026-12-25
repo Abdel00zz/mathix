@@ -1,9 +1,59 @@
-%! vue -0.6:5.6 -0.75:4.4
-%! description {On part de u0, on monte à la courbe, on rejoint la droite y=x, et on recommence}
-% etape {De $u_0$, on monte à la courbe : on lit $u_1{.}$} : u=0 | u=1 1.2s
-% etape {La droite $y=x$ ramène $u_1$ sur l’axe horizontal.} : u=2 1.4s
-% etape {On recommence : les termes avancent…} : u=5 3s ~ lineaire
-% bilan {…vers le point où la courbe \textbf{coupe} la droite : $f(\ell)=\ell{.}$} : u=6 1s
-\draw[gray,->] (-.4,0) -- (5.5,0); \draw[gray,->] (0,-.4) -- (0,4.3);
-\escalier[termes=6,avance=\u]{1.62*sqrt(\x+.42)}{0:4.9}{.3}
-\node[gray,right] at (3.55,4.05) {$y=x$};
+%! description {On part de u0, on monte à la courbe, on rejoint la droite y = x, et on recommence}
+%! vue -0.7:5.4 -0.8:4.8
+% etape {On part de $u_0$ et on monte à la courbe : on lit $u_1$.} :  | anA=1 1.2s
+% etape {La droite $y=x$ ramène $u_1$ sur l'axe horizontal.} : anB=1 1.2s | anC=1 1.2s | anD=1 1s
+% etape {On recommence avec $u_1$, puis avec $u_2$.} : anE=1 1.2s | anF=1 1.2s | anG=1 1.2s | anH=1 1s | anI=1 1.2s
+% bilan {Les termes vont vers le point commun, où $f(x)=x$.} : anJ=1 0.6s | anK=1 1.2s | anL=1 1s
+\coordinate (A) at (0,0);
+\coordinate (L) at (4,4);
+\draw[gray,thick,->] (-0.3,0) -- (5.2,0);
+\draw[gray,thick,->] (0,-0.3) -- (0,4.6);
+\draw[gray,thick] (A) -- (4.6,4.6);
+\draw[blue,very thick] plot[domain=0:5,samples=90] (\x,{2*sqrt(\x/2+2)});
+\draw[orange,very thick,trace=\anA] (A) -- (0,2.82843);
+\draw[orange,very thick,trace=\anB] (0,2.82843) -- (2.82843,2.82843);
+\draw[orange,thick,dashed,trace=\anC] (2.82843,2.82843) -- (2.82843,0);
+\draw[orange,very thick,trace=\anE] (2.82843,2.82843) -- (2.82843,3.69552);
+\draw[orange,very thick,trace=\anF] (2.82843,3.69552) -- (3.69552,3.69552);
+\draw[orange,thick,dashed,trace=\anG] (3.69552,3.69552) -- (3.69552,0);
+\draw[orange,very thick,trace=\anI] (3.69552,3.69552) -- (3.69552,3.92314);
+\draw[blue,thick,dashed,trace=\anK] (L) -- (4,0);
+\fill[black] (A) circle (1.4pt);
+\fill[blue,pousse=\anJ] (L) circle (1.4pt);
+\node[gray] at (4.7,3.9) {$y=x$};
+\node[blue] at (0.6,3.7) {$C_f$};
+\node[black,below] at (A) {$u_0$};
+\node[black,ecris=\anD] at (2.82843,-0.4) {$u_1$};
+\node[black,ecris=\anH] at (3.69552,-0.4) {$u_2$};
+\node[blue,ecris=\anL] at (4.15,-0.4) {$\ell$};
+%~ titre "On part de u0, on monte à la courbe, on rejoint la droite y = x, et on recommence"
+%~ vue -0.7..5.4, -0.8..4.8
+%~ f(x) = 2*racine(x/2 + 2)
+%~ a = 0
+%~ b = 0
+%~ u1 = f(0)
+%~ u2 = f(u1)
+%~ u3 = f(u2)
+%~ trace vecteur((-0.3, 0), (5.2, 0)) en gris
+%~ trace vecteur((0, -0.3), (0, 4.6)) en gris
+%~ trace [(0, 0), (4.6, 4.6)] en gris
+%~ trace courbe(f, 0..5) en bleu épais
+%~ écris "$y=x$" en (4.7, 3.9) en gris
+%~ écris "$C_f$" en (0.6, 3.7) en bleu
+%~ place A = (0, 0) très épais nommé "$u_0$" en dessous
+%~ étape "On part de $u_0$ et on monte à la courbe : on lit $u_1$." :
+%~     trace [(0, 0), (0, u1)] en orange épais
+%~ étape "La droite $y=x$ ramène $u_1$ sur l'axe horizontal." :
+%~     trace [(0, u1), (u1, u1)] en orange épais
+%~     trace [(u1, u1), (u1, 0)] en orange tirets
+%~     écris "$u_1$" en (u1, -0.4)
+%~ étape "On recommence avec $u_1$, puis avec $u_2$." :
+%~     trace [(u1, u1), (u1, u2)] en orange épais
+%~     trace [(u1, u2), (u2, u2)] en orange épais
+%~     trace [(u2, u2), (u2, 0)] en orange tirets
+%~     écris "$u_2$" en (u2, -0.4)
+%~     trace [(u2, u2), (u2, u3)] en orange épais
+%~ bilan "Les termes vont vers le point commun, où $f(x)=x$." :
+%~     place L = (4, 4) en bleu très épais sans nom
+%~     trace [(4, 4), (4, 0)] en bleu tirets
+%~     écris "$\ell$" en (4.15, -0.4) en bleu
