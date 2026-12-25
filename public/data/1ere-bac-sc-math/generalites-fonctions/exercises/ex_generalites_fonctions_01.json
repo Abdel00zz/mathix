@@ -2,49 +2,56 @@
   "id": "ex-gen-fonc-01",
   "theme": "generalites-fonctions",
   "difficulty": "moyen",
-  "topic": "Généralités sur les Fonctions",
-  "requiresRedaction": true,
+  "topic": "Une fonction bornée et sa composée",
+  "context": "Soit $f$ la fonction définie sur $\\mathbb R$ par $f(x)=\\dfrac{2x}{x^2+1}$.",
+  "media": {
+    "src": "data/1ere-bac-sc-math/generalites-fonctions/figures/bornee.tikz",
+    "position": "right",
+    "width": "42%",
+    "aspect": 2.744,
+    "recit": true,
+    "alt": "Deux droites horizontales y=-1 et y=1 encadrent toute la courbe",
+    "caption": "La courbe tient-elle entre deux droites ?"
+  },
   "questions": [
     {
       "id": "q1",
-      "content": "Domaine de définition et Parité",
-      "subQuestions": [
-        {
-          "id": "sq1",
-          "content": "Déterminer $D_f$ et étudier la parité de $f$.",
-          "hint": "Pour le domaine, le dénominateur peut-il s'annuler ? Pour la parité, vérifiez que le domaine est centré en 0, puis calculez $f(-x)$ et comparez avec $f(x)$."
-        }
-      ]
+      "content": "Étudier la parité de $f$."
     },
     {
       "id": "q2",
-      "content": "Fonction Bornée",
+      "content": "Montrer que pour tout $x\\in\\mathbb R$, $f(x)\\le1$. En déduire que $f$ est bornée.",
+      "hint": "Factorisez $1-f(x)$, puis utilisez la parité."
+    },
+    {
+      "id": "q3",
+      "content": "Les nombres $1$ et $-1$ sont-ils des extremums de $f$ ?"
+    },
+    {
+      "id": "q4",
+      "content": "Soient $a$ et $b$ deux réels distincts.",
       "subQuestions": [
         {
-          "id": "sq2",
-          "content": "Montrer que pour tout $x \\in \\mathbb{R}$, $f(x) \\le 1$.",
-          "hint": "\\method Pour comparer $f(x)$ à 1, étudiez le signe de la différence $f(x) - 1$. Mettez l'expression au même dénominateur et essayez de faire apparaître une identité remarquable."
+          "id": "q4a",
+          "content": "Montrer que $\\dfrac{f(a)-f(b)}{a-b}=\\dfrac{2(1-ab)}{(a^2+1)(b^2+1)}$."
         },
         {
-          "id": "sq3",
-          "content": "En déduire que $f$ est bornée sur $\\mathbb{R}$.",
-          "hint": "Vous avez déjà montré que $f$ est majorée par 1. Utilisez la parité de la fonction (démontrée en Q1) pour trouver un minorant."
+          "id": "q4b",
+          "content": "En déduire les variations de $f$ sur $[0;1]$, sur $[1;+\\infty[$, puis sur $\\mathbb R$."
         }
       ]
     },
     {
-      "id": "q3",
-      "content": "Variations",
+      "id": "q5",
+      "content": "On pose $h(x)=\\dfrac{\\lvert x+1\\rvert}{\\sqrt{x^2+1}}$ et $g(x)=\\sqrt{x+1}$.",
       "subQuestions": [
         {
-          "id": "sq4",
-          "content": "Calculer le taux d'accroissement $T(a,b)$ pour $a \\neq b$.",
-          "hint": "\\method Partez de la définition $T(a,b) = \\frac{f(a)-f(b)}{a-b}$. Mettez $f(a)-f(b)$ au même dénominateur, puis cherchez à factoriser le numérateur par $(a-b)$."
+          "id": "q5a",
+          "content": "Vérifier que $h=g\\circ f$."
         },
         {
-          "id": "sq5",
-          "content": "Étudier les variations sur $[1, +\\infty[$ et sur $[0, 1]$.",
-          "hint": "Le signe du taux d'accroissement ne dépend que du terme $(1-ab)$. Analysez le signe de ce terme lorsque $a$ et $b$ sont dans chacun des intervalles demandés."
+          "id": "q5b",
+          "content": "En déduire les variations de $h$ et ses extremums."
         }
       ]
     }

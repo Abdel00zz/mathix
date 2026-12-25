@@ -1,0 +1,14 @@
+% la partie entière est un escalier
+%! vue -2.6:4.3 -2.7:3.4
+%! calcule e = floor(\x+.0001)
+% etape {$x$ avance. $E(x)$ reste sur sa marche\ldots} : x=-1.95 | g=1 0.8s | q=1 0.4s | x=-1.05 1.8s ~lineaire
+% etape {\ldots puis saute au passage d’un \bleu{entier}.} : x=0.95 3.4s ~lineaire
+% etape {L’entier est sur la marche \bleu{du haut}.} : x=2 1.6s ~lineaire | h=1 0.5s
+% bilan {$\bleu{E(x)\le x\lt E(x)+1}{.}$} : h=0 0.3s | x=3.6 2.4s ~lineaire | s=1 0.6s
+\draw[->,gray] (-2.4,0) -- (4.2,0) node[below] {$x$}; \draw[->,gray] (0,-2.4) -- (0,3.3) node[right] {$y$};
+\draw[gray,dashed,opacity=\s] (-2.2,-2.2) -- (3.2,3.2);
+\foreach \k in {-2,-1,0,1,2,3} { \draw[blue,line width=1.8pt,opacity=\g] (\k,\k) -- ({min(\k+1,3.9)},\k); \fill[blue,opacity=\g] (\k,\k) circle (2.6pt); }
+\foreach \k in {-2,-1,0,1,2} \filldraw[fill=white,draw=blue,thick,opacity=\g] ({\k+1},\k) circle (2.6pt);
+\foreach \k in {1,2,3} { \node[gray,scale=.8,below=2pt] at (\k,0) {$\k$}; \node[gray,scale=.8,left=2pt] at (0,\k) {$\k$}; }
+\draw[orange,thick,dashed,opacity=\q] (\x,0) -- (\x,\e); \fill[orange,opacity=\q] (\x,0) circle (2.6pt); \fill[orange,opacity=\q,pulse=\h] (\x,\e) circle (3.2pt);
+\node[orange] at (-1.3,2.6) {$E(x)=\num[precision=0]{\e}$};

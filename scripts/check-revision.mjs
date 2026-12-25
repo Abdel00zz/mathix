@@ -6,7 +6,7 @@
  *   node scripts/check-revision.mjs <fiche.json> --avant <ancienne.json>
  *
  * Erreurs (code de sortie 1) : ce qui casse l'affichage ou la progression — JSON ou formule
- * invalide, trou ou rang en double, mot de consigne sans traduction, renvoi qui ne mène nulle part,
+ * invalide, trou ou rang en double, formule d'un titre hors de $…$, mot de consigne sans traduction, renvoi qui ne mène nulle part,
  * figure sans dessin ou sans description, et, avec `--avant`, réponse d'élève perdue.
  * Avertissements : ce qui se relit à la main — phrase longue, réponse d'un trou visible à côté,
  * correction d'un seul bloc, vocabulaire, paragraphe sans image ou sans exercice.
@@ -14,7 +14,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, texErrors } from './lib/tex.mjs';
+import { ROOT, formuleNue, texErrors } from './lib/tex.mjs';
 
 const lis = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const CONSIGNES = lis(path.join(ROOT, 'public/data/consignes.json'));
@@ -131,10 +131,15 @@ export function relire(doc, avant) {
     });
   };
 
+  // Un titre s'affiche en LaTeX : une formule y est toujours écrite entre dollars.
+  const titreLatex = (ou, o) => { for (const k of ['title', 'titleAr', 'court', 'titre']) if (o?.[k] && formuleNue(o[k])) erreurs.push(`${ou} : la formule du titre « ${o[k]} » doit être écrite en LaTeX, entre $…$`); };
+  titreLatex('En-tête', doc.header);
+
   S.forEach((s, i) => {
     const A = lettre(i), blocs = s.blocks ?? [];
+    titreLatex(A, s);
     if (!s.title) erreurs.push(`${A} : titre manquant`);
-    lire(`${A}, titre`, textes([s.title, s.court]));
+    lire(`${A}, titre`, textes([s.title, s.titleAr, s.court]));
     if (!figures(blocs).length) sansImage.push(A);
     if (!blocs.some((b) => b.etapes?.length)) sansExercice.push(A);
     blocs.forEach((b, j) => {
@@ -142,6 +147,8 @@ export function relire(doc, avant) {
       if (!BLOCS.includes(b.type)) erreurs.push(`${ou} : type « ${b.type} » inconnu`);
       if (b.rang !== undefined && rangs.has(b.rang)) erreurs.push(`${ou} : rang ${b.rang} déjà pris`);
       rangs.add(b.rang);
+      titreLatex(ou, b);
+      (b.etapes ?? []).forEach((e, k) => titreLatex(`${ou}, étape ${k + 1}`, e));
       lire(ou, L);
       for (const { s: t } of L) macro(t, 'blank', 1, (id, [r]) => {
         nTrous++;

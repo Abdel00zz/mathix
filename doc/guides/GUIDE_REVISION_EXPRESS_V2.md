@@ -302,6 +302,9 @@ Partir de l'intitulé officiel, puis l'écrire comme un manuel : un nom pour une
 homographiques »), un infinitif pour une méthode (« Résoudre une équation du second degré »). Jamais de
 question, sauf pour le titre d'une figure racontée.
 
+Une formule s'écrit en LaTeX dans tous les titres, français et arabes : « Fonctions $\sqrt{x+a}$ et
+$ax^3$ », jamais « √(x + a) et ax³ ». `check-revision.mjs` refuse une formule en texte simple.
+
 **Porte de sortie.** Lire seulement les titres : ils forment le sommaire d'un manuel, sans trou ni doublon.
 
 ---

@@ -1,0 +1,20 @@
+% M fait le tour d'un carré : OM^2 se répète
+%! vue -1.6:8.4 -1.6:2.6
+%! calcule s = min(3,floor(\x/2))
+%! calcule u = \x-2*\s
+%! calcule mx = (\s==0)*(\u-1)+(\s==1)*1+(\s==2)*(1-\u)-(\s==3)*1
+%! calcule my = (\s==0)*1+(\s==1)*(1-\u)-(\s==2)*1+(\s==3)*(\u-1)
+%! calcule f = \mx*\mx+\my*\my
+% etape {$M$ part de $A{.}$ On note $x$ le chemin parcouru.} : x=0.01 | g=1 1s | q=1 0.5s
+% etape {Sur un côté, $OM^2$ diminue puis augmente.} : x=2 3s ~lineaire
+% etape {Sur le côté suivant, tout recommence.} : x=4 3s ~lineaire
+% bilan {À chaque côté, la même histoire : période \bleu{$2${.}}} : x=8 4.5s ~lineaire
+\draw[thick,opacity=\g] (-1,-1) rectangle (1,1);
+\node[above left=1pt,opacity=\g] at (-1,1) {$A$}; \node[above right=1pt,opacity=\g] at (1,1) {$B$}; \node[below right=1pt,opacity=\g] at (1,-1) {$C$}; \node[below left=1pt,opacity=\g] at (-1,-1) {$D$};
+\draw[blue,very thick,opacity=\q] (0,0) -- (\mx,\my); \fill (0,0) circle (2pt); \fill[blue,opacity=\q] (\mx,\my) circle (3.2pt); \node[below=2pt] at (0,0) {$O$};
+\begin{scope}[shift={(2.7,-1)}]
+\draw[->,gray] (0,0) -- (5.5,0) node[below] {$x$}; \draw[->,gray] (0,0) -- (0,2.9) node[left] {$OM^2$};
+\foreach \k in {2,4,6,8} { \draw[gray] ({.62*\k},.06) -- ({.62*\k},-.06); \node[gray,scale=.8,below=2pt] at ({.62*\k},0) {$\k$}; }
+\draw[blue,very thick,opacity=\q] plot[domain=0:\x,samples=90] ({.62*\x},{(\x-2*floor(\x/2))^2-2*(\x-2*floor(\x/2))+2});
+\fill[blue,opacity=\q] ({.62*\x},\f) circle (3pt);
+\end{scope}

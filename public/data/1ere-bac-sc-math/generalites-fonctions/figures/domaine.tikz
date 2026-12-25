@@ -1,0 +1,10 @@
+%! vue -0.5:6.6 -0.7:4
+%! description {Une droite verticale balaie la courbe ; l’axe des abscisses se colorie quand elle rencontre la courbe}
+% etape {Une ligne verticale avance. Rencontre-t-elle la courbe ?} : x=.2 | x=2.6 2.2s ~ lineaire
+% etape {Ici, \textbf{rien} : ces $x$ n’ont pas d’image.} : x=3.7 1.3s ~ lineaire
+% etape {Puis elle touche de nouveau la courbe.} : x=6 2s ~ lineaire
+% bilan {$\bleu{D_f}$ est l’\textbf{ombre} de la courbe sur l’axe des $x{.}$} : x=6
+\draw[gray,->] (-.3,0) -- (6.4,0); \draw[gray,->] (0,-.4) -- (0,3.8); \draw[very thick] plot[variable=\t,domain=.8:2.8,samples=40] ({\t},{.9+1.9*(\t-.8)-.55*(\t-.8)^2}); \draw[very thick] plot[variable=\t,domain=4:5.8,samples=40] ({\t},{1+.7*(\t-4)^2});
+\fill (.8,.9) circle (2.4pt) (2.8,2.5) circle (2.4pt) (4,1) circle (2.4pt) (5.8,3.268) circle (2.4pt);
+\draw[blue,line width=4pt,opacity={\x>.8}] (.8,0) -- ({borne(\x,.81,2.8)},0); \draw[blue,line width=4pt,opacity={\x>4}] (4,0) -- ({borne(\x,4.01,5.8)},0);
+\draw[orange,thick,opacity={\x<5.95}] (\x,-.3) -- (\x,3.6); \fill[blue,opacity={(\x>.8)*(\x<2.8)}] (\x,{.9+1.9*(\x-.8)-.55*(\x-.8)^2}) circle (3.4pt); \fill[blue,opacity={(\x>4)*(\x<5.8)}] (\x,{1+.7*(\x-4)^2}) circle (3.4pt);

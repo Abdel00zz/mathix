@@ -1,0 +1,13 @@
+% deux fonctions décroissantes : l'ordre se retourne deux fois
+%! vue -1:7.6 -0.9:3.2
+% etape {On range deux nombres : $a\lt b{.}$} : a=1 0.9s
+% etape {$f$ décroissante : l’ordre se \orange{retourne}.} : u=1 1.6s | b=1 0.5s
+% etape {$g$ décroissante : il se retourne \orange{encore}.} : v=1 1.6s | c=1 0.5s
+% bilan {Deux retournements : $g\circ f$ est \bleu{croissante}.} : p=1 0.9s
+\foreach \x/\n in {0/x,3.3/{f(x)},6.6/{g(f(x))}} { \draw[->,gray] (\x,-.2) -- (\x,2.8); \node[gray] at (\x,-.6) {$\n$}; }
+\draw[->,blue,thick,trace=\u] (.15,.55) -- (3.1,1.95); \draw[->,orange,thick,trace=\u] (.15,1.95) -- (3.1,.55);
+\draw[->,blue,thick,trace=\v] (3.5,2) -- (6.4,.6); \draw[->,orange,thick,trace=\v] (3.5,.5) -- (6.4,1.9);
+\fill[blue,opacity=\a] (0,.5) circle (3.2pt); \fill[orange,opacity=\a] (0,2) circle (3.2pt);
+\fill[blue,opacity=\b] (3.3,2) circle (3.2pt); \fill[orange,opacity=\b] (3.3,.5) circle (3.2pt);
+\fill[blue,opacity=\c,pulse=\p] (6.6,.5) circle (3.2pt); \fill[orange,opacity=\c,pulse=\p] (6.6,2) circle (3.2pt);
+\node[blue,left=4pt,opacity=\a] at (0,.5) {$a$}; \node[orange,left=4pt,opacity=\a] at (0,2) {$b$};

@@ -1,0 +1,10 @@
+% aller de A à la rivière puis à B
+%! vue -0.8:4.8 -2.6:2.5
+%! curseur x = 3 [0:4:0.25] {$x$}
+%! calcule l = sqrt(1+(\x)^2)+sqrt((4-\x)^2+4)
+\fill[blue!14] (-.7,-.35) rectangle (4.7,0); \draw[blue!60,thick] (-.7,0) -- (4.7,0);
+\draw[gray,dashed] (0,1) -- (0,0) (4,2) -- (4,0);
+\draw[very thick] (0,1) -- (\x,0) -- (4,2);
+\fill (0,1) circle (2.6pt) (4,2) circle (2.6pt); \fill[blue] (\x,0) circle (3pt);
+\node[above left=1pt] at (0,1) {$A$}; \node[above right=1pt] at (4,2) {$B$}; \node[blue,below=3pt] at (\x,-.35) {$M$}; \node[below=3pt] at (0,-.35) {$H$};
+\node at (2,-1.6) {$AM+MB\approx\num[precision=2]{\l}$ km};

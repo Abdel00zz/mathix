@@ -1,0 +1,17 @@
+% le signe du taux donne le sens de variation
+%! vue -0.7:4.9 -0.7:3.3
+%! calcule ya = .42*(\a-2.2)^2+.55
+%! calcule yb = .42*(\b-2.2)^2+.55
+%! calcule t = (\yb-\ya)/(\b-\a)
+%! calcule n = \t<0
+% etape {Deux points de la courbe, et la droite qui les joint.} : a=.25, b=1.45 | c=1 1.4s | p=1 0.6s | d=1 0.8s
+% etape {Elle descend : $\orange{T\lt 0}{.}$ La fonction \orange{décroît}.} : a=.9, b=2 1.8s | u=1 0.6s
+% etape {On passe de l’autre côté.} : u=0 0.3s | a=2.5, b=3.6 2.4s
+% bilan {Elle monte : $\bleu{T>0}{.}$ La fonction \bleu{croît}.} : v=1 0.6s | a=2.9, b=4.2 1.6s
+\draw[->,gray] (-.4,0) -- (4.8,0) node[below] {$x$}; \draw[->,gray] (0,-.5) -- (0,3.2) node[left] {$y$};
+\draw[very thick,trace=\c] plot[domain=-.15:4.55,samples=60] (\x,{.42*(\x-2.2)^2+.55});
+\draw[orange,very thick,opacity={\d*\n}] ({\a-.45},{\ya-.45*\t}) -- ({\b+.45},{\yb+.45*\t}); \draw[blue,very thick,opacity={\d*(1-\n)}] ({\a-.45},{\ya-.45*\t}) -- ({\b+.45},{\yb+.45*\t});
+\draw[gray,dashed,opacity=\p] (\a,\ya) -- (\a,0) (\b,\yb) -- (\b,0);
+\fill[opacity=\p] (\a,\ya) circle (2.6pt) (\b,\yb) circle (2.6pt);
+\node[below=2pt,opacity=\p] at (\a,0) {$a$}; \node[below=2pt,opacity=\p] at (\b,0) {$b$};
+\node[orange,opacity=\u] at (2.2,2.4) {$T\lt 0$}; \node[blue,opacity=\v] at (2.2,2.4) {$T>0$};

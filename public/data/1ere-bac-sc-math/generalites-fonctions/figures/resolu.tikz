@@ -1,0 +1,16 @@
+% résoudre f(x) >= g(x) sur le dessin
+%! vue -1.9:5.2 -0.9:4
+%! calcule yf = 2/27*(\x)^3
+%! calcule yg = sqrt(\x+1.0001)
+%! calcule n = \x>3
+% etape {On trace les deux courbes. Elles se coupent en $A(3\,;2){.}$} : x=-1 | c=1 1.4s | d=1 1.4s | q=1 0.5s
+% etape {Avant $3$, la courbe \bleu{bleue} est en dessous.} : t=1 0.4s | x=3 3.2s
+% etape {Après $3$, elle est au-dessus.} : x=3.65 1.8s
+% bilan {$f(x)\ge g(x)$ sur $\bleu{[3\,;+\infty[}{.}$} : t=0 0.4s | s=1 1s
+\draw[->,gray] (-1.6,0) -- (5.1,0) node[below] {$x$}; \draw[->,gray] (0,-.7) -- (0,3.9) node[left] {$y$};
+\draw[blue,very thick,trace=\c] plot[domain=-1.6:3.72,samples=60] (\x,{2/27*(\x)^3});
+\draw[very thick,trace=\d] plot[domain=0:2.4,samples=60] ({\x*\x-1},\x);
+\node[blue] at (4.1,3.55) {$\mathcal C_f$}; \node at (4.75,2.05) {$\mathcal C_g$};
+\draw[gray,dashed,opacity=\q] (3,0) -- (3,2); \fill[opacity=\q] (3,2) circle (2.8pt); \node[below=2pt,opacity=\q] at (3,0) {$3$};
+\draw[orange,very thick,opacity={\t*(1-\n)}] (\x,\yf) -- (\x,\yg); \draw[blue,very thick,opacity={\t*\n}] (\x,\yf) -- (\x,\yg);
+\draw[blue,line width=4pt,trace=\s] (3,0) -- (4.9,0);

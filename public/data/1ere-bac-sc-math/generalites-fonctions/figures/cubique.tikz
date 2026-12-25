@@ -1,0 +1,8 @@
+% la courbe de a x^3
+%! vue -2.9:2.9 -2.7:2.8
+%! curseur a = 0.5 [-1:1:0.25] {$a$}
+%! calcule m = min(2.3,(2.4/max(.05,abs(\a)))^(1/3))
+\draw[->,gray] (-2.8,0) -- (2.8,0) node[below] {$x$}; \draw[->,gray] (0,-2.6) -- (0,2.7) node[left] {$y$};
+\draw[blue,very thick] plot[domain={-\m}:\m,samples=70] (\x,{\a*\x*\x*\x});
+\fill (1,\a) circle (2.4pt); \draw[gray,dashed] (1,0) -- (1,\a) -- (0,\a);
+\node[below left] at (0,0) {$O$};

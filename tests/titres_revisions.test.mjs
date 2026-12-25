@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { formuleNue, texErrors } from '../scripts/lib/tex.mjs';
 
 const DATA = path.resolve('public/data');
 const fiches = fs.readdirSync(DATA, { recursive: true })
@@ -47,4 +48,22 @@ test('le nom d’un théorème n’est pas resté entre crochets dans le texte',
       assert.doesNotMatch(t, /^\[[A-ZÀ-Ý][^\]]*\]/, f);
     }
   }
+});
+
+test('une formule dans un titre s’écrit en LaTeX, et ce LaTeX est juste', () => {
+  assert.ok(formuleNue('Les fonctions √(x + a) et ax³') && formuleNue('المجموعة Z/nZ') && !formuleNue('Fonctions $f+\\lambda$ et $\\lambda f$'));
+  const fautes = [];
+  const voir = (f, o) => {
+    for (const k of ['title', 'titleAr', 'court', 'titre']) {
+      const t = o?.[k];
+      if (!t) continue;
+      if (formuleNue(t)) fautes.push(`${f} : ${t}`);
+      for (const e of texErrors(f, t)) fautes.push(`${t} → ${e}`);
+    }
+  };
+  for (const { f, d } of fiches) {
+    voir(f, d.header);
+    for (const s of d.sections) { voir(f, s); for (const b of s.blocks ?? []) { voir(f, b); for (const e of b.etapes ?? []) voir(f, e); } }
+  }
+  assert.deepEqual(fautes, []);
 });

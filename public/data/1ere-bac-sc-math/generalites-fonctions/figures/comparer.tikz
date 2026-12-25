@@ -1,0 +1,13 @@
+% comparer f et g : qui est au-dessus ?
+%! vue -0.7:4.6 -0.7:3.5
+% etape {Deux courbes : $y=x$ et $\bleu{y=\sqrt x}{.}$} : x=.2 | g=1 0.8s | a=1 1.2s | b=1 1.6s
+% etape {Avant $1$, la courbe bleue est au-dessus.} : s=1 0.5s | x=.6 2s
+% etape {Après $1$, elle est en dessous.} : x=2.8 3s
+% bilan {$\sqrt x\ge x$ sur $[0\,;1]$, puis $\sqrt x\le x{.}$} : p=1 1s
+\repere[x=$x$,y=$y$]{-0.6:4.4}{-0.6:3.4}
+\draw[thick,trace=\a] (-.5,-.5) -- (3.3,3.3);
+\draw[blue,very thick,trace=\b] plot[domain=0:2.07,samples=60] (\x*\x,\x);
+\draw[gray,very thick,opacity=\s] (\x,\x) -- (\x,{sqrt(\x)});
+\fill[opacity=\s] (\x,\x) circle (2.2pt);
+\fill[blue,opacity=\s] (\x,{sqrt(\x)}) circle (2.2pt);
+\fill[opacity=\b,pulse=\p] (1,1) circle (2.4pt);

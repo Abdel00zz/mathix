@@ -1,0 +1,11 @@
+% f(x) = x² - 4|x| + 3 et la droite y = m
+%! vue -2.7:2.75 -0.9:3.45
+%! calcule a = 2+sqrt(1+m)
+%! calcule b = 2-sqrt(1+m)
+%! calcule o = min(1,max(0,12*(3.04-m)))
+% etape {On fait monter une droite horizontale \orange{$y=m{.}$}} : m=-0.7
+% etape {Elle coupe la courbe en \textbf{quatre} points…} : m=2.2 2.4s ~ lineaire
+% bilan {…puis en deux. Que se passe-t-il pour $m=3$ ?} : m=5 2s ~ lineaire
+\begin{tikzpicture}[scale=.46]
+\draw[->] (-5.3,0) -- (5.6,0) node[below] {$x$}; \draw[->] (0,-1.5) -- (0,7.2) node[right] {$y$}; \draw[blue,very thick] plot[domain=-4.85:0,samples=50,variable=\u] (\u,{\u^2+4*\u+3}); \draw[blue,very thick] plot[domain=0:4.85,samples=50,variable=\u] (\u,{\u^2-4*\u+3}); \draw[orange,very thick] (-5.2,\m) -- (5.2,\m); \fill (\a,\m) circle (4.6pt); \fill ({-\a},\m) circle (4.6pt); \fill[opacity=\o] (\b,\m) circle (4.6pt); \fill[opacity=\o] ({-\b},\m) circle (4.6pt);
+\end{tikzpicture}

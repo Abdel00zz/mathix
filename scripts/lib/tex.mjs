@@ -69,3 +69,7 @@ export function texErrors(where, text) {
   }
   return errors;
 }
+
+const SIGNES = /[√∛²³⁴⁵⁶ⁿ⁻⁺¹⁰₀₁₂ₙλπθαβωμφΔ∩∪∈∉⊂∅ℝℕℤℚℂ𝒫∘×÷≤≥≠→↦∞∑∫⊥∥]|(?<![\p{L}’'])[a-zA-Z]\s*(?:[=+<>/]|\()\s*[a-zA-Z0-9(-]|(?<!\p{L})(?:ln|exp|sin|cos|tan)(?!\p{L})|\p{L}\^/u;
+/** Vrai si un titre contient une formule écrite hors de `$…$` (« ax³ », « f + λ », « Z/nZ »). */
+export const formuleNue = (titre) => SIGNES.test(String(titre).replace(/\$[^$]*\$/g, ' '));
