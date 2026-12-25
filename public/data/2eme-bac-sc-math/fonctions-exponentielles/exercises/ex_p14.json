@@ -1,0 +1,81 @@
+{
+  "id": "ex-fonctions-exponentielles-p14",
+  "theme": "fonctions-exponentielles",
+  "difficulty": "difficile",
+  "topic": "Analyse - Synthèse : asymptote cachée et suite récurrente",
+  "context": "Soit $f$ la fonction définie sur $[0\\,;+\\infty[$ par $f(0)=0$ et $f(x)=(x+2)\\,e^{-\\frac2x}$ pour $x>0$, et $\\mathcal C$ sa courbe.",
+  "media": {
+    "src": "data/2eme-bac-sc-math/fonctions-exponentielles/figures/ex_examen.tikz",
+    "position": "right",
+    "width": "44%",
+    "aspect": 1.062,
+    "alt": "Courbe partant de l'origine tangente à l'axe des abscisses et qui se rapproche par-dessous de la droite y = x",
+    "caption": "$\\mathcal C$ et la droite $y=x$"
+  },
+  "questions": [
+    {
+      "id": "p1",
+      "type": "partie",
+      "title": "Étude",
+      "content": ""
+    },
+    {
+      "id": "p1q1",
+      "content": "Montrer que $f$ est continue et dérivable à droite en $0$, et préciser la demi-tangente.",
+      "hint": "Posez $t=\\dfrac2x$ : $\\displaystyle\\lim_{t\\to+\\infty}te^{-t}=0$."
+    },
+    {
+      "id": "p1q2",
+      "content": "Montrer que $f'(x)=\\dfrac{x^2+2x+4}{x^2}e^{-\\frac2x}$ pour $x>0$ et dresser le tableau de variations.",
+      "hint": "Dérivez un produit."
+    },
+    {
+      "id": "p1q3",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "p1q3a",
+          "content": "Montrer que $f(x)-x=2e^{-\\frac2x}-x\\left(1-e^{-\\frac2x}\\right)$ et calculer sa limite en $+\\infty$.",
+          "hint": "$\\displaystyle\\lim_{h\\to0}\\dfrac{e^h-1}{h}=1$ avec $h=-\\dfrac2x$."
+        },
+        {
+          "id": "p1q3b",
+          "content": "En déduire que la droite $y=x$ est asymptote à $\\mathcal C$. Montrer que $\\mathcal C$ est au-dessous.",
+          "hint": "$f(x)<x$ équivaut à $1+\\dfrac2x<e^{\\frac2x}$."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "type": "partie",
+      "title": "Une équation avec un paramètre",
+      "content": ""
+    },
+    {
+      "id": "p2q1",
+      "content": "Montrer que $f$ est une bijection de $[0\\,;+\\infty[$ sur lui-même.",
+      "hint": "Continuité, monotonie, limite."
+    },
+    {
+      "id": "p2q2",
+      "content": "Pour $n\\in\\mathbb{N}^*$, on note $\\alpha_n$ la solution de $f(x)=\\dfrac2n$. Montrer que $(\\alpha_n)$ est décroissante et déterminer sa limite.",
+      "hint": "$\\alpha_n=f^{-1}\\left(\\dfrac2n\\right)$ : que sait-on de $f^{-1}$ ?"
+    },
+    {
+      "id": "p3",
+      "type": "partie",
+      "title": "Suite",
+      "content": "On définit $(u_n)$ par $u_0=1$ et $u_{n+1}=f(u_n)$."
+    },
+    {
+      "id": "p3q1",
+      "content": "Montrer que $(u_n)$ est strictement décroissante et positive, puis déterminer sa limite.",
+      "hint": "$0<f(x)<x$ pour $x>0$ ; quels sont les points fixes de $f$ ?"
+    },
+    {
+      "id": "p3q2",
+      "content": "Montrer que $u_{n+1}\\leq3e^{-2}\\,u_n$ pour tout $n\\in\\mathbb{N}$ et en déduire une majoration de $u_n$.",
+      "hint": "Montrez que $x\\mapsto\\dfrac{f(x)}{x}$ est croissante sur $]0\\,;1]$."
+    }
+  ]
+}

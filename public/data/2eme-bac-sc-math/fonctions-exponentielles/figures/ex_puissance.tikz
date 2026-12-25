@@ -1,0 +1,8 @@
+% f(x) = x^x sur [0 ; 2]
+%! vue -0.8:4.3 -0.8:3.85
+\begin{tikzpicture}[x=1.75cm,y=.93cm]
+\draw[->,darkgray] (-.2,0) -- (2.3,0) node[below] {$x$}; \draw[->,darkgray] (0,-.35) -- (0,3.8) node[left] {$y$};
+\draw[blue,very thick] (0,1) -- plot[domain=.0004:.05,samples=40] (\x,{exp(\x*ln(\x))}) plot[domain=.05:1.93,samples=80] (\x,{exp(\x*ln(\x))});
+\draw[gray,dashed] (.3679,0) -- (.3679,.6922) (0,2) -- (1.5596,2) -- (1.5596,0); \fill (.3679,.6922) circle (2.3pt); \fill (0,1) circle (2.3pt); \fill (1,1) circle (2.3pt); \fill[orange] (1.5596,2) circle (2.5pt);
+\node[below] at (.3679,0) {$\frac1e$}; \node[below] at (1,0) {$1$}; \node[left] at (0,1) {$1$}; \node[left] at (0,2) {$2$}; \node[orange,below] at (1.5596,0) {$\alpha$};
+\end{tikzpicture}

@@ -1,0 +1,8 @@
+% f(x) = x/(e^x - 1), f(0) = 1, asymptote y = -x en -inf
+%! vue -2.85:2.75 -0.75:3.4
+\begin{tikzpicture}[x=.78cm,y=.78cm]
+\draw[->,darkgray] (-3.5,0) -- (3.4,0) node[below] {$x$}; \draw[->,darkgray] (0,-.5) -- (0,4.2) node[left] {$y$};
+\draw[orange,thick,dashed] (-3.5,3.5) -- (0,0); \draw[gray,thick] (-1.6,1.8) -- (1.6,.2);
+\draw[blue,very thick] plot[domain=-3.5:-.02,samples=60] (\x,{\x/(exp(\x)-1)}) plot[domain=.02:3.3,samples=60] (\x,{\x/(exp(\x)-1)}); \draw[blue,very thick] (-.03,1.015) -- (.03,.985);
+\fill (0,1) circle (2.3pt); \node[above right] at (0,1) {$1$}; \node[below right] at (0,0) {$O$}; \node[orange] at (-2.6,1.9) {$y=-x$};
+\end{tikzpicture}

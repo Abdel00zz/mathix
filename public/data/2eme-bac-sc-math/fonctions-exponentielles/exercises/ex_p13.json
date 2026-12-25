@@ -1,0 +1,62 @@
+{
+  "id": "ex-fonctions-exponentielles-p13",
+  "theme": "fonctions-exponentielles",
+  "difficulty": "difficile",
+  "topic": "Analyse - Combien vaut 100! ? La formule de Stirling",
+  "context": "Pour tout $n\\in\\mathbb{N}^*$, on pose $u_n=\\dfrac{n!\\,e^n}{n^n\\sqrt n}$.",
+  "questions": [
+    {
+      "id": "q1",
+      "content": "Pour $t\\in[0\\,;1[$, on pose $\\varphi(t)=\\dfrac12\\ln\\left(\\dfrac{1+t}{1-t}\\right)-t$ et $\\psi(t)=\\dfrac{t^3}{3(1-t^2)}-\\varphi(t)$.",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Montrer que $\\varphi'(t)=\\dfrac{t^2}{1-t^2}$ et $\\psi'(t)=\\dfrac{2t^4}{3(1-t^2)^2}$.",
+          "hint": "$\\ln\\left(\\dfrac{1+t}{1-t}\\right)=\\ln(1+t)-\\ln(1-t)$."
+        },
+        {
+          "id": "q1b",
+          "content": "En déduire que $0\\leq\\varphi(t)\\leq\\dfrac{t^3}{3(1-t^2)}$.",
+          "hint": "$\\varphi(0)=\\psi(0)=0$."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que $\\ln\\left(\\dfrac{u_n}{u_{n+1}}\\right)=\\left(n+\\dfrac12\\right)\\ln\\left(1+\\dfrac1n\\right)-1$.",
+          "hint": "Simplifiez d'abord $\\dfrac{u_n}{u_{n+1}}$."
+        },
+        {
+          "id": "q2b",
+          "content": "En posant $t=\\dfrac{1}{2n+1}$, montrer que $0\\leq\\ln\\left(\\dfrac{u_n}{u_{n+1}}\\right)\\leq\\dfrac{1}{12n(n+1)}$.",
+          "hint": "$\\dfrac{1+t}{1-t}=1+\\dfrac1n$ et $n+\\dfrac12=\\dfrac{1}{2t}$."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "On pose $v_n=u_n\\,e^{-\\frac{1}{12n}}$. Montrer que $(u_n)$ et $(v_n)$ sont adjacentes. On note $\\ell$ leur limite.",
+      "hint": "$\\dfrac{1}{n(n+1)}=\\dfrac1n-\\dfrac{1}{n+1}$."
+    },
+    {
+      "id": "q4",
+      "content": "On admet que $\\ell=\\sqrt{2\\pi}$.",
+      "subQuestions": [
+        {
+          "id": "q4a",
+          "content": "Montrer que $\\sqrt{2\\pi n}\\left(\\dfrac ne\\right)^n\\leq n!\\leq\\sqrt{2\\pi n}\\left(\\dfrac ne\\right)^ne^{\\frac{1}{12n}}$.",
+          "hint": "$v_n\\leq\\ell\\leq u_n$."
+        },
+        {
+          "id": "q4b",
+          "content": "Combien de chiffres a le nombre $100!$ ?",
+          "hint": "Calculez $\\log(100!)$ avec $\\log e\\approx0{,}43429$ et $\\log\\sqrt{200\\pi}\\approx1{,}399$."
+        }
+      ]
+    }
+  ]
+}

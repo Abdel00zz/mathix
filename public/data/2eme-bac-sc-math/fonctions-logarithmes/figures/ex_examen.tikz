@@ -1,0 +1,9 @@
+% f(x) = ln x / (ln²x + ln x + 1)
+%! vue -0.95:5.5 -2.75:1.6
+\begin{tikzpicture}[x=.6cm,y=2.3cm]
+\draw[->,darkgray] (-.4,0) -- (8.8,0) node[below] {$x$}; \draw[->,darkgray] (0,-1.13) -- (0,.62) node[left] {$y$};
+\draw[blue,very thick] (0,0) -- plot[domain=-6:-1.2,samples=60] ({exp(\x)},{\x/(\x*\x+\x+1)}) plot[domain=-1.2:2.13,samples=90] ({exp(\x)},{\x/(\x*\x+\x+1)});
+\draw[gray,dashed] (.3679,0) -- (.3679,-1) -- (0,-1) (2.71828,0) -- (2.71828,.3333) -- (0,.3333);
+\fill (.3679,-1) circle (2.2pt); \fill (2.71828,.3333) circle (2.2pt); \fill (0,0) circle (2.2pt);
+\node[left] at (0,-1) {$-1$}; \node[left] at (0,.3333) {$\frac13$}; \node[below] at (2.71828,0) {$e$}; \node[below right] at (1,0) {$1$};
+\end{tikzpicture}

@@ -1,0 +1,10 @@
+% rectangles de hauteur 1/k au-dessus de la courbe de 1/x
+%! vue -0.75:5.3 -0.8:3.2
+\begin{tikzpicture}[x=.86cm,y=2.55cm]
+\foreach \k in {1,2,3,4,5} { \fill[orange!45] (\k,0) rectangle ({\k+1},{1/\k}); }
+\fill[blue!20] plot[domain=1:6,samples=50] (\x,{1/\x}) -- (6,0) -- (1,0) -- cycle;
+\foreach \k in {1,2,3,4,5} { \draw[thick] (\k,0) rectangle ({\k+1},{1/\k}); \node[below] at (\k,-.01) {$\k$}; }
+\draw[blue,very thick] plot[domain=.9:6,samples=60] (\x,{1/\x});
+\draw[->,darkgray] (-.1,0) -- (6.4,0) node[below] {$x$}; \draw[->,darkgray] (0,-.05) -- (0,1.2) node[left] {$y$};
+\draw[gray,dashed] (0,1) -- (1,1); \node[left] at (0,1) {$1$}; \node[blue] at (3.5,.13) {$\ln6$};
+\end{tikzpicture}

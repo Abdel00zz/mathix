@@ -1,0 +1,10 @@
+% f(x) = x + ln|(x-1)/(x+1)|
+%! vue -2.95:3.15 -2.95:3
+\begin{tikzpicture}[x=.68cm,y=.68cm]
+\draw[gray!40,very thin] (-4,-4) grid (4,4);
+\draw[->,darkgray] (-4.2,0) -- (4.3,0) node[below] {$x$}; \draw[->,darkgray] (0,-4.2) -- (0,4.2) node[left] {$y$};
+\draw[orange,thick,dashed] (-4,-4) -- (4,4) (1,-4.1) -- (1,4.1) (-1,-4.1) -- (-1,4.1);
+\draw[blue,very thick] plot[domain=1.013:4.1,samples=90] (\x,{\x+ln((\x-1)/(\x+1))}); \draw[blue,very thick] plot[domain=-4.1:-1.013,samples=90] (\x,{\x+ln((\x-1)/(\x+1))});
+\draw[blue,very thick] plot[domain=-.978:.978,samples=90] (\x,{\x+ln((1-\x)/(\x+1))});
+\node[below right] at (1,0) {$1$}; \node[below left] at (0,0) {$O$};
+\end{tikzpicture}

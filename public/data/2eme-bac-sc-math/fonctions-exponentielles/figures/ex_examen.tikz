@@ -1,0 +1,8 @@
+% f(x) = (x+2) exp(-2/x), f(0) = 0, asymptote y = x
+%! vue -0.65:4.5 -0.75:4.1
+\begin{tikzpicture}[x=.62cm,y=.62cm]
+\draw[->,darkgray] (-.4,0) -- (6.8,0) node[below] {$x$}; \draw[->,darkgray] (0,-.4) -- (0,6.3) node[left] {$y$};
+\draw[orange,thick,dashed] (0,0) -- (6.1,6.1);
+\draw[blue,very thick] (0,0) -- plot[domain=.12:6.5,samples=90] (\x,{(\x+2)*exp(-2/\x)});
+\fill (0,0) circle (2.3pt); \node[below left] at (0,0) {$O$}; \node[orange] at (4.1,5) {$y=x$};
+\end{tikzpicture}

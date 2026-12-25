@@ -1,0 +1,51 @@
+{
+  "id": "ex-fonctions-exponentielles-p11",
+  "theme": "fonctions-exponentielles",
+  "difficulty": "difficile",
+  "topic": "Analyse - Une durée de vie sans mémoire",
+  "context": "On cherche les fonctions $f$ continues sur $\\mathbb{R}$, non nulles, telles que $f(x+y)=f(x)\\,f(y)$ pour tous réels $x$ et $y$.",
+  "questions": [
+    {
+      "id": "q1",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "Montrer que $f(x)>0$ pour tout $x$ et que $f(0)=1$.",
+          "hint": "$f(x)=f\\left(\\dfrac x2\\right)^2$ ; si $f$ s'annule en un point, que vaut-elle ailleurs ?"
+        },
+        {
+          "id": "q1b",
+          "content": "On pose $a=f(1)$. Montrer que $f(n)=a^n$ pour $n\\in\\mathbb{Z}$, puis $f\\left(\\dfrac pq\\right)=a^{\\frac pq}$ pour tout rationnel.",
+          "hint": "Calculez $f\\left(\\dfrac pq\\right)^q$."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "On veut montrer que $f$ est dérivable. Soit $F$ la primitive de $f$ qui s'annule en $0$.",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que $F(x+1)-F(x)=f(x)\\,F(1)$ pour tout $x$.",
+          "hint": "Les fonctions $y\\mapsto F(x+y)-F(x)$ et $y\\mapsto f(x)F(y)$ ont la même dérivée et la même valeur en $0$."
+        },
+        {
+          "id": "q2b",
+          "content": "Justifier que $F(1)\\neq0$. En déduire que $f$ est dérivable, puis que $f'(x)=f'(0)\\,f(x)$.",
+          "hint": "$F$ est strictement croissante ; dérivez ensuite $f(x+y)=f(x)f(y)$ par rapport à $y$."
+        },
+        {
+          "id": "q2c",
+          "content": "Conclure que $f(x)=e^{kx}$ avec $k=\\ln a$.",
+          "hint": "Dérivez $x\\mapsto f(x)e^{-kx}$."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "Une ampoule n'a « pas de mémoire » : la probabilité $p(t)$ qu'elle fonctionne encore après une durée $t$ vérifie $p(s+t)=p(s)\\,p(t)$ pour $s,t\\geq0$. On sait que $p(1000)=0{,}8$ ($t$ en heures). Calculer $p(5000)$ et la durée après laquelle une ampoule sur deux est grillée.",
+      "hint": "$p(t)=e^{-\\lambda t}$ avec $\\lambda=-\\dfrac{\\ln0{,}8}{1000}$."
+    }
+  ]
+}

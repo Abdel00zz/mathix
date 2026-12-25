@@ -1,0 +1,12 @@
+% y = ln x et y = x/n : deux points d'intersection quand n > e
+%! vue -0.6:5.4 -0.95:3
+% etape {Pente forte : la droite \orange{ne coupe pas} la courbe.} : m=.52
+% etape {La pente diminue : \bleu{deux} points communs.} : m=.25 2.4s
+% bilan {L'un s'approche de $1{,}$ l'autre part \orange{très loin}.} : m=.17 2s
+\begin{tikzpicture}[x=.27cm,y=.88cm]
+\clip (-1,-1.1) rectangle (20.5,3.3);
+\draw[->,darkgray] (-.8,0) -- (19.4,0) node[below] {$x$}; \draw[->,darkgray] (0,-.9) -- (0,3.25);
+\draw[orange,very thick] (0,0) -- (18.8,{18.8*\m});
+\draw[blue,very thick] plot[domain=.45:19,samples=90] (\x,{ln(\x)});
+\node[below] at (1.2,0) {$1$}; \node[blue] at (8.2,2.5) {$\ln x$}; \node[below left] at (0,0) {$O$};
+\end{tikzpicture}

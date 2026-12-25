@@ -1,0 +1,9 @@
+% câble y = 20 ch(x/20) entre deux pylônes à x = ±20 ; parabole en pointillé
+%! vue -2.8:2.85 -0.75:3.35
+\begin{tikzpicture}[x=.115cm,y=.093cm]
+\draw[->,darkgray] (-23,0) -- (24,0) node[below] {$x$}; \draw[->,darkgray] (0,-3) -- (0,34) node[right] {$y$};
+\draw[gray,line width=2.6pt] (-20,0) -- (-20,30.86) (20,0) -- (20,30.86);
+\draw[blue,very thick] plot[domain=-20:20,samples=70] (\x,{10*(exp(\x/20)+exp(-\x/20))});
+\draw[orange,thick] (0,20) -- (0,30.86); \draw[gray,dashed] (-20,30.86) -- (20,30.86);
+\node[below] at (-20,0) {$-20$}; \node[below] at (20,0) {$20$}; \node[below left] at (0,20) {$20$}; \node[orange,right] at (0,26.2) {flèche};
+\end{tikzpicture}
