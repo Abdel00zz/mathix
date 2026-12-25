@@ -1,0 +1,9 @@
+% F(x) = 2 Arctan(racine(e^x - 1)) - pi/2 : asymptote y = pi/2, départ -pi/2
+%! vue -0.9:4.7 -2.15:2.2
+\begin{tikzpicture}[x=.72cm,y=1.05cm]
+\draw[->,darkgray] (-.4,0) -- (6,0) node[below] {$x$}; \draw[->,darkgray] (0,-1.9) -- (0,1.95) node[left] {$y$};
+\draw[orange,thick,dashed] (0,1.5708) -- (5.8,1.5708);
+\draw[blue,very thick] plot[domain=0:20,samples=110] ({ln(1+(\x/10)^2*(1+\x*\x*.35))},{2*atan(\x/10*sqrt(1+\x*\x*.35))*3.14159/180-1.5708});
+\fill (.6931,0) circle (2.2pt); \draw[fill=white] (0,-1.5708) circle (2.2pt);
+\node[below right] at (.6931,0) {$\ln2$}; \node[left] at (0,1.5708) {$\frac\pi2$}; \node[left] at (0,-1.5708) {$-\frac\pi2$};
+\end{tikzpicture}

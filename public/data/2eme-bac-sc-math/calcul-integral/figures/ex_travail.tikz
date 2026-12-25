@@ -1,0 +1,8 @@
+% force en 1/r² ; aire de R à r
+%! vue -0.7:5.4 -0.85:3.25
+\begin{tikzpicture}[x=.82cm,y=2.55cm]
+\fill[blue!20] plot[domain=1:4.2,samples=60] (\x,{1/(\x*\x)}) -- (4.2,0) -- (1,0) -- cycle;
+\draw[blue,very thick] plot[domain=1:6,samples=70] (\x,{1/(\x*\x)}); \draw[gray,dashed] (0,1) -- (1,1) -- (1,0); \draw[blue] (4.2,0) -- (4.2,.0567);
+\draw[->,darkgray] (-.2,0) -- (6.4,0) node[below] {distance}; \draw[->,darkgray] (0,-.05) -- (0,1.22) node[right] {force};
+\node[below] at (1,-.01) {$R$}; \node[below] at (4.2,-.01) {$r$}; \node[left] at (0,1) {$mg$}; \node at (1.75,.13) {$W$};
+\end{tikzpicture}

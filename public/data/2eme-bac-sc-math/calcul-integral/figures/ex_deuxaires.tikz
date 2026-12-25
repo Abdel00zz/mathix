@@ -1,0 +1,9 @@
+% aire sous f (bleu) et aire de la réciproque (orange) : rectangle x f(x)
+%! vue -0.8:4.4 -0.8:3.75
+\begin{tikzpicture}[x=1.15cm,y=.8cm]
+\fill[blue!22] plot[domain=0:2.9,samples=50] (\x,{.42*\x*\x}) -- (2.9,0) -- cycle;
+\fill[orange!30] plot[domain=0:2.9,samples=50] (\x,{.42*\x*\x}) -- (0,3.532) -- cycle;
+\draw[blue,very thick] plot[domain=0:3.1,samples=50] (\x,{.42*\x*\x}); \draw[dashed] (0,3.532) -- (2.9,3.532) -- (2.9,0);
+\draw[->,darkgray] (-.25,0) -- (3.6,0); \draw[->,darkgray] (0,-.3) -- (0,4.4);
+\node[below] at (2.9,0) {$x$}; \node[left] at (0,3.532) {$f(x)$}; \node[below left] at (0,0) {$O$}; \node[blue] at (2.2,.75) {$\int_0^xf$}; \node[orange] at (.95,2.45) {$\int_0^{f(x)}f^{-1}$};
+\end{tikzpicture}

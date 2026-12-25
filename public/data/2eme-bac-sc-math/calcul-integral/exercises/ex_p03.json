@@ -1,0 +1,60 @@
+{
+  "id": "ex-calcul-integral-p03",
+  "theme": "calcul-integral",
+  "difficulty": "facile",
+  "topic": "Analyse - Reconnaître une aire dans une somme",
+  "context": "Si $f$ est continue sur $[0\\,;1]$, alors $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac1n\\sum_{k=1}^nf\\left(\\dfrac kn\\right)=\\displaystyle\\int_0^1f(x)\\,\\mathrm dx$.",
+  "media": {
+    "src": "data/2eme-bac-sc-math/calcul-integral/figures/ex_rectangles.tikz",
+    "position": "right",
+    "width": "44%",
+    "aspect": 1.595,
+    "recit": true,
+    "alt": "Des rectangles de plus en plus fins remplissent un demi-disque",
+    "caption": "La somme devient une aire"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "content": "Calculer la limite de chaque suite.",
+      "subQuestions": [
+        {
+          "id": "q1a",
+          "content": "$a_n=\\dfrac{1}{n+1}+\\dfrac{1}{n+2}+\\cdots+\\dfrac{1}{2n}$",
+          "hint": "$\\dfrac{1}{n+k}=\\dfrac1n\\times\\dfrac{1}{1+\\frac kn}$."
+        },
+        {
+          "id": "q1b",
+          "content": "$b_n=\\dfrac{n}{n^2+1^2}+\\dfrac{n}{n^2+2^2}+\\cdots+\\dfrac{n}{n^2+n^2}$",
+          "hint": "Divisez numérateur et dénominateur par $n^2$."
+        },
+        {
+          "id": "q1c",
+          "content": "$c_n=\\dfrac{1}{n^2}\\left(\\sqrt{1(n-1)}+\\sqrt{2(n-2)}+\\cdots+\\sqrt{(n-1)\\times1}\\right)$",
+          "hint": "$f(x)=\\sqrt{x(1-x)}$ : sa courbe est un demi-cercle, celui de la figure."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "content": "On pose $d_n=\\left(\\dfrac{(2n)!}{n!\\,n^n}\\right)^{\\frac1n}$.",
+      "subQuestions": [
+        {
+          "id": "q2a",
+          "content": "Montrer que $\\ln d_n=\\dfrac1n\\displaystyle\\sum_{k=1}^n\\ln\\left(1+\\dfrac kn\\right)$.",
+          "hint": "$\\dfrac{(2n)!}{n!}=(n+1)(n+2)\\cdots(2n)$."
+        },
+        {
+          "id": "q2b",
+          "content": "En déduire que $\\displaystyle\\lim_{n\\to+\\infty}d_n=\\dfrac4e$.",
+          "hint": "Intégration par parties pour $\\displaystyle\\int_0^1\\ln(1+x)\\,\\mathrm dx$."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "content": "On suppose $f$ décroissante sur $[0\\,;1]$. Montrer que $0\\leq\\displaystyle\\int_0^1f(x)\\,\\mathrm dx-\\dfrac1n\\sum_{k=1}^nf\\left(\\dfrac kn\\right)\\leq\\dfrac{f(0)-f(1)}{n}$. Combien de termes suffisent pour calculer $\\ln2$ à $10^{-3}$ près avec $a_n$ ?",
+      "hint": "Encadrez $f$ sur chaque intervalle $\\left[\\dfrac{k-1}{n}\\,;\\dfrac kn\\right]$."
+    }
+  ]
+}

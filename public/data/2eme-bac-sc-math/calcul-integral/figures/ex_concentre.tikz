@@ -1,0 +1,11 @@
+% y = (n+1) x^n sur [0 ; 1] : aire constante 1, concentrée vers x = 1
+%! vue -0.65:4.5 -0.75:4
+% etape {Pour tout $n{,}$ l'aire sous $(n+1)x^n$ vaut $1{.}$} : n=1
+% etape {Quand $n$ grandit, l'aire \bleu{se tasse}…} : n=4 2.4s
+% bilan {…près de $x=1{.}$ Seule la valeur \orange{$f(1)$} compte.} : n=8 2s
+\begin{tikzpicture}[x=3.5cm,y=.39cm]
+\fill[blue!22] plot[domain=0:1,samples=90] (\x,{(\n+1)*exp(\n*ln(\x+.000001))}) -- (1,0) -- cycle;
+\draw[blue,very thick] plot[domain=0:1,samples=90] (\x,{(\n+1)*exp(\n*ln(\x+.000001))});
+\draw[->,darkgray] (-.08,0) -- (1.22,0) node[below] {$x$}; \draw[->,darkgray] (0,-.5) -- (0,9.6) node[left] {$y$};
+\draw[orange,thick,dashed] (1,0) -- (1,9.2); \node[below] at (1,0) {$1$}; \node[below left] at (0,0) {$O$};
+\end{tikzpicture}

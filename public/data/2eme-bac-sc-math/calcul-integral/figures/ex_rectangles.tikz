@@ -1,0 +1,13 @@
+% somme de Riemann de racine(x(1-x)) sur [0 ; 1] : 4, 9 puis 17 rectangles
+%! vue -0.55:5.35 -0.75:2.95
+% etape {Quatre rectangles : une aire \orange{grossière}.} : a=1, b=0, c=0
+% etape {Neuf rectangles : on se rapproche.} : a=0 0.7s, b=1 0.7s
+% bilan {Dix-sept : la somme tend vers \bleu{l'aire exacte}.} : b=0 0.7s, c=1 0.7s
+\begin{tikzpicture}[x=4.7cm,y=4.7cm]
+\foreach \k in {1,...,4} \draw[orange!80!black,fill=orange!30,opacity=\a] ({(\k-1)/5},0) rectangle ({\k/5},{sqrt(\k/5*(1-\k/5))});
+\foreach \k in {1,...,9} \draw[orange!80!black,fill=orange!30,opacity=\b] ({(\k-1)/10},0) rectangle ({\k/10},{sqrt(\k/10*(1-\k/10))});
+\foreach \k in {1,...,17} \draw[orange!80!black,fill=orange!30,opacity=\c] ({(\k-1)/18},0) rectangle ({\k/18},{sqrt(\k/18*(1-\k/18))});
+\draw[->,darkgray] (-.05,0) -- (1.13,0) node[below] {$x$}; \draw[->,darkgray] (0,-.05) -- (0,.6) node[left] {$y$};
+\draw[blue,very thick] (1,0) arc[start angle=0,end angle=180,radius=.5];
+\node[below] at (0,-.01) {$0$}; \node[below] at (1,-.01) {$1$};
+\end{tikzpicture}

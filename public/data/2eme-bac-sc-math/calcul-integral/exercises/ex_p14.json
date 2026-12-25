@@ -1,0 +1,45 @@
+{
+  "id": "ex-calcul-integral-p14",
+  "theme": "calcul-integral",
+  "difficulty": "difficile",
+  "topic": "Analyse - Le problème de Bâle",
+  "context": "On cherche la limite de $S_n=1+\\dfrac{1}{2^2}+\\dfrac{1}{3^2}+\\cdots+\\dfrac{1}{n^2}$. Euler l'a trouvée en 1734 ; voici un chemin avec des intégrales.",
+  "questions": [
+    {
+      "id": "q1",
+      "content": "Déterminer deux réels $a$ et $b$ tels que $\\displaystyle\\int_0^\\pi(at^2+bt)\\cos(kt)\\,\\mathrm dt=\\dfrac{1}{k^2}$ pour tout $k\\in\\mathbb{N}^*$.",
+      "hint": "Deux intégrations par parties ; $\\cos k\\pi=(-1)^k$ ne doit plus apparaître."
+    },
+    {
+      "id": "q2",
+      "content": "Montrer que, pour $t\\in]0\\,;\\pi]$ : $\\dfrac12+\\cos t+\\cos2t+\\cdots+\\cos nt=\\dfrac{\\sin\\left(\\left(n+\\frac12\\right)t\\right)}{2\\sin\\frac t2}$.",
+      "hint": "Multipliez par $2\\sin\\dfrac t2$ et utilisez $2\\sin\\dfrac t2\\cos kt=\\sin\\left(\\left(k+\\dfrac12\\right)t\\right)-\\sin\\left(\\left(k-\\dfrac12\\right)t\\right)$."
+    },
+    {
+      "id": "q3",
+      "content": "On pose $\\varphi(0)=-1$ et $\\varphi(t)=\\dfrac{\\frac{t^2}{2\\pi}-t}{2\\sin\\frac t2}$ pour $t\\in]0\\,;\\pi]$.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "Montrer que $\\varphi$ est continue en $0$. On admet qu'elle est dérivable sur $[0\\,;\\pi]$, de dérivée continue.",
+          "hint": "$\\displaystyle\\lim_{t\\to0}\\dfrac{\\sin\\frac t2}{\\frac t2}=1$."
+        },
+        {
+          "id": "q3b",
+          "content": "Montrer que $S_n=\\dfrac{\\pi^2}{6}+\\displaystyle\\int_0^\\pi\\varphi(t)\\sin\\left(\\left(n+\\dfrac12\\right)t\\right)\\mathrm dt$.",
+          "hint": "Additionnez les égalités de la question 1 pour $k=1,\\dots,n$, puis utilisez la question 2."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "content": "En intégrant par parties, montrer que cette dernière intégrale tend vers $0$ et conclure.",
+      "hint": "$\\varphi'$ est bornée ; une primitive du sinus fait apparaître $\\dfrac{1}{n+\\frac12}$."
+    },
+    {
+      "id": "q5",
+      "content": "En déduire la limite de $1+\\dfrac{1}{3^2}+\\dfrac{1}{5^2}+\\cdots+\\dfrac{1}{(2n+1)^2}$.",
+      "hint": "La somme des termes pairs vaut le quart de la somme totale."
+    }
+  ]
+}
