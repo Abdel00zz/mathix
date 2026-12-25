@@ -2,42 +2,53 @@
   "id": "ch05-ex08",
   "theme": "arithmetique",
   "difficulty": "difficile",
-  "chapter": "05 - Congruence modulo n ; l'ensemble Z/nZ et opérations",
-  "topic": "Congruences - Preuves théoriques avec puissances de 2",
-  "requiresRedaction": true,
-  "context": "",
+  "topic": "Puissances de 2 et PGCD",
   "questions": [
     {
-      "id": "q1",
-      "content": "Soit $a$ et $b$ deux entiers naturels non nuls tels que : $a \\geq 3$ et $a$ impair. On pose : $d = (2^a - 1) \\wedge (2^b + 1)$.",
-      "subQuestions": [
-        {
-          "id": "sq1a",
-          "content": "Montrer que : $2^{ab} \\equiv 1\\ [d]$ puis que $2^{ab} \\equiv -1\\ [d]$.",
-          "hint": "Puisque $d / 2^a - 1$, on a $2^a \\equiv 1\\ [d]$, donc $2^{ab} = (2^a)^b \\equiv 1^b = 1\\ [d]$. Puisque $d / 2^b + 1$, on a $2^b \\equiv -1\\ [d]$, donc $2^{ab} = (2^b)^a \\equiv (-1)^a\\ [d]$. Utilisez la parité de $a$."
-        },
-        {
-          "id": "sq1b",
-          "content": "En déduire que $d = 1$.",
-          "hint": "D'après la question précédente, $2^{ab} \\equiv 1\\ [d]$ et $2^{ab} \\equiv -1\\ [d]$. Soustrayez : $d / 2$. Mais $d$ divise $2^a - 1$ qui est impair, donc $d$ est impair. Concluez."
-        }
-      ]
+      "id": "p1",
+      "type": "partie",
+      "title": "Partie A",
+      "content": "Soit $a$ et $b$ dans $\\mathbb N^*$, avec $a$ impair et $a\\ge3$. On pose $d=(2^a-1)\\wedge(2^b+1)$."
     },
     {
-      "id": "q2",
-      "content": "Soit $n \\in \\mathbb{Z}$. On pose : $\\alpha_n = n^4 - n^2 + 16$. Montrer que $\\alpha_n$ n'est pas premier.",
-      "subQuestions": [
-        {
-          "id": "sq2a",
-          "content": "Montrer que les entiers $n^2 - 3n + 4$ et $n^2 + 3n + 4$ sont pairs.",
-          "hint": "Étudiez la parité selon que $n$ est pair ou impair. Notez que $n^2$ et $n$ ont toujours la même parité."
-        },
-        {
-          "id": "sq2b",
-          "content": "En déduire que $\\alpha_n$ n'est pas premier.",
-          "hint": "Vérifiez que $\\alpha_n = (n^2 - 3n + 4)(n^2 + 3n + 4)$. Les deux facteurs sont pairs d'après a), donc $\\geq 2$. Concluez."
-        }
-      ]
+      "id": "p1q1",
+      "content": "Calculer $d$ pour $a=3$ et $b=2$, puis pour $a=5$ et $b=3$."
+    },
+    {
+      "id": "p1q2",
+      "content": "Montrer que $2^{ab}\\equiv1\\ [d]$."
+    },
+    {
+      "id": "p1q3",
+      "content": "Montrer que $2^{ab}\\equiv-1\\ [d]$.",
+      "hint": "$2^{ab}=(2^b)^a$ et $a$ est impair."
+    },
+    {
+      "id": "p1q4",
+      "content": "En déduire que $d=1$."
+    },
+    {
+      "id": "p2",
+      "type": "partie",
+      "title": "Partie B",
+      "content": "Pour tout $n\\in\\mathbb N^*$, on pose $F_n=2^{2^n}+1$."
+    },
+    {
+      "id": "p2q1",
+      "content": "Calculer $F_1$, $F_2$ et $F_3$."
+    },
+    {
+      "id": "p2q2",
+      "content": "Montrer que $2^{2^{n+1}}\\equiv1\\ [F_n]$."
+    },
+    {
+      "id": "p2q3",
+      "content": "Montrer par récurrence que $2^n\\ge n+1$, puis que $2^{n+1}$ divise $2^{2^n}$."
+    },
+    {
+      "id": "p2q4",
+      "content": "En déduire que $2^{F_n}\\equiv2\\ [F_n]$.",
+      "hint": "$F_n-1$ est un multiple de $2^{n+1}$."
     }
   ]
 }

@@ -1,19 +1,55 @@
 {
   "id": "ex-arith-25",
   "theme": "arithmetique",
-  "difficulty": "difficile",
-  "topic": "Arithmétique dans $\\mathbb{Z}$ — Exercices supplémentaires",
-  "requiresRedaction": true,
+  "difficulty": "moyen",
+  "topic": "La clé d'un code à barres",
+  "context": "Un code à barres a $13$ chiffres $c_1$, $c_2$, …, $c_{13}$. Le dernier est une clé. Elle est choisie pour que $S\\equiv0\\ [10]$, avec $S=(c_1+c_3+\\cdots+c_{13})+3(c_2+c_4+\\cdots+c_{12})$.",
+  "media": {
+    "src": "data/1ere-bac-sc-math/arithmetique/figures/codebarres.tikz",
+    "position": "top",
+    "width": "85%",
+    "aspect": 2.667,
+    "recit": true,
+    "alt": "Treize chiffres ; les rangs impairs sont entourés, les rangs pairs sont encadrés et comptent trois fois",
+    "caption": "Comment la caisse repère-t-elle une erreur ?"
+  },
   "questions": [
     {
       "id": "q1",
-      "content": "Résoudre dans $\\mathbb{Z}/5\\mathbb{Z}$ les équations : $(E_1) : \\bar{4}x - \\bar{3} = \\bar{0}$ et $(E_2) : x^2 - x - \\bar{2} = \\bar{0}$.",
-      "hint": "Pour $(E_1)$ : cherchez l'inverse de $\\bar{4}$ modulo 5. Pour $(E_2)$ : testez $x \\in \\{\\bar{0}, \\bar{1}, \\bar{2}, \\bar{3}, \\bar{4}\\}$."
+      "content": "Les douze premiers chiffres d'un code sont $6\\,1\\,1\\,1\\,2\\,3\\,4\\,5\\,6\\,7\\,8\\,9$. Calculer sa clé."
     },
     {
       "id": "q2",
-      "content": "Résoudre dans $(\\mathbb{Z}/5\\mathbb{Z})^2$ le système : $(S) : \\begin{cases} 3x + 2y = \\bar{1} \\\\ 2x + 4y = \\bar{3} \\end{cases}$",
-      "hint": "Appliquez l'élimination de Gauss dans $\\mathbb{Z}/5\\mathbb{Z}$. Calculez le déterminant $\\Delta = 3 \\cdot 4 - 2 \\cdot 2 = 8 \\equiv \\bar{3}$, qui est inversible modulo 5."
+      "content": "Le code $6\\,1\\,1\\,3\\,0\\,3\\,1\\,7\\,0\\,0\\,1\\,2\\,8$ est-il correct ?"
+    },
+    {
+      "id": "q3",
+      "content": "On se trompe sur un seul chiffre : $c$ devient $c'$, avec $c\\ne c'$.",
+      "subQuestions": [
+        {
+          "id": "q3a",
+          "content": "L'erreur est sur un rang impair. Montrer que la caisse la repère."
+        },
+        {
+          "id": "q3b",
+          "content": "L'erreur est sur un rang pair. Montrer que $3(c-c')\\equiv0\\ [10]$ entraîne $c-c'\\equiv0\\ [10]$. Conclure.",
+          "hint": "Multipliez par $7$."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "content": "On échange deux chiffres voisins $c$ et $c'$.",
+      "subQuestions": [
+        {
+          "id": "q4a",
+          "content": "Montrer que $S$ change de $2(c-c')$ ou de $-2(c-c')$."
+        },
+        {
+          "id": "q4b",
+          "content": "Quels échanges la caisse ne repère-t-elle pas ?"
+        }
+      ]
     }
   ]
 }

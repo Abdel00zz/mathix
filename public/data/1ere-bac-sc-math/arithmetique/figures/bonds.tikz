@@ -1,0 +1,40 @@
+%! description {La division de −23 par 5}
+%! vue -27:2.4 -4:5
+% etape {On recule par bonds de $5$, jusqu'à dépasser $-23$.} :  | anA=1 1.2s | anB=1 1.2s | anC=1 1.2s | anD=1 1.2s | anE=1 1.2s
+% etape {On avance de $2$ pour revenir à $-23$.} : anF=1 1.2s
+% bilan {$-23=5\times(-5)+2$ : le reste est $2$.}
+\draw[gray,thick] (-26.4,0) -- (1.5,0);
+\draw[gray,thick] (0,-0.35) -- (0,0.35);
+\draw[gray,thick] (-5,-0.35) -- (-5,0.35);
+\draw[gray,thick] (-10,-0.35) -- (-10,0.35);
+\draw[gray,thick] (-15,-0.35) -- (-15,0.35);
+\draw[gray,thick] (-20,-0.35) -- (-20,0.35);
+\draw[gray,thick] (-25,-0.35) -- (-25,0.35);
+\draw[blue,very thick,trace=\anA] (0,0) arc (0:180:2.5);
+\draw[blue,very thick,trace=\anB] (-5,0) arc (0:180:2.5);
+\draw[blue,very thick,trace=\anC] (-10,0) arc (0:180:2.5);
+\draw[blue,very thick,trace=\anD] (-15,0) arc (0:180:2.5);
+\draw[blue,very thick,trace=\anE] (-20,0) arc (0:180:2.5);
+\draw[orange,very thick,trace=\anF,->] (-25,0) -- (-23,0);
+\fill[orange] (-23,0) circle (5.75pt);
+\node[black] at (0,-1.4) {$0$};
+\node[black] at (-5,-1.4) {$-5$};
+\node[black] at (-10,-1.4) {$-10$};
+\node[black] at (-15,-1.4) {$-15$};
+\node[black] at (-20,-1.4) {$-20$};
+\node[black] at (-25,-1.4) {$-25$};
+\node[orange] at (-22.6,4) {$-23$};
+%~ titre "La division de −23 par 5"
+%~ vue -27..2.4, -4..5
+%~ trace segment((-26.4, 0), (1.5, 0)) en gris
+%~ pour k de 0 à 5 :
+%~     trace segment((-5k, -0.35), (-5k, 0.35)) en gris
+%~     écris "${=-5k}$" en (-5k, -1.4)
+%~ place (-23, 0) en orange sans nom
+%~ écris "$-23$" en (-22.6, 4) en orange
+%~ étape "On recule par bonds de $5$, jusqu'à dépasser $-23$." :
+%~     pour k de 0 à 4 :
+%~         trace arc((-5k - 2.5, 0), 2.5, 0°, 180°) en bleu épais
+%~ étape "On avance de $2$ pour revenir à $-23$." :
+%~     trace vecteur((-25, 0), (-23, 0)) en orange épais
+%~ bilan "$-23=5\times(-5)+2$ : le reste est $2$."

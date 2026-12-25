@@ -1,0 +1,24 @@
+%! description {L'algorithme d'Euclide}
+%! vue -4.4:4.4 -3.4:1.2
+% etape {On divise $357$ par $105$.} :  | anA=1 1s
+% etape {On divise $105$ par le reste $42$.} : anB=1 1s | anC=1 1.2s
+% etape {On divise $42$ par le reste $21$.} : anD=1 1s | anE=1 1.2s
+% bilan {Le dernier reste non nul est le pgcd : $21$.} : anF=1 1s
+\draw[blue,thick,trace=\anC,->] (0.75,0.25) -- (-1.05,-0.15);
+\draw[blue,thick,trace=\anE,->] (0.75,-0.85) -- (-0.85,-1.25);
+\node[black,ecris=\anA] at (0,0.6) {$357=3\times105+42$};
+\node[black,ecris=\anB] at (0,-0.5) {$105=2\times42+21$};
+\node[black,ecris=\anD] at (0,-1.6) {$42=2\times21+0$};
+\node[orange,ecris=\anF] at (0,-2.8) {$357\wedge105=21$};
+%~ titre "L'algorithme d'Euclide"
+%~ vue -4.4..4.4, -3.4..1.2
+%~ étape "On divise $357$ par $105$." :
+%~     écris "$357=3\times105+42$" en (0, 0.6)
+%~ étape "On divise $105$ par le reste $42$." :
+%~     écris "$105=2\times42+21$" en (0, -0.5)
+%~     trace vecteur((0.75, 0.25), (-1.05, -0.15)) en bleu
+%~ étape "On divise $42$ par le reste $21$." :
+%~     écris "$42=2\times21+0$" en (0, -1.6)
+%~     trace vecteur((0.75, -0.85), (-0.85, -1.25)) en bleu
+%~ bilan "Le dernier reste non nul est le pgcd : $21$." :
+%~     écris "$357\wedge105=21$" en (0, -2.8) en orange

@@ -1,0 +1,18 @@
+%! description {Le crible d'Ératosthène jusqu'à 50}
+%! vue -0.6:7.2 -3.3:1
+% etape {On barre les multiples de $2$, sauf $2$.} :  | anA=1 1.6s
+% etape {Puis ceux de $3$ et de $5$.} : anA=3 1.6s
+% etape {Puis ceux de $7$. On s'arrête, car $11^2>50$.} : anA=4 1.6s
+% bilan {Les nombres qui restent sont premiers.}
+\crible[colonnes=10,avance=\anA]{50}
+%~ titre "Le crible d'Ératosthène jusqu'à 50"
+%~ vue -0.6..7.2, -3.3..1
+%~ S = crible(50, colonnes=10)
+%~ montre S
+%~ étape "On barre les multiples de $2$, sauf $2$." :
+%~     avance S à 1
+%~ étape "Puis ceux de $3$ et de $5$." :
+%~     avance S à 3
+%~ étape "Puis ceux de $7$. On s'arrête, car $11^2>50$." :
+%~     avance S à 4
+%~ bilan "Les nombres qui restent sont premiers."

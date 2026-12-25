@@ -1,0 +1,28 @@
+%! description {Deux signaux se retrouvent}
+%! vue -0.8:25.4 -4.6:5.4
+% etape {Un signal toutes les $4$ secondes, un autre toutes les $6$ secondes.} :  | anA=1 1.2s | anB=1 1.2s
+% etape {Ils repartent ensemble au bout de $12$ secondes.} : anC=1 1.2s | anD=1 1s
+% bilan {$4\vee6=12$. Les retours communs : $12$, $24$, $36$…}
+\draw[gray,thick] (0,0) -- (24.8,0);
+\draw[blue,very thick,trace=\anA] (4,0) arc (0:180:2);
+\draw[blue,very thick,trace=\anA] (8,0) arc (0:180:2);
+\draw[blue,very thick,trace=\anA] (12,0) arc (0:180:2);
+\draw[blue,very thick,trace=\anA] (16,0) arc (0:180:2);
+\draw[blue,very thick,trace=\anA] (20,0) arc (0:180:2);
+\draw[blue,very thick,trace=\anA] (24,0) arc (0:180:2);
+\draw[orange,very thick,trace=\anB] (0,0) arc (180:360:3);
+\draw[orange,very thick,trace=\anB] (6,0) arc (180:360:3);
+\draw[orange,very thick,trace=\anB] (12,0) arc (180:360:3);
+\draw[orange,very thick,trace=\anB] (18,0) arc (180:360:3);
+\draw[green,very thick,trace=\anC] (12,-3.4) -- (12,3);
+\node[green,ecris=\anD] at (12,4.1) {$12$};
+%~ titre "Deux signaux se retrouvent"
+%~ vue -0.8..25.4, -4.6..5.4
+%~ trace segment((0, 0), (24.8, 0)) en gris
+%~ étape "Un signal toutes les $4$ secondes, un autre toutes les $6$ secondes." :
+%~     trace [arc((4k + 2, 0), 2, 0°, 180°) pour k de 0 à 5] en bleu épais
+%~     trace [arc((6k + 3, 0), 3, 180°, 360°) pour k de 0 à 3] en orange épais
+%~ étape "Ils repartent ensemble au bout de $12$ secondes." :
+%~     trace segment((12, -3.4), (12, 3)) en vert épais
+%~     écris "$12$" en (12, 4.1) en vert
+%~ bilan "$4\vee6=12$. Les retours communs : $12$, $24$, $36$…"

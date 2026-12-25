@@ -1,0 +1,33 @@
+%! description {Les jours tournent modulo 7}
+%! vue -3.2:3.2 -2.8:2.9
+% etape {On part d'un jeudi. Au bout de $7$ jours, c'est encore jeudi.} : j=0 | anA=1 1.2s | j=7 ~lineaire 3s
+% etape {Trois jours de plus : dimanche.} : j=10 ~lineaire 1.5s
+% bilan {$10\equiv3\ [7]$ : on avance seulement de $3$.}
+\pgfmathsetmacro{\caA}{1.35*cos(deg(1.5708-0.8976*\j))}
+\pgfmathsetmacro{\caB}{1.35*sin(deg(1.5708-0.8976*\j))}
+\draw[gray,thick] (0,0) circle (1.6);
+\draw[blue,very thick,trace=\anA] (0,0) -- (\caA,\caB);
+\node[black] at (0,2.2) {jeudi};
+\node[black] at (1.98969,1.34206) {vendredi};
+\node[black] at (2.33849,-0.53988) {samedi};
+\node[black] at (1.00825,-2.06723) {dimanche};
+\node[black] at (-0.96442,-1.97735) {lundi};
+\node[black] at (-2.33849,-0.53988) {mardi};
+\node[black] at (-1.98969,1.34206) {mercredi};
+%~ titre "Les jours tournent modulo 7"
+%~ vue -3.2..3.2, -2.8..2.9
+%~ j = 0
+%~ trace cercle((0, 0), 1.6) en gris
+%~ écris "jeudi" en polaire(2.2, 90°)
+%~ écris "vendredi" en polaire(2.4, 34°)
+%~ écris "samedi" en polaire(2.4, -13°)
+%~ écris "dimanche" en polaire(2.3, -64°)
+%~ écris "lundi" en polaire(2.2, -116°)
+%~ écris "mardi" en polaire(2.4, 193°)
+%~ écris "mercredi" en polaire(2.4, 146°)
+%~ étape "On part d'un jeudi. Au bout de $7$ jours, c'est encore jeudi." :
+%~     trace segment((0, 0), polaire(1.35, 90° - 360°/7*j)) en bleu épais
+%~     j vers 7 pendant 3 s à vitesse constante
+%~ étape "Trois jours de plus : dimanche." :
+%~     j vers 10 pendant 1.5 s à vitesse constante
+%~ bilan "$10\equiv3\ [7]$ : on avance seulement de $3$."

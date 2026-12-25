@@ -1,0 +1,41 @@
+%! description {Le plus petit exposant, le plus grand exposant}
+%! vue -1:8.6 -5.2:1.2
+% etape {On écrit les deux nombres avec les mêmes facteurs.} :  | anA=1 1.2s
+% etape {Le pgcd prend le plus petit exposant.} : anB=1 1.2s | anC=1 1s
+% bilan {Le ppcm prend le plus grand exposant.} : anD=1 1s
+\draw[gray,thick,trace=\anA] (-0.8,-1.8) -- (8.4,-1.8);
+\draw[blue,thick,trace=\anB] (1.5,-0.45) -- (2.5,-0.45) -- (2.5,0.5) -- (1.5,0.5) -- cycle;
+\draw[blue,thick,trace=\anB] (3.5,-1.55) -- (4.5,-1.55) -- (4.5,-0.6) -- (3.5,-0.6) -- cycle;
+\draw[blue,thick,trace=\anB] (5.5,-1.55) -- (6.5,-1.55) -- (6.5,-0.6) -- (5.5,-0.6) -- cycle;
+\draw[blue,thick,trace=\anB] (7.5,-0.45) -- (8.5,-0.45) -- (8.5,0.5) -- (7.5,0.5) -- cycle;
+\node[black] at (0,0) {$180$};
+\node[black] at (0,-1.1) {$168$};
+\node[black] at (2,0) {$2^2$};
+\node[black] at (4,0) {$3^2$};
+\node[black] at (6,0) {$5^1$};
+\node[black] at (8,0) {$7^0$};
+\node[black] at (2,-1.1) {$2^3$};
+\node[black] at (4,-1.1) {$3^1$};
+\node[black] at (6,-1.1) {$5^0$};
+\node[black] at (8,-1.1) {$7^1$};
+\node[blue,ecris=\anC] at (3.8,-2.7) {$180\wedge168=2^2\times3=12$};
+\node[orange,ecris=\anD] at (3.8,-4) {$180\vee168=2^3\times3^2\times5\times7=2520$};
+%~ titre "Le plus petit exposant, le plus grand exposant"
+%~ vue -1..8.6, -5.2..1.2
+%~ écris "$180$" en (0, 0)
+%~ écris "$168$" en (0, -1.1)
+%~ écris "$2^2$" en (2, 0)
+%~ écris "$3^2$" en (4, 0)
+%~ écris "$5^1$" en (6, 0)
+%~ écris "$7^0$" en (8, 0)
+%~ écris "$2^3$" en (2, -1.1)
+%~ écris "$3^1$" en (4, -1.1)
+%~ écris "$5^0$" en (6, -1.1)
+%~ écris "$7^1$" en (8, -1.1)
+%~ étape "On écrit les deux nombres avec les mêmes facteurs." :
+%~     trace segment((-0.8, -1.8), (8.4, -1.8)) en gris
+%~ étape "Le pgcd prend le plus petit exposant." :
+%~     trace rectangle((1.5, -0.45), (2.5, 0.5)), rectangle((3.5, -1.55), (4.5, -0.6)), rectangle((5.5, -1.55), (6.5, -0.6)), rectangle((7.5, -0.45), (8.5, 0.5)) en bleu
+%~     écris "$180\wedge168=2^2\times3=12$" en (3.8, -2.7) en bleu
+%~ bilan "Le ppcm prend le plus grand exposant." :
+%~     écris "$180\vee168=2^3\times3^2\times5\times7=2520$" en (3.8, -4) en orange

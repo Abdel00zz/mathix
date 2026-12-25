@@ -1,0 +1,53 @@
+%! description {Trois classes modulo 3}
+%! vue -0.9:9.9 -4.2:1.5
+% etape {Chaque entier a un reste : $0$, $1$ ou $2$.} : tV=0 | 0.5s
+% etape {Les entiers de même reste vont ensemble.} : tV=1 2.5s
+% bilan {$\mathbb Z/3\mathbb Z=\{\overline0\,;\overline1\,;\overline2\}$ : trois classes.}
+\pgfmathsetmacro{\caA}{0.7-2.8*\tV}
+\pgfmathsetmacro{\caB}{1+2.9*\tV}
+\pgfmathsetmacro{\caC}{2+5.1*\tV}
+\pgfmathsetmacro{\caD}{3-1.1*\tV}
+\pgfmathsetmacro{\caE}{4+1.1*\tV}
+\pgfmathsetmacro{\caF}{5+3.3*\tV}
+\pgfmathsetmacro{\caG}{6-5.3*\tV}
+\pgfmathsetmacro{\caH}{0.7-4*\tV}
+\pgfmathsetmacro{\caI}{7-3.1*\tV}
+\pgfmathsetmacro{\caJ}{8-0.9*\tV}
+\draw[blue,thick] (0,-4) -- (2.6,-4) -- (2.6,-1.4) -- (0,-1.4) -- cycle;
+\draw[orange,thick] (3.2,-4) -- (5.8,-4) -- (5.8,-1.4) -- (3.2,-1.4) -- cycle;
+\draw[green,thick] (6.4,-4) -- (9,-4) -- (9,-1.4) -- (6.4,-1.4) -- cycle;
+\node[blue] at (0.3,-0.9) {$\overline0$};
+\node[orange] at (3.5,-0.9) {$\overline1$};
+\node[green] at (6.7,-0.9) {$\overline2$};
+\node[black] at ({0.7*\tV},\caA) {$0$};
+\node[black] at (\caB,\caA) {$1$};
+\node[black] at (\caC,\caA) {$2$};
+\node[black] at (\caD,\caA) {$3$};
+\node[black] at (\caE,\caA) {$4$};
+\node[black] at (\caF,\caA) {$5$};
+\node[black] at (\caG,\caH) {$6$};
+\node[black] at (\caI,\caH) {$7$};
+\node[black] at (\caJ,\caH) {$8$};
+%~ titre "Trois classes modulo 3"
+%~ vue -0.9..9.9, -4.2..1.5
+%~ t = 0
+%~ trace rectangle((0, -4), (2.6, -1.4)) en bleu
+%~ trace rectangle((3.2, -4), (5.8, -1.4)) en orange
+%~ trace rectangle((6.4, -4), (9, -1.4)) en vert
+%~ écris "$\overline0$" en (0.3, -0.9) en bleu
+%~ écris "$\overline1$" en (3.5, -0.9) en orange
+%~ écris "$\overline2$" en (6.7, -0.9) en vert
+%~ écris "$0$" en (0 + 0.7t, 0.7 - 2.8t)
+%~ écris "$1$" en (1 + 2.9t, 0.7 - 2.8t)
+%~ écris "$2$" en (2 + 5.1t, 0.7 - 2.8t)
+%~ écris "$3$" en (3 - 1.1t, 0.7 - 2.8t)
+%~ écris "$4$" en (4 + 1.1t, 0.7 - 2.8t)
+%~ écris "$5$" en (5 + 3.3t, 0.7 - 2.8t)
+%~ écris "$6$" en (6 - 5.3t, 0.7 - 4t)
+%~ écris "$7$" en (7 - 3.1t, 0.7 - 4t)
+%~ écris "$8$" en (8 - 0.9t, 0.7 - 4t)
+%~ étape "Chaque entier a un reste : $0$, $1$ ou $2$." :
+%~     attends 0.5 s
+%~ étape "Les entiers de même reste vont ensemble." :
+%~     t vers 1 pendant 2.5 s
+%~ bilan "$\mathbb Z/3\mathbb Z=\{\overline0\,;\overline1\,;\overline2\}$ : trois classes."

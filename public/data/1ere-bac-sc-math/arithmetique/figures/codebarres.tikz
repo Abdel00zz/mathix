@@ -1,0 +1,57 @@
+%! description {La clé d'un code à barres}
+%! vue -0.8:12.8 -3.7:1.4
+% etape {Les rangs impairs comptent une fois.} :  | anA=1 1.2s
+% etape {Les rangs pairs comptent trois fois.} : anB=1 1.2s | anC=1 1s | anD=1 1s | anE=1 1s
+% bilan {La somme $S$ doit être un multiple de $10$.}
+\draw[blue,thick,trace=\anA] (0,0) circle (0.46);
+\draw[blue,thick,trace=\anA] (2,0) circle (0.46);
+\draw[blue,thick,trace=\anA] (4,0) circle (0.46);
+\draw[blue,thick,trace=\anA] (6,0) circle (0.46);
+\draw[blue,thick,trace=\anA] (8,0) circle (0.46);
+\draw[blue,thick,trace=\anA] (10,0) circle (0.46);
+\draw[blue,thick,trace=\anA] (12,0) circle (0.46);
+\draw[green,thick,trace=\anB] (0.55,-0.45) -- (1.45,-0.45) -- (1.45,0.45) -- (0.55,0.45) -- cycle;
+\draw[green,thick,trace=\anB] (2.55,-0.45) -- (3.45,-0.45) -- (3.45,0.45) -- (2.55,0.45) -- cycle;
+\draw[green,thick,trace=\anB] (4.55,-0.45) -- (5.45,-0.45) -- (5.45,0.45) -- (4.55,0.45) -- cycle;
+\draw[green,thick,trace=\anB] (6.55,-0.45) -- (7.45,-0.45) -- (7.45,0.45) -- (6.55,0.45) -- cycle;
+\draw[green,thick,trace=\anB] (8.55,-0.45) -- (9.45,-0.45) -- (9.45,0.45) -- (8.55,0.45) -- cycle;
+\draw[green,thick,trace=\anB] (10.55,-0.45) -- (11.45,-0.45) -- (11.45,0.45) -- (10.55,0.45) -- cycle;
+\node[black] at (0,0) {$6$};
+\node[black] at (1,0) {$1$};
+\node[black] at (2,0) {$1$};
+\node[black] at (3,0) {$1$};
+\node[black] at (4,0) {$2$};
+\node[black] at (5,0) {$3$};
+\node[black] at (6,0) {$4$};
+\node[black] at (7,0) {$5$};
+\node[black] at (8,0) {$6$};
+\node[black] at (9,0) {$7$};
+\node[black] at (10,0) {$8$};
+\node[black] at (11,0) {$9$};
+\node[orange] at (12,0) {$c$};
+\node[green,ecris=\anC] at (1,-1.1) {$\times3$};
+\node[green,ecris=\anD] at (5,-1.1) {$\times3$};
+\node[green,ecris=\anE] at (9,-1.1) {$\times3$};
+%~ titre "La clé d'un code à barres"
+%~ vue -0.8..12.8, -3.7..1.4
+%~ écris "$6$" en (0, 0)
+%~ écris "$1$" en (1, 0)
+%~ écris "$1$" en (2, 0)
+%~ écris "$1$" en (3, 0)
+%~ écris "$2$" en (4, 0)
+%~ écris "$3$" en (5, 0)
+%~ écris "$4$" en (6, 0)
+%~ écris "$5$" en (7, 0)
+%~ écris "$6$" en (8, 0)
+%~ écris "$7$" en (9, 0)
+%~ écris "$8$" en (10, 0)
+%~ écris "$9$" en (11, 0)
+%~ écris "$c$" en (12, 0) en orange
+%~ étape "Les rangs impairs comptent une fois." :
+%~     trace [cercle((2k, 0), 0.46) pour k de 0 à 6] en bleu
+%~ étape "Les rangs pairs comptent trois fois." :
+%~     trace [rectangle((2k + 0.55, -0.45), (2k + 1.45, 0.45)) pour k de 0 à 5] en vert
+%~     écris "$\times3$" en (1, -1.1) en vert
+%~     écris "$\times3$" en (5, -1.1) en vert
+%~     écris "$\times3$" en (9, -1.1) en vert
+%~ bilan "La somme $S$ doit être un multiple de $10$."

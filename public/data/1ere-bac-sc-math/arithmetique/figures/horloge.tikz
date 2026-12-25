@@ -1,0 +1,33 @@
+%! description {17 heures sur une horloge de 12 heures}
+%! vue -3:3.4 -2.9:3
+% etape {On part de $0$ et on avance de $12$ : un tour complet.} : h=0 | h=12 ~lineaire 3s
+% etape {On avance encore de $5$.} : h=17 ~lineaire 1.5s
+% bilan {On tombe sur $5$ : $17\equiv5\ [12]$.}
+\pgfmathsetmacro{\caA}{1.7*cos(deg(1.5708-0.5236*\h))}
+\pgfmathsetmacro{\caB}{1.7*sin(deg(1.5708-0.5236*\h))}
+\draw[gray,thick] (0,0) circle (2);
+\draw[blue,very thick] (0,0) -- (\caA,\caB);
+\node[black] at (0,2.45) {$0$};
+\node[black] at (1.225,2.12176) {$1$};
+\node[black] at (2.12176,1.225) {$2$};
+\node[black] at (2.45,0) {$3$};
+\node[black] at (2.12176,-1.225) {$4$};
+\node[black] at (1.225,-2.12176) {$5$};
+\node[black] at (0,-2.45) {$6$};
+\node[black] at (-1.225,-2.12176) {$7$};
+\node[black] at (-2.12176,-1.225) {$8$};
+\node[black] at (-2.45,0) {$9$};
+\node[black] at (-2.12176,1.225) {$10$};
+\node[black] at (-1.225,2.12176) {$11$};
+%~ titre "17 heures sur une horloge de 12 heures"
+%~ vue -3..3.4, -2.9..3
+%~ h = 0
+%~ trace cercle((0, 0), 2) en gris
+%~ pour k de 0 à 11 :
+%~     écris "${=k}$" en polaire(2.45, 90° - 30°*k)
+%~ trace segment((0, 0), polaire(1.7, 90° - 30°*h)) en bleu épais
+%~ étape "On part de $0$ et on avance de $12$ : un tour complet." :
+%~     h vers 12 pendant 3 s à vitesse constante
+%~ étape "On avance encore de $5$." :
+%~     h vers 17 pendant 1.5 s à vitesse constante
+%~ bilan "On tombe sur $5$ : $17\equiv5\ [12]$."

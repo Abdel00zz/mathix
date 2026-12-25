@@ -1,0 +1,47 @@
+%! description {Les puissances de 3 modulo 7}
+%! vue -2.9:2.9 -2.7:2.7
+% etape {On part de $1$ et on multiplie par $3$ à chaque fois.} : s=0 | anA=1 1.2s | s=3 3s
+% etape {Au bout de $6$ fois, on revient à $1$.} : s=6 3s
+% bilan {$3^6\equiv1\ [7]$ : les restes se répètent.} : anB=1 1s
+\coordinate (PaV) at (0,1.7);
+\coordinate (PbV) at (1.47224,0.85);
+\coordinate (PcV) at (1.47224,-0.85);
+\coordinate (PdV) at (0,-1.7);
+\coordinate (PeV) at (-1.47224,-0.85);
+\coordinate (PfV) at (-1.47224,0.85);
+\pgfmathsetmacro{\caA}{1.7*cos(deg(1.5708-1.0472*\s))}
+\pgfmathsetmacro{\caB}{1.7*sin(deg(1.5708-1.0472*\s))}
+\draw[gray,thick] (PaV) circle (0.42);
+\draw[gray,thick] (PbV) circle (0.42);
+\draw[gray,thick] (PcV) circle (0.42);
+\draw[gray,thick] (PdV) circle (0.42);
+\draw[gray,thick] (PeV) circle (0.42);
+\draw[gray,thick] (PfV) circle (0.42);
+\draw[blue,very thick,trace=\anA] (\caA,\caB) circle (0.5);
+\node[black] at (PaV) {$1$};
+\node[black] at (PbV) {$3$};
+\node[black] at (PcV) {$2$};
+\node[black] at (PdV) {$6$};
+\node[black] at (PeV) {$4$};
+\node[black] at (PfV) {$5$};
+\node[blue,ecris=\anB] at (0,0) {$3^6$};
+%~ titre "Les puissances de 3 modulo 7"
+%~ vue -2.9..2.9, -2.7..2.7
+%~ pour k de 0 à 5 :
+%~     P[k] = polaire(1.7, 90° - 60°*k)
+%~ pour k de 0 à 5 :
+%~     trace cercle(P[k], 0.42) en gris
+%~ écris "$1$" en polaire(1.7, 90°)
+%~ écris "$3$" en polaire(1.7, 30°)
+%~ écris "$2$" en polaire(1.7, -30°)
+%~ écris "$6$" en polaire(1.7, -90°)
+%~ écris "$4$" en polaire(1.7, -150°)
+%~ écris "$5$" en polaire(1.7, 150°)
+%~ s = 0
+%~ étape "On part de $1$ et on multiplie par $3$ à chaque fois." :
+%~     trace cercle(polaire(1.7, 90° - 60°*s), 0.5) en bleu épais
+%~     s vers 3 pendant 3 s
+%~ étape "Au bout de $6$ fois, on revient à $1$." :
+%~     s vers 6 pendant 3 s
+%~ bilan "$3^6\equiv1\ [7]$ : les restes se répètent." :
+%~     écris "$3^6$" en (0, 0) en bleu

@@ -1,0 +1,49 @@
+%! description {Dix casiers, dix élèves}
+%! vue -0.7:9.9 -1.3:1.6
+% etape {L'élève $1$ a ouvert tous les casiers. L'élève $2$ en change un sur deux.} :  | anA=1 0.8s | anB=1 0.8s | anC=1 0.8s | anD=1 0.8s | anE=1 0.8s
+% etape {L'élève $3$ change les casiers $3$, $6$ et $9$.} : anF=1 0.8s | anC=0 1s
+% bilan {L'élève $4$ change $4$ et $8$, et ainsi de suite.}
+\draw[gray,thick] (-0.4,-0.5) -- (0.4,-0.5) -- (0.4,0.5) -- (-0.4,0.5) -- cycle;
+\draw[gray,thick] (0.6,-0.5) -- (1.4,-0.5) -- (1.4,0.5) -- (0.6,0.5) -- cycle;
+\draw[gray,thick] (1.6,-0.5) -- (2.4,-0.5) -- (2.4,0.5) -- (1.6,0.5) -- cycle;
+\draw[gray,thick] (2.6,-0.5) -- (3.4,-0.5) -- (3.4,0.5) -- (2.6,0.5) -- cycle;
+\draw[gray,thick] (3.6,-0.5) -- (4.4,-0.5) -- (4.4,0.5) -- (3.6,0.5) -- cycle;
+\draw[gray,thick] (4.6,-0.5) -- (5.4,-0.5) -- (5.4,0.5) -- (4.6,0.5) -- cycle;
+\draw[gray,thick] (5.6,-0.5) -- (6.4,-0.5) -- (6.4,0.5) -- (5.6,0.5) -- cycle;
+\draw[gray,thick] (6.6,-0.5) -- (7.4,-0.5) -- (7.4,0.5) -- (6.6,0.5) -- cycle;
+\draw[gray,thick] (7.6,-0.5) -- (8.4,-0.5) -- (8.4,0.5) -- (7.6,0.5) -- cycle;
+\draw[gray,thick] (8.6,-0.5) -- (9.4,-0.5) -- (9.4,0.5) -- (8.6,0.5) -- cycle;
+\node[black] at (0,-1) {$1$};
+\node[blue] at (0,0) {O};
+\node[black] at (1,-1) {$2$};
+\node[blue,opacity={1-\anA}] at (1,0) {O};
+\node[black] at (2,-1) {$3$};
+\node[blue,opacity={1-\anF}] at (2,0) {O};
+\node[black] at (3,-1) {$4$};
+\node[blue,opacity={1-\anB}] at (3,0) {O};
+\node[black] at (4,-1) {$5$};
+\node[blue] at (4,0) {O};
+\node[black] at (5,-1) {$6$};
+\node[blue,opacity={1-\anC}] at (5,0) {O};
+\node[black] at (6,-1) {$7$};
+\node[blue] at (6,0) {O};
+\node[black] at (7,-1) {$8$};
+\node[blue,opacity={1-\anD}] at (7,0) {O};
+\node[black] at (8,-1) {$9$};
+\node[blue,opacity={1-\anF}] at (8,0) {O};
+\node[black] at (9,-1) {$10$};
+\node[blue,opacity={1-\anE}] at (9,0) {O};
+%~ titre "Dix casiers, dix élèves"
+%~ vue -0.7..9.9, -1.3..1.6
+%~ pour k de 1 à 10 :
+%~     trace rectangle((k - 1.4, -0.5), (k - 0.6, 0.5)) en gris
+%~     écris "${=k}$" en (k - 1, -1)
+%~     P[k] = texte("O", (k - 1, 0))
+%~     écris P[k] en bleu
+%~ étape "L'élève $1$ a ouvert tous les casiers. L'élève $2$ en change un sur deux." :
+%~     pour k de 1 à 5 :
+%~         cache P[2k]
+%~ étape "L'élève $3$ change les casiers $3$, $6$ et $9$." :
+%~     cache P[3], P[9]
+%~     écris "O" en (5, 0) en bleu
+%~ bilan "L'élève $4$ change $4$ et $8$, et ainsi de suite."
