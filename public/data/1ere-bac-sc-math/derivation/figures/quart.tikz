@@ -1,0 +1,8 @@
+%! vue -2.6:2.6 -1.95:1.95
+%! description {Sinus, cosinus, moins sinus et moins cosinus sont placés sur un cercle ; dériver fait tourner d’un quart de tour}
+% etape {Dériver $\sin$ donne $\cos{.}$ On \bleu{tourne} d’un quart de tour.} : g=90 | g=0 1.4s
+% etape {Encore un quart, et le signe change : $-\sin{.}$} : g=-90 1.4s
+% etape {Deux quarts de plus : on revient au départ.} : g=-270 2.2s
+% bilan {Après $4$ dérivations, on retrouve $\sin{.}$} : p=1 1s
+\draw[gray!45,line width=5pt] (0,0) circle (1.25); \draw[blue,very thick,->] (70:1.25) arc (70:22:1.25); \draw[blue,very thick,->] (-20:1.25) arc (-20:-68:1.25); \draw[blue,very thick,->] (-110:1.25) arc (-110:-158:1.25); \draw[blue,very thick,->] (-200:1.25) arc (-200:-248:1.25);
+\fill ({1.25*cos(\g)},{1.25*sin(\g)}) circle (3.6pt); \node[above] at (0,1.4) {$\sin$}; \node[right] at (1.42,0) {$\cos$}; \node[below] at (0,-1.4) {$-\sin$}; \node[left] at (-1.42,0) {$-\cos$};

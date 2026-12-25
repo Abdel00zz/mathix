@@ -1,0 +1,12 @@
+% rayon de A (air) à B (eau) : le point M glisse sur la surface
+%! vue -0.75:5.35 -3:2.75
+%! calcule t = 100*(sqrt(900+\m*\m)+4/3*sqrt(1600+(70-\m)*(70-\m)))/100
+% etape {Tout droit ? On nage trop \orange{longtemps} dans l'eau.} : m=30
+% etape {On allonge le trajet dans l'\bleu{air}, plus rapide.} : m=66 2.6s
+% bilan {Le trajet le plus \textbf{rapide} se trouve entre les deux.} : m=40 1.6s
+\begin{tikzpicture}[x=.066cm,y=.062cm]
+\fill[blue!12] (-5,-43) rectangle (76,0); \draw[thick] (-5,0) -- (76,0); \draw[gray,dashed] (\m,26) -- (\m,-30);
+\draw[blue,very thick] (0,30) -- (\m,0); \draw[orange,very thick] (\m,0) -- (70,-40);
+\fill (0,30) circle (2.6pt); \fill (70,-40) circle (2.6pt); \fill (\m,0) circle (2.6pt);
+\node[above] at (0,31) {$A$}; \node[left] at (69,-40) {$B$}; \node[above right] at (\m,0) {$M$}; \node[gray] at (68,7) {air}; \node[gray] at (4,-9) {eau};
+\end{tikzpicture}

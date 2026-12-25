@@ -1,0 +1,8 @@
+%! vue -3:3.1 -2.5:2.6
+%! description {La tangente glisse le long de la courbe de x au cube ; elle devient horizontale en 0 sans que la courbe change de sens}
+% etape {La courbe monte : la \orange{tangente} monte aussi.} : a=-1.25
+% etape {En $0$, la tangente est \textbf{horizontale}…} : a=0 2.4s
+% etape {…mais la courbe continue de monter !} : a=1.25 2.4s
+% bilan {$f^{\prime}(0)=0$, et pourtant \textbf{aucun} extremum en $0{.}$} : a=0 1.6s
+\draw[gray,->] (-2.8,0) -- (2.9,0); \draw[gray,->] (0,-2.4) -- (0,2.5); \draw[blue,very thick] plot[variable=\t,domain=-1.32:1.32,samples=70] ({1.7*\t},{\t^3});
+\draw[orange,very thick] ({1.7*\a-.95*cos(atan(3*\a^2/1.7))},{\a^3-.95*sin(atan(3*\a^2/1.7))}) -- ({1.7*\a+.95*cos(atan(3*\a^2/1.7))},{\a^3+.95*sin(atan(3*\a^2/1.7))}); \fill ({1.7*\a},{\a^3}) circle (2.8pt);

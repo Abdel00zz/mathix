@@ -3,9 +3,10 @@
   "version": 1,
   "header": {
     "title": "Dérivation",
+    "titleAr": "الاشتقاق",
     "subtitle": "Révision express",
     "subtitleAr": "مراجعة سريعة",
-    "context": "1BAC Sciences Mathématiques"
+    "context": "1re bac Sciences mathématiques"
   },
   "accueil": {
     "intro": [
@@ -20,61 +21,95 @@
       "alt": "Avion en montée"
     }
   },
+  "lexique": [
+    {
+      "key": "taux",
+      "term": "Taux d’accroissement",
+      "arabic": "معدل التغير",
+      "definition": "Quotient $\\dfrac{f(a+h)-f(a)}h$ : la pente de la corde entre $a$ et $a+h$.",
+      "definitionAr": "ميل القاطع بين النقطتين."
+    },
+    {
+      "key": "ext",
+      "term": "Extremum",
+      "arabic": "مطراف",
+      "definition": "Maximum ou minimum, sur tout l’ensemble ou seulement autour d’un point.",
+      "definitionAr": "قيمة قصوى أو قيمة دنيا."
+    },
+    {
+      "key": "puls",
+      "term": "Pulsation",
+      "arabic": "النبض",
+      "definition": "Le nombre $\\omega$ : plus il est grand, plus l’oscillation est rapide.",
+      "definitionAr": "كلما كبر العدد $\\omega$ كان التذبذب أسرع."
+    }
+  ],
   "sections": [
     {
       "id": "a",
-      "title": "Dérivabilité en un point",
-      "court": "Dérivabilité en un point",
+      "court": "Nombre dérivé",
+      "title": "Nombre dérivé en un point",
+      "titleAr": "العدد المشتق في نقطة",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "La dérivabilité mesure la capacité d'une fonction à être approchée par une droite au voisinage d'un point. C'est un concept fondamental qui permet d'étudier le comportement local d'une fonction."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Définition du nombre dérivé",
-          "body": [
-            "Soit $f$ une fonction définie sur un intervalle ouvert $I$ et $a \\in I$. On dit que $f$ est \\textbf{dérivable} en $a$ s'il existe un réel $l$ tel que :",
+            "Un compteur donne la vitesse \\textbf{à un instant}. Pourtant, une vitesse se calcule entre deux instants. Comment faire ?",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\lim_{h \\to 0} \\frac{f(a+h) - f(a)}{h} = \\blank[a1]{l}$"
-            },
-            "Le nombre $l$ est appelé le \\textbf{nombre dérivé} de $f$ en $a$ et noté $\\blank[a2]{f'(a)}$. On peut aussi écrire :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\lim_{x \\to a} \\frac{f(x)-f(a)}{x-a} = \\blank[a3]{f'(a)}$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "secante",
+              "recit": true,
+              "aspect": 0.9836,
+              "legend": "Que devient la droite quand $B$ rejoint $A$ ?",
+              "alt": "La droite qui coupe la courbe en A et B tourne quand B glisse vers A, et devient la tangente"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
-            "Le taux de variation $\\frac{f(x)-f(a)}{x-a}$ représente le rapport entre la variation de $y$ et celle de $x$. Quand $x$ se rapproche de $a$, ce rapport tend vers $f'(a)$. En physique, on utilise souvent la notation $\\frac{df}{dx}(a)$ pour désigner le nombre dérivé. Cette notation, appelée \\textbf{notation de Leibniz}, est particulièrement utile pour exprimer des grandeurs physiques comme la vitesse instantanée ou l'accélération."
+            "$f$ est dérivable en $a$ si son \\terme{taux}{taux d’accroissement} a une limite \\blank[t1]{finie} quand $h$ tend vers $0$.",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle f'(a)=\\lim_{h\\to0}\\dfrac{f(a+h)\\blank[t2]{-}f(a)}h$",
+              "encadre": true
+            },
+            {
+              "t": "eq",
+              "text": "$\\displaystyle f'(a)=\\lim_{x\\to a}\\dfrac{f(x)-f(a)}{\\blank[t3]{x-a}}$",
+              "encadre": true
+            }
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Montrons que $f(x) = x^2$ est \\mot{derivable}{dérivable} en $a = 2$ et calculons $f'(2)$."
+            "Soit $f(x)=x^2+3x-1$. \\mot{montrer}{Montrer que} $f$ est dérivable en $1$ et calculer $f'(1)$."
           ],
+          "but": "نحسب معدل التغير ثم نهايته عند $0$.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Calculer le taux d’accroissement",
               "body": [
-                "Calculons la limite :",
+                "$f(1)=\\blank[t4]{3}$ et $f(1+h)=3+5h+h^2$.",
+                "$\\dfrac{f(1+h)-f(1)}h=\\dfrac{5h+h^2}h=\\blank[t5]{5+h}$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Passer à la limite",
+              "body": [
+                "Quand $h$ tend vers $0$, le taux tend vers un nombre fini.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle \\lim_{x\\to 2}\\frac{f(x)-f(2)}{x-2} = \\lim_{x\\to 2}\\frac{x^2-4}{x-2} = \\lim_{x\\to 2}\\frac{(x-2)(x+2)}{x-2}$"
-                },
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle = \\lim_{x\\to 2}(x+2) = \\blank[a4]{4}$"
-                },
-                "Donc $f$ est dérivable en $2$ et $f'(2)=\\blank[a5]{4}$."
+                  "t": "resultat",
+                  "parts": [
+                    "$f'(1)=5$"
+                  ]
+                }
               ]
             }
           ]
@@ -83,123 +118,134 @@
     },
     {
       "id": "b",
+      "court": "Tangente",
       "title": "Tangente et approximation affine",
-      "court": "Tangente et approximation affine",
+      "titleAr": "المماس والتقريب التآلفي",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Le nombre dérivé possède une signification géométrique fondamentale : il représente le coefficient directeur de la tangente à la courbe au point considéré."
+            "La Terre est ronde, et pourtant un terrain de football est plat. De tout près, une courbe ressemble à une droite.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "loupe",
+              "recit": true,
+              "aspect": 1.7391,
+              "legend": "Que voit-on dans la loupe ?",
+              "alt": "Une loupe grossit un morceau de courbe, qui finit par se confondre avec une droite"
+            }
           ]
         },
         {
           "type": "idee",
           "title": "Équation de la tangente",
+          "titleAr": "معادلة المماس",
           "body": [
-            "Soit $f$ une fonction dérivable en $a$ et $(C_f)$ sa courbe représentative. La droite $(T)$ passant par le point $(a, f(a))$ et de coefficient directeur $f'(a)$ est la \\textbf{tangente} à $(C_f)$ au point d'abscisse $a$.",
-            "Son équation est :",
+            "Au point d’abscisse $a$, la tangente a pour coefficient directeur $f'(a)$.",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{y = \\blank[b1]{f'(a)}(x-a) + \\blank[b2]{f(a)}}$"
-            },
-            "La tangente est la meilleure approximation affine de $f$ au voisinage de $a$.",
-            {
-              "t": "figure",
-              "kind": "media",
-              "src": "/images/revision/tangente-parabole.svg",
-              "alt": "Parabole y = x² et tangente y = 4x − 4 au point A(2 ; 4).",
-              "caption": "Exemple : la tangente à la parabole $y=x^2$ en $a=2$ a pour pente $4$."
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Déterminons \\textbf{l'équation} de la \\mot{tangente}{tangente} à $f(x)=\\sqrt{x+3}$ au point d'\\mot{abscisse}{abscisse} $a=1$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "On calcule $f(1)=\\sqrt{1+3}=\\blank[b3]{2}$.",
-                "Pour $x>-3$, $f'(x)=\\frac{1}{2\\sqrt{x+3}}$, donc $f'(1)=\\frac{1}{2\\sqrt{4}}=\\blank[b4]{\\frac{1}{4}}$.",
-                "L'équation de la tangente est : $y=\\frac{1}{4}(x-1)+2$, soit $y=\\frac{1}{4}x+\\blank[b5]{\\frac{7}{4}}$."
-              ]
+              "text": "$y=f'(a)(x\\blank[t6]{-}a)\\blank[t7]{+}f(a)$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "idee",
           "title": "Approximation affine",
+          "titleAr": "التقريب التآلفي",
           "body": [
-            "Soit $f$ dérivable en $a$. Il existe une fonction $\\varphi$ définie sur $I$ telle que :",
+            "Si $h$ est proche de $0$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle f(x)=f'(a)(x-a)+f(a)+(x-a)\\varphi(x) \\text{ et } \\varphi(a)=\\blank[b6]{0}$"
-            },
-            "La fonction affine $g(x)=f'(a)(x-a)+f(a)$ est l'\\textbf{approximation affine} de $f$ au voisinage de $a$.",
-            "Pour $x$ proche de $a$ : $f(x)\\approx \\blank[b7]{g(x)}$"
+              "text": "$f(a+h)\\approx f(a)\\blank[t8]{+}h\\,f'(a)$",
+              "encadre": true
+            }
           ]
         },
         {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "Les approximations affines sont très utiles pour les calculs approchés. Pour $h$ voisin de $0$, on retient :",
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=\\sqrt x$. \\mot{determiner}{Déterminer} la tangente en $4$, puis une valeur approchée de $\\sqrt{4{,}1}$."
+          ],
+          "but": "نحسب $f'(4)$ بالمرافق.",
+          "etapes": [
             {
-              "t": "ol",
-              "items": [
-                "$\\sqrt{1+h} \\approx 1 + \\frac{h}{\\blank[b8]{2}}$ (approximation de la racine carrée)",
-                "$\\displaystyle\\frac{1}{1+h} \\approx 1 - \\blank[b9]{h}$ (approximation de l'inverse)",
-                "$(1+h)^2 \\approx 1 + \\blank[b10]{2h}$ (approximation du carré)",
-                "$(1+h)^3 \\approx 1 + 3h$ (approximation du cube)"
+              "q": 0,
+              "titre": "Calculer $f'(4)$",
+              "body": [
+                "$\\dfrac{\\sqrt{4+h}-2}h=\\dfrac1{\\sqrt{4+h}\\blank[t9]{+}2}$, qui tend vers $\\dfrac14$."
               ]
             },
-            "Ces formules permettent de calculer rapidement des valeurs approchées sans calculatrice."
+            {
+              "q": 0,
+              "titre": "Écrire la tangente",
+              "body": [
+                "$y=\\dfrac14(x-4)+\\blank[t10]{2}$, donc $y=\\dfrac x4+1$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Remplacer",
+              "body": [
+                "Avec $h=\\blank[t11]{0{,}1}$ : $\\sqrt{4{,}1}\\approx2+\\dfrac{h}4$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$y=\\dfrac x4+1$",
+                    "$\\sqrt{4{,}1}\\approx2{,}025$"
+                  ]
+                }
+              ]
+            }
           ]
         }
       ]
     },
     {
       "id": "c",
-      "title": "Dérivabilité à droite et à gauche",
-      "court": "Dérivabilité à droite et à gauche",
+      "court": "Gauche et droite",
+      "title": "Dérivabilité à gauche et à droite",
+      "titleAr": "قابلية الاشتقاق على اليسار وعلى اليمين",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Certaines fonctions ne sont pas dérivables en un point mais possèdent des dérivées à droite ou à gauche. Cette notion est utile pour étudier les fonctions définies par morceaux."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Définition des dérivées à droite et à gauche",
-          "body": [
-            "Soit $f$ définie sur $[a, a+r[$ avec $r>0$. On dit que $f$ est \\textbf{dérivable à droite} en $a$ si la limite suivante existe et est finie :",
+            "Un vélo roule sur une bosse, une autre fois sur un trottoir. L’une est douce, l’autre a un angle.",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\lim_{h\\to 0^+}\\frac{f(a+h)-f(a)}{h}=f'_d(a)$"
-            },
-            "Soit $f$ définie sur $]a-r, a]$ avec $r>0$. On dit que $f$ est \\textbf{dérivable à gauche} en $a$ si :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\lim_{h\\to 0^-}\\frac{f(a+h)-f(a)}{h}=\\blank[c1]{f'_g(a)}$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "raccords",
+              "recit": true,
+              "aspect": 2.1224,
+              "legend": "Comment deux morceaux peuvent-ils se rejoindre ?",
+              "alt": "Trois raccords : une tangente, un point anguleux, une demi-tangente verticale"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Caractérisation de la dérivabilité",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
-            "$f$ est dérivable en $a$ si et seulement si :",
+            "À droite, on prend $h>0$ : la limite du taux est $f'_d(a)$. À gauche, on prend $h\\blank[t12]{\\lt}0$ : c’est $f'_g(a)$.",
             {
-              "t": "ol",
+              "t": "eq",
+              "text": "$f$ est dérivable en $a$ si $f'_d(a)$ et $f'_g(a)$ existent et sont \\blank[t13]{égaux}.",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Lecture sur la courbe",
+          "titleAr": "قراءة مبيانية",
+          "body": [
+            {
+              "t": "ul",
               "items": [
-                "$f$ est dérivable à droite en $a$",
-                "$f$ est dérivable à gauche en $a$",
-                "$f'_d(a) = \\blank[c2]{f'_g(a)}$"
+                "Deux nombres différents : point \\blank[t14]{anguleux}.",
+                "Limite infinie : demi-tangente \\blank[t15]{verticale}."
               ]
             }
           ]
@@ -207,47 +253,28 @@
         {
           "type": "application",
           "enonce": [
-            "Montrons que $f(x)=|x-3|$ n'est pas \\mot{derivable}{dérivable} en $a=3$."
+            "\\mot{etudier}{Étudier} la dérivabilité en $1$ de $f(x)=|x^2-1|$ et interpréter."
           ],
+          "but": "نكتب الدالة بدون قيمة مطلقة على كل جهة.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Chercher à droite",
               "body": [
-                "Pour $x>3$, on a $|x-3|=x-3$. À droite :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle f'_d(3)=\\lim_{x\\to 3^+}\\frac{|x-3|-0}{x-3}=\\lim_{x\\to 3^+}\\frac{x-3}{x-3}=\\blank[c3]{1}$"
-                },
-                "Pour $x<3$, on a $|x-3|=-(x-3)$. À gauche :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle f'_g(3)=\\lim_{x\\to 3^-}\\frac{|x-3|-0}{x-3}=\\lim_{x\\to 3^-}\\frac{-(x-3)}{x-3}=\\blank[c4]{-1}$"
-                },
-                "Comme $f'_d(3)\\neq f'_g(3)$, $f$ n'est pas dérivable en $3$. La courbe admet un \\textbf{point anguleux} en $(3, 0)$."
+                "Si $x>1$ : $\\dfrac{f(x)-f(1)}{x-1}=\\dfrac{x^2-1}{x-1}=\\blank[t16]{x+1}$, donc $f'_d(1)=2$."
               ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Tangente verticale",
-          "body": [
-            "Si $\\displaystyle\\lim_{x\\to a}\\frac{f(x)-f(a)}{x-a}=+\\infty$ ou $-\\infty$, alors $f$ n'est pas dérivable en $a$.",
-            "Dans ce cas, $(C_f)$ admet au point d'abscisse $a$ une \\textbf{tangente verticale} d'équation $\\blank[c5]{x=a}$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "Quatre configurations possibles au voisinage d'un point :",
+            },
             {
-              "t": "ol",
-              "items": [
-                "La courbe admet une tangente (les deux demi-tangentes coïncident)",
-                "La courbe admet un point anguleux (pentes différentes à gauche et à droite)",
-                "La courbe admet une tangente verticale (limite infinie des deux côtés)",
-                "La courbe admet une demi-tangente verticale d'un seul côté"
+              "q": 0,
+              "titre": "Chercher à gauche",
+              "body": [
+                "Si $0\\lt x\\lt1$ : le taux vaut $\\blank[t17]{-}(x+1)$, donc $f'_g(1)=-2$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f$ n’est pas dérivable en $1$ : point anguleux"
+                  ]
+                }
               ]
             }
           ]
@@ -255,230 +282,200 @@
         {
           "type": "cadre",
           "title": "Attention",
+          "titleAr": "انتبه",
           "body": [
-            "Une fonction peut être \\textbf{continue} en un point sans y être dérivable. Par exemple, $f(x)=|x|$ est continue en $0$ mais n'est pas dérivable en $0$ car $f'_d(0)=\\blank[c6]{1}$ et $f'_g(0)=\\blank[c7]{-1}$."
+            "Une fonction peut avoir une limite égale à $f(a)$ en $a$ sans y être dérivable."
           ]
         }
       ]
     },
     {
       "id": "d",
-      "title": "Fonction dérivée et opérations",
-      "court": "Fonction dérivée et opérations",
+      "court": "Opérations",
+      "title": "Dérivées usuelles et opérations",
+      "titleAr": "المشتقات الاعتيادية والعمليات",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Lorsqu'une fonction est dérivable en tout point d'un intervalle, on peut définir sa fonction dérivée. Pour dériver des fonctions combinées, on dispose de règles de calcul efficaces."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Définition de la fonction dérivée",
-          "body": [
-            "Soit $f$ définie sur un intervalle $I$. On dit que $f$ est \\textbf{dérivable sur} $I$ si elle est dérivable en tout point $x$ de $I$.",
-            "La fonction $f'$ qui à chaque $x\\in I$ associe $\\blank[d1]{f'(x)}$ est appelée \\textbf{fonction dérivée} de $f$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Dérivées des fonctions usuelles",
-          "body": [
+            "Un champ rectangulaire s’agrandit un peu sur ses deux côtés. De combien son aire augmente-t-elle ?",
             {
-              "t": "eq",
-              "text": "$\\displaystyle \\begin{array}{|c|c|c|}\\hline \\textbf{Fonction } f(x) & \\textbf{Dérivée } f'(x) & \\textbf{Domaine} \\\\\\hline\\hline c \\text{ (constante)} & 0 & \\mathbb{R} \\\\\\hline ax+b & a & \\mathbb{R} \\\\\\hline x^n \\;(n\\in\\mathbb{N}^*) & nx^{n-1} & \\mathbb{R} \\\\\\hline \\dfrac{1}{x} & -\\dfrac{1}{x^2} & \\mathbb{R}^* \\\\\\hline \\dfrac{1}{x^n} & -\\dfrac{n}{x^{n+1}} & \\mathbb{R}^* \\\\\\hline \\sqrt{x} & \\dfrac{1}{2\\sqrt{x}} & ]0,+\\infty[ \\\\\\hline \\sin x & \\cos x & \\mathbb{R} \\\\\\hline \\cos x & -\\sin x & \\mathbb{R} \\\\\\hline \\tan x & 1+\\tan^2 x = \\dfrac{1}{\\cos^2 x} & \\mathbb{R}\\setminus\\{\\frac{\\pi}{2}+k\\pi\\} \\\\\\hline\\end{array}$"
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "aire",
+              "recit": true,
+              "aspect": 1.2018,
+              "legend": "Quelles bandes s’ajoutent au rectangle ?",
+              "alt": "Un rectangle de côtés u et v grandit : deux bandes s’ajoutent, plus un coin minuscule"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Dérivée d’une somme, d’un produit, d’un quotient",
+          "title": "Dérivées usuelles",
+          "titleAr": "مشتقات اعتيادية",
           "body": [
-            "Soit $u$ et $v$ deux fonctions dérivables sur $I$, $\\lambda\\in\\mathbb{R}$, $n\\in\\mathbb{N}^*$.",
-            "\\textbf{Somme et multiple :}",
             {
-              "t": "ul",
-              "items": [
-                "$(u+v)' = \\blank[d2]{u'+v'}$ et $(\\lambda\\,u)' = \\lambda\\,u'$"
+              "t": "table",
+              "rows": [
+                [
+                  "$x^n$",
+                  "$n\\,\\blank[t18]{x^{n-1}}$"
+                ],
+                [
+                  "$\\dfrac1x$",
+                  "$\\blank[t19]{-}\\dfrac1{x^2}$"
+                ],
+                [
+                  "$\\sqrt x$",
+                  "$\\blank[t20]{\\dfrac1{2\\sqrt x}}$"
+                ],
+                [
+                  "$\\sin x$",
+                  "$\\cos x$"
+                ],
+                [
+                  "$\\cos x$",
+                  "$\\blank[t21]{-}\\sin x$"
+                ],
+                [
+                  "$\\tan x$",
+                  "$1+\\tan^2x$"
+                ]
+              ],
+              "head": [
+                "$f(x)$",
+                "$f'(x)$"
               ]
-            },
-            "\\textbf{Produit :} \\emph{(attention : $(uv)'\\neq u'v'$)}",
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Opérations",
+          "titleAr": "العمليات",
+          "body": [
             {
               "t": "eq",
-              "text": "$\\displaystyle (u\\times v)' = \\blank[d3]{u'v+uv'}$"
+              "text": "$(u+v)'=u'+v'$ et $(uv)'=u'v\\blank[t22]{+}uv'$",
+              "encadre": true
             },
-            "\\textbf{Quotient :} si $v(x)\\neq 0$ sur $I$ :",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\left(\\frac{u}{v}\\right)' = \\frac{\\blank[d4]{u'v-uv'}}{v^2} \\qquad \\left(\\frac{1}{v}\\right)' = \\blank[d5]{-\\frac{v'}{v^2}}$"
-            },
-            "\\textbf{Puissances et racines :}",
-            {
-              "t": "ul",
-              "items": [
-                "$(u^n)' = n\\,u^{n-1}\\cdot u'$",
-                "$(\\sqrt{u})' = \\blank[d6]{\\dfrac{u'}{2\\sqrt{u}}}$ (si $u > 0$)"
-              ]
+              "text": "$\\left(\\dfrac1v\\right)'=\\blank[t23]{-}\\dfrac{v'}{v^2}$ et $\\left(\\dfrac uv\\right)'=\\dfrac{u'v\\blank[t24]{-}uv'}{v^2}$",
+              "encadre": true
             }
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Calculons les dérivées de $f(x)=x^3\\sin(x)$ et $g(x)=\\dfrac{x^2}{x-1}$."
+            "\\mot{calculer}{Calculer} la dérivée de $f(x)=x^2\\sin x$ et de $g(x)=\\dfrac{2x-1}{x+1}$."
           ],
+          "but": "نتعرف على الجداء ثم على الخارج.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Dériver le produit",
               "body": [
-                "\\textbf{Produit :} $u=x^3$, $v=\\sin x$, donc $u'=\\blank[d7]{3x^2}$, $v'=\\blank[d8]{\\cos x}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle f'(x)=3x^2\\sin(x)+x^3\\cos(x)$"
-                },
-                "\\textbf{Quotient :} $u=x^2$, $v=x-1$, donc $u'=2x$, $v'=1$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle g'(x)=\\frac{\\blank[d9]{2x}(x-1)-x^2}{(x-1)^2}=\\frac{x^2-2x}{(x-1)^2}=\\frac{x(x-2)}{(x-1)^2}$"
-                }
+                "$f'(x)=\\blank[t25]{2x}\\sin x+x^2\\cos x$"
               ]
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Dérivée d’une fonction composée",
-          "body": [
-            "Soit $f$ dérivable sur $I$ et $g$ dérivable sur $J$ contenant $f(I)$. Alors $g\\circ f$ est \\blank[d10]{dérivable} sur $I$ et :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle \\boxed{(g\\circ f)'(x) = g'(\\blank[d11]{f(x)}) \\times f'(x)}$"
             },
-            "En posant $u=f(x)$ : $(g(u))'=\\blank[d12]{g'(u)}\\times u'$"
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "\\textbf{Dérivons} $h_1(x)=\\sin(5x)$ et $h_2(x)=(x^2+1)^3$."
-          ],
-          "etapes": [
             {
               "q": 0,
+              "titre": "Dériver le quotient",
               "body": [
-                "\\textbf{$h_1$ :} $u=\\blank[d13]{5x}$ ($u'=5$), $g(u)=\\sin u$ ($g'(u)=\\cos u$).",
+                "$g'(x)=\\dfrac{2(x+1)\\blank[t26]{-}(2x-1)}{(x+1)^2}$",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle h_1'(x)=\\blank[d14]{\\cos(5x)}\\times 5=5\\cos(5x)$"
-                },
-                "\\textbf{$h_2$ :} $u=\\blank[d15]{x^2+1}$ ($u'=2x$), $g(u)=u^3$ ($g'(u)=3u^2$).",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle h_2'(x)=3(x^2+1)^2\\times 2x=6x(x^2+1)^2$"
+                  "t": "resultat",
+                  "parts": [
+                    "$f'(x)=2x\\sin x+x^2\\cos x$",
+                    "$g'(x)=\\dfrac3{(x+1)^2}$"
+                  ]
                 }
               ]
             }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "Les formules $(u^n)'$, $(\\sqrt{u})'$ et $\\left(\\dfrac{1}{u}\\right)'$ sont toutes des cas particuliers de la dérivée composée $(g\\circ f)'=g'(f(x))\\cdot f'(x)$. On identifie la \\textbf{fonction intérieure} $u=f(x)$ et la \\textbf{fonction extérieure} $g$ :",
-            {
-              "t": "ul",
-              "items": [
-                "$(u^n)'$ : $g(t)=t^n$, d'où $g'(t)=nt^{n-1}$",
-                "$(\\sqrt{u})'$ : $g(t)=\\sqrt{t}$, d'où $g'(t)=\\dfrac{1}{2\\sqrt{t}}$",
-                "$\\left(\\dfrac{1}{u}\\right)'$ : $g(t)=\\dfrac{1}{t}$, d'où $g'(t)=-\\dfrac{1}{t^2}$"
-              ]
-            }
-          ]
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Calculons la \\textbf{dérivée} de $f(x)=\\dfrac{1}{\\tan(x)}$ sur $\\left]0\\,;\\,\\dfrac{\\pi}{2}\\right[$."
-          ],
-          "etapes": [
-            {
-              "q": 0,
-              "body": [
-                "Posons $u(x)=1$, $v(x)=\\tan(x)$, d'où $u'=0$, $v'=\\dfrac{1}{\\cos^2 x}$.",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle f'(x)=\\frac{0-\\frac{1}{\\cos^2 x}}{\\tan^2(x)}=\\frac{-1}{\\blank[d16]{\\cos^2(x)\\,\\tan^2(x)}}=-\\frac{1}{\\sin^2(x)}$"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "Erreur fréquente : ne pas confondre $(uv)'$ avec $u'v'$. La règle correcte est $(uv)'=\\blank[d17]{u'v+uv'}$. Par exemple, $(x\\sin x)' = \\sin x + x\\cos x$ et non $\\cos x$."
           ]
         }
       ]
     },
     {
       "id": "e",
-      "title": "Dérivée et sens de variation",
-      "court": "Dérivée et sens de variation",
+      "court": "Composées",
+      "title": "Dérivées de $f(ax+b)$, $\\sqrt u$ et $u^n$",
+      "titleAr": "مشتقات $f(ax+b)$ و $\\sqrt u$ و $u^n$",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Le signe de la dérivée donne des informations précieuses sur le sens de variation d'une fonction. C'est l'une des applications les plus importantes de la dérivation."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Signe de la dérivée et variations",
-          "body": [
-            "Soit $f$ dérivable sur un intervalle $I$ :",
+            "Une chanson passée trois fois plus vite monte et descend trois fois plus vite. Que deviennent les pentes ?",
             {
-              "t": "ol",
-              "items": [
-                "$f$ croissante sur $I$ implique $f'(x)\\ge\\blank[e1]{0}$ sur $I$",
-                "$f$ décroissante sur $I$ implique $f'(x)\\le\\blank[e2]{0}$ sur $I$",
-                "Si $f'(x)>0$ sur $I$ (sauf en un nombre fini de points), alors $f$ est strictement \\blank[e3]{croissante} sur $I$",
-                "Si $f'(x)<0$ sur $I$ (sauf en un nombre fini de points), alors $f$ est strictement \\blank[e4]{décroissante} sur $I$",
-                "Si $f'(x)=0$ sur $I$, alors $f$ est \\blank[e5]{constante} sur $I$"
-              ]
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "serrer",
+              "recit": true,
+              "aspect": 1.9452,
+              "legend": "Que deviennent les pentes quand on serre la courbe ?",
+              "alt": "On serre trois fois la courbe de sinus : la pente à l’origine triple"
             }
           ]
         },
         {
           "type": "idee",
-          "title": "Remarque",
+          "title": "Trois formules",
+          "titleAr": "ثلاث صيغ",
           "body": [
-            "Ces résultats ne sont valables que sur un \\textbf{intervalle}. Par exemple, $f(x)=\\frac{1}{x}$ a $f'(x)=-\\frac{1}{x^2}<0$ sur $]-\\infty,0[$ et sur $]0,+\\infty[$, donc $f$ est décroissante sur chacun de ces intervalles séparément, mais pas sur $\\mathbb{R}^*$ tout entier (car $f(-1)=-1<f(1)=1$)."
+            {
+              "t": "eq",
+              "text": "$\\bigl(f(ax+b)\\bigr)'=\\blank[t27]{a}\\,f'(ax+b)$",
+              "encadre": true
+            },
+            {
+              "t": "eq",
+              "text": "$(\\sqrt u)'=\\dfrac{\\blank[t28]{u'}}{2\\sqrt u}$, là où $u>0$",
+              "encadre": true
+            },
+            {
+              "t": "eq",
+              "text": "$(u^n)'=n\\,\\blank[t29]{u'}\\,u^{n-1}$",
+              "encadre": true
+            }
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Étudions les variations de $f(x)=\\dfrac{2x+3}{x-1}$."
+            "\\mot{calculer}{Calculer} la dérivée de $f(x)=\\cos(3x+1)$, de $g(x)=\\sqrt{x^2+1}$ et de $k(x)=(x^2-x)^5$."
           ],
+          "but": "نحدد $u$ ثم نحسب $u'$.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Traiter $f(ax+b)$",
               "body": [
-                "Le domaine est $D_f=\\mathbb{R}\\setminus\\{1\\}$.",
+                "Ici $a=\\blank[t30]{3}$, et la dérivée de $\\cos$ est $-\\sin$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Traiter la racine",
+              "body": [
+                "$u=x^2+1$ et $u'=\\blank[t31]{2x}$. On simplifie ensuite par $2$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Traiter la puissance",
+              "body": [
+                "$u=x^2-x$ et $u'=2x\\blank[t32]{-}1$.",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle f'(x)=\\frac{2(x-1)-(2x+3)}{(x-1)^2}=\\frac{-5}{(x-1)^2}$"
-                },
-                "Puisque $(x-1)^2>0$ pour $x\\neq 1$, on a $f'(x)<0$ partout.",
-                {
-                  "t": "tkz",
-                  "src": "\\def\\arraystretch{2.0}\\begin{array}{|c|ccccc|}\\hline x & \\minf & & 1 & & \\pinf \\\\\\hline f'(x) & & \\blank[e6]{\\moins} & \\dbar & \\blank[e7]{\\moins} & \\\\\\hline f & \\tvstrut 2 & \\fledown & \\dbar & \\fledown & 2 \\\\\\hline\\end{array}"
-                },
-                "Donc $f$ est strictement décroissante sur $]-\\infty,1[$ et sur $\\blank[e8]{]1,+\\infty[}$."
+                  "t": "resultat",
+                  "parts": [
+                    "$f'(x)=-3\\sin(3x+1)$",
+                    "$g'(x)=\\dfrac x{\\sqrt{x^2+1}}$",
+                    "$k'(x)=5(2x-1)(x^2-x)^4$"
+                  ]
+                }
               ]
             }
           ]
@@ -487,62 +484,68 @@
     },
     {
       "id": "f",
-      "title": "Dérivée et extremums",
-      "court": "Dérivée et extremums",
+      "court": "Variations",
+      "title": "Dérivée et sens de variation",
+      "titleAr": "المشتقة ورتابة الدالة",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Les extremums correspondent aux points où la fonction atteint des valeurs maximales ou minimales localement. La dérivée permet de les détecter."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Condition nécessaire d’extremum",
-          "body": [
-            "Soit $f$ dérivable sur un intervalle ouvert $I$ et $a\\in I$.",
-            "Si $f$ admet un \\textbf{extremum local} en $a$, alors nécessairement $\\blank[f1]{f'(a)=0}$.",
-            "La tangente à $(C_f)$ au point d'abscisse $a$ est alors \\blank[f2]{horizontale}."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "La réciproque est fausse : $f'(a)=0$ ne garantit pas un extremum. Par exemple, $f(x)=x^3$ vérifie $f'(0)=0$ mais $f$ est strictement croissante sur $\\mathbb{R}$ (car $f'(x)=3x^2\\ge 0$). Il faut étudier le \\textbf{changement de signe} de $f'$ au voisinage de $a$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Condition suffisante d’extremum",
-          "body": [
-            "Soit $f$ dérivable sur un intervalle ouvert $I$ et $a\\in I$ avec $f'(a) = 0$ :",
+            "En montagne, un panneau annonce la pente. Si elle est positive, on monte. Une courbe se lit de la même façon.",
             {
-              "t": "ol",
-              "items": [
-                "Si $f'$ passe du \\textbf{positif au négatif} en $a$, alors $f(a)$ est un \\blank[f3]{maximum} local",
-                "Si $f'$ passe du \\textbf{négatif au positif} en $a$, alors $f(a)$ est un \\blank[f4]{minimum} local",
-                "Si $f'$ ne change pas de signe, il n'y a pas d'extremum"
-              ]
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "variations",
+              "recit": true,
+              "aspect": 1.1882,
+              "legend": "Que dit le signe de la pente ?",
+              "alt": "Une tangente parcourt la courbe et remplit la ligne des signes, puis celle des variations"
             }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Théorème",
+          "titleAr": "مبرهنة",
+          "body": [
+            "Soit $f$ dérivable sur un \\textbf{intervalle} $I$.",
+            {
+              "t": "ul",
+              "items": [
+                "$f'\\ge0$ sur $I$ : $f$ est \\blank[t33]{croissante} sur $I$.",
+                "$f'\\le0$ sur $I$ : $f$ est \\blank[t34]{décroissante} sur $I$.",
+                "$f'=0$ sur $I$ : $f$ est \\blank[t35]{constante} sur $I$."
+              ]
+            },
+            "Si $f'>0$, sauf en quelques points isolés, la monotonie est \\textbf{stricte}."
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Déterminons les extremums de $f(x)=x^2-2x+5$ sur $\\mathbb{R}$."
+            "\\mot{etudier}{Étudier} les variations de $f(x)=x^3-3x^2+1$."
           ],
+          "but": "ندرس إشارة المشتقة.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Dériver et factoriser",
               "body": [
-                "$f'(x)=2x-2$, donc $f'(x)=0$ pour $x=\\blank[f5]{1}$.",
+                "$f'(x)=3x^2-6x=3x(\\blank[t36]{x-2})$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Étudier le signe",
+              "body": [
+                "$f'(x)$ est négatif \\blank[t37]{entre} les racines $0$ et $2$, positif ailleurs.",
                 {
-                  "t": "tkz",
-                  "src": "\\def\\arraystretch{2.0}\\begin{array}{|c|ccccc|}\\hline x & \\minf & & 1 & & \\pinf \\\\\\hline f'(x) & & \\blank[f6]{\\moins} & \\zero & \\blank[f7]{\\plus} & \\\\\\hline f & \\tvstrut \\pinf & \\fledown & \\blank[f8]{4} & \\fleup & \\pinf \\\\\\hline\\end{array}"
-                },
-                "$f'$ passe de $-$ à $+$ en $x=1$, donc $f$ admet un \\textbf{minimum} en $x=1$ avec $f(1)=\\blank[f9]{4}$."
+                  "t": "resultat",
+                  "parts": [
+                    "Croissante sur $]-\\infty\\,;0]$ et $[2\\,;+\\infty[$",
+                    "décroissante sur $[0\\,;2]$"
+                  ]
+                }
               ]
             }
           ]
@@ -551,77 +554,87 @@
     },
     {
       "id": "g",
-      "title": "Dérivées successives",
-      "court": "Dérivées successives",
+      "court": "Extremums",
+      "title": "Extremums et optimisation",
+      "titleAr": "المطاريف والاستمثال",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "La dérivation peut être répétée pour obtenir des dérivées d'ordre supérieur. Ces dérivées successives sont utiles pour étudier la convexité et résoudre des équations différentielles."
+            "On découpe quatre carrés dans un carton pour plier une boîte. Quelle découpe donne le plus grand volume ?",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "boite",
+              "recit": true,
+              "aspect": 1.8197,
+              "legend": "Quelle découpe donne la plus grande boîte ?",
+              "alt": "La découpe change ; un point suit la courbe du volume et s’arrête au sommet"
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Dérivée seconde et dérivée d’ordre $n$",
+          "title": "Théorème",
+          "titleAr": "مبرهنة",
           "body": [
-            "Soit $f$ dérivable sur $I$. On dit que $f$ est \\textbf{deux fois dérivable} si $f'$ est elle-même dérivable. La dérivée de $f'$ est notée $f''$ (\\textbf{dérivée seconde}).",
-            "Plus généralement, la \\textbf{dérivée $n$-ième} est définie par récurrence :",
             {
               "t": "eq",
-              "text": "$\\displaystyle f^{(n)} = \\blank[g1]{(f^{(n-1)})'}$"
+              "text": "Si $f$ a un \\terme{ext}{extremum} en $a$, à l’intérieur de $I$, alors $f'(a)=\\blank[t38]{0}$.",
+              "encadre": true
             },
-            "avec $f^{(0)}=\\blank[g2]{f}$ et $f^{(1)}=f'$."
+            "La réciproque est fausse : il faut que $f'$ s’annule en changeant de \\blank[t39]{signe}.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "plat",
+              "recit": true,
+              "aspect": 1.1961,
+              "legend": "Une tangente horizontale suffit-elle ?",
+              "alt": "La tangente à la courbe de x au cube devient horizontale en 0, mais la courbe continue de monter"
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : résoudre un problème d’optimisation",
+          "titleAr": "حل مسألة استمثال",
+          "body": [
+            {
+              "t": "ul",
+              "items": [
+                "Choisir une variable $x$ et son \\blank[t40]{intervalle}.",
+                "Exprimer la grandeur en fonction de $x$ seul.",
+                "Étudier le signe de la \\blank[t41]{dérivée}, puis conclure."
+              ]
+            }
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Calculons les dérivées successives de $f(x)=\\sin(x)$."
+            "On a $20$ m de grillage pour un enclos rectangulaire contre un mur. \\mot{determiner}{Déterminer} l’aire maximale."
           ],
+          "but": "الجدار يعوض ضلعا من المستطيل.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Exprimer l’aire",
               "body": [
+                "Les deux côtés perpendiculaires au mur mesurent $x$. Le troisième mesure $20\\blank[t42]{-}2x$, avec $0\\lt x\\lt10$.",
+                "$A(x)=20x-2x^2$"
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Étudier la dérivée",
+              "body": [
+                "$A'(x)=20-4x$ s’annule en $x=\\blank[t43]{5}$, de $+$ à $-$ : c’est un maximum.",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "f(x)",
-                      "=",
-                      "\\sin(x)"
-                    ],
-                    [
-                      "",
-                      "f'(x)",
-                      "=",
-                      "\\blank[g3]{\\cos(x)}"
-                    ],
-                    [
-                      "",
-                      "f''(x)",
-                      "=",
-                      "-\\sin(x)"
-                    ],
-                    [
-                      "",
-                      "f'''(x)",
-                      "=",
-                      "-\\cos(x)"
-                    ],
-                    [
-                      "",
-                      "f^{(4)}(x)",
-                      "=",
-                      "\\sin(x) = f(x)"
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "L’aire maximale est $50$ m²"
                   ]
-                },
-                "Les dérivées se répètent avec une période de $\\blank[g4]{4}$. On peut montrer que :",
-                {
-                  "t": "eq",
-                  "text": "$\\displaystyle f^{(n)}(x) = \\sin\\left(x + \\frac{n\\pi}{\\blank[g5]{2}}\\right)$"
                 }
               ]
             }
@@ -631,73 +644,159 @@
     },
     {
       "id": "h",
-      "title": "Équation différentielle $y^{\\prime\\prime}+\\omega^2y=0$",
-      "court": "Équation différentielle $y^{\\prime\\prime}+\\omega^2y=0$",
+      "court": "Dérivées successives",
+      "title": "Dérivées successives",
+      "titleAr": "المشتقات المتتالية",
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Une équation différentielle relie une fonction inconnue à ses dérivées. Ces équations modélisent de nombreux phénomènes physiques : oscillations, circuits électriques, croissance de populations."
+            "Dans un bus qui freine, on est poussé vers l’avant. Ce qu’on ressent n’est pas la vitesse, mais son changement.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "freinage",
+              "recit": true,
+              "aspect": 1.0867,
+              "legend": "Que donne la pente de la vitesse ?",
+              "alt": "Trois courbes empilées : la distance, la vitesse et l’accélération d’une voiture"
+            }
           ]
         },
         {
           "type": "idee",
-          "title": "Notion d’équation différentielle",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
-            "Une \\textbf{équation différentielle} est une équation dont l'inconnue est une \\textbf{fonction} $y$, et qui fait intervenir $y$ et ses dérivées $y'$, $y''$, etc.",
-            "L'\\textbf{ordre} de l'équation est l'ordre de la plus haute dérivée qui y apparaît.",
-            "Par exemple, $y''+\\omega^2 y=0$ est d'ordre $\\blank[h1]{2}$."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Solutions de $y^{\\prime\\prime}+\\omega^2y=0$",
-          "body": [
-            "Soit $\\omega$ un réel non nul. Les solutions sont les fonctions $y$ définies sur $\\mathbb{R}$ par :",
+            "On dérive $f'$ : on obtient $f''$. On continue ainsi jusqu’à $f^{(n)}$.",
             {
               "t": "eq",
-              "text": "$\\displaystyle \\boxed{y(x)=a\\cos(\\omega x)+b\\sin(\\omega x)}$"
+              "text": "$f''=(\\blank[t44]{f'})'$ et $f^{(n+1)}=\\bigl(f^{(n)}\\bigr)'$",
+              "encadre": true
             },
-            "où $a$ et $b$ sont des constantes réelles.",
-            "On peut aussi écrire : $y(x)=A\\cos(\\omega x+\\varphi)$ avec $A$ l'\\textbf{amplitude} et $\\varphi$ la \\textbf{phase initiale}."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Remarque",
-          "body": [
-            "Avec deux conditions initiales $y(x_0)=y_0$ et $y'(x_0)=y_1$, on détermine une \\textbf{unique} solution. C'est le \\textbf{problème de Cauchy} : les constantes $a$ et $b$ sont entièrement fixées par ces deux conditions."
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "quart",
+              "recit": true,
+              "aspect": 1.3333,
+              "legend": "Où arrive-t-on après quatre dérivations ?",
+              "alt": "Sinus, cosinus, moins sinus et moins cosinus sont placés sur un cercle ; dériver fait tourner d’un quart de tour"
+            },
+            {
+              "t": "eq",
+              "text": "$\\sin^{(n)}(x)=\\sin\\left(x+n\\,\\blank[t45]{\\dfrac\\pi2}\\right)$",
+              "encadre": true
+            }
           ]
         },
         {
           "type": "application",
           "enonce": [
-            "Résolvons \\textbf{$y''+16y=0$} avec $y(0)=0$ et $y'(0)=-1$."
+            "Soit $f(x)=\\dfrac1x$. \\mot{montrer}{Montrer que} $f^{(n)}(x)=\\dfrac{(-1)^n\\,n!}{x^{n+1}}$ pour tout $n\\in\\mathbb N^*$."
           ],
+          "but": "نستعمل البرهان بالترجع.",
           "etapes": [
             {
               "q": 0,
+              "titre": "Vérifier pour $n=1$",
               "body": [
-                "On a $\\omega^2=16$, donc $\\omega=4$. La solution générale est :",
+                "$f'(x)=\\blank[t46]{-}\\dfrac1{x^2}$ : la formule est vraie."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Passer de $n$ à $n+1$",
+              "body": [
+                "La dérivée de $\\dfrac1{x^{n+1}}$ est $-\\dfrac{\\blank[t47]{n+1}}{x^{n+2}}$.",
+                "Or $(-1)^n\\times(-1)=(-1)^{n+1}$ et $n!\\,(n+1)=(n+1)!$",
                 {
-                  "t": "eq",
-                  "text": "$\\displaystyle y(x)=a\\cos(4x)+b\\sin(4x)$"
-                },
-                "Dérivons : $y'(x)=-4a\\sin(4x)+4b\\cos(4x)$.",
-                "Conditions initiales :",
-                {
-                  "t": "ol",
-                  "items": [
-                    "$y(0)=a=\\blank[h2]{0}$",
-                    "$y'(0)=4b=-1$, d'où $b=\\blank[h3]{-\\frac{1}{4}}$"
+                  "t": "resultat",
+                  "parts": [
+                    "La formule est vraie pour tout $n\\ge1$"
                   ]
-                },
-                "La solution unique est : $\\boxed{y(x)=-\\dfrac{1}{4}\\sin(4x)}$"
+                }
               ]
             }
           ]
         }
+      ]
+    },
+    {
+      "id": "i",
+      "court": "Oscillations",
+      "title": "Équation différentielle $y''+\\omega^2y=0$",
+      "titleAr": "المعادلة التفاضلية $y''+\\omega^2y=0$",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Un ressort, un pendule, une corde de guitare : plus on s’écarte, plus on est ramené vers le milieu.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "ressort",
+              "recit": true,
+              "aspect": 1.7407,
+              "legend": "Quelle courbe dessine un ressort ?",
+              "alt": "Une masse accrochée à un ressort monte et descend ; sa hauteur dessine une sinusoïde"
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Théorème",
+          "titleAr": "مبرهنة",
+          "body": [
+            "Soit $\\omega\\ne0$, la \\terme{puls}{pulsation}. Les solutions sur $\\mathbb R$ de $y''+\\omega^2y=0$ sont :",
+            {
+              "t": "eq",
+              "text": "$y(x)=\\alpha\\cos(\\omega x)\\blank[t48]{+}\\beta\\sin(\\omega x)$, avec $\\alpha,\\beta\\in\\mathbb R$",
+              "encadre": true
+            },
+            "Deux conditions, comme $y(0)$ et $y'(0)$, donnent $\\alpha$ et $\\beta$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} $y''+4y=0$ avec $y(0)=1$ et $y'(0)=6$."
+          ],
+          "but": "نحدد $\\omega$ ثم نستعمل الشرطين.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Écrire les solutions",
+              "body": [
+                "$\\omega^2=4$, donc $y(x)=\\alpha\\cos(\\blank[t49]{2}x)+\\beta\\sin(2x)$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Utiliser les conditions",
+              "body": [
+                "$y(0)=\\alpha=1$. Et $y'(0)=2\\blank[t50]{\\beta}=6$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$y(x)=\\cos(2x)+3\\sin(2x)$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "bilan": [
+        "Je sais calculer un nombre dérivé avec la définition. \\voir{a}",
+        "Je sais écrire l’équation d’une tangente et approcher un nombre. \\voir{b}",
+        "Je sais reconnaître un point anguleux et une demi-tangente verticale. \\voir{c}",
+        "Je sais dériver une somme, un produit et un quotient. \\voir{d}",
+        "Je sais dériver $f(ax+b)$, $\\sqrt u$ et $u^n$. \\voir{e}",
+        "Je sais passer du signe de $f'$ aux variations de $f$. \\voir{f}",
+        "Je sais résoudre un problème d’optimisation. \\voir{g}",
+        "Je sais calculer une dérivée d’ordre $n$. \\voir{h}",
+        "Je sais résoudre $y''+\\omega^2y=0$. \\voir{i}"
       ]
     }
   ]

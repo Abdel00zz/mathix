@@ -1,0 +1,8 @@
+%! vue -3.6:3.6 -0.75:6.4
+%! description {Coupe d’un cône posé sur une sphère : le sommet monte ou descend, le cône devient fin ou large}
+%! calcule R = sqrt((x+1)/(x-1))
+% etape {Un cône posé sur une boule. Sommet \textbf{bas} : il est très large.} : x=1.45
+% etape {Sommet \textbf{haut} : il est fin, mais très long.} : x=4.6 2.8s
+% bilan {Entre les deux, son volume est \orange{minimal}.} : x=3 1.8s
+\draw[thick,fill=blue!10] ({-1.15*\R},0) -- ({1.15*\R},0) -- (0,{1.15*(\x+1)}) -- cycle; \draw[orange,very thick,fill=orange!18] (0,1.15) circle (1.15);
+\draw[gray,dashed] (0,0) -- (0,{1.15*(\x+1)}); \fill (0,1.15) circle (2.4pt); \node[right] at (.05,1.15) {$O$}; \node[right] at (.08,{1.15*(\x+1)}) {$A$};

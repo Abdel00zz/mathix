@@ -1,0 +1,13 @@
+%! vue -2.2:7.2 -2.5:2.9
+%! description {Une masse accrochée à un ressort monte et descend ; sa hauteur dessine une sinusoïde}
+%! calcule y = 1.4*cos(t*1.8)
+% etape {On tire la masse, puis on la lâche.} : t=0, r=0 | a=1 1s
+% etape {Sa hauteur $y(t)$ dessine une \bleu{sinusoïde}.} : r=1 .4s | t=6.2 6s ~ lineaire
+% etape {Plus on est loin du milieu, plus le \orange{rappel} est fort.} : f=1 1s | t=8.73 2.6s
+% bilan {$y''=-\omega^2y$ : le rappel est \textbf{opposé} à l’écart.} : p=1 1s
+\draw[thick] (-1.9,2.6) -- (-.7,2.6); \draw[gray,dashed] (-1.9,0) -- (6.9,0);
+\draw[gray!80!black,thick] plot[domain=0:1,samples=90] ({-1.3+.22*sin(\x*360*7)},{2.6-\x*(2.3-\y)});
+\fill[blue] (-1.6,{\y-.3}) rectangle (-1,{\y+.3});
+\draw[orange,very thick,->,opacity=\f] (-.75,\y) -- (-.75,{\y-.75*\y});
+\draw[gray,->] (0,-2.2) -- (0,2.4); \draw[blue,very thick,opacity=\r] plot[domain=0:{min(6.6,\t)},samples=110] (\x,{1.4*cos(deg(\x*1.8))});
+\draw[gray!70,dashed,opacity=\r] (-1,\y) -- ({min(6.6,\t)},\y); \node[below right] at (6.4,-.02) {$t$}; \node[right] at (.05,2.3) {$y$};

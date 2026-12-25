@@ -1,0 +1,24 @@
+% trois raccords : pas d'angle, un angle, une demi-tangente verticale
+%! vue -0.1:10.3 -2.1:2.8
+% etape {Même pente des deux côtés : une \orange{tangente}.} : | a=1 1.4s | b=1 0.9s
+% etape {Deux pentes différentes : un \orange{point anguleux}.} : c=1 1.4s | d=1 0.9s
+% bilan {Pente infinie : une \orange{demi-tangente verticale}.} : e=1 1.4s | f=1 0.9s
+\begin{scope}[shift={(1.6,.6)}]
+\draw[blue,very thick,trace=\a] plot[domain=-1.6:1.5,samples=50] (\x,{.55*\x+.42*\x*\x});
+\draw[<->,orange,very thick,trace=\b] (-1.3,-.715) -- (1.3,.715);
+\fill[opacity=\a] (0,0) circle (3pt);
+\node[align=center,opacity=\b] at (0,-1.9) {pentes\\égales};
+\end{scope}
+\begin{scope}[shift={(5.3,1.1)}]
+\draw[blue,very thick,trace=\c] plot[domain=-1.6:0,samples=30] (\x,{1.2*\x+.25*\x*\x}) -- plot[domain=0:1.6,samples=30] (\x,{-1*\x+.4*\x*\x});
+\draw[->,orange,very thick,trace=\d] (0,0) -- (-1.1,-1.32);
+\draw[->,orange,very thick,trace=\d] (0,0) -- (1.15,-1.15);
+\fill[opacity=\c] (0,0) circle (3pt);
+\node[align=center,opacity=\d] at (0,-2.4) {pentes\\différentes};
+\end{scope}
+\begin{scope}[shift={(8.1,-.3)}]
+\draw[blue,very thick,trace=\e] plot[domain=0:1.42,samples=60] ({\x*\x},{1.7*\x});
+\draw[->,orange,very thick,trace=\f] (0,0) -- (0,2);
+\fill[opacity=\e] (0,0) circle (3pt);
+\node[align=center,opacity=\f] at (.7,-1) {pente\\infinie};
+\end{scope}
