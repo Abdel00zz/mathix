@@ -2,39 +2,99 @@
   "id": "ex-produit-vectoriel-02",
   "theme": "produit-vectoriel",
   "difficulty": "moyen",
-  "topic": "Produit vectoriel",
-  "context": "Exercice de base sur le chapitre \"Produit vectoriel\".",
+  "topic": "Géométrie - Aire, plan et volume d'un tétraèdre",
+  "context": "L'espace est muni d'un repère orthonormé direct $(O\\,;\\vec i\\,;\\vec j\\,;\\vec k)$. On considère les points $A(1\\,;1\\,;0)$, $B(3\\,;2\\,;-2)$, $C(1\\,;2\\,;-1)$ et $D(3\\,;4\\,;2)$.",
+  "media": {
+    "src": "data/1ere-bac-sc-math/produit-vectoriel/figures/ex_tetraedre.tikz",
+    "position": "right",
+    "width": "34%",
+    "aspect": 0.82,
+    "alt": "Tétraèdre ABCD posé sur sa face ABC, qui est coloriée",
+    "caption": "Le tétraèdre $ABCD$"
+  },
   "questions": [
     {
       "id": "q1",
-      "content": "Question 1",
+      "content": "",
       "subQuestions": [
         {
-          "id": "a",
-          "content": "Rappeler une idee importante du chapitre Produit vectoriel.",
-          "hint": "Relire la definition principale du cours."
+          "id": "q1a",
+          "content": "Calculer les coordonnées de $\\overrightarrow{AB}\\wedge\\overrightarrow{AC}$.",
+          "hint": "Calculez d'abord les coordonnées de $\\overrightarrow{AB}$ et de $\\overrightarrow{AC}$."
+        },
+        {
+          "id": "q1b",
+          "content": "En déduire que les points $A$, $B$ et $C$ ne sont pas alignés, puis calculer l'aire du triangle $ABC$.",
+          "hint": "L'aire du triangle est la moitié de celle du parallélogramme construit sur $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$."
         }
       ]
     },
     {
       "id": "q2",
-      "content": "Question 2",
+      "content": "Déterminer une équation cartésienne du plan $(ABC)$.",
+      "hint": "La question 1 donne un vecteur normal au plan. Contrôlez l'équation trouvée avec $B$ et $C$."
+    },
+    {
+      "id": "q3",
+      "content": "",
       "subQuestions": [
         {
-          "id": "a",
-          "content": "Effectuer une application directe simple.",
-          "hint": "Appliquer la methode en une etape."
+          "id": "q3a",
+          "content": "Calculer la distance $AB$.",
+          "hint": "C'est la norme de $\\overrightarrow{AB}$."
+        },
+        {
+          "id": "q3b",
+          "content": "En déduire la distance du point $C$ à la droite $(AB)$.",
+          "hint": "Cette distance est une hauteur du triangle $ABC$, dont vous connaissez l'aire."
         }
       ]
     },
     {
-      "id": "q3",
-      "content": "Question 3",
+      "id": "q4",
+      "content": "",
       "subQuestions": [
         {
-          "id": "a",
-          "content": "Donner une conclusion claire et justifiee.",
-          "hint": "Verifier l interpretation du resultat final."
+          "id": "q4a",
+          "content": "Vérifier que $D$ n'appartient pas au plan $(ABC)$, puis calculer la distance de $D$ à ce plan.",
+          "hint": "Remplacez $x$, $y$ et $z$ par les coordonnées de $D$ dans le premier membre de l'équation."
+        },
+        {
+          "id": "q4b",
+          "content": "En déduire le volume du tétraèdre $ABCD$.",
+          "hint": "Prenez le triangle $ABC$ pour base : le volume est le tiers du produit de l'aire de la base par la hauteur."
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "content": "Soit $H$ le projeté orthogonal du point $D$ sur le plan $(ABC)$.",
+      "subQuestions": [
+        {
+          "id": "q5a",
+          "content": "Déterminer les coordonnées de $H$.",
+          "hint": "Écrivez une représentation paramétrique de la droite passant par $D$ et perpendiculaire au plan."
+        },
+        {
+          "id": "q5b",
+          "content": "Montrer que $H$ appartient au segment $[AB]$. Que peut-on en déduire pour les plans $(ABD)$ et $(ABC)$ ?",
+          "hint": "Comparez $\\overrightarrow{AH}$ et $\\overrightarrow{AB}$, puis cherchez dans quel plan se trouve la droite $(DH)$."
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "content": "",
+      "subQuestions": [
+        {
+          "id": "q6a",
+          "content": "Montrer que, pour tout point $M$ hors du plan $(ABC)$, le volume du tétraèdre $MABC$ est $\\dfrac16\\left|\\left(\\overrightarrow{AB}\\wedge\\overrightarrow{AC}\\right)\\cdot\\overrightarrow{AM}\\right|$.",
+          "hint": "La distance de $M$ au plan s'écrit $\\dfrac{|\\vec n\\cdot\\overrightarrow{AM}|}{\\|\\vec n\\|}$, avec $\\vec n$ normal au plan."
+        },
+        {
+          "id": "q6b",
+          "content": "Déterminer les points $M$ de l'axe $(O\\,;\\vec k)$ tels que les tétraèdres $MABC$ et $DABC$ aient le même volume.",
+          "hint": "Un point de cet axe s'écrit $M(0\\,;0\\,;t)$. L'équation contient une valeur absolue : pensez aux deux cas."
         }
       ]
     }
