@@ -1,0 +1,16 @@
+% bulle
+%! vue -2.7:2.7 -2.4:2.4
+% etape {Un point $\Omega{,}$ une longueur $R{.}$ On pose $M$ à cette distance.} : m=-20 | o=1 0.6s | r=1 1s | q=1 0.4s
+% etape {$M$ tourne en gardant sa distance.} : c=1 0.3s | m=340 4.5s ~lisse
+% etape {On recommence dans toutes les directions.} : g=1 2.4s
+% bilan {Tous ces points forment une \bleu{sphère} : $\bleu{\Omega M=R}{.}$} : s=1 1s
+\fill[blue,opacity={.09*\s}] (0,0) circle (2); \draw[thick,opacity=\g] (0,0) circle (2);
+\begin{scope}[3d view={25}{20}]
+\foreach \i in {25,55,85,115,145,175} { \draw[blue!40,trace=\g] plot[domain=0:360,samples=70] ({2*cos(\x)*cos(\i)},{2*cos(\x)*sin(\i)},{2*sin(\x)}); }
+\draw[gray,dashed,opacity=\c] plot[domain=25:205,samples=50] ({2*cos(\x)},{2*sin(\x)},0);
+\draw[gray,opacity=\c] plot[domain=-155:25,samples=50] ({2*cos(\x)},{2*sin(\x)},0);
+\draw[blue,very thick,trace=\r] (0,0,0) -- ({2*cos(\m)},{2*sin(\m)},0);
+\fill[opacity=\o] (0,0,0) circle (2.6pt); \fill[blue,opacity=\q] ({2*cos(\m)},{2*sin(\m)},0) circle (3.4pt);
+\node[above left=1pt,opacity=\o] at (0,0,0) {$\Omega$}; \node[blue,opacity=\q] at ({2.5*cos(\m)},{2.5*sin(\m)},0) {$M$};
+\node[blue,above=2pt,opacity=\r] at ({cos(\m)},{sin(\m)},0) {$R$};
+\end{scope}

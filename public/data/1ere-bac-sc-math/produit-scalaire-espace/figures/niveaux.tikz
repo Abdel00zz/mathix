@@ -1,0 +1,11 @@
+% les points M tels que n.AM = k forment un plan
+%! vue -3.4:3.6 -2.9:2.9
+%! curseur k = 1 [-2:2:0.5] {$k$}
+\begin{scope}[3d view={24}{20}]
+\draw[gray!70,dashed] (0,0,-2) -- (0,0,2.2);
+\draw[blue,fill=blue!14] (-2.3,-1.8,\k) -- (2.3,-1.8,\k) -- (2.3,1.8,\k) -- (-2.3,1.8,\k) -- cycle;
+\draw[->,line width=1.7pt] (0,0,0) -- (0,0,1);
+\draw[thick] (0,0,0) -- (1.5,-.7,\k);
+\fill (0,0,0) circle (2.6pt); \fill[blue] (1.5,-.7,\k) circle (2.8pt); \fill[blue] (0,0,\k) circle (2pt);
+\node[left=4pt] at (0,0,0) {$A$}; \node[left=3pt] at (0,0,.65) {$\vec n$}; \node[blue,right=4pt] at (1.5,-.7,\k) {$M$};
+\end{scope}

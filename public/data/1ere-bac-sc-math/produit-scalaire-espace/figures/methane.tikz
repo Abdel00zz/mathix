@@ -1,0 +1,12 @@
+% H1(1,1,1) H2(1,-1,-1) H3(-1,1,-1) H4(-1,-1,1) dans un cube, C au centre
+%! vue -2.35:2.35 -2.25:2.3
+\begin{tikzpicture}[3d view={25}{18},scale=1.05]
+\coordinate (P) at (1,1,1); \coordinate (Q) at (1,-1,-1); \coordinate (R) at (-1,1,-1); \coordinate (S) at (-1,-1,1);
+\draw[gray!70,thin] (-1,-1,-1) -- (1,-1,-1) -- (1,1,-1) -- (-1,1,-1) -- cycle (-1,-1,1) -- (1,-1,1) -- (1,1,1) -- (-1,1,1) -- cycle;
+\draw[gray!70,thin] (-1,-1,-1) -- (-1,-1,1) (1,-1,-1) -- (1,-1,1) (1,1,-1) -- (1,1,1) (-1,1,-1) -- (-1,1,1);
+\draw[blue,thick] (P) -- (Q) -- (S) -- cycle; \draw[blue,thick,dashed] (R) -- (P) (R) -- (Q) (R) -- (S);
+\foreach \p in {P,Q,R,S} \draw[orange,very thick] (0,0,0) -- (\p);
+\foreach \p in {P,Q,R,S} \fill[blue] (\p) circle (3.6pt);
+\fill (0,0,0) circle (4.4pt); \node[below right=1pt] at (0,0,0) {$C$};
+\node[above right] at (P) {$H_1$}; \node[below right] at (Q) {$H_2$}; \node[left=3pt] at (R) {$H_3$}; \node[above left] at (S) {$H_4$};
+\end{tikzpicture}

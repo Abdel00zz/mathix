@@ -1,0 +1,16 @@
+% deux fois Pythagore
+%! vue -0.7:5.8 -1.6:3.2
+% etape {Un pavé de côtés $x$, $y$, $z{.}$} : t=28 | a=1 1.4s
+% etape {Au sol : $d^2=x^2+y^2{.}$} : d=1 1.2s
+% etape {Puis on monte : $\bleu{L^2=d^2+z^2}{.}$} : l=1 1.2s | t=42 2.2s
+% bilan {$L=\sqrt{x^2+y^2+z^2}$} : p=1 1s
+\begin{scope}[3d view={\t}{22}]
+\draw[gray,dashed,opacity=\a] (0,3,0) -- (0,0,0) (0,3,0) -- (4,3,0) (0,3,0) -- (0,3,2);
+\draw[gray,opacity=\a] (0,0,0) -- (4,0,0) -- (4,3,0) -- (4,3,2) -- (0,3,2) -- (0,0,2) -- (0,0,0) (0,0,2) -- (4,0,2) -- (4,0,0) (4,0,2) -- (4,3,2);
+\fill[gray!25,opacity={.7*\l}] (0,0,0) -- (4,3,0) -- (4,3,2) -- cycle;
+\draw[very thick,trace=\d] (0,0,0) -- (4,3,0);
+\draw[very thick,opacity=\l] (4,3,0) -- (4,3,2);
+\draw[blue,line width=1.8pt,trace=\l] (0,0,0) -- (4,3,2);
+\node[below=3pt,opacity=\a] at (2,0,0) {$x$}; \node[below right=1pt,opacity=\a] at (4,1.5,0) {$y$}; \node[right=3pt,opacity=\a] at (4,3,1) {$z$};
+\node[below=2pt,opacity=\d] at (2.3,1.72,0) {$d$}; \node[blue,above left=1pt,opacity=\l,pulse=\p] at (2,1.5,1) {$L$};
+\end{scope}

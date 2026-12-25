@@ -1,0 +1,24 @@
+% deux angles repèrent un point de la sphère
+%! vue -2.9:2.9 -2.4:2.7
+%! calcule sx = sin(\f)*cos(\t)
+%! calcule sy = sin(\f)*sin(\t)
+%! calcule cz = cos(\f)
+% etape {$M$ part du pôle.} : f=0.5, t=0 | s=1 1s | q=1 0.6s
+% etape {Il descend d’un angle $\orange{\varphi}{.}$} : a=1 0.4s | f=60 2.2s
+% etape {Puis il tourne d’un angle $\bleu{\theta}{.}$} : b=1 0.4s | t=78 2.6s
+% bilan {Deux angles donnent \bleu{toute} la sphère.} : p=1 0.8s
+\fill[blue,opacity={.06*\s}] (0,0) circle (2); \draw[thick,opacity=\s] (0,0) circle (2);
+\begin{scope}[3d view={115}{20}]
+\draw[gray,dashed,opacity=\s] plot[domain=115:295,samples=50] ({2*cos(\x)},{2*sin(\x)},0);
+\draw[gray,opacity=\s] plot[domain=-65:115,samples=50] ({2*cos(\x)},{2*sin(\x)},0);
+\draw[gray,opacity=\s] (0,0,0) -- (0,0,2) (0,0,0) -- (2,0,0);
+\fill[orange,opacity={.18*\a}] (0,0,0) -- plot[domain=0:\f,samples=30] ({2*sin(\x)*cos(\t)},{2*sin(\x)*sin(\t)},{2*cos(\x)}) -- cycle;
+\draw[orange,very thick,opacity=\a] plot[domain=0:\f,samples=30] ({2*sin(\x)*cos(\t)},{2*sin(\x)*sin(\t)},{2*cos(\x)});
+\draw[blue,very thick,opacity=\b] plot[domain=0:{max(1,\t)},samples=30] ({2*cos(\x)},{2*sin(\x)},0);
+\draw[blue,dashed,opacity=\b] (0,0,0) -- ({2*cos(\t)},{2*sin(\t)},0);
+\draw[thick,opacity=\q] (0,0,0) -- ({2*\sx},{2*\sy},{2*\cz});
+\fill[opacity=\s] (0,0,0) circle (2.4pt); \fill[opacity=\q,pulse=\p] ({2*\sx},{2*\sy},{2*\cz}) circle (3.2pt);
+\node[left=3pt,opacity=\s] at (0,0,0) {$\Omega$}; \node[opacity=\q] at ({2.4*\sx},{2.4*\sy},{2.42*\cz}) {$M$};
+\node[orange,opacity=\a] at ({1.2*sin(.5*\f)*cos(\t)},{1.2*sin(.5*\f)*sin(\t)},{1.2*cos(.5*\f)}) {$\varphi$};
+\node[blue,opacity=\b] at ({2.35*cos(.5*\t)},{2.35*sin(.5*\t)},0) {$\theta$};
+\end{scope}

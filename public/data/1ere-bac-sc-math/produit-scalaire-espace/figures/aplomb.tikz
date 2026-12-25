@@ -1,0 +1,17 @@
+% aplomb
+%! vue -3.3:3.3 -1.1:2.7
+%! calcule z = 2.1*(1+\t)
+% etape {$\Omega(1\,;2\,;4){,}$ et le plan $x-y+z=0{.}$} : t=0 | g=1 1s | s=1 1s
+% etape {On part de $\Omega$ en suivant $\vec n(1\,;-1\,;1){.}$} : n=1 1s | v=1 0.5s | t=-.5 2.2s
+% etape {Quand $x-y+z$ vaut $0{,}$ on est \bleu{dans le plan}.} : t=-1 2.2s
+% bilan {$t=-1$ donne $\bleu{H(0\,;3\,;3)}{.}$} : h=1 0.8s
+\begin{scope}[3d view={24}{18}]
+\draw[gray,fill=gray!12,opacity=\g] (-2.4,-1.9,0) -- (2.4,-1.9,0) -- (2.4,1.9,0) -- (-2.4,1.9,0) -- cycle;
+\draw[->,line width=1.7pt,trace=\n] (-1.9,-1.1,0) -- (-1.9,-1.1,1.1); \node[left=1pt,opacity=\n] at (-1.9,-1.1,.8) {$\vec n$};
+\draw[gray,dashed,opacity=\n] (0,0,2.1) -- (0,0,0);
+\draw[blue,very thick,opacity=\n] (0,0,2.1) -- (0,0,\z);
+\draw[opacity=\h] (.28,0,0) -- (.28,0,.28) -- (0,0,.28);
+\fill[opacity=\s] (0,0,2.1) circle (2.6pt); \fill[blue,opacity=\n,pulse=\h] (0,0,\z) circle (3.4pt);
+\node[above=3pt,opacity=\s] at (0,0,2.1) {$\Omega$}; \node[blue,below=5pt,opacity=\h] at (0,0,0) {$H$};
+\node[blue,right=6pt,scale=.95,opacity=\v] at (0,0,{\z+.75}) {$x-y+z=\num[precision=1]{3+3*\t}$};
+\end{scope}

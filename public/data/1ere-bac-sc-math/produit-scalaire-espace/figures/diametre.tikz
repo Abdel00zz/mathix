@@ -1,0 +1,21 @@
+% diametre
+%! vue -2.8:2.8 -2.4:2.4
+%! calcule X = 1.86*cos(\m)+0.16*sin(\m)
+%! calcule Y = -0.42*cos(\m)+1.7*sin(\m)
+% etape {$[AB]$ est un diamètre, $M$ un point de la sphère.} : m=68 | s=1 1s | b=1 1s | q=1 0.5s | t=1 1.2s
+% etape {On trace le diamètre qui part de $M{.}$} : d=1 1.4s | n=1 0.4s
+% etape {Deux diagonales égales, même milieu : un \bleu{rectangle}.} : f=1 1.8s
+% etape {Où que soit $M{,}$ il reste un rectangle.} : m=112 2.2s | m=50 2.4s
+% bilan {L’angle en $M$ est droit : $\bleu{\overrightarrow{MA}\cdot\overrightarrow{MB}=0}{.}$} : c=1 0.8s
+\draw[thick,fill=blue!5,opacity=\s] (0,0) circle (2);
+\draw[gray,opacity={.7*\s}] plot[domain=180:360,samples=50] ({2*cos(\x)},{.62*sin(\x)}); \draw[gray,dashed,opacity={.7*\s}] plot[domain=0:180,samples=50] ({2*cos(\x)},{.62*sin(\x)});
+\draw[blue!35,opacity=\t] plot[domain=0:360,samples=70] ({1.86*cos(\x)+.16*sin(\x)},{-.42*cos(\x)+1.7*sin(\x)});
+\fill[blue,opacity={.16*\f}] (1.86,-.42) -- (\X,\Y) -- (-1.86,.42) -- ({-\X},{-\Y}) -- cycle;
+\draw[blue,opacity=\f] (1.86,-.42) -- ({-\X},{-\Y}) -- (-1.86,.42);
+\draw[very thick,trace=\b] (-1.86,.42) -- (1.86,-.42);
+\draw[orange,very thick,trace=\d] (\X,\Y) -- ({-\X},{-\Y});
+\draw[blue,very thick,trace=\t] (-1.86,.42) -- (\X,\Y) -- (1.86,-.42);
+\draw[orange,thick,opacity=\c] ({\X+.12*(-1.86-\X)},{\Y+.12*(.42-\Y)}) -- ({\X-.24*\X},{\Y-.24*\Y}) -- ({\X+.12*(1.86-\X)},{\Y+.12*(-.42-\Y)});
+\fill[opacity=\b] (-1.86,.42) circle (2.4pt) (1.86,-.42) circle (2.4pt) (0,0) circle (2.4pt); \fill[blue,opacity=\q] (\X,\Y) circle (3.2pt); \fill[orange,opacity=\n] ({-\X},{-\Y}) circle (2.8pt);
+\node[left=3pt,opacity=\b] at (-1.86,.5) {$A$}; \node[right=3pt,opacity=\b] at (1.86,-.5) {$B$}; \node[below left=2pt,opacity=\b] at (0,0) {$\Omega$};
+\node[blue,opacity=\q] at ({1.34*\X},{1.34*\Y}) {$M$}; \node[orange,opacity=\n] at ({-1.36*\X},{-1.36*\Y}) {$M^{\prime}$};

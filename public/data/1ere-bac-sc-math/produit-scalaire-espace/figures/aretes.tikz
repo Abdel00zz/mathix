@@ -1,0 +1,14 @@
+% tétraèdre régulier dans un cube : vues d'en haut, deux arêtes opposées forment une croix
+%! vue -2.5:2.5 -2.3:2.4
+% etape {Un tétraèdre régulier : six arêtes égales.} : t=22, e=16 | a=1 1.2s
+% etape {$\bleu{[AB]}$ et $\orange{[CD]}$ sont deux arêtes opposées.} : b=1 0.9s | c=1 0.9s
+% etape {On regarde d’en haut\ldots} : e=89.5 3.4s | t=45 1.2s
+% bilan {\ldots les deux arêtes sont \bleu{orthogonales}.} : p=1 0.8s
+\begin{scope}[3d view={\t}{\e}]
+\draw[gray!55,opacity=\a] (-1.2,-1.2,-1.2) -- (1.2,-1.2,-1.2) -- (1.2,1.2,-1.2) -- (-1.2,1.2,-1.2) -- cycle (-1.2,-1.2,1.2) -- (1.2,-1.2,1.2) -- (1.2,1.2,1.2) -- (-1.2,1.2,1.2) -- cycle (-1.2,-1.2,-1.2) -- (-1.2,-1.2,1.2) (1.2,-1.2,-1.2) -- (1.2,-1.2,1.2) (1.2,1.2,-1.2) -- (1.2,1.2,1.2) (-1.2,1.2,-1.2) -- (-1.2,1.2,1.2);
+\draw[thick,opacity=\a] (1.2,1.2,1.2) -- (1.2,-1.2,-1.2) -- (-1.2,-1.2,1.2) -- (-1.2,1.2,-1.2) -- cycle;
+\draw[thick,opacity={\a*(1-\c)}] (1.2,-1.2,-1.2) -- (-1.2,1.2,-1.2); \draw[thick,opacity={\a*(1-\b)}] (1.2,1.2,1.2) -- (-1.2,-1.2,1.2);
+\draw[orange,line width=2pt,opacity=\c] (1.2,-1.2,-1.2) -- (-1.2,1.2,-1.2);
+\draw[blue,line width=2pt,opacity=\b] (1.2,1.2,1.2) -- (-1.2,-1.2,1.2);
+\node[blue,opacity=\a] at (1.5,1.5,1.35) {$A$}; \node[blue,opacity=\a] at (-1.5,-1.5,1.35) {$B$}; \node[orange,opacity=\a] at (1.5,-1.5,-1.35) {$C$}; \node[orange,opacity=\a] at (-1.5,1.5,-1.35) {$D$};
+\end{scope}
