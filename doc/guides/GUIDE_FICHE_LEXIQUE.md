@@ -1,8 +1,10 @@
 # Guide du lexique interactif
 
-Le lexique sert à lever une difficulté de vocabulaire pendant la lecture. Dans une fiche qui contient des entrées `lexique`, les termes sélectionnés dans le texte sont cliquables : un clic affiche leur traduction arabe pendant cinq secondes, puis le français revient. Un second clic rétablit le français immédiatement. Le clavier permet aussi d’activer le terme avec Entrée ou Espace.
+Le lexique sert à lever une difficulté de vocabulaire pendant la lecture. Un mot du lexique est souligné d'un pointillé gris ; le toucher ouvre sa définition en français et en arabe.
 
-Le repérage est limité aux entrées du lexique de la fiche. Il tient compte des majuscules, des accents et des variantes déclarées. Les expressions les plus longues sont traitées en premier. Les formules, les réponses à révéler, les commandes de l’interface et la section du lexique ne sont pas modifiées.
+Un mot n'est cliquable que là où l'auteur l'a marqué, avec `\terme{clé}{texte affiché}`. L'application ne cherche plus les mots toute seule : on choisit l'endroit, donc le sens est toujours le bon.
+
+Les mots de consigne (« Montrer que », « En déduire ») ne vont pas dans le lexique. Ils se marquent avec `\mot{clé}{texte}` et leur traduction est commune à toutes les fiches, dans `public/data/consignes.json`.
 
 ## Choisir les bons mots
 
@@ -12,13 +14,13 @@ Avant de l’ajouter, vérifier ces trois points :
 
 1. L’élève peut-il buter sur ce terme pour comprendre le passage ?
 2. La traduction arabe aide-t-elle à saisir l’idée ou l’intuition, au-delà d’une simple répétition du mot français ?
-3. Le terme et ses variantes ont-ils le même sens dans chaque occurrence de cette fiche ?
+3. Le terme a-t-il bien ce sens-là, à l’endroit où il est marqué ?
 
 Éviter les mots de liaison, le vocabulaire courant, les lettres et symboles de formule, les mots absents de la fiche et les termes techniques qui n’aident pas à comprendre le cours. Ne pas traduire tous les mots : une sélection courte et utile rend les termes interactifs faciles à reconnaître.
 
 Choisir une expression entière quand le sens dépend de plusieurs mots. Séparer les notions proches lorsque leur traduction ou leur rôle diffère. Par exemple, **dérivation** désigne l’opération — **الاشتقاق** — tandis que **dérivée** désigne la fonction obtenue — **المشتقة**. Le texte autour du terme et la définition du lexique doivent aider l’élève à faire ce lien.
 
-Les variantes sont réservées aux formes réellement équivalentes dans le contexte : pluriel, accord ou formulation très proche. Ne pas ajouter un synonyme qui exige une autre traduction sous la même entrée. Si un mot change de sens selon le contexte, choisir une expression précise ou créer deux entrées distinctes avec des termes suffisamment explicites.
+Pour un pluriel ou un accord, garder la même clé et changer le texte affiché : `\terme{derivee}{dérivées}`. Si un mot change de sens selon le contexte, créer deux entrées, avec deux clés.
 
 ### Vocabulaire retenu pour la fiche « Mise à niveau »
 
@@ -46,49 +48,43 @@ Ces entrées sont liées aux cinq parties de cette fiche. Elles privilégient le
 | Cosinus | جيب التمام | Donne le repère trigonométrique horizontal sur le cercle. |
 | Fonction tangente | دالة الظل | Rappelle le rapport sinus/cosinus utilisé dans la fiche. |
 
-## Déclarer le lexique dans un JSON
+## Déclarer le lexique dans la fiche
 
-Le lexique se déclare à la racine du JSON de la fiche, au même niveau que `header` et `sections`. Les fiches se trouvent généralement sous `public/data/<classe>/<chapitre>/revisions/`.
+Le lexique est à la racine de la fiche, au même niveau que `header`, `accueil` et `sections` :
 
 ```json
 {
-  "header": {
-    "title": "Révision — Analyse et trigonométrie"
-  },
   "lexique": [
     {
-      "term": "Dérivation",
-      "arabic": "الاشتقاق",
-      "definition": "Opération qui construit la dérivée d’une fonction.",
-      "variants": ["opération de dérivation", "calcul de dérivation"]
-    },
-    {
+      "key": "derivee",
       "term": "Dérivée",
       "arabic": "المشتقة",
-      "definition": "Fonction qui aide à étudier la pente et les variations.",
-      "variants": ["dérivées", "fonction dérivée"]
+      "definition": "La fonction $f'$ qui donne, en chaque point, la pente de la tangente.",
+      "definitionAr": "الدالة $f'$ التي تعطي ميل المماس في كل نقطة."
     }
-  ],
-  "sections": []
+  ]
 }
 ```
 
-| Champ | Obligatoire | Règle |
-| --- | --- | --- |
-| `term` | Oui | Forme française principale à afficher dans la section Lexique. |
-| `arabic` | Oui | Traduction arabe adaptée au sens mathématique de cette fiche. |
-| `definition` | Conseillé | Courte explication en français qui éclaire l’idée. |
-| `variants` | Non | Tableau de formes françaises équivalentes à repérer dans le texte. |
+Puis, dans un texte de la fiche :
 
-`fr` peut remplacer `term`, `ar` peut remplacer `arabic`, et `desc` peut remplacer `definition` pour les anciens fichiers. Pour les nouvelles fiches, utiliser les noms canoniques `term`, `arabic`, `definition` et `variants`.
+```json
+"Le signe de la \\terme{derivee}{dérivée} donne le sens de variation."
+```
 
-### Règles de rédaction du JSON
+| Champ | Règle |
+|---|---|
+| `key` | courte, sans accent ni espace, unique dans la fiche : c'est elle que cite `\terme` |
+| `term` | le terme français, avec sa majuscule |
+| `arabic` | le terme du manuel marocain |
+| `definition` | une phrase simple : le sens dans ce chapitre |
+| `definitionAr` | la même phrase en arabe |
 
-- Ajouter une entrée dans le tableau `lexique` pour chaque notion sélectionnée.
-- Garder une seule signification par entrée et une traduction arabe cohérente avec le cours.
-- Ajouter uniquement des variantes qui peuvent recevoir la même traduction dans ce contexte.
-- Écrire les variantes comme des chaînes ordinaires : le repérage gère déjà les différences de casse et d’accent.
-- Utiliser des guillemets doubles et séparer les propriétés par des virgules. Le JSON n’accepte pas de commentaires ni de virgule après la dernière entrée.
-- Ne pas mettre de formule ou de texte HTML dans `term` ou `variants`.
+### Règles
 
-Après modification, vérifier que le fichier reste un JSON valide et que les termes choisis apparaissent dans le texte de la fiche. Une entrée valide mais jamais employée restera visible dans la section Lexique, sans rendre le texte cliquable.
+- Marquer un terme **une fois par paragraphe**, là où il aide, pas à chaque apparition.
+- Ne pas marquer un mot dans un titre, dans une formule ni dans la réponse d'un trou.
+- Partir du dictionnaire de [GUIDE_REVISION_EXPRESS.md](GUIDE_REVISION_EXPRESS.md), annexe B.
+- Une entrée que rien ne cite ne sert à rien : l'employer ou la retirer.
+
+`node scripts/check-revision.mjs <fiche.json>` refuse un `\terme` dont la clé n'existe pas.

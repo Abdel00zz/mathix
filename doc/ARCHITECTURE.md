@@ -1,0 +1,175 @@
+# Comment Mathix fonctionne
+
+Ce document explique comment les pièces s'assemblent, ce qui se passe en ligne, et les pièges déjà rencontrés. Il
+suppose lu [CLAUDE.md](../CLAUDE.md), qui donne les règles de travail et les commandes.
+
+## Le trajet d'une page
+
+```text
+index.html ─► assets/js/wasm-host.js ─► engines/mathix_app.wasm (Rust)
+                 │  ▲                        │
+                 │  └── une liste d'effets ◄─┘   « affiche ce HTML », « va chercher ce fichier », « enregistre ceci »
+                 ▼
+        public/data/*.json · localStorage · /api/sync
+```
+
+1. Le navigateur charge `wasm-host.js`, qui charge l'application Rust.
+2. Chaque clic, chaque adresse et chaque fichier reçu est envoyé au Rust. Il répond par une **liste d'effets** que
+   `wasm-host.js` exécute. Le HTML, les règles et les textes sont donc en Rust ; le JavaScript ne décide de rien.
+3. Les adresses sont dans le `#` : `#/eleve/<classe>`, puis `/revision/<chapitre>/<chemin du fichier>`,
+   `/quiz/<chapitre>/<chemin du fichier>` ou `/exercices/<chapitre>` (`router.rs`).
+4. Une fiche affichée est ensuite animée par `assets/js/express/runtime.js` (trous, solutions, figures).
+
+L'espace élève et la console sont **deux programmes séparés**, `mathix_app.wasm` et `mathix_admin.wasm`, compilés depuis
+le même code (`--features admin` pour le second). La construction échoue si du code de la console se retrouve chez l'élève.
+
+## Le trajet d'un contenu
+
+```text
+public/data/manifest.json              les classes proposées à l'élève
+  └─ classes/<classe>.json             ses chapitres, dans l'ordre
+       └─ <classe>/<chapitre>/manifest.json    ses fiches, quiz, exercices et figures
+            ├─ revisions/*.json   exercises/*.json   quiz/*.json
+            └─ figures/*.tikz
+```
+
+- Un fichier absent de ces listes n'est jamais affiché. Une classe absente de `manifest.json` est invisible, même si ses
+  chapitres existent (test `classes_declarees`).
+- `npm run build` recalcule dans ces listes ce qui se déduit des fichiers : nombre d'exercices et de questions, titres
+  des problèmes, figures déclarées. On ajoute l'entrée, on ne compte rien à la main. `npm run audit` signale les écarts.
+- Les problèmes de synthèse sont dans `<classe>/problemes/`, avec `index.json` pour liste.
+- Chaque fiche existe aussi en **page fixe**, sous `public/fiches/`, pour les moteurs de recherche. C'est la même mise en
+  page, produite par le même code Rust (`npm run build:fiches`).
+
+## Construire
+
+| Commande | Ce qu'elle refait |
+|---|---|
+| `npm run build:rust` | les moteurs `engines/*.wasm` et les pages fixes. À lancer après tout changement dans `engines/rust/` |
+| `npm run build:fiches` | les pages fixes seulement, après un changement de contenu |
+| `npm run build` | les fichiers de `assets/min/` et `vendor/mathix-tikz/`, les listes, les paquets hors ligne, puis les empreintes `?v=…` et la version de `sw.js` |
+| `node scripts/rewards-meta.mjs` | les points d'étude de chaque contenu |
+| `npm run build:vercel` | tout ce que fait `build`, puis le dossier `dist/` à mettre en ligne |
+
+L'ordre compte : le Rust d'abord, `npm run build` ensuite, car il calcule les empreintes des moteurs. Le numéro `TIKZ_V` de
+`engines/rust/mathix_frontend/src/views/express.rs` et celui de `engines/tikz/src/index.js` doivent être égaux.
+
+## En ligne
+
+- Vercel reconstruit le site à chaque envoi sur `main`, avec `node scripts/build.mjs --dist`. **Il ne compile pas le Rust** :
+  un moteur ou une page fixe oublié dans le commit reste à son ancienne version en ligne.
+- Après un envoi sur `main`, vérifier l'adresse publique : la version de `sw.js`, puis le contenu modifié sous
+  `/public/data/…`.
+- Les fichiers sont gardés hors ligne par le service worker. Les empreintes évitent de tout retélécharger ; elles sont
+  produites par `npm run build`, jamais à la main.
+
+### Les publications du Studio passent avant le dépôt
+
+Quand un contenu est modifié dans le Studio et publié, sa version est gardée en base sous le chemin du fichier
+(`overrides`). **Elle remplace le fichier du dépôt chez tous les élèves**, jusqu'à ce qu'elle soit retirée dans
+« Publications ». Un fichier corrigé et mis en ligne qui « ne change pas » a presque toujours cette cause. Le signaler au
+propriétaire : lui seul retire une publication.
+
+### La base de données, même en local
+
+Sans réglage, `npm start` **lit la base de production** : les publications du Studio s'y appliquent aussi. Il n'y écrit pas
+tant qu'aucune clé privée n'est fournie (`firestore.rules` refuse), sauf pour un élève qui se connecte avec Google. Pour
+travailler sans aucun lien avec la production :
+
+```bash
+FIREBASE_PROJECT_ID=' ' npm start
+```
+
+L'espace entre les apostrophes est voulu : une valeur vide reprendrait le projet par défaut. Ne jamais mettre une clé de
+production dans l'environnement local. Les tests coupent eux-mêmes ces accès et utilisent une fausse base.
+
+## Les écrans d'attente
+
+| Pièce | Rôle |
+|---|---|
+| `html.rs`, fonction `attente()` | le HTML : fond `.qm-papier`, icône `.qm-zellige`, verset, sept tesselles de la jauge |
+| `assets/css/qalam.css` | tout le dessin et les mouvements |
+| `assets/js/qalam-encre.js` | la calligraphie, tracée dans un fil séparé |
+| `assets/js/qalam.js` | la durée, la jauge, le passage d'un écran au suivant |
+| `assets/js/stage.js` | l'ouverture et l'attente des pages ; `express/runtime.js` pour une fiche |
+
+Règles voulues par le propriétaire, vérifiées par `ecrans_attente` et `styles` :
+
+- un écran visible reste **au moins 3,5 s** (`ATTENTE_MS`), et jusqu'à ce que la page soit vraiment prête ;
+- la jauge suit le chargement réel et ne recule jamais ;
+- le fond est celui de la plateforme, en clair comme en sombre. L'icône et le fond sont deux choses distinctes ;
+- seuls `transform` et `opacity` sont animés ; sans mouvement demandé par l'élève, l'image est fixe et complète.
+
+Les animations sans fin partent toutes de l'origine des temps (`startTime = 0`) : d'un écran au suivant, l'icône ne
+saute pas. Une boucle doit donc finir exactement comme elle commence.
+
+## Voir ce qu'on a fait
+
+**Une fiche ou une figure.** Les pages fixes s'ouvrent sans compte ni attente. Ce script photographie la fiche, puis
+chaque étape d'une figure. Le nom de la figure est son `ref` dans la fiche.
+
+<!-- extrait : voir -->
+```js
+// voir.mjs, à la racine, le temps d'un contrôle : node voir.mjs
+import { chromium } from 'playwright-core';
+import { createMathixServer } from './server/server.mjs';
+
+const fiche = '1ere-bac-sc-math/derivation/fiche-derivation-express', figure = 'secante';
+const serveur = createMathixServer().listen(0, '127.0.0.1');
+await new Promise((ok) => serveur.once('listening', ok));
+const navigateur = await chromium.launch({ channel: 'chrome' }); // ou { executablePath: '/chemin/vers/chromium' }
+const page = await navigateur.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+await page.goto(`http://127.0.0.1:${serveur.address().port}/fiches/${fiche}.html`);
+await page.screenshot({ path: '/tmp/fiche.png', fullPage: true });
+const carte = page.locator(`[data-fig="${figure}"]`);
+await carte.scrollIntoViewIfNeeded();
+await carte.locator('svg').first().waitFor();
+const etapes = carte.getByRole('button', { name: /Revoir l’étape/ });
+for (let k = 0; k < await etapes.count(); k++) {
+  await etapes.nth(k).click();
+  await page.waitForTimeout(400);
+  await carte.screenshot({ path: `/tmp/etape-${k + 1}.png` });
+}
+await navigateur.close();
+serveur.close();
+```
+
+Une figure `.tikz` modifiée se voit tout de suite ; un texte de la fiche demande `npm run build:fiches` d'abord. Avec
+`reducedMotion: 'reduce'`, l'image est celle de la fin de l'étape ; sans lui, on voit l'animation. Effacer le script après
+usage. Ici, regarder : rien ne se recouvre, rien n'est coupé, et l'image dit la même chose que la phrase.
+
+**Un quiz ou un exercice.** Ouvrir le site local, toucher « Accéder sans compte », puis aller à l'adresse. Sans compte, un
+seul chapitre par classe est ouvert : repartir d'un navigateur neuf pour en voir un autre. Compter 4 s par écran d'attente.
+
+**À regarder à chaque fois :** 390 px de large, puis ordinateur ; clair, puis sombre ; et l'arabe si un texte a changé.
+
+## Les tests, par sujet
+
+`npm test` les lance tous. Un seul : `node --test tests/<nom>.test.mjs`.
+
+| Sujet | Tests |
+|---|---|
+| format et titres des fiches, listes des classes | `revisions_conformes`, `titres_revisions`, `classes_declarees` |
+| programme officiel : chaque attendu a son paragraphe | `programme_officiel` |
+| figures : jamais à régler, toujours dessinables, assez simples | `figures_racontees`, `figures_tikz`, `diagrammes` |
+| exemples des guides | `guide_revision`, `atelier_guide`, `rasm` |
+| problèmes et examens | `problemes_1bac`, `examens_2bac_sc_ex`, `examens_2bac_sc_math`, `examens_themes` |
+| apparence et écrans d'attente | `styles`, `ecrans_attente`, `express_ui_motion` |
+| comptes et synchronisation, avec une fausse base | `comptes_firestore`, `sync_engine`, `sync_overrides`, `sync_parity`, `sync_revision_signals`, `sync_rewards_data`, `server/server.test.mjs` |
+| hors ligne et mises à jour | `sw_empreintes`, `sw_nudge`, `app_update`, `offline_packs_and_outbox` |
+| fichiers construits à jour, impression, tableau de bord | `build_integrity`, `print_range`, `dashboard_progress` |
+| moteur de figures | `engines/tikz/essais/*.test.mjs` |
+| tout le Rust | `npm run test:rust` |
+
+## Pièges déjà rencontrés
+
+| Ce qu'on voit | La cause | Que faire |
+|---|---|---|
+| un fichier corrigé ne change pas en ligne | une publication du Studio le remplace | le signaler au propriétaire |
+| une page Rust ne change pas en local | moteur non recompilé, ou empreintes non refaites | `npm run build:rust && npm run build` |
+| une fiche fixe garde l'ancien texte | pages fixes non refaites | `npm run build:fiches` |
+| une classe ou un exercice est introuvable | absent d'une liste | l'inscrire, puis `npm run audit` |
+| `"\to"` affiche « o » précédé d'un blanc | antislash simple dans le JSON | doubler : `"\\to"` |
+| une réponse d'élève disparaît | `id`, nom de trou ou `rang` changé | reprendre les anciens ; contrôler avec `--avant` |
+| un élément change toute la page de style | `:has()` posé sur `html` ou `body` | un attribut posé par le JavaScript ; `styles` le vérifie |
+| `npm run audit` refuse les récompenses | difficulté changée ou contenu ajouté | `node scripts/rewards-meta.mjs` |

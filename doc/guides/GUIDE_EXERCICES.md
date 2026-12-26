@@ -35,10 +35,11 @@ public/data/<classe>/<slug-chapitre>/
 ├── quiz/ …
 └── revisions/ …
 public/data/<classe>/pictures/   ← figures de la classe (§ 10)
-public/data/classes/<classe>.json ← "exerciseCount" de chaque chapitre
+public/data/<classe>/<chapitre>/figures/ ← figures TikZ du chapitre (§ 10.3)
+public/data/classes/<classe>.json ← "exerciseCount" de chaque chapitre (calculé)
 ```
 
-**Classes** : `tronc-commun-sc` · `1ere-bac-sc-ex` · `1ere-bac-sc-math` · `2eme-bac-sc-ex` · `2eme-bac-sc-math`.
+**Classes** : `1ere-annee-college` · `3eme-annee-college` · `tronc-commun-sc` · `1ere-bac-sc-ex` · `1ere-bac-sc-math` · `2eme-bac-sc-ex` · `2eme-bac-sc-math`.
 
 ```json
 {
@@ -55,7 +56,7 @@ public/data/classes/<classe>.json ← "exerciseCount" de chaque chapitre
 | L'`id` d'exercice est **unique dans le chapitre** et **ne change plus jamais**. | C'est la clé de progression de l'élève (auto-évaluation, historique, points de récompense). Renommer un id efface la progression. |
 | Tout fichier de `exercises/` figure dans le manifeste, et inversement. | Un fichier absent n'est jamais affiché. Un `path` mort fait disparaître l'exercice. |
 | Les exercices sont classés **du plus facile au plus difficile** : applications → perfectionnement → synthèse. | L'ordre du manifeste est l'ordre d'affichage. |
-| `exerciseCount` de `classes/<classe>.json` = nombre d'exercices du manifeste. | C'est le dénominateur de la progression (portfolio, liste des élèves). `npm run audit` le vérifie. |
+| `exerciseCount` de `classes/<classe>.json` = nombre d'exercices du manifeste. | C'est le dénominateur de la progression (portfolio, liste des élèves). `npm run build` le recalcule et `npm run audit` le vérifie : ne pas le modifier à la main. |
 
 **Nommage des nouveaux fichiers** : `ex_01.json`, `ex_02.json`… et `id` `ex-<slug>-01`. Les fichiers existants gardent leur `id` (`ex_01`, `ex-01`, `ch1-ex2`…) : ne pas les « normaliser ».
 
@@ -519,7 +520,7 @@ Notes : nombre d'indices avec `\method`/`\step`/`\tip`/`\conclusion` et nombre d
 ### Structure
 
 - [ ] Fichier dans `exercises/`, listé dans le manifeste, `id` identique des deux côtés, jamais renommé.
-- [ ] `exerciseCount` de la classe à jour ; exercices classés du plus facile au plus difficile.
+- [ ] Exercices classés du plus facile au plus difficile ; `npm run build` lancé (il met `exerciseCount` à jour).
 - [ ] `difficulty` = `facile`, `moyen` ou `difficile`.
 - [ ] Chaque partie de la source est un bloc `{ "type": "partie" }` **frère** des questions, sans sous-questions ; `title` seulement pour reprendre un libellé exact.
 - [ ] Après chaque partie, l'id de la première question (`p2q1` ou `q5`) donne la numérotation voulue.
@@ -533,6 +534,6 @@ Notes : nombre d'indices avec `\method`/`\step`/`\tip`/`\conclusion` et nombre d
 - [ ] Énoncé global dans `context`, énoncé de partie dans le bloc `partie`.
 - [ ] J'ai lu tout l'exercice avant d'écrire les indices. Chaque solution de la source est devenue un indice de 1 à 2 phrases, sans la réponse ni commande `\method`.
 - [ ] Aucun champ `correction`.
-- [ ] Toute figure de la source est dans `media`, recréée proprement (SVG de préférence), avec un `alt` précis et un `src` qui existe.
+- [ ] Toute figure de la source est dans `media`, recréée proprement (TikZ de préférence, § 10.3), avec un `alt` précis et un `src` qui existe. Une figure animée se raconte : ni curseur, ni bouton.
 - [ ] Formules en `$…$` / `$$…$$`, `\displaystyle` pour limites, intégrales, sommes et fractions en ligne, antislashs doublés dans le JSON.
 - [ ] `node scripts/check-exercises.mjs` : aucune erreur.

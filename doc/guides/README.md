@@ -13,7 +13,8 @@ structurer, et comment les vérifier avant de les publier. Ils servent aussi bie
 | [GUIDE_REVISION_EXPRESS.md](GUIDE_REVISION_EXPRESS.md) | Le détail des règles des fiches Express : titres (§ 5), paragraphes (§ 6), trous (§ 7), notations (§ 10), tableaux (§ 11), lexique et dictionnaire arabe (§ 13, annexe B) | trois relectures, aperçu sur téléphone |
 | **[Atelier.md](Atelier.md)** | Figures, formules et schémas : **commencer ici pour dessiner**. De l'idée à la figure, quelle figure pour quel chapitre, l'atelier panneau par panneau, TikZ, finition, liste de contrôle, travail avec un modèle d'IA | `npm test` (les exemples du guide y sont dessinés) |
 | [RASM.md](RASM.md) | Le langage Rasm : points, étapes, réglages, courbes, schémas, erreurs, référence complète | `node scripts/rasm.mjs figure.rasm --verifie` |
-| [GUIDE_FICHE_INTRO.md](GUIDE_FICHE_INTRO.md) | Blocs `intro` des fiches de révision (`revisions/*.json`) | relecture dans l'application |
+| [FORMAT_EXPRESS.md](FORMAT_EXPRESS.md) | Tous les champs d'une fiche Express, d'un problème et d'une figure : **la référence** | `node scripts/check-revision.mjs <fiche.json>` |
+| [GUIDE_FICHE_INTRO.md](GUIDE_FICHE_INTRO.md) | L'introduction d'une fiche (`accueil`) et l'ouverture d'une section | relecture dans l'application |
 | [GUIDE_FICHE_LEXIQUE.md](GUIDE_FICHE_LEXIQUE.md) | Lexique interactif français–arabe des fiches | relecture dans l'application |
 
 ## Règles communes
@@ -32,9 +33,10 @@ structurer, et comment les vérifier avant de les publier. Ils servent aussi bie
   doublé dans le JSON (`\\frac`, `\\lim`). Un antislash simple devant `t`, `n`,
   `f`, `r` ou `b` devient un caractère de contrôle (`"\to"` = tabulation + « o ») :
   les scripts de contrôle le refusent.
-- **Introductions en bloc `intro`.** Dans une fiche, l'introduction principale
-  (section sans titre, en tête) et l'introduction de chaque section (premier
-  bloc) sont des blocs `intro`, jamais des paragraphes `text` sans titre.
+- **Un seul format de fiche, l'express.** Les blocs de l'ancien format (`text`, `intro`, `definition`…) sont refusés
+  par les tests. L'introduction s'écrit dans `accueil`.
+- **Figures racontées.** Dans un cours, une figure s'explique toute seule, étape par étape ; elle n'a jamais de curseur
+  ni de bouton.
 - **Formules lisibles sur téléphone** : `\displaystyle` dans toute formule en
   ligne qui contient `\lim`, `\int`, `\sum`, `\prod` ou une fraction ; jamais
   dans un titre ni dans une formule centrée `$$…$$`.
@@ -43,9 +45,16 @@ structurer, et comment les vérifier avant de les publier. Ils servent aussi bie
 
 ## Après tout ajout ou modification
 
+Inscrire un fichier nouveau dans le `manifest.json` de son chapitre. Les nombres (exercices, questions) se recalculent seuls.
+
 ```bash
-node scripts/rewards-meta.mjs   # métadonnées de récompense (difficultés, points)
-npm run audit                    # manifestes, difficultés, récompenses, exercices, quiz, syntaxe
+npm run build:fiches && npm run build   # pages fixes, listes, fichiers construits
+node scripts/rewards-meta.mjs           # points d'étude
+npm run audit && npm test               # tous les contrôles
 ```
 
-Puis ouvrir le contenu dans l'application, sur téléphone et sur ordinateur.
+Puis ouvrir le contenu, sur téléphone et sur ordinateur :
+[comment photographier une fiche ou une figure](../ARCHITECTURE.md#voir-ce-quon-a-fait).
+
+`EXAMEN_DIDACTIQUE_COMPLEXES.md` est l'examen d'un chapitre, gardé comme exemple de relecture. `GUIDE_IMPRESSION_FORMULES_RUST.md`
+explique l'impression et l'ajustement des grandes formules, pour qui modifie le code.

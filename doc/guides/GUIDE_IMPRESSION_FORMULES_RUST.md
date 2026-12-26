@@ -1,10 +1,10 @@
 # Guide — Sélection d’exercices à l’impression & Formules mathématiques (JS/CSS + Rust/WASM)
 
-Ce guide résume les correctifs **actifs immédiatement dans le navigateur** (JS + CSS) ainsi que le code **Rust/WASM** déjà mis à jour et prêt à être compilé sur une machine disposant de la chaîne Rust (`cargo` / `wasm32-unknown-unknown`).
+Ce guide explique, pour qui modifie le code, comment fonctionnent l'impression d'une partie des exercices et l'ajustement des grandes formules, dans le navigateur (JS + CSS) et dans le moteur Rust.
 
 ---
 
-## 1. Ce qui fonctionne déjà en direct (sans recompiler Rust)
+## 1. Dans le navigateur (JS + CSS)
 
 ### Sélection d’exercices par plage texte (`1, 3, 5-7`)
 - **`assets/js/print-range.js`** : parseur pur `parseExerciseRange(raw, availableNums)`, formatage du barème français `formatPointsFr`, et calcul d’échelle des formules `computeFormulaFitRatio`.
@@ -26,9 +26,9 @@ Ce guide résume les correctifs **actifs immédiatement dans le navigateur** (JS
 
 ---
 
-## 2. Modifications déjà intégrées dans le moteur Rust
+## 2. Dans le moteur Rust
 
-- **`engines/rust/mathix_frontend/src/views/print.rs`** :
+- **`engines/rust/mathix_frontend/src/views/`** : l'état dans `print_state.rs`, la fenêtre de réglage dans `print_dialog.rs`, la page imprimée dans `print.rs`.
   - Ajout de `pub exercise_range: String` dans `PrintStudioState` et gestion de `"exerciseRange"` dans `apply_option`.
   - Ajout de `parse_exercise_range(&str, &[u64]) -> ExerciseRangeParse` (même grammaire que `assets/js/print-range.js` : virgules, points-virgules, espaces, tirets `-`/`–`/`—`, plages inversées, déduplication, détection des jetons invalides et numéros hors série).
   - Filtrage natif des exercices dans `render_print_surface` (incluant le recalcul du `Barème` et des sauts de page) et rendu natif du champ `data-opt="exerciseRange"` dans `render_print_modal_html`.
@@ -40,28 +40,19 @@ Ce guide résume les correctifs **actifs immédiatement dans le navigateur** (JS
 
 ---
 
-## 3. Commandes pour compiler et synchroniser Rust/WASM en local
-
-Prérequis sur votre poste : Rust (`rustup target add wasm32-unknown-unknown`) et `node >= 20`.
+## 3. Reconstruire après une modification
 
 ```bash
-# 1. Exécuter les tests unitaires Rust (incluant print::tests::parses_and_filters_exercise_ranges_cleanly)
 npm run test:rust
+```
 
-# 2. Recompiler les moteurs WASM (élève + admin)
-cargo build --release --manifest-path engines/rust/Cargo.toml \
-  -p mathix_frontend --target wasm32-unknown-unknown
-cp engines/rust/target/wasm32-unknown-unknown/release/mathix_frontend.wasm engines/mathix_app.wasm
+```bash
+npm run build:rust && npm run build
+```
 
-cargo build --release --manifest-path engines/rust/Cargo.toml \
-  -p mathix_frontend --features admin --target wasm32-unknown-unknown
-cp engines/rust/target/wasm32-unknown-unknown/release/mathix_frontend.wasm engines/mathix_admin.wasm
-
-# (Si votre dépôt principal contient scripts/build-rust.mjs, vous pouvez aussi exécuter :)
-# npm run build:rust
-
-# 3. Lancer la suite de tests Node (sélection d'exercices, formules, révision express, hors-ligne)
+```bash
 npm test
 ```
 
-> Pensez ensuite à mettre à jour le paramètre `?v=` de `mathix_app.wasm` / `mathix_admin.wasm` dans `index.html`, `admin/index.html` et `sw.js`. Une fois les binaires WASM recompilés, le champ `data-opt="exerciseRange"` est servi nativement par Rust et le repli JS de `wasm-host.js` s’efface automatiquement sans doublon.
+`npm run build` met à jour lui-même les `?v=…` de `index.html`, `admin/index.html` et `sw.js`. Les moteurs livrés contiennent
+déjà le champ `data-opt="exerciseRange"` : la version JavaScript de ce champ ne sert que de secours.

@@ -332,7 +332,8 @@ bloque sur la première ligne d'une solution, pas sur la formule.
 ### 7.2 Faut-il une figure ? Fixe ou animée ?
 
 1. La figure ne fait que répéter la formule ? **Pas de figure.**
-2. L'idée est une position, une forme, un rangement ? **Figure fixe.**
+2. L'idée est une position, une forme, un rangement ? Dans l'énoncé ou la correction d'une application : **figure fixe.**
+   Dans le cours : **figure racontée**, qui pose les objets un à un.
 3. L'idée est un changement : on glisse, on tourne, on s'approche, on range ? **Figure racontée.**
 4. Il faut plus de quatre étapes ? **Deux figures**, ou un cadre « Méthode ».
 
@@ -511,6 +512,24 @@ Chercher ici avant d'inventer. Les liens mènent à des figures déjà publiées
 - `alt` décrit la scène en une phrase ; `aspect` est la largeur divisée par la hauteur de `%! vue`.
 - Le bilan ne donne pas la réponse d'un trou placé plus bas.
 
+Puis **la regarder**, étape par étape, à 390 px de large : [le script est prêt](../ARCHITECTURE.md) (section « Voir ce qu'on a fait »). Les
+tests prouvent qu'une figure se dessine, jamais qu'elle est claire ni qu'elle est vraie.
+
+### 7.7 Pièges du moteur
+
+| Ce qu'on voit | La cause | Que faire |
+|---|---|---|
+| rien ne bouge à la première étape | dans la première étape, ce qui précède le premier `\|` est **l'état de départ**, pas un mouvement | `% etape {…} : a=0 \| a=1 1.2s` |
+| un objet est là trop tôt | sa variable n'est pas écrite avant son étape | une variable absente du départ vaut `0` : la lui faire garder jusqu'à son tour |
+| « Commande LaTeX inconnue : `\rouge` » | seuls `\bleu`, `\orange`, `\viol` et `\vrai` colorent un mot | prendre l'une des quatre |
+| « Commande LaTeX inconnue : `\ifdim` » | un texte n'a pas de condition | deux `\node` au même endroit, avec `opacity={\a>0}` et `opacity={\a<=0}` |
+| un nombre avec dix décimales | la variable est écrite telle quelle | `\num[precision=1]{\x}` |
+| des points et des textes énormes | `%! vue` est plus petite que 4 unités de large | agrandir le dessin : une unité de plus, ou `x=2cm` |
+| une étiquette coupée au bord | elle touche la limite de `%! vue` | garder au moins `0.5` de marge de chaque côté |
+| la page saute à l'arrivée du dessin | `recit` ou `aspect` manque dans la fiche | `"recit": true` et `aspect` = largeur ÷ hauteur de `%! vue` |
+| « figure trop chargée » dans les tests | plus de 80 tracés, 5 étapes, 6 mouvements par étape ou 16 mots par phrase | retirer ce qui ne sert pas l'idée, ou faire deux figures ; ne pas relever la limite |
+| la réponse d'un trou se lit sur la figure | la figure est placée avant le trou | placer le trou avant, ou le changer de mot |
+
 **Porte de sortie.** Chaque résultat vedette a son image, au moins deux exercices ont la leur, et aucune figure ne décore.
 
 ---
@@ -663,7 +682,7 @@ node scripts/manifests.mjs
 ```
 
 ```bash
-npm run build:fiches && npm run build
+npm run build:fiches && npm run build && node scripts/rewards-meta.mjs
 ```
 
 Tout le projet :

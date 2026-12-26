@@ -193,9 +193,9 @@ public/data/<classe>/<chapitre>/quiz/<chapitre>_quiz.json
      { "id": "quiz-<chapitre>-01", "path": "data/<classe>/<chapitre>/quiz/<chapitre>_quiz.json", "questionsCount": 22 }
    ]
    ```
-   Mettre aussi `"quizCount": 22` dans le manifeste du chapitre et dans l'entrée
-   du chapitre du manifeste de classe (`public/data/classes/<classe>.json`).
-   Le Studio le fait automatiquement quand le quiz y est publié.
+   Les nombres de questions (`questionsCount`, `quizCount`) sont ensuite
+   recalculés d'après les fichiers par `npm run build`, ici et dans le manifeste
+   de classe : ne pas les tenir à la main.
 2. Régénérer les métadonnées de récompense : `node scripts/rewards-meta.mjs`
    (l'audit échoue sinon).
 
@@ -448,8 +448,10 @@ question :
   est lu par les lecteurs d'écran.
 - **La figure se lit seule** : étiquettes mathématiques uniquement (`a`, `b`,
   `k`, `𝒞_f`), aucune annotation en mots.
-- Fichier SVG dans `quiz/figures/` du chapitre, fond transparent, texte en
-  police de l'application.
+- **Fichier** : de préférence une figure **TikZ** du chapitre
+  (`data/<classe>/<chapitre>/figures/q_<nom>.tikz`), avec son `aspect` (largeur ÷
+  hauteur de `%! vue`) ; sinon un SVG dans `quiz/figures/`, fond transparent, texte
+  en police de l'application. Jamais de curseur ni de bouton.
 - **`width` proportionnelle au `viewBox`** : deux figures de même échelle ont la
   même taille apparente.
 

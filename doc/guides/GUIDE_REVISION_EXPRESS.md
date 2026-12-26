@@ -1,15 +1,11 @@
 # GUIDE RÉVISION EXPRESS · version 3
 ### Analyser un chapitre en profondeur, puis le transformer en fiche de révision active en JSON
 
-> **Pour créer ou refaire une fiche, commencer par [GUIDE_REVISION_EXPRESS_V2.md](GUIDE_REVISION_EXPRESS_V2.md)** : la feuille de route, les figures, l'exemple complet au format actuel. Le présent guide garde le détail des règles ; ses blocs `text`, `cela_permet_de` et `\etape` sont ceux d'un format plus ancien, et la V2 donne leur équivalent.
+> **Pour créer ou refaire une fiche, commencer par [GUIDE_REVISION_EXPRESS_V2.md](GUIDE_REVISION_EXPRESS_V2.md).** Il donne la marche à suivre, les figures et un exemple complet. Le présent guide garde le **détail des règles de fond** : analyser la source, titrer, rédiger, choisir les trous, noter, traduire.
 >
-> **Statut.** Ce guide remplace la version 2 (`GUIDE_REVISION_EXPRESS_COMPLET.md`). Il reprend toutes ses règles techniques (JSON, trous, tableaux, figures, échappement) et y ajoute les rectifications demandées pendant la production des fiches de 2BAC PC / SVT : continuité, dérivation, suites, logarithmes, exponentielles, calcul intégral, dénombrement et probabilités. Le journal ci-dessous relie chaque rectification à la règle qui la met en œuvre.
+> **Attention au format.** Les règles ci-dessous ont été écrites pour des blocs `text`, `cela_permet_de` et `application` à un seul `content`. **Ces blocs sont refusés aujourd'hui.** Lire les règles, pas les exemples JSON : la [partie 4](#4-structure-json) donne l'écriture actuelle de chacun.
 >
-> **Adaptation à ce dépôt.** L'introduction principale de la fiche et l'introduction de chaque section s'écrivent en bloc **`intro`**, jamais en paragraphe `text` sans titre (§ 4, § 13.1). Le `text` sert uniquement aux résultats titrés. Les blocs `intro` sont rendus dans toutes les fiches, Express comprises ; voir aussi `GUIDE_FICHE_INTRO.md`.
->
-> **Légende.** **[v3]** signale une règle nouvelle ou modifiée par rapport à la version 2. **[À vérifier]** signale un point à confirmer dans l'application (liste au § 18). **[À valider]** signale une traduction à faire confirmer par un enseignant.
->
-> **Comment lire ce guide.** Les § 0 à 3 décrivent le **travail de pensée** : analyser, classer, planifier. Les § 4 à 15 décrivent **l'écriture**. Les § 16 et 17 décrivent **le contrôle et le compte rendu**. Une fiche faite sans le § 2 est une fiche recopiée : elle peut passer le linter et rester mauvaise.
+> **Légende.** **[v3]** ou **[v4]** : règle ajoutée ou modifiée à cette version. **[À valider]** : traduction à faire confirmer par un enseignant.
 
 ---
 
@@ -33,8 +29,8 @@
 | 14 | Traductions pédagogiques, termes du manuel marocain, jamais mot à mot | Traduire des expressions entières, jamais un morceau ni un mot à plusieurs sens | 13.4, 13.5, annexe B |
 | 15 | « Croissances comparées » n'existe pas dans le programme marocain | Liste du vocabulaire hors programme et de ses remplacements | 14.4 |
 | 16 | Relire au moins trois fois : langue, didactique, cohérence | Trois relectures obligatoires avec leurs grilles | 16.1 |
-| 17 | Un linter plus pédagogique | `lint_express.mjs` v2 : notations, paragraphes, puces, double relu, lexique | 16.2 |
-| 18 | Introduction principale et introductions de section en bloc `intro`, pas en paragraphe | Type `intro` obligatoire pour ouvrir la fiche (section sans titre) et chaque section ; plus de `text` sans titre | 4, 13.1 |
+| 17 | Un contrôle plus pédagogique | Notations, paragraphes, puces, double relu, lexique ; aujourd'hui `scripts/check-revision.mjs` | 16.2 |
+| 18 | Introduction de la fiche distincte du cours | Une situation, puis la question du chapitre ; aujourd'hui dans `accueil` | 13.1 |
 | 19 | Titres de section bilingues FR / AR (traduction arabe affichée de l'autre côté) | Champ facultatif `titleAr` sur chaque section (et `header`) : rendu côte à côte (français à gauche, arabe `dir="rtl"` à droite), avec isolation LTR des formules LaTeX inline | 4, 13.6 |
 | 20 | Corrections d'application découpées en étapes, décortiquées pour l'élève | Chaque correction est écrite en **2 à 5 étapes** `\etape{Titre}`, lues une à une dans la correction guidée ; méthode pour dégager les étapes et catalogue par type d'exercice | 9.2, 9.4, 9.5 |
 
@@ -48,7 +44,7 @@
 | 1 | Principes pédagogiques | Avant de concevoir |
 | 2 | **Analyser la source en profondeur** **[v3]** | Avant toute écriture |
 | 3 | Planifier la fiche | Avant d'écrire le JSON |
-| 4 | Structure JSON et fiche complète d'exemple | En rédigeant |
+| 4 | **Écrire ces règles au format actuel** | En rédigeant |
 | 5 | **Titres : ceux d'un manuel** **[v4]** | En rédigeant |
 | 6 | **Rédiger le paragraphe d'un résultat** **[v3]** | En rédigeant |
 | 7 | Choisir les trous | En rédigeant |
@@ -56,14 +52,14 @@
 | 9 | Applications : choix, difficulté, corrections | En rédigeant |
 | 10 | **Notations et formules** **[v3]** | En rédigeant, puis en relisant |
 | 11 | Tableaux : signes, variations, tableaux de référence | Dès qu'un tableau apparaît |
-| 12 | Figures et `src` | Dès qu'une figure est utile |
+| 12 | Figures : renvoi au guide V2 | Dès qu'une figure est utile |
 | 13 | Introduction et **lexique bilingue** **[v3]** | En rédigeant |
 | 14 | Style, vocabulaire, budgets, interdits | En rédigeant |
 | 15 | JSON, LaTeX et macros | Avant de livrer |
 | 16 | **Les trois relectures et les contrôles outillés** **[v3]** | Avant de livrer |
 | 17 | **Livrer et rendre compte** **[v3]** | À la fin |
-| 18 | Arbitrages, points à vérifier | En cas de doute |
-| A | Consigne réutilisable | Pour lancer une génération |
+| 18 | Arbitrages | En cas de doute |
+| A | Consigne réutilisable : renvoi au guide V2 | Pour lancer une génération |
 | B | Dictionnaire bilingue de référence | En écrivant le lexique |
 
 ---
@@ -76,14 +72,7 @@
 
 > **Question** → **Résultat à compléter** → **Cela permet de** *(si le résultat est une proposition ou un théorème)* → **Exercice d'application**
 
-**Quatre types de blocs, aucun autre :**
-
-| Type | Rôle | Visible ? |
-|:-----|:-----|:---------:|
-| `intro` | **Introduction principale** de la fiche (seule dans une section sans titre, en tête) et **introduction de section** (premier bloc de la section) : accroche, prérequis, annonce | oui |
-| `text` avec `title` | Un résultat : question visible, contenu masqué, trous révélables | non (au clic) |
-| `cela_permet_de` | Les situations d'exercice où sert la proposition qui précède | oui |
-| `application` | Un exemple de la source devenu exercice : énoncé, puis correction à compléter | énoncé oui, correction au clic |
+**Les blocs d'une fiche** sont `idee`, `cadre` et `application` (partie 4). Un résultat est une `idee`, « Cela permet de » est un `cadre`.
 
 **La séquence complète**
 
@@ -100,7 +89,7 @@
 | 9 | **Placer** tableaux et figures là où ils portent une information | 11, 12 |
 | 10 | **Composer** le lexique : expressions entières, traductions du manuel marocain | 13 |
 | 11 | **Relire trois fois** : langue, didactique, cohérence objective | 16.1 |
-| 12 | **Contrôler** : linter (0 erreur, 0 avertissement), KaTeX, aperçu sur téléphone, calculs refaits par machine | 16.2 à 16.4 |
+| 12 | **Contrôler** : `check-revision.mjs` (0 erreur), aperçu sur téléphone, calculs refaits par machine | 16.2 à 16.4 |
 | 13 | **Rendre compte** : choix, écarts à la source, points à valider | 17 |
 
 **Les dix erreurs qui coûtent le plus cher**
@@ -130,7 +119,7 @@ Chaque règle du guide découle d'un de ces neuf principes. En cas de situation 
 | 2 | **Masquer le décisif, pas le décor.** | Les trous portent sur l'hypothèse, la force de la conclusion, le sens, la formule clé (§ 7). |
 | 3 | **Un théorème sert à quelque chose dans un exercice.** | « Cela permet de » suit chaque proposition et nomme les situations d'exercice où elle sert (§ 8). Une définition n'en a pas besoin. |
 | 4 | **Appliquer aussitôt, avec une aide qui diminue.** | Une application suit le résultat. Les trous retirent l'aide là où le raisonnement se joue (§ 9). |
-| 5 | **Une notion par bloc, une idée par ligne.** **[v3]** | Un titre = une notion. Dans le paragraphe : `\par` entre deux idées, puces pour trois cas ou plus (§ 6). |
+| 5 | **Une notion par bloc, une idée par ligne.** **[v3]** | Un titre = une notion. Dans le bloc : un paragraphe par idée, puces pour trois cas ou plus (§ 6). |
 | 6 | **Chaque paragraphe se suffit à lui-même.** **[v3]** | Il nomme son objet dès la première phrase. Le titre donne le nom de la notion, il ne porte pas le contenu (§ 6.1). |
 | 7 | **Fidélité avant créativité.** Une fiche fausse est pire qu'une fiche courte. | Rien d'inventé. Ce qui manque est **proposé**, jamais inséré. Les coquilles sont corrigées **et signalées** (§ 2.6). |
 | 8 | **Respecter la progression.** **[v3]** | On ne s'appuie que sur ce que l'élève a déjà étudié (§ 2.5). |
@@ -303,8 +292,8 @@ On ne recopie jamais tel quel : la numérotation du manuel (« 1) », « a. »),
 
 | Niveau | Repère |
 |:-------|:-------|
-| Fiche | 3 à 6 sections, précédées d'une section sans titre qui porte l'introduction principale (`intro`) |
-| Section | 1 à 3 résultats, ouverts par une introduction `intro` de 1 à 2 phrases |
+| Fiche | 3 à 6 sections, précédées de l'introduction (`accueil`) |
+| Section | 1 à 3 résultats, ouverts si besoin par une `idee` sans titre de 1 à 2 phrases |
 | Résultat | 1 à 3 trous ; 2 à 4 compétences **s'il s'agit d'une proposition** ; 0 à 2 applications |
 | Tableaux dans les résultats | **3 au plus par chapitre** **[v3]** |
 | Lexique | **26 entrées au plus** **[v3]** |
@@ -337,157 +326,27 @@ La dernière ligne illustre deux règles : une méthode n'a pas de « Cela perme
 
 ## 4. Structure JSON
 
-### 4.1 Les champs
+La référence des champs est [FORMAT_EXPRESS.md](FORMAT_EXPRESS.md) ; une fiche entière, prête à copier, est dans le [guide V2, partie 11](GUIDE_REVISION_EXPRESS_V2.md#11-exemple-complet-avant-et-après).
 
-Un objet racine contient `header`, `lexique` (facultatif, § 13) et `sections`, dans cet ordre.
+| Quand ce guide dit… | On écrit aujourd'hui |
+|:--------------------|:---------------------|
+| introduction principale, bloc `intro` sans titre | `accueil.intro` et `accueil.portrait` ([guide](GUIDE_FICHE_INTRO.md)) |
+| introduction de section, bloc `intro` | une première `idee` sans `title`, si elle est utile |
+| un résultat, bloc `text` titré | `{ "type": "idee", "title": "…", "body": [ … ] }` |
+| une méthode, `text` avec `enumerate` | `{ "type": "cadre", "title": "Méthode : Résoudre…", "body": [ … ] }` |
+| `cela_permet_de` | `{ "type": "cadre", "title": "Cela permet de", "body": [ { "t": "ul", "items": [ … ] } ] }` |
+| `application`, énoncé dans `\qst{…}` | `{ "type": "application", "enonce": [ … ], "etapes": [ … ] }` |
+| `\etape{Titre}` dans la correction | une entrée de `etapes` : `{ "q": 1, "titre": "Développer", "body": [ … ] }` |
+| `\par` entre deux idées | deux éléments de `body` |
+| `\begin{itemize}`, `\begin{enumerate}` | `{ "t": "ul", "items": [ … ] }`, `{ "t": "ol", "items": [ … ] }` |
+| formule centrale, `\boxed{…}` | `{ "t": "eq", "text": "…", "encadre": true }` |
+| `align*` dans une correction | `{ "t": "calc", "rows": [ … ] }` |
+| tableau d'étude | `{ "t": "tkz", "src": "…" }` ; le contenu de la partie 11 ne change pas |
+| `\blank{réponse}` | `\blank[nom]{réponse}`, avec un nom unique dans la fiche |
+| `media` | `{ "t": "figure", … }` (partie 12) |
+| `category`, `uid`, `difficulty` | n'existent plus |
 
-| Élément | Champs | Règle |
-|:--------|:-------|:------|
-| En-tête | `title`, `titleAr` *(facultatif)*, `subtitle`, `context` | « Chapitre · Révision Express », titre arabe du chapitre, objectif de révision, niveau |
-| Introduction principale | `sections[0]` : `id`, `category`, `"title": ""`, `blocks` | Une seule section **sans titre**, en tête, qui ne contient qu'un bloc `type: "intro"` (§ 13.1) |
-| Section | `id`, `category`, `title`, `titleAr` *(facultatif)*, `blocks` | `category` vaut toujours `"course"` ; `titleAr` affiche la traduction arabe en vis-à-vis à droite (§ 13.6) |
-| Introduction de section | `type`, `content` | `type: "intro"`, **premier bloc** de la section, sans `title`, sans `media`, sans `\blank{}` |
-| Résultat | `uid`, `type`, `title`, `content` | `type: "text"`, titre de manuel (§ 5), contenu à compléter |
-| Usages | `type`, `content` | `type: "cela_permet_de"`, tableau de phrases, **seulement après une proposition** |
-| Application | `uid`, `type`, `difficulty`, `content` | `type: "application"`, difficulté entière de 1 à 5 |
-| Illustration | `media` dans le bloc concerné | § 12 |
-
-**Identifiants.** Gabarits : `<chapitre>-express-outil-01` pour les résultats, `<chapitre>-express-application-01` pour les applications, `<chapitre>-express-<sujet>` pour les sections. Uniques, lisibles, stables.
-
-**Pas de numérotation visuelle** dans les titres (`A.`, `1.`, « Partie I », « Théorème 2 »). Pas de bloc vide pour « espacer ».
-
-### 4.2 Ce que l'application fait toute seule
-
-Ne rien écrire de ce qui suit : c'est généré.
-
-- Pour un `text` **titré** : le titre centré, le bouton « Afficher / Masquer », le contenu masqué, des trous indépendants révélables.
-- Pour `cela_permet_de` : le badge « Cela permet de : » et de petites puces bleues.
-- Pour `application` : le badge « Exercice d'application », les étoiles de difficulté, la séparation énoncé / correction.
-- Les marqueurs de listes, le passage en une colonne sur téléphone, la traduction des boutons en arabe.
-- Pour chaque section pourvue d'un champ `titleAr` : l'alignement bilingue automatique en vis-à-vis (lettre + titre français à gauche, traduction arabe `dir="rtl"` à droite) et l'isolation LTR des formules LaTeX inline dans le titre arabe.
-
-Ne **jamais** ajouter `collapsed`, `expanded`, `showButton`, `answer`, `question`, ni HTML. Ne créer ni type, ni composant, ni propriété de configuration.
-
-### 4.3 Une fiche complète, de bout en bout
-
-Ce modèle (suites géométriques) applique toutes les règles v3 : une **introduction principale** et des **introductions de section** en bloc `intro`, une **définition sans** « Cela permet de », une **proposition avec** « Cela permet de » en gras, des paragraphes autonomes, une application qui n'utilise que ce qui précède, un lexique court.
-
-```json
-{
-  "header": {
-    "title": "Suites géométriques · Révision Express",
-    "titleAr": "المتتاليات الهندسية",
-    "subtitle": "Reconnaître une suite géométrique, exprimer son terme général et l'utiliser",
-    "context": "2BAC PC / SVT · Fiche de révision"
-  },
-  "lexique": [
-    {
-      "term": "Suite géométrique",
-      "arabic": "متتالية هندسية",
-      "category": "concept",
-      "definition": "Suite où l'on passe d'un terme au suivant en multipliant toujours par le même nombre $q$.",
-      "variants": ["suites géométriques"]
-    },
-    {
-      "term": "Terme général",
-      "arabic": "الحد العام",
-      "category": "concept",
-      "definition": "Expression de $u_n$ en fonction de $n$, qui donne directement n'importe quel terme."
-    },
-    {
-      "term": "Montrer que",
-      "arabic": "بيّن أن ؛ برهن أن",
-      "category": "consigne",
-      "definition": "Consigne qui demande une justification complète, pas seulement un résultat.",
-      "variants": ["montrons que", "démontrer que", "prouver que"]
-    }
-  ],
-  "sections": [
-    {
-      "id": "sg-express-intro",
-      "category": "course",
-      "title": "",
-      "blocks": [
-        {
-          "type": "intro",
-          "content": "Une suite géométrique décrit une grandeur qui est \\objectif{multipliée par le même nombre à chaque étape}, comme un capital placé à taux fixe. Cette fiche rappelle comment la reconnaître, comment calculer ses termes et comment s'en servir dans un exercice."
-        }
-      ]
-    },
-    {
-      "id": "sg-express-definition",
-      "category": "course",
-      "title": "Définition d'une suite géométrique",
-      "titleAr": "كيف نتعرّف على متتالية هندسية؟",
-      "blocks": [
-        {
-          "type": "intro",
-          "content": "Une suite géométrique se construit en multipliant toujours par le même nombre. Cette section rappelle comment la reconnaître."
-        },
-        {
-          "uid": "sg-express-outil-01",
-          "type": "text",
-          "title": "Suite géométrique et raison",
-          "content": "Une suite $(u_n)$ est géométrique quand on passe de chaque terme au suivant en multipliant par le même réel $q$, appelé \\blank{raison} :$$u_{n+1}=\\blank{q\\,u_n}\\quad\\text{pour tout }n\\in\\mathbb{N}$$"
-        },
-        {
-          "uid": "sg-express-application-01",
-          "type": "application",
-          "difficulty": 1,
-          "content": "\\qst{Soit $(u_n)$ la suite définie pour tout $n\\in\\mathbb{N}$ par $u_n=5\\times2^{n}$. Montrons que $(u_n)$ est géométrique.}\\par\\smallskip \\etape{Exprimer le terme suivant} Pour tout $n\\in\\mathbb{N}$ :$$u_{n+1}=5\\times2^{n+1}=\\blank{2\\,u_n}$$On passe donc d'un terme au suivant en multipliant toujours par le \\blank{même nombre}. \\etape{Conclure} Ainsi $(u_n)$ est géométrique, de raison $2$ et de premier terme $u_0=\\blank{5}$."
-        }
-      ]
-    },
-    {
-      "id": "sg-express-terme-general",
-      "category": "course",
-      "title": "Terme général d'une suite géométrique",
-      "titleAr": "كيف نحسب حدّاً من حدود متتالية هندسية؟",
-      "blocks": [
-        {
-          "type": "intro",
-          "content": "Le terme général donne directement n'importe quel terme de la suite. Cette section rappelle sa formule et ses usages."
-        },
-        {
-          "uid": "sg-express-outil-02",
-          "type": "text",
-          "title": "Expression de $u_n$ en fonction de $n$",
-          "content": "Soit $(u_n)$ une suite géométrique de raison $q$ et de premier terme $u_0$. Son terme général est, pour tout $n\\in\\mathbb{N}$ :$$u_n=\\blank{u_0\\,q^{n}}$$Plus généralement, pour tous entiers naturels $n$ et $p$, on a $u_n=u_p\\,q^{\\,\\blank{n-p}}$."
-        },
-        {
-          "type": "cela_permet_de",
-          "content": [
-            "Calculer un terme \\textbf{éloigné} sans calculer les termes précédents ;",
-            "Retrouver la \\textbf{raison} ou le premier terme à partir de deux termes connus ;",
-            "Passer d'une relation de récurrence à une \\textbf{formule explicite}."
-          ]
-        },
-        {
-          "uid": "sg-express-application-02",
-          "type": "application",
-          "difficulty": 1,
-          "content": "\\qst{Soit $(u_n)$ une suite géométrique de premier terme $u_0=3$ et de raison $q=2$. Calculons $u_5$.}\\par\\smallskip \\etape{Choisir la formule} On applique la formule du terme général $u_n=u_0\\,q^{n}$. \\etape{Calculer} \\begin{align*}u_5&=\\blank{u_0\\,q^{5}}\\\\&=3\\times2^{5}\\\\&=\\blank{96}.\\end{align*}"
-        },
-        {
-          "uid": "sg-express-application-03",
-          "type": "application",
-          "difficulty": 3,
-          "content": "\\qst{Une suite géométrique $(u_n)$ de raison $q>0$ vérifie $u_2=12$ et $u_4=48$. Déterminons $q$, puis $u_0$.}\\par\\smallskip \\etape{Calculer la raison} D'après la formule $u_n=u_p\\,q^{n-p}$ :\\begin{align*}u_4&=u_2\\,q^{\\blank{2}}\\\\48&=12\\,q^{2}\\\\q^{2}&=4.\\end{align*}Comme $q>0$, on retient $q=\\blank{2}$. \\etape{Calculer le premier terme} Comme $u_2=u_0\\,q^{2}$, on obtient $u_0=\\dfrac{12}{4}$. Ainsi $u_0=\\blank{3}$."
-        }
-      ]
-    }
-  ]
-}
-```
-
-**Ce que cet exemple illustre :**
-
-- L'introduction principale est une section **sans titre** qui ne contient qu'un bloc `intro` ; chaque section s'ouvre par son introduction `intro`, jamais par un `text` sans titre.
-- Le résultat 1 est une **définition** : il n'a **pas** de « Cela permet de ». L'application qui le suit n'utilise que la définition.
-- Le résultat 2 est une **proposition** : il a son « Cela permet de », avec un mot clé en gras par phrase et sans aucun chiffre.
-- Chaque paragraphe nomme son objet dès la première phrase (« Une suite $(u_n)$ est géométrique quand… », « Soit $(u_n)$ une suite géométrique… ») : il se comprend sans le titre.
-- L'application 1 a un **trou de raisonnement** (« le même nombre »). L'application 3 en a un aussi (« Comme $q>0$, on retient $q=\ldots$ »).
-- Aucune réponse de trou n'est visible ailleurs dans son bloc.
+**Pas de numérotation** dans les titres (`A.`, `1.`, « Partie I », « Théorème 2 ») : elle est automatique.
 
 ---
 
@@ -574,34 +433,31 @@ Le paragraphe masqué est ce que l'élève relit le plus souvent. Il doit être 
 
 **Le test.** Cacher le titre, lire le paragraphe à voix haute. Si la première phrase oblige à revenir au titre, la réécrire.
 
-### 6.2 Une idée par ligne : `\par` ou puces
+### 6.2 Une idée par ligne : paragraphe ou puces
 
 Un paragraphe qui enchaîne trois idées dans le même bloc de texte n'est pas lu : l'élève ne voit pas où une idée finit.
 
 | Le paragraphe contient… | Écriture | Exemple |
 |:------------------------|:---------|:--------|
 | **Une** idée | Une ou deux phrases, sans coupure | Définition simple |
-| **Deux** idées distinctes (un énoncé et une remarque, un énoncé et sa réciproque fausse) | Deux phrases séparées par `\par` | « Si $f$ est dérivable en $x_0$, alors $f$ est continue en $x_0$.\par La réciproque est fausse : … » |
-| **Trois cas ou plus** du même type (« si $f'\ge0$… », « si $f'\le0$… », « si $f'>0$ sauf… ») | Phrase d'introduction terminée par « : », puis `\par\smallskip` et `\begin{itemize}` | § 6.3 |
+| **Deux** idées distinctes (un énoncé et une remarque, un énoncé et sa réciproque fausse) | Deux paragraphes (deux éléments de `body`) | « Si $f$ est dérivable en $x_0$, alors $f$ est continue en $x_0$.\par La réciproque est fausse : … » |
+| **Trois cas ou plus** du même type (« si $f'\ge0$… », « si $f'\le0$… », « si $f'>0$ sauf… ») | Phrase d'introduction terminée par « : », puis une liste `ul` | § 6.3 |
 | Des **étapes ordonnées** | Méthode en `\begin{enumerate}` (§ 9.7) | Étude d'une suite récurrente |
 | Une **formule centrale** | Phrase qui l'annonce, puis `$$…$$` | Terme général |
 
-**Repères mesurables** (le linter les vérifie, § 16.2) :
+**Repères mesurables** :
 
 - trois phrases commençant par « Si » dans le même paragraphe : passer en puces ;
-- quatre phrases ou plus dans un même paragraphe : couper par `\par` ou par des puces ;
-- une liste de moins de trois puces : écrire des phrases séparées par `\par`.
+- quatre phrases ou plus dans un même paragraphe : couper en paragraphes ou en puces ;
+- une liste de moins de trois puces : écrire des phrases, une par élément de `body`.
 
 ### 6.3 Écrire une liste à puces correcte
 
-```
-Phrase d'introduction qui dit ce que la liste contient :\par\smallskip\begin{itemize}\item premier cas ;\item deuxième cas ;\item troisième cas.\end{itemize}
-```
+Une phrase d'introduction, puis un élément `ul` : `"body": ["Phrase qui dit ce que la liste contient :", { "t": "ul", "items": ["premier cas ;", "deuxième cas ;", "troisième cas."] }]`.
 
 | Règle | Pourquoi |
 |:------|:---------|
 | La phrase d'introduction nomme le contenu de la liste et se termine par « : » | Sans elle, la liste n'a pas de sujet |
-| `\par\smallskip` juste avant `\begin{itemize}` | Espace régulier avant la liste |
 | **3 puces au moins** | Deux idées s'écrivent en deux phrases |
 | Chaque puce est un **fragment parallèle** : même construction grammaticale | Elles se comparent d'un coup d'œil |
 | Puce en minuscule, « ; » à la fin, « . » à la dernière | Une seule phrase découpée |
@@ -623,18 +479,26 @@ En JSON :
 
 ```json
 {
-  "uid": "deriv-express-outil-14",
-  "type": "text",
+  "type": "idee",
   "title": "Axe de symétrie et centre de symétrie",
-  "content": "Soient $a$ et $b$ deux réels. Pour prouver une symétrie de $\\mathcal{C}_f$ :\\par\\smallskip\\begin{itemize}\\item on vérifie d'abord que, pour tout $x\\in D_f$, $2a-x\\in D_f$ ;\\item la droite d'équation $x=a$ est un axe de symétrie de $\\mathcal{C}_f$ si, pour tout $x\\in D_f$, $\\blank{f(2a-x)=f(x)}$ ;\\item le point $\\Omega(a;b)$ est un centre de symétrie de $\\mathcal{C}_f$ si, pour tout $x\\in D_f$, $f(2a-x)+f(x)=\\blank{2b}$.\\end{itemize}"
+  "body": [
+    "Soient $a$ et $b$ deux réels. Pour prouver une symétrie de $\\mathcal{C}_f$ :",
+    { "t": "ul", "items": [
+      "on vérifie d'abord que, pour tout $x\\in D_f$, $2a-x\\in D_f$ ;",
+      "la droite d'équation $x=a$ est un axe de symétrie de $\\mathcal{C}_f$ si, pour tout $x\\in D_f$, $\\blank[sym1]{f(2a-x)=f(x)}$ ;",
+      "le point $\\Omega(a;b)$ est un centre de symétrie de $\\mathcal{C}_f$ si, pour tout $x\\in D_f$, $f(2a-x)+f(x)=\\blank[sym2]{2b}$."
+    ] }
+  ]
 }
 ```
 
 ### 6.4 Remarques et pièges dans le paragraphe
 
-Une remarque courte du manuel (« Attention : … », « La réciproque est fausse ») ne crée pas de bloc. Elle devient une **dernière phrase** du résultat concerné, après `\par` :
+Une remarque courte du manuel (« Attention : … », « La réciproque est fausse ») ne crée pas de bloc. Elle devient une **dernière phrase** du résultat concerné, dans son propre paragraphe :
 
-> Deux événements $A$ et $B$ sont indépendants si et seulement si $P(A\cap B)=P(A)\times P(B)$.\par Attention : indépendants ne veut pas dire incompatibles.
+> Deux événements $A$ et $B$ sont indépendants si et seulement si $P(A\cap B)=P(A)\times P(B)$.
+>
+> Attention : indépendants ne veut pas dire incompatibles.
 
 Un piège important, qui mérite sa propre question, devient un résultat de la famille « distinction » (§ 5.2).
 
@@ -646,16 +510,18 @@ Pas de `\textbf{}` dans le paragraphe d'un résultat : les trous portent déjà 
 
 ## 7. Choisir les trous
 
-Un trou demande un **rappel utile**, pas un mot caché au hasard. Les `\blank{}` sont autorisés dans les **résultats** et dans les **applications**. Ils sont **interdits** dans les titres, dans `cela_permet_de`, dans les blocs `intro` et dans les définitions du lexique.
+Un trou demande un **rappel utile**, pas un mot caché au hasard. Les `\blank{}` sont autorisés dans les **résultats** et dans les **applications**. Ils sont **interdits** dans les titres, dans « Cela permet de », dans l'introduction et dans les définitions du lexique.
 
 ### 7.1 Syntaxe
+
+Un trou porte un **nom unique dans la fiche** : `\blank[s1]{réponse}`. Il sert à retrouver la réponse de l'élève ; il ne change plus une fois la fiche en ligne. Le tableau l'omet pour rester lisible.
 
 | Le trou est écrit… | Argument attendu | Correct | Interdit |
 |:-------------------|:-----------------|:--------|:---------|
 | dans le texte (hors maths) | Texte libre, maths avec leurs `$` | `\blank{raison}` · `\blank{continue sur $\mathbb{R}$}` | `\blank{}` vide |
 | dans une formule `$...$` | **Maths seulement**, sans `$` | `$\blank{f(a)}$` | `$\blank{continue sur $\mathbb{R}$}$` |
 | un mot français **dans** une formule | `\text{...}` | `$\blank{\text{continue}}$` | `$\blank{continue}$` (italique mathématique) |
-| dans une cellule de tableau | Maths, macro admise | `\blank{\plus}` · `\blank{f(\alpha)}` | `& $\blank{2}$ &` |
+| dans une cellule de `table` | Texte, maths avec leurs `$` | `\blank{un}` · `$\blank{2}$` | un trou dans un `tkz` |
 | dans une formule encadrée | Admis et cliquable | `\boxed{\lim_{x\to a}f(x)=\blank{f(a)}}` | n/a |
 
 La réponse est **dans** `\blank{...}`. Ce n'est ni un champ de saisie corrigé, ni une protection des réponses contre la lecture du JSON.
@@ -720,11 +586,13 @@ Dans un **résultat**, viser les priorités 1 à 5. Les priorités 6 et 7 appart
 | « Si cette différence est positive, la suite est \blank{croissante}… la suite est décroissante » | « …la suite décroît » |
 | « f est \blank{continue}… f est continue » | Trouer l'hypothèse une seule fois |
 
-Le linter signale les fuites les plus visibles dans les résultats (§ 16.2) ; la relecture fait le reste.
+`check-revision.mjs` signale les fuites les plus visibles (§ 16.2) ; la relecture fait le reste.
 
 ---
 
 ## 8. « Cela permet de » **[v3]**
+
+> Aujourd'hui, c'est un `cadre` intitulé « Cela permet de », avec une liste. Les règles de choix et de rédaction restent les mêmes.
 
 Ce bloc répond à une seule question de l'élève : **« Dans quels exercices vais-je me servir de cette proposition ? »** Il ne résume pas le résultat, il ne le démontre pas, il ne donne pas d'exemple : il nomme des **situations d'exercice**.
 
@@ -798,6 +666,8 @@ Chaque phrase décrit **une famille de questions d'exercice** que la proposition
 
 ## 9. Applications : choix, difficulté, corrections
 
+> Aujourd'hui, l'énoncé va dans `enonce` et chaque `\etape{Titre}` devient une entrée de `etapes`. L'échelle de difficulté sert à ordonner les applications ; elle ne s'écrit plus dans la fiche.
+
 ### 9.1 Choisir les exemples et les ordonner **[v3]**
 
 - **Tout exemple de la source devient une `application`**, placée après le résultat qu'il exerce. **Aucune donnée n'est inventée.** Les coquilles sont corrigées et signalées (§ 2.6).
@@ -807,15 +677,12 @@ Chaque phrase décrit **une famille de questions d'exercice** que la proposition
 - **N'utiliser que ce qui précède** : aucune application ne s'appuie sur un résultat placé plus loin dans la fiche ou dans un chapitre suivant.
 - Verbes de l'énoncé, ceux du BAC : « Montrons que », « Vérifions que », « Déterminons », « Calculons », « Déduisons-en ».
 
-### 9.2 Structure du `content`
+### 9.2 Structure d'une application
 
-1. Un **énoncé complet** dans `\qst{...}` : contexte, données, consigne.
-2. Une séparation `\par\smallskip`.
-3. Une **résolution découpée en 2 à 5 étapes**, chacune ouverte par `\etape{Titre}`, avec des trous ciblés et une **dernière étape qui conclut** (§ 9.5).
+1. `enonce` : un **énoncé complet**, avec le contexte, les données et la consigne.
+2. `etapes` : une **résolution découpée en 2 à 5 étapes**, chacune avec son `titre` et son `body`, des trous ciblés et une **dernière étape qui conclut** (§ 9.5). `q` donne le numéro de la question traitée.
 
-`\qst{...}` est structurel : ne pas écrire « Question : », « Réponse : » ou « Correction : ».
-
-**Ce que voit l'élève.** Un clic sur l'icône de correction ouvre la **correction guidée** : une seule étape à l'écran, les précédentes restent visibles en retrait, une barre de progression et deux boutons (← →, ✓ à la fin) ; le reste de la fiche s'atténue. Le **titre d'étape n'est pas affiché** : il sert à l'auteur pour penser le découpage et aux lecteurs d'écran. Chaque étape doit donc **se comprendre seule**, sans son titre.
+Ne pas écrire « Question : », « Réponse : » ou « Correction : ». La solution s'ouvre d'un seul tenant : **un trou ne doit pas avoir sa réponse écrite à la ligne suivante**.
 
 ### 9.3 L'échelle de difficulté
 
@@ -834,8 +701,8 @@ Si la source ne donne aucun indice de niveau, choisir `3`. Ne jamais omettre `di
 | # | Règle |
 |:-:|:------|
 | 1 | **Une idée par ligne** : un calcul, ou une phrase |
-| 2 | `\etape{Titre}` ouvre chaque **étape** ; `\par` sépare deux **lignes** d'une même étape |
-| 3 | **Titre d'étape = un verbe à l'infinitif + son objet**, 2 à 5 mots, **sans formule** : `\etape{Calculer le discriminant}`, pas `\etape{Calcul de $\Delta$}` |
+| 2 | Une entrée de `etapes` par **étape** ; un élément de `body` par **ligne** d'une même étape |
+| 3 | **Titre d'étape = un verbe à l'infinitif + son objet**, 2 à 5 mots, **sans formule** : « Calculer le discriminant », pas « Calcul de $\Delta$ » |
 | 4 | **Première phrase de l'étape autonome** : elle dit ce qu'on fait (« On regroupe les termes en $z$… »), car le titre n'est pas affiché |
 | 5 | **Ouvrir par un connecteur** : *Or*, *Donc*, *D'où*, *Comme*, *D'après* |
 | 6 | **Ne rien sauter**, même l'« évident » |
@@ -843,12 +710,12 @@ Si la source ne donne aucun indice de niveau, choisir `3`. Ne jamais omettre `di
 | 8 | **[v3] Écrire les limites avec `\lim`**, jamais avec une flèche (§ 10.2) |
 | 9 | Aucun commentaire méta : « comme prévu », « évidemment » |
 
-**Interdits.** `Étape 1 :` ou `Conclusion :` écrits dans le texte (le découpage vient de `\etape`), `\textbf{…:}` pour nommer une étape, `\begin{enumerate}` dans une correction découpée en étapes, `D.A.`, le tiret long, `$\Rightarrow$` pour dire *donc*, les coches. `\boxed{}` avec parcimonie : un seul résultat central par application.
+**Interdits.** `Étape 1 :` ou `Conclusion :` écrits dans le texte (le découpage vient de `etapes`), `\textbf{…:}` pour nommer une étape, `\begin{enumerate}` dans une correction découpée en étapes, `D.A.`, le tiret long, `$\Rightarrow$` pour dire *donc*, les coches. `\boxed{}` avec parcimonie : un seul résultat central par application.
 
 | Situation | Écriture |
 |:----------|:---------|
-| Deux calculs successifs, même raisonnement | `\par` dans la même étape |
-| Changement d'étape | `\etape{Titre}` |
+| Deux calculs successifs, même raisonnement | deux éléments du même `body` |
+| Changement d'étape | une nouvelle entrée de `etapes` |
 | Calculs en chaîne | `\begin{align*}...&=...\\&=...\end{align*}` dans une étape |
 
 ### 9.5 Découper la correction en étapes : dégager, décortiquer **[v3]**
@@ -873,7 +740,6 @@ Une étape est **une décision** de l'élève : choisir un outil, traduire une c
 | 3 | Plusieurs questions dans l'énoncé : titre préfixé `Question 1 · …`, `Question 2 · …` ; chaque question a **au moins une** étape ; total toujours ≤ 5 |
 | 4 | Une remarque utile (valeur interdite, cas particulier $M=A$) forme sa propre étape **au début**, pas en fin de correction |
 | 5 | Ajouter une étape « Conclure et vérifier » quand une vérification courte existe (remplacer dans l'énoncé, recalculer un module) |
-| 6 | `\etape{…}` s'écrit **hors formule** et **hors accolades** : jamais dans `$…$`, `\textbf{…}` ou `\qst{…}` |
 
 **Catalogue d'étapes par type d'exercice** (nombres complexes ; adapter les titres au chapitre) :
 
@@ -905,29 +771,42 @@ Après : \etape{Traduire l'égalité} Deux complexes sont égaux si et seulement
 
 **Contrôle.** Lire seulement les titres d'étapes : ils doivent former **le plan de résolution** que l'élève pourrait réciter (« discriminant, racines, factorisation »). Puis lire chaque étape sans son titre : elle doit rester claire.
 
-### 9.6 Plusieurs questions courtes : les colonnes
+### 9.6 Plusieurs questions courtes
 
-Pour un énoncé qui aligne **2 à 4 questions courtes et indépendantes**, encadrer la liste par `\begin{columns}...\end{columns}`. Chaque question tient sur 1 à 2 lignes. **Jamais dans la correction**, **aucun trou dans l'énoncé en colonnes**.
+Un énoncé peut aligner **2 à 4 questions courtes et indépendantes** dans une liste `ol` ; chaque étape dit alors à quelle question elle répond, avec `q`.
 
 ```json
 {
-  "uid": "etude-express-application-04",
   "type": "application",
-  "difficulty": 2,
-  "content": "\\qst{Soit $f(x)=x^{2}-4x+3$.\\begin{columns}\\begin{enumerate}\\item Calculer $f(0)$.\\item Résoudre $f(x)=0$.\\item Déterminer $f'(x)$.\\end{enumerate}\\end{columns}}\\par\\smallskip \\etape{Question 1 · Calculer f(0)} On remplace $x$ par $0$ : $f(0)=\\blank{3}$. \\etape{Question 2 · Factoriser} On factorise : $x^{2}-4x+3=\\blank{(x-1)(x-3)}$, donc les solutions sont $1$ et $3$. \\etape{Question 3 · Dériver} On dérive terme à terme : $f'(x)=\\blank{2x-4}$."
+  "enonce": [
+    "Soit $f(x)=x^{2}-4x+3$.",
+    { "t": "ol", "items": ["Calculer $f(0)$.", "Résoudre $f(x)=0$.", "Déterminer $f'(x)$."] }
+  ],
+  "etapes": [
+    { "q": 1, "titre": "Remplacer", "body": ["On remplace $x$ par $0$ : $f(0)=\\blank[q1]{3}$."] },
+    { "q": 2, "titre": "Factoriser", "body": ["On factorise : $x^{2}-4x+3=\\blank[q2]{(x-1)(x-3)}$, donc les solutions sont $1$ et $3$."] },
+    { "q": 3, "titre": "Dériver", "body": ["On dérive terme à terme : $f'(x)=\\blank[q3]{2x-4}$."] }
+  ]
 }
 ```
 
-### 9.7 Méthodes : un résultat à étapes
+### 9.7 Méthodes
 
-Une méthode est un **résultat titré** par un verbe à l'infinitif (« Étudier une suite récurrente ») dont le contenu est une phrase d'introduction autonome suivie d'un `\begin{enumerate}` de **3 à 5 étapes**, chacune commençant par un **infinitif** et tenant en **22 mots au plus**. Les trous portent sur l'étape décisive ou le critère. Pas d'exemple chiffré. **Pas de « Cela permet de »** après une méthode.
+Une méthode est un `cadre` titré « Méthode : », puis un verbe à l'infinitif. Elle tient en une phrase d'introduction et **3 à 5 étapes**, chacune commençant par un **infinitif** et tenant en **22 mots au plus**. Les trous portent sur l'étape décisive ou le critère. Pas d'exemple chiffré. **Pas de « Cela permet de »** après une méthode.
 
 ```json
 {
-  "uid": "suites-express-outil-14",
-  "type": "text",
-  "title": "Étudier une suite récurrente $u_{n+1}=f(u_n)$",
-  "content": "Pour étudier une suite définie par $u_{n+1}=f(u_n)$ sur un intervalle $I$ :\\begin{enumerate}\\item Calculer $u_1$ et $u_2$ pour deviner le comportement.\\item Montrer par récurrence que $u_n$ reste dans un intervalle \\blank{stable}.\\item Étudier le signe de $\\blank{u_{n+1}-u_n}$ pour obtenir le sens de variation.\\item Si la suite converge et si $f$ est continue, montrer que la limite $\\ell$ vérifie $\\blank{f(\\ell)=\\ell}$.\\end{enumerate}"
+  "type": "cadre",
+  "title": "Méthode : Étudier une suite récurrente $u_{n+1}=f(u_n)$",
+  "body": [
+    "Sur un intervalle $I$ :",
+    { "t": "ol", "items": [
+      "Calculer $u_1$ et $u_2$ pour deviner le comportement.",
+      "Montrer par récurrence que $u_n$ reste dans un intervalle \\blank[m1]{stable}.",
+      "Étudier le signe de $\\blank[m2]{u_{n+1}-u_n}$ pour obtenir le sens de variation.",
+      "Si la suite converge et si $f$ est continue, montrer que la limite $\\ell$ vérifie $\\blank[m3]{f(\\ell)=\\ell}$."
+    ] }
+  ]
 }
 ```
 
@@ -946,8 +825,6 @@ Une formule fausse ou mal écrite apprend une erreur. Cette section rassemble le
 | `\lim u_n=\ell` | `\displaystyle\lim_{n\to+\infty}u_n=\ell` |
 | `\lim_{b^{-}}f` | `\displaystyle\lim_{x\to b^{-}}f(x)` |
 | `\lim f(x)` (sans indice) | `\displaystyle\lim_{x\to a}f(x)` |
-
-Le linter refuse (erreur) toute limite sans « variable `\to` valeur ».
 
 ### 10.2 Jamais de limite écrite avec une flèche
 
@@ -997,7 +874,7 @@ Pour chaque formule de la fiche, trois questions :
 
 ## 11. Tableaux : signes, variations, tableaux de référence
 
-KaTeX n'a pas `tkz-tab`. La qualité repose sur le bon **squelette** `\begin{array}`, les **macros dédiées** et l'espacement par `\tvstrut` / `\tsstrut`.
+Un tableau d'étude s'écrit en `\begin{array}` dans un élément `tkz` : le moteur le redessine comme `tkz-tab`, avec les hauteurs, les flèches et les couleurs. Un tableau de référence est un élément `table`.
 
 ### 11.1 Les deux familles de tableaux **[v3]**
 
@@ -1024,224 +901,85 @@ Avec `n` valeurs remarquables, le tableau a **`2n + 3` colonnes de contenu** : d
 | 3 | 9 | trop large : scinder |
 
 - **Ligne de `x`** : bornes et valeurs remarquables, intervalles vides.
-- **Ligne de signe** : `\plus`, `\moins` **entre** les valeurs, `\zero` **sur** une racine.
+- **Ligne de signe** : `+`, `-` **entre** les valeurs, `0` **sur** une racine.
 - **Ligne de $f$** : valeurs aux bornes et aux valeurs remarquables, flèches **entre** deux valeurs.
 
-### 11.3 Les macros
+### 11.3 Écrire un tableau d'étude
 
-| Macro | Rendu | Usage |
-|:------|:------|:------|
-| `\minf` · `\pinf` | $-\infty$ · $+\infty$ | Bornes |
-| `\plus` · `\moins` | **+** vert · **−** rouge | Signes |
-| `\zero` | **0** bleu barré | Racine |
-| `\dbar` | ‖ rouge | Valeur interdite |
-| `\fleup` · `\fledown` | ↗ vert · ↘ rouge | Croissance, décroissance |
-| `\tvstrut` · `\tsstrut` | Hauteur 2,6 em · 1,7 em | Ligne de variations · ligne de signes ou ligne à fractions |
-
-### 11.4 Tableaux de référence : modèles **[v3]**
-
-**Dérivées des fonctions de référence** (3 colonnes, intitulés en mots) :
+Une ligne de variations prend **trois lignes** du `array` : les valeurs du haut, les flèches avec le nom de la fonction, les valeurs du bas.
 
 ```json
-{
-  "uid": "deriv-express-outil-18",
-  "type": "text",
-  "title": "Dérivées des fonctions usuelles",
-  "content": "Le tableau donne la dérivée de chaque fonction de référence, sur l'intervalle où elle est dérivable :$$\\begin{array}{|c|c|c|}\\hline f(x)&f'(x)&\\text{Intervalle}\\\\\\hline k&0&\\mathbb{R}\\\\\\hline x^{n}&\\blank{n\\,x^{n-1}}&\\mathbb{R}\\\\\\hline\\tsstrut\\dfrac{1}{x}&-\\dfrac{1}{x^{2}}&]0;+\\infty[\\text{ ou }]-\\infty;0[\\\\\\hline\\tsstrut\\sqrt{x}&\\blank{\\dfrac{1}{2\\sqrt{x}}}&]0;+\\infty[\\\\\\hline\\sin x&\\cos x&\\mathbb{R}\\\\\\hline\\cos x&\\blank{-\\sin x}&\\mathbb{R}\\\\\\hline\\end{array}$$"
-}
+{ "t": "tkz", "src": "\\begin{array}{|c|ccccccc|} \\hline x & -\\infty &  & -1 &  & 1 &  & +\\infty \\\\ \\hline f^{\\prime}(x) &  & + & 0 & - & 0 & + &  \\\\ \\hline  &  &  & 4 &  &  &  & +\\infty \\\\ f &  & \\nearrow &  & \\searrow &  & \\nearrow &  \\\\  & -\\infty &  &  &  & 0 &  &  \\\\ \\hline \\end{array}" }
 ```
 
-**Tableau trop large : restructurer.** Erreur réelle : le tableau « image d'un intervalle » avec une colonne par sens de variation et des limites en `\displaystyle` dépassait la largeur d'un téléphone. Solution : **une ligne par cas** (intervalle, sens, image), et une phrase pour la règle des bornes exclues.
+| Signe | Écriture |
+|:------|:---------|
+| racine | `0`, dans la colonne de la valeur |
+| signe | `+` ou `-`, dans la colonne de l'intervalle |
+| flèches | `\nearrow`, `\searrow`, dans la colonne de l'intervalle |
+| valeur interdite | `\|\|`, dans la colonne de la valeur, sur chaque ligne |
+| limites de part et d'autre d'une valeur interdite | `-\infty \|\|` sur la ligne du bas et `\|\| +\infty` sur la ligne du haut |
 
 ```json
-{
-  "uid": "cont-express-outil-10",
-  "type": "text",
-  "title": "Image d'un intervalle par une fonction strictement monotone",
-  "content": "Soit $f$ continue et strictement monotone sur $I$. On lit $f(I)$ aux bornes de $I$ :$$\\begin{array}{|c|c|c|}\\hline I&f&f(I)\\\\\\hline {}[a;b]&\\text{croissante}&[f(a);f(b)]\\\\\\hline {}[a;b]&\\text{décroissante}&\\blank{[f(b);f(a)]}\\\\\\hline ]a;b[&\\text{croissante}&\\left]\\displaystyle\\lim_{x\\to a^{+}}f(x);\\displaystyle\\lim_{x\\to b^{-}}f(x)\\right[\\\\\\hline ]a;b[&\\text{décroissante}&\\blank{\\left]\\displaystyle\\lim_{x\\to b^{-}}f(x);\\displaystyle\\lim_{x\\to a^{+}}f(x)\\right[}\\\\\\hline\\end{array}$$Si une borne est exclue, on prend la limite : $\\displaystyle\\lim_{x\\to b^{-}}f(x)$ au lieu de $f(b)$."
-}
+{ "t": "tkz", "src": "\\begin{array}{|c|ccccc|} \\hline x & -\\infty &  & 1 &  & +\\infty \\\\ \\hline f^{\\prime}(x) &  & - & || & - &  \\\\ \\hline  & 2 &  & || +\\infty &  &  \\\\ f &  & \\searrow & || & \\searrow &  \\\\  &  &  & -\\infty || &  & 2 \\\\ \\hline \\end{array}" }
 ```
 
-Les lignes qui commencent par `[` s'écrivent `\\ {}[a;b]` (sinon `[a;b]` est lu comme un espacement de ligne).
+### 11.4 Écrire un tableau de référence
 
-### 11.5 Règles d'écriture
+```json
+{ "t": "table", "head": ["On trouve", "Points communs", "La droite est"],
+  "rows": [["une valeur de $t$", "\\blank[c18]{un}", "sécante au plan"],
+           ["$0=5$, impossible", "\\blank[c19]{aucun}", "parallèle au plan"],
+           ["$0=0$, toujours vrai", "\\blank[c20]{tous}", "dans le plan"]] }
+```
+
+Les cellules sont du texte : une formule y est entre `$…$`. Un tableau trop large pour un téléphone se restructure : **une ligne par cas**, plutôt qu'une colonne par cas.
+
+### 11.5 Règles et dépannage
 
 | Règle | Pourquoi |
 |:------|:---------|
-| **Toujours en display** `$$...$$` | En ligne, le tableau est illisible |
-| **Jamais `\def\arraystretch{...}`** : il est injecté par l'application | Double définition, échec de KaTeX |
 | Autant de cellules que de colonnes, sur **chaque** ligne | Un `&` manquant décale tout, **sans message** |
-| `\\` à la fin de **chaque** ligne, y compris la dernière | Sinon, pas de trait |
-| `\hline` suivie d'une espace ou de `\\` | `\hlineP` est une commande inconnue |
-| `\zero` sur une racine, `\fleup` / `\fledown` pour les flèches | Rendu cohérent ; le linter refuse `\nearrow` |
-| **Un** `\tvstrut` par ligne de variations, dans la première cellule | Hauteur suffisante |
-| `\tsstrut` sur une ligne qui contient des `\dfrac` | Les fractions ne touchent pas les traits |
-| Pas de `$` dans une cellule | Un `array` est déjà en mode maths |
-| Pas de `\cline`, `\multicolumn`, `\multirow` | Tout le tableau disparaît |
-| Intitulés de colonnes **en mots** (`\text{croissante}`) plutôt qu'en flèches | Une flèche hors ligne de variations fait croire à un tableau de variations |
+| Les valeurs remarquables et les intervalles **alternent** | C'est ainsi que le moteur place les signes et les flèches |
+| Pas de `\cline`, `\multicolumn`, `\multirow` | Le tableau n'est plus reconnu |
+| Une espace après `\hline` | `\hlineP` est une commande inconnue |
+| Pas de trou dans un `tkz` | Le mettre dans la phrase qui suit, ou dans une `table` |
+| Pas de commande d'espacement (`\tvstrut`, `\def\arraystretch`) | Les hauteurs sont calculées |
 
-### 11.6 Trous dans un tableau
+**Toujours regarder le tableau** : un tableau mal formé s'affiche quand même, avec une colonne de décalage.
 
-Trouer : une **valeur finale**, un **signe** quand la règle vient d'être vue, une **flèche**, une **valeur interdite**, une **ligne d'un tableau de référence**. **Jamais** l'intitulé de ligne, **jamais** `\minf` / `\pinf`, **3 trous au plus**, jamais deux dans la même colonne.
+### 11.6 Trous dans un tableau de référence
 
-### 11.7 Exemples de tableaux d'étude
-
-**Tableau de variations dans une application** (sept colonnes, trois types de trous) :
-
-```json
-{
-  "uid": "etude-express-application-02",
-  "type": "application",
-  "difficulty": 3,
-  "content": "\\qst{Soit $f(x)=x^{3}-3x$ sur $\\mathbb{R}$. Dressons le tableau de variations de $f$.}\\par\\smallskip \\textbf{Calcul de la dérivée :}\\par $f'(x)=3x^{2}-3=\\blank{3(x-1)(x+1)}$.\\par Donc $f'$ s'annule en $-1$ et en $1$, et elle est positive à l'extérieur des racines.\\par\\smallskip \\textbf{Valeurs et limites :}\\par $f(-1)=2$ et $f(1)=-2$.\\par $\\displaystyle\\lim_{x\\to-\\infty}f(x)=-\\infty$ et $\\displaystyle\\lim_{x\\to+\\infty}f(x)=+\\infty$.$$\\begin{array}{|c|ccccccc|}\\hline x&\\minf&&-1&&1&&\\pinf\\\\\\hline f'(x)&&\\plus&\\zero&\\blank{\\moins}&\\zero&\\plus&\\\\\\hline f&\\tvstrut\\minf&\\blank{\\fleup}&2&\\fledown&-2&\\fleup&\\pinf\\\\\\hline\\end{array}$$"
-}
-```
-
-**Valeur interdite** : `\dbar` sur les lignes de $f'$ et de $f$, la ligne de `x` garde la valeur. Au BAC, les limites de part et d'autre d'une valeur interdite se donnent dans la correction **[À vérifier : cellule `\minf\,\dbar\,\pinf`]**.
-
-### 11.8 Dépannage
-
-| Ce que voit l'élève | Cause | Remède |
-|:--------------------|:------|:-------|
-| Tout le tableau en rouge | `\cline`, `\multicolumn`, `\multirow` | `\hline`, ou deux tableaux |
-| `Invalid size`, tableau perdu | Ligne qui commence par `[` | `\\ {}[0;1]` |
-| Commande en clair | `\hline` collé à la commande suivante | Une espace après `\hline` |
-| Colonnes décalées *(aucun message)* | `&` manquant ou en trop | Le linter compte les cellules |
-| Tableau plus large que l'écran | Trop de colonnes, ou limites en `\displaystyle` côte à côte | Une ligne par cas (§ 11.4) |
-| Fractions collées aux traits | Pas de `\tsstrut` | Ajouter `\tsstrut` dans la première cellule |
+Trouer une **valeur finale** ou une **ligne** que l'élève doit savoir retrouver. **Jamais** l'intitulé de ligne, **3 trous au plus**.
 
 ---
 
-## 12. Figures et `src`
+## 12. Figures
 
-### 12.1 Faut-il une figure ?
+Une figure apporte ce qu'**aucune phrase ne dit aussi vite** : une lecture graphique, une construction, une comparaison, un cas qu'on oublie. Dans le cours, elle est **racontée**, étape par étape, et dessinée par le moteur du projet.
 
-Une figure apporte ce qu'**aucune phrase ne dit aussi vite** : lecture graphique (asymptote, extremum, signe), construction (tangente), comparaison (courbes réciproques), cas d'un théorème (trois solutions au lieu d'une). Pour tout le reste, une phrase bien écrite vaut mieux. **Interdit** : découper une capture du PDF. Un graphique dans un repère se **redessine en SVG**.
+- Quelle figure, où la placer, comment l'écrire : [guide V2, partie 7](GUIDE_REVISION_EXPRESS_V2.md#7-étape-5--mettre-en-images).
+- Les champs : [FORMAT_EXPRESS.md, partie 4](FORMAT_EXPRESS.md#4-figures).
 
-### 12.2 Sur quel bloc la rattacher ?
-
-| Rôle de la figure | Bloc | `media.position` | Visible d'emblée ? |
-|:------------------|:-----|:-----------------|:------------------:|
-| Support de la **question** | `application` | `top`, `left`, `right`, `float-left`, `float-right` | oui |
-| Support de la **réponse** | `text` titré | `bottom` | non, avec le résultat **[À vérifier]** |
-| Support de la **correction** | `application` | `bottom` | non |
-| **Portrait de savant** de l'introduction principale | `intro` (section sans titre) | `float-right` | oui |
-
-Une introduction **de section** (`intro` en premier bloc) ne porte jamais de figure.
-
-La figure **ne donne pas le résultat**. L'`alt` décrit ce qu'on lit, jamais la réponse. Un énoncé renvoie à la figure par une phrase (« la courbe ci-dessous »), jamais par un numéro.
-
-### 12.3 `src` et champs de `media`
-
-| Forme de `src` | Quand |
-|:---------------|:------|
-| `/media/<chapitre>/<fichier>.png` | Fichier dans `public/media/` |
-| `/data/<classe>/<chapitre>/revisions/figures/<fichier>.svg` | Figure SVG d'une fiche rangée dans `public/data` |
-| `https://upload.wikimedia.org/wikipedia/commons/...` | Portraits de savants uniquement |
-
-**Interdits** : chemin local, chemin relatif, `javascript:`. Le fichier doit exister avant la livraison.
-
-| Champ | Règle |
-|:------|:------|
-| `type` | `"image"` |
-| `alt` | Ce qu'on **lit**, jamais la réponse |
-| `position` | Jamais `center` |
-| `width` | Pourcentage. SVG : largeur du viewBox × 0,1468 (viewBox 400 → 59 %) |
-| `caption` | La prose va ici, jamais dans l'image (les polices des SVG n'ont pas d'accents) |
-
-```json
-{
-  "uid": "cont-express-tvi-outil-03",
-  "type": "text",
-  "title": "Interprétation graphique de l'existence d'une solution",
-  "content": "Soit $f$ continue sur $[a;b]$ avec $f(a)<0<f(b)$. La courbe de $f$ \\blank{coupe l'axe des abscisses} entre $a$ et $b$.",
-  "media": {
-    "src": "/data/2eme-bac-sc-math/limites-continuite/revisions/figures/continuite-changement-de-signe.svg",
-    "type": "image",
-    "alt": "Courbe continue allant d'un point sous l'axe des abscisses à un point au-dessus, entre deux abscisses a et b.",
-    "position": "bottom",
-    "width": "59%",
-    "caption": "Entre $a$ et $b$, la courbe passe du côté négatif au côté positif de l'axe."
-  }
-}
-```
+Deux règles tiennent toujours : la figure **ne donne pas la réponse** d'un trou, et l'`alt` décrit ce qu'on **voit**, jamais le résultat.
 
 ---
 
 ## 13. Introduction et lexique bilingue
 
-### 13.1 L'introduction : toujours un bloc `intro` **[adapté]**
+### 13.1 L'introduction
 
-L'introduction est un bloc **`intro`**, jamais un paragraphe `text` sans titre. Elle est visible, elle rappelle puis annonce. Elle prend deux places, et deux seulement.
-
-**1. L'introduction principale** ouvre la fiche. Elle est seule dans la **première section**, qui a un titre vide (`"title": ""`) : la section n'est alors ni numérotée, ni ajoutée au sommaire.
-
-- **2 à 4 phrases**, 700 caractères au plus : d'où vient la notion, l'idée clé, à quoi elle sert, le point délicat du chapitre.
-- Mises en valeur possibles, une fois chacune : `\objectif{}` pour l'idée clé, `\defi{}` pour le point délicat, `\savant{}` pour un mathématicien cité.
-- Portrait facultatif dans `media` (`position: "float-right"`, `width: "15%"`, `caption` « Prénom Nom (dates) »). Ne jamais inventer l'URL d'un portrait : la prendre sur Wikimedia Commons ou dans `public/images/`.
-
-```json
-{
-  "id": "cont-express-intro",
-  "category": "course",
-  "title": "",
-  "blocks": [
-    {
-      "type": "intro",
-      "content": "Une fonction continue ne « saute » pas : on peut tracer sa courbe sans lever le crayon. Cette propriété permet d'\\objectif{affirmer qu'une équation a une solution sans la calculer}. La \\defi{difficulté} est de vérifier toutes les hypothèses avant d'appliquer un théorème."
-    }
-  ]
-}
-```
-
-**2. L'introduction de section** est le **premier bloc** de chaque section titrée.
-
-- **1 à 2 phrases**, 350 caractères au plus : ce que la section rappelle et ce qu'elle permet de faire.
-- Ni `title`, ni `media`, ni `\blank{}`, ni formule display.
-- Elle ne promet que ce que la section contient, avec les mots du programme (§ 14.4).
-
-```json
-{
-  "type": "intro",
-  "content": "Une fonction continue sur un intervalle prend toutes les valeurs comprises entre deux de ses valeurs. Cette section rappelle ce résultat et la façon de l'utiliser."
-}
-```
-
-**À ne pas faire :**
-
-| À éviter | À écrire |
-|:---------|:---------|
-| `{ "type": "text", "content": "Cette section rappelle…" }` en tête de section | `{ "type": "intro", "content": "Cette section rappelle…" }` |
-| Introduction principale dans une section titrée | Section `"title": ""` placée en `sections[0]` |
-| Un bloc `intro` au milieu d'une section | Un `text` titré (résultat) ou rien |
-| Une définition, un `\blank{}` ou une formule à compléter dans un `intro` | Un résultat `text` titré juste après |
+Voir [GUIDE_FICHE_INTRO.md](GUIDE_FICHE_INTRO.md) : une situation, ce que le chapitre apporte, une photo libre de droits.
 
 ### 13.2 À quoi sert le lexique
 
-Le lexique est une liste de **points d'appui** français / arabe. Le détecteur de l'application repère chaque `term` (et ses `variants`) dans le texte de la fiche et affiche la traduction. Conséquence directe : **une entrée mal choisie affiche une traduction fausse à chaque endroit où le mot apparaît dans un autre sens.**
+Le lexique est une liste de **points d'appui** français / arabe. Un terme se marque dans le texte avec `\terme{clé}{texte}` ; les champs sont dans [GUIDE_FICHE_LEXIQUE.md](GUIDE_FICHE_LEXIQUE.md). Les consignes (« Montrer que ») se marquent avec `\mot{clé}{texte}` et leur traduction est dans `public/data/consignes.json`.
 
-| Champ | Obligatoire | Rôle |
-|:------|:-----------:|:-----|
-| `term` | oui | L'expression détectée dans le texte |
-| `arabic` | oui | Sa traduction, avec le terme du manuel marocain |
-| `definition` | oui | Une phrase simple : le sens dans le chapitre |
-| `category` | non | `concept`, `consigne` ou `connecteur` |
-| `variants` | non | Autres **formes de la même expression** (pluriel, conjugaison, graphie) |
-| `symbol` | non | Notation stable, antislashs doublés |
+L'application ne cherche plus les mots elle-même. Dans la suite, ce qui parle de détection, de `variants` ou de `category` ne s'écrit donc plus ; les choix de vocabulaire et de traduction, eux, restent entiers.
 
-**Place.** Clé `lexique` au niveau racine, entre `header` et `sections`.
+### 13.3 Composition
 
-### 13.3 Composition : 26 entrées au plus **[v3]**
-
-| Catégorie | Part | Contenu |
-|:----------|:----:|:--------|
-| `concept` | 15 à 20 | Les notions du chapitre et les **mots difficiles** relevés à la lecture d'élève (§ 2.7) : *point de raccord*, *au voisinage de*, *à partir d'un certain rang*, *univers* |
-| `consigne` | 4 à 8 | **Toujours** : *Montrer que* (avec *prouver que*, *démontrer que*), *Vérifier que*, *En déduire*, *On admet que*. Selon le chapitre : *Déterminer*, *Calculer*, *Justifier*, *Étudier*, *Résoudre*, *Encadrer*, *Interpréter graphiquement*, *Dresser le tableau de variations*, *Au moins* |
-| `connecteur` | 1 à 3 | Seulement des connecteurs **à un seul sens** : *Donc*, *Pour tout*, *Il existe*, *Si et seulement si* |
-
-**Ordre** : concepts dans l'ordre d'apparition dans la fiche, puis consignes, puis connecteurs.
-
-**Le linter avertit au-delà de 26 entrées.** Une fiche courte peut en avoir moins : on n'ajoute jamais un mot pour atteindre un nombre.
+On choisit les notions du chapitre et les **mots difficiles** relevés à la lecture d'élève (§ 2.7) : *point de raccord*, *au voisinage de*, *à partir d'un certain rang*, *univers*. Une fiche courte en a peu ou pas : on n'ajoute jamais un mot pour atteindre un nombre.
 
 ### 13.4 La règle d'or : traduire des expressions entières, avec un seul sens **[v3]**
 
@@ -1260,7 +998,7 @@ Le détecteur ne comprend pas le contexte. Il faut donc que chaque `term` et cha
 
 Autres cas réels corrigés : variante `indépendants` (« tirs **indépendants** » traduit par حدثان مستقلان), *Comme* (« admet l'axe **comme** asymptote » traduit par بما أن), *Remise* (une entrée pour deux idées opposées : *Avec remise* = بإحلال, *Sans remise* = بدون إحلال), variante `concave` pour *Concavité* (un adjectif traduit par un nom).
 
-**Expressions figées à surveiller** (le linter les cherche) : *par la suite*, *ainsi de suite*, *à la suite*, *tout de suite*, *ainsi que*, *la réciproque est (fausse | vraie)*, *comme asymptote*, *soit… soit*, *, soit* (au sens de « c'est-à-dire »).
+**Expressions figées à surveiller** : *par la suite*, *ainsi de suite*, *à la suite*, *tout de suite*, *ainsi que*, *la réciproque est (fausse | vraie)*, *comme asymptote*, *soit… soit*, *, soit* (au sens de « c'est-à-dire »).
 
 ### 13.5 Choisir la traduction arabe **[v3]**
 
@@ -1287,14 +1025,11 @@ Les traductions restent **à faire valider** par un enseignant du programme vis�
    a. Est-il présent dans le texte de la fiche ?                 non → l'écarter (sauf les quatre consignes de base)
    b. Est-il la réponse d'un trou ?                               oui → l'écarter
    c. A-t-il un seul sens partout où il apparaît dans la fiche ?  non → choisir l'expression entière, ou l'écarter
-   d. Est-il contenu dans une expression figée (§ 13.4) ?         oui → l'écarter ou retirer la variante
-3. Variantes : seulement des formes de la même expression (pluriel, conjugaison, « montrons que » pour « Montrer que »).
-4. Traduction : § 13.5, en partant du dictionnaire de l'annexe B.
-5. Ordre : concepts, consignes, connecteurs. 26 au plus.
-6. Relire chaque occurrence surlignée dans la fiche : la traduction convient-elle à cet endroit précis ?
+   d. Est-il contenu dans une expression figée (§ 13.4) ?         oui → l'écarter
+3. Traduction : § 13.5, en partant du dictionnaire de l'annexe B.
+4. Marquer le mot là où il aide, une fois par paragraphe.
+5. Relire chaque endroit marqué : la traduction convient-elle à cet endroit précis ?
 ```
-
-L'étape 6 se fait avec la liste des occurrences : pour chaque entrée, chaque endroit où le détecteur la trouvera, avec trente caractères de contexte. Une seule occurrence où le sens change suffit à retirer l'entrée ou la variante.
 
 ### 13.8 Exemple
 
@@ -1302,61 +1037,19 @@ L'étape 6 se fait avec la liste des occurrences : pour chaque entrée, chaque e
 {
   "lexique": [
     {
-      "term": "Continuité",
-      "arabic": "الاتصال",
-      "category": "concept",
-      "definition": "Une fonction est continue en un point quand sa limite en ce point est égale à sa valeur : sa courbe n'a ni trou ni saut.",
-      "variants": ["continuité en un point", "continuité sur un intervalle"]
-    },
-    {
+      "key": "raccord",
       "term": "Point de raccord",
       "arabic": "نقطة تغيّر صيغة الدالة",
-      "category": "concept",
       "definition": "Pour une fonction définie par deux expressions, point où l'on passe de l'une à l'autre. On l'étudie à part.",
-      "variants": ["points de raccord"]
-    },
-    {
-      "term": "Théorème des valeurs intermédiaires",
-      "arabic": "مبرهنة القيم الوسيطية",
-      "category": "concept",
-      "definition": "Théorème qui assure qu'une fonction continue sur $[a;b]$ prend toutes les valeurs comprises entre $f(a)$ et $f(b)$.",
-      "variants": ["TVI"]
-    },
-    {
-      "term": "Admet",
-      "arabic": "تقبل",
-      "category": "concept",
-      "definition": "« $f$ admet une limite » : la limite existe. « L'équation admet une solution » : elle a au moins une solution.",
-      "variants": ["admettent"]
-    },
-    {
-      "term": "On admet que",
-      "arabic": "نقبل أن",
-      "category": "consigne",
-      "definition": "On utilise ce résultat sans le démontrer : il devient une donnée de l'exercice.",
-      "variants": ["admettons que"]
-    },
-    {
-      "term": "Montrer que",
-      "arabic": "بيّن أن ؛ برهن أن",
-      "category": "consigne",
-      "definition": "Consigne qui demande une justification complète, pas seulement un résultat.",
-      "variants": ["montrons que", "démontrer que", "prouver que", "prouvons que"]
-    },
-    {
-      "term": "Donc",
-      "arabic": "إذن",
-      "category": "connecteur",
-      "definition": "Connecteur qui annonce la conséquence logique de ce qui précède.",
-      "variants": ["par conséquent"]
+      "definitionAr": "…"
     }
   ]
 }
 ```
 
-Remarquer ce qui **n'y est pas** : pas de variante `continue` (réponse d'un trou), pas de variante `ainsi` pour *Donc* (« ainsi que »), pas d'entrée *Soit* ni *Comme*.
+Dans le texte : `au \\terme{raccord}{point de raccord}`.
 
-### 13.8 Traduction arabe des titres de section (`titleAr`) **[v3]**
+### 13.9 Traduction arabe des titres de section (`titleAr`) **[v3]**
 
 Chaque section titrée peut porter un champ facultatif **`titleAr`** (ainsi que `header.titleAr` pour le titre du chapitre). Lorsque `titleAr` est renseigné, le moteur de rendu affiche automatiquement un bandeau de titre compact et bilingue :
 
@@ -1429,13 +1122,13 @@ Un élève marocain de 2BAC. Le texte est en français, mais **le français n'es
 | $\arctan$, $\arcsin$, $\arccos$ | cercle trigonométrique et signes de $\cos$ et $\sin$ |
 | `\vec{u}` | `\overrightarrow{u}` |
 
-Le linter signale les quatre premiers. Compléter cette liste quand un mot inconnu du programme est repéré.
+`check-revision.mjs` signale les quatre premiers. Compléter cette liste quand un mot inconnu du programme est repéré.
 
 ### 14.5 Les interdits, rassemblés
 
 | Interdit | À la place |
 |:---------|:-----------|
-| `\def\arraystretch{...}` | Rien ; `\tvstrut` / `\tsstrut` |
+| `\def\arraystretch{...}` | Rien : les hauteurs sont calculées |
 | `\vec{u}` | `\overrightarrow{u}` |
 | Le tiret long `—` | `,` `;` `:` ou reformulation |
 | `\checkmark`, `✓` | « vérifié » |
@@ -1443,27 +1136,26 @@ Le linter signale les quatre premiers. Compléter cette liste quand un mot incon
 | « Question : », « Réponse : », « Correction : » | Rien |
 | `\enumerate{...}`, `\itemize{...}` | `\begin{enumerate}...\end{enumerate}` |
 | `\mathqst{}` | Rien : c'était l'écriture des titres-questions, abandonnée (§ 5) |
-| `\blank{}` dans un titre, un `cela_permet_de`, un `intro`, une définition de lexique | Texte normal |
-| Un `text` sans titre pour ouvrir la fiche ou une section | Un bloc `intro` (§ 13.1) |
+| Un trou dans un titre, un « Cela permet de », une introduction, une définition de lexique | Texte normal |
 | `\textbf{}` dans un résultat | Le trou porte l'emphase |
 | `\cline`, `\multicolumn`, `\multirow` | `\hline`, ou deux tableaux |
 | Limite sans indice, limite écrite avec une flèche | § 10.1, § 10.2 |
 | `\displaystyle` dans un titre | Formule en petit format |
 | « Cela permet de » après une définition ou une méthode | § 8.1 |
-| Types `example`, `definition`, `theorem`, `warning`… | `intro`, `text`, `cela_permet_de`, `application` |
+| Types `text`, `intro`, `example`, `definition`, `theorem`, `warning`… | `idee`, `cadre`, `application`, `questions` (§ 4) |
 | Commentaires, virgules finales, Markdown dans le JSON | JSON pur |
 
 ### 14.6 Budgets de longueur
 
-Mesurés sur la chaîne `content`, **commandes comprises**.
+Mesurés sur le texte entier du bloc, **commandes comprises**.
 
 | Bloc | Budget |
 |:-----|-------:|
-| Introduction principale (`intro`) | 700 caractères |
-| Introduction de section (`intro`) | 350 caractères |
-| Résultat (`text` titré) | 600 caractères |
+| Introduction de la fiche | 700 caractères |
+| Ouverture d'une section | 350 caractères |
+| Résultat (`idee` titrée) | 600 caractères |
 | Résultat de type méthode | 500 caractères, 5 étapes de 22 mots au plus |
-| Phrase de `cela_permet_de` | 110 caractères |
+| Phrase de « Cela permet de » | 110 caractères |
 | `application` | 900 caractères |
 | Titre de résultat | 6 à 15 mots |
 | Définition de lexique | 170 caractères |
@@ -1499,18 +1191,17 @@ Fichier en **UTF-8**. Chaque antislash LaTeX est **doublé** dans la chaîne JSO
 |:-----|:---------|:------|
 | En ligne | `$...$` | Variable, formule courte ; `\displaystyle` devant `\lim`, `\int`, `\sum` |
 | Display | `$$...$$` | Formule centrale, tableau |
-| Calcul en chaîne | `\begin{align*}...&=...\\&=...\end{align*}` | `&` avant chaque `=`, sans dollars autour |
-| Résultat | `\boxed{...}` | Un résultat central au plus |
+| Formule centrée | `{ "t": "eq", "text": "…" }` | `"encadre": true` pour le résultat à retenir |
+| Calcul en chaîne | `{ "t": "calc", "rows": […] }` | une ligne par égalité, alignées toutes seules |
 
-- `\par` sépare deux paragraphes ; `\\` sépare deux lignes d'un environnement.
+- Deux paragraphes sont deux éléments de `body`.
 - `\textbf{}` à l'intérieur de `$...$` casse la formule ; `$...$` à l'intérieur de `\text{}` aussi.
 - Le contenu reste en **LTR**, même quand l'interface passe en arabe.
 
 ### 15.3 Listes
 
-- `\begin{enumerate}` quand l'ordre compte (étapes, sous-questions) ; `\begin{itemize}` pour **trois cas ou plus** sans ordre.
-- Une phrase d'introduction terminée par « : », puis `\par\smallskip`, puis la liste (§ 6.3).
-- Deux niveaux au plus. Les marqueurs sont automatiques : ne pas écrire `\item (a)`.
+- `ol` quand l'ordre compte (étapes, questions) ; `ul` pour **trois cas ou plus** sans ordre.
+- Une phrase d'introduction terminée par « : », puis la liste (§ 6.3). Les marqueurs sont automatiques.
 
 ### 15.4 Macros utiles
 
@@ -1521,7 +1212,6 @@ Fichier en **UTF-8**. Chaque antislash LaTeX est **doublé** dans la chaîne JSO
 | Analyse | `\limn`, `\limx{a}`, `\limpinf`, `\limminf`, `\pinf`, `\minf`, `\intab{a}{b}`, `\d` |
 | Probabilités | `\Proba{A}`, `\ProbaC{B}{A}`, `\Esper{X}`, `\Var{X}`, `\Bin{n}{p}` |
 | Vecteurs | `\overrightarrow{AB}`, `\coord{x}{y}`, `\Oij` |
-| Tableaux | `\plus`, `\moins`, `\zero`, `\dbar`, `\fleup`, `\fledown`, `\tvstrut`, `\tsstrut` |
 
 Les macros du projet sont facultatives ; si on en choisit, rester cohérent dans toute la fiche. Les couleurs sont inutiles dans Express.
 
@@ -1529,7 +1219,7 @@ Les macros du projet sont facultatives ; si on en choisit, rester cohérent dans
 
 ## 16. Les trois relectures et les contrôles outillés **[v3]**
 
-Un JSON valide n'est pas une bonne fiche, et une fiche sans avertissement du linter n'est pas forcément juste. Les trois relectures sont **obligatoires**, dans cet ordre, puis viennent les outils.
+Un JSON valide n'est pas une bonne fiche, et une fiche sans avertissement n'est pas forcément juste. Les trois relectures sont **obligatoires**, dans cet ordre, puis viennent les outils.
 
 ### 16.1 Les trois relectures
 
@@ -1538,7 +1228,7 @@ Un JSON valide n'est pas une bonne fiche, et une fiche sans avertissement du lin
 - [ ] Chaque phrase tient en 20 mots, porte une idée, sans tournure littéraire.
 - [ ] Le même mot désigne toujours la même chose ; c'est le mot du manuel.
 - [ ] Chaque paragraphe de résultat se comprend **sans son titre** (§ 6.1).
-- [ ] Les idées sont séparées : `\par` pour deux, puces pour trois ou plus (§ 6.2).
+- [ ] Les idées sont séparées : deux paragraphes pour deux, puces pour trois ou plus (§ 6.2).
 - [ ] Aucun mot hors programme (§ 14.4), aucun tic (§ 14.2).
 - [ ] Chaque phrase de « Cela permet de » a son mot clé en gras.
 - [ ] Chaque entrée du lexique : traduction du manuel marocain, expression entière, un seul sens à **chaque** occurrence (§ 13.4, § 13.7).
@@ -1560,40 +1250,17 @@ Un JSON valide n'est pas une bonne fiche, et une fiche sans avertissement du lin
 - [ ] **Progression** : aucune notion d'un chapitre suivant (§ 2.5).
 - [ ] **Lexique** : chaque entrée présente dans la fiche, aucune réponse de trou.
 
-### 16.2 `lint_express.mjs` (version 2)
-
-Script sans dépendance (Node 18 ou plus), fourni avec ce guide. **[À fournir]** Il n'est pas dans ce dépôt : pour une fiche au format actuel, utiliser `node scripts/check-revision.mjs <fiche.json>`, puis appliquer le reste de cette grille à la main. **Objectif : 0 erreur et 0 avertissement.** Un avertissement accepté en connaissance de cause se justifie dans le compte rendu.
+### 16.2 Le contrôle de la fiche
 
 ```bash
-node lint_express.mjs public/fiche_continuite_express.json
+node scripts/check-revision.mjs public/data/<classe>/<chapitre>/revisions/<fiche>.json
 ```
 
-| Famille | Ce qu'il vérifie |
-|:--------|:-----------------|
-| **Structure** | `header` complet, `id` et `uid` uniques, `category: "course"`, types `intro`, `text`, `cela_permet_de`, `application` ; introduction principale et introductions de section en `intro` |
-| **Titres** | Un nom ou un infinitif, jamais une question ; pas de numérotation, 2 à 7 mots, pas de `\displaystyle` ni de `\mathqst{}` |
-| **Trous** | 1 à 3 par résultat, 2 à 5 par application, aucun trou vide, aucun dans un titre, une compétence ou un `intro` ; **test du double relu** dans les résultats |
-| **Notations** | **Erreur** pour une limite sans « variable `\to` valeur » ; avertissement pour `\lim`, `\int`, `\sum` en ligne sans `\displaystyle` (cellules de tableau comprises) et pour une limite écrite avec une flèche |
-| **Paragraphes** | Début par un renvoi au titre (« Ces… », « Il… ») ou par une formule ; trois cas « Si… » à la suite ; quatre phrases dans un même paragraphe ; listes de moins de 3 puces ; liste sans `\par\smallskip` ou sans introduction terminée par « : » |
-| **Cela permet de** | 2 à 4 phrases, infinitif, majuscule, `;` puis `.`, 110 caractères ; **pas après un titre de définition** ; au moins un `\textbf{}` ; pas d'exemple explicite (« par exemple », « comme $… ») |
-| **Vocabulaire** | Expressions hors programme (croissances comparées, terme dominant, L'Hôpital, développement limité) |
-| **Tableaux** | Cellules par ligne, pas de `$`, de `\cline`, de ligne commençant par `[`, de `\hlineP`, de trou sur un intitulé ou une borne, 7 colonnes au plus, `\tvstrut` sur les lignes à flèches |
-| **LaTeX** | Antislash non doublé, `\def\arraystretch`, `\vec`, tiret long, coches, accolades, environnements, `$` pair |
-| **Médias** | `src` absolu, pas de `center`, `alt` présent |
-| **Lexique** | Champs obligatoires, doublons, **26 entrées au plus** ; mot à plusieurs sens ; variante qui est un morceau du terme ; morceau contenu dans une autre entrée ; mot pris dans une expression figée où le sens change ; connecteur employé au milieu d'une phrase ; réponse d'un trou ; mot absent de la fiche ; définition trop longue |
+Il relève les erreurs qui cassent l'affichage (formule invalide, trou en double, renvoi mort, figure absente) et signale ce qui se relit à la main (phrase longue, réponse visible à côté du trou, vocabulaire hors programme). Il ne juge ni les mathématiques, ni la traduction, ni la qualité d'une image.
 
-**Ce qu'il ne fait pas** : compiler les formules, juger les mathématiques, mesurer le rendu, juger la qualité d'une traduction.
+### 16.3 Le rendu
 
-### 16.3 Formules et rendu
-
-```bash
-node tmp/check-math-katex.mjs public/fiche_continuite_express.json   # chaque formule compile
-node tmp/audit-revision.mjs public/fiche_continuite_express.json     # budgets, laïus recopié
-```
-
-**[À fournir]** Ces deux scripts ne sont pas encore dans ce dépôt. `npm run audit` contrôle les manifestes, les difficultés et les récompenses, pas les formules d'une fiche : vérifier les formules dans l'aperçu.
-
-Puis un **aperçu à la largeur d'un téléphone** (environ 440 px) : aucun tableau ne déborde, aucune commande n'apparaît en clair, les puces et les `\par` découpent bien les idées.
+Regarder la fiche à la largeur d'un téléphone (390 px) : [le script est prêt](../ARCHITECTURE.md#voir-ce-quon-a-fait). Aucun tableau ne déborde, aucune commande n'apparaît en clair, les idées sont bien séparées.
 
 ### 16.4 Refaire les calculs par machine
 
@@ -1605,7 +1272,7 @@ Chaque valeur numérique se **recalcule par un programme** (calcul formel pour l
 
 - [ ] Analyse du § 2 faite : carte de la source, natures, capacités, progression, coquilles, vocabulaire.
 - [ ] Rien d'inventé ; exemples de la source devenus applications ; propositions sans exemple signalées.
-- [ ] Chaque correction d'application en **2 à 5** `\etape{…}` ; titres à l'infinitif, sans formule ; chaque étape compréhensible sans son titre ; dernière étape = conclusion (§ 9.5).
+- [ ] Chaque correction d'application en **2 à 5** étapes ; titres à l'infinitif, sans formule ; chaque étape compréhensible sans son titre ; dernière étape = conclusion (§ 9.5).
 - [ ] Titres de manuel (§ 5), à l'infinitif pour les méthodes ; paragraphes autonomes ; idées séparées.
 - [ ] « Cela permet de » seulement après les propositions, généraux, en gras, sans renvoi en avant.
 - [ ] Applications typiques, difficulté croissante, au moins un trou de raisonnement chacune.
@@ -1613,10 +1280,10 @@ Chaque valeur numérique se **recalcule par un programme** (calcul formel pour l
 
 **Technique**
 
-- [ ] JSON valide ; linter à 0 erreur et 0 avertissement ; KaTeX sans erreur.
+- [ ] `check-revision.mjs` sans erreur ; chaque avertissement corrigé ou justifié.
 - [ ] Tableaux corrects et lisibles sur téléphone ; 3 tableaux de référence au plus.
 - [ ] Calculs refaits par machine.
-- [ ] Médias existants, sur le bon bloc, `alt` et `caption` sans la réponse.
+- [ ] Figures racontées, sur la bonne idée ; `alt` et `legend` sans la réponse.
 
 ---
 
@@ -1632,7 +1299,7 @@ Chaque valeur numérique se **recalcule par un programme** (calcul formel pour l
 Le compte rendu est **court** et dit ce que l'utilisateur doit savoir pour faire confiance à la fiche.
 
 ```
-Fiche : <fichier> · linter : 0 erreur, 0 avertissement · KaTeX : <n> formules, 0 erreur.
+Fiche : <fichier> · contrôle : 0 erreur, <n> avertissements, tous justifiés.
 
 Contenu : <n> sections, <n> résultats, <n> applications, <n> tableaux de référence, lexique de <n> mots.
 
@@ -1647,57 +1314,29 @@ Choix faits :
 
 À valider :
 - Traductions sans terme officiel : <liste>.
-- Points [À vérifier] rencontrés : <liste>.
 
 Question ouverte (une seule, si nécessaire) : <question>.
 ```
 
 ---
 
-## 18. Arbitrages, points à vérifier
-
-### 18.1 Arbitrages
+## 18. Arbitrages
 
 | Sujet | Décision |
 |:------|:---------|
-| Où placer `\blank{}` | Résultats **et** applications. Interdits dans titres, compétences, `intro`, lexique |
-| `\def\arraystretch` | **Jamais** : injecté par l'application ; `\tvstrut` / `\tsstrut` |
-| Commande d'énoncé | `\qst{}` |
-| `\textbf{}` | Interdit dans un résultat ; **obligatoire** dans « Cela permet de » **[v3]** ; admis pour étiqueter les étapes d'une correction |
-| Formule display | Admise dans un résultat titré, interdite dans un `intro` |
-| Flèches et signes de tableau | Macros dédiées |
+| Où placer un trou | Résultats **et** applications. Jamais dans un titre, une introduction ou le lexique |
+| `\textbf{}` | Rare dans un résultat ; un mot clé par phrase dans « Cela permet de » |
 | Colonnes d'un tableau d'étude | `2n + 3` |
-| « Cela permet de » | **[v3]** Seulement après une proposition, un théorème ou une formule |
-| Tableaux dans les résultats | **[v3]** Tableaux de référence admis, 3 au plus par chapitre |
-| Taille du lexique | **[v3]** 26 entrées au plus (la v2 disait 6 à 12) |
-| Connecteurs du lexique | **[v3]** Seulement ceux à un seul sens (*Donc*, *Pour tout*, *Il existe*, *Si et seulement si*) |
-| `\displaystyle` | **[v3]** Obligatoire en ligne devant `\lim`, `\int`, `\sum` ; interdit dans les titres |
-| Introduction | **Toujours `intro`** : introduction principale (section sans titre) et premier bloc de chaque section ; portrait de savant facultatif, sur l'introduction principale seulement |
-| Titres « Peut-on… ? » | Évités : question fermée |
+| « Cela permet de » | Seulement après une proposition, un théorème ou une formule |
+| Tableaux de référence | 3 au plus par chapitre |
+| `\displaystyle` | Obligatoire en ligne devant `\lim`, `\int`, `\sum` ; interdit dans les titres |
 | Nombre de trous | 1 à 3 par résultat, 2 à 5 par application |
-
-### 18.2 Points à vérifier dans l'application
-
-1. **Hauteur des tableaux** sans `\def\arraystretch` : `\tvstrut` / `\tsstrut` suffisent-ils ?
-2. **Média sur un `text` titré** : apparaît-il dans le panneau masqué ?
-3. **`\textbf{}` contenant une formule** dans une étiquette de correction : rendu correct ?
-4. ~~**Bloc `intro`** dans une fiche Express : accepté ?~~ Oui : le moteur rend `intro` dans toutes les fiches.
-5. **Cellule `\minf\,\dbar\,\pinf`** : rendu des limites autour d'une valeur interdite.
-6. **Détecteur du lexique** : préfère-t-il l'expression la plus longue quand deux entrées se recouvrent (*Tangente* et *Demi-tangente*, *Admet* et *On admet que*) ? Détecte-t-il un mot placé dans un `\blank{}` ou dans un `\text{}` de formule ?
 
 ---
 
 ## A. Consigne réutilisable
 
-> À partir du chapitre fourni, crée une fiche JSON de **Révision Express** en suivant `doc/guides/GUIDE_REVISION_EXPRESS.md`.
->
-> **Analyse d'abord (§ 2)** : lis la source trois fois, dresse la carte des énoncés (définition, proposition, méthode, remarque, exemple), relie les « Capacités attendues » aux propositions, situe le chapitre dans la progression, recalcule chaque valeur et relève les coquilles, puis le vocabulaire difficile, les consignes et les mots hors programme.
->
-> **Plan (§ 3)**, puis **écriture** : introduction principale et introductions de section en bloc `intro` ; titres de manuel, à l'infinitif pour les méthodes, jamais en questions (§ 5) ; paragraphes compréhensibles sans le titre, une idée par ligne, puces pour trois cas ou plus ; 1 à 3 trous par résultat, sans fuite ; « Cela permet de » **seulement après les propositions**, en situations d'exercice générales, avec un mot clé en gras, sans exemple ni renvoi à un chapitre non étudié ; chaque exemple de la source devient une application typique, sans donnée inventée, avec un trou de raisonnement ; limites toujours complètes et en `\displaystyle` dans le texte ; tableaux d'étude aux bons endroits, 3 tableaux de référence au plus ; lexique de 26 entrées au plus, expressions entières à un seul sens, traduites avec les termes des manuels marocains.
->
-> **Contrôle** : trois relectures (langue, didactique, cohérence), `lint_express.mjs` à 0 erreur et 0 avertissement, formules KaTeX, aperçu sur téléphone, calculs refaits par machine.
->
-> **Compte rendu (§ 17)** : coquilles corrigées, omissions, propositions sans exemple, traductions à valider, une question ouverte au plus.
+La consigne à jour est dans le [guide V2, partie 13](GUIDE_REVISION_EXPRESS_V2.md#13-consigne-prête-à-copier).
 
 ---
 
