@@ -1,36 +1,13 @@
-% f − g = 2,9 − 0,24(x − 3,5)² sur [1 ; 6] : aire 12 u.a., quelle que soit la hauteur ; un carreau = 1 u.a.
-%! vue -1.1:7.9 -4.5:4.5
-%! curseur k = 0 [-2:2:0.25] {Hauteur}
-% suivre k = y
-%! affiche {$\int_a^b\left(f(x)-g(x)\right)\mathrm dx=12$}
-%! affiche {\\ les deux courbes sont au-dessus de l’axe} si \k>1.6
-%! affiche {\\ les deux courbes sont sous l’axe} si \k<-1.7
-%! affiche {\\ l’axe traverse la surface} si \k>=-1.7 && \k<=1.6
+%! vue -.9:7.6 -4.2:4.4
+%! description {La surface entre deux courbes ; on monte puis on descend les deux courbes ensemble et la surface garde la même forme}
+% etape {À chaque abscisse, un \bleu{trait} va d’une courbe à l’autre.} : k=0, u=1 | u=6 2.4s ~ lineaire
+% etape {On monte les deux courbes ensemble : les traits gardent leur longueur.} : k=1.9 1.6s | u=1.3 1.4s
+% etape {On les descend \bleu{sous l’axe} : la même surface.} : k=-2 2.2s | u=6 1.4s
+% bilan {La place de l’axe ne compte pas. Seul l’\bleu{écart} compte.} : k=0 1.4s, u=2.6 1.4s
 \tikzset{declare function={w(\x)=0.3*sin(deg(1.15*(\x-1)))+\k;f(\x)=1.45-0.12*(\x-3.5)^2+w(\x);g(\x)=-1.45+0.12*(\x-3.5)^2+w(\x);}}
-\fill[blue,opacity=.17] plot[domain=1:6,samples=70] (\x,{f(\x)}) -- plot[domain=6:1,samples=70] (\x,{g(\x)}) -- cycle;
-% quadrillage par-dessus les aires, pour compter les carreaux
-\draw[gray,opacity=.38] (-1.1,-4.5) grid (7.9,4.5);
-% repère orthonormé
-\draw[->,darkgray] (-1.1,0) -- (7.75,0) node[below left] {$x$};
-\draw[->,darkgray] (0,-4.5) -- (0,4.35) node[below right] {$y$};
-\draw[darkgray] (-.08,1) -- (.08,1) node[left=5pt,font=\small] {$1$};
-\node[below left] at (0,0) {$O$};
-% unité d'aire
-\filldraw[fill=gray!18,draw=gray] (6,-3) rectangle (7,-4) node[midway,font=\scriptsize] {1 u.a.};
-% bornes, courbes et hauteur f(x) − g(x)
-\foreach \u in {1,6} {
-  \draw[gray,dashed] (\u,{min(0,g(\u))}) -- (\u,{max(0,f(\u))});
-  \draw[thick] (\u,{g(\u)}) -- (\u,{f(\u)});
-}
-\draw[blue,very thick,domain=1:6,samples=70] plot (\x,{f(\x)});
-\draw[very thick,domain=1:6,samples=70] plot (\x,{g(\x)});
-\draw[<->,thick] (2.35,{g(2.35)}) -- (2.35,{f(2.35)});
-\pgfmathsetmacro{\y}{(f(2.35)+g(2.35))/2+.1}
-\node[right] at (2.4,{abs(\y)<.4 ? (\y<0 ? -.5 : .5) : \y}) {$f(x)-g(x)$};
-\node[below left] at (1,0) {$a$};
-\node[below right] at (6,0) {$b$};
-% les noms évitent l'axe des abscisses
-\pgfmathsetmacro{\u}{f(3.6)+.42}
-\pgfmathsetmacro{\v}{g(4.4)-.42}
-\node[blue] at (3.6,{abs(\u)<.35 ? .35 : \u}) {$\mathcal C_f$};
-\node at (4.4,{abs(\v)<.35 ? -.35 : \v}) {$\mathcal C_g$};
+\fill[blue!18] plot[domain=1:6,samples=70] (\x,{f(\x)}) -- plot[domain=6:1,samples=70] (\x,{g(\x)}) -- cycle;
+\draw[->,gray] (-.7,0) -- (7.4,0) node[below] {$x$}; \draw[->,gray] (0,-4) -- (0,4.2) node[left] {$y$};
+\draw[thick] (1,{g(1)}) -- (1,{f(1)}) (6,{g(6)}) -- (6,{f(6)});
+\draw[blue,very thick,domain=1:6,samples=70] plot (\x,{f(\x)}); \draw[very thick,domain=1:6,samples=70] plot (\x,{g(\x)});
+\draw[orange,line width=3pt] (\u,{g(\u)}) -- (\u,{f(\u)});
+\node[blue,right=2pt] at (6,{f(6)+.15}) {$\mathcal C_f$}; \node[right=2pt] at (6,{g(6)-.2}) {$\mathcal C_g$};

@@ -1,11 +1,16 @@
-% les points M tels que n.AM = k forment un plan
-%! vue -3.4:3.6 -2.9:2.9
-%! curseur k = 1 [-2:2:0.5] {$k$}
+%! vue -3.4:3.7 -2.9:3.1
+%! description {Un plan perpendiculaire au vecteur n monte ou descend selon le nombre k ; le point M reste dans ce plan}
+% etape {$M$ glisse dans un plan perpendiculaire à $\vec n$ : le produit $\vec n\cdot\overrightarrow{AM}$ \bleu{ne change pas}.} : k=1, a=1.5, b=-.7 | a=-1.3 1.4s, b=-1 1.4s | b=1.1 1.2s | a=1.4 1.2s
+% etape {On veut un produit plus grand : le plan \bleu{monte}.} : k=2 1.6s
+% etape {Un produit négatif : le plan passe de l’autre côté de $A$.} : k=-1.4 2.2s
+% bilan {À chaque nombre $k$ son plan, toujours perpendiculaire à $\vec n$.} : g=1 1s
 \begin{scope}[3d view={24}{20}]
-\draw[gray!70,dashed] (0,0,-2) -- (0,0,2.2);
+\draw[gray!80,dashed] (0,0,-2.1) -- (0,0,2.5);
+\foreach \h in {-1.4,0,1,2} { \draw[gray!55,opacity=\g] (-2.3,-1.8,\h) -- (2.3,-1.8,\h) -- (2.3,1.8,\h) -- (-2.3,1.8,\h) -- cycle; }
 \draw[blue,fill=blue!14] (-2.3,-1.8,\k) -- (2.3,-1.8,\k) -- (2.3,1.8,\k) -- (-2.3,1.8,\k) -- cycle;
 \draw[->,line width=1.7pt] (0,0,0) -- (0,0,1);
-\draw[thick] (0,0,0) -- (1.5,-.7,\k);
-\fill (0,0,0) circle (2.6pt); \fill[blue] (1.5,-.7,\k) circle (2.8pt); \fill[blue] (0,0,\k) circle (2pt);
-\node[left=4pt] at (0,0,0) {$A$}; \node[left=3pt] at (0,0,.65) {$\vec n$}; \node[blue,right=4pt] at (1.5,-.7,\k) {$M$};
+\draw[thick] (0,0,0) -- (\a,\b,\k); \draw[orange,dashed,thick] (\a,\b,\k) -- (0,0,\k);
+\fill (0,0,0) circle (2.6pt); \fill[blue] (\a,\b,\k) circle (3.2pt); \fill[orange] (0,0,\k) circle (2.4pt);
+\node[left=4pt] at (0,0,0) {$A$}; \node[left=3pt] at (0,0,.6) {$\vec n$}; \node[blue,above right=2pt] at (\a,\b,\k) {$M$};
 \end{scope}
+\node[orange] at (2.5,2.75) {$k=\num[precision=1]{\k}$};

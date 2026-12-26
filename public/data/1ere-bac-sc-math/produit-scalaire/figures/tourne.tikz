@@ -1,35 +1,16 @@
-%! description {Un angle suffit pour placer M}
 %! vue -1.05:5.35 -1.05:4.75
-%! curseur a = 40 [0:360:5] {$\theta$ (degrés)}
-%! affiche {$\cos\theta=\num{cos(deg(0.01745*\a))}$ et $\sin\theta=\num{sin(deg(0.01745*\a))}$}
-\repere[sans grille,sans valeurs]{-0.7:5}{-0.7:4.4}
-\coordinate (W) at (2.6,2);
-\pgfmathsetmacro{\caA}{1.6*cos(deg(0.01745*\a))}
-\pgfmathsetmacro{\caB}{1.6*sin(deg(0.01745*\a))}
-\pgfmathsetmacro{\Mx}{2.6+\caA}
-\pgfmathsetmacro{\My}{2+\caB}
-\coordinate (M) at (\Mx,\My);
-\pgfmathsetmacro{\caC}{2.6+1.6*cos(deg(0.01745*\a))}
-\pgfmathsetmacro{\caD}{2+1.6*sin(deg(0.01745*\a))}
-\draw[blue,very thick] (W) circle (1.6);
-\draw[orange,very thick] (W) -- (M);
-\draw[gray,thick,dashed] (W) -- (4.2,2);
-\draw[gray,thick,dashed] (M) -- (\caC,0);
-\draw[gray,thick,dashed] (M) -- (0,\caD);
-\fill[black] (W) circle (1.47pt);
-\fill[orange] (M) circle (1.47pt);
-\node[black,below] at (W) {$\Omega$};
-\node[orange,above right] at (M) {$M$};
-%~ titre "Un angle suffit pour placer M"
-%~ repère -0.7..5, -0.7..4.4 sans grille sans valeurs
-%~ curseur a = 40 de 0 à 360 pas 5 "$\theta$ (degrés)"
-%~ W = (2.6, 2)
-%~ M = W + polaire(1.6, a*1°)
-%~ trace cercle(W, 1.6) en bleu épais
-%~ trace [W M] en orange épais
-%~ trace [W, (4.2, 2)] en gris tirets
-%~ place W nommé "$\Omega$" en bas
-%~ place M en orange
-%~ trace [M, (2.6 + 1.6*cos(a*1°), 0)] en gris tirets
-%~ trace [M, (0, 2 + 1.6*sin(a*1°))] en gris tirets
-%~ affiche "$\cos\theta={=cos(a*1°)}$ et $\sin\theta={=sin(a*1°)}$"
+%! description {Un rayon tourne dans un cercle ; le point M au bout du rayon est repéré par ses distances horizontale et verticale au centre}
+%! calcule u = 1.6*cos(\t)
+%! calcule v = 1.6*sin(\t)
+% etape {De $\Omega$ à $M$ : on \bleu{avance}, puis on monte. L’angle $\theta$ règle les deux.} : t=40, w=40 | c=1 1s | s=1 1s
+% etape {$\theta$ grandit : $M$ se déplace sur le cercle.} : t=150 2.4s ~ lineaire, w=150 2.4s ~ lineaire
+% etape {Un tour complet, et le \bleu{cercle entier} est dessiné.} : t=400 3.6s ~ lineaire, w=400 3.6s ~ lineaire
+% bilan {Un angle suffit pour placer $M$ sur le cercle.} : c=1 0.3s
+\draw[->,gray] (-.7,0) -- (5.1,0) node[below] {$x$}; \draw[->,gray] (0,-.7) -- (0,4.5) node[left] {$y$};
+\draw[gray!60,dashed] (2.6,2) circle (1.6);
+\draw[blue,very thick] plot[domain=40:{max(40.5,\w)},samples=90] ({2.6+1.6*cos(\x)},{2+1.6*sin(\x)});
+\draw[blue,line width=2pt,trace=\c] (2.6,2) -- ({2.6+\u},2); \draw[orange,line width=2pt,trace=\s] ({2.6+\u},2) -- ({2.6+\u},{2+\v});
+\draw[thick] (2.6,2) -- ({2.6+\u},{2+\v});
+\draw[gray] (3.05,2) arc[start angle=0,end angle={Mod(\t,360)},radius=.45];
+\fill (2.6,2) circle (2.6pt); \fill ({2.6+\u},{2+\v}) circle (3.4pt);
+\node[below left=1pt] at (2.6,2) {$\Omega$}; \node at ({2.6+1.27*\u},{2+1.27*\v}) {$M$};

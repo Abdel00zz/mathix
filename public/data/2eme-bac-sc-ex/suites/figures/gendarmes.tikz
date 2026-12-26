@@ -1,71 +1,14 @@
-%! description {Une suite irrégulière coincée entre deux suites qui ont la même limite}
-%! vue -0.6:7 -0.3:4
-\coordinate (PeV) at (1,2.69227);
-\coordinate (PfV) at (1.25,2.92234);
-\coordinate (PgV) at (1.5,2.42144);
-\coordinate (PhV) at (1.75,1.72536);
-\coordinate (PiV) at (2,1.36112);
-\coordinate (PjV) at (2.25,1.51306);
-\coordinate (PbaV) at (2.5,1.96608);
-\coordinate (PbbV) at (2.75,2.32732);
-\coordinate (PbcV) at (3,2.33654);
-\coordinate (PbdV) at (3.25,2.03573);
-\coordinate (PbeV) at (3.5,1.69529);
-\coordinate (PbfV) at (3.75,1.5812);
-\coordinate (PbgV) at (4,1.75394);
-\coordinate (PbhV) at (4.25,2.04585);
-\coordinate (PbiV) at (4.5,2.21472);
-\coordinate (PbjV) at (4.75,2.13876);
-\coordinate (PcaV) at (5,1.89968);
-\coordinate (PcbV) at (5.25,1.70014);
-\coordinate (PccV) at (5.5,1.69428);
-\coordinate (PcdV) at (5.75,1.87044);
-\coordinate (PceV) at (6,2.07356);
-\fill[gray!18] plot[domain=0.9:6.2,samples=70] (\x,{1.9+1.5/(\x)^0.9}) -- plot[domain=6.2:0.9,samples=70] (\x,{1.9-1.3/(\x)^0.9}) -- cycle;
-\draw[gray,thick,->] (-0.3,0) -- (6.7,0);
-\draw[gray,thick,->] (0,-0.2) -- (0,3.9);
-\draw[gray,thick,dashed] (0,1.9) -- (6.3,1.9);
-\draw[orange,very thick] plot[domain=0.9:6.2,samples=90] (\x,{1.9+1.5/(\x)^0.9});
-\draw[blue,very thick] plot[domain=0.9:6.2,samples=90] (\x,{1.9-1.3/(\x)^0.9});
-\fill[black] (PeV) circle (1.75pt);
-\fill[black] (PfV) circle (1.75pt);
-\fill[black] (PgV) circle (1.75pt);
-\fill[black] (PhV) circle (1.75pt);
-\fill[black] (PiV) circle (1.75pt);
-\fill[black] (PjV) circle (1.75pt);
-\fill[black] (PbaV) circle (1.75pt);
-\fill[black] (PbbV) circle (1.75pt);
-\fill[black] (PbcV) circle (1.75pt);
-\fill[black] (PbdV) circle (1.75pt);
-\fill[black] (PbeV) circle (1.75pt);
-\fill[black] (PbfV) circle (1.75pt);
-\fill[black] (PbgV) circle (1.75pt);
-\fill[black] (PbhV) circle (1.75pt);
-\fill[black] (PbiV) circle (1.75pt);
-\fill[black] (PbjV) circle (1.75pt);
-\fill[black] (PcaV) circle (1.75pt);
-\fill[black] (PcbV) circle (1.75pt);
-\fill[black] (PccV) circle (1.75pt);
-\fill[black] (PcdV) circle (1.75pt);
-\fill[black] (PceV) circle (1.75pt);
-\node[black] at (-0.35,1.9) {$\ell$};
-\node[orange] at (1.6,3.35) {$w_n$};
-\node[blue] at (1.6,0.65) {$v_n$};
-\node[black] at (6.6,2.15) {$u_n$};
-%~ titre "Une suite irrégulière coincée entre deux suites qui ont la même limite"
-%~ vue -0.6..7, -0.3..4
-%~ trace vecteur((-0.3, 0), (6.7, 0)) en gris
-%~ trace vecteur((0, -0.2), (0, 3.9)) en gris
-%~ haut(x) = 1.9 + 1.5/x^0.9
-%~ bas(x) = 1.9 - 1.3/x^0.9
-%~ trace aire(haut, bas, 0.9..6.2) rempli en gris
-%~ trace [(0, 1.9), (6.3, 1.9)] en gris tirets
-%~ trace courbe(haut, 0.9..6.2) en orange épais
-%~ trace courbe(bas, 0.9..6.2) en bleu épais
-%~ écris "$\ell$" en (-0.35, 1.9)
-%~ écris "$w_n$" en (1.6, 3.35) en orange
-%~ écris "$v_n$" en (1.6, 0.65) en bleu
-%~ écris "$u_n$" en (6.6, 2.15)
-%~ pour k de 4 à 24 :
-%~     P[k] = (0.25*k, 1.9 + (0.1 + 1.15*sin(131*k))/(0.25*k)^0.9)
-%~     place P[k] très épais sans nom
+%! vue -.7:7 -.6:4.1
+%! description {Deux suites se rapprochent l’une de l’autre ; une troisième, irrégulière, est coincée entre elles et doit suivre}
+% etape {$v_n$ monte et $w_n$ descend vers une hauteur \bleu{commune}.} : c=1 1.8s
+% etape {$u_n$ est irrégulière, mais toujours \orange{entre les deux}.} : n=9 2.6s ~ lineaire
+% etape {Le couloir se referme : $u_n$ n’a \orange{plus de place}.} : n=21 3s ~ lineaire
+% bilan {Coincée, elle va où vont les \bleu{deux gendarmes}.} : l=1 0.8s
+\tikzset{declare function={w(\x)=1.9+1.5/\x^.95; v(\x)=1.9-1.35/\x^.95;}}
+\draw[->,gray] (-.3,0) -- (6.8,0) node[below] {$n$}; \draw[->,gray] (0,-.2) -- (0,3.9);
+\fill[gray!14,opacity=\c] plot[domain=.85:6.3,samples=50] (\x,{w(\x)}) -- plot[domain=6.3:.85,samples=50] (\x,{v(\x)}) -- cycle;
+\draw[gray,dashed,opacity=\l] (0,1.9) -- (6.5,1.9);
+\draw[blue,very thick,trace=\c] plot[domain=.85:6.3,samples=50] (\x,{w(\x)}); \draw[blue,very thick,trace=\c] plot[domain=.85:6.3,samples=50] (\x,{v(\x)});
+\node[blue] at (1.65,3.4) {$w_n$}; \node[blue] at (1.65,.5) {$v_n$};
+\foreach \k in {1,...,21} { \fill[orange,opacity={max(0,min(1,\n+1-\k))}] ({.75+.26*\k},{1.9+(.06+1.2*sin(131*\k))/(.75+.26*\k)^.95}) circle (3.3pt); }
+\node[orange,opacity={max(0,min(1,\n-20))}] at (6.65,2.35) {$u_n$};

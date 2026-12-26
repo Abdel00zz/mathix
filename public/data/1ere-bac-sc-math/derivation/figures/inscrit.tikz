@@ -1,6 +1,11 @@
-%! vue -0.7:5.6 -0.75:4.8
-%! description {Un rectangle inscrit dans un triangle équilatéral ; on règle sa hauteur}
-%! curseur h = 1 [0.4:3.8:0.1] {$h$}
-%! calcule d = h/1.73205
-\fill[blue!16] (\d,0) rectangle ({5-\d},\h); \draw[thick] (0,0) -- (5,0) -- (2.5,4.33) -- cycle; \draw[blue,very thick] (\d,0) rectangle ({5-\d},\h);
-\node[below left] at (0,.1) {$B$}; \node[below right] at (5,.1) {$C$}; \node[right] at (2.6,4.4) {$A$}; \node[blue,below] at (\d,0) {$Q$}; \node[blue,below] at ({5-\d},0) {$P$}; \node[blue,left] at (\d,\h) {$M$}; \node[blue,right] at ({5-\d},\h) {$N$};
+%! vue -.8:6.7 -.8:4.8
+%! description {Un rectangle dans un triangle équilatéral ; quand sa hauteur grandit, sa largeur diminue, et une barre montre son aire}
+%! calcule d = \h/1.732
+% etape {Un rectangle très plat : large, mais presque \bleu{vide}.} : h=.5 | b=1 0.6s
+% etape {$h$ grandit, $MN$ diminue. L’aire \bleu{augmente}.} : h=2 2s
+% etape {$h$ grandit encore : le rectangle devient étroit.} : h=3.9 2.4s
+% bilan {Entre les deux, une aire est la plus \orange{grande}.} : h=2.4 1.4s
+\fill[blue!20] (\d,0) rectangle ({5-\d},\h); \draw[thick] (0,0) -- (5,0) -- (2.5,4.33) -- cycle; \draw[blue,very thick] (\d,0) rectangle ({5-\d},\h);
+\node[below left] at (0,.1) {$B$}; \node[below right] at (5,.1) {$C$}; \node[right] at (2.6,4.4) {$A$};
+\node[blue,below] at (\d,0) {$Q$}; \node[blue,below] at ({5-\d},0) {$P$}; \node[blue,left=2pt] at (\d,{\h+.1}) {$M$}; \node[blue,right=2pt] at ({5-\d},{\h+.1}) {$N$};
+\draw[gray,opacity=\b] (6,0) rectangle (6.45,4); \fill[orange,opacity=\b] (6,0) rectangle (6.45,{3.8*\h*(5-1.1547*\h)/5.4127}); \node[orange,above,opacity=\b] at (6.22,4) {$S$};

@@ -1,31 +1,14 @@
-%! description {Trois tangentes à la courbe de ln, de pentes 2, 1 et 1/3}
-%! vue -0.95:5.55 -2.35:2.75
-\repere[sans grille]{-0.6:5.2}{-2:2.4}
-\coordinate (MbV) at (0.5,-0.69315);
-\coordinate (McV) at (1,0);
-\coordinate (MdV) at (3,1.09861);
-\draw[blue,very thick] plot[domain=0.14:5,samples=90] (\x,{ln(\x)});
-\draw[orange,ultra thick] (0.25403,-1.18508) -- (0.74597,-0.20121);
-\draw[orange,ultra thick] (0.61109,-0.38891) -- (1.38891,0.38891);
-\draw[orange,ultra thick] (2.47822,0.92469) -- (3.52178,1.27254);
-\fill[black] (MbV) circle (1.5pt);
-\fill[black] (McV) circle (1.5pt);
-\fill[black] (MdV) circle (1.5pt);
-\node[orange] at (1.45,-1.05) {pente $2$};
-\node[orange] at (0.7,0.75) {pente $1$};
-\node[orange] at (3.2,0.5) {pente $\dfrac13$};
-\node[blue] at (4.7,1.95) {$\ln$};
-%~ titre "Trois tangentes à la courbe de ln, de pentes 2, 1 et 1/3"
-%~ repère -0.6..5.2, -2..2.4 sans grille
-%~ f(x) = ln(x)
-%~ trace courbe(f, 0.14..5) en bleu épais
-%~ pour k de 1 à 3 :
-%~     a = si(k < 3, k/2, 3)
-%~     l = 0.55/racine(1 + 1/a^2)
-%~     trace [(a - l, ln(a) - l/a), (a + l, ln(a) + l/a)] en orange très épais
-%~     M[k] = (a, ln(a))
-%~     place M[k] sans nom
-%~ écris "pente $2$" en (1.45, -1.05) en orange
-%~ écris "pente $1$" en (0.7, 0.75) en orange
-%~ écris "pente $\dfrac13$" en (3.2, 0.5) en orange
-%~ écris "$\ln$" en (4.7, 1.95) en bleu
+%! vue -.7:5.3 -2:2.5
+%! description {La tangente à la courbe du logarithme se déplace ; un petit escalier montre sa pente, qui diminue quand x grandit}
+%! calcule l = ln(\x)
+% etape {$x=\frac12$ : la tangente monte de \orange{$2$} quand on avance de $1$.} : x=.5 | t=1 0.8s | h=1 0.6s
+% etape {$x=1$ : elle ne monte plus que de \orange{$1$}.} : x=1 1.4s
+% etape {$x=3$ : elle ne monte que de \orange{$\frac13$}.} : x=3 2s
+% bilan {La courbe monte toujours, mais de plus en plus \bleu{lentement}.} : x=4 1.4s
+\draw[->,gray] (-.5,0) -- (5.1,0) node[below] {$x$}; \draw[->,gray] (0,-1.8) -- (0,2.3) node[left] {$y$};
+\fill[orange!24,opacity=\h] (\x,\l) -- ({\x+1},\l) -- ({\x+1},{\l+1/\x}) -- cycle;
+\draw[blue,very thick,domain=.15:5,samples=90] plot (\x,{ln(\x)}); \node[blue] at (4.75,1.95) {$\ln$};
+\draw[orange!70,thick,opacity=\t] ({\x-.35},{\l-.35/\x}) -- ({\x+1.15},{\l+1.15/\x});
+\draw[orange,line width=2.6pt,opacity=\h] (\x,\l) -- ({\x+1},\l) -- ({\x+1},{\l+1/\x});
+\node[below,scale=.85,opacity=\h] at ({\x+.5},\l) {$1$}; \fill (\x,\l) circle (3.6pt);
+\draw[gray,dashed] (\x,0) -- (\x,\l);

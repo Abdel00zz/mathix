@@ -336,6 +336,18 @@ bloque sur la première ligne d'une solution, pas sur la formule.
 3. L'idée est un changement : on glisse, on tourne, on s'approche, on range ? **Figure racontée.**
 4. Il faut plus de quatre étapes ? **Deux figures**, ou un cadre « Méthode ».
 
+**Jamais de figure à régler.** Dans une fiche, un exercice ou un quiz, pas de curseur, de bouton, de case, ni de
+point à déplacer. Un élève seul devant un curseur ne sait pas quoi chercher. L'animation, elle, montre le bon geste au
+bon moment et dit ce qu'il faut voir. Dans le cours, une figure est donc **toujours racontée** ; une figure fixe ne sert
+qu'à lire l'énoncé ou la correction d'une application. Le test `figures_racontees` le vérifie.
+
+| On avait envie d'écrire | On raconte plutôt |
+|---|---|
+| un curseur $c$ que l'élève règle | $c$ grandit seul, s'arrête sur chaque cas, et la phrase nomme le cas |
+| un point $M$ à déplacer | $M$ parcourt sa ligne et laisse sa trace |
+| des boutons « cas 1, cas 2 » | une étape par cas, puis un bilan qui les compare |
+| une figure de l'espace à tourner | un seul angle de vue bien choisi, et les objets paraissent un à un |
+
 ### 7.3 Le scénario avant le code
 
 Écrire ces cinq lignes avant toute commande TikZ :
@@ -483,7 +495,7 @@ Chercher ici avant d'inventer. Les liens mènent à des figures déjà publiées
 | **Équations différentielles** | toutes les solutions d'un coup : [famille](../../public/data/2eme-bac-sc-ex/equations-diff/figures/famille.tikz) | un café qui refroidit vers $20$ °C | la condition initiale s'applique à la solution complète |
 | **Calcul intégral** | des rectangles de plus en plus fins : `\rectangles` | l'aire [entre](../../public/data/2eme-bac-sc-ex/calcul-integral/figures/entre.tikz) deux courbes | sous l'axe, l'intégrale est négative : [signe](../../public/data/2eme-bac-sc-ex/calcul-integral/figures/signe.tikz) |
 | **Nombres complexes** | multiplier par $i$, c'est faire un [quart](../../public/data/2eme-bac-sc-ex/complexes/figures/quart.tikz) de tour | $\lvert z-a\rvert=\lvert z-b\rvert$ : la [médiatrice](../../public/data/2eme-bac-sc-ex/complexes/figures/mediatrice.tikz) | $\tan\theta$ seul ne donne pas le bon quadrant |
-| **Géométrie dans l'espace** | la distance suit la normale : [distplan](../../public/data/2eme-bac-sc-ex/geometrie-analytique-espace/figures/distplan.tikz) | plan et sphère : le rayon de la [coupe](../../public/data/2eme-bac-sc-ex/geometrie-analytique-espace/figures/coupe.tikz) | deux droites sans point commun ne sont pas toujours parallèles |
+| **Géométrie dans l'espace** | la distance suit la normale : [aplomb](../../public/data/2eme-bac-sc-ex/geometrie-analytique-espace/figures/aplomb.tikz) | plan et sphère : le rayon de la [coupe](../../public/data/2eme-bac-sc-ex/geometrie-analytique-espace/figures/coupe.tikz) | deux droites sans point commun ne sont pas toujours parallèles |
 | **Probabilités** | on multiplie le long d'un chemin, on ajoute entre chemins : [chemins](../../public/data/2eme-bac-sc-ex/probabilites/figures/chemins.tikz) | la probabilité « inverse » est une part d'aire : [partage](../../public/data/2eme-bac-sc-ex/probabilites/figures/partage.tikz) | $P_A(B)$ et $P_B(A)$ sur la même figure |
 | **Arithmétique** | l'algorithme d'[Euclide](../../public/data/2eme-bac-sc-math/arithmetique/figures/euclide.tikz) range des carrés | le dernier chiffre d'une puissance tourne : [cycle](../../public/data/2eme-bac-sc-math/arithmetique/figures/cycle.tikz) | simplifier modulo $n$ par un nombre non inversible |
 | **Structures algébriques** | une loi est une [table](../../public/data/2eme-bac-sc-math/structures-algebriques/figures/table.tikz) | un [morphisme](../../public/data/2eme-bac-sc-math/structures-algebriques/figures/morphisme.tikz) transporte la table | une table symétrique au début, mais pas partout : la loi n'est pas commutative |

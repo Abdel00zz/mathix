@@ -1,28 +1,16 @@
-% f(x) = x − 1 + 4/(eˣ + 2) : asymptotes y = x + 1 en −∞ et y = x − 1 en +∞ ; centre I(ln 2 ; ln 2)
-%! vue -4.4806:5.5226 -4.7932:5.21
-%! curseur d = 2.2 [0:3.6:0.05] {$t$}
-%! calcule L = ln(2)
-%! calcule u = \L+\d
-%! calcule v = \L-\d
-%! calcule e = 4/(exp(\u)+2)
-%! affiche {$f(x)+f(2\ln2-x)\approx\num{2*\L}$ \\ $=2\ln2$ : $I$ est le milieu de $[MM^{\prime}]$}
-%! affiche {$f(x)-(x-1)\val{\num[precision=6]{\e}}$ \\ tend vers $0$ quand $x$ tend vers $+\infty$}
-\begin{tikzpicture}[x=1.042cm,y=1.042cm]
-\draw[->,darkgray] (-4.108,0) -- (5.108,0) node[below left] {$x$};
-\draw[->,darkgray] (0,-4.408) -- (0,4.808) node[below right] {$y$};
-\node[below left] at (0,0) {$O$};
+%! vue -4.3:5.4 -4.7:4.9
+%! description {Une courbe se rapproche de deux droites parallèles, une à gauche et une à droite ; elle est symétrique par rapport au point I}
+%! calcule l = ln(2)
+%! calcule u = \l+\d
+%! calcule v = \l-\d
+% etape {Vers la droite, la courbe se colle à une \bleu{première} droite.} : x=0, d=.4 | p=1 0.7s | x=5 2s
+% etape {Vers la gauche, elle se colle à une \bleu{seconde} droite, parallèle.} : x=.5 0.6s | q=1 0.7s | x=-4 2s
+% etape {$M$ et $M'$ s’éloignent. Leur milieu reste en \orange{$I$}.} : s=1 0.6s | d=3.4 2.4s
+% bilan {Deux asymptotes, un centre de symétrie : \bleu{sept questions} pour les prouver.} : d=1.8 1s
 \tikzset{declare function={f(\x)=\x-1+4/(exp(\x)+2);}}
-\draw[blue,dashed,thick] (-4.2,-3.2) -- (3.8,4.8) (-3.4,-4.4) -- (5.2,4.2);
-\draw[very thick,domain=-4.25:5.25,samples=100] plot (\x,{f(\x)});
-\ifdim\d pt>0.3pt
-  \draw[gray,dashed] (\u,0) -- (\u,{f(\u)}) (\v,0) -- (\v,{f(\v)});
-  \draw[red,thick] (\v,{f(\v)}) -- (\u,{f(\u)});
-  \node[blue,right] at (\u,{f(\u)-.4}) {$M$};
-  \node[blue,left] at (\v,{f(\v)+.4}) {$M^{\prime}$};
-\fi
-\fill[blue] (\u,{f(\u)}) circle (2.4pt) (\v,{f(\v)}) circle (2.4pt);
-\fill[red] (\L,\L) circle (2.4pt) node[above left] {$I$};
-\node[blue,left] at (-1.95,.3) {$y=x+1$};
-\node[blue] at (4.2,1.1) {$y=x-1$};
-\node[left] at (4.3,4.7) {$\mathcal C_f$};
-\end{tikzpicture}
+\draw[->,gray] (-4.1,0) -- (5.2,0) node[below] {$x$}; \draw[->,gray] (0,-4.5) -- (0,4.7) node[left] {$y$};
+\draw[blue,dashed,thick,opacity=\p] (-3.4,-4.4) -- (5.2,4.2); \draw[blue,dashed,thick,opacity=\q] (-4.2,-3.2) -- (3.7,4.7);
+\draw[very thick,domain=-4.2:5.2,samples=100] plot (\x,{f(\x)});
+\draw[red,very thick,opacity={1-\s}] (\x,{\x>.25?\x-1:\x+1}) -- (\x,{f(\x)}); \fill[red,opacity={1-\s}] (\x,{f(\x)}) circle (3pt);
+\begin{scope}[opacity=\s]\draw[orange,thick] (\v,{f(\v)}) -- (\u,{f(\u)}); \fill[blue] (\u,{f(\u)}) circle (3.2pt) (\v,{f(\v)}) circle (3.2pt); \fill[orange] (\l,\l) circle (3.6pt);\end{scope}
+\node[blue,right,opacity=\s] at (\u,{f(\u)-.45}) {$M$}; \node[blue,left,opacity=\s] at (\v,{f(\v)+.45}) {$M'$}; \node[orange,above left=1pt,opacity=\s] at (\l,\l) {$I$};

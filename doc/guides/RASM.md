@@ -19,7 +19,7 @@ suit. Aucune coordonnée n'est calculée à la main, aucune étiquette n'est pla
 - [1. Première figure en cinq minutes](#1-première-figure-en-cinq-minutes)
 - [2. Points, traits, formes](#2-points-traits-formes)
 - [3. Raconter en étapes](#3-raconter-en-étapes)
-- [4. Laisser l'élève agir](#4-laisser-lélève-agir)
+- [4. Régler une figure dans l'atelier](#4-régler-une-figure-dans-latelier)
 - [5. Fonctions et courbes](#5-fonctions-et-courbes)
 - [6. Textes et valeurs](#6-textes-et-valeurs)
 - [7. Répéter, choisir, fabriquer ses outils](#7-répéter-choisir-fabriquer-ses-outils)
@@ -208,7 +208,10 @@ bilan "Il a trois termes, pas deux." :
 **Une étape, une idée, une dizaine de mots.** Quatre étapes et un bilan suffisent presque toujours ;
 le compilateur le rappelle si on déborde.
 
-## 4. Laisser l'élève agir
+## 4. Régler une figure dans l'atelier
+
+Ces commandes servent à chercher une idée, ou à montrer un cas au tableau. **Une fiche, un exercice ou un quiz n'en
+contient jamais** : on y raconte ([partie 3](#3-raconter-en-étapes)).
 
 | On écrit | L'élève voit |
 |---|---|

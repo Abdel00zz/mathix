@@ -1,9 +1,14 @@
-%! vue -3.7:3.7 -3.6:3.6
-%! description {Les solutions d’une équation en nx forment un polygone régulier sur le cercle}
-%! curseur n = 3 [1:6:1] {$n$}
-\draw[gray,->] (-3.2,0) -- (3.4,0); \draw[gray,->] (0,-3.1) -- (0,3.3); \draw[thick] (0,0) circle (2.5);
-\draw[orange,dashed,thick] (0,0) -- (15:2.5);
-\foreach \k in {0,1,2,3,4,5}{
-\draw[blue,thick,opacity={\k<\n}] ({15+360*\k/\n}:2.5) -- ({15+360*(\k+1)/\n}:2.5);
-\fill[blue,opacity={\k<\n}] ({15+360*\k/\n}:2.5) circle (3.6pt); }
-\fill[orange] (15:2.5) circle (4pt); \node[orange,right] at (15:2.65) {$\alpha$};
+%! vue -3.6:3.6 -3.2:3.2
+%! description {À partir d’un premier point, on avance d’un tiers de tour puis d’un quart de tour : les points forment un triangle, puis un carré}
+% etape {Une première solution : l’angle $\alpha$.} : a=1 0.6s
+% etape {$n=3$ : on ajoute un \bleu{tiers} de tour, encore et encore.} : b=1 0.9s | b=2 0.9s | b=3 0.9s
+% etape {$n=4$ : on ajoute un \bleu{quart} de tour.} : z=1 0.4s | c=1 0.7s | c=2 0.7s | c=3 0.7s | c=4 0.7s
+% bilan {On revient au départ : les angles suivants redonnent les mêmes points.} : a=1 0.3s
+\draw[gray,->] (-3.1,0) -- (3.3,0); \draw[gray,->] (0,-3) -- (0,3.1); \draw[thick] (0,0) circle (2.5);
+\draw[orange,dashed,thick,opacity=\a] (0,0) -- (15:2.5);
+\foreach \k in {0,1,2} { \begin{scope}[opacity={1-\z}]
+\draw[blue,very thick,trace={max(0,min(1,\b-\k))}] ({15+120*\k}:2.5) -- ({135+120*\k}:2.5);
+\fill[blue,opacity={(1-\z)*max(0,min(1,8*(\b-\k)-7))}] ({135+120*\k}:2.5) circle (4pt);\end{scope} }
+\foreach \k in {0,1,2,3} { \draw[blue,very thick,trace={max(0,min(1,\c-\k))}] ({15+90*\k}:2.5) -- ({105+90*\k}:2.5);
+\fill[blue,opacity={max(0,min(1,8*(\c-\k)-7))}] ({105+90*\k}:2.5) circle (4pt); }
+\fill[orange,opacity=\a] (15:2.5) circle (4.4pt); \node[orange,right,opacity=\a] at (15:2.62) {$\alpha$};

@@ -1,51 +1,19 @@
-%! description {Un circuit en série pour « et », un circuit en parallèle pour « ou »}
-%! vue -1.9:6.4 -0.9:3.5
-%! bascule p = 1 {$P$ vraie}
-%! bascule q = 0 {$Q$ vraie}
-\pgfmathsetmacro{\caA}{cos(deg(0.55851*(1-\p)))}
-\pgfmathsetmacro{\caB}{sin(deg(0.55851*(1-\p)))}
-\pgfmathsetmacro{\caC}{cos(deg(0.55851*(1-\q)))}
-\pgfmathsetmacro{\caD}{sin(deg(0.55851*(1-\q)))}
-\pgfmathtruncatemacro{\siE}{\p+\q==2}
-\pgfmathtruncatemacro{\siF}{\p+\q>=1}
-\ifnum\siE=1 \filldraw[black,thick,fill=orange!14] (5.4,2.7) circle (0.4);\fi
-\ifnum\siF=1 \filldraw[black,thick,fill=orange!14] (5.4,0.4) circle (0.4);\fi
-\draw[black,thick] (0,2.7) -- (0.6,2.7);
-\draw[black,thick] (1.6,2.7) -- (2.4,2.7);
-\draw[black,thick] (3.4,2.7) -- (5,2.7);
-\draw[blue,very thick] (0.6,2.7) -- ({0.6+\caA},{2.7+\caB});
-\draw[blue,very thick] (2.4,2.7) -- ({2.4+\caC},{2.7+\caD});
-\draw[black,thick] (5.4,2.7) circle (0.4);
-\draw[black,thick] (0,0.4) -- (0.6,0.4);
-\draw[black,thick] (0.6,1) -- (0.6,-0.2);
-\draw[black,thick] (0.6,1) -- (1.5,1);
-\draw[black,thick] (2.5,1) -- (3.4,1);
-\draw[black,thick] (0.6,-0.2) -- (1.5,-0.2);
-\draw[black,thick] (2.5,-0.2) -- (3.4,-0.2);
-\draw[black,thick] (3.4,1) -- (3.4,-0.2);
-\draw[black,thick] (3.4,0.4) -- (5,0.4);
-\draw[blue,very thick] (1.5,1) -- ({1.5+\caA},{1+\caB});
-\draw[blue,very thick] (1.5,-0.2) -- ({1.5+\caC},{-0.2+\caD});
-\draw[black,thick] (5.4,0.4) circle (0.4);
-\node[black] at (-1.1,2.7) {$P$ et $Q$};
-\node[black] at (-1.1,0.4) {$P$ ou $Q$};
-%~ titre "Un circuit en série pour « et », un circuit en parallèle pour « ou »"
-%~ vue -1.9..6.4, -0.9..3.5
-%~ bascule p = 1 "$P$ vraie"
-%~ bascule q = 0 "$Q$ vraie"
-%~ outil interrupteur(M, k) :
-%~     donne segment(M, M + polaire(1, 32°*(1 - k)))
-%~ écris "$P$ et $Q$" en (-1.1, 2.7)
-%~ trace [(0, 2.7), (0.6, 2.7)], [(1.6, 2.7), (2.4, 2.7)], [(3.4, 2.7), (5, 2.7)]
-%~ trace interrupteur((0.6, 2.7), p) en bleu épais
-%~ trace interrupteur((2.4, 2.7), q) en bleu épais
-%~ trace cercle((5.4, 2.7), 0.4)
-%~ si p + q == 2 :
-%~     trace cercle((5.4, 2.7), 0.4) rempli en orange
-%~ écris "$P$ ou $Q$" en (-1.1, 0.4)
-%~ trace [(0, 0.4), (0.6, 0.4)], [(0.6, 1), (0.6, -0.2)], [(0.6, 1), (1.5, 1)], [(2.5, 1), (3.4, 1)], [(0.6, -0.2), (1.5, -0.2)], [(2.5, -0.2), (3.4, -0.2)], [(3.4, 1), (3.4, -0.2)], [(3.4, 0.4), (5, 0.4)]
-%~ trace interrupteur((1.5, 1), p) en bleu épais
-%~ trace interrupteur((1.5, -0.2), q) en bleu épais
-%~ trace cercle((5.4, 0.4), 0.4)
-%~ si p + q >= 1 :
-%~     trace cercle((5.4, 0.4), 0.4) rempli en orange
+%! vue -2.1:6.6 -.9:3.8
+%! description {Deux circuits : dans le premier, les interrupteurs se suivent ; dans le second, ils sont côte à côte. La lampe s’allume selon les interrupteurs fermés}
+%! calcule u = 32*(1-\p)
+%! calcule v = 32*(1-\q)
+% etape {Un interrupteur fermé dit « vrai ». Ici, $P$ et $Q$ sont fausses.} : p=0, q=0 | n=1 0.6s
+% etape {$P$ devient vraie. Un seul chemin suffit au « ou ».} : p=1 1s | o=1 0.5s
+% etape {$Q$ aussi : le courant traverse enfin le « et ».} : q=1 1s | z=1 0.5s
+% bilan {« et » est \bleu{exigeant} ; « ou » se contente de \bleu{peu}.} : n=1 0.4s
+\fill[orange!45,opacity=\z] (5.4,2.7) circle (.4); \fill[orange!45,opacity=\o] (5.4,.4) circle (.4);
+\draw[orange,line width=5pt,opacity={.45*\z}] (0,2.7) -- (5,2.7);
+\draw[orange,line width=5pt,opacity={.45*\o}] (0,.4) -- (.6,.4) -- (.6,1) -- (3.4,1) -- (3.4,.4) -- (5,.4);
+\draw[orange,line width=5pt,opacity={.45*\z}] (.6,.4) -- (.6,-.2) -- (3.4,-.2) -- (3.4,.4);
+\draw[thick] (0,2.7) -- (.6,2.7) (1.6,2.7) -- (2.4,2.7) (3.4,2.7) -- (5,2.7);
+\draw[thick] (0,.4) -- (.6,.4) (1.5,1) -- (.6,1) -- (.6,-.2) -- (1.5,-.2) (2.5,1) -- (3.4,1) -- (3.4,-.2) -- (2.5,-.2) (3.4,.4) -- (5,.4);
+\draw[thick] (5.4,2.7) circle (.4) (5.4,.4) circle (.4);
+\draw[blue,line width=2.2pt] (.6,2.7) -- ({.6+cos(\u)},{2.7+sin(\u)}); \draw[blue,line width=2.2pt] (2.4,2.7) -- ({2.4+cos(\v)},{2.7+sin(\v)});
+\draw[blue,line width=2.2pt] (1.5,1) -- ({1.5+cos(\u)},{1+sin(\u)}); \draw[blue,line width=2.2pt] (1.5,-.2) -- ({1.5+cos(\v)},{-.2+sin(\v)});
+\node[blue,opacity=\n] at (1.1,3.55) {$P$}; \node[blue,opacity=\n] at (2.9,3.55) {$Q$};
+\node at (-1.15,2.7) {$P$ et $Q$}; \node at (-1.15,.4) {$P$ ou $Q$};

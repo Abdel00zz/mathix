@@ -1,24 +1,16 @@
-%! description {La tangente est perpendiculaire au rayon}
-%! vue -2.15:6.15 -4.05:2.25
-\repere[sans grille,sans valeurs]{-1.8:5.8}{-3.7:1.9}
-\coordinate (W) at (3,-1);
-\coordinate (A) at (1,-2);
-\draw[black,semithick] (1.17817,-1.91092) -- (1.08908,-1.73275) -- (0.91092,-1.82183);
-\draw[blue,very thick] (W) circle (2.23607);
-\draw[black,thick] (W) -- (A);
-\draw[orange,very thick] (2.025,-4.05) -- (-1.125,2.25);
-\fill[black] (W) circle (1.91pt);
-\fill[black] (A) circle (1.91pt);
-\node[orange,below left] at (-0.86517,1.73034) {$\mathcal T$};
-\node[black,above right] at (W) {$\Omega$};
-\node[black,below left] at (A) {$A$};
-%~ titre "La tangente est perpendiculaire au rayon"
-%~ repère -1.8..5.8, -3.7..1.9 sans grille sans valeurs
-%~ W = (3, -1)
-%~ A = (1, -2)
-%~ trace cercle(W, A) en bleu épais
-%~ trace [W A]
-%~ trace droite(A, (0, 0)) en orange épais nommé "$\mathcal T$"
-%~ trace angle_droit(W, A, (0, 0))
-%~ place W nommé "$\Omega$"
-%~ place A en bas à gauche
+%! vue -3.4:2.9 -3.1:2.6
+%! description {Une droite passant par le point A du cercle le recoupe en B ; elle tourne autour de A et B se rapproche de A jusqu’à le rejoindre}
+%! calcule a = 2.1*cos(215)
+%! calcule b = 2.1*sin(215)
+%! calcule k = -4.2*cos(215-\t)
+% etape {Une droite passe par $A$ : elle recoupe le cercle en \bleu{$B$}.} : t=20 | d=1 1.2s | p=1 0.4s
+% etape {Elle tourne autour de $A$ : $B$ se \bleu{rapproche}.} : t=-46 2.6s
+% etape {$B$ a rejoint $A$ : il ne reste qu’\orange{un point commun}.} : t=-55 1s | r=1 0.7s
+% bilan {À ce moment, la droite est \orange{perpendiculaire} au rayon $[\Omega A]$.} : r=1 0.3s
+\draw[very thick] (0,0) circle (2.1);
+\draw[thick] (0,0) -- (\a,\b); \fill (0,0) circle (3pt); \node[above right] at (0,0) {$\Omega$};
+\draw[blue,line width=2pt,trace=\d] ({\a-1.5*cos(\t)},{\b-1.5*sin(\t)}) -- ({\a+(\k+1)*cos(\t)},{\b+(\k+1)*sin(\t)});
+\draw[orange,line width=2.6pt,opacity=\r] ({\a-1.5*cos(55)},{\b+1.5*sin(55)}) -- ({\a+1.5*cos(55)},{\b-1.5*sin(55)});
+\draw[orange,thick,opacity=\r] ({\a+.3*cos(35)},{\b+.3*sin(35)}) -- ({\a+.3*cos(35)-.3*cos(55)},{\b+.3*sin(35)+.3*sin(55)}) -- ({\a-.3*cos(55)},{\b+.3*sin(55)});
+\fill[blue,opacity=\p] ({\a+\k*cos(\t)},{\b+\k*sin(\t)}) circle (3.8pt); \fill (\a,\b) circle (3.6pt);
+\node[left=4pt] at (\a,{\b-.1}) {$A$}; \node[blue,opacity={\p*min(1,\k)}] at ({\a+(\k+.35)*cos(\t)+.15},{\b+(\k+.35)*sin(\t)-.25}) {$B$};

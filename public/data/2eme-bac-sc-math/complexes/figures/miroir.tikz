@@ -1,0 +1,14 @@
+% le conjugué : le reflet par rapport à l'axe des réels
+%! vue -0.8:4.9 -2.9:3
+% etape {On place $z=3+2i{.}$} : | e=1 | a=1 0.6s
+% etape {Pour $\bleu{\bar z=3-2i}$, on descend au lieu de monter.} : s=1 1.8s | b=1 0.6s
+% bilan {$\bleu{\bar z}$ est le reflet de $z{.}$} : p=1, q=1 ~cascade 1.2s
+\repere[complexe]{-0.8:4.8}{-2.9:2.9}
+\draw[gray,dashed,trace=\a] (3,0) -- (3,2);
+\draw[gray,dashed,opacity={min(1,6*\s)}] (3,0) -- (3,{2-4*\s});
+\draw[->,blue,very thick,opacity={min(1,6*\s)}] (0,0) -- (3,{2-4*\s});
+\draw[->,very thick,trace=\e] (0,0) -- (3,2);
+\node[right=4pt,ecris=\a] at (3,1) {$2$};
+\node[right=4pt,ecris=\b] at (3,-1) {$2$};
+\node[above right=1pt,opacity={\e*\e*\e},pulse=\p] at (3,2) {$z$};
+\node[blue,below right=1pt,opacity={max(0,2*\s-1)},pulse=\q] at (3,{2-4*\s}) {$\bar z$};

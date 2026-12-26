@@ -1,8 +1,13 @@
-% un plan traverse un cube : triangle, hexagone, triangle
-%! vue -2.6:3 -2.4:3.2
-%! curseur d = 4.5 [1:8:0.5] {$d$}
+%! vue -2.6:3 -2.5:3.2
+%! description {Un plan traverse un cube en partant d’un sommet : la coupe est un triangle, puis un hexagone, puis de nouveau un triangle}
+% etape {Le plan $\mathcal P_d$ entre par le coin $O$ : la coupe est un \bleu{triangle}.} : d=.3 | d=2 2s
+% etape {$d$ grandit : la coupe gagne des \bleu{côtés}.} : d=4.5 2.4s
+% etape {Près du coin opposé, elle redevient un triangle.} : d=8 2.6s
+% bilan {La forme dépend de $d$ : à \orange{quelles valeurs} change-t-elle ?} : d=4.5 1.6s
 \begin{scope}[3d view={125}{24},scale=.8,shift={(-1.5,-1.5,-1.2)}]
 \draw[gray,dashed] (0,0,0) -- (3,0,0) (0,0,0) -- (0,3,0) (0,0,0) -- (0,0,3);
-\filldraw[fill=blue!18,draw=blue,thick] ({min(\d,3)},{min(max(\d-3,0),3)},{max(\d-6,0)}) -- ({min(max(\d-3,0),3)},{min(\d,3)},{max(\d-6,0)}) -- ({max(\d-6,0)},{min(\d,3)},{min(max(\d-3,0),3)}) -- ({max(\d-6,0)},{min(max(\d-3,0),3)},{min(\d,3)}) -- ({min(max(\d-3,0),3)},{max(\d-6,0)},{min(\d,3)}) -- ({min(\d,3)},{max(\d-6,0)},{min(max(\d-3,0),3)}) -- cycle;
+\filldraw[fill=blue!24,draw=blue,very thick] ({min(\d,3)},{min(max(\d-3,0),3)},{max(\d-6,0)}) -- ({min(max(\d-3,0),3)},{min(\d,3)},{max(\d-6,0)}) -- ({max(\d-6,0)},{min(\d,3)},{min(max(\d-3,0),3)}) -- ({max(\d-6,0)},{min(max(\d-3,0),3)},{min(\d,3)}) -- ({min(max(\d-3,0),3)},{max(\d-6,0)},{min(\d,3)}) -- ({min(\d,3)},{max(\d-6,0)},{min(max(\d-3,0),3)}) -- cycle;
 \draw[gray] (3,0,0) -- (3,3,0) -- (0,3,0) -- (0,3,3) -- (0,0,3) -- (3,0,3) -- (3,0,0) (3,3,0) -- (3,3,3) -- (0,3,3) (3,3,3) -- (3,0,3);
+\fill (0,0,0) circle (2.8pt); \node[above left=1pt] at (0,0,0) {$O$};
 \end{scope}
+\node[orange] at (2.2,2.85) {$d=\num[precision=1]{\d}$};

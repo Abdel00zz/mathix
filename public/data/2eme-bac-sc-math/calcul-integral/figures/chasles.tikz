@@ -1,33 +1,17 @@
-% f(x) = 3 + (4/27)(x − 1)(x − 5,5)² sur [1 ; 7] : aire totale 24 u.a. ; un carreau = 1 u.a.
-%! vue -0.9:8.1 -1.1:7.9
-%! curseur c = 4 [1:7:0.5] {$c$}
-% suivre c = x
+%! vue -.8:8.1 -2.3:7.2
+%! description {L’aire sous une courbe entre a et b, coupée en deux par une droite verticale en c ; une barre montre que le total ne change pas}
 %! calcule t = \c-1
 %! calcule p = 3*\t+(\t^4/4-3*\t^3+10.125*\t^2)*4/27
-%! calcule q = 24-\p
-%! affiche {$\mathcal A_1\val{\num[precision=6]{\p}}$ \\ de $a$ à $c$}
-%! affiche {$\mathcal A_2\val{\num[precision=6]{\q}}$ \\ de $c$ à $b$}
-%! affiche {$\mathcal A_1+\mathcal A_2=24$ \\ de $a$ à $b$}
+%! calcule q = 1+\p/4
+% etape {Toute l’aire, de $a$ à $b$ : c’est l’intégrale de $f$.} : c=4, s=1 | s=7 2s ~ lineaire
+% etape {On coupe en $c$ : deux morceaux.} : k=1 1s
+% etape {$c$ se déplace. L’un gagne ce que l’autre \bleu{perd}.} : c=2 1.4s | c=6 2.4s
+% bilan {La barre garde sa longueur : le total \bleu{ne bouge pas}.} : c=4 1.2s
 \tikzset{declare function={f(\x)=3+(\x-1)*(\x-5.5)^2*4/27;}}
-% les deux aires
-\fill[blue,opacity=.11] (1,0) -- plot[domain=1:\c,samples=60] (\x,{f(\x)}) -- (\c,0) -- cycle;
-\fill[blue,opacity=.28] (\c,0) -- plot[domain=\c:7,samples=60] (\x,{f(\x)}) -- (7,0) -- cycle;
-% quadrillage par-dessus les aires, pour compter les carreaux
-\draw[gray,opacity=.38] (-0.9,-1.1) grid (8.1,7.9);
-% repère orthonormé
-\draw[->,darkgray] (-0.9,0) -- (7.95,0) node[below left] {$x$};
-\draw[->,darkgray] (0,-1.1) -- (0,7.75) node[below right] {$y$};
-\draw[darkgray] (-.08,1) -- (.08,1) node[left=5pt,font=\small] {$1$};
-\node[below left] at (0,0) {$O$};
-% unité d'aire
-\filldraw[fill=gray!18,draw=gray] (4,7) rectangle (5,6) node[midway,font=\scriptsize] {1 u.a.};
-% courbe et bornes
-\draw[very thick,domain=0.72:7.4,samples=90] plot (\x,{f(\x)}) node[left=3pt] {$\mathcal C_f$};
-\draw[thick] (1,0) -- (1,{f(1)}) (7,0) -- (7,{f(7)});
-\draw[blue,very thick] (\c,0) -- (\c,{f(\c)});
-\fill[blue] (\c,{f(\c)}) circle (2.4pt);
-\ifdim\c pt>1.8pt \node at ({(1+\c)/2},1.5) {$\mathcal A_1$};\fi
-\ifdim\c pt<6.2pt \node[blue] at ({(7+\c)/2},1.5) {$\mathcal A_2$};\fi
-\node[below] at (1,0) {$a$};
-\node[below] at (7,0) {$b$};
-\ifdim\c pt>1.1pt \ifdim\c pt<6.9pt \node[below,blue] at (\c,0) {$c$};\fi\fi
+\fill[blue!18] (1,0) -- plot[domain=1:{max(1.01,\s)},samples=60] (\x,{f(\x)}) -- ({max(1.01,\s)},0) -- cycle;
+\fill[orange!34,opacity=\k] (\c,0) -- plot[domain=\c:7,samples=60] (\x,{f(\x)}) -- (7,0) -- cycle;
+\draw[->,gray] (-.6,0) -- (7.9,0) node[below] {$x$}; \draw[->,gray] (0,-.6) -- (0,7) node[left] {$y$};
+\draw[very thick,domain=.72:7.35,samples=90] plot (\x,{f(\x)}); \node at (2.6,5.95) {$\mathcal C_f$};
+\draw[thick] (1,0) -- (1,{f(1)}); \draw[thick,opacity={max(0,min(1,8*(\s-6.9)))}] (7,0) -- (7,{f(7)}); \draw[blue,very thick,opacity=\k] (\c,0) -- (\c,{f(\c)});
+\node[below] at (1,0) {$a$}; \node[below] at (7,0) {$b$}; \node[blue,below,opacity=\k] at (\c,0) {$c$};
+\fill[blue!45,opacity=\k] (1,-1.95) rectangle (\q,-1.35); \fill[orange!65,opacity=\k] (\q,-1.95) rectangle (7,-1.35); \draw[thick,opacity=\k] (1,-1.95) rectangle (7,-1.35);

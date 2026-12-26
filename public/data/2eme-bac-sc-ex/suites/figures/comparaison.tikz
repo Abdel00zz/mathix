@@ -1,83 +1,10 @@
-%! description {Une suite reste au-dessus d'une autre qui monte sans fin}
-%! vue -0.6:7 -0.5:4.2
-\coordinate (UaV) at (0.25,0.2);
-\coordinate (VaV) at (0.25,1.19239);
-\coordinate (UbV) at (0.7,0.42);
-\coordinate (VbV) at (0.7,0.80335);
-\coordinate (UcV) at (1.15,0.64);
-\coordinate (VcV) at (1.15,1.70877);
-\coordinate (UdV) at (1.6,0.86);
-\coordinate (VdV) at (1.6,1.95505);
-\coordinate (UeV) at (2.05,1.08);
-\coordinate (VeV) at (2.05,1.52776);
-\coordinate (UfV) at (2.5,1.3);
-\coordinate (VfV) at (2.5,1.88883);
-\coordinate (UgV) at (2.95,1.52);
-\coordinate (VgV) at (2.95,2.41767);
-\coordinate (UhV) at (3.4,1.74);
-\coordinate (VhV) at (3.4,2.40988);
-\coordinate (UiV) at (3.85,1.96);
-\coordinate (ViV) at (3.85,2.95724);
-\coordinate (UjV) at (4.3,2.18);
-\coordinate (VjV) at (4.3,2.55774);
-\coordinate (UbaV) at (4.75,2.4);
-\coordinate (VbaV) at (4.75,3.39835);
-\coordinate (UbbV) at (5.2,2.62);
-\coordinate (VbbV) at (5.2,3.4778);
-\coordinate (UbcV) at (5.65,2.84);
-\coordinate (VbcV) at (5.65,3.78549);
-\draw[gray,thick,->] (-0.3,0) -- (6.6,0);
-\draw[gray,thick,->] (0,-0.3) -- (0,4.1);
-\draw[gray,thin] (UaV) -- (VaV);
-\draw[gray,thin] (UbV) -- (VbV);
-\draw[gray,thin] (UcV) -- (VcV);
-\draw[gray,thin] (UdV) -- (VdV);
-\draw[gray,thin] (UeV) -- (VeV);
-\draw[gray,thin] (UfV) -- (VfV);
-\draw[gray,thin] (UgV) -- (VgV);
-\draw[gray,thin] (UhV) -- (VhV);
-\draw[gray,thin] (UiV) -- (ViV);
-\draw[gray,thin] (UjV) -- (VjV);
-\draw[gray,thin] (UbaV) -- (VbaV);
-\draw[gray,thin] (UbbV) -- (VbbV);
-\draw[gray,thin] (UbcV) -- (VbcV);
-\fill[blue] (UaV) circle (1.75pt);
-\fill[orange] (VaV) circle (1.75pt);
-\fill[blue] (UbV) circle (1.75pt);
-\fill[orange] (VbV) circle (1.75pt);
-\fill[blue] (UcV) circle (1.75pt);
-\fill[orange] (VcV) circle (1.75pt);
-\fill[blue] (UdV) circle (1.75pt);
-\fill[orange] (VdV) circle (1.75pt);
-\fill[blue] (UeV) circle (1.75pt);
-\fill[orange] (VeV) circle (1.75pt);
-\fill[blue] (UfV) circle (1.75pt);
-\fill[orange] (VfV) circle (1.75pt);
-\fill[blue] (UgV) circle (1.75pt);
-\fill[orange] (VgV) circle (1.75pt);
-\fill[blue] (UhV) circle (1.75pt);
-\fill[orange] (VhV) circle (1.75pt);
-\fill[blue] (UiV) circle (1.75pt);
-\fill[orange] (ViV) circle (1.75pt);
-\fill[blue] (UjV) circle (1.75pt);
-\fill[orange] (VjV) circle (1.75pt);
-\fill[blue] (UbaV) circle (1.75pt);
-\fill[orange] (VbaV) circle (1.75pt);
-\fill[blue] (UbbV) circle (1.75pt);
-\fill[orange] (VbbV) circle (1.75pt);
-\fill[blue] (UbcV) circle (1.75pt);
-\fill[orange] (VbcV) circle (1.75pt);
-\node[blue] at (6.2,2.7) {$u_n$};
-\node[orange] at (6.3,3.7) {$v_n$};
-%~ titre "Une suite reste au-dessus d'une autre qui monte sans fin"
-%~ vue -0.6..7, -0.5..4.2
-%~ trace vecteur((-0.3, 0), (6.6, 0)) en gris
-%~ trace vecteur((0, -0.3), (0, 4.1)) en gris
-%~ pour k de 0 à 12 :
-%~     U[k] = (0.25 + 0.45*k, 0.2 + 0.22*k)
-%~     V[k] = (0.25 + 0.45*k, 0.55 + 0.22*k + 0.75*aléa(k + 2))
-%~     trace [U[k], V[k]] en gris fin
-%~     place U[k] en bleu très épais sans nom
-%~     place V[k] en orange très épais sans nom
-%~ écris "$u_n$" en (6.2, 2.7) en bleu
-%~ écris "$v_n$" en (6.3, 3.7) en orange
+%! vue -.7:7 -.5:4.4
+%! description {Une suite bleue monte sans fin ; une suite orange reste au-dessus d’elle et dépasse donc les mêmes hauteurs}
+% etape {$u_n$ monte sans fin : elle dépasse \bleu{n’importe quelle} hauteur.} : n=13 2.6s ~ lineaire | h=1 0.7s
+% etape {$v_n$ est irrégulière, mais toujours \orange{au-dessus} de $u_n$.} : m=13 2.6s ~ lineaire
+% etape {On relève la barre : $u_n$ la dépasse, donc $v_n$ \orange{aussi}.} : b=2.7 2s
+% bilan {$u_n$ monte sans fin et \bleu{pousse} $v_n$ devant elle.} : b=2.7 0.3s
+\draw[->,gray] (-.3,0) -- (6.8,0) node[below] {$n$}; \draw[->,gray] (0,-.3) -- (0,4.2);
+\draw[gray,dashed,thick,opacity=\h] (0,{\b<.1?1.4:max(1.4,\b)}) -- (6.5,{\b<.1?1.4:max(1.4,\b)});
+\foreach \k/\h in {0/.7,1/.35,2/.8,3/.5,4/.95,5/.4,6/.85,7/.6,8/1,9/.45,10/.8,11/.55,12/.9} { \draw[gray!70,opacity={max(0,min(1,\m-\k))}] ({.25+.48*\k},{.2+.25*\k}) -- ({.25+.48*\k},{.2+.25*\k+\h}); \fill[blue,opacity={max(0,min(1,\n-\k))}] ({.25+.48*\k},{.2+.25*\k}) circle (3.6pt); \fill[orange,opacity={max(0,min(1,\m-\k))}] ({.25+.48*\k},{.2+.25*\k+\h}) circle (3.6pt); }
+\node[blue] at (6.4,2.8) {$u_n$}; \node[orange,opacity={max(0,min(1,\m-12))}] at (5.35,4.15) {$v_n$};

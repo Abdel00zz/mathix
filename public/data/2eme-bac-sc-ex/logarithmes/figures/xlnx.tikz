@@ -1,26 +1,14 @@
-%! description {La courbe de x ln x revient à 0 quand x tend vers 0}
-%! vue -0.6:2.25 -0.95:1.45
-\repere[sans grille,sans valeurs]{-0.25:1.9}{-0.6:1.1}
-\coordinate (A) at (0.3679,-0.3679);
-\coordinate (O) at (0,0);
-\draw[blue,very thick] plot[domain=0.001:1.75,samples=90] (\x,{\x*ln(\x)});
-\draw[gray,thick,dashed] (0.3679,0) -- (A);
-\draw[orange,thick,->] (0.3,0.6) -- (0.03,0.07);
-\fill[blue] (A) circle (0.66pt);
-\fill[orange] (O) circle (0.66pt);
-\node[black] at (0.37,0.24) {$\dfrac1e$};
-\node[black] at (1,0.1) {$1$};
-\node[blue] at (1.42,0.85) {$x\ln x$};
-\node[orange] at (0.42,0.75) {limite $0$};
-%~ titre "La courbe de x ln x revient à 0 quand x tend vers 0"
-%~ repère -0.25..1.9, -0.6..1.1 sans grille sans valeurs
-%~ g(x) = x*ln(x)
-%~ trace courbe(g, 0.001..1.75) en bleu épais
-%~ trace [(0.3679, 0), (0.3679, -0.3679)] en gris tirets
-%~ place A = (0.3679, -0.3679) en bleu très épais sans nom
-%~ place O = (0, 0) en orange très épais sans nom
-%~ écris "$\dfrac1e$" en (0.37, 0.24)
-%~ écris "$1$" en (1, 0.1)
-%~ écris "$x\ln x$" en (1.42, 0.85) en bleu
-%~ écris "limite $0$" en (0.42, 0.75) en orange
-%~ trace vecteur((0.3, 0.6), (0.03, 0.07)) en orange
+%! vue -.75:5.85 -3.15:2.85
+%! description {Quand x se rapproche de zéro, la courbe de ln x plonge, mais celle de x ln x descend un peu puis revient vers l’origine}
+% etape {Près de $0$, $\ln x$ \orange{plonge} : il tend vers $-\infty$.} : x=1.4 | a=1 1.8s ~ lineaire
+% etape {On le multiplie par $x$ : la courbe descend \bleu{un peu}.} : b=1 0.5s | x=.37 2s ~ lineaire
+% etape {Puis elle \bleu{remonte} vers l’origine.} : x=.012 2.4s ~ lineaire
+% bilan {Entre les deux, c’est le facteur \bleu{$x$} qui gagne.} : p=1 0.8s
+\begin{tikzpicture}[x=3cm,y=3cm]
+\draw[->,gray] (-.18,0) -- (1.85,0) node[below] {$x$}; \draw[->,gray] (0,-1) -- (0,.9) node[left] {$y$};
+\draw[orange,very thick,dashed] plot[domain=.375:1.8,samples=60] (\x,{ln(\x)});
+\fill[orange,opacity=\a] ({1.4-1.03*\a},{ln(1.4-1.03*\a)}) circle (3.4pt); \node[orange] at (1.68,.27) {$\ln x$};
+\draw[blue!30,very thick,opacity=\b] plot[domain=.004:1.6,samples=90] (\x,{\x*ln(\x)}); \draw[blue,line width=2.3pt,opacity=\b] plot[domain=\x:1.4,samples=90] (\x,{\x*ln(\x)});
+\fill[blue,opacity=\b] (\x,{\x*ln(\x)}) circle (3.8pt); \node[blue,opacity=\b] at (1.18,.55) {$x\ln x$};
+\draw[blue,thick,opacity=\p] (0,0) circle (7pt); \node[below right] at (1,0) {$1$};
+\end{tikzpicture}

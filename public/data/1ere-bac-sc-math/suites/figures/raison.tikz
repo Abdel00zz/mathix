@@ -1,6 +1,10 @@
-% les puissances d'un nombre q
-%! vue -0.7:7.3 -2.7:3.2
-%! curseur q = 0.8 [-1.2:1.3:0.1] {$q$}
-\draw[->,gray] (-.3,0) -- (7.2,0) node[below] {$n$}; \draw[->,gray] (-.3,-2.6) -- (-.3,3.1);
-\draw[gray!70,dashed] (-.3,1) -- (6.9,1); \node[left=2pt,scale=.9] at (-.3,1) {$1$};
-\foreach \k in {0,...,8} { \draw[blue,line width=5pt] ({.2+.8*\k},0) -- ({.2+.8*\k},{borne((\q)^\k,-2.5,3)}); }
+%! vue -.9:7.4 -2.7:3.4
+%! description {Les barres des puissances de q : elles diminuent, puis restent égales, puis grandissent, puis changent de côté}
+% etape {$q=0{,}8$ : à chaque pas, on garde $80\,\%$. Les barres \bleu{fondent}.} : q=.8 | n=9 2.2s ~ lineaire
+% etape {$q=1$ : rien ne change. $q=1{,}15$ : elles \bleu{grandissent}.} : q=1 1.2s | q=1.15 1.6s
+% etape {$q=-0{,}8$ : le signe change à \bleu{chaque pas}.} : n=0 0.4s, q=-.8 0.4s | n=9 2.6s ~ lineaire
+% bilan {La taille de $q$ règle la hauteur ; son \bleu{signe} règle le côté.} : z=1 0.8s
+\draw[->,gray] (-.3,0) -- (7.2,0) node[below] {$n$}; \draw[->,gray] (-.3,-2.5) -- (-.3,3.2);
+\draw[gray!80,dashed] (-.3,1) -- (6.9,1); \node[left=1pt,scale=.9] at (-.3,1) {$1$};
+\foreach \k in {0,...,8} { \draw[blue,line width=6pt,opacity={max(0,min(1,\n-\k))}] ({.2+.8*\k},0) -- ({.2+.8*\k},{max(-2.5,min(3.1,(\q)^\k))}); }
+\node[orange] at (5.6,-1.9) {$q=\num[precision=2]{\q}$};

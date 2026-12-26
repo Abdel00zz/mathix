@@ -1,6 +1,11 @@
-%! vue -3.4:4.6 -0.75:6.6
-%! description {Coupe d’un cône de rayon 8 et de hauteur 24, avec un cylindre à l’intérieur ; on règle le rayon du cylindre}
-%! curseur r = 3 [1:7:0.5] {$r$}
-\draw[thick] (-2.6,0) -- (2.6,0) -- (0,6) -- cycle; \fill[blue!16] ({-.325*\r},0) rectangle ({.325*\r},{.75*(8-\r)}); \draw[blue,very thick] ({-.325*\r},0) rectangle ({.325*\r},{.75*(8-\r)});
-\draw[gray,dashed] (0,0) -- (0,6); \draw[blue,<->] (0,{.75*(8-\r)+.18}) -- ({.325*\r},{.75*(8-\r)+.18}); \draw[<->] (3,0) -- (3,6); \node[right] at (3.05,3) {$24$}; \draw[<->] (0,-.3) -- (2.6,-.3); \node[below] at (1.3,-.3) {$8$};
-\node[right] at (.9,6.1) {volume $\approx\num[precision=0]{3.14159*\r*\r*3*(8-\r)}$ cm³};
+%! vue -3.3:4.4 -.9:6.5
+%! description {Un cône coupé en deux avec un cylindre à l’intérieur ; quand le rayon grandit, la hauteur diminue, et une barre montre le volume}
+% etape {Un cylindre étroit : il est haut, mais il contient \bleu{peu}.} : r=1.4 | v=1 0.8s | b=1 0.5s
+% etape {$r$ grandit, $h$ diminue. La barre du volume \bleu{monte}.} : r=4.6 2.4s
+% etape {$r$ grandit encore : le cylindre s’écrase, la barre \bleu{redescend}.} : r=7.3 2.4s
+% bilan {Il y a donc un rayon meilleur que les autres. \orange{Lequel} ?} : r=4 1.6s
+\draw[gray,fill=gray!8,thick] (-2.6,0) -- (2.6,0) -- (0,6) -- cycle; \draw[gray] (0,0) ellipse (2.6 and .32);
+\fill[blue!22,opacity=\v] ({-.325*\r},0) rectangle ({.325*\r},{.75*(8-\r)}); \draw[blue,very thick,opacity=\v] ({-.325*\r},0) rectangle ({.325*\r},{.75*(8-\r)});
+\draw[blue,fill=blue!34,opacity=\v] (0,{.75*(8-\r)}) ellipse ({.325*\r} and {.045*\r});
+\draw[blue,thick] (0,{.75*(8-\r)}) -- ({.325*\r},{.75*(8-\r)}); \node[blue,above=3pt] at ({.17*\r},{.75*(8-\r)}) {$r$};
+\draw[gray,opacity=\b] (3.5,0) rectangle (4,5.4); \fill[orange,opacity=\b] (3.5,0) rectangle (4,{5.2*\r*\r*(8-\r)/75.9}); \node[orange,above,opacity=\b] at (3.75,5.4) {$V$};

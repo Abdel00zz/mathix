@@ -1,16 +1,12 @@
-%! description {Base plus grande que 1 : la courbe monte ; base entre 0 et 1 : elle descend}
-%! vue -1.05:6.55 -3.15:3.25
-\repere[sans grille]{-0.7:6.2}{-2.8:2.9}
-\coordinate (A) at (1,0);
-\draw[blue,very thick] plot[domain=0.15:6,samples=90] (\x,{ln(\x)/0.69315});
-\draw[orange,very thick] plot[domain=0.15:6,samples=90] (\x,{(-ln(\x))/0.69315});
-\fill[black] (A) circle (1.75pt);
-\node[blue] at (4.4,2.6) {$\log_2$};
-\node[orange] at (4.4,-2.7) {$\log_{\frac12}$};
-%~ titre "Base plus grande que 1 : la courbe monte ; base entre 0 et 1 : elle descend"
-%~ repère -0.7..6.2, -2.8..2.9 sans grille
-%~ trace courbe(ln(x)/ln(2), 0.15..6) en bleu épais
-%~ trace courbe(-ln(x)/ln(2), 0.15..6) en orange épais
-%~ place A = (1, 0) sans nom
-%~ écris "$\log_2$" en (4.4, 2.6) en bleu
-%~ écris "$\log_{\frac12}$" en (4.4, -2.7) en orange
+%! vue -.7:5.4 -2.5:2.7
+%! description {La courbe du logarithme de base deux monte ; son reflet par rapport à l’axe des abscisses est la courbe de base un demi, qui descend}
+%! calcule l = ln(\x)/.69315
+% etape {Base $2$ : la courbe monte, et $\log_2(2)=1$.} : x=2 | c=1 1.4s | p=1 0.5s
+% etape {Base $\frac12$ : on change le \orange{signe} de chaque hauteur.} : m=1 1s | n=1 0.4s
+% etape {Le reflet dans l’axe donne la courbe de base \orange{$\frac12$}.} : x=.25 1.2s | g=1 0.1s | x=5 2.8s ~ lineaire
+% bilan {Base plus grande que $1$ : elle monte. Entre $0$ et $1$ : elle \orange{descend}.} : x=3 1s
+\draw[->,gray] (-.5,0) -- (5.2,0) node[below] {$x$}; \draw[->,gray] (0,-2.3) -- (0,2.5) node[left] {$y$};
+\draw[blue,very thick,trace=\c] plot[domain=.22:5.1,samples=80] (\x,{ln(\x)/.69315}); \node[blue,opacity=\c] at (4.2,2.4) {$\log_2$};
+\draw[orange,very thick,opacity=\g] plot[domain=.22:5.1,samples=80] (\x,{-ln(\x)/.69315}); \node[orange,opacity=\g] at (2.2,-2.05) {$\log_{\frac12}$};
+\draw[gray,dashed,opacity=\p] (\x,0) -- (\x,\l) -- (0,\l); \draw[gray,thick,trace=\m] (\x,\l) -- (\x,{-\l});
+\fill[blue,opacity=\p] (\x,\l) circle (3.8pt); \fill[orange,opacity=\n] (\x,{-\l}) circle (3.8pt); \fill (1,0) circle (3pt); \node[below left=1pt] at (1,0) {$1$};

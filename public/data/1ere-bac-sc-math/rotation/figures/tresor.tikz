@@ -1,48 +1,14 @@
-%! description {Le trésor ne dépend pas de P}
-%! vue -2:6 -3.4:3.6
-%! curseur p = 30 [0:360:5] {$P$}
-\coordinate (A) at (0,0);
-\coordinate (B) at (4,0);
-\pgfmathsetmacro{\caA}{1.2*cos(\p)}
-\pgfmathsetmacro{\caB}{1.2*sin(\p)}
-\pgfmathsetmacro{\Px}{2+\caA}
-\pgfmathsetmacro{\Py}{-1.7+\caB}
-\coordinate (P) at (\Px,\Py);
-\coordinate (M) at ({-\Py},\Px);
-\pgfmathsetmacro{\Nx}{4+\Py}
-\pgfmathsetmacro{\Ny}{4-\Px}
-\coordinate (N) at (\Nx,\Ny);
-\draw[blue,thick] (P) -- (A);
-\draw[blue,thick] (A) -- (M);
-\draw[orange,thick] (P) -- (B);
-\draw[orange,thick] (B) -- (N);
-\draw[gray,thick,dashed] (M) -- (N);
-\fill[black] (A) circle (1.84pt);
-\fill[black] (B) circle (1.84pt);
-\fill[gray] (P) circle (1.84pt);
-\fill[blue] (M) circle (1.84pt);
-\fill[orange] (N) circle (1.84pt);
-\fill[green] (2,2) circle (1.84pt);
-\node[black,above] at (A) {$A$};
-\node[black,above] at (B) {$B$};
-\node[gray,below] at (P) {$P$};
-\node[blue,above] at (M) {$M$};
-\node[orange,above] at (N) {$N$};
-\node[green,above] at (2,2) {$T$};
-%~ titre "Le trésor ne dépend pas de P"
-%~ vue -2..6, -3.4..3.6
-%~ curseur p = 30 de 0 à 360 pas 5 "$P$"
-%~ A = (0, 0)
-%~ B = (4, 0)
-%~ P = (2, -1.7) + polaire(1.2, p°)
-%~ M = rotation(P, A, 90°)
-%~ N = rotation(P, B, -90°)
-%~ trace [P A], [A M] en bleu
-%~ trace [P B], [B N] en orange
-%~ trace [M N] en gris tirets
-%~ place A en haut
-%~ place B en haut
-%~ place P en gris en bas
-%~ place M en bleu en haut
-%~ place N en orange en haut
-%~ place (2, 2) en vert nommé "$T$" en haut
+%! vue -2:6 -3.5:3.6
+%! description {D’un point P on va à l’arbre A puis on tourne d’un angle droit ; même chose avec le rocher B ; le milieu T reste fixe quand P bouge}
+%! calcule x = 2+1.2*cos(\p)
+%! calcule y = 1.2*sin(\p)-1.7
+% etape {De $P$ à $A$, un quart de tour, la même distance : piquet \bleu{$M$}.} : p=30 | a=1 1.6s ~ lineaire
+% etape {De $P$ à $B$, l’autre quart de tour : piquet \orange{$N$}.} : b=1 1.6s ~ lineaire
+% etape {Le trésor $T$ est au milieu de $[MN]$.} : t=1 0.9s
+% bilan {$P$ se déplace, $M$ et $N$ aussi. Et \bleu{$T$} ?} : p=390 5s ~ lineaire
+\draw[blue,very thick,trace=\a] (\x,\y) -- (0,0) -- ({-\y},\x); \draw[orange,very thick,trace=\b] (\x,\y) -- (4,0) -- ({4+\y},{4-\x});
+\draw[gray,dashed,thick,opacity=\t] ({-\y},\x) -- ({4+\y},{4-\x});
+\fill (0,0) circle (3pt) (4,0) circle (3pt) (\x,\y) circle (3.4pt); \fill[blue,opacity={max(0,min(1,10*\a-9))}] ({-\y},\x) circle (3.4pt); \fill[orange,opacity={max(0,min(1,10*\b-9))}] ({4+\y},{4-\x}) circle (3.4pt);
+\fill[red,opacity=\t] (2,2) circle (4.4pt); \node[red,above=4pt,opacity=\t] at (2,2) {$T$};
+\node[left=3pt] at (0,-.1) {$A$}; \node[right=3pt] at (4,-.1) {$B$}; \node[below=3pt] at (\x,\y) {$P$};
+\node[blue,above=3pt,opacity={max(0,min(1,10*\a-9))}] at ({-\y},\x) {$M$}; \node[orange,above=3pt,opacity={max(0,min(1,10*\b-9))}] at ({4+\y},{4-\x}) {$N$};

@@ -1,69 +1,16 @@
-%! description {Trois triangles équilatéraux sur un triangle quelconque}
-%! vue -2.6:5 -3:4.6
-%! curseur h = 1.2 [0.2:2.6:0.1] {$C$}
-\coordinate (A) at (0,0);
-\coordinate (B) at (3,0);
-\coordinate (C) at (\h,1.8);
-\coordinate (D) at (1.5,-2.59808);
-\pgfmathsetmacro{\Ex}{3+(0.5*(\h-3)+1.55885)}
-\pgfmathsetmacro{\Ey}{(-0.86603)*(\h-3)+0.9}
-\coordinate (E) at (\Ex,\Ey);
-\pgfmathsetmacro{\Fx}{\h+(0.5*(-\h)-1.55885)}
-\pgfmathsetmacro{\Fy}{1.8+((-0.86603)*(-\h)-0.9)}
-\coordinate (F) at (\Fx,\Fy);
-\pgfmathsetmacro{\Ix}{0.33333*(3+\h+\Ex)}
-\pgfmathsetmacro{\Iy}{0.33333*(1.8+\Ey)}
-\coordinate (I) at (\Ix,\Iy);
-\pgfmathsetmacro{\Jx}{0.33333*(\h+\Fx)}
-\pgfmathsetmacro{\Jy}{0.33333*(1.8+\Fy)}
-\coordinate (J) at (\Jx,\Jy);
-\coordinate (K) at (1.5,-0.86603);
-\filldraw[blue,thick,fill=blue!14] (I) -- (J) -- (K) -- cycle;
-\draw[gray,thick] (A) -- (D) -- (B) -- cycle;
-\draw[gray,thick] (B) -- (E) -- (C) -- cycle;
-\draw[gray,thick] (C) -- (F) -- (A) -- cycle;
-\draw[black,thick] (A) -- (B) -- (C) -- cycle;
-\fill[black] (A) circle (1.75pt);
-\fill[black] (B) circle (1.75pt);
-\fill[black] (C) circle (1.75pt);
-\fill[black] (D) circle (1.75pt);
-\fill[black] (E) circle (1.75pt);
-\fill[black] (F) circle (1.75pt);
-\fill[blue] (I) circle (1.75pt);
-\fill[blue] (J) circle (1.75pt);
-\fill[blue] (K) circle (1.75pt);
-\node[black,below left] at (A) {$A$};
-\node[black,below right] at (B) {$B$};
-\node[black,above] at (C) {$C$};
-\node[black,below] at (D) {$D$};
-\node[black,right] at (E) {$E$};
-\node[black,left] at (F) {$F$};
-\node[blue,above right] at (I) {$I$};
-\node[blue,above left] at (J) {$J$};
-\node[blue,below] at (K) {$K$};
-%~ titre "Trois triangles équilatéraux sur un triangle quelconque"
-%~ vue -2.6..5, -3..4.6
-%~ curseur h = 1.2 de 0.2 à 2.6 pas 0.1 "$C$"
-%~ A = (0, 0)
-%~ B = (3, 0)
-%~ C = (h, 1.8)
-%~ D = rotation(B, A, -60°)
-%~ E = rotation(C, B, -60°)
-%~ F = rotation(A, C, -60°)
-%~ I = gravité(B, C, E)
-%~ J = gravité(C, A, F)
-%~ K = gravité(A, B, D)
-%~ trace polygone(A, D, B) en gris
-%~ trace polygone(B, E, C) en gris
-%~ trace polygone(C, F, A) en gris
-%~ trace ABC
-%~ trace polygone(I, J, K) en bleu rempli en bleu
-%~ place A en bas à gauche
-%~ place B en bas à droite
-%~ place C en haut
-%~ place D en bas
-%~ place E à droite
-%~ place F à gauche
-%~ place I en bleu
-%~ place J en bleu
-%~ place K en bleu
+%! vue -2.5:4.9 -3.1:4.6
+%! description {Trois triangles équilatéraux construits sur les côtés d’un triangle quelconque ; leurs centres I, J et K forment un triangle}
+%! calcule a = 3+.5*(\h-3)+1.55885
+%! calcule b = .9-.86603*(\h-3)
+%! calcule c = .5*\h-1.55885
+%! calcule d = .9+.86603*\h
+% etape {Sur chaque côté du triangle, un triangle \bleu{équilatéral}.} : h=1.2 | u=1 1.6s
+% etape {On marque leurs centres \orange{$I$}, \orange{$J$} et \orange{$K$}, et on les relie.} : p=1 0.6s | t=1 1.2s
+% etape {On déforme le triangle $ABC$. Regardez $IJK$.} : h=2.6 1.8s | h=.3 2.2s
+% bilan {$ABC$ est quelconque ; $IJK$ semble \orange{équilatéral}. Pourquoi ?} : h=1.2 1.2s
+\draw[blue!75,thick,trace=\u] (0,0) -- (1.5,-2.598) -- (3,0); \draw[blue!75,thick,trace=\u] (3,0) -- (\a,\b) -- (\h,1.8); \draw[blue!75,thick,trace=\u] (\h,1.8) -- (\c,\d) -- (0,0);
+\draw[orange,line width=2pt,fill=orange!22,opacity=\t] ({(3+\h+\a)/3},{(1.8+\b)/3}) -- ({(\h+\c)/3},{(1.8+\d)/3}) -- (1.5,-.866) -- cycle;
+\draw[very thick] (0,0) -- (3,0) -- (\h,1.8) -- cycle;
+\fill (0,0) circle (2.8pt) (3,0) circle (2.8pt) (\h,1.8) circle (2.8pt); \fill[orange,opacity=\p] ({(3+\h+\a)/3},{(1.8+\b)/3}) circle (3.4pt) ({(\h+\c)/3},{(1.8+\d)/3}) circle (3.4pt) (1.5,-.866) circle (3.4pt);
+\node[left=2pt] at (0,-.1) {$A$}; \node[right=2pt] at (3,-.1) {$B$}; \node[above=2pt] at (\h,1.8) {$C$};
+\node[orange,right=2pt,opacity=\p] at ({(3+\h+\a)/3},{(1.95+\b)/3}) {$I$}; \node[orange,left=2pt,opacity=\p] at ({(\h+\c)/3},{(1.95+\d)/3}) {$J$}; \node[orange,below=3pt,opacity=\p] at (1.5,-.866) {$K$};

@@ -1,15 +1,18 @@
-% une clé : l'angle de la force compte
-%! vue -1.4:5.1 -1.1:2.7
-%! curseur t = 90 [0:180:15] {$\theta$ (degrés)}
-%! calcule f = 100*sin(\t)
-\draw[gray,fill=gray!18,rounded corners=3pt] (.35,-.2) rectangle (3.3,.2);
-\draw[gray,fill=gray!30] (0,0) circle (.62);
+%! vue -1.4:5.3 -1.5:2.9
+%! description {Une clé serre un écrou ; la force tourne autour du point A et son effet, dessiné par une barre, diminue avec l’angle}
+%! calcule s = sin(\t)
+%! calcule n = 0
+% etape {On pousse à angle droit : toute la force fait tourner l’écrou.} : t=90 | f=1 0.8s | b=1 0.8s
+% etape {On pousse de biais : seule la part \orange{perpendiculaire} agit.} : p=1 0.5s | t=30 1.8s
+% etape {On pousse dans l’axe : l’écrou ne bouge plus.} : t=0 1.5s
+% bilan {L’effet suit $\sin\theta$ : il est maximal à $90^\circ$.} : t=90 1.6s
+\draw[gray,fill=gray!18,rounded corners=3pt] (.35,-.2) rectangle (3.3,.2); \draw[gray,fill=gray!30] (0,0) circle (.62);
 \fill[white] plot[domain=0:360,samples=7] ({.38*cos(\x)},{.38*sin(\x)}); \draw[thick] plot[domain=0:360,samples=7] ({.38*cos(\x)},{.38*sin(\x)});
-\draw[gray,dashed] (3,0) -- (4.7,0);
-\draw[orange,thick] (3.6,0) arc[start angle=0,end angle=\t,radius=.6];
-\draw[->,blue,line width=2pt] (3,0) -- ({3+1.7*cos(\t)},{1.7*sin(\t)});
-\fill (0,0) circle (2pt); \fill (3,0) circle (2.4pt);
-\node[below=12pt] at (0,0) {$B$}; \node[below=7pt] at (3,0) {$A$};
-\node[orange] at ({3+.92*cos(.5*\t)},{.92*sin(.5*\t)}) {$\theta$};
-\node[blue] at ({3+2*cos(\t)},{2*sin(\t)+.12}) {$\vec F$};
-\node at (.6,1.9) {effet : $\num[precision=0]{\f}\,\%$};
+\draw[gray,dashed] (3,0) -- (5,0);
+\draw[gray] (3.55,0) arc[start angle=0,end angle=\t,radius=.55];
+\draw[orange,line width=3pt,opacity=\p] ({3+1.7*cos(\t)},0) -- ({3+1.7*cos(\t)},{1.7*\s});
+\draw[->,blue,line width=2pt,trace=\f] (3,0) -- ({3+1.7*cos(\t)},{1.7*\s});
+\fill (0,0) circle (2pt) (3,0) circle (2.6pt);
+\node[below=3pt] at (3,-.2) {$A$}; \node[blue] at ({3+2.02*cos(\t)},{2.02*\s+.1}) {$\vec F$};
+\node[opacity={min(1,\t/20)}] at ({3+.85*cos(.5*\t)},{.85*sin(.5*\t)}) {$\theta$};
+\node[left,opacity=\b] at (.2,-1.15) {effet}; \draw[gray,opacity=\b] (.4,-1.3) rectangle (4.4,-1); \fill[orange,opacity=\b] (.4,-1.3) rectangle ({.4+4*\s},-1);

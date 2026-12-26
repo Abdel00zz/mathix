@@ -1,0 +1,11 @@
+%! vue -3.4:3.9 -1.1:4.3
+%! description {Un triangle glisse, puis s’agrandit depuis un centre, puis tourne autour de ce centre, et enfin fait les deux à la fois}
+% etape {\bleu{Translation} : on ajoute $a$. Tout glisse de la même façon.} : t=0, k=1 | t=1 1.6s
+% etape {\bleu{Homothétie} : on multiplie par $k$. Les distances à $\Omega$ changent.} : t=0 0.7s | c=1 0.3s | k=1.9 1.6s
+% etape {\bleu{Rotation} : on multiplie par $\mathrm e^{i\theta}$. Seul l’angle change.} : k=1 0.7s | r=80 1.8s
+% bilan {Multiplier par un complexe, c’est \orange{tourner} et \orange{agrandir} à la fois.} : k=1.7 1.6s
+\draw[gray!70,fill=gray!14] (.8,.3) -- (1.9,.3) -- (.8,1.6) -- cycle;
+\draw[->,gray,thick,opacity=\t] (1.9,.3) -- (3.5,1.4);
+\begin{scope}[shift={({1.6*\t},{1.1*\t})},rotate=\r,scale=\k]\draw[blue,line width=2pt,fill=blue!22] (.8,.3) -- (1.9,.3) -- (.8,1.6) -- cycle;\end{scope}
+\draw[gray,dashed,opacity=\c] (0,0) -- ({\k*1.924*cos(8.97+\r)},{\k*1.924*sin(8.97+\r)}) (0,0) -- (1.9,.3);
+\fill[orange,opacity=\c] (0,0) circle (4pt); \node[orange,below left=1pt,opacity=\c] at (0,0) {$\Omega$};

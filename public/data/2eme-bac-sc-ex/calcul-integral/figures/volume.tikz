@@ -1,56 +1,20 @@
-% rotation de y = √x sur [1 ; 4] autour de (Ox) : V = π ∫ x dx = 7,5π ; repère orthonormé
-%! vue -3.35:3.35 -3.35:3.35
-%! rotation az el
-%! calcule A = \az+0
-%! calcule E = min(72,max(6,\el-3))
-%! curseur g = 255 [0:360:15] {Rotation (degrés)}
-%! curseur u = 2.5 [1:4:0.25] {$x$}
-%! calcule Y = -cos(\E)*cos(\A)
-%! calcule Z = sin(\E)
-%! calcule p = Mod(atan2(\Y,\Z),360)
-%! calcule H = veclen(\Y,\Z)
-%! calcule X = cos(\E)*sin(\A)/(2*\H)
-%! calcule a = pi*\u
-%! calcule s = sqrt(\u)
-%! affiche {$\sqrt x\val{\num[precision=6]{\s}}$ \\ rayon}
-%! affiche {$\text{disque}\approx\a\ \text{u.a.}$}
-%! affiche {$V\approx23{,}56\ \text{u.v.}$}
-\begin{tikzpicture}[3d view={\A}{\E},shift={(-2.4,0,-0.12)}]
-% quadrillage du plan de la courbe
-\foreach \i in {0,1,...,5} \draw[gray,opacity=.38] (\i,0,0) -- (\i,0,2);
-\foreach \i in {1,2} \draw[gray,opacity=.38] (0,0,\i) -- (5,0,\i);
-% un point de la surface : abscisse s, angle t compté depuis le plan de la courbe
+%! vue -3.2:3.3 -2.9:2.9
+%! description {La surface sous une courbe tourne autour de l’axe des abscisses et engendre un solide ; une coupe du solide est un disque}
+% etape {Voici la surface sous la courbe.} : g=0, u=1 | v=1 0.8s
+% etape {Elle fait un \bleu{tour complet} autour de l’axe.} : g=360 4s ~ lineaire
+% etape {On coupe le solide : la tranche est un \orange{disque} de rayon $f(x)$.} : d=1 0.6s | u=4 2.4s | u=2.5 1.4s
+% bilan {Le volume additionne tous ces \bleu{disques}, de $a$ à $b$.} : d=1 0.3s
+\begin{tikzpicture}[3d view={32}{16},shift={(-2.4,0,-0.12)}]
 \tikzset{declare function={y(\s,\t)=sqrt(\s)*sin(\t);z(\s,\t)=sqrt(\s)*cos(\t);}}
-\draw[->,darkgray] (-.35,0,0) -- (5.15,0,0) node[right] {$x$};
-\draw[->,darkgray] (0,0,-.5) -- (0,0,2.2) node[right] {$y$};
-\node[below left] at (0,0,0) {$O$};
-\node[left,font=\small,darkgray] at (0,0,1) {$1$};
-\foreach \i in {1,4} \node[below,font=\small,darkgray] at (\i,0,0) {$\i$};
-\ifnum\g>0
-  % le volume, tranche par tranche
-  \foreach \s in {1,1.3,...,4} \fill[blue,opacity=.05] (\s,0,0) -- plot[domain=0:\g,samples=40,variable=\t] (\s,{y(\s,\t)},{z(\s,\t)}) -- cycle;
-  \foreach \s in {1.75,3.25} \draw[gray,domain=0:\g,samples=60,variable=\t] plot (\s,{y(\s,\t)},{z(\s,\t)});
-  \foreach \s in {1,4} \draw[thick,domain=0:\g,samples=60,variable=\t] plot (\s,{y(\s,\t)},{z(\s,\t)});
-  % contour apparent : là où la surface tourne
-  \foreach \k in {-1,1} {
-    \pgfmathsetmacro{\m}{Mod(\p+\k*acos(max(-1,min(1,\X/1.58))),360)}
-    \pgfmathsetmacro{\v}{\m<\g}
-    \ifnum\v=1 \draw[thick,domain=1:4,samples=40] plot (\x,{y(\x,\p+\k*acos(max(-1,min(1,\X/sqrt(\x)))))},{z(\x,\p+\k*acos(max(-1,min(1,\X/sqrt(\x)))))});\fi
-  }
-\fi
-\ifnum\g<360
-  \fill[blue,opacity=.2] (1,0,0) -- plot[domain=1:4,samples=40] (\x,{y(\x,\g)},{z(\x,\g)}) -- (4,0,0) -- cycle;
-  \fill[blue,opacity=.16] (1,0,0) -- plot[domain=1:4,samples=40] (\x,0,{sqrt(\x)}) -- (4,0,0) -- cycle;
-  \foreach \s in {1,4} \draw (\s,0,0) -- (\s,0,{sqrt(\s)}) (\s,0,0) -- (\s,{y(\s,\g)},{z(\s,\g)});
-  \draw[blue,very thick,domain=1:4,samples=40] plot (\x,{y(\x,\g)},{z(\x,\g)});
-\fi
-\draw[blue,line width=1.6pt,domain=1:4,samples=40] plot (\x,0,{sqrt(\x)});
-\node[blue,above] at (4,0,2) {$\mathcal C_f$};
-% le disque de coupe
-\ifnum\g>0
-  \filldraw[fill=blue,fill opacity=.25,draw=none] (\u,0,0) -- plot[domain=0:\g,samples=60,variable=\t] (\u,{y(\u,\t)},{z(\u,\t)}) -- cycle;
-  \draw[blue,very thick,domain=0:\g,samples=60,variable=\t] plot (\u,{y(\u,\t)},{z(\u,\t)});
-\fi
-\draw[blue,very thick] (\u,0,0) -- (\u,{y(\u,\g)},{z(\u,\g)}) node[midway,right] {$f(x)$};
-\fill[blue] (\u,0,0) circle (2.4pt) (\u,{y(\u,\g)},{z(\u,\g)}) circle (2.4pt);
+\draw[->,gray] (-.35,0,0) -- (5.3,0,0) node[right] {$x$}; \draw[->,gray] (0,0,-.5) -- (0,0,2.3) node[right] {$y$};
+\foreach \s in {1,1.3,...,4} { \fill[blue,opacity=.055] (\s,0,0) -- plot[domain=0:{max(.5,\g)},samples=40,variable=\t] (\s,{y(\s,\t)},{z(\s,\t)}) -- cycle; }
+\foreach \s in {1,2,3,4} { \draw[gray!80!black,domain=0:{max(.5,\g)},samples=60,variable=\t] plot (\s,{y(\s,\t)},{z(\s,\t)}); }
+\fill[blue,opacity={.2*\v}] (1,0,0) -- plot[domain=1:4,samples=40] (\x,0,{sqrt(\x)}) -- (4,0,0) -- cycle;
+\pgfmathtruncatemacro{\bouge}{\g<359.5}
+\ifnum\bouge=1 \fill[blue,opacity=.25] (1,0,0) -- plot[domain=1:4,samples=40] (\x,{y(\x,\g)},{z(\x,\g)}) -- (4,0,0) -- cycle; \draw[blue,thick,domain=1:4,samples=40] plot (\x,{y(\x,\g)},{z(\x,\g)});\fi
+\draw[thick] (1,0,0) -- (1,0,1) (4,0,0) -- (4,0,2);
+\draw[blue,line width=1.8pt,domain=1:4,samples=40] plot (\x,0,{sqrt(\x)}); \node[blue,above] at (4,0,2) {$\mathcal C_f$};
+\fill[orange,opacity={.45*\d}] plot[domain=0:360,samples=60,variable=\t] (\u,{y(\u,\t)},{z(\u,\t)}) -- cycle; \draw[orange,very thick,opacity=\d,domain=0:360,samples=60,variable=\t] plot (\u,{y(\u,\t)},{z(\u,\t)});
+\draw[line width=1.8pt,opacity=\d] (\u,0,0) -- (\u,0,{sqrt(\u)});
+\node[below] at (1,0,0) {$a$}; \node[below] at (4,0,0) {$b$};
 \end{tikzpicture}

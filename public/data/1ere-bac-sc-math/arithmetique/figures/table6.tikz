@@ -1,7 +1,13 @@
-%! description {La multiplication dans Z/6Z}
-%! vue -0.5:4.7 -4.7:0.5
-\tableloi[modulo=6,nom={$\times$},marque=0,cote=0.7]{0,1,2,3,4,5}{\x*\y}
-%~ titre "La multiplication dans Z/6Z"
-%~ vue -0.5..4.7, -4.7..0.5
-%~ S = table_loi("0,1,2,3,4,5", "\x*\y", modulo=6, nom="$\times$", marque=0, cote=0.7)
-%~ montre S
+%! vue -.6:6.4 -6.4:.6
+%! description {La table de multiplication des restes modulo six se remplit ligne par ligne, puis les zéros se colorent}
+% etape {$2\times4=8$, et le reste de $8$ par $6$ est \bleu{$2$} : on écrit $2$.} : u=1 0.8s
+% etape {On remplit toute la table de la même façon : \bleu{on garde le reste}.} : n=6 3.4s ~ lineaire
+% etape {On colorie les \orange{zéros}. Regardez $2\times3$ : le reste est $0$.} : z=1 0.8s | v=1 0.7s
+% bilan {Un produit peut être nul \orange{sans qu’aucun} facteur ne le soit.} : v=1 0.3s
+\foreach \i in {1,...,5} { \foreach \j in {1,...,5} { \pgfmathtruncatemacro{\r}{Mod(\i*\j,6)} \ifnum\r=0 \fill[orange!42,opacity=\z] (\j,{-\i}) rectangle ({\j+1},{-\i-1});\fi } }
+\foreach \j in {0,...,5} { \fill[orange!20,opacity=\z] (\j,0) ++(0,0) rectangle ({\j+1},-1); } \foreach \i in {1,...,5} { \fill[orange!20,opacity=\z] (0,{-\i}) rectangle (1,{-\i-1}); }
+\draw[gray!60] (0,-6) grid (6,0);
+\foreach \j in {0,...,5} { \node[blue] at ({\j+.5},.3) {$\j$}; \node[blue] at (-.3,{-\j-.5}) {$\j$}; }
+\foreach \i in {0,...,5} { \foreach \j in {0,...,5} { \pgfmathtruncatemacro{\r}{Mod(\i*\j,6)} \node[opacity={max(0,min(1,(\n-\i)*2))}] at ({\j+.5},{-\i-.5}) {$\r$}; } }
+\draw[blue,line width=2.4pt,opacity={\u*(1-\z)}] (4,-2) rectangle (5,-3); \node[opacity={\u*max(0,1-\n)}] at (4.5,-2.5) {$2$};
+\draw[orange,line width=2.8pt,opacity=\v] (3,-2) rectangle (4,-3);

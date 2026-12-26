@@ -1,8 +1,12 @@
-% la courbe de a x^3
-%! vue -2.9:2.9 -2.7:2.8
-%! curseur a = 0.5 [-1:1:0.25] {$a$}
+%! vue -2.9:2.9 -2.7:2.9
+%! description {La courbe de a x au cube quand a diminue de un à moins un : elle s’aplatit, puis se retourne}
 %! calcule m = min(2.3,(2.4/max(.05,abs(\a)))^(1/3))
-\draw[->,gray] (-2.8,0) -- (2.8,0) node[below] {$x$}; \draw[->,gray] (0,-2.6) -- (0,2.7) node[left] {$y$};
+% etape {$a=1$ : la courbe de $x^3$ monte. Au point d’abscisse $1$, elle vaut \orange{$a$}.} : a=1 | p=1 0.8s
+% etape {$a$ diminue : la courbe s’aplatit, mais elle monte encore.} : a=.2 1.8s
+% etape {$a$ devient négatif : elle passe de l’autre côté.} : a=0 0.7s | a=-1 1.6s
+% bilan {C’est le \bleu{signe} de $a$ qui décide du sens de variation.} : p=.5 0.5s
+\draw[->,gray] (-2.8,0) -- (2.8,0) node[below] {$x$}; \draw[->,gray] (0,-2.6) -- (0,2.75) node[left] {$y$};
 \draw[blue,very thick] plot[domain={-\m}:\m,samples=70] (\x,{\a*\x*\x*\x});
-\fill (1,\a) circle (2.4pt); \draw[gray,dashed] (1,0) -- (1,\a) -- (0,\a);
+\draw[orange,dashed,opacity=\p] (1,0) -- (1,\a); \fill[orange,opacity=\p] (1,\a) circle (3pt); \draw (1,-.08) -- (1,.08);
+\node[orange,opacity=\p,right=3pt] at (1,\a) {$a=\num[precision=1]{\a}$};
 \node[below left] at (0,0) {$O$};

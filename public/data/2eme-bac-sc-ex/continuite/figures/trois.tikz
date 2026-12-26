@@ -1,41 +1,17 @@
-%! description {Une courbe continue, une courbe avec un point déplacé, une courbe avec un saut}
-%! vue -2:12 -1.1:3
-\coordinate (A) at (0,1.1);
-\coordinate (B) at (5,2.1);
-\coordinate (C) at (10,0.75);
-\filldraw[black,thick,fill=white!14] (5,1.1) circle (0.13);
-\filldraw[black,thick,fill=white!14] (10,1.85) circle (0.13);
-\draw[gray,thick] (-1.8,0) -- (1.8,0);
-\draw[gray,thick,dashed] (0,0) -- (0,2.7);
-\draw[gray,thick] (3.2,0) -- (6.8,0);
-\draw[gray,thick,dashed] (5,0) -- (5,2.7);
-\draw[gray,thick] (8.2,0) -- (11.8,0);
-\draw[gray,thick,dashed] (10,0) -- (10,2.7);
-\draw[blue,very thick] plot[domain=-1.7:1.6,samples=90] (\x,{1.1+0.4*\x+0.08*(\x)^2});
-\draw[blue,very thick] plot[domain=3.3:6.6,samples=90] (\x,{1.1+0.4*(\x-5)+0.08*(\x-5)^2});
-\draw[blue,very thick] plot[domain=8.3:10,samples=90] (\x,{1.1+0.4*(\x-10)+0.08*(\x-10)^2-0.35});
-\draw[blue,very thick] plot[domain=10:11.4,samples=90] (\x,{1.1+0.4*(\x-10)+0.08*(\x-10)^2+0.75});
-\fill[blue] (A) circle (3.22pt);
-\fill[orange] (B) circle (3.22pt);
-\fill[blue] (C) circle (3.22pt);
-\node[black] at (0,-0.7) {continue};
-\node[orange] at (5,-0.7) {point déplacé};
-\node[orange] at (10,-0.7) {saut};
-%~ titre "Une courbe continue, une courbe avec un point déplacé, une courbe avec un saut"
-%~ vue -2..12, -1.1..3
-%~ c(t) = 1.1 + 0.4*t + 0.08*t^2
-%~ pour k de 0 à 2 :
-%~     trace [(5*k - 1.8, 0), (5*k + 1.8, 0)] en gris
-%~     trace [(5*k, 0), (5*k, 2.7)] en gris tirets
-%~ trace courbe(c(x), -1.7..1.6) en bleu épais
-%~ trace courbe(c(x - 5), 3.3..6.6) en bleu épais
-%~ trace courbe(c(x - 10) - 0.35, 8.3..10) en bleu épais
-%~ trace courbe(c(x - 10) + 0.75, 10..11.4) en bleu épais
-%~ place A = (0, 1.1) en bleu très épais sans nom
-%~ trace cercle((5, 1.1), 0.13) rempli en blanc
-%~ place B = (5, 2.1) en orange très épais sans nom
-%~ place C = (10, 0.75) en bleu très épais sans nom
-%~ trace cercle((10, 1.85), 0.13) rempli en blanc
-%~ écris "continue" en (0, -0.7)
-%~ écris "point déplacé" en (5, -0.7) en orange
-%~ écris "saut" en (10, -0.7) en orange
+%! vue -2.3:2.4 -.7:3.6
+%! description {Un crayon suit trois courbes : il passe sans se lever, puis il doit sauter vers un point déplacé, puis il doit changer de hauteur}
+% etape {Le crayon passe en $x_0$ \bleu{sans se lever}.} : t=-1.9, a=1 | t=1.8 2.4s ~ lineaire
+% etape {Ici, le point est \orange{déplacé} : il faut lever le crayon.} : a=0 0.4s, t=-1.9 0.4s | b=1 0.4s | t=1.8 2.4s ~ lineaire
+% etape {Ici, la courbe \orange{saute} : on lève aussi le crayon.} : b=0 0.4s, t=-1.9 0.4s | c=1 0.4s | t=1.8 2.4s ~ lineaire
+% bilan {Continue en $x_0$ : la courbe passe, \bleu{sans trou ni saut}.} : c=0 0.4s | a=1 0.6s
+\tikzset{declare function={f(\x)=1.2+.4*\x+.1*\x*\x;}}
+\draw[gray] (-2.1,0) -- (2.2,0); \draw[gray,dashed] (0,0) -- (0,2.9); \node[below] at (0,0) {$x_0$};
+\draw[blue!30,very thick,opacity={max(\a,\b)}] plot[domain=-1.9:1.8,samples=50] (\x,{f(\x)});
+\draw[blue,line width=2.4pt,opacity={max(\a,\b)}] plot[domain=-1.9:{max(-1.88,\t)},samples=50] (\x,{f(\x)});
+\begin{scope}[opacity=\c]\draw[blue!30,very thick] plot[domain=-1.9:0,samples=30] (\x,{f(\x)-.3}) plot[domain=0:1.8,samples=30] (\x,{f(\x)+.6});
+\draw[blue,line width=2.4pt] plot[domain=-1.9:{max(-1.88,min(0,\t))},samples=30] (\x,{f(\x)-.3}); \draw[blue,line width=2.4pt] plot[domain=0:{max(.01,\t)},samples=30] (\x,{f(\x)+.6});
+\fill[blue] (0,.9) circle (3.4pt); \filldraw[fill=white,draw=blue,thick] (0,1.8) circle (.09);\end{scope}
+\begin{scope}[opacity=\b]\filldraw[fill=white,draw=blue,thick] (0,1.2) circle (.09); \fill[orange] (0,2.3) circle (4pt);\end{scope}
+\fill[blue,opacity=\a] (0,1.2) circle (3.4pt);
+\pgfmathsetmacro{\y}{f(\t)+(\c>.5?(\t>0?.6:-.3):0)}
+\draw[line width=2.2pt] (\t,{\y+.05}) -- ({\t+.28},{\y+.55}); \fill (\t,{\y+.03}) circle (2pt);

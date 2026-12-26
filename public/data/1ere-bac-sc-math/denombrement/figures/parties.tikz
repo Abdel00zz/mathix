@@ -1,65 +1,23 @@
-%! description {Une partie de E, c'est une suite de oui et de non}
-%! vue -0.5:6.9 -2:2.6
-%! curseur n = 5 [0:7:1] {partie n°}
-\pgfmathsetmacro{\a}{floor(\n/4)}
-\pgfmathsetmacro{\b}{floor(Mod(\n,4)/2)}
-\pgfmathsetmacro{\c}{Mod(\n,2)}
-\pgfmathtruncatemacro{\siA}{\a>0.5}
-\pgfmathtruncatemacro{\siB}{\a<0.5}
-\pgfmathtruncatemacro{\siC}{\b>0.5}
-\pgfmathtruncatemacro{\siD}{\b<0.5}
-\pgfmathtruncatemacro{\siE}{\c>0.5}
-\pgfmathtruncatemacro{\siF}{\c<0.5}
-\ifnum\siA=1 \filldraw[blue,thick,fill=blue!14] (0,0) -- (1.6,0) -- (1.6,1.6) -- (0,1.6) -- cycle;\fi
-\ifnum\siC=1 \filldraw[blue,thick,fill=blue!14] (2.3,0) -- (3.9,0) -- (3.9,1.6) -- (2.3,1.6) -- cycle;\fi
-\ifnum\siE=1 \filldraw[blue,thick,fill=blue!14] (4.6,0) -- (6.2,0) -- (6.2,1.6) -- (4.6,1.6) -- cycle;\fi
-\draw[gray,thick] (0,0) -- (1.6,0) -- (1.6,1.6) -- (0,1.6) -- cycle;
-\draw[gray,thick] (2.3,0) -- (3.9,0) -- (3.9,1.6) -- (2.3,1.6) -- cycle;
-\draw[gray,thick] (4.6,0) -- (6.2,0) -- (6.2,1.6) -- (4.6,1.6) -- cycle;
-\node[black] at (0.8,2.1) {$a$};
-\node[black] at (3.1,2.1) {$b$};
-\node[black] at (5.4,2.1) {$c$};
-\ifnum\siA=1 \node[blue] at (0.8,0.8) {oui};\fi
-\ifnum\siA=1 \node[blue] at (2.3,-1.1) {$a$};\fi
-\ifnum\siB=1 \node[gray] at (0.8,0.8) {non};\fi
-\ifnum\siC=1 \node[blue] at (3.1,0.8) {oui};\fi
-\ifnum\siC=1 \node[blue] at (3.1,-1.1) {$b$};\fi
-\ifnum\siD=1 \node[gray] at (3.1,0.8) {non};\fi
-\ifnum\siE=1 \node[blue] at (5.4,0.8) {oui};\fi
-\ifnum\siE=1 \node[blue] at (3.9,-1.1) {$c$};\fi
-\ifnum\siF=1 \node[gray] at (5.4,0.8) {non};\fi
-\node[black] at (1.6,-1.1) {$\{$};
-\node[black] at (4.6,-1.1) {$\}$};
-%~ titre "Une partie de E, c'est une suite de oui et de non"
-%~ vue -0.5..6.9, -2..2.6
-%~ curseur n = 5 de 0 à 7 pas 1 "partie n°"
-%~ a = ent(n/4)
-%~ b = ent(reste(n, 4)/2)
-%~ c = reste(n, 2)
-%~ étiquettes = 0
-%~ trace rectangle((0, 0), (1.6, 1.6)) en gris
-%~ trace rectangle((2.3, 0), (3.9, 1.6)) en gris
-%~ trace rectangle((4.6, 0), (6.2, 1.6)) en gris
-%~ écris "$a$" en (0.8, 2.1)
-%~ écris "$b$" en (3.1, 2.1)
-%~ écris "$c$" en (5.4, 2.1)
-%~ si a > 0.5 :
-%~     trace rectangle((0, 0), (1.6, 1.6)) en bleu rempli en bleu
-%~     écris "oui" en (0.8, 0.8) en bleu
-%~     écris "$a$" en (2.3, -1.1) en bleu
-%~ si a < 0.5 :
-%~     écris "non" en (0.8, 0.8) en gris
-%~ si b > 0.5 :
-%~     trace rectangle((2.3, 0), (3.9, 1.6)) en bleu rempli en bleu
-%~     écris "oui" en (3.1, 0.8) en bleu
-%~     écris "$b$" en (3.1, -1.1) en bleu
-%~ si b < 0.5 :
-%~     écris "non" en (3.1, 0.8) en gris
-%~ si c > 0.5 :
-%~     trace rectangle((4.6, 0), (6.2, 1.6)) en bleu rempli en bleu
-%~     écris "oui" en (5.4, 0.8) en bleu
-%~     écris "$c$" en (3.9, -1.1) en bleu
-%~ si c < 0.5 :
-%~     écris "non" en (5.4, 0.8) en gris
-%~ écris "$\{$" en (1.6, -1.1)
-%~ écris "$\}$" en (4.6, -1.1)
+%! vue -.3:7.4 -.55:5.5
+%! description {Un tableau de huit lignes : pour a, b et c, on répond oui ou non, et chaque ligne donne une partie}
+% etape {Pour chaque élément, une seule question : \bleu{oui} ou non ?} : n=1 0.9s
+% etape {On change une réponse à la fois : une autre partie.} : n=2 0.7s | n=3 0.7s | n=4 0.7s
+% etape {On répond non pour $a$, et tout recommence.} : n=8 2.4s ~ lineaire
+% bilan {$2\times2\times2=2^3=8$ parties.} : b=1 0.8s
+\node at (.7,5.1) {$a$}; \node at (1.9,5.1) {$b$}; \node at (3.1,5.1) {$c$};
+\foreach \i in {0,...,7} {
+\pgfmathtruncatemacro{\pa}{\i<4} \pgfmathtruncatemacro{\pb}{Mod(\i,4)<2} \pgfmathtruncatemacro{\pc}{Mod(\i,2)<1}
+\begin{scope}[opacity={max(0,min(1,\n-\i))}]
+\ifnum\pa=1 \fill[blue!75] (.7,{4.45-.62*\i}) circle (.2);\else \draw[gray,thick] (.7,{4.45-.62*\i}) circle (.2);\fi
+\ifnum\pb=1 \fill[blue!75] (1.9,{4.45-.62*\i}) circle (.2);\else \draw[gray,thick] (1.9,{4.45-.62*\i}) circle (.2);\fi
+\ifnum\pc=1 \fill[blue!75] (3.1,{4.45-.62*\i}) circle (.2);\else \draw[gray,thick] (3.1,{4.45-.62*\i}) circle (.2);\fi
+\end{scope} }
+\node[right,opacity={min(1,\n)}] at (4.3,4.45) {$\{a\,;b\,;c\}$};
+\node[right,opacity={max(0,min(1,\n-1))}] at (4.3,3.83) {$\{a\,;b\}$};
+\node[right,opacity={max(0,min(1,\n-2))}] at (4.3,3.21) {$\{a\,;c\}$};
+\node[right,opacity={max(0,min(1,\n-3))}] at (4.3,2.59) {$\{a\}$};
+\node[right,opacity={max(0,min(1,\n-4))}] at (4.3,1.97) {$\{b\,;c\}$};
+\node[right,opacity={max(0,min(1,\n-5))}] at (4.3,1.35) {$\{b\}$};
+\node[right,opacity={max(0,min(1,\n-6))}] at (4.3,.73) {$\{c\}$};
+\node[right,opacity={max(0,min(1,\n-7))}] at (4.3,.11) {$\varnothing$};
+\draw[orange,thick,rounded corners=5pt,opacity=\b] (4.05,-.3) rectangle (7.1,4.85);

@@ -101,8 +101,9 @@ Une bonne figure se décide avant de s'écrire. Cinq questions, dans l'ordre :
 1. **Quelle phrase l'élève doit-il pouvoir dire après ?** Une seule. C'est le bilan.
 2. **Qu'est-ce qui l'empêche de la dire aujourd'hui ?** Un mot, une image fausse, un cas oublié.
 3. **Qu'est-ce qui bouge, et qu'est-ce qui ne bouge pas ?** Le contraste fait comprendre.
-4. **Qui agit : l'élève ou l'animation ?** L'animation montre un *passage* ; un point ou un curseur laisse
-   *chercher*. Si l'élève peut trouver seul, donnez-lui la main.
+4. **Quel geste montrer, et quoi dire pendant ce temps ?** L'animation fait le geste ; la phrase dit ce qu'il
+   faut voir. Dans une fiche, un exercice ou un quiz, l'élève ne règle rien : ni curseur, ni point à déplacer.
+   Les figures à régler restent dans l'atelier, pour chercher une idée ou montrer un cas au tableau.
 5. **Que peut-on enlever ?** Grille, graduations, second exemple, couleur en trop.
 
 **Un exemple complet : la tangente.**
@@ -179,7 +180,7 @@ Chaque ligne donne un point de départ, en Rasm sauf mention contraire. Les rég
 
 Quatre figures complètes, à copier puis à changer.
 
-**Image et antécédents.** L'élève règle la hauteur et compte les solutions.
+**Image et antécédents.** Pour l'atelier : on règle la hauteur et on compte les solutions.
 
 ```rasm
 titre "Le nombre de solutions de f(x) = k dépend de k"

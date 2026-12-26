@@ -1,26 +1,14 @@
-%! description {Cercle, point ou ensemble vide ?}
-%! vue -1.95:5.75 -2.55:4.55
-%! curseur c = 1 [0:7:0.25] {$c$}
-%! affiche {$R^2=5-c=\num{5-\c}$ : un cercle}
-%! affiche {$R^2=0$ : un seul point}
-%! affiche {$5-c=\num{5-\c}$, négatif : aucun point}
-\repere[sans grille,sans valeurs]{-1.6:5.4}{-2.2:4.2}
-\pgfmathtruncatemacro{\siA}{\c<5}
-\pgfmathtruncatemacro{\siB}{\c==5}
-\ifnum\siA=1 \draw[blue,very thick] (2,1) circle ({sqrt(max(5-\c,0))});\fi
-\ifnum\siA=1 \fill[black] (2,1) circle (1.77pt);\fi
-\ifnum\siB=1 \fill[blue] (2,1) circle (1.77pt);\fi
-\ifnum\siA=1 \node[black,above right] at (2,1) {$\Omega$};\fi
-\ifnum\siB=1 \node[blue,above right] at (2,1) {$\Omega$};\fi
-%~ titre "Cercle, point ou ensemble vide ?"
-%~ repère -1.6..5.4, -2.2..4.2 sans grille sans valeurs
-%~ curseur c = 1 de 0 à 7 pas 0.25 "$c$"
-%~ si c < 5 :
-%~     trace cercle((2, 1), racine(max(5 - c, 0))) en bleu épais
-%~     place (2, 1) nommé "$\Omega$"
-%~     affiche "$R^2=5-c={=5-c}$ : un cercle"
-%~ si c == 5 :
-%~     place (2, 1) en bleu nommé "$\Omega$"
-%~     affiche "$R^2=0$ : un seul point"
-%~ si c > 5 :
-%~     affiche "$5-c={=5-c}$, négatif : aucun point"
+%! vue -1.95:5.75 -2.4:4.7
+%! description {Le cercle de centre Oméga se resserre quand c augmente, devient un point, puis disparaît}
+%! calcule q = 5-\c
+%! calcule r = sqrt(max(0,\q))
+% etape {On trouve $\Omega(2\,;1)$ et $R^2=5-c$. Ici $c=1$ : $R=2$.} : c=1 | v=1 1.2s
+% etape {$c$ augmente : $R^2$ diminue, le cercle se resserre.} : c=4 1.8s
+% etape {$c=5$ : $R^2=0$. Il ne reste que le point $\Omega$.} : c=5 1.4s
+% bilan {$c>5$ : $R^2$ serait négatif. \bleu{Aucun point}.} : c=6.5 1.2s
+\draw[->,gray] (-1.6,0) -- (5.5,0) node[below] {$x$}; \draw[->,gray] (0,-2.2) -- (0,4.4) node[left] {$y$};
+\draw[gray,dashed] (2,0) -- (2,1) -- (0,1); \node[below] at (2,0) {$2$}; \node[left] at (0,1) {$1$};
+\pgfmathtruncatemacro{\la}{\q>.004} \pgfmathtruncatemacro{\pt}{\q>-.03}
+\ifnum\la=1 \draw[blue,very thick,trace=\v] (2,1) circle ({\r}); \draw[blue,opacity=\v] (2,1) -- ({2+\r*cos(35)},{1+\r*sin(35)});\fi
+\ifnum\pt=1 \fill[blue] (2,1) circle (3pt); \node[above left=1pt] at (2,1) {$\Omega$};\else \draw[gray,thick] (2,1) circle (3pt);\fi
+\node[orange] at (3.9,4) {$R^2=\num[precision=1]{\q}$};

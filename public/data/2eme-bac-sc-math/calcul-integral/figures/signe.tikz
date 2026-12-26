@@ -1,44 +1,16 @@
-% f(x) = 0,75(x − 2)(x − 6) ; F(x) = 0,25x³ − 3x² + 9x ; un carreau = 1 u.a.
-% aires des trois morceaux de [1 ; 7] : 1,75 puis 8 sous l'axe, puis 1,75
-%! vue -0.9:8.7 -4.2:5.4
-%! curseur b = 5 [1:7:0.25] {$b$}
-% suivre b = x
-%! calcule G = 0.25*(\b)^3-3*(\b)^2+9*\b
-%! calcule i = \G-6.25
-%! calcule A = \b<=2 ? \i : (\b<=6 ? 9.75-\G : 9.75+\G)
-%! affiche {$\int_a^b f(x)\,\mathrm dx\val{\num[precision=6]{\i}}$}
-%! affiche {\\ positive ou nulle} si \b<=2
-%! affiche {\\ négative} si \b>2 && \i<-1e-9
-%! affiche {\\ positive} si \b>2 && \i>1e-9
-%! affiche {\\ nulle} si \b>2 && abs(\i)<=1e-9
-%! affiche {$\mathcal A\val{\num[precision=6]{\A}}$ \\ l’aire, en u.a.}
+%! vue -.8:8.4 -3.8:5
+%! description {On avance de a vers b en comptant l’intégrale : elle augmente au-dessus de l’axe et diminue en dessous ; pour l’aire, le morceau du dessous est relevé}
+%! calcule i = .25*(\b)^3-3*(\b)^2+9*\b-6.25
+% etape {Au-dessus de l’axe, l’intégrale \bleu{augmente}.} : b=1 | n=1 0.3s | b=2 1.4s ~ lineaire
+% etape {Sous l’axe, elle \orange{diminue} : on compte en négatif.} : b=6 3.4s ~ lineaire
+% etape {De nouveau au-dessus : elle remonte.} : b=7 1.4s ~ lineaire
+% bilan {Pour l’\bleu{aire}, on relève le morceau qui est sous l’axe.} : z=1 1.6s
 \tikzset{declare function={f(\x)=0.75*(\x-2)*(\x-6);}}
-% bleu au-dessus de l'axe, gris en dessous
-\pgfmathsetmacro{\p}{min(2,\b)}
-\pgfmathsetmacro{\q}{min(6,max(2,\b))}
-\pgfmathsetmacro{\r}{max(6,\b)}
-\fill[blue,opacity=.20] (1,0) -- plot[domain=1:\p,samples=30] (\x,{f(\x)}) -- (\p,0) -- cycle;
-\fill[black,opacity=.13] (2,0) -- plot[domain=2:\q,samples=50] (\x,{f(\x)}) -- (\q,0) -- cycle;
-\fill[blue,opacity=.20] (6,0) -- plot[domain=6:\r,samples=30] (\x,{f(\x)}) -- (\r,0) -- cycle;
-% quadrillage par-dessus les aires, pour compter les carreaux
-\draw[gray,opacity=.38] (-0.9,-4.2) grid (8.7,5.4);
-% repère orthonormé
-\draw[->,darkgray] (-0.9,0) -- (8.55,0) node[below left] {$x$};
-\draw[->,darkgray] (0,-4.2) -- (0,5.25) node[below right] {$y$};
-\draw[darkgray] (-.08,1) -- (.08,1) node[left=5pt,font=\small] {$1$};
-\node[below left] at (0,0) {$O$};
-% unité d'aire
-\filldraw[fill=gray!18,draw=gray] (3,4) rectangle (4,3) node[midway,font=\scriptsize] {1 u.a.};
-% courbe et bornes
-\draw[very thick,domain=0.9:7.1,samples=90] plot (\x,{f(\x)}) node[left=3pt] {$\mathcal C_f$};
-\draw[thick] (1,0) -- (1,{f(1)});
-\draw[blue,very thick] (\b,0) -- (\b,{f(\b)});
-\fill[blue] (\b,{f(\b)}) circle (2.4pt);
-\ifdim\b pt>1.6pt \node[blue] at ({1+(\p-1)*.36},.62) {$+$};\fi
-\ifdim\b pt>2.99pt \node at ({\b<4 ? (2+\b)/2+.12 : min(4,(2+\b)/2+.3)},{\b<4 ? -.5-.3*(\b-2) : -1.5}) {$-$};\fi
-\ifdim\b pt>6.7pt \node[blue] at ({\b-.24},.55) {$+$};\fi
-\node[below] at (1,0) {$a$};
-\ifdim\b pt>1.2pt
-  \pgfmathsetmacro{\o}{\b>2 && \b<6}
-  \ifnum\o=1 \node[above,blue] at (\b,0) {$b$};\else \node[below,blue] at ({\b+(\b>=6 && \b<6.6 ? .24 : (\b>1.5 && \b<=2 ? -.12 : 0))},0) {$b$};\fi
-\fi
+\fill[blue!26] (1,0) -- plot[domain=1:{max(1.01,min(2,\b))},samples=30] (\x,{f(\x)}) -- ({max(1.01,min(2,\b))},0) -- cycle;
+\fill[orange!34] (2,0) -- plot[domain=2:{max(2.01,min(6,\b))},samples=50] (\x,{(1-2*\z)*f(\x)}) -- ({max(2.01,min(6,\b))},0) -- cycle;
+\fill[blue!26] (6,0) -- plot[domain=6:{max(6.01,\b)},samples=30] (\x,{f(\x)}) -- ({max(6.01,\b)},0) -- cycle;
+\draw[->,gray] (-.6,0) -- (8.2,0) node[below] {$x$}; \draw[->,gray] (0,-3.6) -- (0,4.8) node[left] {$y$};
+\draw[very thick,domain=.9:7.1,samples=90] plot (\x,{f(\x)}); \draw[orange,very thick,opacity=\z,domain=2:6,samples=50] plot (\x,{(1-2*\z)*f(\x)});
+\draw[thick] (1,0) -- (1,{f(1)}); \draw[blue,very thick] (\b,0) -- (\b,{f(\b)});
+\node[below] at (1,0) {$a$}; \node[blue,below right=1pt] at (7,0) {$b$};
+\node[opacity={\n*(1-\z)}] at (4,4.2) {compteur : $\num[precision=1]{\i}$};

@@ -1,23 +1,12 @@
-%! description {Le point A(0 ; 2), la courbe de ln et un point M mobile sur la courbe}
-%! vue -0.95:4.35 -1.95:3.65
-%! point M = (2.6,0.96) sur courbe {ln(\x)} dans 0.25:3.8
-%! calcule caA = veclen(\Mx,\My-2)
-%! affiche {$AM=\num[precision=3]{\caA}$}
-\repere[sans grille]{-0.6:4}{-1.6:3.3}
-\coordinate (A) at (0,2);
-\draw[black,thick] plot[domain=0.2:4,samples=90] (\x,{ln(\x)});
-\draw[blue,very thick] (A) -- (M);
-\fill[blue] (M) circle (1.06pt);
-\fill[black] (A) circle (1.06pt);
-\node[black,above left] at (4,1.38629) {$y=\ln x$};
-\node[blue,below] at (M) {$M$};
-\node[black,above right] at (A) {$A$};
-%~ titre "Le point A(0 ; 2), la courbe de ln et un point M mobile sur la courbe"
-%~ repère -0.6..4, -1.6..3.3 sans grille
-%~ f(x) = ln(x)
-%~ A = (0, 2)
-%~ trace courbe(f, 0.2..4) nommé "$y=\ln x$"
-%~ mobile M = (2.6, 0.96) sur courbe(f, 0.25..3.8)
-%~ trace [AM] en bleu épais
-%~ place A en haut à droite
-%~ affiche "$AM={=AM:3}$"
+%! vue -.95:4.35 -1.95:3.5
+%! description {Le point A et un point M qui parcourt la courbe du logarithme ; la distance AM diminue puis augmente}
+%! calcule l = veclen(\x,ln(\x)-2)
+% etape {$M$ est loin de $A$, en bas de la courbe.} : x=.25 | v=1 0.8s | b=1 0.4s
+% etape {$M$ monte : la distance $AM$ \bleu{diminue}.} : x=1.3 2.4s
+% etape {$M$ s’éloigne : la distance \bleu{augmente} de nouveau.} : x=3.7 2.4s
+% bilan {Quelque part, $AM$ est la plus petite. C’est ce point qu’on \orange{cherche}.} : x=2.4 1s
+\draw[->,gray] (-.7,0) -- (4.2,0) node[below] {$x$}; \draw[->,gray] (0,-1.8) -- (0,3.3) node[left] {$y$};
+\draw[very thick,domain=.2:4,samples=90] plot (\x,{ln(\x)}); \node at (3.85,1.7) {$\ln$};
+\draw[blue,very thick,trace=\v] (0,2) -- (\x,{ln(\x)}); \fill (0,2) circle (3pt); \fill[blue] (\x,{ln(\x)}) circle (3.4pt);
+\node[left=2pt] at (0,2) {$A$}; \node[blue,below right=1pt] at (\x,{ln(\x)}) {$M$};
+\draw[orange,line width=5pt,opacity=\b] (1.2,3.2) -- ({1.2+.75*\l},3.2); \node[orange,left,opacity=\b] at (1.15,3.2) {$AM$};

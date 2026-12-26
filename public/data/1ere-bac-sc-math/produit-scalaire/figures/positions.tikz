@@ -1,35 +1,16 @@
-%! description {Comparer la distance et le rayon}
-%! vue -3.6:3.8 -3.4:2.5
-%! curseur d = 1.2 [0:3:0.1] {$d$}
-%! affiche {$d<R$ : deux points communs}
-%! affiche {$d=R$ : la droite est tangente}
-%! affiche {$d>R$ : aucun point commun}
-\coordinate (O) at (0,0);
-\pgfmathtruncatemacro{\siA}{\d<2}
-\pgfmathsetmacro{\caB}{sqrt(max(4-(\d)^2,0))}
-\pgfmathsetmacro{\caC}{-sqrt(max(4-(\d)^2,0))}
-\pgfmathtruncatemacro{\siD}{\d==2}
-\draw[blue,very thick] (O) circle (2);
-\draw[orange,very thick] (-4.632,{-\d}) -- (4.832,{-\d});
-\draw[gray,thick,dashed] (O) -- (0,{-\d});
-\fill[black] (O) circle (1.7pt);
-\ifnum\siA=1 \fill[black] (\caB,{-\d}) circle (1.7pt);\fi
-\ifnum\siA=1 \fill[black] (\caC,{-\d}) circle (1.7pt);\fi
-\ifnum\siD=1 \fill[black] (0,-2) circle (1.7pt);\fi
-\node[black,above] at (O) {$\Omega$};
-%~ titre "Comparer la distance et le rayon"
-%~ vue -3.6..3.8, -3.4..2.5
-%~ curseur d = 1.2 de 0 à 3 pas 0.1 "$d$"
-%~ O = (0, 0)
-%~ trace cercle(O, 2) en bleu épais
-%~ place O nommé "$\Omega$" en haut
-%~ trace droite((0, -d), (1, -d)) en orange épais
-%~ trace [O, (0, -d)] en gris tirets
-%~ si d < 2 :
-%~     place (racine(max(4 - d^2, 0)), -d) ; place (-racine(max(4 - d^2, 0)), -d)
-%~     affiche "$d<R$ : deux points communs"
-%~ si d == 2 :
-%~     place (0, -2)
-%~     affiche "$d=R$ : la droite est tangente"
-%~ si d > 2 :
-%~     affiche "$d>R$ : aucun point commun"
+%! vue -3.8:3.8 -2.9:3.9
+%! description {Un soleil descend vers l’horizon : aucun point commun, puis un seul, puis deux}
+%! calcule h = 1.3*sqrt(max(0,1-(\d/1.3)^2))
+% etape {Le soleil est haut : $d>R$. \bleu{Aucun} point commun.} : d=2.4 | m=1 0.9s
+% etape {Il descend et touche l’horizon : $d=R$, un seul point.} : d=1.3 2s | n=1 0.4s
+% etape {Il s’enfonce : $d<R$. L’horizon le coupe en \bleu{deux} points.} : n=0 0.2s | d=.6 1.8s | n=1 0.4s
+% bilan {Il suffit de comparer $d$ et $R$.} : n=1 0.3s
+\fill[orange!30] (0,\d) circle (1.3); \draw[orange,very thick] (0,\d) circle (1.3);
+\fill[blue!12] (-3.6,-1.6) rectangle (3.6,0); \draw[blue,very thick] (-3.6,0) -- (3.6,0);
+\begin{scope}\clip (-3.6,-1.6) rectangle (3.6,0); \draw[orange,dashed] (0,\d) circle (1.3);\end{scope}
+\draw[thick,trace=\m] (0,\d) -- (0,0); \node[left=2pt,opacity=\m] at (0,{\d/2}) {$d$};
+\draw[thick,trace=\m] (0,\d) -- ({1.3*cos(35)},{\d+1.3*sin(35)}); \node[opacity=\m] at (.72,{\d+.22}) {$R$};
+\fill (0,\d) circle (2.6pt); \node[above left=1pt] at (0,\d) {$\Omega$};
+\fill[blue,opacity=\n] ({-\h},0) circle (3.6pt) (\h,0) circle (3.6pt);
+\node[blue] at (-3.1,.4) {$\mathcal D$};
+\draw[blue,line width=5pt] (-3,-2.3) -- ({-3+1.6*\d},-2.3); \draw[orange,line width=5pt] (-3,-2.65) -- (-.92,-2.65); \node[blue,right] at ({-2.95+1.6*\d},-2.3) {$d$}; \node[orange,right] at (-.87,-2.65) {$R$};

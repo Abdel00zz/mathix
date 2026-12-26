@@ -1,7 +1,13 @@
-%! description {Les douze diviseurs de 60}
-%! vue -3.1:1.9 -0.4:5
-\treillis{60}
-%~ titre "Les douze diviseurs de 60"
-%~ vue -3.1..1.9, -0.4..5
-%~ S = treillis(60)
-%~ montre S
+%! vue -.7:5.5 -.7:3.3
+%! description {Les douze diviseurs de soixante rangés dans une boîte : on multiplie par deux vers la droite, par trois vers le haut, par cinq vers l’arrière}
+% etape {On part de $1$. Vers la droite, on multiplie par $2$ : \bleu{trois} choix.} : a=1 1.4s
+% etape {Vers le haut, on multiplie par $3$ : \bleu{deux} choix.} : b=1 1.2s
+% etape {Vers l’arrière, on multiplie par $5$ : \bleu{deux} choix.} : c=1 1.2s
+% bilan {$3\times2\times2$ diviseurs : \orange{un point}, un diviseur.} : c=1 0.3s
+\begin{scope}[opacity=\c]\foreach \y in {0,1} { \draw[gray!70,thick] (.95,{.85+1.7*\y}) -- (4.75,{.85+1.7*\y}); } \foreach \x in {0,1,2} { \draw[gray!70,thick] ({.95+1.9*\x},.85) -- ({.95+1.9*\x},2.55); \foreach \y in {0,1} { \draw[orange,thick] ({1.9*\x},{1.7*\y}) -- ({.95+1.9*\x},{.85+1.7*\y}); } }\end{scope}
+\draw[blue,very thick,trace=\a] (0,0) -- (3.8,0); \draw[blue,very thick,opacity=\b] (0,1.7) -- (3.8,1.7); \foreach \x in {0,1,2} { \draw[very thick,trace=\b] ({1.9*\x},0) -- ({1.9*\x},1.7); }
+\foreach \x/\n in {0/5,1/10,2/20} { \filldraw[fill=white,draw=gray,opacity=\c] ({.95+1.9*\x},.85) circle (.3); \node[opacity=\c,scale=.85] at ({.95+1.9*\x},.85) {$\n$}; }
+\foreach \x/\n in {0/15,1/30,2/60} { \filldraw[fill=white,draw=gray,opacity=\c] ({.95+1.9*\x},2.55) circle (.3); \node[opacity=\c,scale=.85] at ({.95+1.9*\x},2.55) {$\n$}; }
+\foreach \x/\n in {0/3,1/6,2/12} { \filldraw[fill=white,draw=black,thick,opacity=\b] ({1.9*\x},1.7) circle (.32); \node[opacity=\b] at ({1.9*\x},1.7) {$\n$}; }
+\foreach \x/\n in {1/2,2/4} { \filldraw[fill=white,draw=blue,thick,opacity=\a] ({1.9*\x},0) circle (.32); \node[opacity=\a] at ({1.9*\x},0) {$\n$}; }
+\filldraw[fill=white,draw=black,very thick] (0,0) circle (.32); \node at (0,0) {$1$};

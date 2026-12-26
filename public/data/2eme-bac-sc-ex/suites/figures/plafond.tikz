@@ -1,49 +1,10 @@
-%! description {Une suite croissante sous un plafond : les termes se serrent contre un nombre}
-%! vue -0.9:6.7 -0.5:4
-\coordinate (PbV) at (0.4,0.772);
-\coordinate (PcV) at (0.8,1.21816);
-\coordinate (PdV) at (1.2,1.56616);
-\coordinate (PeV) at (1.6,1.83761);
-\coordinate (PfV) at (2,2.04933);
-\coordinate (PgV) at (2.4,2.21448);
-\coordinate (PhV) at (2.8,2.3433);
-\coordinate (PiV) at (3.2,2.44377);
-\coordinate (PjV) at (3.6,2.52214);
-\coordinate (PbaV) at (4,2.58327);
-\coordinate (PbbV) at (4.4,2.63095);
-\coordinate (PbcV) at (4.8,2.66814);
-\coordinate (PbdV) at (5.2,2.69715);
-\coordinate (PbeV) at (5.6,2.71978);
-\coordinate (PbfV) at (6,2.73743);
-\draw[gray,thick,->] (-0.3,0) -- (6.6,0);
-\draw[gray,thick,->] (0,-0.3) -- (0,3.9);
-\draw[orange,very thick] (0,3.4) -- (6.3,3.4);
-\draw[blue,thick,dashed] (0,2.8) -- (6.3,2.8);
-\fill[blue] (PbV) circle (1.75pt);
-\fill[blue] (PcV) circle (1.75pt);
-\fill[blue] (PdV) circle (1.75pt);
-\fill[blue] (PeV) circle (1.75pt);
-\fill[blue] (PfV) circle (1.75pt);
-\fill[blue] (PgV) circle (1.75pt);
-\fill[blue] (PhV) circle (1.75pt);
-\fill[blue] (PiV) circle (1.75pt);
-\fill[blue] (PjV) circle (1.75pt);
-\fill[blue] (PbaV) circle (1.75pt);
-\fill[blue] (PbbV) circle (1.75pt);
-\fill[blue] (PbcV) circle (1.75pt);
-\fill[blue] (PbdV) circle (1.75pt);
-\fill[blue] (PbeV) circle (1.75pt);
-\fill[blue] (PbfV) circle (1.75pt);
-\node[orange] at (-0.45,3.4) {$M$};
-\node[blue] at (-0.4,2.8) {$\ell$};
-%~ titre "Une suite croissante sous un plafond : les termes se serrent contre un nombre"
-%~ vue -0.9..6.7, -0.5..4
-%~ trace vecteur((-0.3, 0), (6.6, 0)) en gris
-%~ trace vecteur((0, -0.3), (0, 3.9)) en gris
-%~ trace [(0, 3.4), (6.3, 3.4)] en orange épais
-%~ trace [(0, 2.8), (6.3, 2.8)] en bleu tirets
-%~ écris "$M$" en (-0.45, 3.4) en orange
-%~ écris "$\ell$" en (-0.4, 2.8) en bleu
-%~ pour k de 1 à 15 :
-%~     P[k] = (0.4*k, 2.8 - 2.6*0.78^k)
-%~     place P[k] en bleu très épais sans nom
+%! vue -.9:6.7 -.5:4
+%! description {Les termes d’une suite montent sans dépasser un plafond ; les pas deviennent de plus en plus petits et les termes se serrent contre une hauteur}
+% etape {La suite \bleu{monte} : chaque terme est plus haut que le précédent.} : n=5 1.8s ~ lineaire
+% etape {Un \orange{plafond} l’empêche de passer : elle ne peut pas aller à l’infini.} : m=1 0.8s | n=9 1.6s ~ lineaire
+% etape {Il reste peu de place : les pas deviennent \bleu{minuscules}.} : n=16 2.8s ~ lineaire
+% bilan {Les termes se serrent contre un nombre \bleu{$\ell$}, sous le plafond.} : l=1 0.9s
+\draw[->,gray] (-.3,0) -- (6.5,0) node[below] {$n$}; \draw[->,gray] (0,-.3) -- (0,3.8);
+\draw[orange,line width=2.4pt,trace=\m] (0,3.4) -- (6.3,3.4); \node[orange,left,opacity=\m] at (0,3.4) {$M$};
+\draw[blue,dashed,thick,trace=\l] (0,2.8) -- (6.3,2.8); \node[blue,left,opacity=\l] at (0,2.75) {$\ell$};
+\foreach \k in {1,...,15} { \draw[gray!70,opacity={max(0,min(1,\n-\k))}] ({.4*\k},{2.8-2.6*.78^\k}) -- ({.4*\k+.4},{2.8-2.6*.78^\k}) -- ({.4*\k+.4},{2.8-2.6*.78^(\k+1)}); \fill[blue,opacity={max(0,min(1,\n+1-\k))}] ({.4*\k},{2.8-2.6*.78^\k}) circle (3.4pt); }

@@ -232,6 +232,10 @@ déclaré dans le manifeste du chapitre :
 
 C'est du TikZ ordinaire. Les lignes `%!` rendent la figure vivante ; LaTeX les ignore.
 
+> Les commandes à régler (`curseur`, `choix`, `bascule`, `point`, `rotation`) servent à l'atelier. **Une fiche, un
+> exercice ou un quiz n'en contient jamais** : on y met une figure racontée (`% etape`, `% bilan`). Le test
+> `figures_racontees` refuse le reste.
+
 ```latex
 % f(x) = x²/2 et sa tangente
 %! vue -1:9 -1:9
@@ -370,7 +374,7 @@ Dans l'argument d'une commande (`\sqrt{…}`, `\dfrac{…}{…}`), entourer les 
 
 Couleurs : `blue`, `violet`, `green`, `red`, `gray`, `darkgray` (axes), `lightgray` (quadrillage), aux teintes de la
 fiche. Dans l'espace, `\solide` met seul ses arêtes cachées en pointillés ; celles d'une figure tracée à la main
-se tracent en `dashed` (voir `geometrie-analytique-espace/figures/tetraedre.tikz`).
+se tracent en `dashed` (voir `geometrie-analytique-espace/figures/coupe.tikz`).
 
 Une figure qui donne `ref` ou `code` est toujours dessinée en TikZ, même si une ancienne fiche
 publiée porte un autre nom dans `kind`.

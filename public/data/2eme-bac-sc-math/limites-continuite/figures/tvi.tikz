@@ -1,0 +1,13 @@
+%! vue -.9:5.6 -.7:4
+%! description {Une courbe part au-dessous d’une droite horizontale et arrive au-dessus ; en la suivant, on rencontre forcément la droite}
+% etape {$f(a)$ est \bleu{sous} la droite $y=k$, $f(b)$ est \bleu{au-dessus}.} : x=.6 | p=1 0.8s
+% etape {On suit la courbe sans lever le crayon : il faut \orange{traverser} la droite.} : x=3.52 2.4s ~ lineaire | c=1 0.5s
+% etape {On lit l’abscisse : c’est une solution \orange{$c$}.} : d=1 1s
+% bilan {On sait que $c$ \bleu{existe}, sans l’avoir calculé.} : x=4.9 1.4s
+\tikzset{declare function={f(\x)=1.75+.62*(\x-2.75)+.42*sin(deg(1.9*\x));}}
+\draw[->,gray] (-.4,0) -- (5.4,0); \draw[->,gray] (0,-.4) -- (0,3.8);
+\draw[orange,dashed,thick] (0,2.394) -- (5.2,2.394); \node[orange,left] at (0,2.394) {$k$};
+\draw[blue!28,very thick,domain=.6:4.9,samples=70] plot (\x,{f(\x)}); \draw[blue,line width=2.4pt] plot[domain=.6:{max(.62,\x)},samples=70] (\x,{f(\x)});
+\draw[gray,dashed] (.6,0) -- (.6,{f(.6)}) (4.9,0) -- (4.9,{f(4.9)}); \node[below] at (.6,0) {$a$}; \node[below] at (4.9,0) {$b$};
+\fill[opacity=\p] (.6,{f(.6)}) circle (3.4pt) (4.9,{f(4.9)}) circle (3.4pt);
+\fill[blue] (\x,{f(\x)}) circle (3.6pt); \draw[orange,line width=2pt,trace=\d] (3.52,{f(3.52)}) -- (3.52,0); \fill[orange,opacity=\c] (3.52,{f(3.52)}) circle (4.6pt); \node[orange,below,opacity=\d] at (3.52,0) {$c$};

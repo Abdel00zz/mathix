@@ -1,56 +1,13 @@
-%! description {Un parallélogramme dans un triangle isocèle}
-%! vue -2.6:2.6 -0.6:3.3
-%! curseur k = 0.35 [0.1:0.9:0.05] {$M$}
-\coordinate (A) at (0,2.7);
-\coordinate (B) at (-2,0);
-\coordinate (C) at (2,0);
-\pgfmathsetmacro{\Mx}{4*\k-2}
-\coordinate (M) at (\Mx,0);
-\pgfmathsetmacro{\Fx}{2*\k-2}
-\pgfmathsetmacro{\Fy}{2.7*\k}
-\coordinate (F) at (\Fx,\Fy);
-\pgfmathsetmacro{\Ey}{2.7-2.7*\k}
-\pgfmathsetmacro{\Ex}{2*\k}
-\coordinate (E) at (\Ex,\Ey);
-\coordinate (O) at (0,0.6093);
-\draw[black,thick] (A) -- (B) -- (C) -- cycle;
-\draw[gray,thick] (M) -- (F);
-\draw[gray,thick] (M) -- (E);
-\draw[blue,thick] (O) -- (E);
-\draw[blue,thick] (O) -- (F);
-\draw[blue,thick,dashed] (E) -- (F);
-\fill[black] (A) circle (1.2pt);
-\fill[black] (B) circle (1.2pt);
-\fill[black] (C) circle (1.2pt);
-\fill[black] (M) circle (1.2pt);
-\fill[black] (F) circle (1.2pt);
-\fill[black] (E) circle (1.2pt);
-\fill[blue] (O) circle (1.2pt);
-\node[black,above] at (A) {$A$};
-\node[black,below left] at (B) {$B$};
-\node[black,below right] at (C) {$C$};
-\node[black,below] at (M) {$M$};
-\node[black,left] at (F) {$F$};
-\node[black,right] at (E) {$E$};
-\node[blue,below] at (O) {$O$};
-%~ titre "Un parallélogramme dans un triangle isocèle"
-%~ vue -2.6..2.6, -0.6..3.3
-%~ curseur k = 0.35 de 0.1 à 0.9 pas 0.05 "$M$"
-%~ A = (0, 2.7)
-%~ B = (-2, 0)
-%~ C = (2, 0)
-%~ M = (4*k - 2, 0)
-%~ F = (2*k - 2, 2.7*k)
-%~ E = (2*k, 2.7 - 2.7*k)
-%~ O = (0, 0.6093)
-%~ trace ABC
-%~ trace [M F], [M E] en gris
-%~ trace [O E], [O F] en bleu
-%~ trace [E F] en bleu tirets
-%~ place A en haut
-%~ place B en bas à gauche
-%~ place C en bas à droite
-%~ place M en bas
-%~ place F à gauche
-%~ place E à droite
-%~ place O en bleu en bas
+%! vue -2.7:2.7 -.75:3.3
+%! description {Un point M se déplace sur la base d’un triangle isocèle ; deux parallèles aux côtés donnent les points E et F}
+% etape {De $M$, on mène la \bleu{parallèle} à $(AB)$ : elle donne $E$.} : k=.35 | e=1 1.2s
+% etape {Puis la \orange{parallèle} à $(AC)$ : elle donne $F$.} : f=1 1.2s
+% etape {$M$ se déplace : $AEMF$ se déforme, mais garde ses côtés parallèles.} : p=1 0.5s | k=.8 1.8s | k=.2 2.2s
+% bilan {Regardez $AE$ et $BF$ : ils ont toujours la \bleu{même longueur}.} : k=.4 1.2s | l=1 0.8s
+\fill[gray!18,opacity=\p] (0,2.7) -- ({2*\k},{2.7-2.7*\k}) -- ({4*\k-2},0) -- ({2*\k-2},{2.7*\k}) -- cycle;
+\draw[thick] (0,2.7) -- (-2,0) -- (2,0) -- cycle;
+\draw[blue,very thick,trace=\e] ({4*\k-2},0) -- ({2*\k},{2.7-2.7*\k}); \draw[orange,very thick,trace=\f] ({4*\k-2},0) -- ({2*\k-2},{2.7*\k});
+\draw[blue,line width=5pt,opacity={.55*\l}] (0,2.7) -- ({2*\k},{2.7-2.7*\k}) (-2,0) -- ({2*\k-2},{2.7*\k});
+\fill (0,2.7) circle (2.6pt) (-2,0) circle (2.6pt) (2,0) circle (2.6pt) ({4*\k-2},0) circle (3pt); \fill[blue,opacity=\e] ({2*\k},{2.7-2.7*\k}) circle (3pt); \fill[orange,opacity=\f] ({2*\k-2},{2.7*\k}) circle (3pt);
+\node[above] at (0,2.7) {$A$}; \node[below left] at (-2,0) {$B$}; \node[below right] at (2,0) {$C$}; \node[below=2pt] at ({4*\k-2},0) {$M$};
+\node[blue,right=2pt,opacity=\e] at ({2*\k},{2.8-2.7*\k}) {$E$}; \node[orange,left=2pt,opacity=\f] at ({2*\k-2},{2.7*\k+.1}) {$F$};

@@ -1,24 +1,13 @@
-%! description {La somme des distances de x à -1 et à 1}
-%! vue -4.3:4.3 -1:2.2
-%! curseur xV = 2.45 [-3.55:3.55:0.1] {$x$}
-%! affiche {$|x+1|+|x-1|=\num{abs(\xV+1)+abs(\xV-1)}$}
-%! mission {Trouvez un $x$ pour lequel la somme vaut $2$.} : abs(\xV)<1
-\coordinate (M) at (\xV,0);
-\droitegraduee{-4:4}
-\draw[gray,thick,dashed] (-1,0) -- (-1,1.7);
-\draw[gray,thick,dashed] (1,0) -- (1,1);
-\draw[gray,thick,dashed] (M) -- (\xV,1.7);
-\draw[blue,ultra thick] (-1,1.5) -- (\xV,1.5);
-\draw[orange,ultra thick] (1,0.8) -- (\xV,0.8);
-\fill[black] (M) circle (1.63pt);
-\node[black,above] at (M) {$x$};
-%~ titre "La somme des distances de x à -1 et à 1"
-%~ vue -4.3..4.3, -1..2.2
-%~ curseur x = 2.45 de -3.55 à 3.55 pas 0.1 "$x$"
-%~ trace droite_graduée(-4..4)
-%~ trace [(-1, 0), (-1, 1.7)], [(1, 0), (1, 1)], [(x, 0), (x, 1.7)] en gris tirets
-%~ trace [(-1, 1.5), (x, 1.5)] en bleu très épais
-%~ trace [(1, 0.8), (x, 0.8)] en orange très épais
-%~ place M = (x, 0) nommé "$x$" au-dessus
-%~ affiche "$|x+1|+|x-1|={=abs(x+1)+abs(x-1)}$"
-%~ mission "Trouvez un $x$ pour lequel la somme vaut $2$." : abs(x) < 1
+%! vue -4.1:4.1 -1.3:2.8
+%! description {Un point x se déplace sur une droite ; ses distances à moins un et à un sont dessinées, avec leur somme}
+%! calcule s = abs(\u+1)+abs(\u-1)
+% etape {\bleu{Bleu} : la distance de $x$ à $-1$. \orange{Orange} : la distance à $1$.} : u=.4 | d=1 1s
+% etape {Entre $-1$ et $1$, les deux se complètent : toujours $2$.} : n=1 0.4s | u=.9 0.7s | u=-.8 1.4s
+% etape {À droite de $1$, elles se recouvrent : le total grandit.} : u=1 1.2s | u=3 1.5s
+% bilan {À gauche, pareil. Trois zones : \bleu{trois cas} à traiter.} : u=-3 2s | z=1 0.6s
+\fill[gray!16,opacity=\z] (-3.8,-.16) rectangle (-1,.16); \fill[orange!26,opacity=\z] (-1,-.16) rectangle (1,.16); \fill[gray!16,opacity=\z] (1,-.16) rectangle (3.8,.16);
+\draw[->,thick] (-3.9,0) -- (4,0); \foreach \k in {-3,-2,-1,0,1,2,3} { \draw (\k,-.09) -- (\k,.09); \node[below=5pt,scale=.9] at (\k,0) {$\k$}; }
+\draw[gray,dashed] (-1,0) -- (-1,1.6) (1,0) -- (1,.95) (\u,0) -- (\u,1.6);
+\draw[blue,line width=3.4pt,trace=\d] (-1,1.5) -- (\u,1.5); \draw[orange,line width=3.4pt,trace=\d] (1,.85) -- (\u,.85);
+\fill (\u,0) circle (3.4pt); \node[above right=1pt] at (\u,0) {$x$};
+\node[opacity=\n] at (0,2.4) {total : $\num[precision=1]{\s}$};

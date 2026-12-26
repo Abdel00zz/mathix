@@ -1,0 +1,17 @@
+%! vue -2.3:2.4 -.7:3.6
+%! description {Un crayon suit trois courbes : il passe sans se lever, puis il doit sauter vers un point déplacé, puis il doit changer de hauteur}
+% etape {Le crayon passe en $a$ \bleu{sans se lever}.} : t=-1.9, a=1 | t=1.8 2.4s ~ lineaire
+% etape {Ici, le point est \orange{déplacé} : il faut lever le crayon.} : a=0 0.4s, t=-1.9 0.4s | b=1 0.4s | t=1.8 2.4s ~ lineaire
+% etape {Ici, la courbe \orange{saute} : on lève aussi le crayon.} : b=0 0.4s, t=-1.9 0.4s | c=1 0.4s | t=1.8 2.4s ~ lineaire
+% bilan {Continue en $a$ : la courbe passe, \bleu{sans trou ni saut}.} : c=0 0.4s | a=1 0.6s
+\tikzset{declare function={f(\x)=1.2+.4*\x+.1*\x*\x;}}
+\draw[gray] (-2.1,0) -- (2.2,0); \draw[gray,dashed] (0,0) -- (0,2.9); \node[below] at (0,0) {$a$};
+\draw[blue!30,very thick,opacity={max(\a,\b)}] plot[domain=-1.9:1.8,samples=50] (\x,{f(\x)});
+\draw[blue,line width=2.4pt,opacity={max(\a,\b)}] plot[domain=-1.9:{max(-1.88,\t)},samples=50] (\x,{f(\x)});
+\begin{scope}[opacity=\c]\draw[blue!30,very thick] plot[domain=-1.9:0,samples=30] (\x,{f(\x)-.3}) plot[domain=0:1.8,samples=30] (\x,{f(\x)+.6});
+\draw[blue,line width=2.4pt] plot[domain=-1.9:{max(-1.88,min(0,\t))},samples=30] (\x,{f(\x)-.3}); \draw[blue,line width=2.4pt] plot[domain=0:{max(.01,\t)},samples=30] (\x,{f(\x)+.6});
+\fill[blue] (0,.9) circle (3.4pt); \filldraw[fill=white,draw=blue,thick] (0,1.8) circle (.09);\end{scope}
+\begin{scope}[opacity=\b]\filldraw[fill=white,draw=blue,thick] (0,1.2) circle (.09); \fill[orange] (0,2.3) circle (4pt);\end{scope}
+\fill[blue,opacity=\a] (0,1.2) circle (3.4pt);
+\pgfmathsetmacro{\y}{f(\t)+(\c>.5?(\t>0?.6:-.3):0)}
+\draw[line width=2.2pt] (\t,{\y+.05}) -- ({\t+.28},{\y+.55}); \fill (\t,{\y+.03}) circle (2pt);

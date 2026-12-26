@@ -1,18 +1,14 @@
-%! description {La courbe de ln(x²) a deux branches, celle de 2 ln x une seule}
-%! vue -4.55:4.55 -3.35:3.55
-\repere[sans grille,sans valeurs]{-4.2:4.2}{-3:3.2}
-\draw[orange,very thick] plot[domain=-4:-0.23,samples=90] (\x,{2*ln(abs(\x))});
-\draw[blue,very thick] plot[domain=0.23:4,samples=90] (\x,{2*ln(abs(\x))});
-\node[blue] at (2.9,1.2) {$2\ln x$};
-\node[orange] at (-2.9,1.2) {$2\ln(-x)$};
-\node[black] at (1.3,-0.35) {$1$};
-\node[black] at (-1.4,-0.35) {$-1$};
-%~ titre "La courbe de ln(x²) a deux branches, celle de 2 ln x une seule"
-%~ repère -4.2..4.2, -3..3.2 sans grille sans valeurs
-%~ g(x) = 2*ln(abs(x))
-%~ trace courbe(g, -4..-0.23) en orange épais
-%~ trace courbe(g, 0.23..4) en bleu épais
-%~ écris "$2\ln x$" en (2.9, 1.2) en bleu
-%~ écris "$2\ln(-x)$" en (-2.9, 1.2) en orange
-%~ écris "$1$" en (1.3, -0.35)
-%~ écris "$-1$" en (-1.4, -0.35)
+%! vue -4.3:4.4 -3:3.1
+%! description {La courbe de deux ln x n’existe qu’à droite ; celle de ln de x au carré a une seconde branche à gauche, symétrique}
+%! calcule y = 2*ln(\x)
+% etape {$2\ln x$ : $x$ doit être positif, donc une branche à \bleu{droite}.} : x=.27, a=.26 | a=4 1.8s ~ lineaire, x=2 1.8s
+% etape {$x$ et $-x$ ont le \orange{même} carré : la même hauteur.} : m=1 1.2s | n=1 0.4s
+% etape {$\ln(x^2)$ a donc une seconde branche, à \orange{gauche}.} : x=.3 1s | g=1 0.1s | x=3.4 2.4s ~ lineaire
+% bilan {Si on oublie cette branche, on \orange{perd} des solutions.} : x=2 1s
+\draw[->,gray] (-4.1,0) -- (4.2,0) node[below] {$x$}; \draw[->,gray] (0,-2.8) -- (0,2.9) node[left] {$y$};
+\draw[blue,very thick] plot[domain=.25:{max(.27,\a)},samples=70] (\x,{2*ln(\x)});
+\pgfmathsetmacro{\w}{\g>.5 ? 4 : .27}
+\draw[orange,very thick,opacity=\g] plot[domain=.25:{\w},samples=70] ({-\x},{2*ln(\x)});
+\draw[gray,dashed,trace=\m] (\x,\y) -- ({-\x},\y); \fill[blue] (\x,\y) circle (3.8pt); \fill[orange,opacity=\n] ({-\x},\y) circle (3.8pt);
+\draw[gray,dashed] (\x,0) -- (\x,\y); \draw[gray,dashed,opacity=\n] ({-\x},0) -- ({-\x},\y);
+\node[below,blue] at (\x,0) {$x$}; \node[below,orange,opacity=\n] at ({-\x},0) {$-x$};

@@ -1,13 +1,16 @@
-% M sur la droite : AM = k u
-%! vue -2.7:3.5 -1.9:2.9
-%! curseur k = 1.5 [-1.5:2.5:0.5] {$k$}
+%! vue -2.9:3.6 -1.9:3.1
+%! description {Le point M part de A et se place à k fois le vecteur u ; quand k prend toutes les valeurs, M dessine une droite}
+% etape {On part de $A$ et on avance de $\vec u$ : c’est $k=1$.} : k=0 | u=1 0.8s | k=1 1.2s
+% etape {$k=2$ : deux fois $\vec u$. $k=-1$ : on part dans l’\bleu{autre sens}.} : k=2 1.3s | k=-1 2s
+% etape {$k$ prend toutes les valeurs : $M$ laisse sa trace.} : k=-1.7 0.8s | d=1 0.1s | k=2.5 3s ~ lineaire
+% bilan {Un point $A$ et une direction $\vec u$ : voilà une \bleu{droite} entière.} : k=1.5 1s, w=1 0.5s
 \begin{scope}[3d view={25}{24}]
 \draw[gray!60,fill=gray!8] (-1.9,-1.5,0) -- (3,-1.5,0) -- (3,1.9,0) -- (-1.9,1.9,0) -- cycle;
-\draw[gray,dashed,thick] (-1.8,-.72,.02) -- (2.9,1.16,2.6);
+\pgfmathtruncatemacro{\tr}{\d>.5}
+\ifnum\tr=1 \draw[blue,very thick] (-1.7,-.68,.065) -- ({\w>.5?2.5:\k},{.4*(\w>.5?2.5:\k)},{1+.55*(\w>.5?2.5:\k)});\fi
 \draw[gray,dashed] ({\k},{.4*\k},{1+.55*\k}) -- ({\k},{.4*\k},0);
-\draw[blue,very thick] (0,0,1) -- ({\k},{.4*\k},{1+.55*\k});
-\draw[->,line width=1.7pt] (0,0,1) -- (1,.4,1.55);
-\fill (0,0,1) circle (2.6pt); \node[above left=2pt] at (0,0,1) {$A$};
-\node[below right=1pt] at (.55,.2,1.3) {$\vec u$};
-\fill[blue] ({\k},{.4*\k},{1+.55*\k}) circle (3.4pt); \node[blue,above=5pt] at ({\k},{.4*\k},{1+.55*\k}) {$M$};
+\draw[->,line width=1.8pt,trace=\u] (0,0,1) -- (1,.4,1.55);
+\fill (0,0,1) circle (2.8pt); \node[above left=2pt] at (0,0,1) {$A$}; \node[below right=1pt,opacity=\u] at (.55,.2,1.3) {$\vec u$};
+\fill[blue] ({\k},{.4*\k},{1+.55*\k}) circle (3.6pt); \node[blue,above=5pt] at ({\k},{.4*\k},{1+.55*\k}) {$M$};
 \end{scope}
+\node[orange] at (2.6,-1.5) {$k=\num[precision=1]{\k}$};

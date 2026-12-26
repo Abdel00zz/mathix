@@ -1,10 +1,14 @@
-% aller de A à la rivière puis à B
-%! vue -0.8:4.8 -2.6:2.5
-%! curseur x = 3 [0:4:0.25] {$x$}
-%! calcule l = sqrt(1+(\x)^2)+sqrt((4-\x)^2+4)
-\fill[blue!14] (-.7,-.35) rectangle (4.7,0); \draw[blue!60,thick] (-.7,0) -- (4.7,0);
+%! vue -.8:4.9 -2.6:2.5
+%! description {Une personne va de A à la rivière, puis à B ; le point M se déplace sur la rive et une barre montre la longueur du trajet}
+%! calcule l = sqrt(1+\x*\x)+sqrt((4-\x)*(4-\x)+4)
+% etape {On part de $A$, on puise l’eau en $M$, on va en $B$.} : x=3.4 | t=1 1.6s ~ lineaire | b=1 0.4s
+% etape {$M$ se déplace. La barre montre la \orange{longueur} du trajet.} : x=.2 2.6s
+% etape {Trop à gauche ou trop à droite : la barre s’\bleu{allonge}.} : x=4 2.6s
+% bilan {Entre les deux, un trajet est le plus court. Où placer \bleu{$M$} ?} : x=2 1.2s
+\fill[blue!16] (-.7,-.45) rectangle (4.7,0); \draw[blue!60,thick] (-.7,0) -- (4.7,0);
 \draw[gray,dashed] (0,1) -- (0,0) (4,2) -- (4,0);
-\draw[very thick] (0,1) -- (\x,0) -- (4,2);
-\fill (0,1) circle (2.6pt) (4,2) circle (2.6pt); \fill[blue] (\x,0) circle (3pt);
-\node[above left=1pt] at (0,1) {$A$}; \node[above right=1pt] at (4,2) {$B$}; \node[blue,below=3pt] at (\x,-.35) {$M$}; \node[below=3pt] at (0,-.35) {$H$};
-\node at (2,-1.6) {$AM+MB\approx\num[precision=2]{\l}$ km};
+\draw[very thick,trace=\t] (0,1) -- (\x,0) -- (4,2);
+\fill (0,1) circle (3pt) (4,2) circle (3pt); \fill[blue] (\x,0) circle (3.6pt);
+\node[above left=1pt] at (0,1) {$A$}; \node[above right=1pt] at (4,2) {$B$}; \node[blue] at (\x,-.8) {$M$};
+\node[gray,left=1pt] at (0,.2) {$H$}; \node[gray,right=1pt] at (4,.2) {$K$};
+\draw[orange,line width=6pt,opacity=\b] (-.6,-1.6) -- ({-.6+.78*\l},-1.6); \node[orange,below=4pt,opacity=\b] at (1.4,-1.7) {$AM+MB$};

@@ -1,6 +1,14 @@
-% pyramide à base parallélogramme : droite (SAB) inter (SCD)
-%! vue -0.50:4.81 -1.00:3.54
-\begin{tikzpicture}[3d view={25}{20},scale=0.62]
-\fill[blue!14] (2.6,1.7,4.6) -- (0,0,0) -- (5,0,0) -- cycle; \draw[gray,dashed] (0,0,0) -- (1,3.6,0) -- (6,3.6,0) (2.6,1.7,4.6) -- (1,3.6,0) (0,0,0) -- (6,3.6,0) (5,0,0) -- (1,3.6,0); \draw[very thick] (0,0,0) -- (5,0,0) -- (6,3.6,0) -- (2.6,1.7,4.6) -- (0,0,0) (2.6,1.7,4.6) -- (5,0,0); \draw[orange,very thick] (-.4,1.7,4.6) -- (5.4,1.7,4.6);
-\fill (2.6,1.7,4.6) circle (4pt); \node[below left] at (0,0,0) {$A$}; \node[below] at (5,0,0) {$B$}; \node[right] at (6,3.6,0) {$C$}; \node[above left] at (1,3.6,0) {$D$}; \node[above] at (2.6,1.7,4.6) {$S$}; \node[below] at (3,1.8,0) {$O$};
-\end{tikzpicture}
+%! vue -.5:4.8 -.9:3.6
+%! description {Une pyramide ; deux faces opposées contiennent deux droites parallèles ; la droite commune aux deux plans passe par le sommet}
+% etape {Les plans $(SAB)$ et $(SCD)$ ont un point commun : \bleu{$S$}.} : p=1 0.9s | q=1 0.9s
+% etape {Dans chacun, un bord : $(AB)$ et $(CD)$, de \bleu{même direction}.} : d=1 1.2s
+% etape {Les deux plans se coupent suivant une \orange{droite} qui passe par $S$.} : l=1 1.4s
+% bilan {C’est le faîte d’un toit : il a la \orange{même direction} que les deux bords.} : l=1 0.3s
+\begin{scope}[3d view={25}{20},scale=.62]
+\fill[orange!22,opacity=\q] (2.6,1.7,4.6) -- (1,3.6,0) -- (6,3.6,0) -- cycle; \fill[blue!20,opacity=\p] (2.6,1.7,4.6) -- (0,0,0) -- (5,0,0) -- cycle;
+\draw[gray,dashed] (0,0,0) -- (1,3.6,0) -- (6,3.6,0) (2.6,1.7,4.6) -- (1,3.6,0);
+\draw[thick] (0,0,0) -- (5,0,0) -- (6,3.6,0) -- (2.6,1.7,4.6) -- (0,0,0) (2.6,1.7,4.6) -- (5,0,0);
+\draw[blue,line width=2.6pt,trace=\d] (0,0,0) -- (5,0,0); \draw[blue,line width=2.6pt,trace=\d] (1,3.6,0) -- (6,3.6,0);
+\draw[orange,line width=2.6pt,trace=\l] (-.4,1.7,4.6) -- (5.6,1.7,4.6); \fill (2.6,1.7,4.6) circle (4pt);
+\node[below left] at (0,0,0) {$A$}; \node[below] at (5,0,0) {$B$}; \node[right] at (6,3.6,0) {$C$}; \node[above left] at (1,3.6,0) {$D$}; \node[above] at (2.6,1.7,4.6) {$S$};
+\end{scope}

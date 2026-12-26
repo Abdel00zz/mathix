@@ -1,82 +1,10 @@
-%! description {Trois suites : la première se rapproche d'un nombre, la deuxième monte sans fin, la troisième saute}
-%! vue -0.3:10.4 -1:3.3
-\coordinate (AbV) at (0.3,0.95);
-\coordinate (BbV) at (3.9,0.235);
-\coordinate (CbV) at (7.5,0.6);
-\coordinate (AcV) at (0.6,2.735);
-\coordinate (BcV) at (4.2,0.34);
-\coordinate (CcV) at (7.8,2.4);
-\coordinate (AdV) at (0.9,1.4855);
-\coordinate (BdV) at (4.5,0.515);
-\coordinate (CdV) at (8.1,0.6);
-\coordinate (AeV) at (1.2,2.36015);
-\coordinate (BeV) at (4.8,0.76);
-\coordinate (CeV) at (8.4,2.4);
-\coordinate (AfV) at (1.5,1.7479);
-\coordinate (BfV) at (5.1,1.075);
-\coordinate (CfV) at (8.7,0.6);
-\coordinate (AgV) at (1.8,2.17647);
-\coordinate (BgV) at (5.4,1.46);
-\coordinate (CgV) at (9,2.4);
-\coordinate (AhV) at (2.1,1.87647);
-\coordinate (BhV) at (5.7,1.915);
-\coordinate (ChV) at (9.3,0.6);
-\coordinate (AiV) at (2.4,2.08647);
-\coordinate (BiV) at (6,2.44);
-\coordinate (CiV) at (9.6,2.4);
-\coordinate (AjV) at (2.7,1.93947);
-\coordinate (BjV) at (6.3,3.035);
-\coordinate (CjV) at (9.9,0.6);
-\draw[gray,thick,->] (-0.1,0) -- (3,0);
-\draw[gray,thick,->] (0,-0.2) -- (0,3.1);
-\draw[gray,thick,->] (3.5,0) -- (6.6,0);
-\draw[gray,thick,->] (3.6,-0.2) -- (3.6,3.1);
-\draw[gray,thick,->] (7.1,0) -- (10.2,0);
-\draw[gray,thick,->] (7.2,-0.2) -- (7.2,3.1);
-\draw[orange,thick,dashed] (0,2) -- (2.9,2);
-\fill[blue] (AbV) circle (2.46pt);
-\fill[blue] (BbV) circle (2.46pt);
-\fill[blue] (CbV) circle (2.46pt);
-\fill[blue] (AcV) circle (2.46pt);
-\fill[blue] (BcV) circle (2.46pt);
-\fill[blue] (CcV) circle (2.46pt);
-\fill[blue] (AdV) circle (2.46pt);
-\fill[blue] (BdV) circle (2.46pt);
-\fill[blue] (CdV) circle (2.46pt);
-\fill[blue] (AeV) circle (2.46pt);
-\fill[blue] (BeV) circle (2.46pt);
-\fill[blue] (CeV) circle (2.46pt);
-\fill[blue] (AfV) circle (2.46pt);
-\fill[blue] (BfV) circle (2.46pt);
-\fill[blue] (CfV) circle (2.46pt);
-\fill[blue] (AgV) circle (2.46pt);
-\fill[blue] (BgV) circle (2.46pt);
-\fill[blue] (CgV) circle (2.46pt);
-\fill[blue] (AhV) circle (2.46pt);
-\fill[blue] (BhV) circle (2.46pt);
-\fill[blue] (ChV) circle (2.46pt);
-\fill[blue] (AiV) circle (2.46pt);
-\fill[blue] (BiV) circle (2.46pt);
-\fill[blue] (CiV) circle (2.46pt);
-\fill[blue] (AjV) circle (2.46pt);
-\fill[blue] (BjV) circle (2.46pt);
-\fill[blue] (CjV) circle (2.46pt);
-\node[black] at (1.4,-0.55) {un nombre $\ell$};
-\node[black] at (5,-0.55) {$+\infty$};
-\node[orange] at (8.7,-0.55) {pas de limite};
-%~ titre "Trois suites : la première se rapproche d'un nombre, la deuxième monte sans fin, la troisième saute"
-%~ vue -0.3..10.4, -1..3.3
-%~ pour j de 0 à 2 :
-%~     trace vecteur((3.6*j - 0.1, 0), (3.6*j + 3, 0)) en gris
-%~     trace vecteur((3.6*j, -0.2), (3.6*j, 3.1)) en gris
-%~ trace [(0, 2), (2.9, 2)] en orange tirets
-%~ pour k de 1 à 9 :
-%~     A[k] = (0.3*k, 2 + 1.5*(-0.7)^k)
-%~     B[k] = (3.6 + 0.3*k, 0.2 + 0.035*k^2)
-%~     C[k] = (7.2 + 0.3*k, 1.5 + 0.9*(-1)^k)
-%~     place A[k] en bleu très épais sans nom
-%~     place B[k] en bleu très épais sans nom
-%~     place C[k] en bleu très épais sans nom
-%~ écris "un nombre $\ell$" en (1.4, -0.55)
-%~ écris "$+\infty$" en (5, -0.55)
-%~ écris "pas de limite" en (8.7, -0.55) en orange
+%! vue -.8:6.4 -.6:4
+%! description {Trois suites l’une après l’autre : les points se serrent autour d’une hauteur, montent sans fin, puis sautent d’une hauteur à l’autre}
+% etape {Les termes se serrent autour d’\bleu{un nombre} $\ell$.} : a=1 | n=13 2.8s ~ lineaire
+% etape {Les termes montent \bleu{sans fin} : ils tendent vers $+\infty$.} : a=0 0.4s, n=0 0.4s | b=1 0.1s | n=13 2.8s ~ lineaire
+% etape {Les termes sautent sans se décider : \orange{pas de limite}.} : b=0 0.4s, n=0 0.4s | c=1 0.1s | n=13 2.8s ~ lineaire
+% bilan {Chercher une limite, c’est d’abord savoir \bleu{lequel} des trois cas on a.} : c=1 0.3s
+\draw[->,gray] (-.2,0) -- (6.2,0) node[below] {$n$}; \draw[->,gray] (0,-.3) -- (0,3.8);
+\draw[blue,dashed,thick,opacity=\a] (0,2) -- (6,2); \node[blue,left,opacity=\a] at (0,2) {$\ell$};
+\foreach \k in {1,...,13} { \fill[blue,opacity={\a*max(0,min(1,\n+1-\k))}] ({.44*\k},{2+2.2*(-.76)^\k}) circle (3.6pt); \fill[blue,opacity={\b*max(0,min(1,\n+1-\k))}] ({.44*\k},{.3+.02*\k*\k}) circle (3.6pt); \fill[orange,opacity={\c*max(0,min(1,\n+1-\k))}] ({.44*\k},{1.9+1.1*(-1)^\k}) circle (3.6pt); }
+\draw[->,blue,thick,opacity=\b] (5.9,3.2) -- (6.1,3.85);

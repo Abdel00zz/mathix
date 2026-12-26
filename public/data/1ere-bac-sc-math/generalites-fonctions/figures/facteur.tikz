@@ -1,7 +1,12 @@
-% multiplier une fonction par un nombre
-%! vue -1:4.3 -2.6:2.7
-%! curseur l = -1 [-2:2:0.5] {$\lambda$}
+%! vue -1:4.4 -2.7:2.8
+%! description {La courbe d’une fonction f en gris ; celle de lambda f, en bleu, s’étire, s’écrase, puis se renverse}
+% etape {$\lambda=2$ : chaque hauteur est \bleu{doublée}.} : l=1 | v=1 0.4s | l=2 1.4s
+% etape {$\lambda=0{,}5$ : la courbe s’écrase vers l’axe.} : l=.5 1.6s
+% etape {$\lambda=-1$ : les hauteurs changent de signe. Tout se \bleu{renverse}.} : l=0 0.8s | l=-1 1.2s
+% bilan {$\lambda<0$ : là où $f$ monte, $\lambda f$ \bleu{descend}.} : m=1 1s
 \draw[->,gray] (-.6,0) -- (4.2,0) node[below] {$x$}; \draw[->,gray] (0,-2.5) -- (0,2.6) node[left] {$y$};
-\draw[gray,thick] plot[domain=-.25:3.65,samples=60] (\x,{.16*\x*(\x-1.6)*(3.6-\x)+.35});
-\draw[blue,very thick] plot[domain=-.25:3.65,samples=60] (\x,{\l*(.16*\x*(\x-1.6)*(3.6-\x)+.35)});
-\node[gray] at (3.55,1.05) {$f$};
+\fill[orange!16,opacity=\m] (.7,-2.4) rectangle (2.7,2.4);
+\draw[gray,very thick] plot[domain=-.25:3.65,samples=60] (\x,{.16*\x*(\x-1.6)*(3.6-\x)+.35});
+\draw[blue,very thick,opacity=\v] plot[domain=-.25:3.65,samples=60] (\x,{\l*(.16*\x*(\x-1.6)*(3.6-\x)+.35)});
+\node[gray] at (3.75,.95) {$f$}; \node[blue,opacity=\v] at (3.95,{.35*\l+(\l<0?-.25:.75*\l)}) {$\lambda f$};
+\draw[->,gray,thick,opacity=\m] (1.2,1.5) -- (2.2,2.05); \draw[->,blue,thick,opacity=\m] (1.2,-1.5) -- (2.2,-2.05);
