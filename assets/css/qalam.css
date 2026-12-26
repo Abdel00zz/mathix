@@ -1,6 +1,6 @@
 /* ============================================================================
    qalam.css — écrans d'attente entre deux pages : une calligraphie maghribie se trace
-   sur papier. Dessin : assets/js/qalam-encre.js (dans un fil séparé). Ici, rien ne bouge
+   sur le fond de la plateforme (celui de la palette choisie, clair ou sombre). Dessin : assets/js/qalam-encre.js (dans un fil séparé). Ici, rien ne bouge
    que par `transform` et `opacity` : l'attente reste fluide pendant que la page se prépare.
    ============================================================================ */
 @font-face { font-family: Qalam; font-style: normal; font-display: swap; src: url(/assets/fonts/qalam-romain.woff2) format('woff2'); }
@@ -8,13 +8,15 @@
 @font-face { font-family: 'Qalam Source'; font-display: swap; src: url(/assets/fonts/qalam-source.woff2) format('woff2'); }
 @font-face { font-family: 'Qalam Maghribi'; font-display: swap; src: url(/assets/fonts/qalam-maghribi.woff2) format('woff2'); }
 
-.mx-qalam {
+.mx-qalam, #splash-screen {
   --qm-encre: light-dark(#162e61, #dbe6ff);
   --qm-cobalt: light-dark(#163f82, #7fa5ec);
   --qm-sarcelle: light-dark(#13818a, #4fbcc2);
   --qm-argile: light-dark(#bd5228, #ec9064);
   --qm-repos: light-dark(#d2dbe7, #2b3444);
   --qm-aise: cubic-bezier(.19, .78, .24, 1);
+}
+.mx-qalam {
   --qm-haut: min(40.6dvh, 446px);
   --qm-rapport: 1.26975;
   --qm-air: clamp(21px, 4.95dvh, 64px);
@@ -25,11 +27,15 @@
   place-items: center;
   overflow: hidden;
   color: var(--qm-encre);
-  background: light-dark(#faf9f5, #0b111d) radial-gradient(ellipse at 48% 38%, light-dark(#fffefb, #131b2b) 3%, transparent 72%);
+  /* Le même fond que la page qui arrive (base.css, body). */
+  background:
+    radial-gradient(ellipse 80% 56% at 10% 4%, var(--bg-glow-1), transparent 62%),
+    radial-gradient(ellipse 68% 54% at 92% 14%, var(--bg-glow-2), transparent 60%),
+    var(--bg);
 }
-/* Une fiche s'ouvre toujours sur papier clair. */
-.mx-qalam[data-q="iqra"] { color-scheme: light; --dark: 0; }
-html[data-attente] { background: #faf9f5; } /* la bande de défilement, à côté du voile */
+/* Une fiche s'ouvre toujours sur son papier clair (express.css, --papier). */
+.mx-qalam[data-q="iqra"] { color-scheme: light; --dark: 0; background: #f7f8fc; }
+html[data-attente] { background: #f7f8fc; } /* la bande de défilement, à côté du voile */
 .mx-qalam[data-q="taha"] { --qm-rapport: 1.26441; }
 .mx-qalam[data-q="ilm"] { --qm-rapport: 1.8762; }
 .mx-qalam[data-q="zumar"] { --qm-rapport: 2.53108; }
@@ -43,7 +49,7 @@ html[data-attente] { background: #faf9f5; } /* la bande de défilement, à côt�
   aspect-ratio: 1;
   opacity: calc(.74 - .7 * var(--dark, 0));
   transform: rotate(22.5deg);
-  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii01NTAgLTU1MCAxMTAwIDExMDAiPiA8ZGVmcz4gIDxsaW5lYXJHcmFkaWVudCBpZD0iZmFjZSIgeDE9Ii0zNTAiIHgyPSIzMDAiIHkxPSItNTIwIiB5Mj0iNDYwIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+ICAgIDxzdG9wIHN0b3AtY29sb3I9IiNmZmZkZjgiLz48c3RvcCBvZmZzZXQ9Ii41MiIgc3RvcC1jb2xvcj0iI2Y2ZjRlYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZjZmJmOCIvPiAgPC9saW5lYXJHcmFkaWVudD4gIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9sZCIgeDE9IjAiIHkxPSIwIiB4Mj0iLjU1IiB5Mj0iMSI+ICAgIDxzdG9wIHN0b3AtY29sb3I9IiNmZmZlZmIiLz48c3RvcCBvZmZzZXQ9Ii45OSIgc3RvcC1jb2xvcj0iI2VhZTdkZSIvPiAgPC9saW5lYXJHcmFkaWVudD4gIDxmaWx0ZXIgaWQ9InNoYWRvdyIgeD0iLTEwMCUiIHk9Ii0xMDAlIiB3aWR0aD0iMzAwJSIgaGVpZ2h0PSIzMDAlIj4gICA8ZmVEcm9wU2hhZG93IGR4PSItMiIgZHk9IjYiIHN0ZERldmlhdGlvbj0iOSIgZmxvb2QtY29sb3I9IiM2YjU5NDEiIGZsb29kLW9wYWNpdHk9Ii4yMSIvPiAgPC9maWx0ZXI+ICA8cGF0aCBpZD0icmhvbWIiIGQ9Ik0wIC00ODYgMTM3LjUgLTM0OC41IDU5IC0xNTkgMCAtMTAwIC01OSAtMTU5IC0xMzcuNSAtMzQ4LjVaIi8+ICA8cGF0aCBpZD0ia2l0ZSIgZD0iTTAgLTM3MSA3NSAtMTkzIDAgLTExOCAtNzUgLTE5M1oiIC8+IDwvZGVmcz4gPGcgZmlsdGVyPSJ1cmwoI3NoYWRvdykiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciPiA8dXNlIGhyZWY9IiNyaG9tYiIgZmlsbD0idXJsKCNmb2xkKSIgdHJhbnNmb3JtPSJyb3RhdGUoMCkiLz48dXNlIGhyZWY9IiNyaG9tYiIgZmlsbD0idXJsKCNmb2xkKSIgdHJhbnNmb3JtPSJyb3RhdGUoNDUpIi8+PHVzZSBocmVmPSIjcmhvbWIiIGZpbGw9InVybCgjZm9sZCkiIHRyYW5zZm9ybT0icm90YXRlKDkwKSIvPjx1c2UgaHJlZj0iI3Job21iIiBmaWxsPSJ1cmwoI2ZvbGQpIiB0cmFuc2Zvcm09InJvdGF0ZSgxMzUpIi8+PHVzZSBocmVmPSIjcmhvbWIiIGZpbGw9InVybCgjZm9sZCkiIHRyYW5zZm9ybT0icm90YXRlKDE4MCkiLz48dXNlIGhyZWY9IiNyaG9tYiIgZmlsbD0idXJsKCNmb2xkKSIgdHJhbnNmb3JtPSJyb3RhdGUoMjI1KSIvPjx1c2UgaHJlZj0iI3Job21iIiBmaWxsPSJ1cmwoI2ZvbGQpIiB0cmFuc2Zvcm09InJvdGF0ZSgyNzApIi8+PHVzZSBocmVmPSIjcmhvbWIiIGZpbGw9InVybCgjZm9sZCkiIHRyYW5zZm9ybT0icm90YXRlKDMxNSkiLz4gPC9nPiA8cGF0aCBkPSJNMCAtNzkgNzkgMCAwIDc5IC03OSAwWiIgZmlsbD0idXJsKCNmYWNlKSIgZmlsdGVyPSJ1cmwoI3NoYWRvdykiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciLz4gPC9zdmc+") center / contain no-repeat;
+  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii01NTAgLTU1MCAxMTAwIDExMDAiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZmFjZSIgeDE9Ii0zNTAiIHgyPSIzMDAiIHkxPSItNTIwIiB5Mj0iNDYwIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmZiIvPjxzdG9wIG9mZnNldD0iLjUyIiBzdG9wLWNvbG9yPSIjZWVmMmY5Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjhmYWZkIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImZvbGQiIHgxPSIwIiB5MT0iMCIgeDI9Ii41NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9Ii45OSIgc3RvcC1jb2xvcj0iI2RkZTRmMCIvPjwvbGluZWFyR3JhZGllbnQ+PGZpbHRlciBpZD0ic2hhZG93IiB4PSItMTAwJSIgeT0iLTEwMCUiIHdpZHRoPSIzMDAlIiBoZWlnaHQ9IjMwMCUiPjxmZURyb3BTaGFkb3cgZHg9Ii0yIiBkeT0iNiIgc3RkRGV2aWF0aW9uPSI5IiBmbG9vZC1jb2xvcj0iIzMzNDk2ZiIgZmxvb2Qtb3BhY2l0eT0iLjIiLz48L2ZpbHRlcj48cGF0aCBpZD0icmhvbWIiIGQ9Ik0wIC00ODYgMTM3LjUgLTM0OC41IDU5IC0xNTkgMCAtMTAwIC01OSAtMTU5IC0xMzcuNSAtMzQ4LjVaIi8+PC9kZWZzPjxnIGZpbHRlcj0idXJsKCNzaGFkb3cpIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS43Ij48dXNlIGhyZWY9IiNyaG9tYiIgZmlsbD0idXJsKCNmb2xkKSIgdHJhbnNmb3JtPSJyb3RhdGUoMCkiLz48dXNlIGhyZWY9IiNyaG9tYiIgZmlsbD0idXJsKCNmb2xkKSIgdHJhbnNmb3JtPSJyb3RhdGUoNDUpIi8+PHVzZSBocmVmPSIjcmhvbWIiIGZpbGw9InVybCgjZm9sZCkiIHRyYW5zZm9ybT0icm90YXRlKDkwKSIvPjx1c2UgaHJlZj0iI3Job21iIiBmaWxsPSJ1cmwoI2ZvbGQpIiB0cmFuc2Zvcm09InJvdGF0ZSgxMzUpIi8+PHVzZSBocmVmPSIjcmhvbWIiIGZpbGw9InVybCgjZm9sZCkiIHRyYW5zZm9ybT0icm90YXRlKDE4MCkiLz48dXNlIGhyZWY9IiNyaG9tYiIgZmlsbD0idXJsKCNmb2xkKSIgdHJhbnNmb3JtPSJyb3RhdGUoMjI1KSIvPjx1c2UgaHJlZj0iI3Job21iIiBmaWxsPSJ1cmwoI2ZvbGQpIiB0cmFuc2Zvcm09InJvdGF0ZSgyNzApIi8+PHVzZSBocmVmPSIjcmhvbWIiIGZpbGw9InVybCgjZm9sZCkiIHRyYW5zZm9ybT0icm90YXRlKDMxNSkiLz48L2c+PHBhdGggZD0iTTAgLTc5IDc5IDAgMCA3OSAtNzkgMFoiIGZpbGw9InVybCgjZmFjZSkiIGZpbHRlcj0idXJsKCNzaGFkb3cpIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS43Ii8+PC9zdmc+") center / contain no-repeat;
 }
 .qm-papier i:first-child { left: calc(-1.16 * var(--qm-rayon)); top: calc(16% - var(--qm-rayon)); }
 .qm-papier i:last-child { right: calc(-1.16 * var(--qm-rayon)); bottom: calc(16% - var(--qm-rayon)); }
@@ -112,12 +118,14 @@ html[data-attente] { background: #faf9f5; } /* la bande de défilement, à côt�
   .qm-rosace { animation: qm-assemble .95s var(--qm-aise) both; }
   .qm-sens { animation: qm-monte .8s .5s var(--qm-aise) both; }
   .qm-source { animation: qm-monte .8s .68s var(--qm-aise) both; }
+  .qm-jauge i[data-ici] { animation: qm-souffle .9s ease-in-out infinite alternate; }
   .qm-jauge:not([data-reel]) i { animation: qm-maree 2.45s cubic-bezier(.4, 0, .35, 1) calc(-1170ms + 185ms * var(--k)) infinite; }
   .qm-jauge:not([data-reel]) i::after { animation: qm-teinte 2.45s cubic-bezier(.4, 0, .35, 1) calc(-1170ms + 185ms * var(--k)) infinite; }
 }
 @media (prefers-reduced-motion: reduce) { .qm-jauge i::after { opacity: 1; } }
 @keyframes qm-assemble { from { opacity: 0; transform: rotate(-90deg) scale(.4); } to { opacity: 1; transform: none; } }
 @keyframes qm-monte { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes qm-souffle { from { transform: rotate(45deg) scale(.8); } to { transform: rotate(45deg) scale(1.16); } }
 @keyframes qm-maree {
   0%, 68%, 100% { transform: rotate(45deg) scale(.54); }
   18% { transform: rotate(135deg) scale(1.05); }

@@ -6,7 +6,7 @@
 // Les couleurs sont lues sur la scène elle-même (fond, encre) et sur le α rouge du
 // logo : tout reste accordé au thème clair / sombre sans table de couleurs en JS.
 
-import { acheveQalam, monteQalam, retireQalam } from './qalam.js';
+import { acheveJauge, acheveQalam, ATTENTE_MS, monteQalam, retireQalam, suis, suisJauge } from './qalam.js';
 
 const TAU = Math.PI * 2;
 
@@ -189,22 +189,22 @@ export function runScene(stage, canvases, names, paint, { onStop } = {}) {
 // ── Écrans de chargement ─────────────────────────────────────────────────────
 // <div class="mx-loader"> : démarrage (#splash-screen, scène sur canevas) et pages
 // intermédiaires rendues par le moteur pendant qu'un document arrive (assets/js/qalam.js).
-// L'écran de démarrage reste au moins SPLASH_MIN_MS : le logo a le temps de s'écrire.
-// Une page intermédiaire, elle, ne doit pas ralentir la navigation : elle reste
-// invisible pendant LOADER_DELAY_MS (CSS, même valeur) et, si le document arrive
-// avant, elle disparaît sans avoir été vue. Une fois visible, elle reste au moins
-// LOADER_SHOW_MS : la calligraphie a le temps de se lire.
-export const SPLASH_MIN_MS = 2200;
+// Un écran visible reste au moins ATTENTE_MS, et jusqu'à ce que la page soit prête : son
+// contenu, ses polices, ses images. Sa jauge suit ce travail (assets/js/qalam.js).
+// Une fiche, un quiz, un exercice : l'écran vient tout de suite. Une liste (`data-doux`)
+// reste invisible pendant LOADER_DELAY_MS (CSS, même valeur) : déjà en mémoire, elle
+// s'ouvre sans écran d'attente. Une page déjà ouverte se rouvre aussi sans attendre.
 export const LOADER_DELAY_MS = 200;
-export const LOADER_SHOW_MS = 800;
 const PRET_MAX_MS = 2500;
+const retardDe = (el) => (el.hasAttribute('data-doux') ? LOADER_DELAY_MS : 0);
 /** Temps qu'un écran d'attente doit encore rester affiché, mesuré depuis son montage. */
 function holdLeft(el) {
   const since = Number(el.dataset.since || 0);
   const shown = performance.now() - since;
-  if (el.id === 'splash-screen' || since === 0) return Math.max(0, SPLASH_MIN_MS - shown);
-  if (shown < LOADER_DELAY_MS) return 0;
-  return Math.max(0, LOADER_DELAY_MS + LOADER_SHOW_MS - shown);
+  if (since === 0) return 0; // attente déjà vécue sous l'écran d'ouverture
+  const retard = retardDe(el);
+  if (shown < retard) return 0;
+  return Math.max(0, retard + ATTENTE_MS - shown);
 }
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -234,9 +234,11 @@ export function mountLoaders(root = document, { since } = {}) {
     // Sous l'écran de démarrage, inutile d'animer une seconde scène invisible.
     if (splash && el !== splash && splash.isConnected) continue;
     el.dataset.live = '1';
-    if (el !== splash) monteQalam(el, LOADER_DELAY_MS);
-    // Le démarrage compte depuis l'ouverture de la page.
-    el.dataset.since = String(el === splash ? 0 : since ?? performance.now());
+    if (el !== splash) monteQalam(el, retardDe(el));
+    // L'écran d'ouverture compte depuis sa première image, pas depuis l'arrivée du programme.
+    const vu = el === splash ? performance.getEntriesByType('paint')[0]?.startTime || performance.now() : since ?? performance.now();
+    if (el === splash) suisJauge(el, performance.timeOrigin + vu);
+    el.dataset.since = String(vu);
     const cv = el.querySelector('.mx-cv');
     if (cv) runScene(el, [cv], ['ridges'], (t, [draw]) => draw(t));
   }
@@ -264,14 +266,14 @@ function liftToBody(el) {
 
 export function releaseLoader(target, { hold = false, pret } = {}) {
   const el = target?.querySelector?.(':scope > .mx-loader, :scope > * > .mx-loader');
-  if (!el || reducedMotion()) return;
+  if (!el) return;
   el.dataset.leaving = '1';
   el.removeAttribute('role');
   el.setAttribute('aria-hidden', 'true');
   liftToBody(el);
   // Pas encore visible (délai CSS non écoulé) : retiré tout de suite, sans fondu.
   const since = Number(el.dataset.since || 0);
-  if (el.id !== 'splash-screen' && since > 0 && performance.now() - since < LOADER_DELAY_MS) {
+  if (el.id !== 'splash-screen' && since > 0 && performance.now() - since < retardDe(el)) {
     retireQalam(el);
     el.remove();
     return;
@@ -288,15 +290,20 @@ export function releaseLoader(target, { hold = false, pret } = {}) {
       const suite = document.querySelector('.mx-voile') !== null;
       if (!suite) acheveQalam(el);
       const fin = () => { retireQalam(el); el.remove(); };
-      el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 260, delay: suite || splash ? 0 : 160, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' })
+      const calme = reducedMotion();
+      el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: calme ? 0 : 260, delay: calme || suite || splash ? 0 : 160, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' })
         .finished.then(fin, fin);
     }));
   };
   held.add(entry);
-  // `pret(target)` : ce que la nouvelle page doit avoir avant de se montrer, sans dépasser PRET_MAX_MS.
+  // `pret(target)` : ce que la nouvelle page doit avoir avant de se montrer. Demandé dès qu'elle
+  // est montée dessous, pendant l'attente ; au-delà de la durée, sans dépasser PRET_MAX_MS.
+  let prete = null;
+  if (pret) setTimeout(() => { prete = suis(Promise.resolve(pret(target)).catch(() => {})).then(() => acheveJauge(el)); }, 0);
+  else acheveJauge(el);
   entry.timer = setTimeout(() => {
-    if (!pret) { entry.go(); return; }
-    Promise.race([pret(target), new Promise((r) => setTimeout(r, PRET_MAX_MS))]).then(entry.go, entry.go);
+    if (!prete) { entry.go(); return; }
+    Promise.race([prete, new Promise((r) => setTimeout(r, PRET_MAX_MS))]).then(entry.go, entry.go);
   }, left);
 }
 
@@ -305,9 +312,26 @@ export function flushHeldLoaders() {
   for (const entry of [...held]) entry.go();
 }
 
+/** Écran d'ouverture : il s'en va quand la première vraie page est prête dessous, jamais avant ATTENTE_MS. */
+const OUVERTURE_MAX_MS = 10000; // connexion très lente : la page montre alors son propre écran d'attente
+export function pageOuverte(app, quand = {}) {
+  const attend = () => app.querySelector('.mx-loader, .qm-pied') !== null || document.documentElement.hasAttribute('data-attente') || document.querySelector('.mx-voile') !== null;
+  return new Promise((ok) => {
+    const vois = () => {
+      if (attend() && performance.now() < OUVERTURE_MAX_MS) { setTimeout(vois, 60); return; }
+      quand.page?.();
+      const pretes = suis(Promise.all([imagesPretes(app), document.fonts?.ready]).catch(() => {}));
+      Promise.race([pretes, new Promise((r) => setTimeout(r, PRET_MAX_MS))]).then(() => {
+        quand.prete?.();
+        afterLoaderHold(ok);
+      });
+    };
+    vois();
+  });
+}
+
 // Temps qu'un écran d'attente visible doit encore rester affiché (0 s'il n'y en a pas).
 export function loaderHold() {
-  if (reducedMotion()) return 0;
   let wait = 0;
   for (const el of document.querySelectorAll('.mx-loader[data-live]:not([data-leaving])')) {
     wait = Math.max(wait, holdLeft(el));

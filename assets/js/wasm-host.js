@@ -24,8 +24,8 @@ import { hasRemoteEngine } from './engine-capabilities.js';
 import { holdUpdate, initAppUpdate, settleAnimations } from './app-update.js';
 import { initPwaDisplay, setDeferredInstallPrompt, syncSystemBarTheme } from './pwa-display.js';
 import { enhanceHelpModalBody } from './help-colophon.js';
-import { afterLoaderHold, flushHeldLoaders, imagesPretes, mountLoaders, pleinEcran, releaseLoader, runScene } from './stage.js';
-import { prechauffe } from './qalam.js';
+import { flushHeldLoaders, imagesPretes, mountLoaders, pageOuverte, pleinEcran, releaseLoader, runScene } from './stage.js';
+import { acheveJauge, prechauffe, suis } from './qalam.js';
 import { fitMedia } from './media-fit.js';
 import { mountExpress, montrerFigures, syncExpress, showExpressSection } from './express/runtime.js';
 import { evaluateStepBatch } from './dashboard-progress.js';
@@ -4574,6 +4574,7 @@ function runEffects(effects) {
             return { ok: false, data: null };
           })().finally(() => inFlightFetches.delete(e.url));
           inFlightFetches.set(e.url, promise);
+          suis(promise);
         }
         // Livré dès réception (après la transition en cours, pour qu'elle reste fluide) :
         // la page est rendue sous l'écran d'attente, qui reste affiché jusqu'à sa durée
@@ -4892,7 +4893,8 @@ function runEffects(effects) {
         if (app) app.hidden = false;
         const sp = document.getElementById('splash-screen');
         if (sp) {
-          afterLoaderHold(() => {
+          etapeOuverture('cours');
+          pageOuverte(app || document.body, { page: () => etapeOuverture('page'), prete: () => acheveJauge(sp) }).then(() => {
             sp.classList.add('fade-out');
             setTimeout(() => {
               sp.remove();
@@ -6093,12 +6095,27 @@ async function instantiateWasm(url) {
   return instance;
 }
 
+/** Ce que l'écran d'ouverture attend vraiment, dit en une ligne. */
+const ETAPES = {
+  fr: { cours: 'Chargement de vos cours', page: 'Mise en page' },
+  ar: { espace: 'تحضير فضائك', cours: 'تحميل دروسك', page: 'ترتيب الصفحة' },
+};
+function etapeOuverture(nom) {
+  const label = document.querySelector('#splash-screen .mx-loader-label');
+  const ar = document.documentElement.lang === 'ar';
+  const texte = ETAPES[ar ? 'ar' : 'fr'][nom];
+  if (!label || !texte) return;
+  label.lang = ar ? 'ar' : 'fr';
+  label.textContent = texte;
+}
+
 async function boot() {
   mountLoaders(document);
+  etapeOuverture('espace');
   // Sonde du serveur Rust natif et compilation du moteur en parallèle : sur Vercel la sonde
   // répond « vercel » et le moteur est déjà prêt, au lieu d'attendre la sonde (jusqu'à 1,8 s)
   // avant même de commencer. Le WASM est de toute façon préchargé par index.html.
-  const wasmReady = instantiateWasm(WASM_URL).then((instance) => ({ instance }), (error) => ({ error }));
+  const wasmReady = suis(instantiateWasm(WASM_URL)).then((instance) => ({ instance }), (error) => ({ error }));
   useServerEngine = await detectRemoteEngine();
   if (!useServerEngine) {
     const { instance, error } = await wasmReady;

@@ -4,7 +4,7 @@
 // Tracés : Bouazzi Maghribi (SIL OFL 1.1, assets/fonts/QALAM-LICENCE.txt).
 import { formes, versets } from './qalam-traces.json';
 
-const DUREE_MS = 1600; // tout le verset, quelle que soit sa longueur
+const DUREE_MS = 2500; // tout le verset, quelle que soit sa longueur ; il reste une seconde pour le lire
 const FIN_MS = 240; // ce qui reste, quand la page est prête
 const POINT_MS = 420, VOYELLE_MS = 600; // en temps d'origine, comme `at` et `t` des tracés
 const ENCRES = {

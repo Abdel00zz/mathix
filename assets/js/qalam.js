@@ -5,6 +5,9 @@ const SOURCE = typeof __QALAM__ === 'string' ? __QALAM__ : '/assets/js/qalam-enc
 const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const horloge = () => performance.timeOrigin + performance.now();
 
+/** Un écran d'attente visible reste au moins ce temps : le verset s'écrit, puis se lit. */
+export const ATTENTE_MS = 3500;
+
 let plume = null; // promesse : un fil prêt, ou null s'il n'est pas disponible
 function filPret() {
   plume ??= new Promise((ok) => {
@@ -35,7 +38,12 @@ export function monteQalam(root, retard = 0) {
   const el = root.matches?.('.mx-qalam') ? root : root.querySelector?.('.mx-qalam');
   if (!el || scenes.has(el)) return;
   const encore = [...document.querySelectorAll('.mx-qalam')].some((x) => x !== el && scenes.has(x));
-  if (!encore && horloge() - vuJusqua > 400) debut = horloge() + retard;
+  // Sous l'écran d'ouverture, l'attente a déjà commencé.
+  if (!document.getElementById('splash-screen') && !encore && horloge() - vuJusqua > 400) {
+    debut = horloge() + retard;
+    montre = 0;
+  }
+  suisJauge(el);
   const passe = horloge() - debut;
   for (const a of el.getAnimations?.({ subtree: true }) || []) {
     // Les boucles partent toutes de l'origine des temps ; une entrée déjà jouée ne se rejoue pas.
@@ -76,7 +84,7 @@ export function acheveQalam(root) {
   const el = root.querySelector?.('.mx-qalam');
   if (!el) return;
   scenes.get(el)?.dit('acheve');
-  avanceQalam(root, 1);
+  acheveJauge(root);
 }
 
 /** L'écran s'en va. */
@@ -86,10 +94,59 @@ export function retireQalam(root) {
   vuJusqua = horloge();
 }
 
-/** Avancement réel, de 0 à 1 : les tesselles se remplissent dans le sens de l'écriture arabe. */
-export function avanceQalam(root, part) {
-  const jauge = root.querySelector?.('.qm-jauge');
-  if (!jauge) return;
+// ── La jauge : sept tesselles, remplies dans le sens de l'écriture arabe ──
+// Elle suit le travail réel (documents, polices, images, figures) et ne va jamais plus vite que
+// la durée de l'écran : pleine, elle annonce toujours la page.
+let prevus = 0;
+let finis = 0;
+let montre = 0; // part déjà montrée pendant cette attente : d'un écran à l'autre, elle ne recule pas
+const jauges = new WeakMap();
+const jaugeDe = (root) => (root.matches?.('.qm-jauge') ? root : root.querySelector?.('.qm-jauge'));
+
+/** Un chargement dont la page a besoin : il compte dans la jauge. */
+export function suis(promesse) {
+  prevus++;
+  const fini = () => { finis++; };
+  promesse.then(fini, fini);
+  return promesse;
+}
+
+function peinsJauge(jauge) {
+  const ici = Math.min(6, Math.floor(montre * 7));
+  [...jauge.children].forEach((c, k) => {
+    c.style.setProperty('--part', String(Math.max(0, Math.min(1, montre * 7 - k))));
+    c.toggleAttribute('data-ici', k === ici && montre < 1);
+  });
+}
+
+/** Suit l'attente en cours. Sans `avanceQalam`, la part réelle est celle des chargements suivis. */
+export function suisJauge(root, depuis = null) {
+  const jauge = jaugeDe(root);
+  if (!jauge || jauges.has(jauge)) return;
+  if (depuis !== null) debut = depuis;
+  const etat = { avant: finis, part: null };
+  jauges.set(jauge, etat);
   jauge.dataset.reel = '';
-  [...jauge.children].forEach((c, k) => c.style.setProperty('--part', String(Math.max(0, Math.min(1, part * 7 - k)))));
+  const pas = () => {
+    if (!jauge.isConnected) return;
+    // Il reste toujours la page elle-même : la dernière part vient avec `acheveJauge`.
+    const reel = etat.part ?? (finis - etat.avant) / (prevus - etat.avant + 1);
+    montre = Math.max(montre, Math.min(reel, attenteDepuis() / ATTENTE_MS));
+    peinsJauge(jauge);
+    if (montre < 1) setTimeout(pas, 90);
+  };
+  pas();
+}
+
+/** Avancement réel, de 0 à 1, quand la page le connaît elle-même (une fiche et ses figures). */
+export function avanceQalam(root, part) {
+  const jauge = jaugeDe(root);
+  if (!jauge) return;
+  suisJauge(jauge);
+  jauges.get(jauge).part = part;
+}
+
+/** Tout est prêt : la jauge finit de se remplir, au rythme de ce qui reste d'attente. */
+export function acheveJauge(root) {
+  avanceQalam(root, 1);
 }

@@ -5,8 +5,8 @@
    reprise isolée par profil. Rien n'est mesuré ni écrit pendant le défilement.
    ========================================================================== */
 import { baisserRideau, monterFigure } from './tikz-kit.js';
-import { acheveQalam, attenteDepuis, avanceQalam, monteQalam, retireQalam } from '../qalam.js';
-import { imagePrete, LOADER_SHOW_MS } from '../stage.js';
+import { acheveQalam, ATTENTE_MS, attenteDepuis, avanceQalam, monteQalam, retireQalam } from '../qalam.js';
+import { imagePrete } from '../stage.js';
 import { preparerMaths } from './maths.js';
 import {
   plainMathTitle,
@@ -948,11 +948,13 @@ function monter(root) {
     const dessin = performance.now();
     let n = 0;
     for (; n < boites.length && !P.destroyed; n++) {
-      if (n > 1 && performance.now() - dessin > DESSIN_MAX) break;
+      // Tant que le voile est là, autant dessiner : la fiche s'ouvre avec le plus de figures prêtes.
+      if (n > 1 && performance.now() - dessin > DESSIN_MAX && attenteDepuis() > ATTENTE_MS - 250) break;
       await Promise.race([figure(boites[n]), delai(CHARGE_MAX)]);
       if (voile) avanceQalam(voile, 0.67 + (0.33 * (n + 1)) / (boites.length + 1));
     }
-    await delai(LOADER_SHOW_MS - attenteDepuis());
+    if (voile) avanceQalam(voile, 1);
+    await delai(ATTENTE_MS - attenteDepuis());
     lever();
     for (; n < boites.length && !P.destroyed; n++) await figure(boites[n]);
   }

@@ -303,11 +303,13 @@ pub fn attente(qalam: Qalam, label: &str) -> String {
     )
 }
 
-/// Page intermédiaire affichée pendant qu'un document arrive. Elle n'apparaît qu'après un
-/// court délai (CSS) pour ne pas clignoter quand le document est déjà en cache.
+/// Page intermédiaire affichée pendant qu'un document arrive. Une fiche, un quiz ou un exercice
+/// l'a tout de suite ; une liste (`data-doux`) après un court délai, pour ne pas clignoter
+/// quand elle est déjà en cache (assets/js/stage.js).
 pub fn loader_page(qalam: Qalam, label: &str) -> String {
     format!(
-        r#"<main class="page-main page-main--loading"><div class="mx-loader" role="status" aria-live="polite">{}</div></main>"#,
+        r#"<main class="page-main page-main--loading"><div class="mx-loader"{} role="status" aria-live="polite">{}</div></main>"#,
+        if matches!(qalam, Qalam::TaHa) { " data-doux" } else { "" },
         attente(qalam, label)
     )
 }
@@ -484,6 +486,9 @@ mod tests {
         assert!(html.contains(r#"data-q="iqra" aria-hidden="true""#) && html.contains("<canvas"));
         // Le texte dicté par le professeur, au signe près.
         assert!(html.contains("“Read in the name of your Lord who created.”"));
+        // Seules les listes attendent un instant avant de montrer leur écran.
+        assert!(!html.contains("data-doux"));
+        assert!(loader_page(Qalam::TaHa, "Classes").contains(r#"class="mx-loader" data-doux role="status""#));
         let quiz = loader_page(Qalam::Zumar, "Quiz");
         assert!(quiz.contains("those who do not know”") && !quiz.contains('?'));
         assert!(html.contains("Chargement &lt;fiche&gt;…"));
