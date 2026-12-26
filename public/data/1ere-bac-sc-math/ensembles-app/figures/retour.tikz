@@ -1,0 +1,13 @@
+%! vue 0:8 -.6:4.8
+%! description {Chaque nombre part vers son double, puis revient à sa place quand on le divise par deux}
+% etape {$f$ double : chaque $x$ part vers $2x{.}$} : a=1 1.8s
+% etape {Chaque $y$ a reçu \bleu{une seule} flèche : le retour est sans hésitation.} : p=1 1.2s
+% etape {$f^{-1}$ divise par $2$ : chacun retrouve sa place.} : r=1 0.5s | a=0 1.8s
+% bilan {Partir puis revenir ne change rien : $f^{-1}(f(x))=x{.}$} : q=1 0.8s
+\draw[thick,fill=blue!7] (1.5,2) ellipse (1.05 and 1.95); \draw[thick,fill=gray!10] (6.5,2) ellipse (1.05 and 1.95);
+\node at (.45,3.85) {$E$}; \node at (7.55,3.85) {$F$};
+\foreach \n/\k in {1/3.1,2/2,3/.9} { \node[left=6pt] at (1.6,\k) {$\n$}; \fill (1.6,\k) circle (2pt); \fill (6.4,\k) circle (2pt); }
+\foreach \n/\k in {2/3.1,4/2,6/.9} \node[right=6pt] at (6.4,\k) {$\n$};
+\foreach \k in {3.1,2,.9} { \draw[gray!60,dashed] (1.75,\k) -- (6.25,\k); \fill[blue,pulse=\p] ({1.6+4.8*\a},\k) circle (.15); }
+\draw[blue,thick,->] (2.6,4.25) -- (5.4,4.25); \node[blue,fill=white,inner sep=2pt] at (4,4.25) {$f$ : $\times2$};
+\draw[orange,thick,->,opacity=\r] (5.4,-.25) -- (2.6,-.25); \node[orange,fill=white,inner sep=2pt,opacity=\r] at (4,-.25) {$f^{-1}$ : $\div2$};

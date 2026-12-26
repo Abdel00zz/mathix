@@ -1,0 +1,1776 @@
+{
+  "format": "express",
+  "version": 1,
+  "header": {
+    "title": "Ensembles et applications",
+    "titleAr": "المجموعات والتطبيقات",
+    "subtitle": "Révision express",
+    "subtitleAr": "مراجعة سريعة",
+    "context": "1re bac Sciences mathématiques"
+  },
+  "accueil": {
+    "intro": [
+      "Un contrôleur scanne ton billet. Le code est-il dans la liste des billets vendus ? C’est une question d’ensemble.",
+      "Chaque billet mène à un siège, et à un seul. Deux billets pour le même siège, et c’est la dispute : c’est une question d’application.",
+      "Les paragraphes A à E portent sur les ensembles, les paragraphes F à K sur les applications."
+    ],
+    "portrait": {
+      "photo": true,
+      "name": "Code QR",
+      "dates": "Nicolas1981 · CC BY-SA 3.0",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Japan-qr-code-billboard.jpg/500px-Japan-qr-code-billboard.jpg",
+      "alt": "Code QR"
+    }
+  },
+  "lexique": [
+    {
+      "key": "ensemble",
+      "term": "Ensemble",
+      "arabic": "مجموعة",
+      "definition": "Une collection d’objets, appelés ses éléments.",
+      "definitionAr": "تجمع من الأشياء تسمى عناصره."
+    },
+    {
+      "key": "partie",
+      "term": "Partie",
+      "arabic": "جزء",
+      "definition": "$A$ est une partie de $E$ quand tous les éléments de $A$ sont dans $E$.",
+      "definitionAr": "$A$ جزء من $E$ إذا كانت كل عناصر $A$ تنتمي إلى $E$."
+    },
+    {
+      "key": "complementaire",
+      "term": "Complémentaire",
+      "arabic": "المتمم",
+      "definition": "Les éléments de $E$ qui ne sont pas dans $A$.",
+      "definitionAr": "عناصر $E$ التي لا تنتمي إلى $A$."
+    },
+    {
+      "key": "couple",
+      "term": "Couple",
+      "arabic": "زوج",
+      "definition": "Deux objets rangés dans un ordre précis.",
+      "definitionAr": "شيئان مرتبان بترتيب محدد."
+    },
+    {
+      "key": "application",
+      "term": "Application",
+      "arabic": "تطبيق",
+      "definition": "Chaque élément de départ a une image, et une seule.",
+      "definitionAr": "لكل عنصر من مجموعة الانطلاق صورة وحيدة."
+    },
+    {
+      "key": "antecedent",
+      "term": "Antécédent",
+      "arabic": "سابق",
+      "definition": "$x$ est un antécédent de $y$ quand $f(x)=y$.",
+      "definitionAr": "$x$ سابق للعنصر $y$ إذا كان $f(x)=y$."
+    },
+    {
+      "key": "restriction",
+      "term": "Restriction",
+      "arabic": "اقتصار",
+      "definition": "La même règle, sur un ensemble de départ plus petit.",
+      "definitionAr": "القاعدة نفسها على مجموعة انطلاق أصغر."
+    },
+    {
+      "key": "injective",
+      "term": "Injective",
+      "arabic": "تطبيق تبايني",
+      "definition": "Deux éléments différents ont deux images différentes.",
+      "definitionAr": "عنصران مختلفان لهما صورتان مختلفتان."
+    },
+    {
+      "key": "surjective",
+      "term": "Surjective",
+      "arabic": "تطبيق شمولي",
+      "definition": "Tout élément d’arrivée a au moins un antécédent.",
+      "definitionAr": "لكل عنصر من مجموعة الوصول سابق على الأقل."
+    },
+    {
+      "key": "bijective",
+      "term": "Bijective",
+      "arabic": "تقابل",
+      "definition": "Tout élément d’arrivée a un antécédent, et un seul.",
+      "definitionAr": "لكل عنصر من مجموعة الوصول سابق وحيد."
+    }
+  ],
+  "sections": [
+    {
+      "id": "a",
+      "court": "Écrire un ensemble",
+      "title": "Ensembles et éléments",
+      "titleAr": "المجموعات والعناصر",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Un site range ses films dans des listes. Pour chaque film, une seule question compte : est-il dans la liste, oui ou non ?"
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Appartenance",
+          "titleAr": "الانتماء",
+          "body": [
+            "Un \\terme{ensemble}{ensemble} est une collection d’objets. On sait toujours dire si un objet en fait partie.",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$x\\in E$",
+                  "text": "$x$ appartient à $E$ : c’est un élément de $E$"
+                },
+                {
+                  "label": "$x\\notin E$",
+                  "text": "$x$ n’appartient pas à $E$"
+                },
+                {
+                  "label": "$\\varnothing$",
+                  "text": "l’ensemble vide : il n’a \\blank[t1]{aucun} élément"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Deux façons d’écrire un ensemble",
+          "titleAr": "طريقتان لكتابة مجموعة",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "tri",
+              "recit": true,
+              "aspect": 2,
+              "legend": "Comment une règle devient-elle une liste ?",
+              "alt": "Les nombres de 1 à 6 se présentent un par un ; ceux qui divisent 6 entrent dans l’ensemble A"
+            },
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "En compréhension",
+                  "text": "on donne la règle : $A=\\{n\\in\\mathbb N^*\\ /\\ n\\text{ divise }6\\}$"
+                },
+                {
+                  "label": "En extension",
+                  "text": "on donne la liste : $A=\\{1\\,;2\\,;3\\,;6\\}$"
+                }
+              ]
+            },
+            "La barre $/$ se lit « tels que ». Dans une liste, l’ordre et les répétitions ne comptent pas : $\\{2\\,;1\\,;2\\}=\\blank[t2]{\\{1\\,;2\\}}$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Passer de la règle à la liste",
+          "titleAr": "طريقة : المرور من القاعدة إلى اللائحة",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Lire d’abord où l’on cherche $x$ : dans $\\mathbb N$, dans $\\mathbb Z$ ou dans $\\mathbb R$.",
+                "Résoudre la condition écrite après la barre.",
+                "Garder seulement les solutions qui sont dans cet ensemble de départ."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "$\\{\\varnothing\\}$ n’est pas vide. C’est une boîte qui contient \\blank[t3]{un} objet : l’ensemble $\\varnothing$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{ecrire}{Écrire} en extension $A=\\left\\{x\\in\\mathbb Z\\ /\\ |3x-5|\\le8\\right\\}$.",
+                "\\mot{ecrire}{Écrire} en extension $B=\\left\\{x\\in\\mathbb Z\\ /\\ \\dfrac6{x-1}\\in\\mathbb Z\\text{ et }x>0\\right\\}$.",
+                "\\mot{ecrire}{Écrire} en compréhension $C=\\{3\\,;6\\,;9\\,;12\\,;15\\}$."
+              ]
+            }
+          ],
+          "but": "نحل الشرط أولا، ثم نحتفظ بالأعداد الصحيحة فقط.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Résoudre, puis garder les entiers",
+              "body": [
+                "$|3x-5|\\le8\\iff-8\\le3x-5\\le8\\iff-1\\le x\\le\\blank[t4]{\\dfrac{13}3}$.",
+                "$\\dfrac{13}3\\approx4{,}3$ : le dernier entier possible est $4$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$A=\\{-1\\,;0\\,;1\\,;2\\,;3\\,;\\blank[t5]{4}\\}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Lister les diviseurs de $6$",
+              "body": [
+                "$x-1$ divise $6$ et $x-1>-1$. Il reste $x-1\\in\\{1\\,;2\\,;3\\,;6\\}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$B=\\{2\\,;3\\,;4\\,;\\blank[t6]{7}\\}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "titre": "Trouver ce que les nombres ont en commun",
+              "body": [
+                "$3=3\\times1$, $6=3\\times2$, …, $15=3\\times5$ : ce sont des multiples de $3$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$C=\\left\\{\\blank[t7]{3k}\\ /\\ k\\in\\mathbb N\\text{ et }1\\le k\\le5\\right\\}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "court": "Inclusion",
+      "title": "Inclusion et ensemble des parties",
+      "titleAr": "التضمن ومجموعة الأجزاء",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Tout élève de la classe est un élève du lycée. L’inverse est faux. Voilà une inclusion."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Inclusion et égalité",
+          "titleAr": "التضمن والتساوي",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "inclusion",
+              "recit": true,
+              "aspect": 2.1429,
+              "legend": "Que faut-il vérifier pour écrire $A\\subset B$ ?",
+              "alt": "Un point x se promène dans A, à l’intérieur de B ; puis A glisse et x sort de B"
+            },
+            {
+              "t": "eq",
+              "text": "$A\\subset B\\iff(\\forall x\\in E)\\ (x\\in A\\ \\blank[t8]{\\Rightarrow}\\ x\\in B)$",
+              "encadre": true
+            },
+            "On lit : « si un élément est dans $A$, alors il est dans $B$ ». Un seul contre-exemple suffit pour dire non.",
+            {
+              "t": "eq",
+              "text": "$A=B\\iff(A\\subset B\\text{ et }\\blank[t9]{B\\subset A})$",
+              "encadre": true
+            },
+            {
+              "t": "ul",
+              "items": [
+                "Pour tout ensemble $A$ : $\\varnothing\\subset A$ et $A\\subset A$.",
+                "Si $A\\subset B$ et $B\\subset C$, alors $A\\subset\\blank[t10]{C}$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Démontrer que $A\\subset B$",
+          "titleAr": "طريقة : إثبات أن $A\\subset B$",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Écrire « Soit $x\\in A$ ». Ce $x$ est quelconque : il représente tous les éléments de $A$.",
+                "Traduire $x\\in A$ avec la règle de $A$.",
+                "Transformer l’écriture jusqu’à lire la règle de $\\blank[t11]{B}$.",
+                "Conclure : « donc $x\\in B$, d’où $A\\subset B$ »."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Ensemble des parties",
+          "titleAr": "مجموعة أجزاء مجموعة",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "parties",
+              "recit": true,
+              "aspect": 1.4828,
+              "legend": "Combien de \\terme{partie}{parties} a un ensemble de $3$ éléments ?",
+              "alt": "Pour a, b et c on répond oui ou non ; les huit chemins donnent les huit parties"
+            },
+            "$\\mathcal P(E)$ est l’ensemble de toutes les parties de $E$, avec $\\varnothing$ et $E$.",
+            {
+              "t": "eq",
+              "text": "$X\\in\\mathcal P(E)\\iff X\\blank[t12]{\\subset}E$",
+              "encadre": true
+            },
+            "Avec $n$ éléments, on répond $n$ fois par oui ou par non. Il y a donc $\\blank[t13]{2^n}$ parties."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "$2\\in\\{1\\,;2\\}$, mais $\\{2\\}\\blank[t14]{\\subset}\\{1\\,;2\\}$. Un élément n’est pas une partie."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $\\{6k+3\\ /\\ k\\in\\mathbb Z\\}\\subset\\{3m\\ /\\ m\\in\\mathbb Z\\}$. A-t-on l’égalité ?",
+                "On pose $I=\\left\\{x\\in\\mathbb R\\ /\\ \\left|1-\\dfrac x2\\right|<1\\right\\}$. \\mot{montrer}{Montrer que} $I=\\left]0\\,;4\\right[$."
+              ]
+            }
+          ],
+          "but": "في السؤال الأول نكتب $6k+3$ على شكل مضاعف للعدد 3. في الثاني نستعمل التكافؤات.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Prendre un élément quelconque",
+              "body": [
+                "Soit $x=6k+3$, avec $k\\in\\mathbb Z$. Alors $x=3(\\blank[t15]{2k+1})$, et $2k+1$ est un entier. L’inclusion est vraie."
+              ]
+            },
+            {
+              "q": 1,
+              "titre": "Chercher un élément qui manque",
+              "body": [
+                "$6$ est un multiple de $3$. Mais $6=6k+3$ donne $k=\\blank[t16]{\\dfrac12}$, qui n’est pas entier. Il n’y a pas égalité."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Avancer par équivalences",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x\\in I",
+                      "\\iff",
+                      "-1<1-\\dfrac x2<1"
+                    ],
+                    [
+                      "",
+                      "",
+                      "\\iff",
+                      "-2<-\\dfrac x2<\\blank[t17]{0}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "\\iff",
+                      "0<x<\\blank[t18]{4}"
+                    ]
+                  ]
+                },
+                "Chaque étape est une équivalence : elle prouve les deux inclusions en même temps."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "court": "Opérations",
+      "title": "Intersection, réunion, différence, complémentaire",
+      "titleAr": "التقاطع والاتحاد والفرق والمتمم",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "« Comique et marocain », « comique ou marocain », « comique mais pas marocain » : trois recherches, trois opérations."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Opérations et logique",
+          "titleAr": "العمليات والمنطق",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "lampes",
+              "recit": true,
+              "aspect": 2.1395,
+              "legend": "Que disent deux lampes sur la place de $x$ ?",
+              "alt": "Un point x traverse les zones de deux disques A et B ; deux lampes s’allument selon sa position"
+            },
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$x\\in A\\cap B$",
+                  "text": "$x\\in A$ \\blank[t19]{et} $x\\in B$"
+                },
+                {
+                  "label": "$x\\in A\\cup B$",
+                  "text": "$x\\in A$ \\blank[t20]{ou} $x\\in B$"
+                },
+                {
+                  "label": "$x\\in A\\setminus B$",
+                  "text": "$x\\in A$ et $x\\blank[t21]{\\notin}B$"
+                },
+                {
+                  "label": "$x\\in A\\,\\Delta\\,B$",
+                  "text": "$x$ est dans un seul des deux ensembles"
+                }
+              ]
+            },
+            "En mathématiques, « ou » veut dire : l’un, l’autre, ou les deux."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Complémentaire",
+          "titleAr": "المتمم",
+          "body": [
+            "Le \\terme{complementaire}{complémentaire} de $A$ dans $E$ contient tout ce qui n’est pas dans $A$. On le note $\\overline A$ ou $C_E^A$.",
+            {
+              "t": "eq",
+              "text": "$\\overline A=\\{x\\in E\\ /\\ x\\blank[t22]{\\notin}A\\}\\qquad A\\setminus B=A\\cap\\blank[t23]{\\overline B}$",
+              "encadre": true
+            },
+            "Le complémentaire dépend de $E$. Pour $A=\\{1\\,;2\\}$, dans $E=\\{1\\,;2\\,;3\\}$, on trouve $\\overline A=\\blank[t24]{\\{3\\}}$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Intervalles",
+          "titleAr": "المجالات",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "balayage",
+              "recit": true,
+              "aspect": 1.7647,
+              "legend": "Comment lire $A\\cap B$ et $A\\cup B$ sur une droite ?",
+              "alt": "Une droite verticale balaie deux intervalles ; elle dessine leur intersection, puis leur réunion"
+            },
+            "Le crochet dit si la borne est gardée. $3\\in B$, mais $3\\notin A$ : donc $3\\notin A\\cap B$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "On donne $A=[-2\\,;3[$ et $B=\\left]1\\,;5\\right]$. \\mot{determiner}{Déterminer} $A\\setminus B$, $B\\setminus A$ et $\\overline A$ dans $\\mathbb R$."
+          ],
+          "but": "نرسم المجالين على مستقيم، وننتبه إلى الأقواس.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Placer les bornes dans l’ordre",
+              "body": [
+                "$-2<1<3<5$. La partie commune est $\\left]1\\,;3\\right[$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Enlever, en regardant chaque borne",
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "$A\\setminus B=[-2\\,;1\\blank[t25]{]}$, car $1\\in A$ et $1\\notin B$.",
+                    "$B\\setminus A=[\\blank[t26]{3}\\,;5]$, car $3\\in B$ et $3\\notin A$."
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Prendre tout le reste de $\\mathbb R$",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\overline A=\\left]-\\infty\\,;-2\\right[\\cup\\left[3\\,;+\\infty\\right[$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "$X\\cap Y=\\{2\\,;3\\,;4\\}$, $X\\cup Y=\\{1\\,;2\\,;3\\,;4\\,;5\\}$, $1\\notin Y\\setminus X$ et $5\\notin X\\setminus Y$. \\mot{determiner}{Déterminer} $X$ et $Y$."
+          ],
+          "but": "العددان 1 و5 ينتميان إلى واحدة فقط من المجموعتين. نحدد أيهما.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Placer les éléments sûrs",
+              "body": [
+                "$2$, $3$ et $4$ sont dans les deux ensembles. $1$ et $5$ sont dans \\blank[t27]{un seul} des deux."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Utiliser les deux autres informations",
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "$1\\notin Y\\setminus X$ : $1$ n’est pas seulement dans $Y$. Donc $1\\in\\blank[t28]{X}$.",
+                    "$5\\notin X\\setminus Y$ : $5$ n’est pas seulement dans $X$. Donc $5\\in\\blank[t29]{Y}$."
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$X=\\{1\\,;2\\,;3\\,;4\\}$",
+                    "$Y=\\{2\\,;3\\,;4\\,;5\\}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "court": "Lois de Morgan",
+      "title": "Lois de Morgan et égalités d’ensembles",
+      "titleAr": "قوانين مورغان وتساوي مجموعتين",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "« Ni comique ni marocain » : le film est hors de la réunion des deux listes. Il est donc hors de chacune."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Lois de Morgan",
+          "titleAr": "قوانين مورغان",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "morgan",
+              "recit": true,
+              "aspect": 1.3617,
+              "legend": "Que reste-t-il hors de $A\\cup B$ ?",
+              "alt": "On colorie l’extérieur de A, puis l’extérieur de B ; la partie coloriée deux fois est l’extérieur de la réunion"
+            },
+            {
+              "t": "eq",
+              "text": "$\\overline{A\\cup B}=\\overline A\\blank[t30]{\\cap}\\overline B\\qquad\\overline{A\\cap B}=\\overline A\\blank[t31]{\\cup}\\overline B$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "titleAr": "برهان",
+          "body": [
+            "$x\\in\\overline{A\\cup B}$ veut dire : « il est faux que $x\\in A$ ou $x\\in B$ ».",
+            "La négation de « ou » est « \\blank[t32]{et} ». Donc $x\\notin A$ et $x\\notin B$, c’est-à-dire $x\\in\\overline A\\cap\\overline B$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Règles de calcul",
+          "titleAr": "قواعد الحساب",
+          "body": [
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Distributivité",
+                  "text": "$A\\cap(B\\cup C)=(A\\cap B)\\cup(\\blank[t33]{A\\cap C})$"
+                },
+                {
+                  "label": "Distributivité",
+                  "text": "$A\\cup(B\\cap C)=(A\\cup B)\\cap(A\\cup C)$"
+                },
+                {
+                  "label": "Inclusion",
+                  "text": "$A\\subset B\\iff A\\cap B=\\blank[t34]{A}\\iff A\\cup B=\\blank[t35]{B}$"
+                },
+                {
+                  "label": "Contraposée",
+                  "text": "$A\\subset B\\iff\\blank[t36]{\\overline B}\\subset\\blank[t37]{\\overline A}$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Démontrer que $A=B$",
+          "titleAr": "طريقة : إثبات أن $A=B$",
+          "body": [
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Par le calcul",
+                  "text": "remplacer $A\\setminus B$ par $A\\cap\\overline B$, puis utiliser les règles"
+                },
+                {
+                  "label": "Par équivalences",
+                  "text": "partir de $x\\in A$ et arriver à $x\\in B$, avec $\\iff$ à chaque ligne"
+                },
+                {
+                  "label": "Par double inclusion",
+                  "text": "montrer $A\\subset B$, puis $\\blank[t38]{B\\subset A}$"
+                }
+              ]
+            },
+            "Le dessin aide à deviner une égalité. Il ne la démontre pas."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $A$, $B$ et $C$ trois parties de $E$. \\mot{montrer}{Montrer que} $(A\\setminus B)\\setminus C=A\\setminus(B\\cup C)$."
+          ],
+          "but": "نعوض الفرق بالتقاطع مع المتمم.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Remplacer chaque différence",
+              "body": [
+                "$(A\\setminus B)\\setminus C=(A\\cap\\overline B)\\cap\\blank[t39]{\\overline C}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Regrouper, puis utiliser Morgan",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "(A\\cap\\overline B)\\cap\\overline C",
+                      "=",
+                      "A\\cap(\\overline B\\blank[t40]{\\cap}\\overline C)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "A\\cap\\overline{B\\cup C}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "A\\setminus(B\\cup C)"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $A$, $B$ et $C$ trois parties de $E$, avec $A\\cap B=A\\cap C$ et $A\\cup B=A\\cup C$. \\mot{montrer}{Montrer que} $B=C$."
+          ],
+          "but": "نأخذ عنصرا من $B$ ونفصل بين حالتين.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Prendre $x$ dans $B$ et séparer deux cas",
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "Si $x\\in A$ : $x\\in A\\cap B=A\\cap C$, donc $x\\in\\blank[t41]{C}$.",
+                    "Si $x\\notin A$ : $x\\in A\\cup B=A\\cup C$, et $x\\notin A$, donc $x\\in\\blank[t42]{C}$."
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure par symétrie",
+              "body": [
+                "Ainsi $B\\subset C$. Les hypothèses ne changent pas si l’on échange $B$ et $C$. Donc $C\\subset B$, et $B=C$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $A$ et $B$ deux parties de $E$. \\mot{resoudre}{Résoudre} dans $\\mathcal P(E)$ l’équation $A\\cup X=B$."
+          ],
+          "but": "نبحث أولا عن شرط لازم لوجود حل.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Chercher une condition nécessaire",
+              "body": [
+                "Si $X$ est solution, alors $A\\subset A\\cup X=B$. Donc si $A\\not\\subset B$, il n’y a \\blank[t43]{aucune} solution."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Supposer $A\\subset B$ et décrire $X$",
+              "body": [
+                "$X$ doit apporter ce qui manque : $\\blank[t44]{B\\setminus A}\\subset X\\subset B$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
+                "$X$ peut aussi contenir des éléments de $A$. Les solutions sont $X=(B\\setminus A)\\cup Z$, avec $Z\\in\\mathcal P(\\blank[t45]{A})$."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "court": "Produit cartésien",
+      "title": "Produit cartésien",
+      "titleAr": "الجداء الديكارتي",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Une place de cinéma, c’est une rangée et un numéro. La place $(2\\,;5)$ n’est pas la place $(5\\,;2)$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Couples et produit",
+          "titleAr": "الأزواج والجداء",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "produit",
+              "recit": true,
+              "aspect": 1.3696,
+              "legend": "Comment obtenir tous les couples de $E\\times F$ ?",
+              "alt": "Pour chaque x de E, un point monte et rencontre chaque y de F ; il dépose les couples un par un"
+            },
+            {
+              "t": "eq",
+              "text": "$E\\times F=\\{(x\\,;y)\\ /\\ x\\in E\\text{ \\blank[t46]{et} }y\\in F\\}$",
+              "encadre": true
+            },
+            {
+              "t": "ul",
+              "items": [
+                "Dans un \\terme{couple}{couple}, l’ordre compte : $(x\\,;y)=(x'\\,;y')\\iff x=x'\\text{ et }\\blank[t47]{y=y'}$.",
+                "Si $E$ a $m$ éléments et $F$ en a $n$, alors $E\\times F$ a $\\blank[t48]{m\\times n}$ couples.",
+                "On note $E^2=E\\times E$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Produit de deux intervalles",
+          "titleAr": "جداء مجالين",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "rectangle",
+              "recit": true,
+              "aspect": 1.3265,
+              "legend": "Que dessine $[1\\,;4]\\times[1\\,;3]$ ?",
+              "alt": "Un segment vertical se déplace de x égale 1 à x égale 4 et remplit un rectangle"
+            },
+            "Ici $x$ et $y$ prennent toutes les valeurs de leur intervalle. Les couples remplissent une région entière du plan."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "$(1\\,;2)\\ne(2\\,;1)$, mais $\\{1\\,;2\\}\\blank[t49]{=}\\{2\\,;1\\}$. Un couple est rangé, une paire ne l’est pas."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{determiner}{Déterminer} en extension $F=\\left\\{(x\\,;y)\\in\\mathbb N^2\\ /\\ x^2-y^2=15\\right\\}$."
+          ],
+          "but": "نعمل الفرق ثم نبحث عن قواسم العدد 15.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Factoriser",
+              "body": [
+                "$(x-y)(x+y)=15$. Or $x+y\\ge0$, donc $x-y>0$. De plus $x-y\\le x+y$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Essayer chaque diviseur",
+              "body": [
+                {
+                  "t": "ul",
+                  "items": [
+                    "$x-y=1$ et $x+y=\\blank[t50]{15}$ : $x=8$ et $y=7$.",
+                    "$x-y=3$ et $x+y=\\blank[t51]{5}$ : $x=4$ et $y=\\blank[t52]{1}$."
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$F=\\{(8\\,;7)\\,;(4\\,;1)\\}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "court": "Application",
+      "title": "Application, égalité, restriction",
+      "titleAr": "التطبيق والتساوي والاقتصار",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Au lycée, chaque élève a son numéro. Personne n’est oublié, et personne n’en a deux."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Application",
+          "titleAr": "التطبيق",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "fleches",
+              "recit": true,
+              "aspect": 1.5385,
+              "legend": "Quand des flèches forment-elles une application ?",
+              "alt": "Chaque élément de E part le long de sa flèche et arrive sur son carré dans F"
+            },
+            "Une \\terme{application}{application} $f$ de $E$ vers $F$ associe à \\blank[t53]{chaque} $x$ de $E$ \\blank[t54]{un seul} élément de $F$.",
+            {
+              "t": "eq",
+              "text": "$(\\forall x\\in E)(\\blank[t55]{\\exists!}\\,y\\in F)\\quad y=f(x)$",
+              "encadre": true
+            },
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$E$ et $F$",
+                  "text": "ensemble de départ, ensemble d’arrivée"
+                },
+                {
+                  "label": "$y=f(x)$",
+                  "text": "$y$ est l’\\blank[t56]{image} de $x$ ; $x$ est un \\terme{antecedent}{antécédent} de $y$"
+                },
+                {
+                  "label": "$f$ et $f(x)$",
+                  "text": "$f$ est toute la règle ; $f(x)$ est un élément de $F$"
+                }
+              ]
+            },
+            "Un élément de $F$ peut avoir zéro, un ou plusieurs antécédents. Rien ne l’interdit."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "refus",
+              "recit": true,
+              "aspect": 2.2381,
+              "legend": "Pourquoi ces flèches ne conviennent-elles pas ?",
+              "alt": "Deux relations qui ne sont pas des applications : un élément oublié à gauche, un élément à deux flèches à droite"
+            },
+            "$x\\mapsto\\sqrt{x-1}$ n’est pas une application de $\\mathbb R$ vers $\\mathbb R$ : $0$ est oublié. Elle le devient sur $[\\blank[t57]{1}\\,;+\\infty[$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Égalité, restriction, prolongement",
+          "titleAr": "التساوي والاقتصار والتمديد",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "restreindre",
+              "recit": true,
+              "aspect": 1.1186,
+              "legend": "Que se passe-t-il quand on change l’ensemble de départ ?",
+              "alt": "La parabole perd sa moitié gauche quand un mur avance jusqu’à zéro ; puis trois courbes différentes la complètent"
+            },
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$f=g$",
+                  "text": "même départ, même arrivée, et $f(x)=\\blank[t58]{g(x)}$ pour tout $x$"
+                },
+                {
+                  "label": "\\terme{restriction}{Restriction} de $f$ à $A$",
+                  "text": "on garde la règle, mais seulement pour $x\\in\\blank[t59]{A}$"
+                },
+                {
+                  "label": "Prolongement de $f$",
+                  "text": "on garde les images de $f$, et on en ajoute de nouvelles"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Pour tout réel $x$, $f(x)=\\sqrt{4x^2-4x+1}+\\sqrt{4x^2-12x+9}$ et $g(x)=2\\left|x-\\dfrac12\\right|+2\\left|x-\\dfrac32\\right|$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $f=g$.",
+                "\\mot{determiner}{Déterminer} la restriction de $f$ à $\\left[\\dfrac12\\,;\\dfrac32\\right]$."
+              ]
+            }
+          ],
+          "but": "نتعرف على مربعين كاملين، ثم نستعمل $\\sqrt{a^2}=|a|$.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Reconnaître deux carrés",
+              "body": [
+                "$4x^2-4x+1=(2x-1)^2$ et $4x^2-12x+9=(\\blank[t60]{2x-3})^2$."
+              ]
+            },
+            {
+              "q": 1,
+              "titre": "Utiliser $\\sqrt{a^2}=|a|$",
+              "body": [
+                "$f(x)=|2x-1|+|2x-3|=g(x)$, pour tout $x\\in\\mathbb R$. Départ et arrivée sont les mêmes : $f=g$."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Enlever les valeurs absolues",
+              "body": [
+                "Sur $\\left[\\dfrac12\\,;\\dfrac32\\right]$, $2x-1\\ge0$ et $2x-3\\le0$. Donc $f(x)=(2x-1)+(\\blank[t61]{3-2x})$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f(x)=\\blank[t62]{2}$ : la restriction est constante"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "court": "Image d’une partie",
+      "title": "Image directe, image réciproque",
+      "titleAr": "الصورة المباشرة والصورة العكسية",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "On connaît l’image d’un nombre. Quelle est l’image de tout un intervalle ? Et comment remonter ?"
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Image directe",
+          "titleAr": "الصورة المباشرة",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "image_partie",
+              "recit": true,
+              "aspect": 1.1724,
+              "legend": "Quelle est l’image de $[-1\\,;2]$ par $x\\mapsto x^2$ ?",
+              "alt": "x parcourt le segment de moins un à deux ; son image se marque sur l’axe vertical et remplit le segment de zéro à quatre"
+            },
+            {
+              "t": "eq",
+              "text": "$f(A)=\\{f(x)\\ /\\ x\\in A\\}$",
+              "encadre": true
+            },
+            {
+              "t": "eq",
+              "text": "$y\\in f(A)\\iff(\\blank[t63]{\\exists}\\,x\\in A)\\ y=f(x)$",
+              "encadre": true
+            },
+            "On prend tous les $x$ de $A$, et on rassemble leurs images. Calculer $f(-1)$ et $f(2)$ ne suffit pas."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Image réciproque",
+          "titleAr": "الصورة العكسية",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "image_reciproque",
+              "recit": true,
+              "aspect": 1.2414,
+              "legend": "Quels $x$ ont leur image dans $[1\\,;4]$ ?",
+              "alt": "y parcourt le segment de un à quatre ; ses deux antécédents se marquent sur l’axe horizontal, de part et d’autre de zéro"
+            },
+            {
+              "t": "eq",
+              "text": "$f^{-1}(B)=\\{x\\in E\\ /\\ f(x)\\in\\blank[t64]{B}\\}$",
+              "encadre": true
+            },
+            "On cherche tous les $x$ dont l’image tombe dans $B$. Cela a un sens pour toute application $f$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Règles",
+          "titleAr": "قواعد",
+          "body": [
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Réunion",
+                  "text": "$f(A\\cup B)=f(A)\\cup f(B)$"
+                },
+                {
+                  "label": "Intersection",
+                  "text": "$f(A\\cap B)\\blank[t65]{\\subset}f(A)\\cap f(B)$"
+                },
+                {
+                  "label": "Image réciproque",
+                  "text": "$f^{-1}(A\\cup B)=f^{-1}(A)\\cup f^{-1}(B)$, et de même avec $\\cap$"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "memes_images",
+              "recit": true,
+              "aspect": 1.1186,
+              "legend": "Pourquoi n’a-t-on pas toujours $f(A\\cap B)=f(A)\\cap f(B)$ ?",
+              "alt": "Deux points parcourent deux intervalles sans point commun ; leurs images avancent ensemble sur le même segment"
+            },
+            "$-2$ et $2$ sont différents, mais ils ont la \\blank[t66]{même} image. L’image $4$ est commune, le point de départ ne l’est pas."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Déterminer $f(A)$",
+          "titleAr": "طريقة : تحديد الصورة المباشرة",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Encadrer $f(x)$ pour $x\\in A$ : on trouve un ensemble $J$ avec $f(A)\\subset J$.",
+                "Prendre $y$ dans $J$ et résoudre $f(x)=\\blank[t67]{y}$.",
+                "Vérifier qu’une solution est dans $A$. Alors $J\\subset\\blank[t68]{f(A)}$, et il y a égalité."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f(x)=x^2-2x$ sur $\\mathbb R$. \\mot{determiner}{Déterminer} $f([0\\,;3])$, puis $f^{-1}(\\{3\\})$."
+          ],
+          "but": "نكتب $f(x)$ على الشكل القانوني.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Écrire la forme canonique",
+              "body": [
+                "$f(x)=(x-1)^2-\\blank[t69]{1}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Encadrer",
+              "body": [
+                "$0\\le x\\le3$, donc $-1\\le x-1\\le2$. Ainsi $0\\le(x-1)^2\\le\\blank[t70]{4}$ et $-1\\le f(x)\\le3$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Atteindre chaque valeur",
+              "body": [
+                "Pour $y\\in[-1\\,;3]$, $x=1+\\sqrt{\\blank[t71]{y+1}}$ est dans $[1\\,;3]$ et $f(x)=y$. Donc $f([0\\,;3])=[-1\\,;3]$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Résoudre $f(x)=3$",
+              "body": [
+                "$(x-1)^2=4$, donc $x=3$ ou $x=\\blank[t72]{-1}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f^{-1}(\\{3\\})=\\{-1\\,;3\\}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "court": "Injection",
+      "title": "Application injective",
+      "titleAr": "التطبيق التبايني",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Un code-barres désigne un seul produit. Si deux produits ont le même code, la caisse se trompe."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Compter les antécédents",
+          "titleAr": "عدد السوابق",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "chaises",
+              "recit": true,
+              "aspect": 2.4,
+              "legend": "Qui partage sa chaise ? Quelle chaise reste vide ?",
+              "alt": "Des élèves vont s’asseoir : dans le premier groupe une chaise reste vide, dans le deuxième deux élèves partagent, dans le troisième chacun a la sienne"
+            },
+            {
+              "t": "table",
+              "rows": [
+                [
+                  "au plus un antécédent",
+                  "\\terme{injective}{injective}"
+                ],
+                [
+                  "au moins un antécédent",
+                  "\\terme{surjective}{surjective}"
+                ],
+                [
+                  "exactement un antécédent",
+                  "\\terme{bijective}{bijective}"
+                ]
+              ],
+              "head": [
+                "Chaque $y$ de l’arrivée a…",
+                "$f$ est"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Application injective",
+          "titleAr": "تطبيق تبايني",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "compter",
+              "recit": true,
+              "aspect": 1.1525,
+              "legend": "Combien de fois une droite horizontale coupe-t-elle la courbe ?",
+              "alt": "Une droite horizontale monte et coupe la parabole en deux points ; quand on garde seulement la moitié droite, elle la coupe en un seul point"
+            },
+            {
+              "t": "eq",
+              "text": "$f$ injective $\\iff(\\forall(x\\,;x')\\in E^2)\\ \\big(f(x)=f(x')\\Rightarrow\\blank[t73]{x=x'}\\big)$",
+              "encadre": true
+            },
+            "On lit : « deux éléments qui ont la même image sont en fait le même élément ». Donc deux éléments différents ont des images \\blank[t74]{différentes}."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Étudier l’injectivité",
+          "titleAr": "طريقة : دراسة التباين",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Écrire : « Soient $x$ et $x'$ dans $E$ tels que $f(x)=f(x')$ ».",
+                "Simplifier jusqu’à $x=x'$. Alors $f$ est injective.",
+                "Si l’on n’y arrive pas, chercher deux nombres différents qui ont la même \\blank[t75]{image}. Alors $f$ n’est pas injective."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "La règle ne suffit pas : l’ensemble de départ compte. $x\\mapsto x^2$ n’est pas injective sur $\\mathbb R$, mais elle l’est sur $\\blank[t76]{\\mathbb R^+}$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $f:\\mathbb R^+\\to\\mathbb R^+$, $x\\mapsto x+\\sqrt x$ est injective.",
+                "Soit $g:\\mathbb R\\to\\mathbb R$, $x\\mapsto x^2-2x+3$. $g$ est-elle injective ? Et sa restriction à $[1\\,;+\\infty[$ ?"
+              ]
+            }
+          ],
+          "but": "في السؤال الأول نعمل $\\sqrt x-\\sqrt{x'}$. في الثاني نبحث عن عددين لهما الصورة نفسها.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Tout mettre du même côté et factoriser",
+              "body": [
+                "$f(x)=f(x')$ donne $(x-x')+(\\sqrt x-\\sqrt{x'})=0$. Or $x-x'=(\\sqrt x-\\sqrt{x'})(\\sqrt x+\\sqrt{x'})$.",
+                "Donc $(\\sqrt x-\\sqrt{x'})(\\sqrt x+\\sqrt{x'}+\\blank[t77]{1})=0$."
+              ]
+            },
+            {
+              "q": 1,
+              "titre": "Conclure",
+              "body": [
+                "$\\sqrt x+\\sqrt{x'}+1>0$. Il reste $\\sqrt x=\\sqrt{x'}$, donc $\\blank[t78]{x=x'}$ : $f$ est injective."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Chercher deux nombres de même image",
+              "body": [
+                "$g(0)=3$ et $g(\\blank[t79]{2})=3$, avec $0\\ne2$ : $g$ n’est pas injective."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Utiliser $x\\ge1$",
+              "body": [
+                "$g(x)=(x-1)^2+2$. Si $g(x)=g(x')$, alors $(x-1)^2=(x'-1)^2$.",
+                "Comme $x-1\\ge0$ et $x'-1\\ge0$, on obtient $x-1=\\blank[t80]{x'-1}$, donc $x=x'$. La restriction est injective."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i",
+      "court": "Surjection",
+      "title": "Application surjective",
+      "titleAr": "التطبيق الشمولي",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Un facteur a fini sa tournée. A-t-il servi toutes les maisons ? On regarde cette fois l’arrivée."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Application surjective",
+          "titleAr": "تطبيق شمولي",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "atteindre",
+              "recit": true,
+              "aspect": 1.029,
+              "legend": "Quels $y$ ne sont jamais atteints par $x\\mapsto x^2-4x+3$ ?",
+              "alt": "Une droite horizontale descend sur la parabole ; en dessous de moins un, elle ne la rencontre plus"
+            },
+            {
+              "t": "eq",
+              "text": "$f$ surjective $\\iff(\\blank[t81]{\\forall}\\,y\\in F)(\\blank[t82]{\\exists}\\,x\\in E)\\ y=f(x)$",
+              "encadre": true
+            },
+            "On lit : « chaque $y$ de l’arrivée a au moins un antécédent ». Cela revient à dire que $f(E)=\\blank[t83]{F}$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Étudier la surjectivité",
+          "titleAr": "طريقة : دراسة الشمول",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Prendre $y$ quelconque dans l’ensemble d’\\blank[t84]{arrivée} $F$.",
+                "Résoudre $f(x)=y$ : l’inconnue est $x$.",
+                "Vérifier qu’une solution est bien dans $E$. Alors $f$ est surjective.",
+                "Si un $y$ n’a aucune solution, $f$ n’est pas surjective."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "L’ensemble d’arrivée compte aussi. $x\\mapsto x^2$ n’est pas surjective de $\\mathbb R$ vers $\\mathbb R$, mais elle l’est de $\\mathbb R$ vers $\\blank[t85]{\\mathbb R^+}$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f:\\mathbb R\\setminus\\{1\\}\\to\\mathbb R$, $x\\mapsto\\dfrac{2x+1}{x-1}$. $f$ est-elle injective ? surjective ?"
+          ],
+          "but": "نكتب $f(x)=2+\\dfrac3{x-1}$ لتسهيل الحساب.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Écrire $x$ une seule fois",
+              "body": [
+                "$\\dfrac{2x+1}{x-1}=\\dfrac{2(x-1)+3}{x-1}$, donc $f(x)=2+\\dfrac{\\blank[t86]{3}}{x-1}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Tester l’injectivité",
+              "body": [
+                "$f(x)=f(x')\\Rightarrow\\dfrac3{x-1}=\\dfrac3{x'-1}\\Rightarrow\\blank[t87]{x=x'}$. Donc $f$ est injective."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Chercher une valeur jamais atteinte",
+              "body": [
+                "$\\dfrac3{x-1}\\ne0$, donc $f(x)\\ne\\blank[t88]{2}$. Le nombre $2$ n’a pas d’antécédent : $f$ n’est pas surjective."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f:\\mathbb N\\times\\mathbb N\\to\\mathbb N$, $(n\\,;p)\\mapsto n+2p$. $f$ est-elle injective ? surjective ?"
+          ],
+          "but": "نجرب قيما صغيرة لإيجاد مثال مضاد.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Essayer de petites valeurs",
+              "body": [
+                "$f(2\\,;0)=2$ et $f(0\\,;\\blank[t89]{1})=2$ : $f$ n’est pas injective."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Donner un antécédent à chaque entier",
+              "body": [
+                "Pour tout $m\\in\\mathbb N$, $f(\\blank[t90]{m}\\,;0)=m$ : $f$ est surjective."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "j",
+      "court": "Bijection",
+      "title": "Bijection et application réciproque",
+      "titleAr": "التقابل والتطبيق العكسي",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "Coder un message n’a d’intérêt que si l’on peut le décoder. Il faut pouvoir retourner chaque flèche."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Application bijective",
+          "titleAr": "تطبيق تقابلي",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "retour",
+              "recit": true,
+              "aspect": 1.4815,
+              "legend": "Quand peut-on faire le chemin inverse ?",
+              "alt": "Chaque nombre part vers son double, puis revient à sa place quand on le divise par deux"
+            },
+            "$f$ est bijective si elle est injective \\blank[t91]{et} surjective. Chaque $y$ de $F$ a alors exactement un antécédent.",
+            {
+              "t": "eq",
+              "text": "$y=f(x)\\iff x=\\blank[t92]{f^{-1}(y)}\\qquad(x\\in E,\\ y\\in F)$",
+              "encadre": true
+            },
+            "$f^{-1}$ s’appelle l’application réciproque de $f$. Elle part de $F$ et arrive dans $E$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Courbe de la réciproque",
+          "titleAr": "منحنى التطبيق العكسي",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "reciproque",
+              "recit": true,
+              "aspect": 1.0156,
+              "legend": "Que devient la courbe quand on échange $x$ et $y$ ?",
+              "alt": "Un point M parcourt la courbe de f ; le point M' aux coordonnées échangées dessine la courbe de la réciproque"
+            },
+            "Dans un repère orthonormé, les deux courbes sont symétriques par rapport à la droite $\\blank[t93]{y=x}$."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Montrer une bijection et trouver $f^{-1}$",
+          "titleAr": "طريقة : إثبات التقابل وتحديد التطبيق العكسي",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Prendre $y$ quelconque dans l’ensemble d’arrivée $F$.",
+                "Résoudre $f(x)=y$ d’inconnue $x$ \\blank[t94]{dans $E$}.",
+                "S’il y a toujours une solution \\blank[t95]{unique}, $f$ est bijective et cette solution est $f^{-1}(y)$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Attention",
+          "titleAr": "انتبه",
+          "body": [
+            "$f^{-1}(x)$ n’est pas $\\dfrac1{f(x)}$. La réciproque de $x\\mapsto2x$ est $x\\mapsto\\blank[t96]{\\dfrac x2}$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f:[1\\,;+\\infty[\\to[-1\\,;+\\infty[$, $x\\mapsto x^2-2x$. \\mot{montrer}{Montrer que} $f$ est bijective et \\mot{determiner}{déterminer} $f^{-1}$."
+          ],
+          "but": "نحل المعادلة $f(x)=y$ مع مراعاة $x\\ge1$.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Résoudre $f(x)=y$",
+              "body": [
+                "Soit $y\\ge-1$. $f(x)=y\\iff(x-1)^2=\\blank[t97]{y+1}$, avec $y+1\\ge0$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Garder la solution qui est dans $[1\\,;+\\infty[$",
+              "body": [
+                "$x-1\\ge\\blank[t98]{0}$, donc $x-1=\\sqrt{y+1}$. Il y a une solution, et \\blank[t99]{une seule} : $x=1+\\sqrt{y+1}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f^{-1}(x)=1+\\sqrt{x+1}$, pour $x\\ge-1$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f:\\mathbb R\\setminus\\{-3\\}\\to\\mathbb R\\setminus\\{2\\}$, $x\\mapsto\\dfrac{2x-5}{x+3}$. \\mot{montrer}{Montrer que} $f$ est bijective et \\mot{determiner}{déterminer} $f^{-1}$."
+          ],
+          "but": "نحسب $x$ بدلالة $y$، ثم نتحقق أن $x\\ne-3$.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Isoler $x$",
+              "body": [
+                "$y(x+3)=2x-5\\iff x(2-y)=\\blank[t100]{3y+5}$. Comme $y\\ne2$, $x=\\dfrac{3y+5}{2-y}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Vérifier que $x$ est dans l’ensemble de départ",
+              "body": [
+                "$x+3=\\dfrac{3y+5+3(2-y)}{2-y}=\\dfrac{\\blank[t101]{11}}{2-y}\\ne0$, donc $x\\ne-3$. La solution existe et elle est unique."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f^{-1}:\\mathbb R\\setminus\\{2\\}\\to\\mathbb R\\setminus\\{-3\\}$",
+                    "$f^{-1}(x)=\\dfrac{3x+5}{2-x}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k",
+      "court": "Composée",
+      "title": "Composée de deux applications",
+      "titleAr": "مركب تطبيقين",
+      "blocks": [
+        {
+          "type": "idee",
+          "body": [
+            "On met ses chaussettes, puis ses chaussures. Dans l’autre ordre, le résultat n’est pas le même."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Composée",
+          "titleAr": "المركب",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "machines",
+              "recit": true,
+              "aspect": 2.3488,
+              "legend": "Que donne « $f$ puis $g$ » ?",
+              "alt": "Le nombre 2 traverse la machine f puis la machine g et devient 9 ; dans l’autre ordre il devient 5"
+            },
+            {
+              "t": "eq",
+              "text": "$(g\\circ f)(x)=g(\\blank[t102]{f(x)})$",
+              "encadre": true
+            },
+            "On écrit $g\\circ f$, mais $f$ agit la \\blank[t103]{première} : c’est elle qui touche $x$.",
+            "En général $g\\circ f\\blank[t104]{\\ne}f\\circ g$. Mais on a toujours $h\\circ(g\\circ f)=(h\\circ g)\\circ f$."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Composée et bijection",
+          "titleAr": "المركب والتقابل",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "defaire",
+              "recit": true,
+              "aspect": 1.8077,
+              "legend": "Dans quel ordre faut-il défaire $g\\circ f$ ?",
+              "alt": "Un point va de E à F puis à G ; pour revenir, il repasse d’abord par F, puis par E"
+            },
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$f$ et $g$ injectives",
+                  "text": "$g\\circ f$ est injective"
+                },
+                {
+                  "label": "$f$ et $g$ surjectives",
+                  "text": "$g\\circ f$ est surjective"
+                },
+                {
+                  "label": "$f$ et $g$ bijectives",
+                  "text": "$(g\\circ f)^{-1}=\\blank[t105]{f^{-1}\\circ g^{-1}}$"
+                },
+                {
+                  "label": "$f:E\\to F$ bijective",
+                  "text": "$f^{-1}\\circ f=\\mathrm{Id}_E$ et $f\\circ f^{-1}=\\blank[t106]{\\mathrm{Id}_F}$"
+                }
+              ]
+            },
+            "$\\mathrm{Id}_E$ est l’application qui ne change rien : $\\mathrm{Id}_E(x)=x$.",
+            "Le soir, on enlève d’abord les chaussures. On défait en premier ce que l’on a fait en \\blank[t107]{dernier}."
+          ]
+        },
+        {
+          "type": "idee",
+          "title": "Démonstration",
+          "titleAr": "برهان",
+          "body": [
+            "Supposons $f$ et $g$ injectives, et $g(f(x))=g(f(x'))$.",
+            "$g$ est injective, donc $f(x)=f(x')$. $f$ est injective, donc $x=x'$ : $g\\circ f$ est injective."
+          ]
+        },
+        {
+          "type": "cadre",
+          "title": "Méthode : Décomposer une application",
+          "titleAr": "طريقة : تفكيك تطبيق",
+          "body": [
+            {
+              "t": "ol",
+              "items": [
+                "Prendre un nombre $x$ et noter les opérations dans l’ordre du calcul.",
+                "La première opération donne $f$, la suite donne $g$."
+              ]
+            },
+            "Pour $h(x)=(2x+3)^2$, on trouve $f(x)=2x+3$ et $g(x)=\\blank[t108]{x^2}$ : $h=g\\circ f$."
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $f(x)=x+1$ et $g(x)=x^2-3$ sur $\\mathbb R$. \\mot{determiner}{Déterminer} $g\\circ f$ et $f\\circ g$."
+          ],
+          "but": "نعوض $x$ في التطبيق الخارجي بالتعبير كله.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Remplacer $x$ par $f(x)$ dans $g$",
+              "body": [
+                "$(g\\circ f)(x)=g(\\blank[t109]{x+1})=(x+1)^2-3=x^2+2x-\\blank[t110]{2}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Remplacer $x$ par $g(x)$ dans $f$",
+              "body": [
+                "$(f\\circ g)(x)=f(x^2-3)=x^2-3+1=x^2-\\blank[t111]{2}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Comparer",
+              "body": [
+                "Pour $x=1$, on trouve $1$ et $-1$ : $g\\circ f\\ne f\\circ g$."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $f:E\\to F$ et $g:F\\to G$. \\mot{montrer}{Montrer que} si $g\\circ f$ est injective, alors $f$ est injective."
+          ],
+          "but": "نفترض $f(x)=f(x')$ ثم نطبق $g$.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Supposer que deux images sont égales",
+              "body": [
+                "Soient $x$ et $x'$ dans $E$ tels que $f(x)=f(x')$. Il faut arriver à $x=x'$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Appliquer $g$, puis utiliser l’hypothèse",
+              "body": [
+                "$g(f(x))=\\blank[t112]{g(f(x'))}$, donc $(g\\circ f)(x)=(g\\circ f)(x')$.",
+                "$g\\circ f$ est injective, donc $\\blank[t113]{x=x'}$ : $f$ est injective."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $f:\\mathbb R\\to\\mathbb R$ telle que $f\\circ f=\\mathrm{Id}_{\\mathbb R}$. \\mot{montrer}{Montrer que} $f$ est bijective et donner $f^{-1}$."
+          ],
+          "but": "نبحث عن سابق للعدد $y$ باستعمال العلاقة المعطاة.",
+          "etapes": [
+            {
+              "q": 0,
+              "titre": "Trouver un antécédent de $y$",
+              "body": [
+                "$f(f(y))=y$, donc $\\blank[t114]{f(y)}$ est un antécédent de $y$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Montrer qu’il est unique",
+              "body": [
+                "Si $f(x)=y$, on applique $f$ : $x=f(f(x))=\\blank[t115]{f(y)}$."
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Conclure",
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f$ est bijective, et $f^{-1}=f$"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "bilan": [
+        "Je sais passer d’une règle à une liste, et d’une liste à une règle. \\voir{a}",
+        "Je sais démontrer une inclusion, et trouver un contre-exemple. \\voir{b}",
+        "Je sais calculer avec des intervalles et des complémentaires. \\voir{c}",
+        "Je sais choisir entre le calcul, les équivalences et la double inclusion. \\voir{d}",
+        "Je sais trouver des couples d’entiers en factorisant. \\voir{e}",
+        "Je sais reconnaître une application, et comparer deux applications. \\voir{f}",
+        "Je sais déterminer $f(A)$ et $f^{-1}(B)$. \\voir{g}",
+        "Je sais prouver qu’une application est injective ou surjective, ou donner un contre-exemple. \\voir{i}",
+        "Je sais résoudre $f(x)=y$ pour trouver $f^{-1}$, et composer dans le bon ordre. \\voir{j}"
+      ]
+    }
+  ]
+}

@@ -1,32 +1,20 @@
-%! description {À gauche A est entièrement dans B ; à droite un élément de A n'est pas dans B}
-%! vue -3.4:5.6 -2:1.9
-\coordinate (P) at (-1.5,-0.4);
-\coordinate (Q) at (2.1,-0.1);
-\filldraw[blue,thick,fill=blue!14] (-1.6,-0.1) ellipse (0.95 and 0.75);
-\draw[gray,thick] (-1.4,0) ellipse (1.9 and 1.5);
-\draw[gray,thick] (4,0) ellipse (1.4 and 1.5);
-\draw[blue,thick] (2.6,-0.1) ellipse (0.95 and 0.75);
-\fill[black] (P) circle (2.07pt);
-\fill[orange] (Q) circle (2.07pt);
-\node[black] at (0.05,1.45) {$B$};
-\node[blue] at (-1.6,0.3) {$A$};
-\node[black,right] at (P) {$x$};
-\node[black] at (5.2,1.35) {$B$};
-\node[blue] at (2.3,0.85) {$A$};
-\node[orange,below] at (Q) {$x$};
-\node[black] at (-1.4,-1.8) {$A\subset B$};
-\node[orange] at (3.6,-1.8) {$A\not\subset B$};
-%~ titre "À gauche A est entièrement dans B ; à droite un élément de A n'est pas dans B"
-%~ vue -3.4..5.6, -2..1.9
-%~ trace ellipse((-1.4, 0), 1.9, 1.5) en gris
-%~ trace ellipse((-1.6, -0.1), 0.95, 0.75) en bleu rempli en bleu
-%~ écris "$B$" en (0.05, 1.45)
-%~ écris "$A$" en (-1.6, 0.3) en bleu
-%~ place P = (-1.5, -0.4) nommé "$x$" à droite
-%~ trace ellipse((4, 0), 1.4, 1.5) en gris
-%~ trace ellipse((2.6, -0.1), 0.95, 0.75) en bleu
-%~ écris "$B$" en (5.2, 1.35)
-%~ écris "$A$" en (2.3, 0.85) en bleu
-%~ place Q = (2.1, -0.1) en orange très épais nommé "$x$" en dessous
-%~ écris "$A\subset B$" en (-1.4, -1.8)
-%~ écris "$A\not\subset B$" en (3.6, -1.8) en orange
+%! vue 0:9 0:4.2
+%! description {Un point x se promène dans A, à l’intérieur de B ; puis A glisse et x sort de B}
+%! calcule c = 3.35+\d
+%! calcule u = \c+.6*cos(\t)
+%! calcule v = 1.95+.6*sin(\t)
+%! calcule h = sqrt((\u-3.6)^2+(\v-2.1)^2)
+% etape {$x$ se promène dans $A{.}$ Il reste toujours dans $B{.}$} : t=0 | t=360 3.2s ~ lineaire
+% etape {C’est l’inclusion : tout élément de $A$ est dans $B{.}$} : i=1 1s
+% etape {On déplace $A{.}$ Un élément sort de $B{.}$} : i=0, d=2.1 1.8s
+% bilan {Un seul élément dehors suffit : $A\not\subset B{.}$} : n=1 1s
+\draw[gray,thick] (.2,.15) rectangle (8.8,4.05);
+\node[gray] at (.6,3.65) {$E$};
+\draw[thick,fill=gray!10] (3.6,2.1) circle (1.75);
+\node at (2.15,3.6) {$B$};
+\draw[blue,thick,fill=blue!16,fill opacity=.8] (\c,1.95) circle (.95);
+\node[blue] at ({\c-.45},2.35) {$A$};
+\pgfmathtruncatemacro{\hors}{\h>1.75}
+\ifnum\hors=1 \fill[red] (\u,\v) circle (3.4pt); \node[red,above=2pt] at (\u,\v) {$x$};\else \fill[blue] (\u,\v) circle (3.4pt); \node[blue,above=2pt] at (\u,\v) {$x$};\fi
+\node[blue,opacity=\i] at (7,2.1) {$A\subset B$};
+\node[red,opacity=\n] at (7.7,2.9) {$A\not\subset B$};

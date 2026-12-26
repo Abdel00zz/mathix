@@ -1,0 +1,12 @@
+%! vue 0:9.6 .1:4.1
+%! description {Des élèves vont s’asseoir : dans le premier groupe une chaise reste vide, dans le deuxième deux élèves partagent, dans le troisième chacun a la sienne}
+% etape {Personne ne partage, mais une chaise reste vide : \bleu{injective}.} : a=1 1.5s | i=1 0.6s
+% etape {Aucune chaise vide, mais deux élèves partagent : \bleu{surjective}.} : b=1 1.5s | j=1 0.6s
+% etape {Une chaise chacun, aucune chaise vide : \bleu{bijective}.} : c=1 1.5s | k=1 0.6s
+% bilan {Les élèves sont les $x{.}$ Les chaises sont les $y{.}$} : p=1 0.8s
+\foreach \h in {.55,1.55,2.55,4.2,5.5,7.4,8.6} \draw[thick] ({\h-.34},.3) -- ({\h-.34},.9) -- ({\h+.34},.9) -- ({\h+.34},.3) ({\h+.34},.9) -- ({\h+.34},1.8);
+\draw[gray!60,dashed] (3.38,.2) -- (3.38,3.9); \draw[gray!60,dashed] (6.45,.2) -- (6.45,3.9);
+\fill[blue] ({1.05+.45*\a},{2.75-1.62*\a}) circle (.22); \fill[blue] ({2.05-1.55*\a},{2.75-1.62*\a}) circle (.22);
+\fill[blue] ({4.1-.12*\b},{2.75-1.62*\b}) circle (.22); \fill[blue] ({4.9-.47*\b},{2.75-1.62*\b}) circle (.22); \fill[blue] ({5.7-.25*\b},{2.75-1.62*\b}) circle (.22);
+\fill[blue] ({7.5+1.05*\c},{2.75-1.62*\c}) circle (.22); \fill[blue] ({8.5-1.15*\c},{2.75-1.62*\c}) circle (.22);
+\node[opacity=\i] at (1.6,3.6) {injective}; \node[opacity=\j] at (4.9,3.6) {surjective}; \node[opacity=\k] at (8,3.6) {bijective};

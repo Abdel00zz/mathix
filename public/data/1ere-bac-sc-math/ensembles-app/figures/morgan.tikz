@@ -1,46 +1,13 @@
-%! description {Hors de A, hors de B, puis les deux à la fois : c'est hors de la réunion}
-%! vue -3.2:3.2 -2.2:2.2
-% etape {On colorie ce qui est hors de $A$ : c'est $\overline A$.} : z=1 | 0.6s
-% etape {Puis ce qui est hors de $B$ : c'est $\overline B$.} : z=2 0.5s
-% etape {On garde ce qui a été colorié deux fois.} : z=3 0.5s
-% bilan {Il reste ce qui est hors de $A\cup B$.} : 0.4s
-\pgfmathtruncatemacro{\siA}{\z<1.5}
-\pgfmathtruncatemacro{\siB}{\z>1.5&&\z<2.5}
-\pgfmathtruncatemacro{\siC}{\z>2.5}
-\ifnum\siA=1 \region[fill=blue!18]{(\y)^2-(1.96-(\x+0.8)^2)}{-2.9:2.9}{-2:2}\fi
-\ifnum\siB=1 \region[fill=orange!18]{(\y)^2-(1.96-(\x-0.8)^2)}{-2.9:2.9}{-2:2}\fi
-\ifnum\siC=1 \region[fill=green!18]{min((\y)^2-(1.96-(\x+0.8)^2),(\y)^2-(1.96-(\x-0.8)^2))}{-2.9:2.9}{-2:2}\fi
-\draw[gray,thick] (-2.9,-2) -- (2.9,-2) -- (2.9,2) -- (-2.9,2) -- cycle;
-\draw[black,thick] (-0.8,0) circle (1.4);
-\draw[black,thick] (0.8,0) circle (1.4);
-\node[black] at (-2.6,1.65) {$E$};
-\node[black] at (-1.3,0) {$A$};
-\node[black] at (1.3,0) {$B$};
-%~ titre "Hors de A, hors de B, puis les deux à la fois : c'est hors de la réunion"
-%~ vue -3.2..3.2, -2.2..2.2
-%~ a(x, y) = 1.4^2 - (x + 0.8)^2 - y^2
-%~ b(x, y) = 1.4^2 - (x - 0.8)^2 - y^2
-%~ na(x, y) = -a(x, y)
-%~ nb(x, y) = -b(x, y)
-%~ nab(x, y) = min(-a(x, y), -b(x, y))
-%~ z = 1
-%~ si z < 1.5 :
-%~     trace région(na, -2.9..2.9, -2..2) rempli en bleu
-%~ si z > 1.5 et z < 2.5 :
-%~     trace région(nb, -2.9..2.9, -2..2) rempli en orange
-%~ si z > 2.5 :
-%~     trace région(nab, -2.9..2.9, -2..2) rempli en vert
-%~ trace rectangle((-2.9, -2), (2.9, 2)) en gris
-%~ trace cercle((-0.8, 0), 1.4)
-%~ trace cercle((0.8, 0), 1.4)
-%~ écris "$E$" en (-2.6, 1.65)
-%~ écris "$A$" en (-1.3, 0)
-%~ écris "$B$" en (1.3, 0)
-%~ étape "On colorie ce qui est hors de $A$ : c'est $\overline A$." :
-%~     attends 0.6 s
-%~ étape "Puis ce qui est hors de $B$ : c'est $\overline B$." :
-%~     z vers 2 pendant 0.5 s
-%~ étape "On garde ce qui a été colorié deux fois." :
-%~     z vers 3 pendant 0.5 s
-%~ bilan "Il reste ce qui est hors de $A\cup B$." :
-%~     attends 0.4 s
+%! vue -3.2:3.2 -2.5:2.2
+%! description {On colorie l’extérieur de A, puis l’extérieur de B ; la partie coloriée deux fois est l’extérieur de la réunion}
+% etape {Tout ce qui est hors de $A$ : c’est $\overline A{.}$} : a=1 1.6s
+% etape {Tout ce qui est hors de $B$ : c’est $\overline B{.}$} : b=1 1.6s
+% etape {Colorié \bleu{deux fois} : à la fois hors de $A$ et hors de $B{.}$} : c=1 1.2s
+% bilan {C’est exactement l’extérieur de $A\cup B{.}$} : p=1 1s
+\begin{scope}\clip (-2.9,-2.3) rectangle ({-2.9+5.8*\a},2); \fill[blue,fill opacity=.16,even odd rule] (-2.9,-2.3) rectangle (2.9,2) (-.8,0) circle (1.4);\end{scope}
+\begin{scope}\clip (-2.9,-2.3) rectangle ({-2.9+5.8*\b},2); \fill[orange,fill opacity=.2,even odd rule] (-2.9,-2.3) rectangle (2.9,2) (.8,0) circle (1.4);\end{scope}
+\begin{scope}[opacity=\c]\fill[blue!30] (-2.9,-2.3) rectangle (2.9,2); \fill[white] (-.8,0) circle (1.4); \fill[white] (.8,0) circle (1.4);\end{scope}
+\draw[gray,thick] (-2.9,-2.3) rectangle (2.9,2);
+\draw[thick] (-.8,0) circle (1.4); \draw[thick] (.8,0) circle (1.4);
+\node at (-2.6,1.65) {$E$}; \node at (-1.4,0) {$A$}; \node at (1.4,0) {$B$};
+\node[blue,opacity=\p] at (0,-1.86) {$\overline A\cap\overline B=\overline{A\cup B}$};

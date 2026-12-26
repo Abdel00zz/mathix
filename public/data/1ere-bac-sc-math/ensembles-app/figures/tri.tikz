@@ -1,0 +1,23 @@
+%! vue 0:9 -.1:4.4
+%! description {Les nombres de 1 à 6 se présentent un par un ; ceux qui divisent 6 entrent dans l’ensemble A}
+% etape {Une règle garde l’entrée : « $n$ divise $6$ ».} : r=1 1s
+% etape {$1$, $2$ et $3$ divisent $6$ : ils entrent.} : a=1 1s | b=1 1s | c=1 1s
+% etape {$4$ et $5$ ne divisent pas $6$ : ils repartent.} : d=1 0.7s | d=0, k=1 0.7s | f=1 0.7s | f=0, l=1 0.7s
+% etape {$6$ divise $6$ : il entre.} : g=1 1s
+% bilan {La \bleu{règle} a donné la \bleu{liste} : $A=\{1\,;2\,;3\,;6\}{.}$} : p=1 1s
+\draw[thick,fill=blue!8] (4.5,3.25) ellipse (3.5 and .95);
+\node at (.75,3.9) {$A$};
+\draw[gray,dashed,trace=\r] (.4,1.72) -- (8.6,1.72);
+\node[fill=white,inner sep=2pt,ecris=\r] at (4.5,1.72) {$n$ divise $6$ ?};
+\node[circle,draw,thick,fill=white,inner sep=4pt] at ({1.25+1.15*\a},{.6+2.65*\a}) {$1$};
+\node[circle,draw=blue,thick,fill=blue!14,inner sep=4pt,opacity=\a,pulse=\p] at ({1.25+1.15*\a},{.6+2.65*\a}) {$1$};
+\node[circle,draw,thick,fill=white,inner sep=4pt] at ({2.55+1.25*\b},{.6+2.65*\b}) {$2$};
+\node[circle,draw=blue,thick,fill=blue!14,inner sep=4pt,opacity=\b,pulse=\p] at ({2.55+1.25*\b},{.6+2.65*\b}) {$2$};
+\node[circle,draw,thick,fill=white,inner sep=4pt] at ({3.85+1.35*\c},{.6+2.65*\c}) {$3$};
+\node[circle,draw=blue,thick,fill=blue!14,inner sep=4pt,opacity=\c,pulse=\p] at ({3.85+1.35*\c},{.6+2.65*\c}) {$3$};
+\node[circle,draw,thick,fill=white,inner sep=4pt] at (5.15,{.6+.5*\d}) {$4$};
+\node[circle,draw,thick,fill=white,inner sep=4pt] at (6.45,{.6+.5*\f}) {$5$};
+\node[circle,draw,thick,fill=white,inner sep=4pt] at ({7.75-1.15*\g},{.6+2.65*\g}) {$6$};
+\node[circle,draw=blue,thick,fill=blue!14,inner sep=4pt,opacity=\g,pulse=\p] at ({7.75-1.15*\g},{.6+2.65*\g}) {$6$};
+\draw[red,very thick,opacity=\k] (4.87,.32) -- (5.43,.88);
+\draw[red,very thick,opacity=\l] (6.17,.32) -- (6.73,.88);

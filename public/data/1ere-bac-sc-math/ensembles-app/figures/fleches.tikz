@@ -1,30 +1,16 @@
-%! description {Une flèche part de chaque élément, et une seule}
-%! vue -0.4:5 -0.9:3.2
-% etape {Un ensemble de départ, un ensemble d'arrivée.} :  | anA=1, anB=1 1.2s | anC=1, anD=1 0.6s | anE=1, anF=1 0.6s | anG=1, anH=1 0.6s
-% etape {Chaque élément du départ envoie une flèche.} : anI=1, anJ=1, anK=1 1.2s
-% etape {À l'arrivée, deux flèches, c'est permis.} : anL=1 1s
-% bilan {Aucune flèche aussi : cet élément n'a pas d'antécédent.} : anM=1 0.8s
-\draw[gray,thick,trace=\anA] (0.6,1.4) ellipse (0.75 and 1.6);
-\draw[gray,thick,trace=\anB] (4,1.4) ellipse (0.75 and 1.6);
-\draw[blue,thick,trace=\anI,->] (0.75,2.4) -- (3.85,2.4);
-\draw[blue,thick,trace=\anJ,->] (0.75,1.4) -- (3.85,2.35);
-\draw[blue,thick,trace=\anK,->] (0.75,0.4) -- (3.85,1.4);
-\draw[orange,thick,opacity={\anM}] (4,0.4) circle (0.22);
-\fill[black,pousse=\anC] (0.6,2.4) circle (1.24pt);
-\fill[black,pousse=\anD,flash=\anL] (4,2.4) circle (1.24pt);
-\fill[black,pousse=\anE] (0.6,1.4) circle (1.24pt);
-\fill[black,pousse=\anF] (4,1.4) circle (1.24pt);
-\fill[black,pousse=\anG] (0.6,0.4) circle (1.24pt);
-\fill[black,pousse=\anH] (4,0.4) circle (1.24pt);
-%~ titre "Une flèche part de chaque élément, et une seule"
-%~ vue -0.4..5, -0.9..3.2
-%~ étape "Un ensemble de départ, un ensemble d'arrivée." :
-%~     trace ellipse((0.6, 1.4), 0.75, 1.6) en gris ; trace ellipse((4, 1.4), 0.75, 1.6) en gris
-%~     pour k de 0 à 2 :
-%~         place (0.6, 2.4 - k) ; place (4, 2.4 - k)
-%~ étape "Chaque élément du départ envoie une flèche." :
-%~     trace vecteur((0.75, 2.4), (3.85, 2.4)) en bleu ; trace vecteur((0.75, 1.4), (3.85, 2.35)) en bleu ; trace vecteur((0.75, 0.4), (3.85, 1.4)) en bleu
-%~ étape "À l'arrivée, deux flèches, c'est permis." :
-%~     signale (4, 2.4)
-%~ bilan "Aucune flèche aussi : cet élément n'a pas d'antécédent." :
-%~     montre cercle((4, 0.4), 0.22) en orange
+%! vue 0:8 0:5.2
+%! description {Chaque élément de E part le long de sa flèche et arrive sur son carré dans F}
+% etape {$-1$ part vers son image : $(-1)^2=1{.}$} : a=1 1.4s
+% etape {$0$, $1$ et $2$ partent aussi. \bleu{Personne} n’est oublié.} : b=1 1.1s | c=1 1.1s | d=1 1.1s
+% etape {$1$ est l’image de $-1$ et de $1$ : c’est permis.} : p=1 1.2s
+% bilan {Une flèche, et \bleu{une seule}, par élément de $E{.}$} : q=1 1s
+\draw[thick,fill=blue!7] (1.7,2.4) ellipse (1.35 and 2.25); \draw[thick,fill=gray!10] (6.3,2.4) ellipse (1.35 and 2.25);
+\node at (.35,4.75) {$E$}; \node at (7.65,4.75) {$F$}; \node[blue] at (4,4.85) {$f(x)=x^2$};
+\foreach \n/\h in {-1/3.9,0/2.9,1/1.9,2/.9} \node[left=5pt] at (1.85,\h) {$\n$};
+\foreach \n/\h in {0/3.9,1/2.9,2/1.9,4/.9} { \fill (6.1,\h) circle (2pt); \node[right=5pt] at (6.1,\h) {$\n$}; }
+\draw[blue,thick,->] (2.05,3.88) -- ({2.05+3.8*\a},{3.88-.93*\a});
+\draw[blue,thick,->] (2.05,2.95) -- ({2.05+3.8*\b},{2.95+.9*\b});
+\draw[blue,thick,->] (2.05,1.93) -- ({2.05+3.8*\c},{1.93+.92*\c});
+\draw[blue,thick,->] (2.05,.9) -- ({2.05+3.8*\d},{.9});
+\fill[blue,pulse=\q] (1.85,3.9) circle (3pt); \fill[blue,pulse=\q] (1.85,2.9) circle (3pt); \fill[blue,pulse=\q] (1.85,1.9) circle (3pt); \fill[blue,pulse=\q] (1.85,.9) circle (3pt);
+\draw[orange,very thick,trace=\p] (6.1,2.9) circle (.24);

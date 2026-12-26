@@ -1,0 +1,17 @@
+%! vue 0:9.4 0:4.2
+%! description {Deux relations qui ne sont pas des applications : un élément oublié à gauche, un élément à deux flèches à droite}
+% etape {Ici, $1$ et $2$ ont une image. Et $3$ ?} : a=1 1s | b=1 1s
+% etape {$3$ est oublié : ce \textbf{n’est pas} une application.} : c=1 0.8s
+% etape {Là, $1$ a \textbf{deux} images : ce n’est pas une application.} : f=1 1s | g=1 1s | d=1 0.8s
+% bilan {Il faut \bleu{exactement une} flèche par élément de départ.} : p=1 0.8s
+\foreach \h in {0,5.2} { \draw[thick,fill=blue!7] ({.9+\h},1.9) ellipse (.8 and 1.75); \draw[thick,fill=gray!10] ({3.3+\h},1.9) ellipse (.8 and 1.75); }
+\foreach \n/\k in {1/3,2/1.9,3/.8} { \fill (1.05,\k) circle (2.4pt); \node[left=3pt] at (1.05,\k) {$\n$}; }
+\foreach \n/\k in {a/2.6,b/1.2} { \fill (3.15,\k) circle (2.4pt); \node[right=3pt] at (3.15,\k) {$\n$}; }
+\foreach \n/\k in {1/2.6,2/1.2} { \fill (6.25,\k) circle (2.4pt); \node[left=3pt] at (6.25,\k) {$\n$}; }
+\foreach \n/\k in {a/2.9,b/1.9,c/.9} { \fill (8.35,\k) circle (2.4pt); \node[right=3pt] at (8.35,\k) {$\n$}; }
+\draw[blue,thick,->] (1.2,2.98) -- ({1.2+1.75*\a},{2.98-.35*\a});
+\draw[blue,thick,->] (1.2,1.86) -- ({1.2+1.75*\b},{1.86-.6*\b});
+\draw[red,very thick,trace=\c] (.84,.8) circle (.5);
+\draw[blue,thick,->] (6.4,1.2) -- ({6.4+1.75*\f},{1.2-.27*\f});
+\draw[red,thick,->] (6.4,2.62) -- ({6.4+1.75*\d},{2.62+.26*\d});
+\draw[red,thick,->] (6.4,2.55) -- ({6.4+1.75*\g},{2.55-.6*\g});

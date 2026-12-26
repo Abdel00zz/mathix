@@ -1,49 +1,17 @@
-%! description {Le produit cartésien est un quadrillage de couples}
-%! vue -0.9:4.6 -0.9:3.6
-% etape {$A=\{1,2,3\}$ en bas, $B=\{1,2\}$ à gauche.} :  | anA=1, anB=1 1.2s | anC=1, anD=1 1s | anE=1, anF=1 1s | anG=1, anH=1 1s | anI=1, anJ=1 1s | anK=1, anL=1 1s
-% etape {Un couple : d'abord $A$, ensuite $B$.} : anM=1, anN=1 1.2s | anO=1 0.6s
-% etape {Tous les couples : $3\times2=6$ points.} : anP=1 0.6s | anQ=1 0.6s | anR=1 0.6s | anS=1 0.6s | anT=1 0.6s
-% bilan {$(1,3)$ n'y est pas : l'ordre compte.} : anU=1 0.6s
-\coordinate (K) at (3,1);
-\coordinate (L) at (1,3);
-\draw[gray,semithick,trace=\anA] (0,0) -- (4.6,0);
-\draw[gray,semithick,trace=\anB] (0,0) -- (0,3.6);
-\draw[gray,thick,dashed,trace=\anM] (3,0) -- (K);
-\draw[gray,thick,dashed,trace=\anN] (0,1) -- (K);
-\fill[blue,pousse=\anC] (1,0) circle (1.26pt);
-\fill[blue,pousse=\anE] (2,0) circle (1.26pt);
-\fill[blue,pousse=\anG] (3,0) circle (1.26pt);
-\fill[orange,pousse=\anI] (0,1) circle (1.26pt);
-\fill[orange,pousse=\anK] (0,2) circle (1.26pt);
-\fill[black,pousse=\anO] (K) circle (1.26pt);
-\fill[blue,pousse=\anP] (1,2) circle (1.26pt);
-\fill[blue,pousse=\anQ] (2,2) circle (1.26pt);
-\fill[blue,pousse=\anR] (3,2) circle (1.26pt);
-\fill[blue,pousse=\anS] (1,1) circle (1.26pt);
-\fill[blue,pousse=\anT] (2,1) circle (1.26pt);
-\fill[orange,pousse=\anU] (L) circle (1.26pt);
-\node[blue,ecris=\anD] at (1,-0.4) {$1$};
-\node[blue,ecris=\anF] at (2,-0.4) {$2$};
-\node[blue,ecris=\anH] at (3,-0.4) {$3$};
-\node[orange,ecris=\anJ] at (-0.4,1) {$1$};
-\node[orange,ecris=\anL] at (-0.4,2) {$2$};
-\node[black,right,opacity={\anO}] at (K) {$(3,1)$};
-\node[orange,right,opacity={\anU}] at (L) {$(1,3)$};
-%~ titre "Le produit cartésien est un quadrillage de couples"
-%~ vue -0.9..4.6, -0.9..3.6
-%~ étape "$A=\{1,2,3\}$ en bas, $B=\{1,2\}$ à gauche." :
-%~     trace demi_droite((0, 0), (1, 0)) en gris ; trace demi_droite((0, 0), (0, 1)) en gris
-%~     pour i de 1 à 3 :
-%~         place (i, 0) en bleu ; écris "${=i}$" en (i, -0.4) en bleu
-%~     pour j de 1 à 2 :
-%~         place (0, j) en orange ; écris "${=j}$" en (-0.4, j) en orange
-%~ étape "Un couple : d'abord $A$, ensuite $B$." :
-%~     trace [(3, 0), (3, 1)] en gris tirets ; trace [(0, 1), (3, 1)] en gris tirets
-%~     place K = (3, 1) nommé "$(3,1)$" à droite
-%~ étape "Tous les couples : $3\times2=6$ points." :
-%~     pour i de 1 à 3 :
-%~         place (i, 2) en bleu
-%~     pour i de 1 à 2 :
-%~         place (i, 1) en bleu
-%~ bilan "$(1,3)$ n'y est pas : l'ordre compte." :
-%~     place L = (1, 3) en orange nommé "$(1,3)$" à droite
+%! vue -.9:5.4 -.9:3.7
+%! description {Pour chaque x de E, un point monte et rencontre chaque y de F ; il dépose les couples un par un}
+% etape {On fixe $x=1$, puis $y$ prend toutes les valeurs de $F{.}$} : x=1, y=.15 | v=1 0.3s | y=1 0.8s | a=1 0.4s | y=2 0.8s | b=1 0.4s
+% etape {Même travail avec $x=2$, puis avec $x=3{.}$} : y=.15, x=2 0.7s | y=1, c=1 0.8s | y=2, d=1 0.8s | y=.15, x=3 0.7s | y=1, f=1 0.8s | y=2, g=1 0.8s
+% etape {$(1\,;2)$ et $(2\,;1)$ sont deux couples \orange{différents}.} : v=0 0.3s | o=1 1s
+% bilan {$3$ colonnes de $2$ couples : $3\times2=6{.}$} : p=1 0.8s
+\draw[->,gray] (-.2,0) -- (4.2,0); \draw[->,gray] (0,-.2) -- (0,3.2);
+\node at (4.75,0) {$E$}; \node at (0,3.5) {$F$};
+\foreach \k in {1,2,3} { \draw[gray!60,dashed] (\k,0) -- (\k,2.7); \fill (\k,0) circle (2pt); \node[below=3pt] at (\k,0) {$\k$}; }
+\foreach \k in {1,2} { \draw[gray!60,dashed] (0,\k) -- (3.6,\k); \fill (0,\k) circle (2pt); \node[left=3pt] at (0,\k) {$\k$}; }
+\draw[blue,thick,opacity=\v] (\x,0) -- (\x,\y);
+\draw[blue,thick,opacity=\v] (0,\y) -- (\x,\y);
+\fill[blue,opacity=\a] (1,1) circle (3.6pt); \fill[blue,opacity=\b] (1,2) circle (3.6pt);
+\fill[blue,opacity=\c] (2,1) circle (3.6pt); \fill[blue,opacity=\d] (2,2) circle (3.6pt);
+\fill[blue,opacity=\f] (3,1) circle (3.6pt); \fill[blue,opacity=\g] (3,2) circle (3.6pt);
+\draw[orange,very thick,opacity=\o] (1,2) circle (.2) (2,1) circle (.2);
+\node[orange,opacity=\o] at (1,2.52) {$(1\,;2)$}; \node[orange,opacity=\o] at (2,.5) {$(2\,;1)$};

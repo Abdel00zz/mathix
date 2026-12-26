@@ -1,0 +1,27 @@
+%! vue 0:9.2 0:4.3
+%! description {Un point x traverse les zones de deux disques A et B ; deux lampes s’allument selon sa position}
+%! calcule ea = (\p-4.95)^2+(\q-2.15)^2
+%! calcule eb = (\p-6.75)^2+(\q-2.15)^2
+% etape {Deux lampes : l’une dit si $x\in A$, l’autre si $x\in B{.}$} : p=3.1, q=.7 | p=4.3, q=2.15 1.2s | p=5.85 1.2s | p=7.4 1.2s
+% etape {Les \bleu{deux} lampes : c’est $A\cap B{.}$} : p=5.85 1s | i=1 0.8s
+% etape {\bleu{Au moins une} lampe : c’est $A\cup B{.}$} : i=0, u=1 0.8s
+% etape {La lampe $A$ \bleu{seule} : c’est $A\setminus B{.}$} : u=0, d=1 0.8s | p=4.3 1s
+% bilan {Une lampe, mais pas les deux : c’est $A\,\Delta\,B{.}$} : d=0, s=1 0.8s
+\fill[blue!28,opacity=\u] (4.95,2.15) circle (1.45);
+\fill[blue!28,opacity=\u] (6.75,2.15) circle (1.45);
+\fill[blue!28,opacity=\d] (4.95,2.15) circle (1.45);
+\fill[white,opacity=\d] (6.75,2.15) circle (1.45);
+\fill[blue!28,opacity=\s] (4.95,2.15) circle (1.45);
+\fill[blue!28,opacity=\s] (6.75,2.15) circle (1.45);
+\begin{scope}\clip (4.95,2.15) circle (1.45); \fill[blue!28,opacity=\i] (6.75,2.15) circle (1.45); \fill[white,opacity=\s] (6.75,2.15) circle (1.45);\end{scope}
+\draw[gray,thick] (2.5,.15) rectangle (9.05,4.15);
+\node[gray] at (2.85,3.75) {$E$};
+\draw[thick] (4.95,2.15) circle (1.45); \draw[thick] (6.75,2.15) circle (1.45);
+\node at (3.8,3.55) {$A$}; \node at (7.95,3.55) {$B$};
+\pgfmathtruncatemacro{\la}{\ea<2.1}
+\pgfmathtruncatemacro{\lb}{\eb<2.1}
+\ifnum\la=1 \fill[orange!50] (.65,3) circle (.36);\fi
+\ifnum\lb=1 \fill[orange!50] (.65,1.4) circle (.36);\fi
+\draw[thick] (.65,3) circle (.36); \draw[thick] (.65,1.4) circle (.36);
+\node[right] at (1.05,3) {$x\in A$}; \node[right] at (1.05,1.4) {$x\in B$};
+\fill (\p,\q) circle (3.4pt); \node[above=2pt] at (\p,\q) {$x$};

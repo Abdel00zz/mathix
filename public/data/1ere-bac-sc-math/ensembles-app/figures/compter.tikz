@@ -1,0 +1,14 @@
+%! vue -3.2:3.6 -1.1:4.8
+%! description {Une droite horizontale monte et coupe la parabole en deux points ; quand on garde seulement la moitié droite, elle la coupe en un seul point}
+%! calcule s = sqrt(\m)
+% etape {Sur $\mathbb R$, la droite $y=m$ monte : \orange{deux} points.} : m=.35 | v=1 0.4s | m=4 3s ~ lineaire
+% etape {Donc $m$ a deux antécédents : $f$ n’est pas injective.} : m=2.25 1s
+% etape {On garde seulement $x\ge0{.}$ Un point disparaît.} : g=1 1.2s
+% bilan {Jamais plus d’\bleu{un} point : la restriction à $\mathbb R^+$ est injective.} : m=.35 1.4s | m=4 2s ~ lineaire | m=2.25 0.8s
+\draw[->,gray] (-3,0) -- (3.3,0) node[below=3pt] {$x$}; \draw[->,gray] (0,-.5) -- (0,4.6) node[right=3pt] {$y$};
+\draw[gray!50,thick,dashed,opacity=\g] plot[domain=-2.08:0,samples=30] (\x,{\x*\x});
+\begin{scope}[opacity={1-\g}]\draw[very thick] plot[domain=-2.08:0,samples=30] (\x,{\x*\x});\end{scope}
+\draw[very thick] plot[domain=0:2.08,samples=30] (\x,{\x*\x});
+\draw[blue,thick,opacity=\v] (-2.8,\m) -- (2.8,\m) node[right=2pt] {$m$};
+\begin{scope}[opacity={\v*(1-\g)}]\draw[orange,dashed,thick] (-\s,\m) -- (-\s,0); \fill[orange] (-\s,\m) circle (3.4pt); \fill[orange] (-\s,0) circle (2.6pt); \node[orange,below=4pt] at (-\s,0) {$x$};\end{scope}
+\begin{scope}[opacity=\v]\draw[orange,dashed,thick] (\s,\m) -- (\s,0); \fill[orange] (\s,\m) circle (3.4pt); \fill[orange] (\s,0) circle (2.6pt); \node[orange,below=4pt] at (\s,0) {$x'$};\end{scope}
