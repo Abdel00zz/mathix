@@ -15,11 +15,11 @@
   --qm-argile: light-dark(#bd5228, #ec9064);
   --qm-repos: light-dark(#d2dbe7, #2b3444);
   --qm-aise: cubic-bezier(.19, .78, .24, 1);
-  --qm-elan: cubic-bezier(.62, 0, .14, 1);
+  --qm-elan: cubic-bezier(.45, .12, .3, .94);
 }
-/* Départ doux, passage rapide, arrivée avec un léger dépassement, comme un vrai ressort. */
+/* L'élan d'un tour : l'ensemble avance toujours un peu, accélère, puis se pose comme un ressort. */
 @supports (animation-timing-function: linear(0, 1)) {
-  .mx-qalam { --qm-elan: linear(0, 0, .003, .014, .037, .074, .128, .194, .272, .359, .451, .545, .638, .726, .807, .877, .935, .977, 1.002, 1.014, 1.017, 1.014, 1.01, 1.006, 1.002, 1, .999, .999, 1); }
+  .mx-qalam { --qm-elan: linear(0, .008, .016, .025, .038, .061, .098, .151, .218, .298, .386, .479, .572, .66, .74, .808, .859, .893, .913, .924, .931, .935, .94, .946, .952, .96, .968, .976, .984, .992, 1); }
 }
 .mx-qalam {
   --qm-haut: min(36dvh, 396px);
@@ -45,31 +45,35 @@ html[data-attente] { background: #f7f8fc; } /* la bande de défilement, à côt�
 .mx-qalam[data-q="ilm"] { --qm-rapport: 1.8762; }
 .mx-qalam[data-q="zumar"] { --qm-rapport: 2.53108; }
 
-/* Papier : grain fin et, coupées par les bords, deux grandes étoiles au trait. */
+/* Papier : grain fin et deux médaillons de zellige en relief, coupés par les bords. */
 .qm-papier { position: absolute; inset: 0; pointer-events: none; contain: strict; }
 .qm-papier::before { content: ""; position: absolute; inset: 0; opacity: calc(.088 - .068 * var(--dark, 0)); background: url("data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTY1IDE2NSIgd2lkdGg9IjE2NSIgaGVpZ2h0PSIxNjUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGZpbHRlciBpZD0ibiI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9Ii45MSIgbnVtT2N0YXZlcz0iMyIgc3RpdGNoVGlsZXM9InN0aXRjaCIgc2VlZD0iMTE0Ii8+PGZlQ29sb3JNYXRyaXggdHlwZT0ic2F0dXJhdGUiIHZhbHVlcz0iMCIvPjwvZmlsdGVyPjxwYXRoIGZpbGw9IiNmZmYiIGZpbHRlcj0idXJsKCNuKSIgZD0iTTAgMEgxNjVWMTY1SDBaIi8+PC9zdmc+"); }
-.qm-papier i { position: absolute; width: calc(2 * var(--qm-rayon)); aspect-ratio: 1; opacity: calc(.17 - .03 * var(--dark, 0)); }
-.qm-papier i::before, .qm-papier i::after {
-  content: "";
+.qm-papier i {
   position: absolute;
-  inset: 14.645%;
-  border: 1.5px solid var(--qm-cobalt);
-  outline: 1px solid var(--qm-cobalt);
-  outline-offset: calc(-.13 * var(--qm-rayon));
+  width: calc(2 * var(--qm-rayon));
+  aspect-ratio: 1;
+  opacity: calc(.74 - .7 * var(--dark, 0));
+  transform: rotate(22.5deg);
+  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii01NTAgLTU1MCAxMTAwIDExMDAiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZmFjZSIgeDE9Ii0zNTAiIHgyPSIzMDAiIHkxPSItNTIwIiB5Mj0iNDYwIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmZiIvPjxzdG9wIG9mZnNldD0iLjUyIiBzdG9wLWNvbG9yPSIjZWVmMmY5Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjhmYWZkIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImZvbGQiIHgxPSIwIiB5MT0iMCIgeDI9Ii41NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9Ii45OSIgc3RvcC1jb2xvcj0iI2RkZTRmMCIvPjwvbGluZWFyR3JhZGllbnQ+PGZpbHRlciBpZD0ic2hhZG93IiB4PSItMTAwJSIgeT0iLTEwMCUiIHdpZHRoPSIzMDAlIiBoZWlnaHQ9IjMwMCUiPjxmZURyb3BTaGFkb3cgZHg9Ii0yIiBkeT0iNiIgc3RkRGV2aWF0aW9uPSI5IiBmbG9vZC1jb2xvcj0iIzMzNDk2ZiIgZmxvb2Qtb3BhY2l0eT0iLjIiLz48L2ZpbHRlcj48cGF0aCBpZD0icmhvbWIiIGQ9Ik0wIC00ODYgMTM3LjUgLTM0OC41IDU5IC0xNTkgMCAtMTAwIC01OSAtMTU5IC0xMzcuNSAtMzQ4LjVaIi8+PC9kZWZzPjxnIGZpbHRlcj0idXJsKCNzaGFkb3cpIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS43Ij48dXNlIGhyZWY9IiNyaG9tYiIgZmlsbD0idXJsKCNmb2xkKSIgdHJhbnNmb3JtPSJyb3RhdGUoMCkiLz48dXNlIGhyZWY9IiNyaG9tYiIgZmlsbD0idXJsKCNmb2xkKSIgdHJhbnNmb3JtPSJyb3RhdGUoNDUpIi8+PHVzZSBocmVmPSIjcmhvbWIiIGZpbGw9InVybCgjZm9sZCkiIHRyYW5zZm9ybT0icm90YXRlKDkwKSIvPjx1c2UgaHJlZj0iI3Job21iIiBmaWxsPSJ1cmwoI2ZvbGQpIiB0cmFuc2Zvcm09InJvdGF0ZSgxMzUpIi8+PHVzZSBocmVmPSIjcmhvbWIiIGZpbGw9InVybCgjZm9sZCkiIHRyYW5zZm9ybT0icm90YXRlKDE4MCkiLz48dXNlIGhyZWY9IiNyaG9tYiIgZmlsbD0idXJsKCNmb2xkKSIgdHJhbnNmb3JtPSJyb3RhdGUoMjI1KSIvPjx1c2UgaHJlZj0iI3Job21iIiBmaWxsPSJ1cmwoI2ZvbGQpIiB0cmFuc2Zvcm09InJvdGF0ZSgyNzApIi8+PHVzZSBocmVmPSIjcmhvbWIiIGZpbGw9InVybCgjZm9sZCkiIHRyYW5zZm9ybT0icm90YXRlKDMxNSkiLz48L2c+PHBhdGggZD0iTTAgLTc5IDc5IDAgMCA3OSAtNzkgMFoiIGZpbGw9InVybCgjZmFjZSkiIGZpbHRlcj0idXJsKCNzaGFkb3cpIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS43Ii8+PC9zdmc+") center / contain no-repeat;
 }
-.qm-papier i::after { border-color: var(--qm-sarcelle); outline-color: var(--qm-sarcelle); transform: rotate(45deg); }
 .qm-papier i:first-child { left: calc(-1.16 * var(--qm-rayon)); top: calc(16% - var(--qm-rayon)); }
 .qm-papier i:last-child { right: calc(-1.16 * var(--qm-rayon)); bottom: calc(16% - var(--qm-rayon)); }
 
 
 .qm-scene { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; margin: 0; transform: translateY(-4.75dvh); }
-/* Zellige : la khatam, l'étoile à huit branches, faite de deux carrés entrelacés autour d'une tesselle. */
-.qm-zellige { --c: min(19vw, 9.2dvh, 96px); position: relative; width: var(--c); height: var(--c); margin-bottom: var(--qm-air); }
-.qm-zellige span, .qm-zellige i, .qm-zellige b { position: absolute; inset: 0; }
-.qm-zellige i::before { content: ""; position: absolute; inset: 14.645%; border: calc(var(--c) * .074) solid var(--qm-cobalt); border-radius: calc(var(--c) * .024); }
-.qm-zellige i + i { transform: rotate(45deg); }
-.qm-zellige i + i::before { border-color: var(--qm-sarcelle); }
-.qm-zellige b { inset: 40.5%; background: var(--qm-argile); transform: rotate(45deg); }
+/* Zellige : une khatam (étoile à huit branches) découpée en huit tesselles autour d'une petite khatam.
+   Les joints ont tous la même épaisseur : les contours sont calculés, pas dessinés à l'œil. */
+.qm-zellige { --c: min(21vw, 10dvh, 104px); position: relative; width: var(--c); height: var(--c); margin-bottom: var(--qm-air); }
+.qm-zellige span, .qm-zellige i, .qm-zellige i::before, .qm-zellige b { position: absolute; inset: 0; }
+.qm-zellige i { transform: rotate(calc(45deg * var(--k))); }
+.qm-zellige i::before {
+  content: "";
+  background: var(--qm-cobalt);
+  clip-path: polygon(50% 1%, 63% 14.1%, 56% 31.1%, 50% 33.6%, 44% 31.1%, 37% 14.1%);
+  transform-origin: 50% 17%;
+}
+.qm-zellige i:nth-child(even)::before { background: var(--qm-sarcelle); }
+.qm-zellige b { background: var(--qm-argile); clip-path: polygon(50% 36.8%, 56.6% 34%, 59.4% 40.6%, 66% 43.4%, 63.2% 50%, 66% 56.6%, 59.4% 59.4%, 56.6% 66%, 50% 63.2%, 43.4% 66%, 40.6% 59.4%, 34% 56.6%, 36.8% 50%, 34% 43.4%, 40.6% 40.6%, 43.4% 34%); }
 .qm-verset { display: block; width: min(74vw, calc(var(--qm-rapport) * var(--qm-haut))); aspect-ratio: var(--qm-rapport); }
 .qm-sens {
   max-width: min(88vw, 25em);
@@ -125,17 +129,13 @@ html[data-attente] { background: #f7f8fc; } /* la bande de défilement, à côt�
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* L'ensemble tourne sans arrêt. Par-dessus, les deux carrés tournent autour du même centre, l'un deux fois
-     plus vite : ils se rejoignent en un seul carré, puis l'étoile se rouvre. Au temps suivant, l'autre mène.
-     Un élément par mouvement : tout se compose hors du fil principal. */
+  /* Un mécanisme : les tesselles s'écartent l'une après l'autre, tout tourne d'un quart de tour autour du
+     centre, l'étoile du milieu tourne dans l'autre sens, puis tout se referme. Un quart de tour rend le même
+     dessin : la boucle n'a pas de couture. Un élément par mouvement, hors du fil principal. */
   .qm-zellige { animation: qm-assemble .95s var(--qm-aise) both; }
-  .qm-zellige span { animation: qm-tour 14.4s linear infinite; }
-  .qm-zellige i { animation: qm-mene 3.6s var(--qm-elan) infinite; }
-  .qm-zellige i + i { animation-name: qm-suit; }
-  .qm-zellige i::before { animation: qm-serre 1.8s ease-in-out infinite; }
-  .qm-zellige b { animation: qm-pivot 3.6s var(--qm-elan) infinite; }
-  .qm-papier i { animation: qm-tour 90s linear infinite; }
-  .qm-papier i + i { animation-direction: reverse; }
+  .qm-zellige span { animation: qm-tourne 2.4s var(--qm-elan) infinite; }
+  .qm-zellige i::before { animation: qm-ouvre 2.4s cubic-bezier(.45, 0, .2, 1) calc(22ms * var(--k)) infinite; }
+  .qm-zellige b { animation: qm-pivot 2.4s cubic-bezier(.5, 0, .2, 1) infinite; }
   .qm-sens { animation: qm-monte .8s .5s var(--qm-aise) both; }
   .qm-source { animation: qm-monte .8s .68s var(--qm-aise) both; }
   .qm-jauge i[data-ici] { animation: qm-souffle .9s ease-in-out infinite alternate; }
@@ -144,11 +144,9 @@ html[data-attente] { background: #f7f8fc; } /* la bande de défilement, à côt�
 }
 @media (prefers-reduced-motion: reduce) { .qm-jauge i::after { opacity: 1; } }
 @keyframes qm-assemble { from { opacity: 0; transform: rotate(-90deg) scale(.4); } to { opacity: 1; transform: none; } }
-@keyframes qm-mene { from { transform: rotate(0deg); } 50% { transform: rotate(180deg); } to { transform: rotate(270deg); } }
-@keyframes qm-suit { from { transform: rotate(45deg); } 50% { transform: rotate(135deg); } to { transform: rotate(315deg); } }
-@keyframes qm-pivot { from { transform: rotate(45deg); } 50% { transform: rotate(-45deg); } to { transform: rotate(-135deg); } }
-@keyframes qm-serre { 0%, 68%, 100% { transform: none; } 35% { transform: scale(.82); } }
-@keyframes qm-tour { to { transform: rotate(360deg); } }
+@keyframes qm-tourne { to { transform: rotate(90deg); } }
+@keyframes qm-ouvre { 0%, 5%, 78%, 100% { transform: none; } 24%, 46% { transform: translateY(-9%) scale(.93); } 66% { transform: translateY(.8%); } }
+@keyframes qm-pivot { 0%, 24% { transform: none; } 58%, 100% { transform: rotate(-135deg); } }
 @keyframes qm-monte { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes qm-souffle { from { transform: rotate(45deg) scale(.8); } to { transform: rotate(45deg) scale(1.16); } }
 @keyframes qm-maree {

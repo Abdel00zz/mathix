@@ -289,9 +289,10 @@ impl Qalam {
 /// assets/css/qalam.css. Un lecteur d'écran n'entend que `label`.
 pub fn attente(qalam: Qalam, label: &str) -> String {
     let (nom, sens, source) = qalam.textes();
+    let tesselles: String = (0..8).map(|k| format!(r#"<i style="--k:{k}"></i>"#)).collect();
     let jauge: String = (0..7).map(|k| format!(r#"<i style="--k:{k}"></i>"#)).collect();
     format!(
-        r#"<div class="mx-qalam" data-q="{nom}" aria-hidden="true"><div class="qm-papier"><i></i><i></i></div><div class="qm-scene"><div class="qm-zellige"><span><i></i><i></i><b></b></span></div><canvas class="qm-verset"></canvas><p class="qm-sens" lang="en" dir="ltr">{sens}</p><p class="qm-source" lang="en" dir="ltr">{source}</p></div><div class="qm-pied" dir="rtl"><div class="qm-jauge">{jauge}</div><p class="qm-etat" lang="ar">جارٍ التحميل</p></div></div><p class="sr-only">{}</p>"#,
+        r#"<div class="mx-qalam" data-q="{nom}" aria-hidden="true"><div class="qm-papier"><i></i><i></i></div><div class="qm-scene"><div class="qm-zellige"><span>{tesselles}<b></b></span></div><canvas class="qm-verset"></canvas><p class="qm-sens" lang="en" dir="ltr">{sens}</p><p class="qm-source" lang="en" dir="ltr">{source}</p></div><div class="qm-pied" dir="rtl"><div class="qm-jauge">{jauge}</div><p class="qm-etat" lang="ar">جارٍ التحميل</p></div></div><p class="sr-only">{}</p>"#,
         esc(label)
     )
 }
