@@ -30,3 +30,13 @@ test('les calligraphies : chaque lettre a sa trajectoire de plume', () => {
     }
   }
 });
+
+test('le zellige d’attente tourne autour de son centre, et finit chaque tour comme il commence', () => {
+  const css = fs.readFileSync('assets/css/qalam.css', 'utf8');
+  assert.match(fs.readFileSync('engines/rust/mathix_frontend/src/html.rs', 'utf8'), /<div class="qm-zellige"><span><i><\/i><i><\/i><b><\/b><\/span><\/div>/);
+  for (const nom of ['qm-mene', 'qm-suit', 'qm-pivot']) {
+    const angles = [...new RegExp(`@keyframes ${nom} \\{.*`).exec(css)[0].matchAll(/rotate\((-?\d+)deg\)/g)].map((m) => Number(m[1]));
+    assert.equal(angles.length, 3);
+    assert.ok((angles[2] - angles[0]) % 90 === 0, `${nom} : un carré revient sur lui-même tous les 90°`);
+  }
+});
