@@ -20,9 +20,22 @@ test('les écrans d’attente ne bougent que par transform et opacity', () => {
   }
 });
 
-test('les calligraphies : chaque lettre a sa trajectoire de plume', () => {
+test('les calligraphies : chaque verset a son dessin, chaque lettre sa trajectoire de plume', () => {
   const { formes, versets } = JSON.parse(fs.readFileSync('assets/js/qalam-traces.json', 'utf8'));
-  assert.deepEqual(Object.keys(versets).sort(), ['ilm', 'iqra', 'taha', 'zumar', 'zumar-tel']);
+  const textes = JSON.parse(fs.readFileSync('assets/js/qalam-versets.json', 'utf8'));
+  assert.ok(textes.length >= 13);
+  const noms = textes.flatMap((t) => (t.boiteTel ? [t.nom, `${t.nom}-tel`] : [t.nom]));
+  assert.deepEqual(Object.keys(versets).sort(), noms.sort(), 'node scripts/qalam.mjs refait les dessins');
+  // Les lettres gardées dans les extraits qalam-italique et qalam-source : une autre lettre demande de les refaire.
+  const italique = /^[ ,.?!’“”ADGHKLMORSTUWYa-ik-wy]+$/, source = /^[ \-‘0-9ABCEGHIKLMNOPQRSTUVYZ]+$/;
+  for (const t of textes) {
+    assert.deepEqual(t.boite, versets[t.nom].v.slice(2), t.nom);
+    if (t.boiteTel) assert.deepEqual(t.boiteTel, versets[`${t.nom}-tel`].v.slice(2), t.nom);
+    assert.ok(t.ar.length === 2 && t.sens && t.source.length, t.nom);
+    assert.match(t.sens, italique, t.nom);
+    assert.ok([undefined, 'Say, '].includes(t.avant), t.nom);
+    for (const s of t.source) assert.match(s.toUpperCase(), source, t.nom);
+  }
   for (const { i } of Object.values(versets)) {
     for (const it of i) {
       assert.ok(formes[it[5]]);

@@ -87,18 +87,26 @@ production dans l'environnement local. Les tests coupent eux-mêmes ces accès e
 
 | Pièce | Rôle |
 |---|---|
-| `html.rs`, fonction `attente()` | le HTML : fond `.qm-papier`, icône `.qm-zellige`, verset, sept tesselles de la jauge |
+| `html.rs`, fonction `attente()` | le HTML : fond `.qm-papier`, icône `.qm-zellige`, place du verset, sept tesselles de la jauge, ce qui se charge |
+| `assets/js/qalam-versets.json` | les 16 ayat et proverbes, dans l'ordre où ils passent : texte arabe, traduction, source |
+| `scripts/qalam.mjs` | compose les dessins (`assets/js/qalam-traces.json`) à partir du texte arabe vocalisé |
 | `assets/css/qalam.css` | tout le dessin et les mouvements |
 | `assets/js/qalam-encre.js` | la calligraphie, tracée dans un fil séparé |
-| `assets/js/qalam.js` | la durée, la jauge, le passage d'un écran au suivant |
+| `assets/js/qalam.js` | le choix du verset, la durée, la jauge et son pourcentage, le passage d'un écran au suivant |
 | `assets/js/stage.js` | l'ouverture et l'attente des pages ; `express/runtime.js` pour une fiche |
 
 Règles voulues par le propriétaire, vérifiées par `ecrans_attente` et `styles` :
 
 - un écran visible reste **au moins 3,5 s** (`ATTENTE_MS`), et jusqu'à ce que la page soit vraiment prête ;
-- la jauge suit le chargement réel et ne recule jamais ;
+- le verset **change à chaque attente** ; tous passent avant que le premier ne revienne (`mathplus:verset`, sur l'appareil) ;
+- la jauge et son pourcentage suivent le chargement réel et ne reculent jamais ; dessous, le nom de ce qui se charge ;
 - le fond est celui de la plateforme, en clair comme en sombre. L'icône et le fond sont deux choses distinctes ;
 - seuls `transform` et `opacity` sont animés ; sans mouvement demandé par l'élève, l'image est fixe et complète.
+
+**Ajouter un verset.** L'écrire dans `qalam-versets.json`, avec toutes ses voyelles et une source vérifiée ; un vers
+trop long reçoit aussi trois lignes pour le téléphone (`tel`). Puis `node scripts/qalam.mjs --planche /tmp/planche.html`,
+relire chaque lettre sur la planche, et `npm run build`. L'écriture est maghribie : un point au-dessus pour le qaf, un
+point au-dessous pour le fa. Quelques formes de lettres manquent encore ; l'outil les nomme et refuse le texte.
 
 Les animations sans fin partent toutes de l'origine des temps (`startTime = 0`) : d'un écran au suivant, l'icône ne
 saute pas. Une boucle doit donc finir exactement comme elle commence.

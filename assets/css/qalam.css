@@ -3,9 +3,10 @@
    sur le fond de la plateforme (celui de la palette choisie, clair ou sombre). Dessin : assets/js/qalam-encre.js (dans un fil séparé). Ici, rien ne bouge
    que par `transform` et `opacity` : l'attente reste fluide pendant que la page se prépare.
    ============================================================================ */
+/* Extraits de polices, gardés un an par le navigateur : un extrait refait change de nom. */
 @font-face { font-family: Qalam; font-style: normal; font-display: swap; src: url(/assets/fonts/qalam-romain.woff2) format('woff2'); }
-@font-face { font-family: Qalam; font-style: italic; font-display: swap; src: url(/assets/fonts/qalam-italique.woff2) format('woff2'); }
-@font-face { font-family: 'Qalam Source'; font-display: swap; src: url(/assets/fonts/qalam-source.woff2) format('woff2'); }
+@font-face { font-family: Qalam; font-style: italic; font-display: swap; src: url(/assets/fonts/qalam-italique-2.woff2) format('woff2'); }
+@font-face { font-family: 'Qalam Source'; font-display: swap; src: url(/assets/fonts/qalam-source-2.woff2) format('woff2'); }
 @font-face { font-family: 'Qalam Maghribi'; font-display: swap; src: url(/assets/fonts/qalam-maghribi.woff2) format('woff2'); }
 
 .mx-qalam, #splash-screen {
@@ -23,7 +24,8 @@
 }
 .mx-qalam {
   --qm-haut: min(36dvh, 396px);
-  --qm-rapport: 1.26975;
+  --qm-rapport: 1.2644; /* celui du verset posé par qalam.js, et sa largeur comptée en hauteurs du premier */
+  --qm-ampleur: 1.2644;
   --qm-air: clamp(21px, 4.95dvh, 64px);
   --qm-rayon: min(26vw, 45dvh);
   position: absolute;
@@ -39,11 +41,8 @@
     var(--bg);
 }
 /* Une fiche s'ouvre toujours sur son papier clair (express.css, --papier). */
-.mx-qalam[data-q="iqra"] { color-scheme: light; --dark: 0; background: #f7f8fc; }
+.mx-qalam[data-lieu="fiche"] { color-scheme: light; --dark: 0; background: #f7f8fc; }
 html[data-attente] { background: #f7f8fc; } /* la bande de défilement, à côté du voile */
-.mx-qalam[data-q="taha"] { --qm-rapport: 1.26441; }
-.mx-qalam[data-q="ilm"] { --qm-rapport: 1.8762; }
-.mx-qalam[data-q="zumar"] { --qm-rapport: 2.53108; }
 
 /* Papier : grain fin et deux médaillons de zellige en relief, coupés par les bords. */
 .qm-papier { position: absolute; inset: 0; pointer-events: none; contain: strict; }
@@ -74,7 +73,7 @@ html[data-attente] { background: #f7f8fc; } /* la bande de défilement, à côt�
 }
 .qm-zellige i:nth-child(even)::before { background: var(--qm-sarcelle); }
 .qm-zellige b { background: var(--qm-argile); clip-path: polygon(50% 36.8%, 56.6% 34%, 59.4% 40.6%, 66% 43.4%, 63.2% 50%, 66% 56.6%, 59.4% 59.4%, 56.6% 66%, 50% 63.2%, 43.4% 66%, 40.6% 59.4%, 34% 56.6%, 36.8% 50%, 34% 43.4%, 40.6% 40.6%, 43.4% 34%); }
-.qm-verset { display: block; width: min(74vw, calc(var(--qm-rapport) * var(--qm-haut))); aspect-ratio: var(--qm-rapport); }
+.qm-verset { display: block; width: min(74vw, calc(min(var(--qm-rapport), var(--qm-ampleur)) * var(--qm-haut))); aspect-ratio: var(--qm-rapport); }
 .qm-sens {
   max-width: min(88vw, 25em);
   margin: var(--qm-air) auto 0;
@@ -106,10 +105,12 @@ html[data-attente] { background: #f7f8fc; } /* la bande de défilement, à côt�
 .qm-jauge[data-reel] i { transform: rotate(45deg) scale(.91); }
 .qm-jauge[data-reel] i::after { opacity: var(--part, 0); transition: opacity .3s linear; }
 .qm-etat { margin: clamp(11px, 1.68dvh, 20px) 0 0; font: 400 clamp(1.02rem, 2.26dvh, 1.45rem)/1.33 'Qalam Maghribi', "Times New Roman", serif; color: light-dark(#27426a, #c3d3f1); }
+/* Ce qui se charge, et où on en est. */
+.qm-quoi { display: flex; align-items: baseline; gap: .7em; margin: clamp(5px, .8dvh, 9px) 0 0; font: 500 clamp(.75rem, 1.55dvh, .875rem)/1.4 var(--sans); color: light-dark(#576887, #9fb0cf); }
+.qm-quoi b { min-width: 3em; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--qm-cobalt); }
 
 @media (max-aspect-ratio: 4/5) {
-  .mx-qalam { --qm-air: min(6.2dvh, 13vw); --qm-rayon: min(50vw, 26dvh); }
-  .mx-qalam[data-q="zumar"] { --qm-rapport: 1.20583; --qm-etroit: 1; }
+  .mx-qalam { --qm-air: min(6.2dvh, 13vw); --qm-rayon: min(50vw, 26dvh); --qm-etroit: 1; }
   .qm-scene { transform: translateY(-3.5dvh); }
   .qm-source { margin-top: 1.9dvh; }
   .qm-papier i:first-child { left: calc(-1.28 * var(--qm-rayon)); top: calc(3% - var(--qm-rayon)); }

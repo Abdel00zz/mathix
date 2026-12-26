@@ -1,5 +1,7 @@
 // Écrans d'attente « Qalam » : monte la calligraphie, la prolonge d'un écran à l'autre,
 // l'achève quand la page est prête. Dessin : assets/js/qalam-encre.js. Style : assets/css/qalam.css.
+// Textes, dans l'ordre où ils passent : assets/js/qalam-versets.json (dessinés par scripts/qalam.mjs).
+import VERSETS from './qalam-versets.json' with { type: 'json' };
 /* global __QALAM__ */
 const SOURCE = typeof __QALAM__ === 'string' ? __QALAM__ : '/assets/js/qalam-encre.js';
 const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -28,6 +30,31 @@ export function prechauffe() {
   document.fonts?.load('16px "Qalam Maghribi"', 'جار').catch(() => {});
 }
 
+// ── Le verset : un autre à chaque attente ; tous passent avant que le premier ne revienne ──
+const RANG = 'mathplus:verset';
+let rang = -1;
+export function passeVerset(pas = 1) {
+  try { rang = Number.parseInt(localStorage.getItem(RANG) ?? rang, 10); } catch { /* stockage refusé : la suite tient le temps de la visite */ }
+  rang = ((rang >= 0 ? rang : -1) + pas + VERSETS.length) % VERSETS.length;
+  try { localStorage.setItem(RANG, String(rang)); } catch { /* idem */ }
+  return VERSETS[rang].nom;
+}
+
+/** Écrit le verset du moment dans un écran : sa taille, sa traduction, sa source. Rend le nom du dessin. */
+function poseVerset(el) {
+  if (rang < 0) passeVerset();
+  const v = VERSETS[rang], etroit = v.boiteTel && getComputedStyle(el).getPropertyValue('--qm-etroit').trim() === '1';
+  const [large, haut] = etroit ? v.boiteTel : v.boite;
+  el.dataset.q = v.nom;
+  el.style.setProperty('--qm-rapport', (large / haut).toFixed(4));
+  el.style.setProperty('--qm-ampleur', (large / AMPLEUR).toFixed(4));
+  const mot = (nom, texte) => Object.assign(document.createElement(nom), { textContent: texte });
+  el.querySelector('.qm-sens').replaceChildren(v.avant || '', mot('em', v.sens));
+  el.querySelector('.qm-source').replaceChildren(...v.source.flatMap((s, k) => (k ? [mot('i', ''), mot('span', s)] : [mot('span', s)])));
+  return v.nom + (etroit ? '-tel' : '');
+}
+const AMPLEUR = 2515; // hauteur du premier dessin : un verset court n'est pas écrit plus gros que lui
+
 let suite = 0; // les écrans d'une même attente partagent leur début
 let debut = 0;
 let vuJusqua = 0;
@@ -42,7 +69,9 @@ export function monteQalam(root, retard = 0) {
   if (!document.getElementById('splash-screen') && !encore && horloge() - vuJusqua > 400) {
     debut = horloge() + retard;
     montre = 0;
+    passeVerset();
   }
+  const nom = poseVerset(el);
   suisJauge(el);
   const passe = horloge() - debut;
   for (const a of el.getAnimations?.({ subtree: true }) || []) {
@@ -51,9 +80,8 @@ export function monteQalam(root, retard = 0) {
     else if (passe > 0) a.currentTime = passe;
   }
   const toile = el.querySelector('canvas');
-  const etroit = el.dataset.q === 'zumar' && getComputedStyle(el).getPropertyValue('--qm-etroit').trim() === '1';
   const [r, g, b] = getComputedStyle(toile).color.match(/[\d.]+/g).map(Number);
-  const choix = { nom: el.dataset.q + (etroit ? '-tel' : ''), sombre: r + g + b > 380, calme: calme() };
+  const choix = { nom, sombre: r + g + b > 380, calme: calme() };
   const dpr = Math.min(devicePixelRatio || 1, 2.5);
   toile.width = Math.round(toile.clientWidth * dpr);
   toile.height = Math.round(toile.clientHeight * dpr);
@@ -91,6 +119,7 @@ export function acheveQalam(root) {
 export function retireQalam(root) {
   const el = root.querySelector?.('.mx-qalam');
   if (el) scenes.get(el)?.dit('arrete');
+  if (el && horloge() < debut) { passeVerset(-1); return; } // jamais montré : son verset passera la prochaine fois
   vuJusqua = horloge();
 }
 
@@ -111,7 +140,22 @@ export function suis(promesse) {
   return promesse;
 }
 
+/** Sous la jauge : ce qui se charge, la part réelle, puis la fin. */
+const LONG_MS = 12000;
+function ditEtat(jauge) {
+  const pied = jauge.closest?.('.qm-pied'), quoi = pied?.querySelector('.qm-quoi');
+  if (!quoi) return;
+  const [nom, part] = quoi.children, texte = `${Math.round(montre * 100)} %`;
+  if (part.textContent !== texte) part.textContent = texte;
+  if (montre >= 1) pied.querySelector('.qm-etat').textContent = 'اكتمل التحميل';
+  else if (attenteDepuis() > LONG_MS && !('long' in quoi.dataset)) {
+    quoi.dataset.long = '';
+    nom.textContent = 'Encore un instant…';
+  }
+}
+
 function peinsJauge(jauge) {
+  ditEtat(jauge);
   const ici = Math.min(6, Math.floor(montre * 7));
   [...jauge.children].forEach((c, k) => {
     c.style.setProperty('--part', String(Math.max(0, Math.min(1, montre * 7 - k))));

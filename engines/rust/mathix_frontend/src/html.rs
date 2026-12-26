@@ -244,67 +244,38 @@ pub fn brand_logo_html(px: u32, cls: &str) -> String {
 /// commun à la page de connexion et aux écrans de chargement.
 pub const BRAND_GLYPH: &str = r#"<span class="mx-glyph" role="img" aria-label="Mathix"><i class="mx-glyph-ink"></i><i class="mx-glyph-alpha"></i><i class="mx-glyph-dot"></i></span>"#;
 
-/// Calligraphie d'un écran d'attente : une par famille de pages, l'élève la reconnaît.
+/// Où un écran d'attente s'affiche. Le verset, lui, change à chaque attente (assets/js/qalam.js).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Qalam {
-    /// Classes et programme : « et dis : Seigneur, accrois mes connaissances ».
-    TaHa,
-    /// Révisions : « lis, au nom de ton Seigneur qui a créé ».
-    Iqra,
-    /// Exercices et épreuves : proverbe « cherchez le savoir du berceau à la tombe ».
-    Ilm,
-    /// Quiz : « sont-ils égaux, ceux qui savent et ceux qui ne savent pas ».
-    Zumar,
+pub enum Lieu {
+    /// Classes, programme : souvent déjà en mémoire, l'écran ne vient qu'après un court délai.
+    Liste,
+    /// Une fiche s'ouvre sur son papier clair, même en thème sombre.
+    Fiche,
+    /// Quiz, exercices, épreuves.
+    Travail,
 }
 
-impl Qalam {
-    /// Nom du tracé (assets/js/qalam-traces.json), traduction et source affichées.
-    const fn textes(self) -> (&'static str, &'static str, &'static str) {
-        match self {
-            Self::TaHa => (
-                "taha",
-                "Say, <em>“My Lord, increase me in knowledge.”</em>",
-                "<span>Surat Ta-Ha</span><i></i><span>Ayah 114</span>",
-            ),
-            Self::Iqra => (
-                "iqra",
-                "<em>“Read in the name of your Lord who created.”</em>",
-                "<span>Surat Al-‘Alaq</span><i></i><span>Ayah 1</span>",
-            ),
-            Self::Ilm => (
-                "ilm",
-                "<em>Seek knowledge from the cradle to the grave.</em>",
-                "<span>Arabic proverb</span>",
-            ),
-            Self::Zumar => (
-                "zumar",
-                "Say, <em>“Are those who know equal to those who do not know”</em>",
-                "<span>Surat Az-Zumar</span><i></i><span>Ayah 9</span>",
-            ),
-        }
-    }
-}
-
-/// Scène d'attente : la calligraphie est dessinée par assets/js/qalam-encre.js, le reste par
-/// assets/css/qalam.css. Un lecteur d'écran n'entend que `label`.
-pub fn attente(qalam: Qalam, label: &str) -> String {
-    let (nom, sens, source) = qalam.textes();
+/// Scène d'attente : assets/js/qalam.js y pose le verset, sa traduction, sa source et la part chargée ;
+/// la calligraphie est dessinée par assets/js/qalam-encre.js, le reste par assets/css/qalam.css.
+/// Un lecteur d'écran n'entend que `label`.
+pub fn attente(lieu: Lieu, label: &str) -> String {
     let tesselles: String = (0..8).map(|k| format!(r#"<i style="--k:{k}"></i>"#)).collect();
     let jauge: String = (0..7).map(|k| format!(r#"<i style="--k:{k}"></i>"#)).collect();
+    let papier = if lieu == Lieu::Fiche { r#" data-lieu="fiche""# } else { "" };
+    let label = esc(label);
     format!(
-        r#"<div class="mx-qalam" data-q="{nom}" aria-hidden="true"><div class="qm-papier"><i></i><i></i></div><div class="qm-scene"><div class="qm-zellige"><span>{tesselles}<b></b></span></div><canvas class="qm-verset"></canvas><p class="qm-sens" lang="en" dir="ltr">{sens}</p><p class="qm-source" lang="en" dir="ltr">{source}</p></div><div class="qm-pied" dir="rtl"><div class="qm-jauge">{jauge}</div><p class="qm-etat" lang="ar">جارٍ التحميل</p></div></div><p class="sr-only">{}</p>"#,
-        esc(label)
+        r#"<div class="mx-qalam"{papier} aria-hidden="true"><div class="qm-papier"><i></i><i></i></div><div class="qm-scene"><div class="qm-zellige"><span>{tesselles}<b></b></span></div><canvas class="qm-verset"></canvas><p class="qm-sens" lang="en" dir="ltr"></p><p class="qm-source" lang="en" dir="ltr"></p></div><div class="qm-pied" dir="rtl"><div class="qm-jauge">{jauge}</div><p class="qm-etat" lang="ar">جارٍ التحميل</p><p class="qm-quoi" dir="ltr"><span>{label}</span><b>0 %</b></p></div></div><p class="sr-only">{label}</p>"#
     )
 }
 
 /// Page intermédiaire affichée pendant qu'un document arrive. Une fiche, un quiz ou un exercice
 /// l'a tout de suite ; une liste (`data-doux`) après un court délai, pour ne pas clignoter
 /// quand elle est déjà en cache (assets/js/stage.js).
-pub fn loader_page(qalam: Qalam, label: &str) -> String {
+pub fn loader_page(lieu: Lieu, label: &str) -> String {
     format!(
         r#"<main class="page-main page-main--loading"><div class="mx-loader"{} role="status" aria-live="polite">{}</div></main>"#,
-        if matches!(qalam, Qalam::TaHa) { " data-doux" } else { "" },
-        attente(qalam, label)
+        if lieu == Lieu::Liste { " data-doux" } else { "" },
+        attente(lieu, label)
     )
 }
 
@@ -475,16 +446,16 @@ mod tests {
 
     #[test]
     fn la_page_d_attente_porte_son_dessin_et_un_texte_echappe() {
-        let html = loader_page(Qalam::Iqra, "Chargement <fiche>…");
+        let html = loader_page(Lieu::Fiche, "Chargement <fiche>…");
         assert!(html.contains(r#"class="mx-loader" role="status""#));
-        assert!(html.contains(r#"data-q="iqra" aria-hidden="true""#) && html.contains("<canvas"));
-        // Le texte dicté par le professeur, au signe près.
-        assert!(html.contains("“Read in the name of your Lord who created.”"));
-        // Seules les listes attendent un instant avant de montrer leur écran.
+        assert!(html.contains(r#"class="mx-qalam" data-lieu="fiche" aria-hidden="true""#) && html.contains("<canvas"));
+        // Ce qui se charge est écrit sous la jauge, et dit une fois aux lecteurs d'écran.
+        assert!(html.contains(r#"<span>Chargement &lt;fiche&gt;…</span><b>0 %</b>"#));
+        assert!(html.contains(r#"<p class="sr-only">Chargement &lt;fiche&gt;…</p>"#));
+        // Seules les listes attendent un instant avant de montrer leur écran ; seule une fiche a son papier.
         assert!(!html.contains("data-doux"));
-        assert!(loader_page(Qalam::TaHa, "Classes").contains(r#"class="mx-loader" data-doux role="status""#));
-        let quiz = loader_page(Qalam::Zumar, "Quiz");
-        assert!(quiz.contains("those who do not know”") && !quiz.contains('?'));
-        assert!(html.contains("Chargement &lt;fiche&gt;…"));
+        let liste = loader_page(Lieu::Liste, "Classes");
+        assert!(liste.contains(r#"class="mx-loader" data-doux role="status""#) && !liste.contains("data-lieu"));
+        assert!(!loader_page(Lieu::Travail, "Quiz").contains("data-"));
     }
 }

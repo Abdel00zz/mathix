@@ -176,7 +176,7 @@ console.log(`  ✓ public/data/offline-packs.json (${Object.keys(packs.classes).
     '/assets/fonts/lm-roman-italic.woff2',
     '/assets/fonts/lm-roman-bold.woff2',
     '/assets/fonts/lm-roman-bolditalic.woff2',
-    ...['romain', 'italique', 'source', 'maghribi'].map((f) => `/assets/fonts/qalam-${f}.woff2`),
+    ...['romain', 'italique-2', 'source-2', 'maghribi'].map((f) => `/assets/fonts/qalam-${f}.woff2`),
     JSON.parse(__QALAM__),
     '/public/data/manifest.json',
     '/public/data/consignes.json',

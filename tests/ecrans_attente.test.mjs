@@ -42,6 +42,32 @@ test('un écran d’attente reste 3,5 s et sa jauge suit le travail réel', asyn
   jauge.isConnected = false;
 });
 
+test('le verset change à chaque attente, et tous passent avant qu’un premier ne revienne', async (t) => {
+  const range = new Map();
+  const avant = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (k) => range.get(k) ?? null, setItem: (k, v) => range.set(k, v) } });
+  t.after(() => (avant ? Object.defineProperty(globalThis, 'localStorage', avant) : delete globalThis.localStorage));
+  const { passeVerset } = await import('../assets/js/qalam.js');
+  const versets = JSON.parse(lis('assets/js/qalam-versets.json')).map((v) => v.nom);
+  const tour = versets.map(() => passeVerset());
+  assert.deepEqual([...tour].sort(), [...versets].sort());
+  assert.equal(passeVerset(), tour[0], 'puis la suite recommence');
+  // Une liste ouverte avant que son écran ne se montre : son verset passe la fois suivante.
+  const vu = passeVerset();
+  passeVerset(-1);
+  assert.equal(passeVerset(), vu);
+  for (const abime of ['', 'abc', '-50', '99999']) { range.set('mathplus:verset', abime); assert.ok(versets.includes(passeVerset())); }
+});
+
+test('sous la jauge : ce qui se charge, la part réelle et la fin', () => {
+  const js = lis('assets/js/qalam.js'), html = lis('engines/rust/mathix_frontend/src/html.rs');
+  assert.match(html, /<p class="qm-quoi" dir="ltr"><span>\{label\}<\/span><b>0 %<\/b><\/p>/);
+  assert.match(js, /Math\.round\(montre \* 100\)/, 'le pourcentage est celui de la jauge');
+  // Sur un réseau lent, l'écran peut se redessiner : ce n'est pas la page attendue, la jauge ne doit pas s'achever.
+  assert.match(lis('assets/js/wasm-host.js'), /const encore = \(e\.html \|\| ''\)\.includes\('class="mx-loader'\);\s*const since = releaseLoader\([^;]*encore \}\);/);
+  assert.match(lis('assets/js/stage.js'), /if \(encore\) \{ entry\.go\(\); return since; \}\s*(\/\/[^\n]*\s*)*let prete/);
+});
+
 test('la durée minimale vaut pour l’ouverture, les pages et les fiches', () => {
   const scene = lis('assets/js/stage.js'), fiche = lis('assets/js/express/runtime.js');
   assert.match(scene, /el === splash \? performance\.getEntriesByType\('paint'\)/, 'l’ouverture compte depuis sa première image');
@@ -54,5 +80,5 @@ test('le fond d’un écran d’attente est celui de la plateforme', () => {
   assert.match(css, /background:\s*radial-gradient\([^;]*var\(--bg\);/);
   assert.match(scene, /\.mx-loader \{\s*--st-bg: var\(--bg\);/);
   const papier = /--papier:(#\w+)/.exec(lis('assets/css/express.css'))[1];
-  assert.ok(css.includes(`[data-q="iqra"] { color-scheme: light; --dark: 0; background: ${papier}; }`), 'une fiche attend sur son propre papier');
+  assert.ok(css.includes(`[data-lieu="fiche"] { color-scheme: light; --dark: 0; background: ${papier}; }`), 'une fiche attend sur son propre papier');
 });

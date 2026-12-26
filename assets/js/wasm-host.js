@@ -4126,7 +4126,9 @@ function runEffects(effects) {
           if (navKind === 'none') quickNavAt = -1e9;
           // Le voile d'une fiche prolonge l'attente : l'écran intermédiaire lui passe la main tout de suite.
           const voile = (e.html || '').includes('class="mx-voile"');
-          releaseLoader(target, { hold: navKind === 'none' && !quick && !voile, pret: voile ? null : imagesPretes });
+          // Une page d'attente redessinée n'est pas la page attendue : la même attente continue.
+          const encore = (e.html || '').includes('class="mx-loader');
+          const since = releaseLoader(target, { hold: navKind === 'none' && !quick && !voile, pret: voile ? null : imagesPretes, encore });
           const typing = navKind === 'none' ? captureTyping(target) : null;
           const login = captureLogin(target);
           const scrolls = navKind === 'none' ? captureScrollKeys(target) : null;
@@ -4154,7 +4156,7 @@ function runEffects(effects) {
           markStepProgress(target);
           restoreLogin(target, login);
           mountLoginStage(target);
-          mountLoaders(target);
+          mountLoaders(target, { since });
           pleinEcran();
           finishResume();
         };

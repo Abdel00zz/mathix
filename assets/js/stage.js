@@ -264,7 +264,8 @@ function liftToBody(el) {
   document.body.append(el);
 }
 
-export function releaseLoader(target, { hold = false, pret } = {}) {
+/** `encore` : ce qui arrive est un autre écran d'attente. Il prend la suite, jauge comprise ; rend son début. */
+export function releaseLoader(target, { hold = false, pret, encore = false } = {}) {
   const el = target?.querySelector?.(':scope > .mx-loader, :scope > * > .mx-loader');
   if (!el) return;
   el.dataset.leaving = '1';
@@ -279,7 +280,7 @@ export function releaseLoader(target, { hold = false, pret } = {}) {
     return;
   }
   const splash = el.id === 'splash-screen';
-  const left = hold ? holdLeft(el) : 0;
+  const left = hold && !encore ? holdLeft(el) : 0;
   const entry = { timer: 0, go: null };
   entry.go = () => {
     if (!held.delete(entry)) return;
@@ -287,7 +288,7 @@ export function releaseLoader(target, { hold = false, pret } = {}) {
     // Deux frames : la page montée dessous est peinte avant que le voile ne s'ouvre.
     requestAnimationFrame(() => requestAnimationFrame(() => {
       // Une fiche garde la même calligraphie sur son voile : elle continue dessous.
-      const suite = document.querySelector('.mx-voile') !== null;
+      const suite = encore || document.querySelector('.mx-voile') !== null;
       if (!suite) acheveQalam(el);
       const fin = () => { retireQalam(el); el.remove(); };
       const calme = reducedMotion();
@@ -296,6 +297,7 @@ export function releaseLoader(target, { hold = false, pret } = {}) {
     }));
   };
   held.add(entry);
+  if (encore) { entry.go(); return since; }
   // `pret(target)` : ce que la nouvelle page doit avoir avant de se montrer. Demandé dès qu'elle
   // est montée dessous, pendant l'attente ; au-delà de la durée, sans dépasser PRET_MAX_MS.
   let prete = null;
