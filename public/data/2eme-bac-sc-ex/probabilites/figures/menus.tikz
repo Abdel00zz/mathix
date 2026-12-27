@@ -1,14 +1,46 @@
-%! vue -.4:8.6 -.3:4.9
-%! description {On tire deux boules sans remise. La première donne les dizaines, la seconde les unités.}
-% etape {Trois boules portent les chiffres $3$, $4$ et $5$. On tire sans remise.} : a=0 | .7s
-% etape {La première boule donne les dizaines. Ici, on tire le $3$.} : a=1 1.6s
-% etape {La seconde donne les unités. Le $4$ forme le nombre $34$.} : b=1 1.5s
-% etape {Avec $3$ en premier, on peut former $34$ ou $35$.} : u=1 1s
-% bilan {Trois choix puis deux donnent $3\times2=6$ nombres distincts.} : v=1 1s | w=1 1s
-\urne[taille=3.05]{(1.35,1.56)}
-\boule[nom={$5$},couleur=blue]{(1.85,1.01)}
-\boule[nom={$4$},couleur=blue]{({.87+1.02*\b},{1+2.95*\b+.52*sin(180*\b)})}
-\boule[nom={$3$},couleur=blue]{({1.36-.59*\a},{1.91+2.04*\a+.34*sin(180*\a)})}
-\begin{scope}[shift={(4.54,3.9)}]
-\issues[mode=successif,debut=3,seuil=3,couleur=blue,taille=.82,colonnes=2,avance={(\u+\v+\w)/3}]{boule}{3}{2}
-\end{scope}
+% principe fondamental du dénombrement : 3 routes de A à B, 2 de B à C, 2 de C à D -> 3 × 2 × 2 = 12 itinéraires
+%! vue -0.35:8.85 -1.15:3.55
+%! description {Quatre villes A, B, C et D reliées par 3, 2 puis 2 routes : chaque étape multiplie le nombre d’itinéraires, soit 3 fois 2 fois 2 égale 12 trajets.}
+% etape {Pour aller de $A$ à $D$, un trajet enchaîne trois étapes successives.} : g=0,a=0,b=0,c=0,p=0 | g=1 1.1s
+% etape {De $A$ à $B$, on dispose de $\bleu{3}$ routes ; on en suit une.} : a=1 1.3s
+% etape {Pour cette route, $\bleu{2}$ suites mènent à $C$ : déjà $3\times2=6$ chemins.} : b=1 1.3s
+% etape {De $C$ à $D$, chaque chemin se dédouble encore : $\bleu{2}$ choix.} : c=1 1.3s
+% bilan {On multiplie les choix de chaque étape : $3\times2\times2=\bleu{12}$ itinéraires.} : p=1 1.2s
+\coordinate (A) at (0.55,1.65);
+\coordinate (B) at (2.95,1.65);
+\coordinate (C) at (5.35,1.65);
+\coordinate (D) at (7.75,1.65);
+% Réseau complet en gris doux
+\draw[gray!55,thick,trace=\g] (A) .. controls (1.35,3.05) and (2.15,3.05) .. (B);
+\draw[gray!55,thick,trace=\g] (A) -- (B);
+\draw[gray!55,thick,trace=\g] (A) .. controls (1.35,0.25) and (2.15,0.25) .. (B);
+\draw[gray!55,thick,trace=\g] (B) .. controls (3.75,2.85) and (4.55,2.85) .. (C);
+\draw[gray!55,thick,trace=\g] (B) .. controls (3.75,0.45) and (4.55,0.45) .. (C);
+\draw[gray!55,thick,trace=\g] (C) .. controls (6.15,2.85) and (6.95,2.85) .. (D);
+\draw[gray!55,thick,trace=\g] (C) .. controls (6.15,0.45) and (6.95,0.45) .. (D);
+% Étape 1 : 3 choix de A à B (en bleu) et un choix suivi (en orange)
+\draw[blue,thick,trace=\a] (A) -- (B);
+\draw[blue,thick,trace=\a] (A) .. controls (1.35,0.25) and (2.15,0.25) .. (B);
+\draw[orange,very thick,trace=\a] (A) .. controls (1.35,3.05) and (2.15,3.05) .. (B);
+% Étape 2 : 2 choix de B à C
+\draw[blue,thick,trace=\b] (B) .. controls (3.75,2.85) and (4.55,2.85) .. (C);
+\draw[orange,very thick,trace=\b] (B) .. controls (3.75,0.45) and (4.55,0.45) .. (C);
+% Étape 3 : 2 choix de C à D
+\draw[blue,thick,trace=\c] (C) .. controls (6.15,0.45) and (6.95,0.45) .. (D);
+\draw[orange,very thick,trace=\c] (C) .. controls (6.15,2.85) and (6.95,2.85) .. (D);
+% Villes A, B, C, D au premier plan
+\filldraw[fill=white,draw=darkgray,thick] (A) circle (0.31);
+\filldraw[fill=white,draw=darkgray,thick] (B) circle (0.31);
+\filldraw[fill=white,draw=darkgray,thick] (C) circle (0.31);
+\filldraw[fill=white,draw=darkgray,thick] (D) circle (0.31);
+\node at (A) {$A$};
+\node at (B) {$B$};
+\node at (C) {$C$};
+\node at (D) {$D$};
+% Produit construit étape par étape sous le réseau
+\node[blue,ecris=\a] at (1.75,-0.55) {$3$};
+\node[darkgray,ecris=\b] at (2.95,-0.55) {$\times$};
+\node[blue,ecris=\b] at (4.15,-0.55) {$2$};
+\node[darkgray,ecris=\c] at (5.35,-0.55) {$\times$};
+\node[blue,ecris=\c] at (6.55,-0.55) {$2$};
+\node[blue,ecris=\p,pulse=\p] at (7.95,-0.55) {$=12$};
