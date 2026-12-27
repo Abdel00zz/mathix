@@ -9,7 +9,8 @@
   "accueil": {
     "intro": [
       "Un coureur s’entraîne : $10$ km la première semaine, puis $5\\,\\%$ de plus chaque semaine. Combien à la vingtième ? Combien en tout ?",
-      "Une suite répond aux deux questions. Elle dit aussi ce qui se passe à la longue."
+      "Les suites numériques modélisent ces évolutions pas à pas et prévoient leur comportement à long terme.",
+      "Ici, on révise suites usuelles, limites de référence, convergence monotone, encadrement et suites récurrentes."
     ],
     "portrait": {
       "photo": true,
@@ -24,43 +25,57 @@
       "key": "general",
       "term": "Terme général",
       "arabic": "الحد العام",
-      "definition": "L’expression de $u_n$ en fonction de $n$.",
-      "definitionAr": "كتابة $u_n$ بدلالة $n$."
+      "definition": "L’expression directe de $u_n$ en fonction de l’entier $n$.",
+      "definitionAr": "كتابة الحد $u_n$ مباشرة بدلالة العدد الصحيح $n$."
     },
     {
       "key": "raison",
       "term": "Raison",
       "arabic": "الأساس",
-      "definition": "Le nombre que l’on ajoute, ou par lequel on multiplie, à chaque pas.",
-      "definitionAr": "العدد الذي نضيفه، أو نضرب فيه، في كل مرة."
+      "definition": "Le nombre constant que l’on ajoute, ou par lequel on multiplie, à chaque rang.",
+      "definitionAr": "العدد الثابت الذي نضيفه أو نضرب فيه في كل خطوة."
     },
     {
       "key": "monotone",
       "term": "Suite monotone",
       "arabic": "متتالية رتيبة",
-      "definition": "Une suite croissante ou décroissante.",
-      "definitionAr": "متتالية تزايدية أو تناقصية."
+      "definition": "Une suite croissante sur tout son domaine, ou décroissante sur tout son domaine.",
+      "definitionAr": "متتالية تزايدية أو تناقصية على جميع الرتب."
+    },
+    {
+      "key": "bornee",
+      "term": "Suite bornée",
+      "arabic": "متتالية محدودة",
+      "definition": "Une suite qui est à la fois majorée par un réel $M$ et minorée par un réel $m$.",
+      "definitionAr": "متتالية مكبورة بعدد حقيقي $M$ ومصغورة بعدد حقيقي $m$ في آن واحد."
     },
     {
       "key": "convergente",
       "term": "Suite convergente",
       "arabic": "متتالية متقاربة",
-      "definition": "Une suite qui a pour limite un nombre réel.",
-      "definitionAr": "متتالية نهايتها عدد حقيقي."
+      "definition": "Une suite qui admet une limite finie $\\ell\\in\\mathbb R$ lorsque $n\\to+\\infty$.",
+      "definitionAr": "متتالية تقبل نهاية منتهية $\\ell\\in\\mathbb R$ عندما يؤول $n$ إلى $+\\infty$."
+    },
+    {
+      "key": "divergente",
+      "term": "Suite divergente",
+      "arabic": "متتالية متباعدة",
+      "definition": "Une suite qui tend vers $+\\infty$ ou $-\\infty$, ou qui n’admet aucune limite.",
+      "definitionAr": "متتالية تؤول إلى $+\\infty$ أو $-\\infty$ أو لا تقبل أي نهاية."
     },
     {
       "key": "recurrence",
       "term": "Récurrence",
       "arabic": "الاستدلال بالترجع",
-      "definition": "Vérifier au premier rang, puis passer du rang $n$ au rang $n+1$.",
-      "definitionAr": "نتحقق من الرتبة الأولى، ثم نمر من الرتبة $n$ إلى الرتبة $n+1$."
+      "definition": "Vérifier une propriété au premier rang, puis montrer qu’elle passe du rang $n$ au rang $n+1$.",
+      "definitionAr": "نتحقق من الخاصية في الرتبة الأولى، ثم نبرهن أنها تنتقل من الرتبة $n$ إلى الرتبة $n+1$."
     },
     {
       "key": "conjuguee",
       "term": "Expression conjuguée",
       "arabic": "المرافق",
-      "definition": "L’expression qui fait disparaître une racine par multiplication.",
-      "definitionAr": "العبارة التي تزيل الجذر عند الضرب."
+      "definition": "L’expression qui fait disparaître une racine carrée grâce à l’identité $(a-b)(a+b)=a^2-b^2$.",
+      "definitionAr": "العبارة التي تزيل الجذر المربع باستعمال المتطابقة $(a-b)(a+b)=a^2-b^2$."
     }
   ],
   "sections": [
@@ -73,7 +88,14 @@
         {
           "type": "idee",
           "body": [
-            "Deux modèles reviennent partout : ajouter toujours le même nombre, ou multiplier toujours par le même nombre.",
+            "En première année, deux évolutions régulières ont posé les bases : ajouter ou multiplier toujours par la même quantité.",
+            "Comment passer d’une règle pas à pas au \\textbf{terme général}, aux \\textbf{sommes}, puis contrôler la \\textbf{monotonie} et les \\textbf{bornes} ?"
+          ],
+          "rang": 1
+        },
+        {
+          "type": "idee",
+          "body": [
             {
               "t": "figure",
               "kind": "tikz",
@@ -82,26 +104,41 @@
               "aspect": 1.3462,
               "legend": "Ajouter ou multiplier : qui gagne ?",
               "alt": "Deux suites partent de la même hauteur : la bleue ajoute toujours le même morceau, l’orange multiplie toujours par le même nombre et finit par dépasser"
-            }
-          ]
+            },
+            "Ajouter fait progresser en ligne droite ; multiplier courbe la croissance et finit toujours par dépasser."
+          ],
+          "rang": 2
         },
         {
           "type": "idee",
-          "title": "Suite arithmétique",
-          "titleAr": "المتتالية الحسابية",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
-            "$(u_n)$ est arithmétique de \\terme{raison}{raison} $r$ quand $u_{n+1}-u_n=r$ pour tout $n$.",
+            "Une suite $(u_n)$ est \\textbf{arithmétique} de \\terme{raison}{raison} $r$ lorsque $u_{n+1}-u_n=r$ pour tout entier $n$.",
+            "Pour tous entiers $n$ et $p$, son \\terme{general}{terme général} vérifie :",
             {
               "t": "eq",
               "text": "$u_n=\\blank[t1]{u_p+(n-p)\\,r}$",
               "encadre": true
             }
-          ]
+          ],
+          "trous": {
+            "t1": {
+              "mode": "choix",
+              "choix": [
+                "u_p+nr",
+                "u_p\\times r^{n-p}"
+              ],
+              "erreurs": {
+                "u_p+nr": "Entre les rangs $p$ et $n$, on fait $n-p$ pas, et non $n$ pas.",
+                "u_p\\times r^{n-p}": "Cette formule multiplicative correspond aux suites géométriques."
+              }
+            }
+          },
+          "rang": 3
         },
         {
           "type": "idee",
-          "title": "Somme de termes consécutifs",
-          "titleAr": "مجموع حدود متتابعة",
           "body": [
             {
               "t": "figure",
@@ -112,13 +149,37 @@
               "legend": "D’où vient la formule de la somme ?",
               "alt": "Un escalier de bâtons et sa copie retournée forment un rectangle"
             },
+            "En retournant l’escalier sur lui-même, toutes les colonnes atteignent exactement la même hauteur $u_p+u_n$."
+          ],
+          "rang": 4
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "Pour une suite arithmétique $(u_n)$, la \\textbf{somme} de termes consécutifs de $u_p$ à $u_n$ vaut :",
             {
               "t": "eq",
               "text": "$u_p+u_{p+1}+\\dots+u_n=\\dfrac{\\blank[t2]{n-p+1}}2\\,(\\blank[t3]{u_p+u_n})$",
               "encadre": true
             },
-            "Le premier facteur contient le \\blank[t4]{nombre} de termes. De $u_0$ à $u_n$, il y en a $n+1$."
-          ]
+            "Le premier facteur compte le \\blank[t4]{nombre} de termes additionnés : de $u_0$ à $u_n$, il y en a $n+1$."
+          ],
+          "trous": {
+            "t2": {
+              "mode": "choix",
+              "choix": [
+                "n-p",
+                "n+1"
+              ],
+              "erreurs": {
+                "n-p": "N’oublie pas le $+1$ : de $u_p$ à $u_n$ inclus, il y a $n-p+1$ termes.",
+                "n+1": "$n+1$ ne vaut que lorsque la somme commence au rang $p=0$."
+              }
+            }
+          },
+          "rang": 5
         },
         {
           "type": "application",
@@ -132,26 +193,24 @@
               ]
             }
           ],
-          "but": "نكتب الحد العام أولا، ثم نحسب عدد الحدود قبل حساب المجموع.",
+          "but": "نكتب الحد العام أولا، ثم نعدّ الحدود قبل حساب المجموع.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Écrire le terme général",
               "body": [
-                "$u_n=u_0+nr$, donc $u_n=\\blank[t5]{4n-6}$.",
+                "Comme le premier rang est $0$, on a $u_n=u_0+nr$, donc $u_n=\\blank[t5]{4n-6}$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$u_{56}=\\blank[t6]{218}$"
+                    "$u_{56}=4\\times56-6=\\blank[t6]{218}$"
                   ]
                 }
               ]
             },
             {
               "q": 2,
-              "titre": "Compter, puis additionner",
               "body": [
-                "La somme contient $\\blank[t7]{n+1}$ termes :",
+                "\\rouge{La somme commence à $u_0$ et non à $u_1$ : elle comporte donc $\\blank[t7]{n+1}$ termes.}",
                 {
                   "t": "calc",
                   "rows": [
@@ -168,10 +227,12 @@
                       "\\blank[t8]{2(n+1)(n-3)}"
                     ]
                   ]
-                }
+                },
+                "\\bleu{Contrôle pour $n=0$ : $2(1)(-3)=-6=u_0$.}"
               ]
             }
-          ]
+          ],
+          "rang": 6
         },
         {
           "type": "application",
@@ -185,11 +246,10 @@
               ]
             }
           ],
-          "but": "نبين أن الفرق $v_{n+1}-v_n$ ثابت، ثم نعود إلى $u_n$.",
+          "but": "نبين أن $v_{n+1}-v_n$ عدد ثابت مستقل عن $n$، ثم نستنتج $u_n$.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Calculer $v_{n+1}$",
               "body": [
                 {
                   "t": "calc",
@@ -198,30 +258,30 @@
                       "",
                       "u_{n+1}-5",
                       "=",
-                      "\\dfrac{7u_n-25-5(u_n-3)}{u_n-3}=\\dfrac{\\blank[t9]{2(u_n-5)}}{u_n-3}"
+                      "\\dfrac{7u_n-25-5(u_n-3)}{u_n-3}=\\dfrac{\\blank[t9]{2u_n-10}}{u_n-3}"
                     ],
                     [
                       "",
                       "v_{n+1}",
                       "=",
-                      "\\dfrac{(u_n-5)+2}{2(u_n-5)}=\\dfrac12+v_n"
+                      "\\dfrac{u_n-3}{2(u_n-5)}=\\dfrac{(u_n-5)+2}{2(u_n-5)}=v_n+\\blank[t10]{\\dfrac12}"
                     ]
                   ]
                 },
                 {
                   "t": "resultat",
                   "parts": [
-                    "$(v_n)$ est arithmétique de raison $\\blank[t10]{\\dfrac12}$."
+                    "$(v_n)$ est arithmétique de raison $\\dfrac12$."
                   ]
                 }
               ]
             },
             {
               "q": 2,
-              "titre": "Revenir à $u_n$",
               "body": [
-                "$v_0=\\dfrac1{2-5}=\\blank[t11]{-\\dfrac13}$, donc $v_n=\\dfrac n2-\\dfrac13=\\dfrac{3n-2}6$.",
-                "Or $u_n=5+\\dfrac1{v_n}$.",
+                "On calcule $v_0=\\dfrac1{2-5}=\\blank[t11]{-\\dfrac13}$, d’où $v_n=-\\dfrac13+\\dfrac n2=\\dfrac{3n-2}6$.",
+                "Comme $v_n=\\dfrac1{u_n-5}$, on inverse : $u_n-5=\\dfrac1{v_n}$, donc $u_n=5+\\dfrac1{v_n}$.",
+                "\\bleu{Contrôle pour $n=0$ : $5+\\dfrac6{-2}=2=u_0$.}",
                 {
                   "t": "resultat",
                   "parts": [
@@ -230,37 +290,61 @@
                 }
               ]
             }
-          ]
+          ],
+          "rang": 7
         },
         {
           "type": "idee",
-          "title": "Suite géométrique",
-          "titleAr": "المتتالية الهندسية",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
-            "$(u_n)$ est géométrique de raison $q$ quand $u_{n+1}=q\\,u_n$ pour tout $n$.",
+            "Une suite $(u_n)$ est \\textbf{géométrique} de raison $q$ lorsque $u_{n+1}=q\\,u_n$ pour tout entier $n$.",
+            "Pour tous entiers $n$ et $p$, son terme général s’écrit :",
             {
               "t": "eq",
               "text": "$u_n=\\blank[t12]{u_p\\times q^{n-p}}$",
               "encadre": true
-            },
-            "Pour $q\\blank[t13]{\\ne1}$, la somme de termes consécutifs vaut :",
+            }
+          ],
+          "rang": 8
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "Pour une suite géométrique de raison $q\\blank[t13]{\\ne1}$, la \\textbf{somme} de termes consécutifs vaut :",
             {
               "t": "eq",
               "text": "$u_p+u_{p+1}+\\dots+u_n=u_p\\times\\dfrac{1-q^{\\blank[t14]{n-p+1}}}{1-q}$",
               "encadre": true
+            },
+            "L’exposant au numérateur est toujours égal au nombre de termes additionnés."
+          ],
+          "trous": {
+            "t13": {
+              "mode": "choix",
+              "choix": [
+                "\\ne0",
+                ">0"
+              ],
+              "erreurs": {
+                "\\ne0": "Le dénominateur $1-q$ impose précisément la condition $q\\ne1$.",
+                ">0": "La formule reste valable pour $q<0$ ; seul $q=1$ est exclu."
+              }
             }
-          ]
+          },
+          "rang": 9
         },
         {
           "type": "application",
           "enonce": [
             "$(u_n)$ est géométrique de raison $\\dfrac25$, avec $u_0=3$. \\mot{exprimer}{Exprimer} $u_n$ et $S_n=u_0+u_1+\\dots+u_n$ en fonction de $n$."
           ],
-          "but": "نستعمل صيغة الحد العام، ثم صيغة المجموع.",
+          "but": "نطبق صيغة الحد العام ثم صيغة مجموع حدود متتابعة.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Écrire le terme général",
               "body": [
                 {
                   "t": "resultat",
@@ -272,8 +356,8 @@
             },
             {
               "q": 0,
-              "titre": "Utiliser la formule de la somme",
               "body": [
+                "\\rouge{De $u_0$ à $u_n$, il y a $n+1$ termes : l’exposant dans la formule est bien $n+1$.}",
                 {
                   "t": "calc",
                   "rows": [
@@ -285,7 +369,7 @@
                     ]
                   ]
                 },
-                "Or $\\dfrac3{1-\\frac25}=\\blank[t17]{5}$.",
+                "Comme $1-\\dfrac25=\\dfrac35$, le facteur vaut $\\dfrac3{\\frac35}=\\blank[t17]{5}$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -294,12 +378,13 @@
                 }
               ]
             }
-          ]
+          ],
+          "rang": 10
         },
         {
           "type": "application",
           "enonce": [
-            "Un coureur fait $10$ km la première semaine, puis $5\\,\\%$ de plus chaque semaine. On note $u_n$ la distance de la semaine $n$ : $u_1=10$.",
+            "Un coureur fait $10$ km la première semaine, puis $5\\,\\%$ de plus chaque semaine. On note $u_n$ la distance de la semaine $n$, avec $u_1=10$.",
             {
               "t": "ol",
               "items": [
@@ -316,13 +401,13 @@
               "caption": "La distance de chaque semaine"
             }
           ],
-          "but": "نترجم النسبة المئوية إلى أساس متتالية هندسية.",
+          "but": "نترجم الزيادة بالنسبة المئوية إلى متتالية هندسية يبدأ ترتيبها من $1$.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Traduire le pourcentage",
               "body": [
-                "Ajouter $5\\,\\%$, c’est multiplier par $1+\\dfrac5{100}=\\blank[t18]{1{,}05}$. La suite est géométrique.",
+                "Augmenter de $5\\,\\%$ revient à multiplier par $1+\\dfrac5{100}=\\blank[t18]{1{,}05}$ : $(u_n)$ est géométrique.",
+                "\\rouge{Le premier terme est $u_1$ et non $u_0$ : l’exposant dans $u_n$ est donc $n-1$.}",
                 {
                   "t": "resultat",
                   "parts": [
@@ -333,7 +418,6 @@
             },
             {
               "q": 2,
-              "titre": "Calculer le terme, puis la somme",
               "body": [
                 {
                   "t": "resultat",
@@ -355,19 +439,36 @@
                 {
                   "t": "resultat",
                   "parts": [
-                    "En vingt semaines, il court environ $331$ km."
+                    "En vingt semaines, il parcourt environ $331$ km."
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 11
         },
         {
           "type": "idee",
-          "title": "Sens de variation",
-          "titleAr": "رتابة متتالية",
           "body": [
-            "On étudie le signe de la différence $u_{n+1}-u_n$ :",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "bornes",
+              "recit": true,
+              "aspect": 1.6304,
+              "legend": "Peut-on encadrer tous les termes ?",
+              "alt": "Des points représentent les termes d’une suite ; un plafond descend et un plancher monte jusqu’à les toucher"
+            },
+            "Un plafond au-dessus et un plancher au-dessous enferment tous les termes dans un couloir horizontal."
+          ],
+          "rang": 12
+        },
+        {
+          "type": "idee",
+          "title": "Définition",
+          "titleAr": "تعريف",
+          "body": [
+            "Pour étudier le comportement global d’une suite $(u_n)$, on regarde sa \\textbf{\\terme{monotone}{monotonie}} et ses \\textbf{bornes} :",
             {
               "t": "lignes",
               "items": [
@@ -378,20 +479,7 @@
                 {
                   "label": "Décroissante",
                   "text": "$u_{n+1}-u_n\\blank[t22]{\\le0}$ pour tout $n$"
-                }
-              ]
-            },
-            "Une suite croissante ou décroissante est dite \\terme{monotone}{monotone}."
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Suite bornée",
-          "titleAr": "متتالية محدودة",
-          "body": [
-            {
-              "t": "lignes",
-              "items": [
+                },
                 {
                   "label": "Majorée par $M$",
                   "text": "$u_n\\blank[t23]{\\le M}$ pour tout $n$"
@@ -402,17 +490,9 @@
                 }
               ]
             },
-            "Elle est bornée quand elle est à la fois majorée et minorée.",
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "bornes",
-              "recit": true,
-              "aspect": 1.6304,
-              "legend": "Peut-on encadrer tous les termes ?",
-              "alt": "Des points représentent les termes d’une suite ; un plafond descend et un plancher monte jusqu’à les toucher"
-            }
-          ]
+            "Une suite à la fois majorée et minorée est dite \\textbf{\\terme{bornee}{bornée}}."
+          ],
+          "rang": 13
         },
         {
           "type": "application",
@@ -426,11 +506,10 @@
               ]
             }
           ],
-          "but": "ندرس إشارة الفرق $u_{n+1}-u_n$، ثم نقارن مع الحد الأول.",
+          "but": "ندرس إشارة الفرق $u_{n+1}-u_n$ باستعمال التأطير المعطى، ثم نقارن مع الحد الأول.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Étudier le signe de la différence",
               "body": [
                 {
                   "t": "calc",
@@ -439,33 +518,33 @@
                       "",
                       "u_{n+1}-u_n",
                       "=",
-                      "\\dfrac{\\blank[t25]{u_n(1-u_n^2)}}{1+u_n^2}"
+                      "\\dfrac{2u_n-u_n(1+u_n^2)}{1+u_n^2}=\\dfrac{\\blank[t25]{u_n(1-u_n^2)}}{1+u_n^2}"
                     ]
                   ]
                 },
-                "Comme $0\\le u_n\\le1$, chaque facteur est positif.",
+                "Comme $0\\le u_n\\le1$, on a $u_n\\ge0$, $1-u_n^2\\ge0$ et $1+u_n^2>0$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$(u_n)$ est croissante."
+                    "$u_{n+1}-u_n\\ge0$ : $(u_n)$ est croissante."
                   ]
                 }
               ]
             },
             {
               "q": 2,
-              "titre": "Comparer au premier terme",
               "body": [
-                "Une suite croissante reste au-dessus de son \\blank[t26]{premier terme}.",
+                "Toute suite croissante reste toujours supérieure ou égale à son \\blank[t26]{premier terme}.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$u_n\\ge u_0=\\dfrac12$"
+                    "Pour tout $n$, $u_n\\ge u_0=\\dfrac12$."
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 14
         }
       ]
     },
@@ -478,7 +557,14 @@
         {
           "type": "idee",
           "body": [
-            "Où vont les termes quand $n$ devient très grand ? Il y a trois réponses possibles.",
+            "Connaître la monotonie ou les premiers termes ne dit pas encore vers quoi tend la suite à l’infini.",
+            "Comment définir rigoureusement la \\textbf{limite} d’une suite et lever les \\textbf{formes indéterminées} les plus fréquentes ?"
+          ],
+          "rang": 15
+        },
+        {
+          "type": "idee",
+          "body": [
             {
               "t": "figure",
               "kind": "tikz",
@@ -487,13 +573,13 @@
               "aspect": 1.5652,
               "legend": "Où vont les termes ?",
               "alt": "Trois suites l’une après l’autre : les points se serrent autour d’une hauteur, montent sans fin, puis sautent d’une hauteur à l’autre"
-            }
-          ]
+            },
+            "Quand $n$ grandit indéfiniment, une suite se stabilise, part vers l’infini ou oscille sans se fixer."
+          ],
+          "rang": 16
         },
         {
           "type": "idee",
-          "title": "Limite finie",
-          "titleAr": "نهاية منتهية",
           "body": [
             {
               "t": "figure",
@@ -504,74 +590,100 @@
               "legend": "Que veut dire « tendre vers $\\ell$ » ?",
               "alt": "Les termes entrent dans une bande autour de la limite et n’en sortent plus ; la bande se resserre"
             },
-            "$(u_n)$ est \\terme{convergente}{convergente} quand sa limite est un \\blank[t27]{nombre réel} $\\ell$ :",
+            "Aussi étroite que soit la bande tracée autour de $\\ell$, tous les termes finissent par y entrer durablement."
+          ],
+          "rang": 17
+        },
+        {
+          "type": "idee",
+          "title": "Définition",
+          "titleAr": "تعريف",
+          "body": [
+            "Une suite $(u_n)$ est \\textbf{\\terme{convergente}{convergente}} lorsqu’elle admet pour limite un \\blank[t27]{nombre réel} $\\ell$ :",
             {
               "t": "eq",
               "text": "$\\displaystyle\\lim_{n\\to+\\infty}u_n=\\ell$",
               "encadre": true
             },
-            "Dans tous les autres cas, elle est \\blank[t28]{divergente}. C’est le cas de $(n^2)$ et de $((-1)^n)$."
-          ]
+            "Dans tous les autres cas (limite infinie ou absence de limite), la suite est \\textbf{\\terme{divergente}{divergente}}."
+          ],
+          "trous": {
+            "t27": {
+              "mode": "choix",
+              "choix": [
+                "infini",
+                "entier"
+              ],
+              "erreurs": {
+                "infini": "Une limite infinie correspond à une suite divergente.",
+                "entier": "La limite finie $\\ell$ peut être n’importe quel nombre réel, pas seulement un entier."
+              }
+            }
+          },
+          "rang": 18
         },
         {
           "type": "idee",
-          "title": "Limite de $n^r$",
-          "titleAr": "نهاية $n^r$",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
-            "Pour $r$ rationnel non nul :",
+            "Les \\textbf{suites de référence} $(n)$, $(n^2)$, $(\\sqrt n)$ et leurs inverses suivent toutes la règle de $(n^r)$ ($r\\in\\mathbb Q^*$) :",
             {
               "t": "lignes",
               "items": [
                 {
                   "label": "$r>0$",
-                  "text": "$\\displaystyle\\lim_{n\\to+\\infty}n^r=\\blank[t29]{+\\infty}$"
+                  "text": "$\\displaystyle\\lim_{n\\to+\\infty}n^r=\\blank[t28]{+\\infty}$",
+                  "encadre": true
                 },
                 {
                   "label": "$r<0$",
-                  "text": "$\\displaystyle\\lim_{n\\to+\\infty}n^r=\\blank[t30]{0}$"
+                  "text": "$\\displaystyle\\lim_{n\\to+\\infty}n^r=\\blank[t29]{0}$",
+                  "encadre": true
                 }
               ]
             },
-            "Par exemple, $\\sqrt n=n^{\\frac12}$ tend vers $+\\infty$ et $\\dfrac1{n^2}=n^{-2}$ tend vers $0$."
-          ]
+            "Ainsi, $\\sqrt n=n^{\\frac12}\\to+\\infty$ tandis que $\\dfrac1n$, $\\dfrac1{\\sqrt n}$ et $\\dfrac1{n^p}$ ($p\\ge1$) tendent vers $0$."
+          ],
+          "rang": 19
         },
         {
           "type": "idee",
-          "title": "Formes indéterminées",
-          "titleAr": "الأشكال غير المحددة",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
-            "Les opérations sur les limites ne permettent pas de conclure pour :",
+            "Les opérations algébriques usuelles passent à la limite, sauf dans les quatre \\textbf{formes indéterminées} :",
             {
               "t": "eq",
-              "text": "$\\infty-\\infty\\qquad\\blank[t31]{0\\times\\infty}\\qquad\\dfrac\\infty\\infty\\qquad\\dfrac00$",
+              "text": "$\\infty-\\infty\\qquad\\blank[t30]{0\\times\\infty}\\qquad\\dfrac\\infty\\infty\\qquad\\dfrac00$",
               "encadre": true
+            },
+            "On les lève en factorisant par le terme de plus haut \\blank[t31]{degré} ou en utilisant l’\\terme{conjuguee}{expression conjuguée}."
+          ],
+          "trous": {
+            "t30": {
+              "mode": "choix",
+              "choix": [
+                "\\infty+\\infty",
+                "\\dfrac{\\ell}{\\infty}"
+              ],
+              "erreurs": {
+                "\\infty+\\infty": "$+\\infty+(+\\infty)$ n’est pas indéterminé : cela donne $+\\infty$.",
+                "\\dfrac{\\ell}{\\infty}": "Un réel divisé par l’infini donne toujours $0$."
+              }
             }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Lever une forme indéterminée",
-          "titleAr": "طريقة : إزالة شكل غير محدد",
-          "body": [
-            {
-              "t": "ul",
-              "items": [
-                "Quotient : factoriser par le terme de plus haut \\blank[t32]{degré}.",
-                "Différence avec une racine : multiplier par l’\\terme{conjuguee}{expression conjuguée}."
-              ]
-            }
-          ]
+          },
+          "rang": 20
         },
         {
           "type": "application",
           "enonce": [
             "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{-3n^2+n}{4n^3+2}$."
           ],
-          "but": "نقسم البسط والمقام على القوة المناسبة للعدد $n$.",
+          "but": "نزيل الشكل غير المحدد $\\dfrac\\infty\\infty$ بالتعميل بأكبر قوة للعدد $n$.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Diviser par $n^2$",
               "body": [
                 {
                   "t": "calc",
@@ -580,7 +692,7 @@
                       "",
                       "\\dfrac{-3n^2+n}{4n^3+2}",
                       "=",
-                      "\\dfrac{-3+\\frac1n}{\\blank[t33]{4n}+\\frac2{n^2}}"
+                      "\\dfrac{-3+\\frac1n}{\\blank[t32]{4n}+\\frac2{n^2}}"
                     ]
                   ]
                 }
@@ -588,30 +700,31 @@
             },
             {
               "q": 0,
-              "titre": "Passer à la limite",
               "body": [
-                "Le numérateur tend vers $-3$, le dénominateur vers $\\blank[t34]{+\\infty}$.",
+                "Le numérateur tend vers $-3$ et le dénominateur tend vers $\\blank[t33]{+\\infty}$.",
+                "\\bleu{Le degré du dénominateur ($3$) domine celui du numérateur ($2$) : le quotient s’écrase vers $0$.}",
                 {
                   "t": "resultat",
                   "parts": [
-                    "La limite est $\\blank[t35]{0}$."
+                    "$\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{-3n^2+n}{4n^3+2}=\\blank[t34]{0}$"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 21
         },
         {
           "type": "application",
           "enonce": [
             "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{n\\to+\\infty}\\left(2n+3-\\sqrt{4n^2-n}\\right)$."
           ],
-          "but": "نحصل على الشكل $\\infty-\\infty$، فنستعمل المرافق.",
+          "but": "نحصل على الشكل $\\infty-\\infty$ فنستعمل المرافق ثم نعمّل بـ $n$.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Multiplier par l’expression conjuguée",
               "body": [
+                "\\rouge{Comme $\\sqrt{4n^2}=2n$, les termes dominants $2n$ et $-2n$ s’annulent : la factorisation seule ne suffit pas.}",
                 {
                   "t": "calc",
                   "rows": [
@@ -619,7 +732,7 @@
                       "",
                       "2n-\\sqrt{4n^2-n}",
                       "=",
-                      "\\dfrac{\\blank[t36]{n}}{2n+\\sqrt{4n^2-n}}"
+                      "\\dfrac{4n^2-(4n^2-n)}{2n+\\sqrt{4n^2-n}}=\\dfrac{\\blank[t35]{n}}{2n+\\sqrt{4n^2-n}}"
                     ]
                   ]
                 }
@@ -627,7 +740,6 @@
             },
             {
               "q": 0,
-              "titre": "Factoriser par $n$",
               "body": [
                 {
                   "t": "calc",
@@ -640,16 +752,57 @@
                     ]
                   ]
                 },
-                "Cette fraction tend vers $\\blank[t37]{\\dfrac14}$. On ajoute $3$.",
+                "Cette fraction tend vers $\\dfrac1{2+2}=\\blank[t36]{\\dfrac14}$, puis on ajoute la constante $3$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "La limite est $\\dfrac{13}4$."
+                    "$\\displaystyle\\lim_{n\\to+\\infty}\\left(2n+3-\\sqrt{4n^2-n}\\right)=\\dfrac{13}4$"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 22
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{\\sqrt{4n^2+3n}+1}{n+2}$."
+          ],
+          "but": "نخرج $n$ من الجذر المربع (مع $n>0$) ثم نختزل لإزالة الشكل غير المحدد.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Pour $n\\ge1$, on a $n>0$, donc $\\sqrt{n^2}=n$ et $\\sqrt{4n^2+3n}=n\\sqrt{\\blank[t37]{4+\\dfrac3n}}$.",
+                "\\rouge{N’oublie pas de laisser le coefficient $4$ sous la racine avant de calculer $\\sqrt4=2$.}"
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\dfrac{\\sqrt{4n^2+3n}+1}{n+2}",
+                      "=",
+                      "\\dfrac{\\sqrt{4+\\frac3n}+\\frac1n}{1+\\frac2n}"
+                    ]
+                  ]
+                },
+                "Quand $n\\to+\\infty$, les termes en $\\dfrac1n$ tendent vers $0$, d’où le quotient $\\dfrac{\\sqrt4}1$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{\\sqrt{4n^2+3n}+1}{n+2}=\\blank[t38]{2}$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 23
         }
       ]
     },
@@ -662,7 +815,14 @@
         {
           "type": "idee",
           "body": [
-            "La suite monte, mais un plafond l’arrête. Elle ne peut pas aller à l’infini.",
+            "Souvent, aucune formule explicite de $u_n$ ne permet de calculer la limite directement.",
+            "Comment garantir qu’une suite \\textbf{converge} uniquement à partir de sa \\textbf{monotonie} et d’une \\textbf{borne} ?"
+          ],
+          "rang": 24
+        },
+        {
+          "type": "idee",
+          "body": [
             {
               "t": "figure",
               "kind": "tikz",
@@ -671,34 +831,48 @@
               "aspect": 1.6889,
               "legend": "Que devient une suite qui monte sous un plafond ?",
               "alt": "Les termes d’une suite montent sans dépasser un plafond ; les pas deviennent de plus en plus petits et les termes se serrent contre une hauteur"
-            }
-          ]
+            },
+            "Une suite qui monte sans jamais pouvoir dépasser un plafond est contrainte de se serrer vers une limite finie."
+          ],
+          "rang": 25
         },
         {
           "type": "idee",
-          "title": "Convergence monotone",
-          "titleAr": "تقارب المتتاليات الرتيبة",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
+            "Le \\textbf{théorème de convergence monotone} assure l’existence d’une limite finie :",
             {
-              "t": "eq",
-              "text": "croissante et \\blank[t38]{majorée} $\\implies$ convergente",
-              "encadre": true
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Suite croissante",
+                  "text": "toute suite croissante et \\blank[t39]{majorée} est convergente",
+                  "encadre": true
+                },
+                {
+                  "label": "Suite décroissante",
+                  "text": "toute suite décroissante et \\blank[t40]{minorée} est convergente",
+                  "encadre": true
+                }
+              ]
             },
-            {
-              "t": "eq",
-              "text": "décroissante et \\blank[t39]{minorée} $\\implies$ convergente",
-              "encadre": true
+            "Être seulement bornée ne suffit pas : la suite $((-1)^n)$ est bornée mais divergente."
+          ],
+          "trous": {
+            "t39": {
+              "mode": "choix",
+              "choix": [
+                "minorée",
+                "positive"
+              ],
+              "erreurs": {
+                "minorée": "Une suite croissante est déjà minorée par son premier terme ; il lui faut un plafond (majorée).",
+                "positive": "Être positive ne bloque pas la montée : la suite $(n)$ est positive et croissante mais tend vers $+\\infty$."
+              }
             }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "titleAr": "انتبه",
-          "body": [
-            "Le majorant $M$ n’est pas toujours la \\blank[t40]{limite}. Le théorème dit que $\\ell$ existe, il ne donne pas sa valeur.",
-            "Une suite seulement bornée peut diverger : par exemple $((-1)^n)$."
-          ]
+          },
+          "rang": 26
         },
         {
           "type": "application",
@@ -712,13 +886,12 @@
               ]
             }
           ],
-          "but": "ندرس الرتابة، ثم نستعمل كون المتتالية مكبورة.",
+          "but": "نستعمل المرافق لدراسة إشارة $u_{n+1}-u_n$، ثم نطبق مصداق التقارب.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Étudier le signe de la différence",
               "body": [
-                "On utilise l’expression conjuguée :",
+                "On multiplie par l’expression conjuguée $\\sqrt{2+u_n}+u_n>0$ :",
                 {
                   "t": "calc",
                   "rows": [
@@ -726,11 +899,11 @@
                       "",
                       "u_{n+1}-u_n",
                       "=",
-                      "\\dfrac{2+u_n-u_n^2}{\\sqrt{2+u_n}+u_n}"
+                      "\\dfrac{2+u_n-u_n^2}{\\sqrt{2+u_n}+u_n}=\\dfrac{(u_n+1)\\blank[t41]{(2-u_n)}}{\\sqrt{2+u_n}+u_n}"
                     ]
                   ]
                 },
-                "Le numérateur se factorise : $(u_n+1)\\blank[t41]{(2-u_n)}$. Il est positif, car $0\\le u_n\\le2$.",
+                "Comme $0\\le u_n\\le2$, chaque facteur est positif ou nul.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -741,18 +914,19 @@
             },
             {
               "q": 2,
-              "titre": "Appliquer le théorème",
               "body": [
-                "La suite est croissante et majorée par $\\blank[t42]{2}$.",
+                "La suite $(u_n)$ est croissante et majorée par $\\blank[t42]{2}$.",
+                "\\rouge{Le majorant $2$ prouve que la limite $\\ell$ existe et vérifie $\\ell\\le2$, sans prouver encore que $\\ell=2$.}",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$(u_n)$ converge."
+                    "$(u_n)$ est convergente."
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 27
         },
         {
           "type": "application",
@@ -766,19 +940,12 @@
               ]
             }
           ],
-          "but": "نبدأ بالترجع، ثم ندرس الرتابة، ثم نطبق المبرهنة.",
+          "but": "نبرهن بالترجع أن المتتالية مصغورة بـ $1$، ثم نثبت أنها تناقصية فنستنتج تقاربها.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Vérifier le premier rang",
               "body": [
-                "$u_0=\\dfrac32>1$ : la propriété est vraie pour $n=0$."
-              ]
-            },
-            {
-              "q": 1,
-              "titre": "Passer au rang suivant",
-              "body": [
+                "Pour $n=0$, $u_0=\\dfrac32>1$ : la propriété est initialisée.",
                 "Si $u_n>1$ pour un entier $n$, alors :",
                 {
                   "t": "calc",
@@ -787,21 +954,20 @@
                       "",
                       "u_{n+1}-1",
                       "=",
-                      "\\dfrac{\\blank[t43]{(u_n-1)^2}}{2u_n}>0"
+                      "\\dfrac{u_n^2-2u_n+1}{2u_n}=\\dfrac{\\blank[t43]{(u_n-1)^2}}{2u_n}>0"
                     ]
                   ]
                 },
                 {
                   "t": "resultat",
                   "parts": [
-                    "$u_n>1$ pour tout $n$."
+                    "Pour tout $n\\in\\mathbb N$, $u_n>1$."
                   ]
                 }
               ]
             },
             {
               "q": 2,
-              "titre": "Étudier la monotonie, puis conclure",
               "body": [
                 {
                   "t": "calc",
@@ -810,34 +976,37 @@
                       "",
                       "u_{n+1}-u_n",
                       "=",
-                      "\\dfrac{(1-u_n)(1+u_n)}{2u_n}"
+                      "\\dfrac{1-u_n^2}{2u_n}=\\dfrac{(1-u_n)(1+u_n)}{2u_n}"
                     ]
                   ]
                 },
-                "Comme $u_n>1$, cette différence est \\blank[t44]{négative} : la suite est décroissante. De plus, elle est minorée par $\\blank[t45]{1}$.",
+                "Comme $u_n>1$, on a $1-u_n<0$, donc la différence est \\blank[t44]{négative}.",
+                "La suite est décroissante et minorée par $\\blank[t45]{1}$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$(u_n)$ converge."
+                    "$(u_n)$ est convergente."
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 28
         },
         {
           "type": "idee",
-          "title": "Limites et ordre",
-          "titleAr": "النهايات والترتيب",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
-            "Si $u_n\\le v_n$ à partir d’un certain rang et si les deux suites convergent :",
+            "Si deux suites convergentes vérifient $u_n\\le v_n$ à partir d’un certain rang, l’ordre passe à la limite :",
             {
               "t": "eq",
               "text": "$\\displaystyle\\lim_{n\\to+\\infty}u_n\\blank[t46]{\\le}\\lim_{n\\to+\\infty}v_n$",
               "encadre": true
             },
-            "Une inégalité stricte devient \\blank[t47]{large} à la limite : $\\dfrac1n>0$, mais $\\dfrac1n$ tend vers $0$."
-          ]
+            "Une inégalité stricte devient \\blank[t47]{large} à la limite : $\\dfrac1n>0$ pour tout $n\\ge1$, mais $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac1n=0$."
+          ],
+          "rang": 29
         }
       ]
     },
@@ -850,13 +1019,13 @@
         {
           "type": "idee",
           "body": [
-            "$\\sin n$ et $(-1)^n$ n’ont pas de limite. On les encadre, puis on compare à des suites simples."
-          ]
+            "Des termes oscillants comme $\\sin n$ ou $(-1)^n$ empêchent tout calcul direct par les opérations usuelles.",
+            "Comment déterminer la limite d’une suite en la \\textbf{comparant} ou en l’\\textbf{encadrant} par des suites simples ?"
+          ],
+          "rang": 30
         },
         {
           "type": "idee",
-          "title": "Comparaison à l’infini",
-          "titleAr": "المقارنة مع اللانهاية",
           "body": [
             {
               "t": "figure",
@@ -867,21 +1036,34 @@
               "legend": "Que fait $v_n$ si $u_n$ monte sans fin ?",
               "alt": "Une suite bleue monte sans fin ; une suite orange reste au-dessus d’elle et dépasse donc les mêmes hauteurs"
             },
+            "Si une suite file vers $+\\infty$, toute suite située au-dessus est entraînée vers $+\\infty$."
+          ],
+          "rang": 31
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
             "Si $u_n\\le v_n$ à partir d’un certain rang :",
             {
               "t": "lignes",
               "items": [
                 {
-                  "label": "Si $(u_n)$ tend vers $+\\infty$",
-                  "text": "$(v_n)$ tend vers $\\blank[t48]{+\\infty}$"
+                  "label": "Si $\\displaystyle\\lim_{n\\to+\\infty}u_n=+\\infty$",
+                  "text": "$\\displaystyle\\lim_{n\\to+\\infty}v_n=\\blank[t48]{+\\infty}$",
+                  "encadre": true
                 },
                 {
-                  "label": "Si $(v_n)$ tend vers $-\\infty$",
-                  "text": "$(u_n)$ tend vers $\\blank[t49]{-\\infty}$"
+                  "label": "Si $\\displaystyle\\lim_{n\\to+\\infty}v_n=-\\infty$",
+                  "text": "$\\displaystyle\\lim_{n\\to+\\infty}u_n=\\blank[t49]{-\\infty}$",
+                  "encadre": true
                 }
               ]
-            }
-          ]
+            },
+            "Plus généralement, si $v_n\\ge\\alpha\\,u_n$ avec $\\alpha>0$ et $u_n\\to+\\infty$, alors $v_n\\to+\\infty$."
+          ],
+          "rang": 32
         },
         {
           "type": "application",
@@ -895,55 +1077,52 @@
               ]
             }
           ],
-          "but": "نستعمل كون $\\sin n$ أكبر من أو يساوي $-1$.",
+          "but": "نصغّر $\\sin n$ بالعدد $-1$ ثم نقارن مع متتالية تؤول إلى $+\\infty$.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Minorer le sinus",
               "body": [
-                "$\\sin n\\ge\\blank[t50]{-1}$, donc $3\\sin n\\ge-3$ et $u_n\\ge5n-3-1$.",
+                "Pour tout $n$, $\\sin n\\ge\\blank[t50]{-1}$, donc $3\\sin n\\ge-3$ et $u_n\\ge5n-3-1$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$u_n\\ge5n-4$"
+                    "$u_n\\ge5n-4$ pour tout $n\\in\\mathbb N$."
                   ]
                 }
               ]
             },
             {
               "q": 2,
-              "titre": "Comparer",
               "body": [
-                "$5n-4$ tend vers $+\\infty$ et $u_n$ est \\blank[t51]{plus grand}.",
+                "Comme $\\displaystyle\\lim_{n\\to+\\infty}(5n-4)=+\\infty$ et $u_n\\ge5n-4$, la suite est poussée vers l’infini.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$\\displaystyle\\lim_{n\\to+\\infty}u_n=+\\infty$"
+                    "$\\displaystyle\\lim_{n\\to+\\infty}u_n=\\blank[t51]{+\\infty}$"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 33
         },
         {
           "type": "application",
           "enonce": [
             "Soit $u_n=-4\\sqrt n+3\\cos^2n+2(-1)^n$. \\mot{determiner}{Déterminer} la limite de $(u_n)$."
           ],
-          "but": "نكبر الحدود المحدودة، ثم نقارن.",
+          "but": "نكبّر الحدود المحدودة ثم نطبق المقارنة مع $-\\infty$.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Majorer les termes bornés",
               "body": [
-                "$\\cos^2n\\le1$ et $(-1)^n\\le1$, donc $u_n\\le-4\\sqrt n+\\blank[t52]{5}$."
+                "Pour tout $n$, $\\cos^2n\\le1$ et $(-1)^n\\le1$, donc $u_n\\le-4\\sqrt n+\\blank[t52]{5}$."
               ]
             },
             {
               "q": 0,
-              "titre": "Comparer",
               "body": [
-                "$-4\\sqrt n+5$ tend vers $\\blank[t53]{-\\infty}$ et $u_n$ est plus petit.",
+                "Or $\\displaystyle\\lim_{n\\to+\\infty}(-4\\sqrt n+5)=\\blank[t53]{-\\infty}$ et $u_n\\le-4\\sqrt n+5$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -952,12 +1131,11 @@
                 }
               ]
             }
-          ]
+          ],
+          "rang": 34
         },
         {
           "type": "idee",
-          "title": "Théorème des gendarmes",
-          "titleAr": "مبرهنة التأطير",
           "body": [
             {
               "t": "figure",
@@ -968,26 +1146,45 @@
               "legend": "Où peut aller $u_n$ ?",
               "alt": "Deux suites se rapprochent l’une de l’autre ; une troisième, irrégulière, est coincée entre elles et doit suivre"
             },
-            "Si $v_n\\le u_n\\le w_n$ à partir d’un certain rang et si $(v_n)$ et $(w_n)$ ont la \\blank[t54]{même} limite $\\ell$ :",
+            "Coincée entre deux suites de même limite, la suite intermédiaire n’a d’autre choix que de suivre."
+          ],
+          "rang": 35
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "On \\textbf{encadre} une suite pour obtenir sa limite finie grâce aux deux critères suivants :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle\\lim_{n\\to+\\infty}u_n=\\blank[t55]{\\ell}$",
-              "encadre": true
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Gendarmes",
+                  "text": "$v_n\\le u_n\\le w_n$ et $\\displaystyle\\lim_{n\\to+\\infty}v_n=\\lim_{n\\to+\\infty}w_n=\\ell\\implies\\lim_{n\\to+\\infty}u_n=\\blank[t54]{\\ell}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Écart à $\\ell$",
+                  "text": "$|u_n-\\ell|\\le\\alpha\\,v_n$ ($\\alpha>0$) et $\\displaystyle\\lim_{n\\to+\\infty}v_n=\\blank[t55]{0}\\implies\\lim_{n\\to+\\infty}u_n=\\ell$",
+                  "encadre": true
+                }
+              ]
             }
-          ]
+          ],
+          "rang": 36
         },
         {
           "type": "application",
           "enonce": [
             "Soit $w_n=\\dfrac{5n+(-1)^n}{3n+2}$. \\mot{determiner}{Déterminer} la limite de $(w_n)$."
           ],
-          "but": "نؤطر المتتالية بمتتاليتين لهما نفس النهاية.",
+          "but": "نؤطر $(-1)^n$ ثم نقسم على المقام الموجب قطعا.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Encadrer",
               "body": [
-                "$-1\\le(-1)^n\\le1$ et $3n+2>0$, donc :",
+                "On a $-1\\le(-1)^n\\le1$ et $3n+2>0$, donc en divisant sans changer le sens :",
                 {
                   "t": "eq",
                   "text": "$\\dfrac{5n-1}{3n+2}\\le w_n\\le\\blank[t56]{\\dfrac{5n+1}{3n+2}}$"
@@ -996,9 +1193,8 @@
             },
             {
               "q": 0,
-              "titre": "Appliquer le théorème",
               "body": [
-                "Les deux bornes tendent vers $\\blank[t57]{\\dfrac53}$.",
+                "Les deux bornes ont pour limite $\\blank[t57]{\\dfrac53}$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1007,7 +1203,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "rang": 37
         },
         {
           "type": "application",
@@ -1021,13 +1218,13 @@
               ]
             }
           ],
-          "but": "نؤطر كل حد من حدود المجموع، ثم نجمع.",
+          "but": "نؤطر كل حد من حدود المجموع ثم نجمع $n$ متراجحة.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Encadrer un terme",
               "body": [
-                "Pour $1\\le k\\le n$, on a $1\\le\\sqrt k\\le\\sqrt n$, donc :",
+                "Pour $1\\le k\\le n$, on a $n+1\\le n+\\sqrt k\\le n+\\sqrt n$.",
+                "\\rouge{Passer à l’inverse entre réels positifs \\textbf{renverse} le sens des inégalités.}",
                 {
                   "t": "eq",
                   "text": "$\\dfrac1{n+\\sqrt n}\\le\\dfrac1{n+\\sqrt k}\\le\\blank[t58]{\\dfrac1{n+1}}$"
@@ -1036,14 +1233,13 @@
             },
             {
               "q": 2,
-              "titre": "Additionner",
               "body": [
-                "La somme contient $\\blank[t59]{n}$ termes :",
+                "En additionnant les $\\blank[t59]{n}$ inégalités, on obtient :",
                 {
                   "t": "eq",
                   "text": "$\\dfrac n{n+\\sqrt n}\\le u_n\\le\\dfrac n{n+1}$"
                 },
-                "Les deux bornes tendent vers $\\blank[t60]{1}$.",
+                "En factorisant par $n$, $\\dfrac1{1+\\frac1{\\sqrt n}}$ et $\\dfrac1{1+\\frac1n}$ tendent vers $\\blank[t60]{1}$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1052,44 +1248,36 @@
                 }
               ]
             }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Majorer l’écart à $\\ell$",
-          "titleAr": "تكبير المسافة إلى $\\ell$",
-          "body": [
-            "Si $|u_n-\\ell|\\le v_n$ à partir d’un certain rang et si $(v_n)$ tend vers $\\blank[t61]{0}$, alors $(u_n)$ tend vers $\\ell$."
-          ]
+          ],
+          "rang": 38
         },
         {
           "type": "application",
           "enonce": [
-            "Soit $v_n=\\dfrac{3n+\\sin n}n$ pour $n\\ge1$. \\mot{montrer}{Montrer que} $(v_n)$ converge et donner sa limite."
+            "Soit $v_n=\\dfrac{3n+\\sin n}n$ pour $n\\ge1$. \\mot{montrer}{Montrer que} $(v_n)$ converge et préciser sa limite."
           ],
           "but": "نكبر المسافة $|v_n-3|$ بمتتالية نهايتها $0$.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Majorer l’écart à $3$",
               "body": [
-                "$|v_n-3|=\\dfrac{|\\sin n|}n\\le\\blank[t62]{\\dfrac1n}$"
+                "On écrit $v_n=3+\\dfrac{\\sin n}n$, d’où $|v_n-3|=\\dfrac{|\\sin n|}n\\le\\blank[t61]{\\dfrac1n}$."
               ]
             },
             {
               "q": 0,
-              "titre": "Conclure",
               "body": [
-                "$\\dfrac1n$ tend vers $0$.",
+                "Comme $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac1n=0$, l’écart à $3$ s’annule à l’infini.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$\\displaystyle\\lim_{n\\to+\\infty}v_n=\\blank[t63]{3}$"
+                    "$\\displaystyle\\lim_{n\\to+\\infty}v_n=\\blank[t62]{3}$"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 39
         }
       ]
     },
@@ -1102,7 +1290,14 @@
         {
           "type": "idee",
           "body": [
-            "Beaucoup de suites se ramènent aux puissances d’un nombre $q$. Tout dépend de la place de $q$.",
+            "Les critères de comparaison et d’encadrement prennent toute leur force avec les \\textbf{puissances} d’un réel $q$.",
+            "Comment la valeur de $q$ commande-t-elle la limite de $(q^{n})$, et comment ramener $u_{n+1}=au_n+b$ à ce modèle ?"
+          ],
+          "rang": 40
+        },
+        {
+          "type": "idee",
+          "body": [
             {
               "t": "figure",
               "kind": "tikz",
@@ -1111,46 +1306,68 @@
               "aspect": 1.0308,
               "legend": "Que devient $q^n$ ?",
               "alt": "Les barres des puissances de q dans quatre cas : elles grandissent, fondent, fondent en changeant de côté, puis grandissent en changeant de côté"
-            }
-          ]
+            },
+            "Selon que $|q|$ dépasse $1$ ou reste inférieur à $1$, les puissances explosent ou s’écrasent vers $0$."
+          ],
+          "rang": 41
         },
         {
           "type": "idee",
-          "title": "Limite de $q^{n}$",
-          "titleAr": "نهاية $q^{n}$",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
+            "Pour tout réel non nul $q$, le comportement de la suite \\textbf{géométrique} $(q^{n})$ dépend de la position de $q$ :",
             {
               "t": "lignes",
               "items": [
                 {
                   "label": "$q>1$",
-                  "text": "$\\displaystyle\\lim_{n\\to+\\infty}q^n=\\blank[t64]{+\\infty}$"
+                  "text": "$\\displaystyle\\lim_{n\\to+\\infty}q^{n}=\\blank[t63]{+\\infty}$",
+                  "encadre": true
                 },
                 {
                   "label": "$-1<q<1$",
-                  "text": "$\\displaystyle\\lim_{n\\to+\\infty}q^n=\\blank[t65]{0}$"
+                  "text": "$\\displaystyle\\lim_{n\\to+\\infty}q^{n}=\\blank[t64]{0}$",
+                  "encadre": true
+                },
+                {
+                  "label": "$q=1$",
+                  "text": "suite constante égale à $1$"
                 },
                 {
                   "label": "$q\\le-1$",
-                  "text": "pas de limite"
+                  "text": "la suite diverge sans limite"
                 }
               ]
-            },
-            "Pour $q=1$, la suite est constante."
-          ]
+            }
+          ],
+          "trous": {
+            "t64": {
+              "mode": "choix",
+              "choix": [
+                "1",
+                "+\\infty"
+              ],
+              "erreurs": {
+                "1": "Seul $q=1$ donne la limite $1$ ; dès que $|q|<1$, les puissances tendent vers $0$.",
+                "+\\infty": "Les puissances explosent uniquement pour $q>1$."
+              }
+            }
+          },
+          "rang": 42
         },
         {
           "type": "application",
           "enonce": [
             "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{2^n+5^n}{3^n-5^n}$."
           ],
-          "but": "نعمل بأكبر أساس.",
+          "but": "نعمل بأكبر أساس $5^n$ لإبراز قوى أساساتها محصورة بين $-1$ و $1$.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Factoriser par la plus grande puissance",
               "body": [
-                "On factorise en haut et en bas par $\\blank[t66]{5^n}$ :",
+                "\\rouge{Factorise toujours par la \\textbf{plus grande base} ($5^n$) pour faire apparaître des quotients strictement inférieurs à $1$.}",
+                "On factorise numérateur et dénominateur par $\\blank[t65]{5^n}$ :",
                 {
                   "t": "calc",
                   "rows": [
@@ -1166,18 +1383,18 @@
             },
             {
               "q": 0,
-              "titre": "Passer à la limite",
               "body": [
-                "$\\left(\\dfrac25\\right)^n$ et $\\left(\\dfrac35\\right)^n$ tendent vers $\\blank[t67]{0}$.",
+                "Comme $0<\\dfrac25<1$ et $0<\\dfrac35<1$, les deux puissances tendent vers $\\blank[t66]{0}$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "La limite est $\\blank[t68]{-1}$."
+                    "$\\displaystyle\\lim_{n\\to+\\infty}\\dfrac{2^n+5^n}{3^n-5^n}=\\blank[t67]{-1}$"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 43
         },
         {
           "type": "application",
@@ -1191,31 +1408,23 @@
               ]
             }
           ],
-          "but": "نستعمل الترجع، ثم التأطير.",
+          "but": "نبرهن على التأطير بالترجع ثم نطبق مبرهنة التأطير.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Vérifier le premier rang",
               "body": [
-                "$u_0-1=1=\\left(\\dfrac15\\right)^0$ : l’encadrement est vrai pour $n=0$."
-              ]
-            },
-            {
-              "q": 1,
-              "titre": "Passer au rang suivant",
-              "body": [
-                "Si l’encadrement est vrai pour un entier $n$, alors :",
+                "Pour $n=0$, $u_0-1=1=\\left(\\dfrac15\\right)^0$ : l’encadrement est vrai au premier rang.",
+                "Si $0\\le u_n-1\\le\\left(\\dfrac15\\right)^n$, l’inégalité donnée entraîne :",
                 {
                   "t": "eq",
-                  "text": "$0\\le u_{n+1}-1\\le\\dfrac15\\times\\left(\\dfrac15\\right)^n=\\blank[t69]{\\left(\\dfrac15\\right)^{n+1}}$"
+                  "text": "$0\\le u_{n+1}-1\\le\\dfrac15\\times\\left(\\dfrac15\\right)^n=\\blank[t68]{\\left(\\dfrac15\\right)^{n+1}}$"
                 }
               ]
             },
             {
               "q": 2,
-              "titre": "Encadrer",
               "body": [
-                "$\\left(\\dfrac15\\right)^n$ tend vers $\\blank[t70]{0}$, donc $u_n-1$ aussi.",
+                "Comme $-1<\\dfrac15<1$, on a $\\displaystyle\\lim_{n\\to+\\infty}\\left(\\dfrac15\\right)^n=\\blank[t69]{0}$, donc $u_n-1\\to0$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1224,7 +1433,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "rang": 44
         },
         {
           "type": "application",
@@ -1238,11 +1448,10 @@
               ]
             }
           ],
-          "but": "نحسب $v_{n+1}$ بدلالة $v_n$، ثم نعود إلى $u_n$.",
+          "but": "نبين أن $(v_n)$ هندسية، ثم نعزل $u_n$ بدلالة $v_n$ لنحسب نهايتها.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Calculer $v_{n+1}$",
               "body": [
                 {
                   "t": "calc",
@@ -1257,11 +1466,11 @@
                       "",
                       "u_{n+1}+1",
                       "=",
-                      "\\dfrac{\\blank[t71]{5(u_n+1)}}{2u_n+3}"
+                      "\\dfrac{\\blank[t70]{5(u_n+1)}}{2u_n+3}"
                     ]
                   ]
                 },
-                "On divise : $v_{n+1}=\\blank[t72]{\\dfrac15}\\,v_n$.",
+                "En divisant membre à membre, $v_{n+1}=\\blank[t71]{\\dfrac15}\\,v_n$. Avec $v_0=\\dfrac{2-1}{2+1}=\\dfrac13$ :",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1272,7 +1481,6 @@
             },
             {
               "q": 2,
-              "titre": "Isoler $u_n$",
               "body": [
                 {
                   "t": "calc",
@@ -1285,27 +1493,30 @@
                     ],
                     [
                       "\\iff",
-                      "u_n\\blank[t73]{(1-v_n)}",
+                      "u_n\\blank[t72]{(1-v_n)}",
                       "=",
                       "1+v_n"
                     ]
                   ]
                 },
-                "Comme $v_n\\le\\dfrac13$, on a $1-v_n\\ne0$.",
+                "Comme $v_n\\le\\dfrac13$, on a $1-v_n\\ne0$, et $v_n\\to0$ quand $n\\to+\\infty$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$u_n=\\dfrac{1+v_n}{1-v_n}$, et $(u_n)$ tend vers $1$."
+                    "$u_n=\\dfrac{1+v_n}{1-v_n}$",
+                    "$\\displaystyle\\lim_{n\\to+\\infty}u_n=1$"
+                  ],
+                  "mots": [
+                    "d’où"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 45
         },
         {
           "type": "idee",
-          "title": "Suite $u_{n+1}=au_n+b$",
-          "titleAr": "المتتالية $u_{n+1}=au_n+b$",
           "body": [
             {
               "t": "figure",
@@ -1315,29 +1526,44 @@
               "aspect": 1.7111,
               "legend": "Pourquoi retirer un nombre à $u_n$ ?",
               "alt": "L’écart entre chaque terme et le nombre fixe est multiplié par 0,7 à chaque pas"
-            }
-          ]
+            },
+            "En recentrant $u_n$ autour du point fixe $c$, l’écart $u_n-c$ devient purement multiplicatif."
+          ],
+          "rang": 46
         },
         {
-          "type": "cadre",
-          "title": "Méthode : Étudier $u_{n+1}=au_n+b$",
-          "titleAr": "طريقة : دراسة $u_{n+1}=au_n+b$",
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
+            "Soit $(u_n)$ définie par $u_{n+1}=au_n+b$ avec $a\\ne1$, et soit $c$ l’unique solution de $c=ac+b$.",
+            "La suite auxiliaire $v_n=u_n-c$ est \\textbf{géométrique} de raison $\\blank[t73]{a}$, ce qui donne :",
             {
-              "t": "ol",
-              "items": [
-                "Résoudre $c=ac+b$ : $c$ est le nombre qui ne \\blank[t74]{bouge pas}.",
-                "Poser $v_n=u_n-c$ et montrer que $(v_n)$ est \\blank[t75]{géométrique} de raison $a$.",
-                "Écrire $u_n=v_0\\,a^n+\\blank[t76]{c}$.",
-                "Pour $-1<a<1$, conclure que $(u_n)$ tend vers $c$."
-              ]
+              "t": "eq",
+              "text": "$u_n=(u_0-c)\\,a^n+\\blank[t74]{c}$",
+              "encadre": true
+            },
+            "En particulier, si $-1<a<1$, alors $(u_n)$ converge vers $c$."
+          ],
+          "trous": {
+            "t73": {
+              "mode": "choix",
+              "choix": [
+                "b",
+                "c"
+              ],
+              "erreurs": {
+                "b": "Le terme $b$ disparaît lors de la soustraction ; c’est le facteur $a$ qui devient la raison.",
+                "c": "$c$ est le point fixe que l’on retranche à $u_n$, pas la raison."
+              }
             }
-          ]
+          },
+          "rang": 47
         },
         {
           "type": "application",
           "enonce": [
-            "Un médicament est donné toutes les heures. Sa concentration, en mg/L, vérifie $u_0=2$ et $u_{n+1}=0{,}7\\,u_n+1{,}8$.",
+            "Un médicament est administré toutes les heures. Sa concentration, en mg/L, vérifie $u_0=2$ et $u_{n+1}=0{,}7\\,u_n+1{,}8$.",
             {
               "t": "ol",
               "items": [
@@ -1347,11 +1573,10 @@
               ]
             }
           ],
-          "but": "نضع $v_n=u_n-6$ لنحصل على متتالية هندسية، ثم نفسر النتيجة.",
+          "but": "نستعمل المتتالية المساعدة $(v_n)$ للتعبير عن $u_n$، ثم نحدد الرتبة التي تتجاوز فيها التركيز $5$.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Calculer $v_{n+1}$",
               "body": [
                 {
                   "t": "calc",
@@ -1360,19 +1585,13 @@
                       "",
                       "v_{n+1}",
                       "=",
-                      "0{,}7\\,u_n+1{,}8-6"
+                      "0{,}7\\,u_n+1{,}8-6=0{,}7\\,u_n-4{,}2"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "0{,}7\\,u_n-4{,}2"
-                    ],
-                    [
-                      "",
-                      "",
-                      "=",
-                      "\\blank[t77]{0{,}7}\\,(u_n-6)"
+                      "\\blank[t75]{0{,}7}\\,(u_n-6)=0{,}7\\,v_n"
                     ]
                   ]
                 },
@@ -1386,22 +1605,21 @@
             },
             {
               "q": 2,
-              "titre": "Revenir à $u_n$",
               "body": [
-                "$v_0=2-6=\\blank[t78]{-4}$, donc $v_n=-4\\times0{,}7^n$.",
+                "On a $v_0=2-6=\\blank[t76]{-4}$, donc $v_n=-4\\times0{,}7^n$ et $u_n=v_n+6$.",
                 {
                   "t": "resultat",
                   "parts": [
                     "$u_n=6-4\\times0{,}7^n$"
                   ]
                 },
-                "$0{,}7^n$ tend vers $0$, donc $u_n$ tend vers $\\blank[t79]{6}$ : la concentration se stabilise."
+                "Comme $0<0{,}7<1$, $0{,}7^n\\to0$ : la concentration se stabilise vers $\\blank[t77]{6}$ mg/L."
               ]
             },
             {
               "q": 3,
-              "titre": "Comparer au seuil",
               "body": [
+                "\\rouge{En divisant par $-4<0$, pense bien à \\textbf{inverser} le sens de l’inégalité.}",
                 {
                   "t": "calc",
                   "rows": [
@@ -1415,11 +1633,11 @@
                       "\\iff",
                       "0{,}7^n",
                       "\\le",
-                      "\\blank[t80]{0{,}25}"
+                      "\\blank[t78]{0{,}25}"
                     ]
                   ]
                 },
-                "$0{,}7^3\\approx0{,}343$ et $0{,}7^4\\approx0{,}240$.",
+                "On teste les puissances : $0{,}7^3\\approx0{,}343$ et $0{,}7^4\\approx0{,}240$.",
                 {
                   "t": "figure",
                   "kind": "tikz",
@@ -1431,12 +1649,13 @@
                 {
                   "t": "resultat",
                   "parts": [
-                    "Le médicament agit à partir de la quatrième heure."
+                    "Le médicament agit à partir de la quatrième heure ($n=4$)."
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 48
         }
       ]
     },
@@ -1449,7 +1668,14 @@
         {
           "type": "idee",
           "body": [
-            "Chaque terme donne le suivant à l’aide de la courbe de $f$. Le dessin montre où va la suite.",
+            "Lorsque $u_{n+1}$ dépend de $u_n$ par une fonction non linéaire $f$, aucune suite géométrique ne suffit plus.",
+            "Comment la \\textbf{continuité} de $f$ permet-elle de calculer la limite de $f(u_n)$ et celle d’une suite \\textbf{récurrente} $u_{n+1}=f(u_n)$ ?"
+          ],
+          "rang": 49
+        },
+        {
+          "type": "idee",
+          "body": [
             {
               "t": "figure",
               "kind": "tikz",
@@ -1458,32 +1684,47 @@
               "aspect": 1.0893,
               "legend": "Où va la suite $u_{n+1}=\\sqrt{2+u_n}$ ?",
               "alt": "On part de u0, on monte à la courbe, on rejoint la droite y = x, et on recommence"
-            }
-          ]
+            },
+            "En rebondissant entre la courbe $\\mathcal C_f$ et la droite $y=x$, les termes convergent vers leur point d’intersection."
+          ],
+          "rang": 50
         },
         {
           "type": "idee",
-          "title": "Image d’une suite convergente",
-          "titleAr": "صورة متتالية متقاربة",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
-            "Si $(u_n)$ tend vers $\\ell$ et si $f$ est \\blank[t81]{continue} en $\\ell$ :",
+            "Si une suite $(u_n)$ converge vers $\\ell$ et si la fonction $f$ est \\blank[t79]{continue} en $\\ell$, alors :",
             {
               "t": "eq",
-              "text": "$\\displaystyle\\lim_{n\\to+\\infty}f(u_n)=\\blank[t82]{f(\\ell)}$",
+              "text": "$\\displaystyle\\lim_{n\\to+\\infty}f(u_n)=\\blank[t80]{f(\\ell)}$",
               "encadre": true
             }
-          ]
+          ],
+          "trous": {
+            "t79": {
+              "mode": "choix",
+              "choix": [
+                "dérivable",
+                "croissante"
+              ],
+              "erreurs": {
+                "dérivable": "La continuité en $\\ell$ suffit ; la dérivabilité n’est pas nécessaire.",
+                "croissante": "Une fonction peut être croissante avec un saut en $\\ell$ : il faut la continuité en $\\ell$."
+              }
+            }
+          },
+          "rang": 51
         },
         {
           "type": "application",
           "enonce": [
             "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{n\\to+\\infty}\\sin\\left(\\dfrac{\\pi n+1}{4n+3}\\right)$."
           ],
-          "but": "نحسب نهاية ما بداخل الجيب، ثم نستعمل الاتصال.",
+          "but": "نحسب نهاية المتتالية الداخلية ثم نطبق اتصال دالة الجيب.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Commencer par l’intérieur",
               "body": [
                 {
                   "t": "calc",
@@ -1496,55 +1737,69 @@
                     ]
                   ]
                 },
-                "Cette fraction tend vers $\\blank[t83]{\\dfrac\\pi4}$."
+                "Cette suite intérieure tend vers $\\blank[t81]{\\dfrac\\pi4}$."
               ]
             },
             {
               "q": 0,
-              "titre": "Utiliser la continuité",
               "body": [
-                "$\\sin$ est continue en $\\dfrac\\pi4$.",
+                "La fonction $\\sin$ est \\textbf{continue} en $\\dfrac\\pi4$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "La limite est $\\sin\\dfrac\\pi4=\\blank[t84]{\\dfrac{\\sqrt2}2}$."
+                    "$\\displaystyle\\lim_{n\\to+\\infty}\\sin\\left(\\dfrac{\\pi n+1}{4n+3}\\right)=\\sin\\dfrac\\pi4=\\blank[t82]{\\dfrac{\\sqrt2}2}$"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 52
         },
         {
           "type": "idee",
-          "title": "Limite de $u_{n+1}=f(u_n)$",
-          "titleAr": "نهاية $u_{n+1}=f(u_n)$",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
-            "Soit $f$ continue sur un intervalle $I$, avec $f(I)\\subset I$ et $u_0\\in I$. Si $(u_n)$ converge vers $\\ell\\in I$ :",
+            "Soit $(u_n)$ définie par $u_0\\in I$ et $u_{n+1}=f(u_n)$, où $f$ est continue sur un intervalle $I$ vérifiant $\\blank[t83]{f(I)\\subset I}$.",
+            "Si la suite $(u_n)$ \\textbf{converge} vers un réel $\\ell\\in I$, alors $\\ell$ est solution de l’équation :",
             {
               "t": "eq",
-              "text": "$f(\\ell)=\\blank[t85]{\\ell}$",
+              "text": "$f(\\ell)=\\blank[t84]{\\ell}$",
               "encadre": true
             }
-          ]
+          ],
+          "trous": {
+            "t83": {
+              "mode": "choix",
+              "choix": [
+                "f(I)=\\mathbb R",
+                "f(I)\\cap I=\\varnothing"
+              ],
+              "erreurs": {
+                "f(I)=\\mathbb R": "On demande la stabilité de l’intervalle $I$, c’est-à-dire $f(I)\\subset I$.",
+                "f(I)\\cap I=\\varnothing": "Si l’image sort de $I$, on ne peut plus garantir que tous les termes $u_n$ restent dans $I$."
+              }
+            }
+          },
+          "rang": 53
         },
         {
           "type": "application",
           "enonce": [
             "On reprend $u_0=0$ et $u_{n+1}=\\sqrt{2+u_n}$, avec $0\\le u_n\\le2$. On sait que $(u_n)$ converge. \\mot{determiner}{Déterminer} sa limite $\\ell$."
           ],
-          "but": "المتتالية متقاربة. نحل المعادلة $f(\\ell)=\\ell$ ونحتفظ بالحل المناسب.",
+          "but": "نحل المعادلة $f(\\ell)=\\ell$ ثم نحتفظ فقط بالحل المنتمي إلى $[0\\,;2]$.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Écrire l’équation",
               "body": [
-                "$f(x)=\\sqrt{2+x}$ est continue sur $[0\\,;2]$, donc $\\sqrt{2+\\ell}=\\blank[t86]{\\ell}$."
+                "La fonction $f(x)=\\sqrt{2+x}$ est continue sur $[0\\,;2]$ et $\\ell\\in[0\\,;2]$, donc $\\sqrt{2+\\ell}=\\blank[t85]{\\ell}$."
               ]
             },
             {
               "q": 0,
-              "titre": "Résoudre",
               "body": [
+                "Comme $\\ell\\ge0$, en élevant au carré :",
                 {
                   "t": "calc",
                   "rows": [
@@ -1562,23 +1817,21 @@
                     ]
                   ]
                 },
-                "Comme $\\ell\\ge0$, on garde une seule solution.",
+                "\\rouge{Vérifie toujours l’appartenance à l’intervalle : $-1\\notin[0\\,;2]$ est exclu car $\\ell\\ge0$.}",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$\\ell=\\blank[t87]{2}$"
+                    "$\\ell=\\blank[t86]{2}$"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 54
         },
         {
           "type": "idee",
-          "title": "Sens de variation",
-          "titleAr": "الرتابة",
           "body": [
-            "Le signe de $f(x)-x$ sur $I$ donne le sens de variation :",
             {
               "t": "figure",
               "kind": "tikz",
@@ -1588,25 +1841,34 @@
               "legend": "La suite avance-t-elle ou recule-t-elle ?",
               "alt": "De un, on monte jusqu’à la courbe puis on rejoint la droite y = x pour placer un plus un ; selon la place de la courbe, on avance ou on recule"
             },
-            "Si $f(x)\\ge x$ sur $I$, la suite est \\blank[t88]{croissante}."
-          ]
+            "La position de la courbe $\\mathcal C_f$ par rapport à la droite $y=x$ indique instantanément le sens de variation."
+          ],
+          "rang": 55
         },
         {
-          "type": "cadre",
-          "title": "Méthode : Étudier $u_{n+1}=f(u_n)$",
-          "titleAr": "طريقة : دراسة $u_{n+1}=f(u_n)$",
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
+            "Pour une suite $u_{n+1}=f(u_n)$ dont tous les termes restent dans un intervalle $I$ :",
             {
-              "t": "ol",
+              "t": "lignes",
               "items": [
-                "Vérifier que $\\blank[t89]{f(I)\\subset I}$ et que $u_0\\in I$.",
-                "Montrer par récurrence que $u_n\\in I$ pour tout $n$.",
-                "Trouver le sens de variation.",
-                "Conclure : une suite monotone et \\blank[t90]{bornée} converge.",
-                "Résoudre $f(\\ell)=\\ell$ dans $I$."
+                {
+                  "label": "$f(x)\\ge x$ sur $I$",
+                  "text": "alors $u_{n+1}-u_n\\ge0$ : la suite est \\blank[t87]{croissante}",
+                  "encadre": true
+                },
+                {
+                  "label": "$f(x)\\le x$ sur $I$",
+                  "text": "alors $u_{n+1}-u_n\\le0$ : la suite est \\blank[t88]{décroissante}",
+                  "encadre": true
+                }
               ]
-            }
-          ]
+            },
+            "L’enchaînement complet au Bac combine stabilité $f(I)\\subset I$, récurrence, monotonie, convergence monotone puis résolution de $f(\\ell)=\\ell$."
+          ],
+          "rang": 56
         },
         {
           "type": "application",
@@ -1621,24 +1883,22 @@
               ]
             }
           ],
-          "but": "نتبع خطوات دراسة متتالية ترجعية.",
+          "but": "نطبّق الترجع ثم ندرس إشارة $f(x)-x$، فالتقارب، ثم نحل $f(\\ell)=\\ell$ داخل $I$.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Rédiger la récurrence",
               "body": [
-                "$u_0=\\dfrac52$ est dans $I$. Si $u_n\\in I$, alors $u_{n+1}=f(u_n)$ est dans $\\blank[t91]{f(I)}$, donc dans $I$.",
+                "On a $u_0=\\dfrac52\\in[2\\,;3]$. Si $u_n\\in I$, alors $u_{n+1}=f(u_n)\\in\\blank[t89]{f(I)}\\subset I$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$2\\le u_n\\le3$ pour tout $n$."
+                    "Pour tout $n\\in\\mathbb N$, $2\\le u_n\\le3$."
                   ]
                 }
               ]
             },
             {
               "q": 2,
-              "titre": "Étudier le signe de la différence",
               "body": [
                 {
                   "t": "calc",
@@ -1647,11 +1907,11 @@
                       "",
                       "u_{n+1}-u_n",
                       "=",
-                      "\\dfrac{(2-u_n)(2+u_n)}{2u_n}"
+                      "\\dfrac{u_n^2+4-2u_n^2}{2u_n}=\\dfrac{(2-u_n)(2+u_n)}{2u_n}"
                     ]
                   ]
                 },
-                "Comme $u_n\\ge2$, cette différence est \\blank[t92]{négative ou nulle}.",
+                "Comme $u_n\\ge2$, on a $2-u_n\\le0$, donc la différence est \\blank[t90]{négative ou nulle}.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1662,35 +1922,31 @@
             },
             {
               "q": 3,
-              "titre": "Prouver la convergence",
               "body": [
-                "$(u_n)$ est décroissante et minorée par $2$ : elle converge vers un réel $\\ell\\in I$."
-              ]
-            },
-            {
-              "q": 3,
-              "titre": "Trouver la limite",
-              "body": [
-                "$f$ est continue sur $I$, donc $f(\\ell)=\\ell$, c’est-à-dire $\\ell^2=\\blank[t93]{4}$.",
+                "$(u_n)$ est décroissante et minorée par $2$ : elle converge vers un réel $\\ell\\in[2\\,;3]$.",
+                "\\rouge{Justifie toujours la continuité de $f$ sur $[2\\,;3]$ avant d’écrire $f(\\ell)=\\ell$.}",
+                "L’équation $\\dfrac{\\ell^2+4}{2\\ell}=\\ell$ équivaut à $\\ell^2=\\blank[t91]{4}$, soit $\\ell=2$ ou $\\ell=-2$.",
+                "\\bleu{Comme $\\ell\\in[2\\,;3]$, seule la racine positive convient.}",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$\\ell=2$"
+                    "$\\displaystyle\\lim_{n\\to+\\infty}u_n=2$"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 57
         }
       ],
       "bilan": [
         "Je sais écrire le terme général et la somme d’une suite arithmétique ou géométrique. \\voir{a}",
-        "Je sais étudier le sens de variation d’une suite. \\voir{a}",
+        "Je sais étudier le sens de variation et les bornes d’une suite. \\voir{a}",
         "Je sais calculer une limite et lever une forme indéterminée. \\voir{b}",
         "Je sais prouver qu’une suite monotone converge. \\voir{c}",
         "Je sais trouver une limite par comparaison ou par encadrement. \\voir{d}",
-        "Je sais étudier une suite $u_{n+1}=au_n+b$. \\voir{e}",
-        "Je sais trouver la limite d’une suite $u_{n+1}=f(u_n)$. \\voir{f}"
+        "Je sais étudier la limite de $(q^n)$ et d’une suite $u_{n+1}=au_n+b$. \\voir{e}",
+        "Je sais déterminer la limite d’une suite $u_{n+1}=f(u_n)$. \\voir{f}"
       ]
     }
   ]

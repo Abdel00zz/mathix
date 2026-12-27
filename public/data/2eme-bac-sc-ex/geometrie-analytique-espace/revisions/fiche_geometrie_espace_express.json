@@ -3,13 +3,14 @@
   "version": 1,
   "header": {
     "title": "Géométrie dans l’espace",
-    "titleAr": "الهندسة الفضائية"
+    "titleAr": "الهندسة الفضائية",
+    "context": "2e bac Sciences expérimentales"
   },
   "accueil": {
     "intro": [
-      "Comment ton téléphone sait-il où tu es ? Il mesure sa distance à des satellites, à $20\\,000$ km d’ici. Chaque distance dessine une sphère autour d’un satellite.",
-      "Ton téléphone est au point où ces sphères se coupent. Aucun dessin : seulement des nombres et quelques équations.",
-      "On va apprendre à calculer dans l’espace : un angle droit, une distance, une aire, un plan, une sphère."
+      "Comment ton téléphone sait-il où tu es ? Il mesure sa distance à des satellites situés à $20\\,000$ km d’ici.",
+      "Chaque distance dessine une sphère autour d’un satellite. Ton téléphone se trouve exactement au point où ces sphères se coupent.",
+      "Ici, on traduit l’espace par les coordonnées : produit scalaire, plans, produit vectoriel, droites, sphères et intersections."
     ],
     "portrait": {
       "photo": true,
@@ -19,6 +20,71 @@
       "alt": "Satellite GPS"
     }
   },
+  "lexique": [
+    {
+      "key": "repere_on",
+      "term": "Repère orthonormé",
+      "arabic": "معلم متعامد ممنظم",
+      "definition": "Un repère $(O\\,;\\vec i\\,;\\vec j\\,;\\vec k)$ dont les trois vecteurs de base sont orthogonaux deux à deux et de norme $1$.",
+      "definitionAr": "معلم $(O\\,;\\vec i\\,;\\vec j\\,;\\vec k)$ متجهات أساسه متعامدة مثنى مثنى ومنظم كل منها يساوي $1$."
+    },
+    {
+      "key": "produit_scalaire",
+      "term": "Produit scalaire",
+      "arabic": "الجداء السلمي",
+      "definition": "Le nombre réel $\\vec u\\cdot\\vec v=xx^{\\prime}+yy^{\\prime}+zz^{\\prime}$ qui mesure l’angle et teste l’orthogonalité.",
+      "definitionAr": "العدد الحقيقي $\\vec u\\cdot\\vec v=xx^{\\prime}+yy^{\\prime}+zz^{\\prime}$ الذي يقيس الزاوية ويختبر التعامد."
+    },
+    {
+      "key": "vecteur_normal",
+      "term": "Vecteur normal",
+      "arabic": "متجهة منظمية",
+      "definition": "Un vecteur non nul orthogonal à tous les vecteurs directeurs d’un plan.",
+      "definitionAr": "متجهة غير منعدمة عمودية على جميع المتجهات الموجهة لمستوى."
+    },
+    {
+      "key": "plan_mediateur",
+      "term": "Plan médiateur",
+      "arabic": "المستوى الواسط",
+      "definition": "Le plan perpendiculaire à un segment $[AB]$ passant par son milieu ; c’est l’ensemble des points équidistants de $A$ et $B$.",
+      "definitionAr": "المستوى العمودي على القطعة $[AB]$ والمار من منتصفها، وهو مجموعة النقط المتساوية المسافة عن $A$ و $B$."
+    },
+    {
+      "key": "produit_vectoriel",
+      "term": "Produit vectoriel",
+      "arabic": "الجداء المتجهي",
+      "definition": "Le vecteur $\\vec u\\wedge\\vec v$ orthogonal à $\\vec u$ et à $\\vec v$, dont la norme est l’aire du parallélogramme bâti sur eux.",
+      "definitionAr": "المتجهة $\\vec u\\wedge\\vec v$ العمودية على $\\vec u$ و $\\vec v$ ومنظمها يساوي مساحة متوازي الأضلاع المنشأ عليهما."
+    },
+    {
+      "key": "base_directe",
+      "term": "Base directe",
+      "arabic": "أساس مباشر",
+      "definition": "Une base orientée suivant la règle du bonhomme d’Ampère : debout le long du troisième vecteur, le deuxième est à sa gauche.",
+      "definitionAr": "أساس موجه حسب قاعدة رجل أمبير: واقفا وفق المتجهة الثالثة وناظرا نحو الأولى، يرى الثانية على يساره."
+    },
+    {
+      "key": "rep_param",
+      "term": "Représentation paramétrique",
+      "arabic": "تمثيل بارامتري",
+      "definition": "L’écriture des coordonnées $(x\\,;y\\,;z)$ d’un point en fonction d’un ou deux paramètres réels.",
+      "definitionAr": "كتابة إحداثيات نقطة $(x\\,;y\\,;z)$ بدلالة بارامتر حقيقي واحد أو بارامترين."
+    },
+    {
+      "key": "sphere",
+      "term": "Sphère",
+      "arabic": "فلكة",
+      "definition": "L’ensemble des points $M$ de l’espace situés à la même distance $R$ d’un centre $\\Omega$.",
+      "definitionAr": "مجموعة نقط الفضاء $M$ التي تبعد عن المركز $\\Omega$ بنفس المسافة $R$."
+    },
+    {
+      "key": "plan_tangent",
+      "term": "Plan tangent",
+      "arabic": "مستوى مماس",
+      "definition": "Un plan qui touche une sphère en un unique point $A$, perpendiculairement au rayon $[\\Omega A]$.",
+      "definitionAr": "مستوى يلتقي مع الفلكة في نقطة وحيدة $A$ ويكون عموديا على الشعاع $[\\Omega A]$."
+    }
+  ],
   "consignes": {
     "montrer": {
       "fr": "Montrer que",
@@ -34,6 +100,16 @@
       "fr": "Déterminer",
       "ar": "حدّد",
       "sens": "أوجد المطلوب بالضبط، وعلل كل خطوة."
+    },
+    "deduire": {
+      "fr": "En déduire",
+      "ar": "استنتج",
+      "sens": "استعمل مباشرة نتيجة السؤال السابق للوصول إلى الجواب."
+    },
+    "verifier": {
+      "fr": "Vérifier que",
+      "ar": "تحقق أن",
+      "sens": "عوّض مباشرة في العلاقة وتأكد من صحتها."
     },
     "normal": {
       "fr": "Vecteur normal",
@@ -94,6 +170,16 @@
       "fr": "Aire",
       "ar": "مساحة",
       "sens": "قياس السطح المحصور داخل الشكل."
+    },
+    "ensemble": {
+      "fr": "Ensemble des points",
+      "ar": "مجموعة النقط",
+      "sens": "حدد طبيعة الشكل الهندسي وعناصره المميزة."
+    },
+    "projete": {
+      "fr": "Projeté orthogonal",
+      "ar": "المسقط العمودي",
+      "sens": "نقطة تقاطع المستوى مع المستقيم العمودي عليه والمار من النقطة."
     }
   },
   "sections": [
@@ -105,9 +191,15 @@
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Dans un repère orthonormé $(O\\,;\\vec i\\,;\\vec j\\,;\\vec k)$, trois nombres placent un point. Et sa distance à $O$ ?",
+            "Dans le plan, deux coordonnées suffisaient pour calculer une longueur ou repérer un angle droit.",
+            "Comment étendre la \\textbf{distance}, les \\textbf{angles} et l’\\textbf{orthogonalité} dans un espace à trois dimensions ?"
+          ],
+          "rang": 1
+        },
+        {
+          "type": "idee",
+          "body": [
             {
               "t": "figure",
               "kind": "tikz",
@@ -117,13 +209,22 @@
               "alt": "On va de O à M en suivant x, y puis z ; deux triangles rectangles donnent la longueur OM",
               "legend": "Pourquoi trois carrés ?"
             },
-            "Pour $\\vec u(x\\,;y\\,;z)$ et deux points $A$ et $B$ :",
+            "En appliquant deux fois le théorème de Pythagore, la troisième coordonnée ajoute simplement un troisième carré."
+          ],
+          "rang": 2
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "Dans un \\terme{repere_on}{repère orthonormé} $(O\\,;\\vec i\\,;\\vec j\\,;\\vec k)$, pour tout vecteur $\\vec u(x\\,;y\\,;z)$ et tous points $A$ et $B$ :",
             {
               "t": "lignes",
               "items": [
                 {
                   "label": "Norme",
-                  "text": "$\\lVert\\vec u\\rVert=\\blank[c1]{\\sqrt{x^2+y^2+z^2}}$",
+                  "text": "$\\lVert\\vec u\\rVert=\\blank[t1]{\\sqrt{x^2+y^2+z^2}}$",
                   "encadre": true
                 },
                 {
@@ -133,12 +234,23 @@
               ]
             }
           ],
-          "rang": 1
+          "trous": {
+            "t1": {
+              "mode": "choix",
+              "choix": [
+                "x^2+y^2+z^2",
+                "\\sqrt{x+y+z}"
+              ],
+              "erreurs": {
+                "x^2+y^2+z^2": "C’est $\\lVert\\vec u\\rVert^2$ : n’oublie pas la racine carrée.",
+                "\\sqrt{x+y+z}": "Chaque coordonnée est élevée au carré avant d’être additionnée."
+              }
+            }
+          },
+          "rang": 3
         },
         {
           "type": "idee",
-          "title": "Expression analytique et signe de l’angle",
-          "titleAr": "الصيغة التحليلية وإشارة الزاوية",
           "body": [
             {
               "t": "figure",
@@ -149,29 +261,75 @@
               "alt": "L’ombre du vecteur v sur u est devant, nulle, puis derrière quand l’angle augmente",
               "legend": "Que dit le signe ?"
             },
-            "Avec $\\vec u(x\\,;y\\,;z)$ et $\\vec v(x^{\\prime}\\,;y^{\\prime}\\,;z^{\\prime})$ :",
+            "Le signe du \\terme{produit_scalaire}{produit scalaire} dépend uniquement de l’ouverture de l’angle entre les deux vecteurs."
+          ],
+          "rang": 4
+        },
+        {
+          "type": "idee",
+          "title": "Définition",
+          "titleAr": "تعريف",
+          "body": [
+            "Pour deux vecteurs non nuls $\\vec u$ et $\\vec v$ formant un angle $\\theta$, le \\textbf{produit scalaire} est le réel :",
+            {
+              "t": "eq",
+              "text": "$\\vec u\\cdot\\vec v=\\lVert\\vec u\\rVert\\times\\lVert\\vec v\\rVert\\times\\blank[t2]{\\cos\\theta}$",
+              "encadre": true
+            },
+            "Si l’un des deux vecteurs est nul, alors $\\vec u\\cdot\\vec v=0$. Ce produit est \\textbf{symétrique} et \\textbf{bilinéaire}."
+          ],
+          "trous": {
+            "t2": {
+              "mode": "choix",
+              "choix": [
+                "\\sin\\theta",
+                "\\tan\\theta"
+              ],
+              "erreurs": {
+                "\\sin\\theta": "Le sinus intervient dans la norme du produit vectoriel, pas dans le produit scalaire.",
+                "\\tan\\theta": "Le produit scalaire fait apparaître le cosinus de l’angle."
+              }
+            }
+          },
+          "rang": 5
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "Dans une base orthonormée, avec $\\vec u(x\\,;y\\,;z)$ et $\\vec v(x^{\\prime}\\,;y^{\\prime}\\,;z^{\\prime})$ :",
             {
               "t": "lignes",
               "items": [
                 {
-                  "label": "Par les coordonnées",
-                  "text": "$\\vec u\\cdot\\vec v=\\blank[c2]{xx^{\\prime}+yy^{\\prime}+zz^{\\prime}}$",
+                  "label": "Expression analytique",
+                  "text": "$\\vec u\\cdot\\vec v=\\blank[t3]{xx^{\\prime}+yy^{\\prime}+zz^{\\prime}}$",
                   "encadre": true
                 },
                 {
-                  "label": "Par l’angle",
-                  "text": "$\\vec u\\cdot\\vec v=\\lVert\\vec u\\rVert\\times\\lVert\\vec v\\rVert\\times\\blank[c3]{\\cos\\theta}$"
-                },
-                {
-                  "label": "Angle droit",
-                  "text": "$\\vec u\\perp\\vec v\\iff\\blank[c4]{\\vec u\\cdot\\vec v=0}$",
+                  "label": "Orthogonalité",
+                  "text": "$\\vec u\\perp\\vec v\\iff\\blank[t4]{\\vec u\\cdot\\vec v=0}$",
                   "encadre": true
                 }
               ]
             },
-            "On égale les deux premières écritures : l’angle apparaît."
+            "En égalant les deux expressions du produit scalaire, on obtient directement $\\cos\\theta$."
           ],
-          "rang": 2
+          "trous": {
+            "t3": {
+              "mode": "choix",
+              "choix": [
+                "xx^{\\prime}-yy^{\\prime}+zz^{\\prime}",
+                "(x+x^{\\prime})(y+y^{\\prime})(z+z^{\\prime})"
+              ],
+              "erreurs": {
+                "xx^{\\prime}-yy^{\\prime}+zz^{\\prime}": "Tous les termes s’additionnent avec le signe $+$.",
+                "(x+x^{\\prime})(y+y^{\\prime})(z+z^{\\prime})": "On multiplie les coordonnées de même rang, puis on fait la somme."
+              }
+            }
+          },
+          "rang": 6
         },
         {
           "type": "application",
@@ -188,11 +346,10 @@
             },
             "\\mot{calculer}{Calculer} l’angle $\\widehat{AOB}$."
           ],
-          "but": "نحسب الجداء السلمي بطريقتين، ثم نستنتج الزاوية.",
+          "but": "نحسب الجداء السلمي والمنظمين، ثم نستنتج جيب تمام الزاوية.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Calculer le produit et les normes",
               "body": [
                 {
                   "t": "calc",
@@ -207,16 +364,16 @@
                       "",
                       "",
                       "=",
-                      "\\blank[a1]{-1}"
+                      "\\blank[t5]{-1}"
                     ]
                   ]
                 },
-                "Les deux longueurs valent $\\blank[a2]{\\sqrt3}$."
+                "\\rouge{Le produit scalaire est \\textbf{négatif} : l’angle $\\widehat{AOB}$ est donc forcément \\textbf{obtus}.}",
+                "Les deux normes valent $OA=OB=\\sqrt{1^2+1^2+1^2}=\\blank[t6]{\\sqrt3}$."
               ]
             },
             {
               "q": 0,
-              "titre": "Isoler le cosinus",
               "body": [
                 {
                   "t": "calc",
@@ -231,7 +388,7 @@
                       "",
                       "",
                       "=",
-                      "\\blank[a3]{-\\dfrac13}"
+                      "\\blank[t7]{-\\dfrac13}"
                     ]
                   ]
                 },
@@ -241,11 +398,78 @@
                     "$\\widehat{AOB}\\approx109{,}5^\\circ$"
                   ]
                 },
-                "C’est l’angle que les chimistes mesurent."
+                "C’est l’angle tétraédrique exact mesuré en chimie."
               ]
             }
           ],
-          "rang": 3
+          "rang": 7
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $A(1\\,;2\\,;-1)$, $B(3\\,;0\\,;1)$ et $C(2\\,;1\\,;-3)$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} le triangle $ABC$ est rectangle en $A$.",
+                "\\mot{calculer}{Calculer} les longueurs $AB$, $AC$ et $BC$."
+              ]
+            }
+          ],
+          "but": "نحسب الجداء السلمي $\\overrightarrow{AB}\\cdot\\overrightarrow{AC}$ لإثبات التعامد، ثم نحسب الأطوال.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "\\rouge{Pour $\\overrightarrow{AB}$, soustrais toujours les coordonnées de $A$ à celles de $B$, avec leurs signes.}",
+                "On obtient $\\overrightarrow{AB}\\,\\blank[t8]{(2\\,;-2\\,;2)}$ et $\\overrightarrow{AC}(1\\,;-1\\,;-2)$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\overrightarrow{AB}\\cdot\\overrightarrow{AC}",
+                      "=",
+                      "2\\times1+(-2)\\times(-1)+2\\times(-2)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[t9]{0}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "Les vecteurs sont orthogonaux : $ABC$ est rectangle en $A$."
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "$AB=\\sqrt{4+4+4}=\\sqrt{12}$ et $AC=\\sqrt{1+1+4}=\\sqrt6$.",
+                "Avec $\\overrightarrow{BC}(-1\\,;1\\,;-4)$, on trouve $BC=\\sqrt{1+1+16}=\\sqrt{18}$.",
+                "\\bleu{Contrôle rapide par Pythagore : $AB^2+AC^2=12+6=18=BC^2$.}",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$AB=\\blank[t10]{2\\sqrt3}$",
+                    "$AC=\\sqrt6$",
+                    "$BC=\\blank[t11]{3\\sqrt2}$"
+                  ],
+                  "mots": [
+                    ",",
+                    "et"
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 8
         }
       ]
     },
@@ -257,9 +481,15 @@
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Un plan est infini. Pourtant, un point et un seul vecteur suffisent pour le fixer.",
+            "Le produit scalaire vient de traduire un angle droit par une égalité algébrique très simple.",
+            "Comment un seul point et une unique direction \\textbf{perpendiculaire} suffisent-ils à fixer tout un plan de l’espace ?"
+          ],
+          "rang": 9
+        },
+        {
+          "type": "idee",
+          "body": [
             {
               "t": "figure",
               "kind": "tikz",
@@ -269,20 +499,69 @@
               "alt": "Autour de A, toutes les directions orthogonales à n remplissent un plan",
               "legend": "Que fait un vecteur normal ?"
             },
-            "Le plan passant par $A$, de vecteur normal $\\vec n(a\\,;b\\,;c)$, est l’ensemble des points $M$ tels que :",
-            {
-              "t": "eq",
-              "text": "$\\blank[c5]{\\overrightarrow{AM}\\cdot\\vec n=0}\\iff ax+by+cz+d=0$",
-              "encadre": true
-            },
-            "Dans l’autre sens, l’équation montre son vecteur normal. Pour $2x-y+3z-1=0$, c’est $\\vec n\\,\\blank[c6]{(2\\,;-1\\,;3)}$."
+            "Toutes les directions orthogonales au vecteur $\\vec n$ depuis $A$ balaient un unique plan."
           ],
-          "rang": 4
+          "rang": 10
         },
         {
           "type": "idee",
-          "title": "Traces d’un plan sur les axes",
-          "titleAr": "تقاطع مستوى مع المحاور",
+          "title": "Définition",
+          "titleAr": "تعريف",
+          "body": [
+            "Un vecteur non nul $\\vec n$ est \\textbf{\\terme{vecteur_normal}{normal}} à $(P)$ s’il est orthogonal à tout vecteur de $(P)$.",
+            "Le plan $(P)$ passant par $A$ et de vecteur normal $\\vec n$ est l’ensemble des points $M$ vérifiant :",
+            {
+              "t": "eq",
+              "text": "$M\\in(P)\\iff\\blank[t12]{\\overrightarrow{AM}\\cdot\\vec n=0}$",
+              "encadre": true
+            }
+          ],
+          "trous": {
+            "t12": {
+              "mode": "choix",
+              "choix": [
+                "\\overrightarrow{AM}\\wedge\\vec n=\\vec0",
+                "\\overrightarrow{AM}=k\\vec n"
+              ],
+              "erreurs": {
+                "\\overrightarrow{AM}\\wedge\\vec n=\\vec0": "Cela décrit les points de la droite passant par $A$ et dirigée par $\\vec n$.",
+                "\\overrightarrow{AM}=k\\vec n": "La colinéarité donne une droite orthogonale au plan, pas le plan lui-même."
+              }
+            }
+          },
+          "rang": 11
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "Tout plan $(P)$ de vecteur normal $\\vec n(a\\,;b\\,;c)\\neq\\vec0$ admet une \\textbf{équation cartésienne} de la forme :",
+            {
+              "t": "eq",
+              "text": "$ax+by+cz+d=0$",
+              "encadre": true
+            },
+            "Réciproquement, toute équation $ax+by+cz+d=0$ avec $(a\\,;b\\,;c)\\neq(0\\,;0\\,;0)$ définit un plan de vecteur normal $\\vec n(a\\,;b\\,;c)$.",
+            "Plus généralement, pour tout réel $k$ et $\\vec u\\neq\\vec0$, l’ensemble $\\left\\{M\\mid\\vec u\\cdot\\overrightarrow{AM}=k\\right\\}$ est un \\blank[t13]{plan} de vecteur normal $\\vec u$."
+          ],
+          "trous": {
+            "t13": {
+              "mode": "choix",
+              "choix": [
+                "droite",
+                "sphère"
+              ],
+              "erreurs": {
+                "droite": "En développant $\\vec u\\cdot\\overrightarrow{AM}=k$, on obtient une unique équation $ax+by+cz+d=0$, qui est un plan.",
+                "sphère": "Les variables $x$, $y$ et $z$ sont toutes au premier degré : c’est un plan."
+              }
+            }
+          },
+          "rang": 12
+        },
+        {
+          "type": "idee",
           "body": [
             {
               "t": "figure",
@@ -293,39 +572,49 @@
               "alt": "Le plan 3x+2y+2z=6 coupe les axes en x=2, y=3 et z=3",
               "legend": "Où coupe-t-il les axes ?"
             },
-            {
-              "t": "reflexe",
-              "title": "Astuce",
-              "text": "Sur un axe, deux coordonnées sont nulles. Un calcul de tête donne chaque point."
-            }
+            "Sur chaque axe, deux coordonnées sont nulles : un calcul mental donne aussitôt les trois traces du plan."
           ],
-          "rang": 5
+          "rang": 13
         },
         {
           "type": "idee",
-          "title": "Positions relatives de deux plans",
-          "titleAr": "الأوضاع النسبية",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
-            "On ne compare que leurs vecteurs normaux $\\vec n$ et $\\vec n^{\\,\\prime}$ :",
+            "Pour étudier deux plans $(P)$ et $(Q)$, on compare uniquement leurs vecteurs normaux $\\vec n$ et $\\vec n^{\\,\\prime}$ :",
             {
               "t": "lignes",
               "items": [
                 {
                   "label": "Plans parallèles",
-                  "text": "$\\vec n$ et $\\vec n^{\\,\\prime}$ \\blank[c7]{colinéaires}"
+                  "text": "$\\vec n$ et $\\vec n^{\\,\\prime}$ \\blank[t14]{colinéaires} ($\\vec n\\wedge\\vec n^{\\,\\prime}=\\vec0$)"
                 },
                 {
                   "label": "Plans perpendiculaires",
-                  "text": "$\\vec n\\cdot\\vec n^{\\,\\prime}=\\blank[c8]{0}$"
+                  "text": "$\\vec n\\cdot\\vec n^{\\,\\prime}=\\blank[t15]{0}$",
+                  "encadre": true
                 },
                 {
-                  "label": "Autres cas",
-                  "text": "ils se coupent selon une \\blank[c9]{droite}"
+                  "label": "Plans sécants",
+                  "text": "dans les autres cas : leur intersection est une \\blank[t16]{droite}"
                 }
               ]
             }
           ],
-          "rang": 6
+          "trous": {
+            "t14": {
+              "mode": "choix",
+              "choix": [
+                "orthogonaux",
+                "égaux"
+              ],
+              "erreurs": {
+                "orthogonaux": "Des vecteurs normaux orthogonaux donnent des plans perpendiculaires.",
+                "égaux": "Ils peuvent être proportionnels sans être égaux, comme $(1\\,;2\\,;3)$ et $(2\\,;4\\,;6)$."
+              }
+            }
+          },
+          "rang": 14
         },
         {
           "type": "application",
@@ -339,25 +628,25 @@
               ]
             }
           ],
-          "but": "المتجهة $\\overrightarrow{AB}$ منظمية على المستوى.",
+          "but": "المتجهة $\\overrightarrow{AB}$ منظمية على $(P)$، ثم نختبر تعامد المستويين بالجداء السلمي.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Trouver un vecteur normal",
               "body": [
-                "La droite $(AB)$ est perpendiculaire au plan, donc $\\overrightarrow{AB}\\,\\blank[a4]{(2\\,;1\\,;-1)}$ est \\mot{normal}{normal} à $(P)$ : $2x+y-z+d=0$."
+                "La droite $(AB)$ est perpendiculaire à $(P)$, donc $\\overrightarrow{AB}\\,\\blank[t17]{(2\\,;1\\,;-1)}$ est \\mot{normal}{normal} à $(P)$.",
+                "Une équation de $(P)$ s’écrit donc $2x+y-z+d=0$."
               ]
             },
             {
               "q": 1,
-              "titre": "Trouver $d$ avec le point $A$",
               "body": [
+                "Comme $A(1\\,;-2\\,;3)\\in(P)$ :",
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "2\\times1-2-3+d",
+                      "2(1)+(-2)-3+d",
                       "=",
                       "0"
                     ],
@@ -365,10 +654,11 @@
                       "",
                       "d",
                       "=",
-                      "\\blank[a5]{3}"
+                      "\\blank[t18]{3}"
                     ]
                   ]
                 },
+                "\\bleu{Vérification rapide : $2(1)+(-2)-3+3=0$, donc $A$ appartient bien à $(P)$.}",
                 {
                   "t": "resultat",
                   "parts": [
@@ -379,8 +669,8 @@
             },
             {
               "q": 2,
-              "titre": "Comparer les vecteurs normaux",
               "body": [
+                "On lit $\\vec n(2\\,;1\\,;-1)$ pour $(P)$ et $\\vec n^{\\,\\prime}\\,\\blank[t19]{(1\\,;-1\\,;1)}$ pour $(Q)$.",
                 {
                   "t": "calc",
                   "rows": [
@@ -394,7 +684,7 @@
                       "",
                       "",
                       "=",
-                      "\\blank[a6]{0}"
+                      "\\blank[t20]{0}"
                     ]
                   ]
                 },
@@ -407,81 +697,83 @@
               ]
             }
           ],
-          "rang": 7
+          "rang": 15
         },
         {
           "type": "application",
           "enonce": [
             "Soient $A(1\\,;0\\,;2)$ et $B(3\\,;4\\,;0)$. \\mot{determiner}{Déterminer} l’\\mot{ensemble}{ensemble} des points $M$ tels que $AM=BM$."
           ],
-          "but": "النقط المتساوية المسافة عن $A$ و $B$ تكون مستوى.",
+          "but": "مجموعة النقط هي المستوى الواسط للقطعة $[AB]$: يمر من منتصفها وعمودي عليها.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Voir le plan",
               "body": [
-                "$M$ est à égale distance de $A$ et de $B$. L’ensemble est le plan qui coupe $[AB]$ en son \\blank[a7]{milieu}, à angle droit."
+                "L’ensemble des points équidistants de $A$ et $B$ est le \\textbf{\\terme{plan_mediateur}{plan médiateur}} de $[AB]$.",
+                "Il passe par le \\blank[t21]{milieu} $I$ de $[AB]$ et a pour vecteur normal $\\overrightarrow{AB}$."
               ]
             },
             {
               "q": 0,
-              "titre": "Écrire son équation",
               "body": [
-                "Le milieu est $I\\,\\blank[a8]{(2\\,;2\\,;1)}$ et $\\overrightarrow{AB}(2\\,;4\\,;-2)$.",
-                {
-                  "t": "reflexe",
-                  "title": "Astuce",
-                  "text": "On divise par $2$ : $\\vec n(1\\,;2\\,;-1)$ donne la même direction, avec de petits nombres."
-                },
-                "Avec $I$ : $2+4-1+d=0$, donc $d=\\blank[a9]{-5}$.",
+                "On obtient $I\\,\\blank[t22]{(2\\,;2\\,;1)}$ et $\\overrightarrow{AB}(2\\,;4\\,;-2)$.",
+                "\\bleu{On divise $\\overrightarrow{AB}$ par $2$ : le vecteur colinéaire $\\vec n(1\\,;2\\,;-1)$ simplifie les calculs.}",
+                "L’équation est $x+2y-z+d=0$. Comme $I$ y appartient, $2+4-1+d=0$, donc $d=\\blank[t23]{-5}$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$x+2y-z-5=0$"
+                    "C’est le plan d’équation $x+2y-z-5=0$."
                   ]
                 }
               ]
             }
           ],
-          "rang": 8
-        },
-        {
-          "type": "idee",
-          "title": "Ensemble des points $M$ tels que $\\vec u\\cdot\\overrightarrow{AM}=k$",
-          "body": [
-            "Soit $\\vec u(a\\,;b\\,;c)$ un vecteur non nul, $A$ un point et $k$ un réel. En écrivant les coordonnées, $\\vec u\\cdot\\overrightarrow{AM}=k$ devient $ax+by+cz+d=0$.",
-            "Cet ensemble est donc toujours un \\blank[p1]{plan}, et $\\vec u$ en est un vecteur \\blank[p2]{normal}. Pour $k=0$, ce plan passe par $A$."
-          ],
-          "rang": 101
+          "rang": 16
         },
         {
           "type": "application",
           "enonce": [
             "Soient $A(1\\,;0\\,;-1)$ et $\\vec u(2\\,;1\\,;-2)$. \\mot{determiner}{Déterminer} l’\\mot{ensemble}{ensemble} des points $M(x\\,;y\\,;z)$ tels que $\\vec u\\cdot\\overrightarrow{AM}=3$."
           ],
-          "but": "نكتب الجداء السلمي بالإحداثيات فنجد معادلة مستوى.",
+          "but": "نعبّر عن الجداء السلمي بالإحداثيات فنحصل مباشرة على معادلة ديكارتية لمستوى.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Écrire les coordonnées",
               "body": [
-                "$\\overrightarrow{AM}(x-1\\,;y\\,;z+1)$, donc $2(x-1)+y-2(z+1)=\\blank[p3]{3}$."
+                "Avec $\\overrightarrow{AM}(x-1\\,;y\\,;z+1)$, la relation devient :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2(x-1)+1\\times y-2(z+1)",
+                      "=",
+                      "\\blank[t24]{3}"
+                    ],
+                    [
+                      "",
+                      "2x+y-2z-4",
+                      "=",
+                      "3"
+                    ]
+                  ]
+                }
               ]
             },
             {
               "q": 0,
-              "titre": "Réduire",
               "body": [
+                "\\rouge{Fais bien passer la constante $3$ à gauche en changeant son signe : $-4-3=-7$.}",
                 {
                   "t": "resultat",
                   "parts": [
-                    "C’est le plan d’équation $2x+y-2z-\\blank[p4]{7}=0$."
+                    "C’est le plan d’équation $2x+y-2z\\,\\blank[t25]{-7}=0$, de vecteur normal $\\vec u$."
                   ]
                 }
               ]
             }
           ],
-          "rang": 102
+          "rang": 17
         }
       ]
     },
@@ -493,9 +785,15 @@
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Un drone vole au-dessus d’un toit incliné. Sa hauteur se mesure à angle droit avec le toit.",
+            "Une équation cartésienne indique aussitôt si un point appartient au plan ou non.",
+            "S’il est en dehors, comment mesurer sa \\textbf{distance} minimale au plan sans même calculer son projeté orthogonal ?"
+          ],
+          "rang": 18
+        },
+        {
+          "type": "idee",
+          "body": [
             {
               "t": "figure",
               "kind": "tikz",
@@ -505,33 +803,57 @@
               "alt": "M bouge dans le plan ; la projection de MA sur la direction normale reste HA",
               "legend": "Pourquoi n’importe quel $M$ ?"
             },
-            "On développe $\\overrightarrow{MA}\\cdot\\vec n$. Comme $M$ est dans $(P):ax+by+cz+d=0$, il ne reste que les coordonnées de $A$ :",
+            "Quel que soit $M$ dans le plan, la projection de $\\overrightarrow{MA}$ sur la normale donne toujours la hauteur $HA$."
+          ],
+          "rang": 19
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "Soit $(P):ax+by+cz+d=0$ un plan et $A(x_A\\,;y_A\\,;z_A)$ un point de l’espace.",
+            "La \\textbf{distance} du point $A$ au plan $(P)$ est donnée par :",
             {
               "t": "eq",
-              "text": "$d\\left(A\\,;(P)\\right)=\\dfrac{\\lvert ax_A+by_A+cz_A+d\\rvert}{\\blank[c10]{\\sqrt{a^2+b^2+c^2}}}$",
+              "text": "$d\\left(A\\,;(P)\\right)=\\dfrac{\\lvert ax_A+by_A+cz_A+d\\rvert}{\\blank[t26]{\\sqrt{a^2+b^2+c^2}}}$",
               "encadre": true
-            }
+            },
+            "En particulier, $A\\in(P)$ équivaut à $d\\left(A\\,;(P)\\right)=0$."
           ],
-          "rang": 9
+          "trous": {
+            "t26": {
+              "mode": "choix",
+              "choix": [
+                "\\sqrt{a^2+b^2+c^2+d^2}",
+                "a^2+b^2+c^2"
+              ],
+              "erreurs": {
+                "\\sqrt{a^2+b^2+c^2+d^2}": "La constante $d$ n’entre jamais dans la norme du vecteur normal $\\vec n(a\\,;b\\,;c)$.",
+                "a^2+b^2+c^2": "On divise par la norme $\\lVert\\vec n\\rVert$, donc avec une racine carrée."
+              }
+            }
+          },
+          "rang": 20
         },
         {
           "type": "application",
           "enonce": [
-            "Un toit est dans le plan $(P):2x-y+2z-6=0$. L’unité est le mètre.",
+            "Un toit appartient au plan $(P):2x-y+2z-6=0$, l’unité étant le mètre.",
             {
               "t": "ol",
               "items": [
                 "Un drone est en $A(1\\,;3\\,;8)$. \\mot{calculer}{Calculer} sa \\mot{distance}{distance} au toit.",
-                "Un câble est dans le plan $(P^{\\prime}):2x-y+2z+3=0$. À quelle distance du toit est ce plan ?"
+                "Un câble suit le plan $(P^{\\prime}):2x-y+2z+3=0$. \\mot{calculer}{Calculer} la distance entre $(P)$ et $(P^{\\prime})$."
               ]
             }
           ],
-          "but": "نعوض إحداثيات النقطة في المعادلة ثم نقسم على المنظم.",
+          "but": "نعوّض إحداثيات النقطة في المعادلة ونقسم على منظم المتجهة المنظمية.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Remplacer, puis diviser",
               "body": [
+                "\\rouge{Garde toujours la \\textbf{valeur absolue} au numérateur, et ne mets jamais la constante $-6$ sous la racine.}",
                 {
                   "t": "calc",
                   "rows": [
@@ -539,34 +861,29 @@
                       "",
                       "d\\left(A\\,;(P)\\right)",
                       "=",
-                      "\\dfrac{\\lvert2-3+16-6\\rvert}{\\sqrt{4+1+4}}"
+                      "\\dfrac{\\lvert2(1)-3+2(8)-6\\rvert}{\\sqrt{2^2+(-1)^2+2^2}}"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "\\dfrac9{\\blank[a10]{3}}"
+                      "\\dfrac9{\\blank[t27]{3}}"
                     ]
                   ]
                 },
                 {
                   "t": "resultat",
                   "parts": [
-                    "Le drone est à $3$ m du toit."
+                    "Le drone se trouve à $3$ m du toit."
                   ]
                 }
               ]
             },
             {
               "q": 2,
-              "titre": "Choisir un point facile",
               "body": [
-                "Les deux plans ont le même vecteur normal : ils sont \\blank[a11]{parallèles}. La distance est la même partout.",
-                {
-                  "t": "reflexe",
-                  "title": "Astuce",
-                  "text": "On prend le point de $(P)$ le plus simple : $x=y=0$ donne $K(0\\,;0\\,;3)$."
-                },
+                "Les deux plans partagent le même vecteur normal $\\vec n(2\\,;-1\\,;2)$ : ils sont \\blank[t28]{parallèles}.",
+                "\\bleu{Pour trouver un point facile de $(P)$, fixe $x=0$ et $y=0$ : $2z-6=0$ donne $K(0\\,;0\\,;3)$.}",
                 {
                   "t": "calc",
                   "rows": [
@@ -574,20 +891,79 @@
                       "",
                       "d\\left(K\\,;(P^{\\prime})\\right)",
                       "=",
-                      "\\dfrac{\\lvert0-0+6+3\\rvert}3"
+                      "\\dfrac{\\lvert0-0+2(3)+3\\rvert}3"
                     ]
                   ]
                 },
                 {
                   "t": "resultat",
                   "parts": [
-                    "Les deux plans sont à $\\blank[a12]{3}$ m."
+                    "La distance entre les deux plans vaut $\\blank[t29]{3}$ m."
                   ]
                 }
               ]
             }
           ],
-          "rang": 10
+          "rang": 21
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient le plan $(P):3x-4z+5=0$ et le point $B(2\\,;7\\,;-1)$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{calculer}{Calculer} la \\mot{distance}{distance} du point $B$ au plan $(P)$.",
+                "\\mot{determiner}{Déterminer} une \\mot{equation}{équation} du plan $(Q)$ parallèle à $(P)$ passant par $B$."
+              ]
+            }
+          ],
+          "but": "ننتبه لغياب $y$ في المعادلة أي أن معامله هو $0$، ثم نستعمل نفس المتجهة المنظمية للمستوى الموازي.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "\\rouge{La variable $y$ n’apparaît pas dans $(P)$ : son coefficient vaut $0$, donc $\\vec n\\,\\blank[t30]{(3\\,;0\\,;-4)}$.}",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "d\\left(B\\,;(P)\\right)",
+                      "=",
+                      "\\dfrac{\\lvert3(2)-4(-1)+5\\rvert}{\\sqrt{3^2+0^2+(-4)^2}}"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{15}{\\blank[t31]{5}}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$d\\left(B\\,;(P)\\right)=3$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Comme $(Q)\\parallel(P)$, ils ont le même vecteur normal : $(Q):3x-4z+d=0$.",
+                "En remplaçant par $B(2\\,;7\\,;-1)$, on a $3(2)-4(-1)+d=0$, soit $d=\\blank[t32]{-10}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$(Q):3x-4z-10=0$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 22
         }
       ]
     },
@@ -599,9 +975,15 @@
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Il faut souvent un vecteur orthogonal à deux autres. On sait en fabriquer un.",
+            "Jusqu’ici, un vecteur normal était donné dans l’énoncé ou lu sur une équation.",
+            "Comment fabriquer un vecteur \\textbf{orthogonal} à deux directions données, et en tirer des \\textbf{aires} et des \\textbf{distances} ?"
+          ],
+          "rang": 23
+        },
+        {
+          "type": "idee",
+          "body": [
             {
               "t": "figure",
               "kind": "tikz",
@@ -611,50 +993,104 @@
               "alt": "Le produit vectoriel sort du plan ; sa longueur suit l’aire du parallélogramme",
               "legend": "Où va $\\vec u\\wedge\\vec v$ ?"
             },
+            "Deux vecteurs non colinéaires engendrent un troisième vecteur perpendiculaire à leur plan, dont la longueur suit l’aire."
+          ],
+          "rang": 24
+        },
+        {
+          "type": "idee",
+          "title": "Définition",
+          "titleAr": "تعريف",
+          "body": [
+            "Dans l’espace orienté, le bonhomme d’Ampère fixe le sens : debout le long du troisième vecteur et regardant $\\vec u$, il voit $\\vec v$ à sa \\blank[t33]{gauche}.",
+            "Le \\textbf{\\terme{produit_vectoriel}{produit vectoriel}} $\\vec u\\wedge\\vec v$ est nul si $\\vec u$ et $\\vec v$ sont \\blank[t34]{colinéaires}. Sinon, il est défini par :",
             {
               "t": "lignes",
               "items": [
                 {
                   "label": "Direction",
-                  "text": "$\\vec u\\wedge\\vec v$ est \\blank[c11]{orthogonal} à $\\vec u$ et à $\\vec v$"
+                  "text": "$\\vec u\\wedge\\vec v$ est perpendiculaire à $\\vec u$ et à $\\vec v$"
                 },
                 {
                   "label": "Sens",
-                  "text": "la base $(\\vec u\\,;\\vec v\\,;\\vec u\\wedge\\vec v)$ est \\blank[c12]{directe}"
+                  "text": "la base $(\\vec u\\,;\\vec v\\,;\\vec u\\wedge\\vec v)$ est une \\terme{base_directe}{base directe}"
                 },
                 {
-                  "label": "Longueur",
-                  "text": "$\\lVert\\vec u\\wedge\\vec v\\rVert=\\lVert\\vec u\\rVert\\times\\lVert\\vec v\\rVert\\times\\blank[c13]{\\sin\\theta}$"
-                },
-                {
-                  "label": "Produit nul",
-                  "text": "$\\vec u\\wedge\\vec v=\\vec0$ si $\\vec u$ et $\\vec v$ sont \\blank[c14]{colinéaires}"
+                  "label": "Norme",
+                  "text": "$\\lVert\\vec u\\wedge\\vec v\\rVert=\\lVert\\vec u\\rVert\\times\\lVert\\vec v\\rVert\\times\\blank[t35]{\\sin\\theta}$",
+                  "encadre": true
                 }
               ]
             }
           ],
-          "rang": 11
+          "trous": {
+            "t33": {
+              "mode": "choix",
+              "choix": [
+                "droite",
+                "face"
+              ],
+              "erreurs": {
+                "droite": "Dans une base directe, le bonhomme d’Ampère voit toujours le second vecteur à sa gauche.",
+                "face": "Il regarde le premier vecteur $\\vec u$, et le second $\\vec v$ se situe à sa gauche."
+              }
+            },
+            "t35": {
+              "mode": "choix",
+              "choix": [
+                "\\cos\\theta",
+                "\\lvert\\cos\\theta\\rvert"
+              ],
+              "erreurs": {
+                "\\cos\\theta": "Le cosinus donne le produit scalaire ; pour l’aire du parallélogramme, on utilise $\\sin\\theta$.",
+                "\\lvert\\cos\\theta\\rvert": "La hauteur d’un parallélogramme fait intervenir $\\sin\\theta$ (positif car $\\theta\\in[0\\,;\\pi]$)."
+              }
+            }
+          },
+          "rang": 25
         },
         {
           "type": "idee",
-          "title": "Orientation et règles de calcul",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
-            "Le bonhomme d’Ampère donne le sens : ses pieds sont à l’origine et sa tête est au bout de $\\vec u\\wedge\\vec v$. S’il regarde $\\vec u$, il voit $\\vec v$ à sa \\blank[p5]{gauche}.",
+            "Le produit vectoriel est \\textbf{antisymétrique} et \\textbf{bilinéaire} :",
             {
-              "t": "ul",
+              "t": "lignes",
               "items": [
-                "Échanger les vecteurs change le signe : $\\vec v\\wedge\\vec u=\\blank[p6]{-(\\vec u\\wedge\\vec v)}$ ;",
-                "$\\vec u\\wedge(\\vec v+\\vec w)=\\vec u\\wedge\\vec v+\\vec u\\wedge\\vec w$ ;",
-                "$(k\\vec u)\\wedge\\vec v=k\\,(\\vec u\\wedge\\vec v)$, pour tout réel $k$."
+                {
+                  "label": "Antisymétrie",
+                  "text": "$\\vec v\\wedge\\vec u=\\blank[t36]{-(\\vec u\\wedge\\vec v)}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Colinéarité",
+                  "text": "$\\vec u$ et $\\vec v$ colinéaires $\\iff\\vec u\\wedge\\vec v=\\blank[t37]{\\vec0}$"
+                },
+                {
+                  "label": "Bilinéarité",
+                  "text": "$(k\\vec u)\\wedge\\vec v=k(\\vec u\\wedge\\vec v)$ et $\\vec u\\wedge(\\vec v+\\vec w)=\\vec u\\wedge\\vec v+\\vec u\\wedge\\vec w$"
+                }
               ]
             }
           ],
-          "rang": 103
+          "trous": {
+            "t36": {
+              "mode": "choix",
+              "choix": [
+                "\\vec u\\wedge\\vec v",
+                "\\vec0"
+              ],
+              "erreurs": {
+                "\\vec u\\wedge\\vec v": "Contrairement au produit scalaire, échanger les deux vecteurs inverse le sens du résultat.",
+                "\\vec0": "C’est $\\vec u\\wedge\\vec u$ qui vaut $\\vec0$."
+              }
+            }
+          },
+          "rang": 26
         },
         {
           "type": "idee",
-          "title": "Coordonnées du produit vectoriel",
-          "titleAr": "إحداثيات الجداء المتجهي",
           "body": [
             {
               "t": "figure",
@@ -665,49 +1101,81 @@
               "alt": "On recopie les deux premières lignes sous les colonnes, puis trois croix donnent les trois coordonnées",
               "legend": "Et si l’on croisait ?"
             },
-            "Les trois croix donnent, dans l’ordre :",
-            {
-              "t": "eq",
-              "text": "$\\vec u\\wedge\\vec v\\,(yz^{\\prime}-zy^{\\prime}\\,;\\;\\blank[c15]{zx^{\\prime}-xz^{\\prime}}\\,;\\;xy^{\\prime}-yx^{\\prime})$",
-              "encadre": true
-            },
-            {
-              "t": "reflexe",
-              "title": "Astuce",
-              "text": "On vérifie avec $\\vec u\\cdot(\\vec u\\wedge\\vec v)=0$. Ici : $1\\times(-3)+2\\times6+3\\times(-3)=0$."
-            }
+            "En recopiant les lignes $x$ et $y$ en dessous, trois produits en croix livrent les trois coordonnées sans hésiter."
           ],
-          "rang": 12
+          "rang": 27
         },
         {
           "type": "idee",
-          "title": "Applications du produit vectoriel",
-          "titleAr": "استعمالاته",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
+            "Dans une base orthonormée directe, avec $\\vec u(x\\,;y\\,;z)$ et $\\vec v(x^{\\prime}\\,;y^{\\prime}\\,;z^{\\prime})$ :",
+            {
+              "t": "eq",
+              "text": "$\\vec u\\wedge\\vec v\\,\\left(yz^{\\prime}-zy^{\\prime}\\,;\\;\\blank[t38]{zx^{\\prime}-xz^{\\prime}}\\,;\\;xy^{\\prime}-yx^{\\prime}\\right)$",
+              "encadre": true
+            },
+            "On contrôle aussitôt son résultat en vérifiant que $\\vec u\\cdot(\\vec u\\wedge\\vec v)=0$."
+          ],
+          "trous": {
+            "t38": {
+              "mode": "choix",
+              "choix": [
+                "xz^{\\prime}-zx^{\\prime}",
+                "yx^{\\prime}-xy^{\\prime}"
+              ],
+              "erreurs": {
+                "xz^{\\prime}-zx^{\\prime}": "Piège classique sur la deuxième coordonnée : le signe moins inverse l’ordre en $zx^{\\prime}-xz^{\\prime}$.",
+                "yx^{\\prime}-xy^{\\prime}": "La deuxième coordonnée combine $z$ et $x$, pas $y$ et $x$."
+              }
+            }
+          },
+          "rang": 28
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "Pour trois points $A$, $B$ et $C$ de l’espace :",
             {
               "t": "lignes",
               "items": [
                 {
                   "label": "Aire d’un parallélogramme",
-                  "text": "$\\lVert\\overrightarrow{AB}\\wedge\\overrightarrow{AD}\\rVert$"
+                  "text": "$\\mathcal A_{ABCD}=\\lVert\\overrightarrow{AB}\\wedge\\overrightarrow{AD}\\rVert$"
                 },
                 {
                   "label": "Aire d’un triangle",
-                  "text": "$\\blank[c16]{\\dfrac12}\\,\\lVert\\overrightarrow{AB}\\wedge\\overrightarrow{AC}\\rVert$",
+                  "text": "$\\mathcal A_{ABC}=\\blank[t39]{\\dfrac12}\\,\\lVert\\overrightarrow{AB}\\wedge\\overrightarrow{AC}\\rVert$",
                   "encadre": true
                 },
                 {
                   "label": "Points non alignés",
-                  "text": "$\\overrightarrow{AB}\\wedge\\overrightarrow{AC}\\;\\blank[c17]{\\neq\\vec0}$"
+                  "text": "$\\overrightarrow{AB}\\wedge\\overrightarrow{AC}\\;\\blank[t40]{\\neq\\vec0}$"
                 },
                 {
                   "label": "Plan $(ABC)$",
-                  "text": "$\\overrightarrow{AB}\\wedge\\overrightarrow{AC}$ est un vecteur \\blank[c18]{normal}"
+                  "text": "$\\overrightarrow{AB}\\wedge\\overrightarrow{AC}$ est un vecteur \\blank[t41]{normal} au plan $(ABC)$"
                 }
               ]
             }
           ],
-          "rang": 13
+          "trous": {
+            "t39": {
+              "mode": "choix",
+              "choix": [
+                "1",
+                "\\dfrac13"
+              ],
+              "erreurs": {
+                "1": "$\\lVert\\overrightarrow{AB}\\wedge\\overrightarrow{AC}\\rVert$ donne l’aire du parallélogramme, soit le double du triangle.",
+                "\\dfrac13": "Un triangle est la moitié d’un parallélogramme : le facteur est $\\dfrac12$."
+              }
+            }
+          },
+          "rang": 29
         },
         {
           "type": "application",
@@ -722,13 +1190,13 @@
               ]
             }
           ],
-          "but": "حساب واحد يجيب عن الأسئلة الثلاثة.",
+          "but": "حساب الجداء المتجهي مرة واحدة يجيب عن الأسئلة الثلاثة.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Faire les trois croix",
               "body": [
-                "$\\overrightarrow{AB}(-1\\,;2\\,;-2)$ et $\\overrightarrow{AC}\\,\\blank[a13]{(-2\\,;0\\,;3)}$ :",
+                "On a $\\overrightarrow{AB}(-1\\,;2\\,;-2)$ et $\\overrightarrow{AC}\\,\\blank[t42]{(-2\\,;0\\,;3)}$.",
+                "\\rouge{Soigne particulièrement le signe de la deuxième coordonnée : $(-2)(-2)-(-1)(3)=4+3$.}",
                 {
                   "t": "calc",
                   "rows": [
@@ -742,7 +1210,7 @@
                       "",
                       "(-2)\\times(-2)-(-1)\\times3",
                       "=",
-                      "\\blank[a14]{7}"
+                      "\\blank[t43]{7}"
                     ],
                     [
                       "",
@@ -752,6 +1220,7 @@
                     ]
                   ]
                 },
+                "\\bleu{Contrôle d’orthogonalité : $(-1)(6)+2(7)+(-2)(4)=-6+14-8=0$.}",
                 {
                   "t": "resultat",
                   "parts": [
@@ -762,7 +1231,6 @@
             },
             {
               "q": 2,
-              "titre": "Prendre la moitié de la norme",
               "body": [
                 {
                   "t": "calc",
@@ -778,31 +1246,30 @@
                 {
                   "t": "resultat",
                   "parts": [
-                    "$\\mathcal A_{ABC}=\\blank[a15]{\\dfrac{\\sqrt{101}}2}$"
+                    "$\\mathcal A_{ABC}=\\blank[t44]{\\dfrac{\\sqrt{101}}2}$"
                   ]
                 }
               ]
             },
             {
               "q": 3,
-              "titre": "Réutiliser le vecteur",
               "body": [
-                "Il est \\mot{normal}{normal} au plan : $6x+7y+4z+d=0$. Avec $A$ : $12-7+d=0$.",
+                "Le vecteur $(6\\,;7\\,;4)$ est \\mot{normal}{normal} à $(ABC)$ : $6x+7y+4z+d=0$.",
+                "Avec $A(2\\,;-1\\,;0)$ : $12-7+0+d=0$, donc $d=-5$.",
+                "\\bleu{Contrôle sur $C(0\\,;-1\\,;3)$ : $0-7+12-5=0$.}",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$(ABC):6x+7y+4z\\;\\blank[a16]{-5}=0$"
+                    "$(ABC):6x+7y+4z\\;\\blank[t45]{-5}=0$"
                   ]
                 }
               ]
             }
           ],
-          "rang": 14
+          "rang": 30
         },
         {
           "type": "idee",
-          "title": "Distance d’un point à une droite",
-          "titleAr": "المسافة بين نقطة ومستقيم",
           "body": [
             {
               "t": "figure",
@@ -813,34 +1280,57 @@
               "alt": "On coupe un triangle du parallélogramme et on le glisse : on obtient un rectangle de même aire",
               "legend": "D’où vient cette formule ?"
             },
-            "$(D)$ passe par $A$ et elle est dirigée par $\\vec u$ :",
+            "En divisant l’aire du parallélogramme par sa base $\\lVert\\vec u\\rVert$, on retrouve directement la hauteur $d$."
+          ],
+          "rang": 31
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "Soit $(D)$ la droite passant par $A$ et dirigée par le vecteur non nul $\\vec u$.",
+            "La \\textbf{distance} d’un point $M$ à la droite $(D)$ vaut :",
             {
               "t": "eq",
-              "text": "$d\\left(M\\,;(D)\\right)=\\dfrac{\\blank[c19]{\\lVert\\overrightarrow{AM}\\wedge\\vec u\\rVert}}{\\lVert\\vec u\\rVert}$",
+              "text": "$d\\left(M\\,;(D)\\right)=\\dfrac{\\blank[t46]{\\lVert\\overrightarrow{AM}\\wedge\\vec u\\rVert}}{\\lVert\\vec u\\rVert}$",
               "encadre": true
             }
           ],
-          "rang": 15
+          "trous": {
+            "t46": {
+              "mode": "choix",
+              "choix": [
+                "\\lvert\\overrightarrow{AM}\\cdot\\vec u\\rvert",
+                "\\overrightarrow{AM}\\wedge\\vec u"
+              ],
+              "erreurs": {
+                "\\lvert\\overrightarrow{AM}\\cdot\\vec u\\rvert": "Le produit scalaire donne la projection sur la droite, pas la hauteur perpendiculaire.",
+                "\\overrightarrow{AM}\\wedge\\vec u": "Une distance est un réel positif : il faut prendre la norme du produit vectoriel."
+              }
+            }
+          },
+          "rang": 32
         },
         {
           "type": "application",
           "enonce": [
-            "La droite $(D)$ passe par $A(1\\,;1\\,;-2)$ et elle est dirigée par $\\vec u(2\\,;-1\\,;2)$. \\mot{calculer}{Calculer} la \\mot{distance}{distance} de $M(3\\,;0\\,;-1)$ à $(D)$."
+            "La droite $(D)$ passe par $A(1\\,;1\\,;-2)$ et est dirigée par $\\vec u(2\\,;-1\\,;2)$. \\mot{calculer}{Calculer} la \\mot{distance}{distance} de $M(3\\,;0\\,;-1)$ à $(D)$."
           ],
-          "but": "نحسب المساحة ثم نقسمها على طول القاعدة.",
+          "but": "نحسب منظم الجداء المتجهي ثم نقسمه على منظم المتجهة الموجهة.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Calculer l’aire",
               "body": [
-                "$\\overrightarrow{AM}(2\\,;-1\\,;1)$, donc $\\overrightarrow{AM}\\wedge\\vec u\\,\\blank[a17]{(-1\\,;-2\\,;0)}$. L’aire vaut $\\sqrt5$."
+                "On a $\\overrightarrow{AM}(2\\,;-1\\,;1)$, d’où $\\overrightarrow{AM}\\wedge\\vec u\\,\\blank[t47]{(-1\\,;-2\\,;0)}$.",
+                "Sa norme vaut $\\lVert\\overrightarrow{AM}\\wedge\\vec u\\rVert=\\sqrt{(-1)^2+(-2)^2+0^2}=\\sqrt5$."
               ]
             },
             {
               "q": 0,
-              "titre": "Diviser par la base",
               "body": [
-                "$\\lVert\\vec u\\rVert=\\sqrt{4+1+4}=\\blank[a18]{3}$.",
+                "\\rouge{On divise toujours par la norme du \\textbf{vecteur directeur} $\\vec u$, jamais par $AM$.}",
+                "Or $\\lVert\\vec u\\rVert=\\sqrt{4+1+4}=\\blank[t48]{3}$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -850,7 +1340,7 @@
               ]
             }
           ],
-          "rang": 16
+          "rang": 33
         }
       ]
     },
@@ -862,25 +1352,62 @@
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Un point part de $A$ et avance toujours de $\\vec u(\\alpha\\,;\\beta\\,;\\gamma)$. Le nombre $t$ dit où il en est :",
-            {
-              "t": "eq",
-              "text": "$\\begin{cases}x=x_A+\\alpha t\\\\y=\\blank[c20]{y_A+\\beta t}\\\\z=z_A+\\gamma t\\end{cases}\\quad(t\\in\\mathbb R)$",
-              "encadre": true
-            },
-            "Une valeur de $t$ donne \\blank[c21]{un seul point}."
+            "Dans l’espace, une seule équation cartésienne définit un plan, jamais une droite.",
+            "Comment décrire une droite avec un \\textbf{paramètre} $t$, puis trouver où elle perce un plan ?"
           ],
-          "rang": 17
+          "rang": 34
         },
         {
           "type": "idee",
-          "title": "Droite orthogonale à un plan",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
-            "La droite qui passe par $A$ et qui est orthogonale au plan $(P):ax+by+cz+d=0$ est dirigée par le vecteur \\blank[p7]{normal} $\\vec n(a\\,;b\\,;c)$."
+            "La droite $(D)$ passant par $A(x_A\\,;y_A\\,;z_A)$ et dirigée par $\\vec u(\\alpha\\,;\\beta\\,;\\gamma)\\neq\\vec0$ admet pour \\textbf{\\terme{rep_param}{représentation paramétrique}} :",
+            {
+              "t": "eq",
+              "text": "$\\begin{cases}x=x_A+\\alpha t\\\\y=\\blank[t49]{y_A+\\beta t}\\\\z=z_A+\\gamma t\\end{cases}\\quad(t\\in\\mathbb R)$",
+              "encadre": true
+            },
+            "À chaque réel $t$ correspond un \\textbf{unique} point de la droite."
           ],
-          "rang": 104
+          "rang": 35
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "La droite passant par $A$ et \\textbf{orthogonale au plan} $(P):ax+by+cz+d=0$ est dirigée par le vecteur \\blank[t50]{normal} $\\vec n(a\\,;b\\,;c)$.",
+            "Plus généralement, pour une droite $(D)$ de vecteur directeur $\\vec u$ et un plan $(P)$ de normale $\\vec n$ :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Droite sécante au plan",
+                  "text": "$\\vec u\\cdot\\vec n\\neq0$ (un unique point d’intersection)"
+                },
+                {
+                  "label": "Droite parallèle au plan",
+                  "text": "$\\vec u\\cdot\\vec n=\\blank[t51]{0}$"
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "t50": {
+              "mode": "choix",
+              "choix": [
+                "nul",
+                "directeur"
+              ],
+              "erreurs": {
+                "nul": "Une droite doit toujours être dirigée par un vecteur non nul.",
+                "directeur": "La direction perpendiculaire au plan est précisément son vecteur normal $\\vec n(a\\,;b\\,;c)$."
+              }
+            }
+          },
+          "rang": 36
         },
         {
           "type": "application",
@@ -890,28 +1417,45 @@
               "t": "ol",
               "items": [
                 "\\mot{determiner}{Déterminer} une \\mot{parametrique}{représentation paramétrique} de la droite $(D)$ passant par $A$ et orthogonale à $(P)$.",
-                "\\mot{deduire}{En déduire} le point $H$ où $(D)$ coupe $(P)$."
+                "\\mot{deduire}{En déduire} les coordonnées du \\mot{projete}{projeté orthogonal} $H$ de $A$ sur $(P)$."
               ]
             }
           ],
-          "but": "المتجهة المنظمية للمستوى هي متجهة موجهة للمستقيم.",
+          "but": "المتجهة المنظمية للمستوى توجّه المستقيم، ثم نعوض في معادلة المستوى لإيجاد $t$.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Lire le vecteur normal",
               "body": [
-                "$\\vec n(2\\,;-1\\,;1)$ dirige $(D)$ :",
+                "Le vecteur normal $\\vec n(2\\,;-1\\,;1)$ dirige $(D)$, qui passe par $A(3\\,;1\\,;2)$ :",
                 {
                   "t": "eq",
-                  "text": "$\\begin{cases}x=3+2t\\\\y=\\blank[p8]{1-t}\\\\z=2+t\\end{cases}\\quad(t\\in\\mathbb R)$"
+                  "text": "$\\begin{cases}x=3+2t\\\\y=\\blank[t52]{1-t}\\\\z=2+t\\end{cases}\\quad(t\\in\\mathbb R)$"
                 }
               ]
             },
             {
               "q": 2,
-              "titre": "Remplacer dans l’équation du plan",
               "body": [
-                "$2(3+2t)-(1-t)+(2+t)-1=6+6t=0$, donc $t=\\blank[p9]{-1}$.",
+                "En remplaçant dans l’équation de $(P)$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "2(3+2t)-(1-t)+(2+t)-1",
+                      "=",
+                      "0"
+                    ],
+                    [
+                      "",
+                      "6+6t",
+                      "=",
+                      "0"
+                    ]
+                  ]
+                },
+                "On obtient $t=\\blank[t53]{-1}$, puis on remplace dans le système de $(D)$.",
+                "\\bleu{Contrôle : $2(1)-2+1-1=0$, donc $H$ appartient bien à $(P)$.}",
                 {
                   "t": "resultat",
                   "parts": [
@@ -921,12 +1465,10 @@
               ]
             }
           ],
-          "rang": 105
+          "rang": 37
         },
         {
           "type": "idee",
-          "title": "Intersection de deux plans",
-          "titleAr": "تقاطع مستويين",
           "body": [
             {
               "t": "figure",
@@ -937,61 +1479,64 @@
               "alt": "La droite commune à deux plans est orthogonale à leurs deux vecteurs normaux",
               "legend": "Quelle direction commune ?"
             },
-            {
-              "t": "ol",
-              "items": [
-                "On calcule $\\vec u=\\blank[c22]{\\vec n\\wedge\\vec n^{\\,\\prime}}$.",
-                "On cherche un point commun, en fixant une coordonnée.",
-                "On écrit la représentation paramétrique."
-              ]
-            }
+            "La droite commune appartient aux deux plans : elle est donc perpendiculaire à leurs deux vecteurs normaux."
           ],
-          "rang": 18
+          "rang": 38
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "Si deux plans $(P)$ et $(Q)$ sont \\textbf{sécants}, leur droite d’intersection $(D)$ est dirigée par :",
+            {
+              "t": "eq",
+              "text": "$\\vec u=\\blank[t54]{\\vec n\\wedge\\vec n^{\\,\\prime}}$",
+              "encadre": true
+            },
+            "En fixant une coordonnée (souvent $x=0$ ou $z=0$), on trouve un point commun et on écrit la représentation paramétrique."
+          ],
+          "rang": 39
         },
         {
           "type": "application",
           "enonce": [
-            "Soient $(P):x+2y+z-1=0$ et $(Q):6x+7y+4z-5=0$. \\mot{determiner}{Déterminer} une \\mot{parametrique}{représentation paramétrique} de leur intersection."
+            "Soient $(P):x+2y+z-1=0$ et $(Q):6x+7y+4z-5=0$. \\mot{determiner}{Déterminer} une \\mot{parametrique}{représentation paramétrique} de la droite $(P)\\cap(Q)$."
           ],
-          "but": "نجد متجهة موجهة، ثم نقطة مشتركة.",
+          "but": "نحدد متجهة موجهة بالجداء المتجهي، ثم نبحث عن نقطة مشتركة بتثبيت أحد الإحداثيات.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Trouver la direction",
               "body": [
-                "$\\vec n(1\\,;2\\,;1)$ et $\\vec n^{\\,\\prime}(6\\,;7\\,;4)$ donnent $\\vec u\\,\\blank[a19]{(1\\,;2\\,;-5)}\\neq\\vec0$. Les plans sont \\mot{secants}{sécants}."
+                "Les normales $\\vec n(1\\,;2\\,;1)$ et $\\vec n^{\\,\\prime}(6\\,;7\\,;4)$ donnent $\\vec u=\\vec n\\wedge\\vec n^{\\,\\prime}\\,\\blank[t55]{(1\\,;2\\,;-5)}\\neq\\vec0$.",
+                "Les deux plans sont donc \\mot{secants}{sécants} selon une droite dirigée par $\\vec u$."
               ]
             },
             {
               "q": 0,
-              "titre": "Trouver un point",
               "body": [
-                {
-                  "t": "reflexe",
-                  "title": "Astuce",
-                  "text": "On choisit $x=0$ : il reste un petit système."
-                },
+                "En posant $x=0$, il reste un petit système de deux équations :",
                 {
                   "t": "eq",
                   "text": "$\\begin{cases}2y+z=1\\\\7y+4z=5\\end{cases}$"
                 },
-                "On trouve $y=\\blank[a20]{-1}$ et $z=3$."
+                "On résout : $y=\\blank[t56]{-1}$ et $z=3$, soit le point commun $A(0\\,;-1\\,;3)$."
               ]
             },
             {
               "q": 0,
-              "titre": "Conclure",
               "body": [
+                "\\bleu{Contrôle : $A(0\\,;-1\\,;3)$ vérifie $0-2+3-1=0$ et $0-7+12-5=0$.}",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$\\begin{cases}x=t\\\\y=-1+2t\\\\z=\\blank[a21]{3-5t}\\end{cases}\\quad(t\\in\\mathbb R)$"
+                    "$\\begin{cases}x=t\\\\y=-1+2t\\\\z=\\blank[t57]{3-5t}\\end{cases}\\quad(t\\in\\mathbb R)$"
                   ]
                 }
               ]
             }
           ],
-          "rang": 19
+          "rang": 40
         }
       ]
     },
@@ -1003,9 +1548,15 @@
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Ton téléphone mesure sa distance à un satellite GPS. Vu du satellite, il est quelque part sur une sphère.",
+            "Les plans et les droites s’écrivent à l’aide d’équations du premier degré en $x$, $y$ et $z$.",
+            "Quelle équation obtient-on lorsqu’on impose une \\textbf{distance constante} à un centre $\\Omega$, et comment reconnaître une \\textbf{sphère} ?"
+          ],
+          "rang": 41
+        },
+        {
+          "type": "idee",
+          "body": [
             {
               "t": "figure",
               "kind": "tikz",
@@ -1015,50 +1566,81 @@
               "alt": "M garde la même distance à Ω : tous les points obtenus forment une sphère",
               "legend": "Quels points à distance $R$ ?"
             },
-            "Pour la sphère de centre $\\Omega(a\\,;b\\,;c)$ et de rayon $R$, on écrit $\\Omega M^2=R^2$ :",
-            {
-              "t": "eq",
-              "text": "$\\blank[c23]{(x-a)^2+(y-b)^2+(z-c)^2}=R^2$",
-              "encadre": true
-            }
+            "En faisant tourner $M$ dans toutes les directions à distance $R$ de $\\Omega$, on trace la sphère."
           ],
-          "rang": 20
+          "rang": 42
         },
         {
           "type": "idee",
-          "title": "Centre et rayon à partir de l’équation développée",
-          "titleAr": "المعادلة المنشورة",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
-            "On regroupe chaque variable et on complète les carrés : $x^2-2ax=(x-a)^2-a^2$. On arrive à :",
+            "La \\textbf{\\terme{sphere}{sphère}} $(S)$ de centre $\\Omega(a\\,;b\\,;c)$ et de rayon $R>0$ est définie par $\\Omega M=R$, soit :",
             {
               "t": "eq",
-              "text": "$(x-a)^2+(y-b)^2+(z-c)^2=k$"
+              "text": "$\\blank[t58]{(x-a)^2+(y-b)^2+(z-c)^2}=R^2$",
+              "encadre": true
+            }
+          ],
+          "trous": {
+            "t58": {
+              "mode": "choix",
+              "choix": [
+                "(x+a)^2+(y+b)^2+(z+c)^2",
+                "x^2+y^2+z^2"
+              ],
+              "erreurs": {
+                "(x+a)^2+(y+b)^2+(z+c)^2": "Vérifie les signes : la distance $\\Omega M$ fait apparaître $(x-a)$, $(y-b)$ et $(z-c)$.",
+                "x^2+y^2+z^2": "Cette forme ne vaut que si le centre est l’origine $O(0\\,;0\\,;0)$."
+              }
+            }
+          },
+          "rang": 43
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "Pour étudier $x^2+y^2+z^2+ax+by+cz+d=0$, on complète les carrés afin d’obtenir :",
+            {
+              "t": "eq",
+              "text": "$\\left(x+\\dfrac a2\\right)^2+\\left(y+\\dfrac b2\\right)^2+\\left(z+\\dfrac c2\\right)^2=k$"
             },
-            "Le nombre $k$ décide :",
+            "La nature de l’ensemble dépend uniquement du signe du réel $k$ :",
             {
               "t": "lignes",
               "items": [
                 {
                   "label": "$k>0$",
-                  "text": "sphère de rayon $\\blank[c24]{\\sqrt k}$"
+                  "text": "sphère de centre $\\Omega\\left(-\\dfrac a2\\,;-\\dfrac b2\\,;-\\dfrac c2\\right)$ et de rayon $\\blank[t59]{\\sqrt k}$",
+                  "encadre": true
                 },
                 {
                   "label": "$k=0$",
-                  "text": "un seul \\blank[c25]{point}"
+                  "text": "un unique \\blank[t60]{singleton} $\\{\\Omega\\}$"
                 },
                 {
                   "label": "$k\\lt0$",
-                  "text": "aucun point"
+                  "text": "l’ensemble \\blank[t61]{vide} $\\varnothing$"
                 }
               ]
-            },
-            {
-              "t": "reflexe",
-              "title": "Astuce",
-              "text": "Le centre se lit de tête : on divise par $-2$ les coefficients de $x$, $y$ et $z$."
             }
           ],
-          "rang": 21
+          "trous": {
+            "t59": {
+              "mode": "choix",
+              "choix": [
+                "k",
+                "k^2"
+              ],
+              "erreurs": {
+                "k": "Le membre de droite vaut $R^2$, donc le rayon est $\\sqrt k$.",
+                "k^2": "Il faut prendre la racine carrée de $k$, pas son carré."
+              }
+            }
+          },
+          "rang": 44
         },
         {
           "type": "application",
@@ -1069,18 +1651,17 @@
               "text": "$x^2+y^2+z^2-2x+4y-6z+5=0$"
             }
           ],
-          "but": "نكمل المربعات فيظهر المركز والشعاع.",
+          "but": "نكمل المربعات فيظهر المركز والشعاع مباشرة.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Lire le centre",
               "body": [
-                "On divise $-2$, $4$ et $-6$ par $-2$ : $\\Omega\\,\\blank[a22]{(1\\,;-2\\,;3)}$."
+                "\\rouge{Divise par $-2$ les coefficients de $x$, $y$ et $z$ sans oublier le changement de signe.}",
+                "On obtient aussitôt le centre $\\Omega\\,\\blank[t62]{(1\\,;-2\\,;3)}$."
               ]
             },
             {
               "q": 0,
-              "titre": "Compléter les carrés",
               "body": [
                 {
                   "t": "calc",
@@ -1089,21 +1670,22 @@
                       "",
                       "(x-1)^2+(y+2)^2+(z-3)^2",
                       "=",
-                      "1+4+9-5"
+                      "1^2+(-2)^2+3^2-5"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "\\blank[a23]{9}"
+                      "\\blank[t63]{9}"
                     ]
                   ]
                 },
+                "\\rouge{Le nombre $9$ est $R^2$ : pense bien à prendre la \\textbf{racine carrée} pour obtenir $R$.}",
                 {
                   "t": "resultat",
                   "parts": [
                     "Centre $\\Omega(1\\,;-2\\,;3)$",
-                    "rayon $3$"
+                    "rayon $R=3$"
                   ],
                   "mots": [
                     "et"
@@ -1112,12 +1694,70 @@
               ]
             }
           ],
-          "rang": 22
+          "rang": 45
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "\\mot{determiner}{Déterminer} la nature de l’\\mot{ensemble}{ensemble} des points $M(x\\,;y\\,;z)$ dans chaque cas :",
+            {
+              "t": "ol",
+              "items": [
+                "$x^2+y^2+z^2-4x+2y+6z+14=0$",
+                "$x^2+y^2+z^2-4x+2y+6z+18=0$"
+              ]
+            }
+          ],
+          "but": "نكمل المربعات ونراقب إشارة العدد $k$ في الطرف الثاني.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "Les trois carrés commencent par $(x-2)^2+(y+1)^2+(z+3)^2$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "(x-2)^2+(y+1)^2+(z+3)^2",
+                      "=",
+                      "4+1+9-14"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\blank[t64]{0}"
+                    ]
+                  ]
+                },
+                "Une somme de carrés est nulle seulement quand chaque carré s’annule.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "L’ensemble se réduit au seul point $\\Omega(2\\,;-1\\,;-3)$."
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "De même, $(x-2)^2+(y+1)^2+(z+3)^2=14-18=\\blank[t65]{-4}$.",
+                "\\rouge{Une somme de trois carrés est toujours \\textbf{positive} ou nulle : aucune solution n’existe.}",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "L’ensemble est vide ($\\varnothing$)."
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 46
         },
         {
           "type": "idee",
-          "title": "Sphère de diamètre $[AB]$",
-          "titleAr": "فلكة أحد أقطارها معلوم",
           "body": [
             {
               "t": "figure",
@@ -1128,29 +1768,39 @@
               "alt": "Les diagonales AB et MM′ sont égales et ont le même milieu : le quadrilatère est un rectangle",
               "legend": "Pourquoi un angle droit ?"
             },
-            "La sphère de diamètre $[AB]$ est l’ensemble des points $M$ tels que :",
+            "Quel que soit $M$ sur la sphère de diamètre $[AB]$, le triangle $AMB$ est toujours rectangle en $M$."
+          ],
+          "rang": 47
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "La sphère de \\textbf{diamètre} $[AB]$ est l’ensemble des points $M$ tels que :",
             {
               "t": "eq",
-              "text": "$\\blank[c26]{\\overrightarrow{MA}\\cdot\\overrightarrow{MB}=0}$",
+              "text": "$\\blank[t66]{\\overrightarrow{MA}\\cdot\\overrightarrow{MB}=0}$",
               "encadre": true
-            }
+            },
+            "Son centre est le \\textbf{milieu} de $[AB]$ et son rayon vaut $R=\\dfrac{AB}2$."
           ],
-          "rang": 23
+          "rang": 48
         },
         {
           "type": "application",
           "enonce": [
             "Soient $A(0\\,;1\\,;2)$ et $B(4\\,;3\\,;0)$. \\mot{determiner}{Déterminer} une \\mot{equation}{équation} de la \\mot{sphere}{sphère} de diamètre $[AB]$, puis son \\mot{rayon}{rayon}."
           ],
-          "but": "نكتب أن الجداء السلمي منعدم.",
+          "but": "نكتب العلاقة $\\overrightarrow{MA}\\cdot\\overrightarrow{MB}=0$ ثم نحسب نصف طول القطر.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Écrire le produit nul",
               "body": [
+                "On écrit $\\overrightarrow{MA}(-x\\,;1-y\\,;2-z)$ et $\\overrightarrow{MB}(4-x\\,;3-y\\,;-z)$.",
                 {
                   "t": "eq",
-                  "text": "$x(x-4)+(y-1)(\\blank[a24]{y-3})+(z-2)z=0$"
+                  "text": "$x(x-4)+(y-1)(\\blank[t67]{y-3})+(z-2)z=0$"
                 },
                 {
                   "t": "resultat",
@@ -1162,7 +1812,6 @@
             },
             {
               "q": 0,
-              "titre": "Prendre la moitié du diamètre",
               "body": [
                 {
                   "t": "calc",
@@ -1175,30 +1824,95 @@
                     ]
                   ]
                 },
+                "\\bleu{Contrôle avec le milieu $\\Omega(2\\,;2\\,;1)$ : $2^2+2^2+1^2-3=6=R^2$.}",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$R=\\blank[a25]{\\sqrt6}$"
+                    "$R=\\blank[t68]{\\sqrt6}$"
                   ]
                 }
               ]
             }
           ],
-          "rang": 24
+          "rang": 49
         },
         {
           "type": "idee",
-          "title": "Représentation paramétrique d’une sphère",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
-            "Deux angles suffisent pour placer un point sur la sphère de centre $\\Omega(a\\,;b\\,;c)$ et de rayon $R$, comme la latitude et la longitude sur la Terre :",
+            "Comme la latitude et la longitude sur la Terre, deux angles repèrent chaque point de la sphère $(S)(\\Omega\\,;R)$ :",
             {
               "t": "eq",
-              "text": "$\\begin{cases}x=a+R\\sin\\varphi\\cos\\theta\\\\y=b+R\\sin\\varphi\\sin\\theta\\\\z=c+\\blank[p10]{R\\cos\\varphi}\\end{cases}\\quad(\\theta\\,;\\varphi)\\in\\mathbb R^2$",
+              "text": "$\\begin{cases}x=a+R\\sin\\varphi\\cos\\theta\\\\y=b+R\\sin\\varphi\\sin\\theta\\\\z=c+\\blank[t69]{R\\cos\\varphi}\\end{cases}\\quad(\\theta\\,;\\varphi)\\in\\mathbb R^2$",
               "encadre": true
             },
-            "On vérifie avec $\\cos^2+\\sin^2=1$ : $(x-a)^2+(y-b)^2+(z-c)^2=\\blank[p11]{R^2}$."
+            "En sommant les carrés avec $\\cos^2+\\sin^2=1$, on retrouve bien $(x-a)^2+(y-b)^2+(z-c)^2=\\blank[t70]{R^2}$."
           ],
-          "rang": 106
+          "rang": 50
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $(S)$ la \\mot{sphere}{sphère} de centre $\\Omega(1\\,;-2\\,;0)$ et de \\mot{rayon}{rayon} $4$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{determiner}{Déterminer} une \\mot{parametrique}{représentation paramétrique} de $(S)$.",
+                "\\mot{calculer}{Calculer} les coordonnées du point $M$ correspondant à $\\varphi=\\dfrac\\pi2$ et $\\theta=\\dfrac\\pi3$."
+              ]
+            }
+          ],
+          "but": "نطبق الصيغة البارامترية للفلكة ثم نعوّض الزاويتين لحساب إحداثيات $M$.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "Avec $\\Omega(1\\,;-2\\,;0)$ et $R=4$, on obtient :",
+                {
+                  "t": "eq",
+                  "text": "$\\begin{cases}x=1+4\\sin\\varphi\\cos\\theta\\\\y=-2+\\blank[t71]{4\\sin\\varphi\\sin\\theta}\\\\z=4\\cos\\varphi\\end{cases}\\quad(\\theta\\,;\\varphi)\\in\\mathbb R^2$"
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "On a $\\sin\\dfrac\\pi2=1$, $\\cos\\dfrac\\pi2=0$, $\\cos\\dfrac\\pi3=\\dfrac12$ et $\\sin\\dfrac\\pi3=\\dfrac{\\sqrt3}2$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "x_M",
+                      "=",
+                      "1+4\\times1\\times\\dfrac12=\\blank[t72]{3}"
+                    ],
+                    [
+                      "",
+                      "y_M",
+                      "=",
+                      "-2+4\\times1\\times\\dfrac{\\sqrt3}2=-2+2\\sqrt3"
+                    ],
+                    [
+                      "",
+                      "z_M",
+                      "=",
+                      "4\\times0=0"
+                    ]
+                  ]
+                },
+                "\\bleu{Contrôle : $(3-1)^2+(2\\sqrt3)^2+0^2=4+12=16=4^2$.}",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$M\\left(3\\,;-2+2\\sqrt3\\,;0\\right)$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 51
         }
       ]
     },
@@ -1210,9 +1924,15 @@
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Tout dépend d’un seul nombre : la distance $d$ du centre au plan.",
+            "Nous savons désormais manipuler plans, droites et sphères séparément par leurs équations.",
+            "Comment un plan ou une droite coupe-t-il une \\textbf{sphère}, et comment déterminer le \\textbf{cercle} ou le \\textbf{contact} ?"
+          ],
+          "rang": 52
+        },
+        {
+          "type": "idee",
+          "body": [
             {
               "t": "figure",
               "kind": "tikz",
@@ -1222,30 +1942,52 @@
               "alt": "Le plan descend vers la sphère. Leur intersection passe de l’ensemble vide à un point, puis à un cercle.",
               "legend": "Vide, point ou cercle ?"
             },
+            "Tout se décide en comparant une seule longueur, la distance $d=d\\left(\\Omega\\,;(P)\\right)$, au rayon $R$."
+          ],
+          "rang": 53
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "Soit $(S)$ la sphère de centre $\\Omega$ et de rayon $R$. On note $H$ le projeté de $\\Omega$ sur $(P)$ et $d=d\\left(\\Omega\\,;(P)\\right)$ :",
             {
               "t": "lignes",
               "items": [
                 {
                   "label": "$d>R$",
-                  "text": "aucun point commun"
+                  "text": "aucun point commun : $(S)\\cap(P)=\\varnothing$"
                 },
                 {
                   "label": "$d=R$",
-                  "text": "plan \\blank[c27]{tangent} en $H$"
+                  "text": "$(P)$ est \\blank[t73]{tangent} à $(S)$ au point de contact $H$"
                 },
                 {
                   "label": "$d\\lt R$",
-                  "text": "cercle de centre $H$, de rayon $r=\\blank[c28]{\\sqrt{R^2-d^2}}$"
+                  "text": "cercle de centre $H$ et de rayon $r=\\blank[t74]{\\sqrt{R^2-d^2}}$",
+                  "encadre": true
                 }
               ]
             }
           ],
-          "rang": 25
+          "trous": {
+            "t74": {
+              "mode": "choix",
+              "choix": [
+                "\\sqrt{R^2+d^2}",
+                "R-d"
+              ],
+              "erreurs": {
+                "\\sqrt{R^2+d^2}": "L’hypoténuse du triangle rectangle $\\Omega HM$ est $R$, donc $r^2=R^2-d^2$.",
+                "R-d": "Il faut appliquer le théorème de Pythagore : $r^2+d^2=R^2$."
+              }
+            }
+          },
+          "rang": 54
         },
         {
           "type": "idee",
-          "title": "Projeté orthogonal du centre",
-          "titleAr": "المسقط العمودي للمركز",
           "body": [
             {
               "t": "figure",
@@ -1256,16 +1998,9 @@
               "alt": "Depuis le centre, on avance selon le vecteur normal jusqu’à vérifier l’équation du plan",
               "legend": "Jusqu’où descendre ?"
             },
-            {
-              "t": "ol",
-              "items": [
-                "La droite passant par $\\Omega$ et dirigée par $\\blank[c29]{\\vec n}$ : $x=1+t$, $y=2-t$, $z=4+t$.",
-                "On remplace dans l’équation du plan : $3+3t=0$, donc $t=-1$.",
-                "On calcule $H$ avec cette valeur de $t$."
-              ]
-            }
+            "Pour trouver $H$, on descend depuis $\\Omega$ selon la normale $\\vec n$ jusqu’à satisfaire l’équation du plan."
           ],
-          "rang": 26
+          "rang": 55
         },
         {
           "type": "application",
@@ -1275,15 +2010,14 @@
               "t": "ol",
               "items": [
                 "\\mot{montrer}{Montrer que} $(P)$ coupe $(S)$ selon un \\mot{cercle}{cercle}.",
-                "\\mot{determiner}{Déterminer} son rayon et son centre $H$."
+                "\\mot{determiner}{Déterminer} son rayon $r$ et son centre $H$."
               ]
             }
           ],
-          "but": "نقارن المسافة والشعاع، ثم نبحث عن المركز.",
+          "but": "نقارن المسافة والشعاع، ثم نطبق فيثاغورس ونبحث عن المسقط العمودي $H$.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Comparer $d$ et $R$",
               "body": [
                 {
                   "t": "calc",
@@ -1292,22 +2026,21 @@
                       "",
                       "d\\left(\\Omega\\,;(P)\\right)",
                       "=",
-                      "\\dfrac{\\lvert2+6-1-1\\rvert}{\\sqrt{1+4+1}}"
+                      "\\dfrac{\\lvert2+6-1-1\\rvert}{\\sqrt{1^2+2^2+1^2}}"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "\\blank[a26]{\\sqrt6}"
+                      "\\blank[t75]{\\sqrt6}"
                     ]
                   ]
                 },
-                "$\\sqrt6\\lt3$ : l’intersection est un \\mot{cercle}{cercle}."
+                "Comme $d^2=6\\lt9=R^2$, on a $d\\lt R$ : $(P)$ coupe donc $(S)$ selon un \\mot{cercle}{cercle}."
               ]
             },
             {
               "q": 2,
-              "titre": "Appliquer Pythagore",
               "body": [
                 {
                   "t": "calc",
@@ -1316,23 +2049,22 @@
                       "",
                       "r",
                       "=",
-                      "\\sqrt{9-6}"
+                      "\\sqrt{R^2-d^2}=\\sqrt{9-6}"
                     ]
                   ]
                 },
                 {
                   "t": "resultat",
                   "parts": [
-                    "$r=\\blank[a27]{\\sqrt3}$"
+                    "$r=\\blank[t76]{\\sqrt3}$"
                   ]
                 }
               ]
             },
             {
               "q": 2,
-              "titre": "Suivre $\\vec n$ depuis $\\Omega$",
               "body": [
-                "$x=2+t$, $y=3+2t$, $z=-1+t$. Dans le plan :",
+                "La droite $(\\Omega H)$ passe par $\\Omega$ et suit $\\vec n(1\\,;2\\,;1)$ : $x=2+t$, $y=3+2t$, $z=-1+t$.",
                 {
                   "t": "calc",
                   "rows": [
@@ -1350,7 +2082,7 @@
                     ]
                   ]
                 },
-                "Donc $t=\\blank[a28]{-1}$.",
+                "Donc $t=\\blank[t77]{-1}$. \\bleu{Contrôle : $1+2(1)-2-1=0$, donc $H\\in(P)$.}",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1360,31 +2092,73 @@
               ]
             }
           ],
-          "rang": 27
+          "rang": 56
         },
         {
           "type": "idee",
-          "title": "Plan tangent à une sphère",
-          "titleAr": "المستوى المماس",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
-            "Le rayon $[\\Omega A]$ arrive à angle droit sur le plan tangent :",
+            "Soit $A$ un point appartenant à la sphère $(S)$ de centre $\\Omega$.",
+            "Le \\textbf{\\terme{plan_tangent}{plan tangent}} $(P)$ à $(S)$ en $A$ est perpendiculaire au rayon passant par $A$ :",
             {
               "t": "eq",
-              "text": "$M\\in(P)\\iff\\overrightarrow{AM}\\cdot\\blank[c30]{\\overrightarrow{\\Omega A}}=0$",
+              "text": "$M\\in(P)\\iff\\overrightarrow{AM}\\cdot\\blank[t78]{\\overrightarrow{\\Omega A}}=0$",
               "encadre": true
-            },
-            {
-              "t": "reflexe",
-              "title": "Astuce",
-              "text": "$\\overrightarrow{\\Omega A}$ est un vecteur normal : il n’y a plus que $d$ à chercher."
             }
           ],
-          "rang": 28
+          "rang": 57
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soient $(S)$ la \\mot{sphere}{sphère} de centre $\\Omega(1\\,;-1\\,;2)$ et de \\mot{rayon}{rayon} $3$, et le point $A(3\\,;1\\,;1)$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{verifier}{Vérifier que} $A$ appartient à $(S)$.",
+                "\\mot{determiner}{Déterminer} une \\mot{equation}{équation} du plan $(P)$ \\mot{tangent}{tangent} à $(S)$ en $A$."
+              ]
+            }
+          ],
+          "but": "نحسب المسافة $\\Omega A$ ثم نأخذ $\\overrightarrow{\\Omega A}$ كمتجهة منظمية للمستوى المماس.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "On calcule $\\overrightarrow{\\Omega A}\\,\\blank[t79]{(2\\,;2\\,;-1)}$, puis sa norme :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\Omega A",
+                      "=",
+                      "\\sqrt{2^2+2^2+(-1)^2}=\\blank[t80]{3}"
+                    ]
+                  ]
+                },
+                "Comme $\\Omega A=R$, le point $A$ appartient bien à $(S)$."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Le vecteur $\\overrightarrow{\\Omega A}(2\\,;2\\,;-1)$ est \\mot{normal}{normal} à $(P)$ : $2x+2y-z+d=0$.",
+                "Comme $A(3\\,;1\\,;1)\\in(P)$, on a $2(3)+2(1)-1+d=0$, soit $d=\\blank[t81]{-7}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$(P):2x+2y-z-7=0$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 58
         },
         {
           "type": "idee",
-          "title": "Intersection d’une sphère et d’une droite",
-          "titleAr": "تقاطع فلكة ومستقيم",
           "body": [
             {
               "t": "figure",
@@ -1395,22 +2169,48 @@
               "alt": "Une droite traverse la sphère en deux points, la touche en un point, ou passe à côté",
               "legend": "Combien de points touchés ?"
             },
-            "On remplace $x$, $y$ et $z$ par leurs expressions en $t$ : on obtient une équation du \\blank[c31]{second degré}. Son discriminant donne le nombre de points."
+            "Une droite perce la sphère en deux points, la frôle en un seul point, ou passe à l’extérieur."
           ],
-          "rang": 29
+          "rang": 59
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "On injecte les coordonnées paramétriques de la droite $(D)$ dans l’équation de la sphère $(S)$.",
+            "Le discriminant $\\Delta$ de l’équation du \\blank[t82]{second degré} obtenue donne le nombre de points :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "$\\Delta>0$",
+                  "text": "deux points d’intersection distincts"
+                },
+                {
+                  "label": "$\\Delta=0$",
+                  "text": "un unique point : la droite est \\textbf{tangente} à $(S)$"
+                },
+                {
+                  "label": "$\\Delta\\lt0$",
+                  "text": "aucun point commun"
+                }
+              ]
+            }
+          ],
+          "rang": 60
         },
         {
           "type": "application",
           "enonce": [
-            "Un rayon laser part de $A(0\\,;5\\,;2)$ dans la direction $\\vec u(1\\,;-3\\,;0)$. \\mot{determiner}{Déterminer} ses points communs avec la \\mot{sphere}{sphère} $x^2+y^2+z^2=9$."
+            "Un rayon laser part de $A(0\\,;5\\,;2)$ dans la direction $\\vec u(1\\,;-3\\,;0)$. \\mot{determiner}{Déterminer} ses points communs avec la \\mot{sphere}{sphère} $(S):x^2+y^2+z^2=9$."
           ],
-          "but": "نعوض التمثيل البارامتري في معادلة الفلكة.",
+          "but": "نعوض التمثيل البارامتري للمستقيم في معادلة الفلكة ثم نرجع لقيم الإحداثيات.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Remplacer",
               "body": [
-                "$x=t$, $y=5-3t$, $z=\\blank[a29]{2}$ :",
+                "La droite admet pour représentation $x=t$, $y=5-3t$, $z=\\blank[t83]{2}$.",
                 {
                   "t": "calc",
                   "rows": [
@@ -1438,24 +2238,24 @@
             },
             {
               "q": 0,
-              "titre": "Revenir aux points",
               "body": [
-                "Les solutions sont $t=1$ et $t=\\blank[a30]{2}$.",
+                "Les racines sont $t=1$ et $t=\\blank[t84]{2}$.",
+                "\\rouge{Ne t’arrête jamais aux valeurs de $t$ : remplace-les dans le système pour trouver les \\textbf{points}.}",
+                "\\bleu{Contrôle sur $(S)$ : $1^2+2^2+2^2=9$ et $2^2+(-1)^2+2^2=9$.}",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$(1\\,;2\\,;2)$",
-                    "$(2\\,;-1\\,;2)$"
+                    "$E(1\\,;2\\,;2)$",
+                    "$F(2\\,;-1\\,;2)$"
                   ],
                   "mots": [
                     "et"
                   ]
-                },
-                "Le laser entre au premier point et sort au second."
+                }
               ]
             }
           ],
-          "rang": 30
+          "rang": 61
         }
       ]
     },
@@ -1467,40 +2267,49 @@
       "blocks": [
         {
           "type": "idee",
-          "title": "",
           "body": [
-            "Chaque question cache un des deux produits :",
+            "À l’examen, un même problème enchaîne produit vectoriel, équation de plan, sphère et point de contact.",
+            "Comment reconnaître au premier coup d’œil l’\\textbf{outil analytique} adapté à chaque question géométrique ?"
+          ],
+          "rang": 62
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "Chaque question géométrique se traduit immédiatement par un calcul précis :",
             {
               "t": "table",
               "head": [
-                "On demande",
-                "On calcule"
+                "Question posée",
+                "Outil à utiliser"
               ],
               "rows": [
                 [
-                  "un angle droit",
-                  "$\\vec u\\cdot\\vec v=\\blank[c32]{0}$"
+                  "Angle droit ou orthogonalité",
+                  "$\\vec u\\cdot\\vec v=\\blank[t85]{0}$"
                 ],
                 [
-                  "une distance à un plan",
-                  "$\\lvert ax_A+by_A+cz_A+d\\rvert$, divisé par la \\blank[c33]{norme}"
+                  "Distance d’un point à un plan",
+                  "$\\dfrac{\\lvert ax_A+by_A+cz_A+d\\rvert}{\\blank[t86]{\\lVert\\vec n\\rVert}}$"
                 ],
                 [
-                  "un vecteur normal",
-                  "un produit \\blank[c34]{vectoriel}"
+                  "Normale à $(ABC)$ ou aire",
+                  "$\\overrightarrow{AB}\\wedge\\overrightarrow{AC}$"
                 ],
                 [
-                  "une aire",
-                  "une norme de produit vectoriel"
+                  "Distance d’un point à une droite",
+                  "$\\dfrac{\\lVert\\overrightarrow{AM}\\wedge\\vec u\\rVert}{\\lVert\\vec u\\rVert}$"
                 ],
                 [
-                  "un cercle ou un contact",
-                  "$d$ comparée à $\\blank[c35]{R}$"
+                  "Position sphère et plan",
+                  "comparer $d$ et $\\blank[t87]{R}$"
                 ]
               ]
             }
           ],
-          "rang": 31
+          "rang": 63
         },
         {
           "type": "application",
@@ -1509,27 +2318,27 @@
             {
               "t": "ol",
               "items": [
-                "\\mot{calculer}{Calculer} $\\overrightarrow{AB}\\wedge\\overrightarrow{AC}$, puis une \\mot{equation}{équation} de $(ABC)$.",
+                "\\mot{calculer}{Calculer} $\\overrightarrow{AB}\\wedge\\overrightarrow{AC}$, puis une \\mot{equation}{équation} du plan $(ABC)$.",
                 "\\mot{determiner}{Déterminer} le centre $\\Omega$ et le \\mot{rayon}{rayon} de $(S)$.",
                 "\\mot{montrer}{Montrer que} $(ABC)$ est \\mot{tangent}{tangent} à $(S)$.",
-                "Déterminer le \\mot{contact}{point de contact} $H$."
+                "\\mot{determiner}{Déterminer} le \\mot{contact}{point de contact} $H$."
               ]
             }
           ],
-          "but": "تمرين شامل: كل سؤال يهيئ السؤال الموالي.",
+          "but": "مسألة شاملة من نمط الامتحان الوطني: كل سؤال يهيئ السؤال الموالي.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Trois croix, puis un point",
               "body": [
-                "$\\overrightarrow{AB}(2\\,;-1\\,;0)$ et $\\overrightarrow{AC}(0\\,;1\\,;-1)$ :",
+                "On a $\\overrightarrow{AB}(2\\,;-1\\,;0)$ et $\\overrightarrow{AC}(0\\,;1\\,;-1)$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$\\overrightarrow{AB}\\wedge\\overrightarrow{AC}\\,\\blank[a31]{(1\\,;2\\,;2)}$"
+                    "$\\overrightarrow{AB}\\wedge\\overrightarrow{AC}\\,\\blank[t88]{(1\\,;2\\,;2)}$"
                   ]
                 },
-                "Avec $A$ : $1+0+2+d=0$.",
+                "Donc $(ABC):x+2y+2z+d=0$. Avec $A(1\\,;0\\,;1)$, on obtient $1+0+2+d=0$, soit $d=-3$.",
+                "\\bleu{Contrôle sur $B$ et $C$ : $3-2+2-3=0$ et $1+2+0-3=0$.}",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1540,9 +2349,8 @@
             },
             {
               "q": 2,
-              "titre": "Lire le centre",
               "body": [
-                "On divise par $-2$ : $\\Omega\\,\\blank[a32]{(2\\,;3\\,;2)}$.",
+                "On divise $-4$, $-6$ et $-4$ par $-2$ pour lire les coordonnées du centre $\\Omega$.",
                 {
                   "t": "calc",
                   "rows": [
@@ -1550,21 +2358,24 @@
                       "",
                       "R^2",
                       "=",
-                      "4+9+4-8=9"
+                      "2^2+3^2+2^2-8=9"
                     ]
                   ]
                 },
                 {
                   "t": "resultat",
                   "parts": [
-                    "$R=3$"
+                    "Centre $\\Omega\\,\\blank[t89]{(2\\,;3\\,;2)}$",
+                    "rayon $R=3$"
+                  ],
+                  "mots": [
+                    "et"
                   ]
                 }
               ]
             },
             {
               "q": 3,
-              "titre": "Comparer $d$ et $R$",
               "body": [
                 {
                   "t": "calc",
@@ -1573,50 +2384,50 @@
                       "",
                       "d\\left(\\Omega\\,;(ABC)\\right)",
                       "=",
-                      "\\dfrac{\\lvert2+6+4-3\\rvert}{\\sqrt{1+4+4}}"
+                      "\\dfrac{\\lvert2+6+4-3\\rvert}{\\sqrt{1^2+2^2+2^2}}"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "\\blank[a33]{3}"
+                      "\\dfrac93=\\blank[t90]{3}"
                     ]
                   ]
                 },
                 {
                   "t": "resultat",
                   "parts": [
-                    "$d=R$ : le plan est tangent à $(S)$."
+                    "$d=R$ : le plan $(ABC)$ est tangent à $(S)$."
                   ]
                 }
               ]
             },
             {
               "q": 4,
-              "titre": "Descendre jusqu’au plan",
               "body": [
-                "$x=2+t$, $y=3+2t$, $z=2+2t$ donnent $9+9t=0$, donc $t=\\blank[a34]{-1}$.",
+                "La droite $(\\Omega H)$ suit la normale $(1\\,;2\\,;2)$ : $x=2+t$, $y=3+2t$, $z=2+2t$.",
+                "En injectant dans $(ABC)$ : $(2+t)+2(3+2t)+2(2+2t)-3=9+9t=0$, donc $t=\\blank[t91]{-1}$.",
                 {
                   "t": "resultat",
                   "parts": [
                     "$H(1\\,;1\\,;0)$"
                   ]
                 },
-                "C’est le point $C$ : la sphère est posée sur lui."
+                "\\bleu{On reconnaît exactement le point $C$ de l’énoncé : la sphère touche le plan en $C$.}"
               ]
             }
           ],
-          "rang": 32
+          "rang": 64
         }
       ],
       "bilan": [
-        "Je sais calculer un produit scalaire, une distance et un angle. \\voir{a}",
-        "Je sais écrire l’équation d’un plan à partir d’un vecteur normal. \\voir{b}",
+        "Je sais calculer un produit scalaire, une distance et un angle dans l’espace. \\voir{a}",
+        "Je sais déterminer l’équation cartésienne d’un plan et étudier deux plans. \\voir{b}",
         "Je sais calculer la distance d’un point à un plan. \\voir{c}",
         "Je sais utiliser le produit vectoriel pour une aire, un plan ou une distance à une droite. \\voir{d}",
-        "Je sais écrire une représentation paramétrique de droite. \\voir{e}",
-        "Je sais trouver le centre et le rayon d’une sphère. \\voir{f}",
-        "Je sais étudier l’intersection d’une sphère avec un plan ou une droite. \\voir{g}"
+        "Je sais écrire la représentation paramétrique d’une droite et calculer un projeté orthogonal. \\voir{e}",
+        "Je sais trouver le centre, le rayon et la représentation paramétrique d’une sphère. \\voir{f}",
+        "Je sais étudier l’intersection d’une sphère avec un plan ou une droite et trouver un plan tangent. \\voir{g}"
       ]
     }
   ]
