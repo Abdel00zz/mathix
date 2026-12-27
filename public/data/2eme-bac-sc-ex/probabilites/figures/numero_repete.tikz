@@ -1,19 +1,37 @@
-%! vue -.3:9.3 -.35:4.95
-%! description {Les deux boules marquées 1 ont des couleurs différentes. Chacune peut accompagner la boule marquée 2.}
-%! camera ({1.94+2.56*\u},2.3) {1.31-.31*\u}
-% etape {On tire deux boules ensemble. Deux portent le $1$. Combien de paires donnent la somme $3$ ?} : u=0 | 1.4s
-% etape {On peut associer le $1$ vert au $2$ bleu.} : u=1 1.35s | a=1 1.1s
-% etape {Le $1$ rouge donne la même somme, avec une autre boule.} : b=1 1.2s
-% etape {La dernière paire réunit les deux $1$. Elle donne $2$.} : c=1 1.1s
-% bilan {Trois paires équiprobables donnent deux sommes possibles. La somme $3$ a pour probabilité $\frac23$.} : .9s
-\urne[taille=3.32]{(1.65,2.23)}
-\boule[taille=.98,nom={$1$},couleur=green]{(1.05,1.55)}
-\boule[taille=.98,nom={$1$},couleur=red]{(2.25,1.55)}
-\boule[taille=.98,nom={$2$},couleur=blue]{(1.65,2.56)}
-\foreach \i/\h/\teinte/\autre/\numB in {0/\a/green/blue/2,1/\b/red/blue/2,2/\c/green/red/1}{
-\begin{scope}[shift={(6.2,{3.81-1.5*\i})},opacity=\h]
-\fill[gray!8,rounded corners=6pt] (-1.36,-.64) rectangle (1.36,.64);
-\boule[taille=.96,nom={$1$},couleur=\teinte]{(-.57,0)}
-\boule[taille=.96,nom={$\numB$},couleur=\autre]{(.57,0)}
-\end{scope}
+%! vue -0.35:9.25 -0.35:4.95
+%! etiquettes fixes
+%! description {Trois cartes de couleurs différentes portent les numéros 1, 1 et 2 : deux paires sur trois donnent la somme 3.}
+
+% etape {Trois cartes portent $1$, $1$ et $2$. Combien de paires font $3$ ?} : a=0,b=0,c=0,d=0 | 1.1s
+% etape {Première paire : le $1$ vert avec le $2$ bleu donnent $3$.} : a=1 1.1s ~pose
+% etape {Deuxième paire : le $1$ orange avec le $2$ bleu donnent aussi $3$.} : b=1 1.1s ~pose
+% etape {Dernière paire : les deux cartes $1$ réunies donnent la somme $2$.} : c=1 1.1s ~pose
+% bilan {Deux paires équiprobables sur trois donnent $3$, soit la probabilité $\frac23$.} : d=1 0.8s ~pose
+
+% Les trois cartes disponibles à gauche
+\filldraw[fill=gray!4,draw=gray!32,rounded corners=8pt] (0.10,0.45) rectangle (3.65,4.25);
+\node[gray] at (1.88,3.82) {\small $3$ cartes};
+
+\shadedraw[top color=white,bottom color=green!14,draw=green!85,line width=1pt,rounded corners=5pt] (0.50,2.20) rectangle (1.62,3.42);
+\node[green!85!black,scale=1.3] at (1.06,2.81) {$1$};
+
+\shadedraw[top color=white,bottom color=orange!15,draw=orange!85,line width=1pt,rounded corners=5pt] (2.13,2.20) rectangle (3.25,3.42);
+\node[orange!90!black,scale=1.3] at (2.69,2.81) {$1$};
+
+\shadedraw[top color=white,bottom color=blue!14,draw=blue!85,line width=1pt,rounded corners=5pt] (1.32,0.75) rectangle (2.44,1.97);
+\node[blue!90!black,scale=1.3] at (1.88,1.36) {$2$};
+
+% Les trois paires possibles à droite
+\foreach \i/\h/\cA/\cB/\nB/\som/\colS in {0/\a/green/blue/2/3/blue, 1/\b/orange/blue/2/3/blue, 2/\c/green/orange/1/2/gray}{
+  \begin{scope}[shift={(6.45,{3.72-1.45*\i})},opacity=\h]
+    \filldraw[fill=\colS!5,draw=\colS!40,rounded corners=6pt] (-2.15,-0.55) rectangle (2.15,0.55);
+    \filldraw[fill=\cA!14,draw=\cA!85,rounded corners=4pt] (-1.82,-0.38) rectangle (-1.02,0.38);
+    \node[\cA!90!black] at (-1.42,0) {$1$};
+    \filldraw[fill=\cB!14,draw=\cB!85,rounded corners=4pt] (-0.78,-0.38) rectangle (0.02,0.38);
+    \node[\cB!90!black] at (-0.38,0) {$\nB$};
+    \node[\colS!90!black] at (1.10,0) {\small somme $\som$};
+  \end{scope}
 }
+
+% Accolade ou cadre de bilan sur les 2 paires de somme 3
+\draw[blue,very thick,rounded corners=7pt,trace=\d] (4.16,1.62) rectangle (8.74,4.38);

@@ -94,9 +94,9 @@
   "sections": [
     {
       "id": "a",
-      "court": "Dénombrement",
-      "title": "Dénombrement",
-      "titleAr": "التعداد",
+      "court": "Dénombrement et tirages",
+      "title": "Principe fondamental du dénombrement, arrangements et combinaisons",
+      "titleAr": "المبدأ الأساسي للتعداد والترتيبات والتأليفات",
       "blocks": [
         {
           "rang": 1,
@@ -114,9 +114,9 @@
               "kind": "tikz",
               "ref": "menus",
               "recit": true,
-              "aspect": 1.9574,
-              "alt": "Quatre villes A, B, C et D reliées par 3, 2 puis 2 routes : chaque étape multiplie le nombre d’itinéraires, soit 3 fois 2 fois 2 égale 12 trajets",
-              "legend": "Combien d’itinéraires mènent de $A$ à $D$ ?"
+              "aspect": 1.9048,
+              "alt": "Un mot de passe à quatre cases où chaque chiffre de 0 à 9 se masque en étoile : 10 choix par case donnent 10 000 mots de passe.",
+              "legend": "Combien de mots de passe à $4$ chiffres existe-t-il ?"
             }
           ],
           "rang": 2
@@ -158,8 +158,8 @@
         },
         {
           "type": "idee",
-          "title": "Tirages successifs avec remise",
-          "titleAr": "سحبان متتاليان بإرجاع",
+          "title": "Arrangements avec répétition (tirage avec remise)",
+          "titleAr": "الترتيبات بتكرار (السحب بإرجاع)",
           "body": [
             {
               "t": "figure",
@@ -176,27 +176,27 @@
         },
         {
           "type": "idee",
-          "title": "Tirages successifs sans remise",
-          "titleAr": "سحبان متتاليان دون إرجاع",
+          "title": "Arrangements sans répétition (tirage sans remise)",
+          "titleAr": "الترتيبات بدون تكرار (السحب بدون إرجاع)",
           "body": [
             {
               "t": "figure",
               "kind": "tikz",
               "ref": "sans_remise",
               "recit": true,
-              "aspect": 1.6937,
-              "alt": "La première boule verte reste dehors. L’autre verte et les deux rouges restent disponibles.",
-              "legend": "Deux vertes, est-ce la même boule deux fois ?"
+              "aspect": 1.8148,
+              "alt": "Quatre coureurs A, B, C et D visent les médailles d’or et d’argent : A prend la première place, il reste trois candidats pour la deuxième, soit 12 podiums.",
+              "legend": "Un même coureur peut-il prendre deux médailles ?"
             },
-            "La première boule reste dehors. Après le $1$, seule la boule $2$ permet d’obtenir une deuxième verte. Sa probabilité est $\\frac13$."
+            "Une fois la médaille d’or attribuée à $A$, il ne reste que $3$ coureurs pour la médaille d’argent. L’ordre compte et aucune répétition n’est permise : $A_4^2=4\\times3=12$ podiums."
           ],
           "rang": 5
         },
         {
           "rang": 6,
           "type": "idee",
-          "title": "Tirage simultané",
-          "titleAr": "السحب المتزامن",
+          "title": "Combinaisons (tirage simultané)",
+          "titleAr": "التأليفات (السحب التآني)",
           "body": [
             {
               "t": "figure",
@@ -208,25 +208,12 @@
               "legend": "Tirage simultané, y a-t-il une première boule ?"
             },
             "Échanger les deux boules dans la main ne change pas le tirage. Chaque paire correspond à deux ordres possibles, d’où $\\frac{12}{2}=6$ paires."
-          ],
-          "trous": {
-            "t5": {
-              "mode": "choix",
-              "choix": [
-                "A_n^p",
-                "n^p"
-              ],
-              "erreurs": {
-                "A_n^p": "$A_n^p$ distingue $AB$ et $BA$. En tirage simultané, l’ordre n’intervient pas.",
-                "n^p": "En tirage simultané, on ne peut pas tirer deux fois la même boule."
-              }
-            }
-          }
+          ]
         },
         {
           "type": "idee",
-          "title": "Choix du modèle",
-          "titleAr": "اختيار النموذج",
+          "title": "Modèles de dénombrement : synthèse",
+          "titleAr": "ملخص نماذج التعداد",
           "body": [
             "Pour tirer $p$ objets parmi $n$ ($0\\le p\\le n$), le nombre d’issues dépend de l’\\textbf{ordre} et de la \\textbf{répétition} :",
             {
@@ -258,23 +245,36 @@
                 ]
               ]
             },
-            "Pour deux tirages successifs parmi quatre boules, on obtient $4^2=16$ couples avec remise et $A_4^2=12$ sans remise. Le tirage simultané donne $C_4^2=6$ paires."
+            "Pour deux choix parmi quatre objets, on obtient $4^2=16$ couples avec remise et $A_4^2=12$ sans remise. Le tirage simultané donne $C_4^2=6$ paires."
           ],
+          "trous": {
+            "t5": {
+              "mode": "choix",
+              "choix": [
+                "A_n^p",
+                "n^p"
+              ],
+              "erreurs": {
+                "A_n^p": "$A_n^p$ distingue $AB$ et $BA$. En tirage simultané, l’ordre n’intervient pas.",
+                "n^p": "En tirage simultané, on ne peut pas choisir deux fois le même objet."
+              }
+            }
+          },
           "rang": 7
         },
         {
           "type": "idee",
-          "title": "Le test de l’inversion",
-          "titleAr": "اختبار الترتيب",
+          "title": "Influence de l’ordre dans un dénombrement",
+          "titleAr": "تأثير الترتيب في التعداد",
           "body": [
             {
               "t": "figure",
               "kind": "tikz",
               "ref": "inverser",
               "recit": true,
-              "aspect": 1.7037,
-              "alt": "Les boules 1 et 3 échangent leurs places dans deux cases, puis se retrouvent dans un même récipient.",
-              "legend": "Inverser deux boules change-t-il le résultat ?"
+              "aspect": 1.7358,
+              "alt": "Les deux cartes 1 et 3 échangent leurs places pour passer de 13 à 31, puis se réunissent pour la somme 1+3=4 qui ne change pas.",
+              "legend": "Inverser deux chiffres change-t-il le résultat ?"
             },
             "Les couples $(1,3)$ et $(3,1)$ donnent des nombres différents, $13$ et $31$. Si l’on s’intéresse à la somme, les deux donnent $4$."
           ],
@@ -282,8 +282,8 @@
         },
         {
           "type": "idee",
-          "title": "Numéro et identité",
-          "titleAr": "الرقم وهوية الكرة",
+          "title": "Distinction des éléments dans un tirage",
+          "titleAr": "تمييز العناصر في السحب",
           "body": [
             {
               "t": "figure",
@@ -291,10 +291,10 @@
               "ref": "numero_repete",
               "recit": true,
               "aspect": 1.8113,
-              "alt": "Les deux boules marquées 1 ont des couleurs différentes. Chacune peut accompagner la boule marquée 2.",
-              "legend": "Deux boules portent le 1. Combien de paires font 3 ?"
+              "alt": "Trois cartes de couleurs différentes portent les numéros 1, 1 et 2 : deux paires sur trois donnent la somme 3.",
+              "legend": "Deux cartes portent le $1$. Combien de paires font $3$ ?"
             },
-            "Pour vérifier le comptage, imaginez une étoile sur le $1$ rouge. Enlever cette étoile ne change pas le nombre de boules dans l’urne."
+            "Même si deux cartes portent le même chiffre $1$, ce sont deux objets distincts. Chacune forme avec le $2$ une paire de somme $3$, d’où une probabilité de $\\dfrac23$."
           ],
           "rang": 9
         },
@@ -596,9 +596,9 @@
     },
     {
       "id": "b",
-      "court": "Fréquence et probabilité",
-      "title": "Fréquence et probabilité d’un événement",
-      "titleAr": "التردد واحتمال حدث",
+      "court": "Probabilité et équiprobabilité",
+      "title": "Expériences aléatoires, probabilité et équiprobabilité",
+      "titleAr": "التجارب العشوائية واحتمال حدث وفرضية تساوي الاحتمالات",
       "blocks": [
         {
           "rang": 15,
@@ -655,8 +655,8 @@
         {
           "rang": 17,
           "type": "idee",
-          "title": "Stabilité de la fréquence",
-          "titleAr": "استقرار التردد",
+          "title": "Stabilité de la fréquence d’un événement aléatoire",
+          "titleAr": "استقرار تردد حدث عشوائي",
           "body": [
             "On lance un dé équilibré $n$ fois et on observe la proportion de $6$ obtenus :",
             {
@@ -723,19 +723,19 @@
         },
         {
           "type": "idee",
-          "title": "Les paires équiprobables",
-          "titleAr": "الأزواج المتساوية الاحتمال",
+          "title": "Application de l’hypothèse d’équiprobabilité",
+          "titleAr": "تطبيق فرضية تساوي الاحتمالات",
           "body": [
             {
               "t": "figure",
               "kind": "tikz",
               "ref": "messages",
               "recit": true,
-              "aspect": 1.7407,
-              "alt": "Quatre boules vertes et deux rouges. On extrait deux boules simultanément et on regroupe les paires par couleur.",
-              "legend": "Deux boules de même couleur ?"
+              "aspect": 1.8131,
+              "alt": "Six cartes indiscernables : quatre bleues et deux orange. Parmi les 15 paires équiprobables, six sont bleues et une seule est orange.",
+              "legend": "Deux cartes de même couleur ?"
             },
-            "Les boules sont indiscernables au toucher. Un tirage simultané de deux boules parmi six donne $C_6^2=15$ paires équiprobables. Les cas favorables sont les $C_4^2=6$ paires vertes et la seule paire rouge."
+            "Les six cartes sont indiscernables au toucher. Un tirage simultané de deux cartes donne $C_6^2=15$ paires équiprobables : $C_4^2=6$ paires bleues et $C_2^2=1$ paire orange."
           ],
           "rang": 20
         },
@@ -790,47 +790,47 @@
               "kind": "tikz",
               "ref": "evenements",
               "recit": true,
-              "aspect": 2.4744,
-              "alt": "Douze boules numérotées. Les paires sont bleues et les multiples de trois entourés en orange.",
-              "legend": "Quelles boules compte-t-on deux fois ?"
+              "aspect": 1.8148,
+              "alt": "Diagramme de Venn des entiers de 1 à 12 : A regroupe les six pairs, B les quatre multiples de 3, et 6 et 12 sont communs aux deux.",
+              "legend": "Quels nombres compte-t-on deux fois ?"
             },
-            "Sur les $12$ boules de la figure, $6$ et $12$ appartiennent aux deux groupes : $P(A\\cup B)=\\dfrac{6+4-2}{12}=\\blank[t37]{\\dfrac23}$."
+            "Parmi les $12$ entiers de la figure, $6$ et $12$ appartiennent aux deux cercles : $P(A\\cup B)=\\dfrac{6+4-2}{12}=\\blank[t37]{\\dfrac23}$."
           ],
           "rang": 22
         },
         {
           "type": "idee",
-          "title": "Exactement ou au moins",
-          "titleAr": "بالضبط أو على الأقل",
+          "title": "Événement contraire : « au moins un » et « exactement un »",
+          "titleAr": "الحدث المضاد: «على الأقل» و«بالضبط»",
           "body": [
             {
               "t": "figure",
               "kind": "tikz",
               "ref": "au_moins",
               "recit": true,
-              "aspect": 1.6491,
-              "alt": "On classe les six paires selon le nombre de boules rouges. La paire de deux rouges complète les quatre paires mixtes.",
-              "legend": "« Au moins une rouge » signifie-t-il « une seule rouge » ?"
+              "aspect": 1.7117,
+              "alt": "Quatre cartes à jouer : deux cœurs rouges et deux piques bleus. Sur les six paires possibles, quatre contiennent exactement un cœur et cinq au moins un cœur.",
+              "legend": "« Au moins un cœur » signifie-t-il « un seul cœur » ?"
             },
-            "« Au moins une rouge » a pour contraire « aucune rouge ». La paire de deux rouges convient aussi."
+            "« Au moins un cœur » a pour contraire « aucun cœur ». La paire de deux cœurs convient aussi : $P=1-\\dfrac16=\\dfrac56$."
           ],
           "rang": 23
         },
         {
           "type": "idee",
-          "title": "Les deux ordres possibles",
-          "titleAr": "الترتيبان الممكنان",
+          "title": "Réunion d’événements incompatibles et ordres possibles",
+          "titleAr": "اتحاد أحداث غير منسجمة والترتيبات الممكنة",
           "body": [
             {
               "t": "figure",
               "kind": "tikz",
               "ref": "deux_ordres",
               "recit": true,
-              "aspect": 1.6667,
-              "alt": "On tire successivement sans remise. Les quatre couples commençant par une verte et les quatre couples commençant par une rouge sont distingués.",
-              "legend": "« Une de chaque couleur » impose-t-il de commencer par une verte ?"
+              "aspect": 1.7636,
+              "alt": "Quatre cartes dont deux bleues et deux orange tirées sans remise : quatre couples commencent par bleu et quatre autres par orange.",
+              "legend": "« Une de chaque couleur » impose-t-il de commencer par le bleu ?"
             },
-            "« Puis » impose un ordre. Pour obtenir une boule de chaque couleur, on additionne les probabilités des deux ordres car ils sont incompatibles."
+            "« Puis » impose un ordre précis. Pour obtenir une carte de chaque couleur, on additionne les probabilités des deux ordres car ils sont incompatibles."
           ],
           "rang": 24
         },
@@ -1051,8 +1051,8 @@
     {
       "id": "c",
       "court": "Probabilité conditionnelle",
-      "title": "Probabilité conditionnelle et probabilités totales",
-      "titleAr": "الاحتمال الشرطي والاحتمالات الكلية",
+      "title": "Probabilité conditionnelle et formule des probabilités totales",
+      "titleAr": "الاحتمال الشرطي وصيغة الاحتمالات الكلية",
       "blocks": [
         {
           "rang": 29,
@@ -1107,8 +1107,8 @@
         },
         {
           "type": "idee",
-          "title": "La composition après le premier tirage",
-          "titleAr": "تركيب الصندوق بعد السحب الأول",
+          "title": "Tirage sans remise et dépendance des événements",
+          "titleAr": "السحب بدون إرجاع وارتباط الأحداث",
           "body": [
             {
               "t": "figure",
@@ -1126,8 +1126,8 @@
         {
           "rang": 33,
           "type": "idee",
-          "title": "Le filtre de messages",
-          "titleAr": "مصفاة الرسائل",
+          "title": "Arbre pondéré et probabilités totales",
+          "titleAr": "الشجرة المرجحة والاحتمالات الكلية",
           "body": [
             "Dans une boîte mail, $20\\,\\%$ des messages sont indésirables ($A$). Un filtre bloque $90\\,\\%$ des indésirables, mais aussi $10\\,\\%$ des messages normaux ($\\overline A$).",
             "Sur $100$ messages, le filtre en bloque $18+8=\\blank[t55]{26}$ : l’arbre pondéré ci-dessous formalise exactement ce calcul."
@@ -1194,8 +1194,8 @@
         {
           "rang": 36,
           "type": "idee",
-          "title": "Retour sur le partage de Pascal",
-          "titleAr": "العودة إلى مسألة باسكال",
+          "title": "Application : problème des partis de Pascal",
+          "titleAr": "تطبيق: مسألة باسكال في تقسيم الرهان",
           "body": [
             {
               "t": "figure",
@@ -1480,9 +1480,9 @@
     },
     {
       "id": "d",
-      "court": "Indépendance et répétition",
-      "title": "Indépendance et épreuves répétées",
-      "titleAr": "استقلالية الأحداث والتجارب المتكررة",
+      "court": "Indépendance et épreuves répétées",
+      "title": "Indépendance de deux événements et d’épreuves",
+      "titleAr": "استقلالية حدثين واستقلالية الاختبارات",
       "blocks": [
         {
           "rang": 41,
@@ -1826,8 +1826,8 @@
     {
       "id": "e",
       "court": "Variable aléatoire et loi binomiale",
-      "title": "Variable aléatoire et loi binomiale",
-      "titleAr": "المتغير العشوائي والقانون الحداني",
+      "title": "Variable aléatoire, espérance, écart-type et loi binomiale",
+      "titleAr": "المتغير العشوائي والأمل الرياضي والقانون الحداني",
       "blocks": [
         {
           "rang": 51,
@@ -1904,11 +1904,11 @@
               "kind": "tikz",
               "ref": "esperance",
               "recit": true,
-              "aspect": 1.6636,
-              "alt": "On tire une boule au hasard. Deux font perdre 2 DH, une ne rapporte rien et une fait gagner 4 DH.",
+              "aspect": 1.9231,
+              "alt": "Une roue équilibrée à quatre secteurs : deux font perdre 2 DH, un donne 0 DH et un fait gagner 4 DH. L’espérance est nulle.",
               "legend": "Ce jeu est-il équitable ?"
             },
-            "Pour le jeu de la figure, $-2\\times0{,}5+0\\times0{,}25+4\\times0{,}25=\\blank[t100]{0}$ : le jeu est équitable."
+            "Pour la roue de la figure, $-2\\times0{,}5+0\\times0{,}25+4\\times0{,}25=\\blank[t100]{0}$ : le jeu est équitable."
           ],
           "rang": 55
         },
@@ -2016,11 +2016,11 @@
               "kind": "tikz",
               "ref": "binomiale",
               "recit": true,
-              "aspect": 2,
-              "alt": "On tire une boule quatre fois avec remise. Les six suites montrées comportent exactement deux boules rouges.",
-              "legend": "Quatre tirages avec remise, deux rouges ?"
+              "aspect": 1.8349,
+              "alt": "Un QCM de quatre questions Vrai ou Faux répondues au hasard : six schémas comportent exactement deux succès sur seize, soit une probabilité de 3/8.",
+              "legend": "Quatre questions Vrai/Faux, deux succès ?"
             },
-            "Chaque tirage avec remise est une épreuve de Bernoulli. Pour les quatre tirages de la figure, $X$ compte les boules rouges obtenues. On a $X\\sim\\mathcal B(4,\\frac12)$ et $P(X=2)=C_4^2(\\frac12)^4=\\frac38$."
+            "Chaque question du QCM est une épreuve de Bernoulli de probabilité $p=\\frac12$. Le nombre $X$ de bonnes réponses suit $\\mathcal B\\big(4\\,;\\frac12\\big)$ et $P(X=2)=C_4^2\\left(\\frac12\\right)^4=\\frac38$."
           ],
           "rang": 59
         },

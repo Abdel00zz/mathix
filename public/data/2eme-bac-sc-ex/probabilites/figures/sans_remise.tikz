@@ -1,18 +1,50 @@
-%! vue -.35:9.05 -.4:5.15
-%! description {La première boule verte reste dehors. L’autre verte et les deux rouges restent disponibles.}
-%! camera ({1.67+2.68*\cadre},{1.71+.665*\cadre+.60*\a*(1-\cadre)}) {1.31-.31*\cadre-.17*\a*(1-\cadre)}
+%! vue -0.4:9.4 -0.35:5.05
+%! etiquettes fixes
+%! description {Quatre coureurs A, B, C et D visent les médailles d’or et d’argent : A prend la première place, il reste trois candidats pour la deuxième, soit 12 podiums.}
 
-% etape {Le $1$ sort et reste dehors. Peut-on tirer une deuxième verte ?} : a=0,b=0,cadre=0 | a=1 1.5s | 1s
-% etape {Le $1$ reste dehors. Repérez les trois boules encore disponibles.} : cadre=1 1.4s | u=1 1.8s
-% etape {Oui, le $2$ est vert aussi. Même couleur, deux boules distinctes.} : b=1 1.4s | p=1 .6s
-% bilan {On conserve l’ordre. Quatre premiers choix, puis trois, donnent $4\times3=12$ couples.} : .8s
-\urne[taille=3.2]{(1.59,1.7)}
-\boule[nom={$3$},couleur=red]{(1.05,1.03)}
-\boule[nom={$4$},couleur=red]{(2.13,1.03)}
-\boule[nom={$1$},couleur=green]{(1.05,{2.11+1.96*\a})}
-\boule[nom={$2$},couleur=green]{(2.13,{2.11+1.96*\b})}
+% etape {Quatre coureurs $A,B,C,D$ visent deux médailles : or (1er) puis argent (2e).} : a=0,b=0,c=0,d=0,e=0 | 0.9s
+% etape {Pour l’or, $4$ coureurs sont en lice. $A$ prend la première marche.} : a=1 1.15s ~pose
+% etape {$A$ ne peut pas être aussi deuxième : seuls $B,C,D$ restent disponibles.} : b=1 1.15s ~pose
+% etape {Avec $A$ en tête, trois podiums sont possibles : $(A,B)$, $(A,C)$, $(A,D)$.} : c=1 1.2s ~pose
+% bilan {Quatre choix puis trois donnent $A_4^2=4\times3=12$ podiums ordonnés.} : d=1 0.8s ~pose | e=1 0.7s
 
-\begin{scope}[shift={(6.25,3.84)}]
-\issues[mode=successif,premier=1,seuil=2,debut=1,taille=.86,colonnes=1,avance=\u]{boule}{4}{2}
-\end{scope}
-\draw[green,thick,rounded corners=5pt,trace=\p] (5.06,3.18) rectangle (7.44,4.5);
+% Quatre coureurs en attente en haut à gauche
+\foreach \x/\nom/\col/\op in {0.55/A/orange/{1-\a}, 1.55/B/blue/{1-\b}, 2.55/C/green/1, 3.55/D/teal/1}{
+  \shadedraw[top color=white,bottom color=\col!14,draw=\col!80,line width=0.9pt,rounded corners=5pt,opacity=\op] ({\x-0.38},3.72) rectangle ({\x+0.38},4.48);
+  \node[\col!90!black,scale=1.08,opacity=\op] at (\x,4.10) {$\nom$};
+}
+
+% Coureur A qui descend sur la 1re marche du podium
+\shadedraw[top color=white,bottom color=orange!18,draw=orange,line width=1.1pt,rounded corners=5pt,opacity=\a] ({0.55+0.90*\a-0.38},{4.10-1.48*\a-0.38}) rectangle ({0.55+0.90*\a+0.38},{4.10-1.48*\a+0.38});
+\node[orange!90!black,scale=1.12,opacity=\a] at ({0.55+0.90*\a},{4.10-1.48*\a}) {$A$};
+
+% Coureur B qui descend sur la 2e marche du podium
+\shadedraw[top color=white,bottom color=blue!16,draw=blue,line width=1.05pt,rounded corners=5pt,opacity=\b] ({1.55+1.35*\b-0.38},{4.10-1.88*\b-0.38}) rectangle ({1.55+1.35*\b+0.38},{4.10-1.88*\b+0.38});
+\node[blue!90!black,scale=1.12,opacity=\b] at ({1.55+1.35*\b},{4.10-1.88*\b}) {$B$};
+
+% Podium Or (1er) et Argent (2e)
+\shadedraw[top color=orange!16,bottom color=orange!32,draw=orange!80,line width=0.9pt,rounded corners=4pt] (0.75,0.45) rectangle (2.15,2.15);
+\node[orange!85!black] at (1.45,1.35) {1er};
+\shadedraw[top color=blue!10,bottom color=blue!22,draw=blue!70,line width=0.9pt,rounded corners=4pt] (2.20,0.45) rectangle (3.60,1.75);
+\node[blue!85!black] at (2.90,1.15) {2e};
+
+% Compteurs sous les marches
+\node[orange,monte=\a] at (1.45,0.05) {$4$ choix};
+\node[blue,monte=\b] at (2.90,0.05) {$3$ choix};
+
+% À droite : les 3 podiums commençant par A
+\node[gray,opacity=\c] at (6.85,4.45) {\small Podiums avec $A$ en tête};
+\foreach \i/\sec/\col in {0/B/blue, 1/C/green, 2/D/teal}{
+  \begin{scope}[shift={(6.85,{3.55-1.15*\i})},opacity={borne(3*\c-\i)}]
+    \filldraw[fill=gray!6,draw=gray!38,rounded corners=5pt] (-1.85,-0.42) rectangle (1.85,0.42);
+    \filldraw[fill=orange!14,draw=orange!80,rounded corners=4pt] (-1.52,-0.30) rectangle (-0.72,0.30);
+    \node[orange!90!black] at (-1.12,0) {$A$};
+    \draw[->,gray!75,thick] (-0.52,0) -- (0.18,0);
+    \filldraw[fill=\col!14,draw=\col!80,rounded corners=4pt] (0.38,-0.30) rectangle (1.18,0.30);
+    \node[\col!90!black] at (0.78,0) {$\sec$};
+  \end{scope}
+}
+
+% Bilan encadré en bas à droite
+\filldraw[fill=blue!7,draw=blue!45,line width=0.85pt,rounded corners=5pt,opacity=\d] (4.85,-0.15) rectangle (8.85,0.65);
+\node[blue,scale=1.08,monte=\d,pulse=\e] at (6.85,0.25) {$A_4^2 = 4\times 3 = 12$};

@@ -709,10 +709,11 @@ fn figure_html(v: &Value, f: &Figs) -> String {
 /* ── Genres : le badge et la couleur d'un bloc ──────────────────────────── */
 
 /// Mots qui annoncent la nature d'un passage, et la famille de couleur de leur badge :
-/// `def` (ce qui est vrai), `met` (comment faire), `ex` (un cas), `ret` (à garder), `att` (piège).
+/// `def` (définition), `prop` (propriété, théorème), `met` (comment faire), `ex` (un cas), `ret` (à garder), `att` (piège).
 const GENRES: [(&str, &str); 27] = [
-    ("definitions", "def"), ("definition", "def"), ("proprietes", "def"), ("propriete", "def"),
-    ("theoreme", "def"), ("proposition", "def"), ("corollaire", "def"), ("regle", "def"), ("consequence", "def"),
+    ("definitions", "def"), ("definition", "def"),
+    ("proprietes", "prop"), ("propriete", "prop"),
+    ("theoreme", "prop"), ("proposition", "prop"), ("corollaire", "prop"), ("regle", "prop"), ("consequence", "prop"),
     ("la methode pas a pas", "met"), ("methode", "met"), ("principe", "met"), ("astuce", "met"), ("cela permet de", "met"),
     ("exemples", "ex"), ("exemple", "ex"), ("a retenir", "ret"), ("remarques", "rem"), ("remarque", "rem"), ("intuition", "rem"),
     ("cas particuliers", "ret"), ("cas particulier", "ret"), ("attention", "att"), ("piege", "att"), ("erreur frequente", "att"),
@@ -1806,6 +1807,8 @@ mod tests {
     #[test]
     fn genres_donnent_un_badge_et_une_couleur() {
         assert_eq!(genre("Définition"), Some(("def", "Définition", "")));
+        assert_eq!(genre("Propriété"), Some(("prop", "Propriété", "")));
+        assert_eq!(genre("Théorème"), Some(("prop", "Théorème", "")));
         assert_eq!(genre("À retenir :"), Some(("ret", "À retenir", "")));
         assert_eq!(genre("Méthode\u{a0}: résoudre $z=1$"), Some(("met", "Méthode", "résoudre $z=1$")));
         assert_eq!(genre("Méthode du pivot"), None);

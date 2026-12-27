@@ -1,21 +1,34 @@
-%! vue -.35:9.05 -.25:5.15
-%! description {Quatre boules vertes et deux rouges. On extrait deux boules simultanément et on regroupe les paires par couleur.}
-%! camera ({1.7+2.65*\cadre},{1.86+.59*\cadre+.57*\t*(1-\cadre)}) {1.22-.22*\cadre-.16*\t*(1-\cadre)}
-% etape {Quatre vertes, deux rouges. Un duo vert est-il aussi probable qu’un duo rouge ?} : t=0,cadre=0 | 1.5s
-% etape {On tire deux boules simultanément. Sur $C_6^2=15$ paires, six sont vertes.} : t=1 1.4s | cadre=1 1.4s | a=1 2.1s
-% etape {Un seul tirage donne deux rouges, la paire $\{5,6\}$.} : t=0 1.3s | b=1 1.4s
-% bilan {Six paires vertes et une rouge. La probabilité de même couleur vaut $\frac7{15}$.} : c=1 .8s
-\urne[taille=3.6]{(1.7,1.85)}
-\boule[couleur=green,nom={$3$}]{(.55,1)}
-\boule[couleur=green,nom={$4$}]{(2.85,1)}
-\boule[couleur=green,nom={$1$}]{({.55+.16*\t},{2.05+2.26*\t})}
-\boule[couleur=green,nom={$2$}]{({2.85-.16*\t},{2.05+2.26*\t})}
-\boule[couleur=red,nom={$6$}]{({1.7+.52*\b*\b},{1+3.31*\b*\b})}
-\boule[couleur=red,nom={$5$}]{({1.7-.52*\b},{2.05+2.26*(2*\b-\b*\b)})}
-\begin{scope}[shift={(5.08,4.32)}]
-\issues[mode=simultane,debut=1,seuil=4,compte=2,colonnes=2,taille=.75,avance=\a]{boule}{6}{2}
-\end{scope}
-\begin{scope}[shift={(6.16,.64)}]
-\issues[mode=simultane,debut=1,seuil=4,compte=0,taille=.75,avance=\b]{boule}{6}{2}
-\end{scope}
-\draw[teal,thick,trace=\c,rounded corners=6pt] (3.91,.02) rectangle (8.43,4.96);
+%! vue -0.35:9.35 -0.3:5.05
+%! etiquettes fixes
+%! description {Six cartes indiscernables : quatre bleues et deux orange. Parmi les 15 paires équiprobables, six sont bleues et une seule est orange.}
+
+% etape {Six cartes : quatre bleues et deux orange. Un duo bleu vaut-il un duo orange ?} : a=0,b=0,c=0 | 1.1s
+% etape {On tire $2$ cartes parmi $6$ ($C_6^2=15$ paires) : $C_4^2=6$ paires sont bleues.} : a=1 1.45s ~pose
+% etape {Avec seulement deux cartes orange, une seule paire orange existe : $\{5,6\}$.} : b=1 1.1s ~pose
+% bilan {Six paires bleues et une orange : la probabilité de même couleur vaut $\frac{7}{15}$.} : c=1 0.8s ~pose
+
+% Rangée des 6 cartes en haut
+\foreach \i/\col in {1/blue, 2/blue, 3/blue, 4/blue, 5/orange, 6/orange}{
+  \shadedraw[top color=white,bottom color=\col!15,draw=\col!85,line width=0.95pt,rounded corners=5pt] ({0.45+1.38*(\i-1)},3.65) rectangle ({1.45+1.38*(\i-1)},4.72);
+  \node[\col!90!black,scale=1.18] at ({0.95+1.38*(\i-1)},4.18) {$\i$};
+}
+
+% Bloc des 6 paires bleues (2 lignes x 3 colonnes)
+\filldraw[fill=blue!5,draw=blue!42,rounded corners=7pt,opacity=\a] (0.20,0.88) rectangle (5.85,3.18);
+\node[blue,opacity=\a] at (3.02,2.82) {\small $C_4^2 = 6$ paires bleues};
+\foreach \j/\txt in {0/{1,2}, 1/{1,3}, 2/{1,4}, 3/{2,3}, 4/{2,4}, 5/{3,4}}{
+  \begin{scope}[shift={({1.18+1.84*mod(\j,3)},{2.16-0.84*floor(\j/3)})},opacity={borne(6*\a-\j)}]
+    \filldraw[fill=white,draw=blue!65,rounded corners=4pt] (-0.72,-0.29) rectangle (0.72,0.29);
+    \node[blue!90!black] at (0,0) {\small $\{\txt\}$};
+  \end{scope}
+}
+
+% Bloc de l'unique paire orange
+\filldraw[fill=orange!6,draw=orange!50,rounded corners=7pt,opacity=\b] (6.20,0.88) rectangle (8.85,3.18);
+\node[orange!90!black,opacity=\b] at (7.52,2.82) {\small $C_2^2 = 1$ paire};
+\filldraw[fill=white,draw=orange!75,rounded corners=4pt,opacity=\b] (6.80,1.45) rectangle (8.24,2.05);
+\node[orange!90!black,opacity=\b] at (7.52,1.75) {\small $\{5,6\}$};
+
+% Bilan en bas
+\filldraw[fill=teal!8,draw=teal!60,line width=0.9pt,rounded corners=6pt,opacity=\c] (1.35,-0.12) rectangle (7.65,0.60);
+\node[teal!90!black,scale=1.06,monte=\c] at (4.50,0.24) {$P(\text{même couleur}) = \dfrac{6+1}{15} = \dfrac{7}{15}$};

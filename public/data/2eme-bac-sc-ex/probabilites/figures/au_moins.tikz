@@ -1,24 +1,47 @@
-%! vue -.35:9.05 -.15:5.55
-%! description {On classe les six paires selon le nombre de boules rouges. La paire de deux rouges complète les quatre paires mixtes.}
-%! camera (4.37,{2.7+.17*\a-.17*\c}) {1+.054*\a-.054*\c}
-% etape {Deux rouges et deux vertes. On tire deux boules ensemble. Combien de paires différentes ?} : a=0,c=0,h=0 | 1.3s | h=1 .55s | g=1 2.3s
-% etape {Exactement une rouge impose une verte. Repérez les quatre paires mixtes.} : a=1 1.4s
-% etape {Au moins une rouge. Quelle paire faut-il ajouter ?} : 1.6s
-% etape {La paire de deux rouges convient aussi. On exclut seulement les deux vertes.} : c=1 1.4s | d=1 1.1s
-% bilan {Exactement une rouge donne $\frac46$. Au moins une rouge donne $1-\frac16=\frac56$.} : 1s
+%! vue -0.35:9.15 -0.25:5.3
+%! etiquettes fixes
+%! description {Quatre cartes à jouer : deux cœurs rouges et deux piques bleus. Sur les six paires possibles, quatre contiennent exactement un cœur et cinq au moins un cœur.}
+
+% etape {Deux cartes cœur et deux pique. On tire $2$ cartes : $6$ paires possibles.} : a=0,c=0,d=0,h=0 | 0.9s | h=1 0.55s | g=1 1.4s ~pose
+% etape {« Exactement un cœur » impose un cœur et un pique : $4$ paires mixtes.} : a=1 1.1s ~pose
+% etape {Pour « au moins un cœur », quelle paire faut-il ajouter ?} : 1.1s
+% etape {La paire de deux cœurs convient aussi ; on exclut seulement les deux piques.} : c=1 1.1s ~pose | d=1 0.9s
+% bilan {Exactement un cœur : $\frac46$. Au moins un cœur : $1-\frac16=\frac56$.} : 0.8s
+
+% Présentation initiale des 4 cartes (s'efface quand les 6 paires apparaissent)
 \begin{scope}[opacity={1-\h}]
-\foreach \i/\teinte in {1/green,2/green,3/red,4/red}{
-\boule[nom={$\i$},couleur=\teinte,taille=1.02]{({4.4+1.33*(\i-2.5)},2.7)}
-}
+  \foreach \i/\sym/\col in {1/A\heartsuit/red, 2/R\heartsuit/red, 3/A\spadesuit/blue, 4/R\spadesuit/blue}{
+    \shadedraw[top color=white,bottom color=\col!12,draw=\col!80,line width=1pt,rounded corners=5pt] ({1.05+1.85*(\i-1)},1.75) rectangle ({2.35+1.85*(\i-1)},3.55);
+    \node[\col!90!black,scale=1.25] at ({1.70+1.85*(\i-1)},2.65) {$\sym$};
+  }
 \end{scope}
-\begin{scope}[shift={(3.23,4.22)}]
-\issues[mode=simultane,compte=1,seuil=2,debut=1,taille=.83,colonnes=2,avance=\g]{boule}{4}{2}
+
+% Les 4 paires mixtes (exactement 1 cœur) en haut
+\begin{scope}[opacity=\g]
+  \foreach \j/\cA/\cB in {0/A\heartsuit/A\spadesuit, 1/A\heartsuit/R\spadesuit, 2/R\heartsuit/A\spadesuit, 3/R\heartsuit/R\spadesuit}{
+    \begin{scope}[shift={({1.45+2.00*\j},3.82)}]
+      \filldraw[fill=gray!5,draw=gray!38,rounded corners=5pt] (-0.84,-0.56) rectangle (0.84,0.56);
+      \node at (0,0) {\textcolor{red}{$\cA$}\;\textcolor{blue}{$\cB$}};
+    \end{scope}
+  }
+  \node[gray,opacity={1-\a}] at (4.45,4.78) {\small $4$ paires mixtes};
+  \node[blue,opacity=\a] at (4.45,4.78) {\small Exactement un cœur : $4$ paires};
 \end{scope}
-\begin{scope}[shift={(3.23,1.04)},opacity={1-.76*(\a-\c)}]
-\issues[mode=simultane,compte=0,seuil=2,debut=1,taille=.83,avance=\g]{boule}{4}{2}
+
+% La paire de deux cœurs (bas gauche)
+\begin{scope}[shift={(2.45,1.28)},opacity={\g*(1-0.70*(\a-\c))}]
+  \filldraw[fill=red!5,draw=red!55,rounded corners=5pt] (-1.20,-0.58) rectangle (1.20,0.58);
+  \node[red!90!black,scale=1.05] at (0,0) {$A\heartsuit\quad R\heartsuit$};
+  \node[red!85!black] at (0,-0.96) {\small $2$ cœurs};
 \end{scope}
-\begin{scope}[shift={(5.637,1.04)},opacity={1-.76*\a+.76*\d}]
-\issues[mode=simultane,compte=2,seuil=2,debut=1,taille=.83,avance=\g]{boule}{4}{2}
+
+% La paire de deux piques (bas droite, exclue)
+\begin{scope}[shift={(6.45,1.28)},opacity={\g*(1-0.72*\a)}]
+  \filldraw[fill=gray!6,draw=gray!45,rounded corners=5pt] (-1.20,-0.58) rectangle (1.20,0.58);
+  \node[blue!80!black,scale=1.05] at (0,0) {$A\spadesuit\quad R\spadesuit$};
+  \node[gray] at (0,-0.96) {\small Aucun cœur};
 \end{scope}
-\draw[blue,very thick,rounded corners=5pt,opacity=\a] (2,2.08) rectangle (6.88,4.98);
-\draw[blue,very thick,rounded corners=5pt,trace=\d] (2,.31) rectangle (4.45,1.77);
+
+% Encadrements de sélection
+\draw[blue,very thick,rounded corners=7pt,trace=\a] (0.40,3.06) rectangle (8.50,4.52);
+\draw[red,very thick,rounded corners=7pt,trace=\d] (1.08,0.55) rectangle (3.82,2.02);

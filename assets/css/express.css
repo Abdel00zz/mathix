@@ -34,6 +34,8 @@
   --accent-l:#a8aed8;
   --filet:#888ba4;
   --cadre:1px solid var(--filet);
+  --def-c:#1d4ed8;
+  --prop-c:#be185d;
   --rouge:#a43025;
   --bord:#e3e6ed;
   --rad:10px;
@@ -244,6 +246,8 @@
    Traitement éditorial majestueux en Cormorant Garamond 700 (fini les micro-étiquettes 12 px) :
    cartouche structuré à couronne Indigo pour les énoncés centraux, filet latéral pour les remarques. */
 #xp :is(.et,.note){--c:var(--accent)}
+#xp .def:is(.et,.note){--c:var(--def-c)}
+#xp .prop:is(.et,.note){--c:var(--prop-c)}
 #xp .ex:is(.et,.note){--c:var(--accent)}
 #xp .att:is(.et,.note){--c:var(--rouge)}
 #xp :is(.rem,.neu):is(.et,.note){--c:var(--doux)}
@@ -256,10 +260,21 @@
 #xp .titre h3.et:is(.rem,.neu,.ex){font-style:italic;font-weight:600;letter-spacing:.025em;text-transform:none}
 #xp .titre h3>.et{margin-inline-end:.55em;padding-inline-end:.55em;border-inline-end:1.5px solid color-mix(in srgb,var(--c) 30%,var(--bord));font-size:1.08em;letter-spacing:.05em;text-transform:uppercase;vertical-align:baseline}
 #xp .titre h3>.et:is(.rem,.neu,.ex){text-transform:none;letter-spacing:.02em}
-/* Cartouche éditorial serré et moderne pour Propriété / Définition / Théorème (.note.def) */
+/* Cartouches éditoriaux harmonisés : Définition contour bleu royal (--def-c), Propriété/Théorème contour rose éditorial (--prop-c). */
 #xp .note{padding:0.35rem 0 0.35rem 1.25rem;border-left:2px solid var(--c)}
-#xp .note.def{padding:clamp(1rem,2vw,1.35rem) clamp(1.1rem,2.4vw,1.6rem);border:1px solid color-mix(in srgb,var(--accent) 22%,var(--bord));border-top:2px solid var(--accent);border-radius:var(--rad);background:var(--blanc);box-shadow:none}
-#xp .note.def>.titre{margin-block:0 0.6rem}
+#xp .note:is(.def,.prop){
+  padding:clamp(1rem,2vw,1.35rem) clamp(1.1rem,2.4vw,1.6rem);
+  border:1.5px solid color-mix(in oklab,var(--c) 48%,var(--bord));
+  border-top:2.5px solid var(--c);
+  border-radius:var(--rad);
+  background:color-mix(in oklab,var(--c) 2.2%,var(--blanc));
+  box-shadow:none;
+}
+#xp .note:is(.def,.prop)>.titre{margin-block:0 0.6rem}
+#xp .note:is(.def,.prop) :is(.nommee,.cle) .eq>div{border-color:color-mix(in oklab,var(--c) 54%,var(--bord))}
+#xp .note:is(.def,.prop) .cle .eq>div{border-color:color-mix(in oklab,var(--c) 68%,var(--bord));background:color-mix(in oklab,var(--c) 5.5%,var(--blanc))}
+#xp .note:is(.def,.prop) .puces .nom-f::before,#xp .note:is(.def,.prop) ul:not(.puces)>li>div:first-child::before{background:var(--c)}
+#xp .note:is(.def,.prop) li::marker{color:var(--c)}
 #xp .note.att{padding:clamp(0.9rem,1.8vw,1.2rem) clamp(1.05rem,2.2vw,1.45rem);border:1px solid color-mix(in srgb,var(--rouge) 24%,var(--bord));border-left:3px solid var(--rouge);border-radius:var(--rad);background:#fdfaf9}
 #xp .note.att>.titre{margin-block:0 0.55rem}
 #xp .note>.titre{margin-top:0}
@@ -932,6 +947,7 @@
   #xp .stylo .mine{fill:CanvasText;stroke:CanvasText}
   #xp .crayon .ferme{stroke:LinkText}
   #xp .blank-input,#xp .xp-mk :is([data-xps="q"],[data-xps="c"]),#xp .choix{border:1px solid ButtonText}
+  #xp .note:is(.def,.prop){border-color:CanvasText}
 }
 @media (prefers-reduced-motion:reduce){
   #xp,#xp *,#xp *::before,#xp *::after{animation:none!important;transition:none!important}
@@ -974,9 +990,9 @@
   #xp :is(.idee,.cadre)>*+:is(p,ul,ol){margin-top:2.4mm}
   #xp :is(.idee,.cadre)>p:has(+:is(.tab,.formule,.lot,ul,ol,.xp-tkz,.tvar)){break-after:avoid}
   #xp .note{padding:0 0 0 4mm;border-left-width:.8pt}
-  #xp .note.def,#xp .note.att{padding:2.5mm 3.5mm;border-width:.6pt;box-shadow:none;background:#fff}
-  #xp .note.def{border-top-width:1.4pt}
-  #xp .note.def>.titre{margin:0 0 2mm;padding-bottom:1.2mm}
+  #xp .note:is(.def,.prop),#xp .note.att{padding:2.5mm 3.5mm;border-width:.6pt;box-shadow:none;background:#fff}
+  #xp .note:is(.def,.prop){border-top-width:1.4pt}
+  #xp .note:is(.def,.prop)>.titre{margin:0 0 2mm;padding-bottom:1.2mm}
   #xp .enonce{margin-top:1.2mm}
   #xp .formule{margin-top:2mm;break-inside:avoid}
   #xp ul.puces.puces{margin-top:3mm}

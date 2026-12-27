@@ -1,25 +1,53 @@
-%! vue -1.05:5.65 -.74:4.52
-%! description {Deux points de la courbe approchent de la même abscisse. Sur l’axe vertical, leurs hauteurs se rapprochent de 2.}
-%! camera ({2.3-.11*\u},{1.89+.06*\u}) {1+.044*\u}
-%! calcule g = 2-1.54*(1-\u)
-%! calcule d = 2+1.54*(1-\u)
-% etape {À gauche de $2$, le point bleu est plus bas que le vert.} : u=0 | p=1 .85s
-% etape {Rapprochons les deux abscisses de $2$. Que deviennent les hauteurs sur l’axe vertical ?} : u=.68 2.4s
-% etape {Elles se rapprochent toutes deux de $2$. Vérifions la valeur au point lui-même.} : u=.94 1.6s | p=0 .65s
-% bilan {La limite vaut $2$ et le point plein donne $f(2)=2$. Le raccord est continu.} : u=1 .8s | r=1 .8s
-\tikzset{declare function={f(\x)=1.25+.1875*\x*\x;}}
-\draw[gray,->] (-.24,0) -- (5,0);
-\draw[gray,->] (0,-.25) -- (0,4.14);
-\draw[gray!65,dashed] (2.5,0) -- (2.5,2) -- (0,2);
-\draw[blue!65,line width=1.12pt] plot[domain=0:3.75,samples=64] ({5*\x/4},{f(\x)});
-\draw[blue,thick] plot[domain=.46:{min(2,\g+.001)},samples=50] ({5*\x/4},{f(\x)});
-\draw[teal,thick] plot[domain={\d}:3.541,samples=50] ({5*\x/4},{f(\x)});
-\foreach \z/\col in {\g/blue,\d/teal}{
-\draw[\col,dashed,opacity=\p] ({1.25*\z},0) -- ({1.25*\z},{f(\z)}) -- (0,{f(\z)});
-\fill[\col,opacity=\p] (0,{f(\z)}) circle (2.6pt) ({1.25*\z},0) circle (2.6pt);
-\fill[\col] ({1.25*\z},{f(\z)}) circle (3pt);
+%! vue -0.45:9.75 -0.45:5.25
+%! etiquettes fixes
+%! description {Une courbe tracée sans lever le crayon illustre les trois conditions de continuité en x0, puis montre chaque rupture possible : trou, saut et asymptote infinie.}
+%! calcule xp = 0.55+4.3*\t
+%! calcule yp = 1.55+0.52*(\xp-0.55)-0.055*(\xp-0.55)^2
+
+% etape {Tracer en $x_0$ sans lever le crayon : la courbe traverse le point plein.} : t=0,a=0,b=0,c=0,d=0,p=0 | t=1 1.75s ~lineaire
+% etape {Trou : la limite existe, mais $f(x_0)$ ne coïncide plus avec elle.} : a=1 1.05s ~pose
+% etape {Saut en $x_0$ : les limites à gauche et à droite sont différentes.} : a=0,b=1 1.15s ~pose
+% etape {Rupture infinie : la courbe file vers l’infini près de l’asymptote $x=x_0$.} : b=0,c=1 1.15s ~pose
+% bilan {Continue en $x_0$ lorsque $\lim_{x\to x_0^-}f=\lim_{x\to x_0^+}f=f(x_0)$ : aucun trou ni saut.} : c=0,d=1 1.0s ~pose | p=1 0.7s
+
+\tikzset{declare function={f(\x)=1.55+.52*(\x-.55)-.055*(\x-.55)^2;}}
+\draw[gray!75,->,semithick] (.15,.45) -- (5.25,.45);
+\draw[gray!75,->,semithick] (.45,.2) -- (.45,4.65);
+\node[gray] at (2.7,.08) {$x_0$};
+\draw[gray!55,dashed,opacity={1-\c}] (2.7,.45) -- (2.7,4.35);
+\draw[red,dashed,thick,opacity=\c] (2.7,.45) -- (2.7,4.45);
+\begin{scope}[opacity={1-\c}]
+\draw[blue,very thick,trace={borne(2*\t)}] plot[domain=.55:2.7,samples=32] (\x,{f(\x)});
+\draw[blue,very thick,trace={borne(2*\t-1)}] plot[domain=2.7:4.85,samples=32] (\x,{f(\x)+1.15*\b});
+\draw[blue!55,dashed,opacity={borne(\a+\b)}] (.45,2.41) -- (2.7,2.41);
+\draw[red!70,dashed,opacity={borne(\a+\b)}] (.45,3.56) -- (2.7,3.56);
+\node[blue,opacity=\a] at (.12,2.41) {\small $\ell$};
+\node[red,opacity=\a] at (.02,3.56) {\small $f(x_0)$};
+\node[blue,opacity=\b] at (.12,2.41) {\small $\ell^-$};
+\node[red,opacity=\b] at (.12,3.56) {\small $\ell^+$};
+\filldraw[fill=white,draw=red,thick,opacity=\a] (2.7,2.41) circle (3.5pt);
+\filldraw[fill=white,draw=red,thick,opacity=\b] (2.7,{2.41+1.15*\b}) circle (3.5pt);
+\fill[green!85!black,opacity={(1-\a)*(1-\b)*borne(4*\t-1.6)}] (2.7,2.41) circle (3.4pt);
+\draw[green,thick,opacity=\d,pulse=\p] (2.7,2.41) circle (.24);
+\fill[red,opacity=\a] (2.7,{2.41+1.15*\a}) circle (3.4pt);
+\fill[blue,opacity=\b] (2.7,2.41) circle (3.4pt);
+\begin{scope}[opacity={borne(10*\t)*(1-borne(10*(\t-.92)))*(1-\a)*(1-\b)*(1-\d)}]
+\fill[orange] (\xp,\yp) circle (2.8pt);
+\draw[orange!90!black,very thick,line cap=round] (\xp,\yp) -- ({\xp+.36},{\yp+.54});
+\end{scope}
+\end{scope}
+\begin{scope}[opacity=\c]
+\draw[red,very thick] plot[domain=.65:2.42,samples=30] (\x,{2.35-.46/(2.7-\x)});
+\draw[red,very thick] plot[domain=2.98:4.75,samples=30] (\x,{2.35+.46/(\x-2.7)});
+\end{scope}
+\foreach \o/\k/\z in {{(1-\a)*(1-\b)*(1-\c)}/green!80!black/{Tracé continu sans lever le crayon},\a/red/{Discontinuité amovible (trou)},\b/red/{Discontinuité de saut},\c/red/{Discontinuité infinie}}{\node[\k,opacity=\o] at (2.8,4.82) {\small \z};}
+\filldraw[fill=gray!4,draw=gray!35,rounded corners=8pt] (5.6,.95) rectangle (9.45,4.45);
+\node[darkgray] at (7.52,4.08) {\small $3$ conditions en $x_0$};
+\foreach \y/\ok/\ko/\aT/\bT in {3.37/{1-\c}/\c/{$1.\;f(x_0)$ existe}/{$1.\;f(x_0)$ non définie},2.47/{(1-\b)*(1-\c)}/{borne(\b+\c)}/{$2.\;\lim^- f = \lim^+ f$}/{$2.\;$ pas de limite finie},1.57/{(1-\a)*(1-\b)*(1-\c)}/{borne(\a+\b+\c)}/{$3.\;\lim f = f(x_0)$}/{$3.\;\lim f \ne f(x_0)$}}{
+\filldraw[fill=green!10,draw=green!70,rounded corners=5pt,opacity=\ok] (5.84,{\y-.33}) rectangle (9.21,{\y+.33});
+\filldraw[fill=red!10,draw=red!75,rounded corners=5pt,opacity=\ko] (5.84,{\y-.33}) rectangle (9.21,{\y+.33});
+\node[green!80!black,opacity=\ok] at (7.52,\y) {\small \aT};
+\node[red,opacity=\ko] at (7.52,\y) {\small \bT};
 }
-\fill[orange] (2.5,2) circle (3.1pt);
-\draw[orange,opacity=\r] (2.5,2) circle (.205);
-\node[below] at (2.5,-.06) {$2$};
-\node[left] at (-.06,2) {$2$};
+\filldraw[fill=blue!7,draw=blue!55,rounded corners=5pt,opacity=\d] (5.6,.02) rectangle (9.45,.72);
+\node[blue,monte=\d,pulse=\p] at (7.52,.37) {$\displaystyle\lim_{x\to x_0}f(x)=f(x_0)$};

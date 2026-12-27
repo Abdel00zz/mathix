@@ -1,20 +1,34 @@
-%! vue -.35:9.15 -.25:5.45
-%! description {On tire successivement sans remise. Les quatre couples commençant par une verte et les quatre couples commençant par une rouge sont distingués.}
-%! camera ({4.4-.21*(1-\b)},{2.6+.82*(1-\b)}) {1+.045*(1-\b)}
-% etape {Deux vertes et deux rouges. On tire successivement sans remise. Combien de couples « verte puis rouge » ?} : b=0,h=0 | 1.5s
-% etape {Deux vertes possibles puis deux rouges donnent quatre couples.} : h=1 .55s | a=1 1.8s
-% etape {On demande maintenant une de chaque couleur. Quel ordre a-t-on oublié ?} : b=1 1.5s | .9s
-% etape {Rouge puis verte convient aussi. Quatre nouveaux couples apparaissent.} : c=1 1.8s
-% bilan {Huit couples sur douze conviennent, donc $P=\frac8{12}=\frac23$.} : .9s
-\begin{scope}[opacity={1-\h}]
-\foreach \i/\teinte in {1/green,2/green,3/red,4/red}{
-\boule[nom={$\i$},couleur=\teinte,taille=1.02]{({4.4+1.33*(\i-2.5)},3.22)}
+%! vue -0.35:9.35 -0.25:5.25
+%! etiquettes fixes
+%! description {Quatre cartes dont deux bleues et deux orange tirées sans remise : quatre couples commencent par bleu et quatre autres par orange.}
+
+% etape {Deux cartes bleues et deux orange, tirées sans remise. Combien de « bleu puis orange » ?} : a=0,b=0,c=0,d=0 | 1.1s
+% etape {Deux bleues puis deux orange donnent $2\times2=4$ couples ordonnés.} : a=1 1.4s ~pose
+% etape {Pour « une de chaque couleur », quel ordre manque-t-il ?} : b=1 1.1s ~pose
+% etape {« Orange puis bleu » convient aussi : $4$ nouveaux couples apparaissent.} : c=1 1.4s ~pose
+% bilan {Au total $4+4=8$ couples sur $12$ conviennent, soit $P=\frac{8}{12}=\frac23$.} : d=1 0.8s ~pose
+
+% Bandeau supérieur : Bleu puis Orange
+\node[blue] at (4.50,4.78) {\small Bleu puis orange ($2\times2=4$ couples)};
+\foreach \i/\u/\v in {0/B_1/O_1, 1/B_1/O_2, 2/B_2/O_1, 3/B_2/O_2}{
+  \begin{scope}[shift={({1.35+2.10*\i},3.68)},opacity={borne(4*\a-\i)}]
+    \filldraw[fill=blue!4,draw=blue!42,rounded corners=5pt] (-0.90,-0.52) rectangle (0.90,0.52);
+    \node at (0,0) {\textcolor{blue}{$\u$}\,$\to$\,\textcolor{orange}{$\v$}};
+  \end{scope}
 }
-\end{scope}
-\node at (4.4,4.78) {Verte puis rouge};
-\node[opacity=\b] at (4.4,2.15) {Rouge puis verte};
-\foreach \i/\t in {1/\a,2/\a,3/\c,4/\c}{
-\begin{scope}[shift={({1.06+4.18*mod(\i-1,2)},{3.68-2.58*floor((\i-1)/2)})}]
-\issues[mode=successif,premier=\i,seuil=2,compte=1,debut=1,colonnes=2,taille=.72,avance={2*\t-mod(\i-1,2)}]{boule}{4}{2}
-\end{scope}
+
+% Séparateur léger entre les deux ordres
+\draw[gray!40,dashed,opacity=\b] (0.45,2.78) -- (8.55,2.78);
+
+% Bandeau inférieur : Orange puis Bleu
+\node[orange!90!black,opacity=\b] at (4.50,2.38) {\small Orange puis bleu ($2\times2=4$ couples)};
+\foreach \i/\u/\v in {0/O_1/B_1, 1/O_1/B_2, 2/O_2/B_1, 3/O_2/B_2}{
+  \begin{scope}[shift={({1.35+2.10*\i},1.36)},opacity={borne(4*\c-\i)}]
+    \filldraw[fill=orange!5,draw=orange!48,rounded corners=5pt] (-0.90,-0.52) rectangle (0.90,0.52);
+    \node at (0,0) {\textcolor{orange}{$\u$}\,$\to$\,\textcolor{blue}{$\v$}};
+  \end{scope}
 }
+
+% Bilan encadré en bas
+\filldraw[fill=blue!7,draw=blue!45,line width=0.85pt,rounded corners=5pt,opacity=\d] (1.70,-0.08) rectangle (7.30,0.56);
+\node[blue,monte=\d] at (4.50,0.24) {$P = \dfrac{4+4}{12} = \dfrac{8}{12} = \dfrac{2}{3}$};
