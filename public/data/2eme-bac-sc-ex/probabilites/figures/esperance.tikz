@@ -8,44 +8,39 @@
 % etape {Un secteur vert sur quatre rapporte $+4$ DH et compense les pertes.} : c=1 1.0s ~pose
 % bilan {L’espérance vaut $-1+0+1=0$ DH : le jeu est équitable.} : d=1 0.8s ~pose | p=1 0.7s
 
-% Roue équilibrée à 4 secteurs égaux (tourne à l'étape 1)
-\begin{scope}[shift={(1.95,-0.05)},rotate={-360*\r}]
-  % 2 secteurs rouges (-2 DH) : 0° à 180° (demi-disque supérieur -> 1/2)
-  \filldraw[fill=red!18,draw=white,line width=1.4pt] (0,0) -- (0:1.95) arc (0:90:1.95) -- cycle;
-  \filldraw[fill=red!26,draw=white,line width=1.4pt] (0,0) -- (90:1.95) arc (90:180:1.95) -- cycle;
-  % 1 secteur gris (0 DH) : 180° à 270°
-  \filldraw[fill=gray!18,draw=white,line width=1.4pt] (0,0) -- (180:1.95) arc (180:270:1.95) -- cycle;
-  % 1 secteur vert (+4 DH) : 270° à 360°
-  \filldraw[fill=green!22,draw=white,line width=1.4pt] (0,0) -- (270:1.95) arc (270:360:1.95) -- cycle;
-  % Cercle extérieur & moyeu central
-  \draw[darkgray!65,line width=1.1pt] (0,0) circle (1.95);
-  \filldraw[fill=white,draw=darkgray!65,line width=0.9pt] (0,0) circle (0.24);
-  % Étiquettes des 4 secteurs
-  \node[red!85!black,scale=1.08] at (45:1.18) {$-2$};
-  \node[red!85!black,scale=1.08] at (135:1.18) {$-2$};
-  \node[darkgray,scale=1.08] at (225:1.18) {$0$};
-  \node[green!80!black,scale=1.1] at (315:1.18) {$+4$};
+% Grande roue équilibrée à 4 secteurs égaux
+\begin{scope}[shift={(2.05,-0.05)},rotate={-360*\r}]
+  \filldraw[fill=red!18,draw=white,line width=1.5pt] (0,0) -- (0:2.05) arc (0:90:2.05) -- cycle;
+  \filldraw[fill=red!26,draw=white,line width=1.5pt] (0,0) -- (90:2.05) arc (90:180:2.05) -- cycle;
+  \filldraw[fill=gray!18,draw=white,line width=1.5pt] (0,0) -- (180:2.05) arc (180:270:2.05) -- cycle;
+  \filldraw[fill=green!22,draw=white,line width=1.5pt] (0,0) -- (270:2.05) arc (270:360:2.05) -- cycle;
+  \draw[darkgray!65,line width=1.15pt] (0,0) circle (2.05);
+  \filldraw[fill=white,draw=darkgray!65,line width=0.95pt] (0,0) circle (0.25);
+  \node[red!85!black,scale=1.18] at (45:1.24) {$-2$};
+  \node[red!85!black,scale=1.18] at (135:1.24) {$-2$};
+  \node[darkgray,scale=1.18] at (225:1.24) {$0$};
+  \node[green!80!black,scale=1.2] at (315:1.24) {$+4$};
 \end{scope}
 
-% Curseur fixe au sommet de la roue
-\filldraw[fill=blue,draw=white,line width=0.8pt] (1.95,1.82) -- (1.74,2.24) -- (2.16,2.24) -- cycle;
+% Curseur fixe au sommet
+\filldraw[fill=blue,draw=white,line width=0.85pt] (2.05,1.90) -- (1.82,2.35) -- (2.28,2.35) -- cycle;
 
-% Calcul pondéré à droite
+% Calcul pondéré purement symbolique à droite (zéro mot)
 \begin{scope}[opacity=\a]
-  \filldraw[fill=red!7,draw=red!50,rounded corners=5pt] (4.55,1.15) rectangle (9.15,1.95);
-  \node[red!85!black] at (6.85,1.55) {$-2 \times \dfrac{1}{2} = -1\text{ DH}$};
+  \filldraw[fill=red!7,draw=red!50,rounded corners=6pt] (4.75,1.15) rectangle (9.15,1.98);
+  \node[red!85!black,scale=1.08] at (6.95,1.56) {$-2 \times \dfrac{1}{2} = -1$};
 \end{scope}
 
 \begin{scope}[opacity=\b]
-  \filldraw[fill=gray!7,draw=gray!45,rounded corners=5pt] (4.55,0.12) rectangle (9.15,0.92);
-  \node[darkgray] at (6.85,0.52) {$0 \times \dfrac{1}{4} = 0\text{ DH}$};
+  \filldraw[fill=gray!7,draw=gray!45,rounded corners=6pt] (4.75,0.10) rectangle (9.15,0.93);
+  \node[darkgray,scale=1.08] at (6.95,0.52) {$0 \times \dfrac{1}{4} = 0$};
 \end{scope}
 
 \begin{scope}[opacity=\c]
-  \filldraw[fill=green!8,draw=green!55,rounded corners=5pt] (4.55,-0.91) rectangle (9.15,-0.11);
-  \node[green!80!black] at (6.85,-0.51) {$+4 \times \dfrac{1}{4} = +1\text{ DH}$};
+  \filldraw[fill=green!8,draw=green!55,rounded corners=6pt] (4.75,-0.95) rectangle (9.15,-0.12);
+  \node[green!80!black,scale=1.08] at (6.95,-0.53) {$+4 \times \dfrac{1}{4} = +1$};
 \end{scope}
 
 % Bilan espérance
-\filldraw[fill=blue!8,draw=blue!55,line width=0.95pt,rounded corners=6pt,opacity=\d] (4.55,-2.15) rectangle (9.15,-1.25);
-\node[blue,scale=1.08,monte=\d,pulse=\p] at (6.85,-1.70) {$E(X) = -1+0+1 = 0$};
+\filldraw[fill=blue!8,draw=blue!55,line width=1pt,rounded corners=6pt,opacity=\d] (4.75,-2.18) rectangle (9.15,-1.25);
+\node[blue,scale=1.14,monte=\d,pulse=\p] at (6.95,-1.72) {$E(X) = 0$};

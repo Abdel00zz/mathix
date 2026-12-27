@@ -1,53 +1,58 @@
-%! vue -0.45:9.75 -0.45:5.25
+%! vue -0.45:8.55 -0.4:5.35
 %! etiquettes fixes
-%! description {Une courbe tracée sans lever le crayon illustre les trois conditions de continuité en x0, puis montre chaque rupture possible : trou, saut et asymptote infinie.}
-%! calcule xp = 0.55+4.3*\t
-%! calcule yp = 1.55+0.52*(\xp-0.55)-0.055*(\xp-0.55)^2
+%! description {Un crayon suit une courbe continue en x0 sans se lever, puis montre trois ruptures simples : un trou où le crayon doit se lever, un saut et une asymptote.}
+%! camera ({4.05+0.08*(\a+\b)},{2.45+0.12*(\a+\b)}) {1+0.08*(\a+\b)}
+%! calcule xp = 0.55+7.20*\t
+%! calcule yp = 0.95+0.62*(\xp-0.55)-0.048*(\xp-0.55)^2
 
-% etape {Tracer en $x_0$ sans lever le crayon : la courbe traverse le point plein.} : t=0,a=0,b=0,c=0,d=0,p=0 | t=1 1.75s ~lineaire
-% etape {Trou : la limite existe, mais $f(x_0)$ ne coïncide plus avec elle.} : a=1 1.05s ~pose
-% etape {Saut en $x_0$ : les limites à gauche et à droite sont différentes.} : a=0,b=1 1.15s ~pose
-% etape {Rupture infinie : la courbe file vers l’infini près de l’asymptote $x=x_0$.} : b=0,c=1 1.15s ~pose
-% bilan {Continue en $x_0$ lorsque $\lim_{x\to x_0^-}f=\lim_{x\to x_0^+}f=f(x_0)$ : aucun trou ni saut.} : c=0,d=1 1.0s ~pose | p=1 0.7s
+% etape {Le crayon traverse $x_0$ sans se lever.} : t=0,a=0,b=0,c=0,d=0,p=0 | t=1 1.85s ~lineaire
+% etape {Un trou en $x_0$ oblige à lever le crayon.} : a=1 1.1s ~pose
+% etape {Un saut coupe la courbe en deux.} : a=0,b=1 1.15s ~pose
+% etape {Une asymptote sépare la courbe à l’infini.} : b=0,c=1 1.15s ~pose
+% bilan {Continue en $x_0$ : un tracé d’un seul trait.} : c=0,d=1 1.0s ~pose | p=1 0.8s
 
-\tikzset{declare function={f(\x)=1.55+.52*(\x-.55)-.055*(\x-.55)^2;}}
-\draw[gray!75,->,semithick] (.15,.45) -- (5.25,.45);
-\draw[gray!75,->,semithick] (.45,.2) -- (.45,4.65);
-\node[gray] at (2.7,.08) {$x_0$};
-\draw[gray!55,dashed,opacity={1-\c}] (2.7,.45) -- (2.7,4.35);
-\draw[red,dashed,thick,opacity=\c] (2.7,.45) -- (2.7,4.45);
+\tikzset{declare function={f(\x)=0.95+0.62*(\x-0.55)-0.048*(\x-0.55)^2;}}
+
+% Axes épurés plein cadre (une seule étiquette x0)
+\draw[gray!72,->,semithick] (0.05,0.35) -- (8.25,0.35);
+\draw[gray!72,->,semithick] (0.35,0.05) -- (0.35,5.05);
+\node[gray,scale=1.1] at (4.15,-0.02) {$x_0$};
+
+% Repère vertical discret en x0 (asymptote rouge à l'étape 4)
+\draw[gray!42,dashed,opacity={1-\c}] (4.15,0.35) -- (4.15,4.85);
+\draw[red,dashed,very thick,opacity=\c] (4.15,0.35) -- (4.15,4.95);
+
+% Courbe principale (continu / trou / saut)
 \begin{scope}[opacity={1-\c}]
-\draw[blue,very thick,trace={borne(2*\t)}] plot[domain=.55:2.7,samples=32] (\x,{f(\x)});
-\draw[blue,very thick,trace={borne(2*\t-1)}] plot[domain=2.7:4.85,samples=32] (\x,{f(\x)+1.15*\b});
-\draw[blue!55,dashed,opacity={borne(\a+\b)}] (.45,2.41) -- (2.7,2.41);
-\draw[red!70,dashed,opacity={borne(\a+\b)}] (.45,3.56) -- (2.7,3.56);
-\node[blue,opacity=\a] at (.12,2.41) {\small $\ell$};
-\node[red,opacity=\a] at (.02,3.56) {\small $f(x_0)$};
-\node[blue,opacity=\b] at (.12,2.41) {\small $\ell^-$};
-\node[red,opacity=\b] at (.12,3.56) {\small $\ell^+$};
-\filldraw[fill=white,draw=red,thick,opacity=\a] (2.7,2.41) circle (3.5pt);
-\filldraw[fill=white,draw=red,thick,opacity=\b] (2.7,{2.41+1.15*\b}) circle (3.5pt);
-\fill[green!85!black,opacity={(1-\a)*(1-\b)*borne(4*\t-1.6)}] (2.7,2.41) circle (3.4pt);
-\draw[green,thick,opacity=\d,pulse=\p] (2.7,2.41) circle (.24);
-\fill[red,opacity=\a] (2.7,{2.41+1.15*\a}) circle (3.4pt);
-\fill[blue,opacity=\b] (2.7,2.41) circle (3.4pt);
-\begin{scope}[opacity={borne(10*\t)*(1-borne(10*(\t-.92)))*(1-\a)*(1-\b)*(1-\d)}]
-\fill[orange] (\xp,\yp) circle (2.8pt);
-\draw[orange!90!black,very thick,line cap=round] (\xp,\yp) -- ({\xp+.36},{\yp+.54});
+  \draw[blue,line width=2.4pt,trace={borne(2*\t)}] plot[domain=0.55:4.15,samples=48] (\x,{f(\x)});
+  \draw[blue,line width=2.4pt,trace={borne(2*\t-1)}] plot[domain=4.15:7.75,samples=48] (\x,{f(\x)+1.28*\b});
+
+  % Flèche d'écart rouge lors du saut (b=1)
+  \draw[red!82,very thick,<->,opacity=\b] (4.42,2.71) -- (4.42,3.70);
+
+  % Arc pointillé montrant le lever de crayon au trou (a=1)
+  \draw[red!75,dashed,thick,->,opacity=\a] (3.82,2.52) to[bend left=40] (4.09,3.76);
+
+  % Rond vide (trou / saut) et point plein
+  \filldraw[fill=white,draw=red,line width=1.8pt,opacity=\a] (4.15,2.56) circle (5pt);
+  \filldraw[fill=white,draw=red,line width=1.8pt,opacity=\b] (4.15,{2.56+1.28*\b}) circle (5pt);
+  \fill[green!80!black,opacity={(1-\a)*(1-\b)*borne(4*\t-1.6)}] (4.15,2.56) circle (4.6pt);
+  \draw[green!85!black,thick,opacity=\d,pulse=\p] (4.15,2.56) circle (0.32);
+  \draw[green!40,thin,opacity=\d,pulse=\p] (4.15,2.56) circle (0.56);
+  \fill[red,opacity=\a] (4.15,{2.56+1.28*\a}) circle (4.6pt);
+  \fill[blue,opacity=\b] (4.15,2.56) circle (4.6pt);
+
+  % Crayon vectoriel qui glisse sur la courbe (étape 1) puis se lève au trou (étape 2)
+  \begin{scope}[shift={({\xp*(1-\a)+4.15*\a},{\yp*(1-\a)+3.92*\a})},rotate={-28+8*\a},opacity={borne(10*\t)*(1-borne(10*(\t-0.94)))*(1-\b)*(1-\d)+\a*(1-\b)*(1-\d)}]
+    \fill[darkgray] (0,0) -- (0.08,0.20) -- (-0.08,0.20) -- cycle;
+    \filldraw[fill=orange!20,draw=orange!75,line width=0.6pt] (-0.08,0.20) -- (0.08,0.20) -- (0.12,0.34) -- (-0.12,0.34) -- cycle;
+    \shadedraw[left color=orange!75,right color=orange!45,draw=orange!90!black,line width=0.65pt] (-0.12,0.34) rectangle (0.12,1.12);
+    \filldraw[fill=red!40,draw=red!75,rounded corners=1.2pt] (-0.12,1.12) rectangle (0.12,1.28);
+  \end{scope}
 \end{scope}
-\end{scope}
+
+% Asymptote verticale et deux branches fuyant à l'infini (étape 4 : c=1)
 \begin{scope}[opacity=\c]
-\draw[red,very thick] plot[domain=.65:2.42,samples=30] (\x,{2.35-.46/(2.7-\x)});
-\draw[red,very thick] plot[domain=2.98:4.75,samples=30] (\x,{2.35+.46/(\x-2.7)});
+  \draw[red,line width=2.4pt,->] plot[domain=0.65:3.82,samples=44] (\x,{2.55-0.72/(4.15-\x)});
+  \draw[red,line width=2.4pt,<-] plot[domain=4.48:7.65,samples=44] (\x,{2.55+0.72/(\x-4.15)});
 \end{scope}
-\foreach \o/\k/\z in {{(1-\a)*(1-\b)*(1-\c)}/green!80!black/{Tracé continu sans lever le crayon},\a/red/{Discontinuité amovible (trou)},\b/red/{Discontinuité de saut},\c/red/{Discontinuité infinie}}{\node[\k,opacity=\o] at (2.8,4.82) {\small \z};}
-\filldraw[fill=gray!4,draw=gray!35,rounded corners=8pt] (5.6,.95) rectangle (9.45,4.45);
-\node[darkgray] at (7.52,4.08) {\small $3$ conditions en $x_0$};
-\foreach \y/\ok/\ko/\aT/\bT in {3.37/{1-\c}/\c/{$1.\;f(x_0)$ existe}/{$1.\;f(x_0)$ non définie},2.47/{(1-\b)*(1-\c)}/{borne(\b+\c)}/{$2.\;\lim^- f = \lim^+ f$}/{$2.\;$ pas de limite finie},1.57/{(1-\a)*(1-\b)*(1-\c)}/{borne(\a+\b+\c)}/{$3.\;\lim f = f(x_0)$}/{$3.\;\lim f \ne f(x_0)$}}{
-\filldraw[fill=green!10,draw=green!70,rounded corners=5pt,opacity=\ok] (5.84,{\y-.33}) rectangle (9.21,{\y+.33});
-\filldraw[fill=red!10,draw=red!75,rounded corners=5pt,opacity=\ko] (5.84,{\y-.33}) rectangle (9.21,{\y+.33});
-\node[green!80!black,opacity=\ok] at (7.52,\y) {\small \aT};
-\node[red,opacity=\ko] at (7.52,\y) {\small \bT};
-}
-\filldraw[fill=blue!7,draw=blue!55,rounded corners=5pt,opacity=\d] (5.6,.02) rectangle (9.45,.72);
-\node[blue,monte=\d,pulse=\p] at (7.52,.37) {$\displaystyle\lim_{x\to x_0}f(x)=f(x_0)$};

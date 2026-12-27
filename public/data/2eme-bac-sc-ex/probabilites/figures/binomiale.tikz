@@ -1,17 +1,20 @@
-%! vue -0.4:9.6 -0.4:5.05
+%! vue -0.4:9.6 -0.35:4.85
 %! etiquettes fixes
 %! description {Un QCM de quatre questions Vrai ou Faux répondues au hasard : six schémas comportent exactement deux succès sur seize, soit une probabilité de 3/8.}
 
-% etape {Un QCM compte $4$ questions Vrai/Faux indépendantes, chacune réussie avec probabilité $\frac12$.} : a=0,b=0,c=0,d=0,p=0 | a=1 1.0s ~pose
-% etape {Voici un premier résultat avec exactement $2$ bonnes réponses ($V$) sur $4$.} : b=1 0.9s ~pose
-% etape {Choisir $2$ questions justes parmi $4$ donne $C_4^2=6$ suites favorables.} : c=1 1.4s ~pose
-% etape {Les $16$ suites se répartissent selon le nombre $X$ de bonnes réponses.} : d=1 1.2s ~pose
+% etape {Un QCM compte $4$ questions Vrai/Faux indépendantes, chacune réussie avec probabilité $\frac12$.} : a=0,b=0,c=0,d=0,p=0 | a=1 0.9s ~pose
+% etape {Voici un premier schéma comportant exactement $2$ bonnes réponses ($V$) sur $4$.} : b=1 0.9s ~pose
+% etape {Choisir $2$ questions justes parmi $4$ donne $C_4^2=6$ schémas favorables.} : c=1 1.4s ~pose
+% etape {Les $16$ issues se répartissent en barres selon le nombre $X$ de succès.} : d=1 1.2s ~pose
 % bilan {Pour $X\sim\mathcal{B}(4;\frac12)$, on lit $P(X=2)=\frac{6}{16}=\frac38$.} : p=1 0.8s
 
-% Titre gauche
-\node[gray,opacity=\a] at (2.10,4.62) {\small $C_4^2 = 6$ suites à $2$ succès};
+% Étape 1 : 4 cases de QCM V/F neutres (s'effacent dès l'apparition du 1er schéma)
+\begin{scope}[shift={(2.05,4.18)},opacity={\a*(1-\b)}]
+  \shadedraw[top color=white,bottom color=blue!5,draw=blue!45,line width=0.9pt,rounded corners=5pt] (-1.95,-0.30) rectangle (1.95,0.30);
+  \node[blue!80!black,scale=1.12] at (0,0) {$?\quad ?\quad ?\quad ?$};
+\end{scope}
 
-% Les 6 placements possibles des 2 succès (V vert) parmi 4 questions (F gris)
+% Les 6 placements purement symboliques (zéro texte)
 \foreach \j/\sA/\sB/\sC/\sD/\cA/\cB/\cC/\cD in {
   0/V/V/F/F/green/green/gray/gray,
   1/V/F/V/F/green/gray/green/gray,
@@ -20,19 +23,18 @@
   4/F/V/F/V/gray/green/gray/green,
   5/F/F/V/V/gray/gray/green/green
 }{
-  \begin{scope}[shift={(2.10,{3.92-0.72*\j})},opacity={\j==0 ? \b : borne(5*\c-\j+1)}]
-    \shadedraw[top color=white,bottom color=gray!6,draw=gray!38,line width=0.8pt,rounded corners=5pt] (-1.95,-0.28) rectangle (1.95,0.28);
-    \node[scale=1.06] at (0,0) {\textcolor{\cA}{$\sA$}\quad\textcolor{\cB}{$\sB$}\quad\textcolor{\cC}{$\sC$}\quad\textcolor{\cD}{$\sD$}};
+  \begin{scope}[shift={(2.05,{4.18-0.76*\j})},opacity={\j==0 ? \b : borne(5*\c-\j+1)}]
+    \shadedraw[top color=white,bottom color=gray!6,draw=gray!38,line width=0.85pt,rounded corners=5pt] (-1.95,-0.30) rectangle (1.95,0.30);
+    \node[scale=1.15] at (0,0) {\textcolor{\cA}{$\sA$}\quad\textcolor{\cB}{$\sB$}\quad\textcolor{\cC}{$\sC$}\quad\textcolor{\cD}{$\sD$}};
   \end{scope}
 }
 
-% À droite : diagramme en barres de B(4, 1/2)
-\begin{scope}[shift={(5.05,0.65)},opacity=\d]
-  \node[gray] at (2.05,3.97) {\small Loi de $X \sim \mathcal{B}\big(4\,;\frac12\big)$};
-  \draw[gray!70,semithick] (-0.25,0) -- (4.35,0);
-  \foreach \k/\h/\col in {0/0.52/blue!28, 1/2.08/blue!28, 2/3.12/blue!78, 3/2.08/blue!28, 4/0.52/blue!28}{
-    \filldraw[fill=\col,draw=blue!80,rounded corners=2pt] ({0.88*\k},0) rectangle ({0.88*\k+0.58},{\h*\d});
-    \node[gray] at ({0.88*\k+0.29},-0.38) {\small $\k$};
+% À droite : grand diagramme en barres de B(4, 1/2) (zéro texte)
+\begin{scope}[shift={(4.95,0.52)},opacity=\d]
+  \draw[gray!70,semithick] (-0.25,0) -- (4.45,0);
+  \foreach \k/\h/\col in {0/0.58/blue!26, 1/2.32/blue!26, 2/3.48/blue!80, 3/2.32/blue!26, 4/0.58/blue!26}{
+    \filldraw[fill=\col,draw=blue!80,rounded corners=2.5pt] ({0.90*\k},0) rectangle ({0.90*\k+0.60},{\h*\d});
+    \node[gray,scale=1.08] at ({0.90*\k+0.30},-0.42) {$\k$};
   }
-  \node[blue,scale=1.02,monte=\d,pulse=\p] at (2.05,3.52) {$\dfrac{6}{16}=\dfrac{3}{8}$};
+  \node[blue,scale=1.14,monte=\d,pulse=\p] at (2.10,3.92) {$\dfrac{6}{16}=\dfrac{3}{8}$};
 \end{scope}

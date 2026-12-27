@@ -1,4 +1,4 @@
-%! vue -0.35:9.35 -0.25:5.25
+%! vue -0.35:9.35 -0.25:5.05
 %! etiquettes fixes
 %! description {Quatre cartes dont deux bleues et deux orange tirées sans remise : quatre couples commencent par bleu et quatre autres par orange.}
 
@@ -8,27 +8,35 @@
 % etape {« Orange puis bleu » convient aussi : $4$ nouveaux couples apparaissent.} : c=1 1.4s ~pose
 % bilan {Au total $4+4=8$ couples sur $12$ conviennent, soit $P=\frac{8}{12}=\frac23$.} : d=1 0.8s ~pose
 
-% Bandeau supérieur : Bleu puis Orange
-\node[blue] at (4.50,4.78) {\small Bleu puis orange ($2\times2=4$ couples)};
+% Indicateur visuel (pastilles de couleur) : Bleu -> Orange (zéro texte)
+\fill[blue] (4.05,4.62) circle (0.14);
+\draw[->,gray!75,thick] (4.28,4.62) -- (4.72,4.62);
+\fill[orange] (4.95,4.62) circle (0.14);
+
 \foreach \i/\u/\v in {0/B_1/O_1, 1/B_1/O_2, 2/B_2/O_1, 3/B_2/O_2}{
-  \begin{scope}[shift={({1.35+2.10*\i},3.68)},opacity={borne(4*\a-\i)}]
-    \filldraw[fill=blue!4,draw=blue!42,rounded corners=5pt] (-0.90,-0.52) rectangle (0.90,0.52);
-    \node at (0,0) {\textcolor{blue}{$\u$}\,$\to$\,\textcolor{orange}{$\v$}};
+  \begin{scope}[shift={({1.35+2.10*\i},3.62)},opacity={borne(4*\a-\i)}]
+    \filldraw[fill=blue!4,draw=blue!42,rounded corners=6pt] (-0.92,-0.58) rectangle (0.92,0.58);
+    \node[scale=1.1] at (0,0) {\textcolor{blue}{$\u$}\,$\to$\,\textcolor{orange}{$\v$}};
   \end{scope}
 }
 
-% Séparateur léger entre les deux ordres
-\draw[gray!40,dashed,opacity=\b] (0.45,2.78) -- (8.55,2.78);
+% Séparateur léger
+\draw[gray!35,dashed,opacity=\b] (0.42,2.78) -- (8.58,2.78);
 
-% Bandeau inférieur : Orange puis Bleu
-\node[orange!90!black,opacity=\b] at (4.50,2.38) {\small Orange puis bleu ($2\times2=4$ couples)};
+% Indicateur visuel : Orange -> Bleu (zéro texte)
+\begin{scope}[opacity=\b]
+  \fill[orange] (4.05,2.38) circle (0.14);
+  \draw[->,gray!75,thick] (4.28,2.38) -- (4.72,2.38);
+  \fill[blue] (4.95,2.38) circle (0.14);
+\end{scope}
+
 \foreach \i/\u/\v in {0/O_1/B_1, 1/O_1/B_2, 2/O_2/B_1, 3/O_2/B_2}{
-  \begin{scope}[shift={({1.35+2.10*\i},1.36)},opacity={borne(4*\c-\i)}]
-    \filldraw[fill=orange!5,draw=orange!48,rounded corners=5pt] (-0.90,-0.52) rectangle (0.90,0.52);
-    \node at (0,0) {\textcolor{orange}{$\u$}\,$\to$\,\textcolor{blue}{$\v$}};
+  \begin{scope}[shift={({1.35+2.10*\i},1.42)},opacity={borne(4*\c-\i)}]
+    \filldraw[fill=orange!5,draw=orange!48,rounded corners=6pt] (-0.92,-0.58) rectangle (0.92,0.58);
+    \node[scale=1.1] at (0,0) {\textcolor{orange}{$\u$}\,$\to$\,\textcolor{blue}{$\v$}};
   \end{scope}
 }
 
-% Bilan encadré en bas
-\filldraw[fill=blue!7,draw=blue!45,line width=0.85pt,rounded corners=5pt,opacity=\d] (1.70,-0.08) rectangle (7.30,0.56);
-\node[blue,monte=\d] at (4.50,0.24) {$P = \dfrac{4+4}{12} = \dfrac{8}{12} = \dfrac{2}{3}$};
+% Résultat purement mathématique en bas
+\filldraw[fill=blue!7,draw=blue!45,line width=0.9pt,rounded corners=6pt,opacity=\d] (2.25,-0.08) rectangle (6.75,0.62);
+\node[blue,scale=1.1,monte=\d] at (4.50,0.27) {$\dfrac{4+4}{12} = \dfrac{2}{3}$};

@@ -3,32 +3,32 @@
 %! description {Six cartes indiscernables : quatre bleues et deux orange. Parmi les 15 paires équiprobables, six sont bleues et une seule est orange.}
 
 % etape {Six cartes : quatre bleues et deux orange. Un duo bleu vaut-il un duo orange ?} : a=0,b=0,c=0 | 1.1s
-% etape {On tire $2$ cartes parmi $6$ ($C_6^2=15$ paires) : $C_4^2=6$ paires sont bleues.} : a=1 1.45s ~pose
-% etape {Avec seulement deux cartes orange, une seule paire orange existe : $\{5,6\}$.} : b=1 1.1s ~pose
+% etape {Sur $C_6^2=15$ paires, les quatre cartes bleues forment $C_4^2=6$ paires bleues.} : a=1 1.45s ~pose
+% etape {Avec deux cartes orange, une seule paire orange existe : $\{5,6\}$.} : b=1 1.1s ~pose
 % bilan {Six paires bleues et une orange : la probabilité de même couleur vaut $\frac{7}{15}$.} : c=1 0.8s ~pose
 
-% Rangée des 6 cartes en haut
+% Six grandes cartes en haut
 \foreach \i/\col in {1/blue, 2/blue, 3/blue, 4/blue, 5/orange, 6/orange}{
-  \shadedraw[top color=white,bottom color=\col!15,draw=\col!85,line width=0.95pt,rounded corners=5pt] ({0.45+1.38*(\i-1)},3.65) rectangle ({1.45+1.38*(\i-1)},4.72);
-  \node[\col!90!black,scale=1.18] at ({0.95+1.38*(\i-1)},4.18) {$\i$};
+  \shadedraw[top color=white,bottom color=\col!15,draw=\col!85,line width=1.05pt,rounded corners=5pt] ({0.42+1.38*(\i-1)},3.62) rectangle ({1.46+1.38*(\i-1)},4.78);
+  \node[\col!90!black,scale=1.25] at ({0.94+1.38*(\i-1)},4.20) {$\i$};
 }
 
-% Bloc des 6 paires bleues (2 lignes x 3 colonnes)
-\filldraw[fill=blue!5,draw=blue!42,rounded corners=7pt,opacity=\a] (0.20,0.88) rectangle (5.85,3.18);
-\node[blue,opacity=\a] at (3.02,2.82) {\small $C_4^2 = 6$ paires bleues};
+% Groupe des 6 paires bleues (zéro texte)
+\filldraw[fill=blue!5,draw=blue!42,rounded corners=7pt,opacity=\a] (0.18,0.88) rectangle (5.88,3.24);
+\node[blue,scale=1.06,opacity=\a] at (3.03,2.88) {$C_4^2 = 6$};
 \foreach \j/\txt in {0/{1,2}, 1/{1,3}, 2/{1,4}, 3/{2,3}, 4/{2,4}, 5/{3,4}}{
-  \begin{scope}[shift={({1.18+1.84*mod(\j,3)},{2.16-0.84*floor(\j/3)})},opacity={borne(6*\a-\j)}]
-    \filldraw[fill=white,draw=blue!65,rounded corners=4pt] (-0.72,-0.29) rectangle (0.72,0.29);
-    \node[blue!90!black] at (0,0) {\small $\{\txt\}$};
+  \begin{scope}[shift={({1.18+1.85*mod(\j,3)},{2.18-0.84*floor(\j/3)})},opacity={borne(6*\a-\j)}]
+    \filldraw[fill=white,draw=blue!65,rounded corners=4pt] (-0.74,-0.30) rectangle (0.74,0.30);
+    \node[blue!90!black] at (0,0) {$\{\txt\}$};
   \end{scope}
 }
 
-% Bloc de l'unique paire orange
-\filldraw[fill=orange!6,draw=orange!50,rounded corners=7pt,opacity=\b] (6.20,0.88) rectangle (8.85,3.18);
-\node[orange!90!black,opacity=\b] at (7.52,2.82) {\small $C_2^2 = 1$ paire};
-\filldraw[fill=white,draw=orange!75,rounded corners=4pt,opacity=\b] (6.80,1.45) rectangle (8.24,2.05);
-\node[orange!90!black,opacity=\b] at (7.52,1.75) {\small $\{5,6\}$};
+% Groupe de l'unique paire orange
+\filldraw[fill=orange!6,draw=orange!50,rounded corners=7pt,opacity=\b] (6.18,0.88) rectangle (8.88,3.24);
+\node[orange!90!black,scale=1.06,opacity=\b] at (7.53,2.88) {$C_2^2 = 1$};
+\filldraw[fill=white,draw=orange!75,rounded corners=4pt,opacity=\b] (6.79,1.45) rectangle (8.27,2.08);
+\node[orange!90!black] at (7.53,1.76) {$\{5,6\}$};
 
-% Bilan en bas
-\filldraw[fill=teal!8,draw=teal!60,line width=0.9pt,rounded corners=6pt,opacity=\c] (1.35,-0.12) rectangle (7.65,0.60);
-\node[teal!90!black,scale=1.06,monte=\c] at (4.50,0.24) {$P(\text{même couleur}) = \dfrac{6+1}{15} = \dfrac{7}{15}$};
+% Fraction bilan purement mathématique
+\filldraw[fill=teal!8,draw=teal!60,line width=0.95pt,rounded corners=6pt,opacity=\c] (2.45,-0.12) rectangle (6.55,0.62);
+\node[teal!90!black,scale=1.12,monte=\c] at (4.50,0.25) {$\dfrac{6+1}{15} = \dfrac{7}{15}$};
