@@ -2,14 +2,15 @@
   "format": "express",
   "version": 1,
   "header": {
-    "title": "Continuité",
-    "titleAr": "الاتصال",
+    "title": "Limites et continuité",
+    "titleAr": "النهايات والاتصال",
     "context": "2e bac Sciences expérimentales"
   },
   "accueil": {
     "intro": [
-      "Tu montes au Toubkal, de $3\\,200$ m à $4\\,167$ m. À un moment, tu passes forcément à $4\\,000$ m, même si tu ne sais pas quand.",
-      "Cette remarque va loin : elle prouve qu’une équation a une solution, avant même de la calculer."
+      "En montant au Toubkal de $3\\,200$ m à $4\\,167$ m sans téléportation, tu passes forcément par $4\\,000$ m.",
+      "Cette idée simple fonde la continuité : elle garantit l’existence de solutions avant même de savoir les calculer.",
+      "Ici, on étudie le raccordement des courbes, le théorème des valeurs intermédiaires, les fonctions réciproques et les racines $n$-ièmes."
     ],
     "portrait": {
       "photo": true,
@@ -54,6 +55,48 @@
       "arabic": "المرافق",
       "definition": "L’expression qui fait disparaître une racine par multiplication.",
       "definitionAr": "العبارة التي تزيل الجذر عند الضرب."
+    },
+    {
+      "key": "monotone",
+      "term": "Strictement monotone",
+      "arabic": "رتيبة قطعا",
+      "definition": "Fonction strictement croissante ou strictement décroissante sur un intervalle : elle ne change jamais de sens.",
+      "definitionAr": "دالة تزايدية قطعا أو تناقصية قطعا على مجال، أي لا تغيّر منحى تغيّرها أبدا."
+    },
+    {
+      "key": "racinen",
+      "term": "Racine $n$-ième",
+      "arabic": "الجذر من الرتبة $n$",
+      "definition": "Pour $x\\ge0$ et $n\\in\\mathbb{N}^*$, l’unique réel positif ou nul $\\sqrt[n]{x}$ dont la puissance $n$ vaut $x$.",
+      "definitionAr": "لكل $x\\ge0$ ولكل $n\\in\\mathbb{N}^*$، هو العدد الحقيقي الموجب الوحيد $\\sqrt[n]{x}$ الذي قوته $n$ تساوي $x$."
+    },
+    {
+      "key": "monotone",
+      "term": "Strictement monotone",
+      "arabic": "رتيبة قطعا",
+      "definition": "Fonction strictement croissante ou strictement décroissante sur un intervalle : elle ne change jamais de sens.",
+      "definitionAr": "دالة تزايدية قطعا أو تناقصية قطعا على مجال، أي لا تغيّر منحى تغيّرها أبدا."
+    },
+    {
+      "key": "racinen",
+      "term": "Racine $n$-ième",
+      "arabic": "الجذر من الرتبة $n$",
+      "definition": "Pour $x\\ge0$ et $n\\in\\mathbb{N}^*$, l’unique réel positif ou nul $\\sqrt[n]{x}$ dont la puissance $n$ vaut $x$.",
+      "definitionAr": "لكل $x\\ge0$ ولكل $n\\in\\mathbb{N}^*$، هو العدد الحقيقي الموجب الوحيد $\\sqrt[n]{x}$ الذي قوته $n$ تساوي $x$."
+    },
+    {
+      "key": "monotone",
+      "term": "Strictement monotone",
+      "arabic": "رتيبة قطعا",
+      "definition": "Fonction strictement croissante ou strictement décroissante sur un intervalle : elle ne change jamais de sens.",
+      "definitionAr": "دالة تزايدية قطعا أو تناقصية قطعا على مجال، أي لا تغيّر منحى تغيّرها أبدا."
+    },
+    {
+      "key": "racinen",
+      "term": "Racine $n$-ième",
+      "arabic": "الجذر من الرتبة $n$",
+      "definition": "Pour $x\\ge0$ et $n\\in\\mathbb{N}^*$, l’unique réel positif ou nul $\\sqrt[n]{x}$ dont la puissance $n$ vaut $x$.",
+      "definitionAr": "لكل $x\\ge0$ ولكل $n\\in\\mathbb{N}^*$، هو العدد الحقيقي الموجب الوحيد $\\sqrt[n]{x}$ الذي قوته $n$ تساوي $x$."
     }
   ],
   "sections": [
@@ -66,7 +109,16 @@
         {
           "type": "idee",
           "body": [
-            "Peut-on tracer la courbe près de $x_0$ sans lever le crayon ? Voici ce qui peut arriver.",
+            "En première année, les limites décrivaient une fonction près d’un point sans regarder sa valeur exacte.",
+            "À quelle condition la courbe traverse-t-elle $x_0$ sans trou ni saut, et comment tester ce raccordement par le calcul ?"
+          ],
+          "rang": 1
+        },
+        {
+          "type": "idee",
+          "title": "Définition",
+          "titleAr": "تعريف",
+          "body": [
             {
               "t": "figure",
               "kind": "tikz",
@@ -75,19 +127,6 @@
               "aspect": 1.093,
               "legend": "Peut-on passer sans lever le crayon ?",
               "alt": "Un crayon suit trois courbes : il passe sans se lever, puis il doit sauter vers un point déplacé, puis il doit changer de hauteur"
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Définition",
-          "titleAr": "التعريف",
-          "body": [
-            "Soit $f$ une fonction définie sur un intervalle ouvert contenant $x_0$. Elle est \\terme{continue}{continue} en $x_0$ quand :",
-            {
-              "t": "eq",
-              "text": "$\\displaystyle\\lim_{x\\to x_0}f(x)=\\blank[t1]{f(x_0)}$",
-              "encadre": true
             },
             {
               "t": "figure",
@@ -97,93 +136,138 @@
               "aspect": 1.5745,
               "legend": "Que fait $f(x)$ quand $x$ s’approche de $x_0$ ?",
               "alt": "Le point M glisse vers A, par la gauche puis par la droite"
+            },
+            "Soit $f$ une fonction définie sur un intervalle ouvert contenant $x_0$. On dit que $f$ est \\textbf{\\terme{continue}{continue en $x_0$}} lorsque :",
+            {
+              "t": "eq",
+              "text": "$\\displaystyle\\lim_{x\\to x_0}f(x)=\\blank[t1]{f(x_0)}$",
+              "encadre": true
+            },
+            "Comme le montrent les deux animations, la courbe passe en $x_0$ \\textbf{sans trou ni saut}."
+          ],
+          "trous": {
+            "t1": {
+              "mode": "choix",
+              "choix": [
+                "0",
+                "\\ell"
+              ],
+              "erreurs": {
+                "0": "La limite ne vaut pas forcément $0$ : elle doit coïncider avec la valeur exacte $f(x_0)$.",
+                "\\ell": "Une limite finie $\\ell$ ne suffit pas : il faut que cette limite soit égale à $f(x_0)$."
+              }
             }
-          ]
+          },
+          "rang": 2
         },
         {
           "type": "idee",
-          "title": "Continuité à droite et à gauche",
-          "titleAr": "الاتصال على اليمين وعلى اليسار",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
+            "Lorsque l’expression de $f$ change en $x_0$, on étudie séparément la \\textbf{continuité à droite} et \\textbf{à gauche} :",
             {
               "t": "lignes",
               "items": [
                 {
-                  "label": "À droite",
+                  "label": "À droite en $x_0$",
                   "text": "$\\displaystyle\\lim_{x\\to x_0^+}f(x)=f(x_0)$"
                 },
                 {
-                  "label": "À gauche",
+                  "label": "À gauche en $x_0$",
                   "text": "$\\displaystyle\\lim_{x\\to x_0^-}f(x)=f(x_0)$"
+                },
+                {
+                  "label": "Lien",
+                  "text": "$f$ continue en $x_0\\iff$ $f$ est continue \\blank[t2]{à droite et à gauche} en $x_0$",
+                  "encadre": true
                 }
               ]
             },
-            "$f$ est continue en $x_0$ quand elle est continue à droite \\blank[t2]{et} à gauche en $x_0$."
-          ]
+            "Si les deux limites latérales sont \\textbf{différentes}, la fonction n’est pas continue en $x_0$."
+          ],
+          "trous": {
+            "t2": {
+              "mode": "choix",
+              "choix": [
+                "à droite seulement",
+                "à gauche seulement"
+              ],
+              "erreurs": {
+                "à droite seulement": "Les deux côtés doivent se raccorder à $f(x_0)$, sinon la courbe présente un saut.",
+                "à gauche seulement": "Un raccordement d’un seul côté ne suffit pas : il faut les deux."
+              }
+            }
+          },
+          "rang": 3
         },
         {
           "type": "idee",
-          "title": "Limites utiles",
-          "titleAr": "نهايات مفيدة",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
+            "Pour lever les formes indéterminées $\\dfrac00$ en $0$, on s’appuie sur les \\textbf{limites usuelles} et l’\\textbf{encadrement} :",
             {
-              "t": "eq",
-              "text": "$\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin x}x=\\blank[t3]{1}\\qquad\\lim_{x\\to0}\\dfrac{1-\\cos x}{x^2}=\\blank[t4]{\\dfrac12}$",
-              "encadre": true
-            },
-            "Encadrement : si $|f(x)-\\ell|\\le g(x)$ et si $g$ tend vers \\blank[t5]{$0$}, alors $f$ tend vers $\\ell$."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Étudier la continuité en $x_0$",
-          "titleAr": "طريقة : دراسة الاتصال في $x_0$",
-          "body": [
-            {
-              "t": "ol",
+              "t": "lignes",
               "items": [
-                "Calculer la valeur $f(x_0)$.",
-                "Calculer la limite en $x_0$, de chaque côté si la formule change.",
-                "\\blank[t6]{Comparer} la limite et la valeur."
+                {
+                  "label": "Sinus et tangente",
+                  "text": "$\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin x}{x}=\\blank[t3]{1},\\qquad \\displaystyle\\lim_{x\\to0}\\dfrac{\\tan x}{x}=1$",
+                  "encadre": true
+                },
+                {
+                  "label": "Cosinus",
+                  "text": "$\\displaystyle\\lim_{x\\to0}\\dfrac{1-\\cos x}{x^2}=\\blank[t4]{\\dfrac12}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Encadrement",
+                  "text": "$|f(x)-\\ell|\\le u(x)\\ \\text{et}\\ \\displaystyle\\lim_{x\\to x_0}u(x)=0\\implies \\displaystyle\\lim_{x\\to x_0}f(x)=\\blank[t5]{\\ell}$"
+                }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "t4": {
+              "mode": "choix",
+              "choix": [
+                "1",
+                "0"
+              ],
+              "erreurs": {
+                "0": "C’est $\\dfrac{1-\\cos x}{x}$ qui tend vers $0$ ; avec $x^2$ au dénominateur, la limite vaut $\\dfrac12$.",
+                "1": "La limite vaut $\\dfrac12$, pas $1$ (à ne pas confondre avec $\\dfrac{\\sin x}{x}$)."
+              }
+            }
+          },
+          "rang": 4
         },
         {
           "type": "application",
           "enonce": [
             "Soit $g(x)=\\dfrac{2x^2+x-1}{2x^2-3x+1}$ pour $x\\ne\\dfrac12$ et $x\\ne1$. On pose $g\\left(\\dfrac12\\right)=a$. \\mot{determiner}{Déterminer} $a$ pour que $g$ soit continue en $\\dfrac12$."
           ],
-          "but": "نبحث عن القيمة التي نعطيها للدالة لكي لا يبقى أي تقطع في المنحنى.",
+          "but": "نحسب النهاية عند $\\dfrac12$ بعد التعميل والاختزال، ثم نساويها بالقيمة $a$.",
           "etapes": [
             {
-              "q": 0,
-              "titre": "Factoriser",
               "body": [
+                "En $\\dfrac12$, numérateur et dénominateur s’annulent ($\\dfrac00$) : on \\textbf{factorise} par $(2x-1)$ puis on simplifie.",
                 {
                   "t": "calc",
                   "rows": [
                     [
-                      "",
-                      "2x^2+x-1",
+                      "g(x)",
                       "=",
-                      "(2x-1)(x+1)"
-                    ],
-                    [
-                      "",
-                      "2x^2-3x+1",
-                      "=",
-                      "(2x-1)\\blank[t7]{(x-1)}"
+                      "\\dfrac{(2x-1)(x+1)}{(2x-1)(x-1)}=\\blank[t6]{\\dfrac{x+1}{x-1}}"
                     ]
                   ]
                 }
               ]
             },
             {
-              "q": 0,
-              "titre": "Calculer la limite",
               "body": [
-                "Pour $x\\ne\\dfrac12$ et $x\\ne1$, $g(x)=\\dfrac{x+1}{x-1}$, qui tend vers $\\blank[t8]{-3}$ en $\\dfrac12$.",
+                "On passe à la limite : $\\displaystyle\\lim_{x\\to\\frac12}g(x)=\\dfrac{\\frac32}{-\\frac12}=\\blank[t7]{-3}$.",
+                "Pour que $g$ soit \\textbf{continue} en $\\dfrac12$, cette limite doit valoir $g\\left(\\dfrac12\\right)=a$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -192,67 +276,62 @@
                 }
               ]
             }
-          ]
+          ],
+          "rang": 5
         },
         {
           "type": "application",
           "enonce": [
             "Soit $f(0)=8$ et $f(x)=\\dfrac{(1-\\cos3x)\\sin2x}{x^3}$ pour $x\\ne0$. \\mot{etudier}{Étudier} la continuité de $f$ en $0$."
           ],
-          "but": "هل القيمة $f(0)$ هي بالضبط ما تقترب منه الدالة بجوار $0$؟",
+          "but": "نبرز النهايات المثلثية الاعتيادية عند $0$ ثم نقارن النهاية بالصورة $f(0)$.",
           "etapes": [
             {
-              "q": 0,
-              "titre": "Séparer deux limites connues",
               "body": [
+                "\\rouge{Dans $\\dfrac{1-\\cos(3x)}{(3x)^2}$, le dénominateur porte le \\textbf{carré} de $3$, soit $9x^2$.}",
                 {
                   "t": "calc",
                   "rows": [
                     [
-                      "",
                       "f(x)",
                       "=",
-                      "\\dfrac{1-\\cos3x}{x^2}\\times\\dfrac{\\sin2x}x"
+                      "\\blank[t8]{9}\\cdot\\dfrac{1-\\cos3x}{(3x)^2}\\times2\\cdot\\dfrac{\\sin2x}{2x}"
                     ]
                   ]
-                },
-                "Le premier facteur tend vers $9\\times\\dfrac12$, le second vers $\\blank[t9]{2}$."
+                }
               ]
             },
             {
-              "q": 0,
-              "titre": "Comparer à la valeur",
               "body": [
-                "$\\displaystyle\\lim_{x\\to0}f(x)=\\blank[t10]{9}$, et cette limite est différente de $f(0)$.",
+                "Quand $x\\to0$, on obtient $\\displaystyle\\lim_{x\\to0}f(x)=9\\times\\dfrac12\\times2\\times1=\\blank[t9]{9}$.",
+                "Or $f(0)=8\\ne9$ : la limite ne coïncide pas avec la valeur en $0$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$f$ n’est pas continue en $0$."
+                    "$f$ n’est \\textbf{pas continue} en $0$."
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 6
         },
         {
           "type": "application",
           "enonce": [
             "Soit $g(1)=2$ et $g(x)=\\dfrac{x^2-1}{|x-1|}$ pour $x\\ne1$. \\mot{etudier}{Étudier} la continuité de $g$ à droite et à gauche en $1$."
           ],
-          "but": "ننظر إلى كل جهة على حدة: من اليمين، ثم من اليسار.",
+          "but": "نزيل القيمة المطلقة حسب إشارة $x-1$ لدراسة الاتصال على اليمين ثم على اليسار.",
           "etapes": [
             {
-              "q": 0,
-              "titre": "Chercher la limite à droite",
               "body": [
-                "Pour $x>1$, $|x-1|=x-1$ et $g(x)=x+1$. La limite à droite est $2=g(1)$."
+                "\\rouge{Le signe de $x-1$ change en $1$ : on sépare \\textbf{à droite} et \\textbf{à gauche}.}",
+                "Pour $x>1$, $|x-1|=x-1$, donc $g(x)=\\dfrac{(x-1)(x+1)}{x-1}=x+1$, d’où $\\displaystyle\\lim_{x\\to1^+}g(x)=\\blank[t10]{2}=g(1)$."
               ]
             },
             {
-              "q": 0,
-              "titre": "Chercher la limite à gauche",
               "body": [
-                "Pour $x<1$, $|x-1|=\\blank[t11]{-(x-1)}$ et $g(x)=-(x+1)$. La limite à gauche est $\\blank[t12]{-2}$.",
+                "Pour $x<1$, $|x-1|=-(x-1)$, donc $g(x)=-(x+1)$, d’où $\\displaystyle\\lim_{x\\to1^-}g(x)=\\blank[t11]{-2}\\ne g(1)$.",
                 {
                   "t": "figure",
                   "kind": "tikz",
@@ -265,41 +344,40 @@
                 {
                   "t": "resultat",
                   "parts": [
-                    "$g$ est continue à droite en $1$, pas à gauche."
+                    "$g$ est \\textbf{continue à droite} en $1$, mais \\textbf{pas à gauche} (donc discontinue en $1$)."
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 7
         },
         {
           "type": "application",
           "enonce": [
             "Soit $h(0)=1$ et $h(x)=1+x\\sin\\left(\\dfrac1x\\right)$ pour $x\\ne0$. \\mot{montrer}{Montrer que} $h$ est continue en $0$."
           ],
-          "but": "الجيب محصور بين $-1$ و $1$، فنستعمل التأطير.",
+          "but": "نستعمل التأطير لأن $\\sin\\left(\\dfrac1x\\right)$ لا تقبل نهاية عند $0$.",
           "etapes": [
             {
-              "q": 0,
-              "titre": "Majorer l’écart",
               "body": [
-                "$\\left|\\sin\\dfrac1x\\right|\\le\\blank[t13]{1}$, donc $|h(x)-1|\\le\\blank[t14]{|x|}$."
+                "\\rouge{$\\sin\\left(\\dfrac1x\\right)$ n’a \\textbf{pas de limite} en $0$ : on passe par un \\textbf{encadrement}.}",
+                "Pour tout $x\\ne0$, $\\left|\\sin\\left(\\dfrac1x\\right)\\right|\\le1$, donc $|h(x)-1|=\\left|x\\sin\\left(\\dfrac1x\\right)\\right|\\le\\blank[t12]{|x|}$."
               ]
             },
             {
-              "q": 0,
-              "titre": "Conclure par encadrement",
               "body": [
-                "$|x|$ tend vers $0$, donc $h(x)$ tend vers $1=h(0)$.",
+                "Comme $\\displaystyle\\lim_{x\\to0}|x|=0$, le théorème d’encadrement donne $\\displaystyle\\lim_{x\\to0}h(x)=\\blank[t13]{1}=h(0)$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$h$ est continue en $0$."
+                    "$h$ est \\textbf{continue} en $0$."
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 8
         }
       ]
     },
@@ -307,63 +385,84 @@
       "id": "b",
       "court": "Continuité sur un intervalle",
       "title": "Continuité sur un intervalle, opérations",
-      "titleAr": "الاتصال على مجال والعمليات",
+      "titleAr": "الاتصال على مجال والعمليات والتركيب",
       "blocks": [
         {
           "type": "idee",
           "body": [
-            "Vérifier chaque point un par un serait sans fin. On part donc de fonctions connues et on les combine."
-          ]
+            "Vérifier la continuité point par point sur tout un intervalle serait impossible en pratique.",
+            "Quelles fonctions usuelles sont continues d’office sur leur domaine, et comment opérations et composition transmettent-elles la continuité ?"
+          ],
+          "rang": 9
         },
         {
           "type": "idee",
-          "title": "Fonctions continues usuelles",
-          "titleAr": "دوال متصلة اعتيادية",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
-            "$f$ est continue sur $\\left]a\\,;b\\right[$ quand elle l’est en \\blank[t15]{chaque} point de cet intervalle.",
-            "Sur $[a\\,;b]$, elle est aussi continue à droite en $a$ et à gauche en $b$.",
+            "Sur $[a\\,;b]$, $f$ est \\textbf{continue} si elle l’est sur $]a\\,;b[$, \\textbf{à droite} en $a$ et \\textbf{à gauche} en $b$.",
+            "Les fonctions de référence suivantes sont continues sur tout intervalle inclus dans leur domaine :",
             {
-              "t": "ul",
-              "items": [
-                "Les polynômes, $\\sin$ et $\\cos$ sont continus sur $\\mathbb R$.",
-                "Une fonction rationnelle est continue là où son \\blank[t16]{dénominateur} n’est pas nul.",
-                "$x\\mapsto\\sqrt x$ est continue sur $\\blank[t17]{[0\\,;+\\infty[}$."
+              "t": "table",
+              "head": [
+                "Fonction",
+                "Intervalle de continuité"
+              ],
+              "rows": [
+                [
+                  "Polynômes, $\\cos$, $\\sin$, $|x|$",
+                  "$\\mathbb{R}$"
+                ],
+                [
+                  "Fonctions rationnelles, $\\tan$",
+                  "chaque intervalle de leur \\textbf{domaine}"
+                ],
+                [
+                  "$x\\mapsto\\sqrt{x}$",
+                  "$\\blank[t14]{[0\\,;+\\infty[}$"
+                ]
               ]
             }
-          ]
+          ],
+          "rang": 10
         },
         {
           "type": "idee",
-          "title": "Opérations et composée",
-          "titleAr": "العمليات والتركيب",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
-            "Si $f$ et $g$ sont continues sur $I$, alors $f+g$, $fg$ et $|f|$ aussi. De plus :",
+            "Soient $f$ et $g$ deux fonctions continues sur un intervalle $I$.",
             {
               "t": "lignes",
               "items": [
                 {
-                  "label": "$\\dfrac fg$",
-                  "text": "continue si $g$ \\blank[t18]{ne s’annule pas} sur $I$"
+                  "label": "Opérations",
+                  "text": "$f+g$, $fg$ et $\\dfrac fg$ (si $g$ \\textbf{ne s’annule pas} sur $I$) sont continues sur $I$."
                 },
                 {
-                  "label": "$\\sqrt f$",
-                  "text": "continue si $f$ est \\blank[t19]{positive} sur $I$"
+                  "label": "Racine",
+                  "text": "Si $u$ est continue et $u\\ge0$ sur $I$, alors $\\sqrt{u}$ est continue sur $I$."
                 },
                 {
-                  "label": "$g\\circ f$",
-                  "text": "continue sur $I$ si $g$ est continue sur $f(I)$"
+                  "label": "Composée",
+                  "text": "Si $u$ est continue sur $I$, $u(I)\\subset J$ et $v$ continue sur $J$, alors $\\blank[t15]{v\\circ u}$ est continue sur $I$.",
+                  "encadre": true
+                },
+                {
+                  "label": "Limite d’une composée",
+                  "text": "Si $\\displaystyle\\lim_{x\\to x_0}u(x)=\\ell$ et $v$ continue en $\\ell$, alors $\\displaystyle\\lim_{x\\to x_0}v(u(x))=\\blank[t16]{v(\\ell)}$.",
+                  "encadre": true
                 }
               ]
-            },
-            "La composée de deux fonctions continues est donc continue."
-          ]
+            }
+          ],
+          "rang": 11
         },
         {
           "type": "idee",
-          "title": "Partie entière",
-          "titleAr": "الجزء الصحيح",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
-            "La \\terme{entiere}{partie entière} $E(x)$ vérifie $E(x)\\le x<\\blank[t20]{E(x)+1}$. Ainsi $E(2{,}7)=2$ et $E(-1{,}5)=\\blank[t21]{-2}$.",
             {
               "t": "figure",
               "kind": "tikz",
@@ -373,42 +472,61 @@
               "legend": "Que vaut $E(x)$ quand $x$ avance ?",
               "alt": "Un nombre x avance sur l’axe ; la hauteur est le plus grand entier qui ne le dépasse pas, elle saute à chaque entier"
             },
-            "En un entier $n$, $E$ est continue à \\blank[t22]{droite} seulement."
-          ]
+            "La \\textbf{\\terme{entiere}{partie entière}} $E(x)$ d’un réel $x$ est l’unique entier relatif vérifiant :",
+            {
+              "t": "eq",
+              "text": "$E(x)\\le x<\\blank[t17]{E(x)+1}$",
+              "encadre": true
+            },
+            "Elle est continue sur chaque intervalle $[k\\,;k+1[$ ($k\\in\\mathbb{Z}$), \\textbf{continue à droite} en $k$, mais \\textbf{discontinue à gauche} en $k$.",
+            "Sur l’animation, pour $x=-0{,}5$, la marche vaut $E(-0{,}5)=-1$, et la hauteur saute d’une unité à chaque entier."
+          ],
+          "trous": {
+            "t17": {
+              "mode": "choix",
+              "choix": [
+                "E(x)-1",
+                "x+1"
+              ],
+              "erreurs": {
+                "E(x)-1": "$E(x)$ est inférieur ou égal à $x$ : la borne supérieure est l’entier suivant, $E(x)+1$.",
+                "x+1": "On encadre $x$ entre deux entiers consécutifs : $E(x)$ et $E(x)+1$."
+              }
+            }
+          },
+          "rang": 12
         },
         {
           "type": "application",
           "enonce": [
-            "\\mot{montrer}{Montrer que} $f(x)=\\dfrac{x^2+2x-7}{x^2+3}+\\sqrt{x^2-x+1}$ est continue sur $\\mathbb R$."
+            "\\mot{montrer}{Montrer que} $f(x)=\\dfrac{x^2+2x-7}{x^2+3}+\\sqrt{x^2-x+1}$ est continue sur $\\mathbb{R}$."
           ],
-          "but": "نريد تعليلا واضحا يصلح لكل الأعداد الحقيقية دفعة واحدة.",
+          "but": "نتحقق من عدم انعدام المقام ومن إيجابية ما تحت الجذر على $\\mathbb{R}$ قبل الجمع.",
           "etapes": [
             {
-              "q": 0,
-              "titre": "Vérifier le quotient",
               "body": [
-                "$x^2+3$ est toujours strictement \\blank[t23]{positif} : la fonction rationnelle est continue sur $\\mathbb R$."
+                "Le dénominateur vérifie $x^2+3\\ge3>0$ pour tout $x\\in\\mathbb{R}$ : la fraction rationnelle est \\textbf{continue} sur $\\mathbb{R}$.",
+                "\\rouge{Pour la racine, on vérifie le signe du trinôme} : $\\Delta=(-1)^2-4(1)(1)=\\blank[t18]{-3}<0$."
               ]
             },
             {
-              "q": 0,
-              "titre": "Vérifier la racine",
               "body": [
-                "$x^2-x+1$ a pour discriminant $\\blank[t24]{-3}$ : il est strictement positif sur $\\mathbb R$, donc sa racine carrée est continue.",
+                "Comme $\\Delta<0$ et $a=1>0$, on a $x^2-x+1\\blank[t19]{>0}$ sur $\\mathbb{R}$ : par \\textbf{composition}, $\\sqrt{x^2-x+1}$ est continue sur $\\mathbb{R}$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$f$ est continue sur $\\mathbb R$, comme somme."
+                    "Par somme de fonctions continues, $f$ est \\textbf{continue} sur $\\mathbb{R}$."
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 13
         },
         {
           "type": "application",
           "enonce": [
-            "Soit $f(x)=x^2-2$ si $x\\le2$, et $f(x)=a-x$ si $x>2$. \\mot{determiner}{Déterminer} $a$ pour que $f$ soit continue sur $\\mathbb R$.",
+            "Soit $f(x)=x^2-2$ si $x\\le2$, et $f(x)=a-x$ si $x>2$. \\mot{determiner}{Déterminer} $a$ pour que $f$ soit continue sur $\\mathbb{R}$.",
             {
               "t": "figure",
               "kind": "tikz",
@@ -419,59 +537,54 @@
               "alt": "Deux morceaux de courbe : le premier s’arrête au point d’abscisse deux, le second monte ou descend quand a change"
             }
           ],
-          "but": "نحرك الجزء الثاني من المنحنى حتى يلتقي بالجزء الأول.",
+          "but": "الدالة متصلة على كل من $]-\\infty\\,;2[$ و $]2\\,;+\\infty[$؛ نضمن الاتصال في $2$ بمساواة النهاية على اليمين بالصورة $f(2)$.",
           "etapes": [
             {
-              "q": 0,
-              "titre": "Regarder loin du raccord",
               "body": [
-                "Sur $\\left]-\\infty\\,;2\\right[$ et sur $\\left]2\\,;+\\infty\\right[$, $f$ est un \\blank[t25]{polynôme} : elle est continue."
+                "Sur $]-\\infty\\,;2[$ et $]2\\,;+\\infty[$, $f$ est polynomiale, donc continue. Il reste à raccorder les deux morceaux en $2$.",
+                "À gauche en $2$, $f$ est continue et vaut $f(2)=2^2-2=\\blank[t20]{2}$. À droite : $\\displaystyle\\lim_{x\\to2^+}f(x)=\\blank[t21]{a-2}$."
               ]
             },
             {
-              "q": 0,
-              "titre": "Étudier le raccord",
               "body": [
-                "$f(2)=2$ et la limite à droite en $2$ est $\\blank[t26]{a-2}$.",
-                "La fonction est continue en $2$ quand $a-2=2$.",
+                "\\bleu{Comme sur l’animation, les deux morceaux se rejoignent} si et seulement si $a-2=2$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$a=4$"
+                    "$a=\\blank[t22]{4}$"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 14
         },
         {
           "type": "application",
           "enonce": [
-            "\\mot{montrer}{Montrer que} $g(x)=\\sqrt{\\dfrac x{1+\\sin^2x}}$ est continue sur $[0\\,;+\\infty[$."
+            "\\mot{montrer}{Montrer que} $g(x)=\\sqrt{\\dfrac{x}{1+\\sin^2x}}$ est continue sur $[0\\,;+\\infty[$."
           ],
-          "but": "الدالة مركبة. نبين أنها لا تنقطع على المجال كله.",
+          "but": "نبيّن أن الدالة الداخلية متصلة وموجبة على $[0\\,;+\\infty[$ ثم نطبق التركيب مع الجذر المربع.",
           "etapes": [
             {
-              "q": 0,
-              "titre": "Partir de l’intérieur",
               "body": [
-                "$1+\\sin^2x\\ge\\blank[t27]{1}$ : ce dénominateur ne s’annule pas. Le quotient est continu sur $[0\\,;+\\infty[$."
+                "Pour tout $x\\in[0\\,;+\\infty[$, $\\sin^2x\\ge0$, donc $1+\\sin^2x\\ge\\blank[t23]{1}>0$ : le dénominateur \\textbf{ne s’annule jamais}.",
+                "La fonction $u(x)=\\dfrac{x}{1+\\sin^2x}$ est donc continue et \\textbf{positive} ($u(x)\\ge0$) sur $[0\\,;+\\infty[$."
               ]
             },
             {
-              "q": 0,
-              "titre": "Finir par la racine",
               "body": [
-                "Pour $x\\ge0$, le quotient est \\blank[t28]{positif}. La fonction racine carrée est continue sur $[0\\,;+\\infty[$.",
+                "Comme $v(t)=\\sqrt{t}$ est continue sur $\\mathbb{R}_+$, la \\textbf{composée} $g=v\\circ u$ est continue sur le domaine de $u$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$g$ est continue sur $[0\\,;+\\infty[$, comme composée."
+                    "$g$ est \\textbf{continue} sur $\\blank[t24]{[0\\,;+\\infty[}$."
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 15
         },
         {
           "type": "application",
@@ -485,46 +598,49 @@
               ]
             }
           ],
-          "but": "نعوض الجزء الصحيح بقيمته، ثم ننظر ماذا يحدث عند $-1$ وعند $0$.",
+          "but": "نفكك المجال إلى مجالات من الشكل $[k\\,;k+1[$، ثم ندرس النهاية يمينا ويسارا عند $-1$ و $0$.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Séparer trois intervalles",
               "body": [
+                "On découpe $[-2\\,;1[$ en trois intervalles d’entiers consécutifs où $E(x)$ est constante :",
                 {
-                  "t": "lignes",
-                  "items": [
-                    {
-                      "label": "Sur $\\left[-2\\,;-1\\right[$",
-                      "text": "$E(x)=-2$ et $f(x)=-2x+1$"
-                    },
-                    {
-                      "label": "Sur $\\left[-1\\,;0\\right[$",
-                      "text": "$E(x)=\\blank[t29]{-1}$ et $f(x)=-x+1$"
-                    },
-                    {
-                      "label": "Sur $\\left[0\\,;1\\right[$",
-                      "text": "$E(x)=0$ et $f(x)=1$"
-                    }
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "x\\in[-2\\,;-1[",
+                      "\\implies",
+                      "E(x)=-2,\\quad f(x)=\\blank[t25]{-2x+1}"
+                    ],
+                    [
+                      "x\\in[-1\\,;0[",
+                      "\\implies",
+                      "E(x)=-1,\\quad f(x)=-x+1"
+                    ],
+                    [
+                      "x\\in[0\\,;1[",
+                      "\\implies",
+                      "E(x)=0,\\quad f(x)=\\blank[t26]{1}"
+                    ]
                   ]
                 }
               ]
             },
             {
               "q": 2,
-              "titre": "Comparer en $-1$",
               "body": [
-                "La limite à gauche est $\\blank[t30]{3}$ et $f(-1)=2$ : $f$ n’est pas continue en $-1$."
-              ]
-            },
-            {
-              "q": 2,
-              "titre": "Comparer en $0$",
-              "body": [
-                "La limite à gauche est $\\blank[t31]{1}$, comme $f(0)$ : $f$ est continue en $0$."
+                "En $-1$ : $f(-1)=2=\\displaystyle\\lim_{x\\to-1^+}f(x)$, mais $\\displaystyle\\lim_{x\\to-1^-}f(x)=\\blank[t27]{3}\\ne2$ : $f$ est \\textbf{discontinue} en $-1$.",
+                "En $0$ : $\\displaystyle\\lim_{x\\to0^-}f(x)=1=\\displaystyle\\lim_{x\\to0^+}f(x)=f(0)$. \\bleu{Le facteur $x$ qui s’annule en $0$ absorbe le saut de $E(x)$.}",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f$ est \\textbf{discontinue} en $-1$ et \\textbf{continue} en $\\blank[t28]{0}$."
+                  ]
+                }
               ]
             }
-          ]
+          ],
+          "rang": 16
         }
       ]
     },
@@ -537,7 +653,16 @@
         {
           "type": "idee",
           "body": [
-            "Quand $x$ parcourt un intervalle, quelles valeurs prend $f(x)$ ? Une fonction continue ne saute aucune valeur.",
+            "Nous savons reconnaître une fonction continue sur un intervalle $I$, c’est-à-dire une courbe tracée sans coupure.",
+            "Quelle forme prend l’ensemble $f(I)$ des valeurs atteintes, et comment déterminer ses bornes sans se tromper sur les crochets ?"
+          ],
+          "rang": 17
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
             {
               "t": "figure",
               "kind": "tikz",
@@ -546,97 +671,116 @@
               "aspect": 0.8868,
               "legend": "Quelles hauteurs la courbe atteint-elle ?",
               "alt": "Un point parcourt la courbe pendant que x va de moins un à deux ; les hauteurs atteintes remplissent un segment de l’axe vertical"
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Image d’un segment",
-          "titleAr": "صورة قطعة",
-          "body": [
-            "L’image d’un intervalle par une fonction continue est un intervalle. Pour un \\blank[t32]{segment} $[a\\,;b]$ :",
+            },
+            "L’\\textbf{image} d’un intervalle par une fonction continue est un \\textbf{intervalle}.",
+            "En particulier, l’image d’un fermé borné $[a\\,;b]$ par une fonction continue est un \\blank[t29]{segment} :",
             {
               "t": "eq",
-              "text": "$f([a\\,;b])=\\blank[t33]{[m\\,;M]}$",
+              "text": "$f([a\\,;b])=[m\\,;M]$",
               "encadre": true
             },
-            "Ici $m$ est le minimum de $f$ sur $[a\\,;b]$ et $M$ son maximum."
-          ]
+            "où $m$ et $M$ désignent respectivement le \\textbf{minimum} et le \\textbf{maximum} de $f$ sur $[a\\,;b]$.",
+            "Sur la figure, pour $x\\in[-1\\,;2]$, les hauteurs atteintes remplissent entièrement $[-1\\,;3]$ sans aucun trou."
+          ],
+          "trous": {
+            "t29": {
+              "mode": "choix",
+              "choix": [
+                "intervalle ouvert",
+                "point"
+              ],
+              "erreurs": {
+                "intervalle ouvert": "Sur $[a\\,;b]$, une fonction continue atteint son minimum $m$ et son maximum $M$ : les bornes sont fermées."
+              }
+            }
+          },
+          "rang": 18
         },
         {
           "type": "idee",
-          "title": "Cas d’une fonction strictement monotone",
-          "titleAr": "حالة دالة رتيبة قطعا",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
+            "Si $f$ est continue et \\textbf{\\terme{monotone}{strictement monotone}} sur $I$, l’image se lit directement aux bornes :",
             {
               "t": "table",
+              "head": [
+                "Intervalle $I$",
+                "$f$ strictement croissante",
+                "$f$ strictement décroissante"
+              ],
               "rows": [
                 [
                   "$[a\\,;b]$",
                   "$[f(a)\\,;f(b)]$",
-                  "$\\blank[t34]{[f(b)\\,;f(a)]}$"
+                  "$\\blank[t30]{[f(b)\\,;f(a)]}$"
                 ],
                 [
-                  "$\\left[a\\,;b\\right[$",
+                  "$[a\\,;b[$",
                   "$\\left[f(a)\\,;\\displaystyle\\lim_{b^-}f\\right[$",
                   "$\\left]\\displaystyle\\lim_{b^-}f\\,;f(a)\\right]$"
                 ],
                 [
-                  "$\\left]a\\,;b\\right[$",
+                  "$]a\\,;b[$",
                   "$\\left]\\displaystyle\\lim_{a^+}f\\,;\\displaystyle\\lim_{b^-}f\\right[$",
                   "$\\left]\\displaystyle\\lim_{b^-}f\\,;\\displaystyle\\lim_{a^+}f\\right[$"
                 ]
-              ],
-              "head": [
-                "$I$",
-                "$f$ croissante",
-                "$f$ décroissante"
               ]
             },
-            "Une valeur atteinte ferme le crochet. Une limite le laisse \\blank[t35]{ouvert}."
-          ]
+            "Une fonction décroissante \\textbf{inverse l’ordre} des bornes ; un crochet est \\textbf{ouvert} du côté d’une limite."
+          ],
+          "trous": {
+            "t30": {
+              "mode": "choix",
+              "choix": [
+                "[f(a)\\,;f(b)]",
+                "]f(b)\\,;f(a)["
+              ],
+              "erreurs": {
+                "[f(a)\\,;f(b)]": "Si $f$ décroît, $f(b)<f(a)$ : la plus petite borne $f(b)$ vient en premier.",
+                "]f(b)\\,;f(a)[": "Comme $a$ et $b$ appartiennent à $[a\\,;b]$, leurs images sont atteintes : crochets fermés."
+              }
+            }
+          },
+          "rang": 19
         },
         {
           "type": "application",
           "enonce": [
-            "Soit $f(x)=x^2-2x$. \\mot{determiner}{Déterminer} $f([-1\\,;2])$."
+            "Soit $f(x)=x^2-2x$. \\mot{determiner}{Déterminer} $f([-1\\,;2])$. "
           ],
-          "but": "ما كل القيم التي تأخذها $f$ عندما يتحرك $x$ من $-1$ إلى $2$؟",
+          "but": "الدالة ليست رتيبة على $[-1\\,;2]$؛ ندرس تغيراتها ثم نأخذ اتحاد صورتي المجالين.",
           "etapes": [
             {
-              "q": 0,
-              "titre": "Étudier les variations",
               "body": [
-                "$f^{\\prime}(x)=2(x-1)$ : $f$ décroît sur $[-1\\,;1]$, puis \\blank[t36]{croît} sur $[1\\,;2]$."
+                "\\rouge{$f$ n’est \\textbf{pas monotone} sur $[-1\\,;2]$ : on ne peut pas écrire $[f(-1)\\,;f(2)]$.}",
+                "On a $f'(x)=2x-2$ : $f$ décroît sur $[-1\\,;1]$ et croît sur $[1\\,;2]$, avec $f(-1)=3$, $f(1)=\\blank[t31]{-1}$ et $f(2)=0$."
               ]
             },
             {
-              "q": 0,
-              "titre": "Lire le minimum et le maximum",
               "body": [
-                "$f(-1)=3$, $f(1)=\\blank[t37]{-1}$ et $f(2)=0$.",
+                "Sur $[-1\\,;1]$, $f$ descend de $3$ à $-1$ ; sur $[1\\,;2]$, elle remonte de $-1$ à $0$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$f([-1\\,;2])=[-1\\,;3]$"
+                    "$f([-1\\,;2])=\\blank[t32]{[-1\\,;3]}$"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 20
         },
         {
           "type": "application",
           "enonce": [
             "Soit $f(x)=\\dfrac{2x-3}{x+1}$, continue et strictement croissante sur $\\left]-1\\,;+\\infty\\right[$. \\mot{determiner}{Déterminer} $f([0\\,;1])$ et $f([2\\,;+\\infty[)$."
           ],
-          "but": "نبحث عن مجموعة القيم التي تأخذها $f$ على كل مجال.",
+          "but": "الدالة تزايدية قطعا فتحافظ على الترتيب، ويبقى المجال مفتوحا جهة النهاية عند $+\\infty$.",
           "etapes": [
             {
-              "q": 0,
-              "titre": "Calculer les valeurs aux bornes",
               "body": [
-                "$f(0)=-3$ et $f(1)=\\blank[t38]{-\\dfrac12}$.",
+                "Comme $f$ est \\textbf{strictement croissante}, l’ordre est conservé : $f(0)=-3$ et $f(1)=\\blank[t33]{-\\dfrac12}$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -646,10 +790,8 @@
               ]
             },
             {
-              "q": 0,
-              "titre": "Utiliser une limite",
               "body": [
-                "$f(2)=\\dfrac13$ et $f(x)$ tend vers $\\blank[t39]{2}$ en $+\\infty$, sans l’atteindre.",
+                "Sur $[2\\,;+\\infty[$, $f(2)=\\dfrac13$ (atteint) et $\\displaystyle\\lim_{x\\to+\\infty}f(x)=\\blank[t34]{2}$ (\\rouge{\\textbf{non atteint} : crochet ouvert}).",
                 {
                   "t": "figure",
                   "kind": "tikz",
@@ -661,12 +803,39 @@
                 {
                   "t": "resultat",
                   "parts": [
-                    "$f([2\\,;+\\infty[)=\\left[\\dfrac13\\,;2\\right[$"
+                    "$f([2\\,;+\\infty[)=\\blank[t35]{\\left[\\dfrac13\\,;2\\right[}$"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 21
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $g(x)=\\dfrac{1}{x-2}$, continue et strictement décroissante sur $]2\\,;+\\infty[$. \\mot{determiner}{Déterminer} $g(]2\\,;5])$. "
+          ],
+          "but": "بما أن الدالة تناقصية قطعا نقلب ترتيب الطرفين وننتبه لطبيعة المعقوفتين.",
+          "etapes": [
+            {
+              "body": [
+                "On calcule la valeur en $5$ et la limite en $2^+$ : $g(5)=\\blank[t36]{\\dfrac13}$ et $\\displaystyle\\lim_{x\\to2^+}g(x)=+\\infty$."
+              ]
+            },
+            {
+              "body": [
+                "\\rouge{Comme $g$ est \\textbf{strictement décroissante}, l’ordre des bornes s’\\textbf{inverse}} : $g(5)$ passe à gauche (fermé).",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$g(]2\\,;5])=\\blank[t37]{\\left[\\dfrac13\\,;+\\infty\\right[}$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 22
         }
       ]
     },
@@ -674,12 +843,21 @@
       "id": "d",
       "court": "Valeurs intermédiaires",
       "title": "Théorème des valeurs intermédiaires",
-      "titleAr": "مبرهنة القيم الوسيطية",
+      "titleAr": "مبرهنة القيم الوسيطية والتفرع الثنائي",
       "blocks": [
         {
           "type": "idee",
           "body": [
-            "On ne sait pas toujours résoudre $f(x)=0$. On peut souvent prouver qu’une solution existe, puis l’approcher.",
+            "Par continuité, l’image de $[a\\,;b]$ est un intervalle : chaque valeur entre $f(a)$ et $f(b)$ est atteinte.",
+            "Comment prouver l’unicité d’une solution, l’encadrer avec précision et en déduire le signe d’une fonction ?"
+          ],
+          "rang": 23
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
             {
               "t": "figure",
               "kind": "tikz",
@@ -688,19 +866,6 @@
               "aspect": 1.6038,
               "legend": "La droite peut-elle éviter la courbe ?",
               "alt": "Une droite horizontale monte entre f(a) et f(b) ; elle coupe la courbe à chaque hauteur"
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Énoncé du théorème",
-          "titleAr": "نص المبرهنة",
-          "body": [
-            "Soit $f$ une fonction \\blank[t40]{continue} sur $[a\\,;b]$. Pour tout réel $\\lambda$ compris entre $f(a)$ et $f(b)$ :",
-            {
-              "t": "eq",
-              "text": "l’équation $f(x)=\\lambda$ a \\blank[t41]{au moins une} solution dans $[a\\,;b]$",
-              "encadre": true
             },
             {
               "t": "figure",
@@ -710,16 +875,35 @@
               "aspect": 1.6818,
               "legend": "La droite rencontre-t-elle toujours la courbe ?",
               "alt": "Une droite horizontale monte et coupe la courbe ; quand la courbe est coupée en deux morceaux, la droite passe entre les deux"
+            },
+            "Soit $f$ une fonction \\textbf{continue} sur $[a\\,;b]$. Pour tout réel $\\lambda$ compris entre $f(a)$ et $f(b)$ :",
+            {
+              "t": "eq",
+              "text": "$\\exists\\,c\\in[a\\,;b],\\qquad f(c)=\\lambda$",
+              "encadre": true
+            },
+            "Si $f$ est continue sur $[a\\,;b]$ et $\\blank[t39]{f(a)\\times f(b)<0}$, $f(x)=0$ admet \\blank[t38]{au moins une} solution dans $]a\\,;b[$.",
+            "Comme le montre la seconde animation, une courbe qui saute peut laisser passer la droite dans le vide : la \\textbf{continuité} est indispensable."
+          ],
+          "trous": {
+            "t38": {
+              "mode": "choix",
+              "choix": [
+                "une unique",
+                "aucune"
+              ],
+              "erreurs": {
+                "une unique": "La continuité seule assure l’existence ; il faut la stricte monotonie pour garantir l’unicité."
+              }
             }
-          ]
+          },
+          "rang": 24
         },
         {
           "type": "idee",
-          "title": "Solution de $f(x)=0$",
-          "titleAr": "حل المعادلة $f(x)=0$",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
-            "Si $f$ est continue sur $[a\\,;b]$ et si $f(a)\\times f(b)\\blank[t42]{<0}$, l’équation $f(x)=0$ a au moins une solution dans $\\left]a\\,;b\\right[$.",
-            "Si $f$ est aussi \\blank[t43]{strictement monotone}, cette solution est unique.",
             {
               "t": "figure",
               "kind": "tikz",
@@ -728,86 +912,106 @@
               "aspect": 1.1915,
               "legend": "Une solution, ou plusieurs ?",
               "alt": "Une courbe ondule et coupe l’axe trois fois ; elle se redresse, ne fait plus que monter, et ne le coupe plus qu’une fois"
-            }
-          ]
+            },
+            "Si $f$ est \\textbf{continue} et \\textbf{strictement monotone} sur $[a\\,;b]$, avec $f(a)\\times f(b)<0$, l’équation admet une \\textbf{solution unique} :",
+            {
+              "t": "eq",
+              "text": "$\\exists!\\,\\alpha\\in\\,]a\\,;b[,\\qquad f(\\alpha)=0$",
+              "encadre": true
+            },
+            "Sur un intervalle $I$, si $f$ est continue, strictement monotone et $0\\in\\blank[t40]{f(I)}$, la solution est unique.",
+            "Sur l’animation, une courbe qui ondule coupe trois fois l’axe ; une fois redressée, elle ne le coupe plus qu’une seule fois."
+          ],
+          "rang": 25
+        },
+        {
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "dichotomie",
+              "recit": true,
+              "aspect": 1.8431,
+              "legend": "Comment approcher la solution $\\alpha$ ?",
+              "alt": "L’intervalle qui contient alpha est coupé en deux à chaque étape"
+            },
+            "Par \\textbf{\\terme{dichotomie}{dichotomie}}, on teste le \\textbf{milieu} $m=\\dfrac{a+b}{2}$ et on garde la moitié où $f$ \\textbf{change de signe}.",
+            "Après $k$ étapes, la longueur de l’encadrement est divisée par $2^k$ :",
+            {
+              "t": "eq",
+              "text": "$\\text{amplitude}=\\dfrac{b-a}{\\blank[t41]{2^k}}$",
+              "encadre": true
+            },
+            "Une fonction continue qui ne s’annule pas sur un intervalle y garde un \\textbf{signe constant} : si elle croît et s’annule en $\\alpha$, elle est négative avant $\\alpha$ et positive après."
+          ],
+          "rang": 26
         },
         {
           "type": "application",
           "enonce": [
             "\\mot{montrer}{Montrer que} l’équation $x+\\sin x-1=0$ a une solution unique dans $\\left]0\\,;\\dfrac\\pi2\\right[$."
           ],
-          "but": "نبين أن الحل موجود، وأنه وحيد.",
+          "but": "نتحقق من الشروط الثلاثة للمبرهنة : الاتصال، الرتابة القطعية، وتغير الإشارة عند الطرفين.",
           "etapes": [
             {
-              "q": 0,
-              "titre": "Montrer l’existence",
               "body": [
-                "$f(x)=x+\\sin x-1$ est continue sur $\\left[0\\,;\\dfrac\\pi2\\right]$.",
-                "$f(0)=-1$ et $f\\left(\\dfrac\\pi2\\right)=\\blank[t44]{\\dfrac\\pi2}$ sont de signes contraires : une solution existe."
+                "On pose $f(x)=x+\\sin x-1$, \\textbf{continue} sur $\\left[0\\,;\\dfrac\\pi2\\right]$ (somme de fonctions continues).",
+                "Sa dérivée vaut $f'(x)=\\blank[t42]{1+\\cos x}>0$ sur $\\left]0\\,;\\dfrac\\pi2\\right[$ : $f$ est \\textbf{strictement croissante}."
               ]
             },
             {
-              "q": 0,
-              "titre": "Montrer l’unicité",
               "body": [
-                "Sur $\\left[0\\,;\\dfrac\\pi2\\right]$, $f^{\\prime}(x)=1+\\cos x$ est \\blank[t45]{strictement positif}, donc $f$ est strictement croissante.",
+                "On calcule aux bornes : $f(0)=\\blank[t43]{-1}<0$ et $f\\left(\\dfrac\\pi2\\right)=\\dfrac\\pi2>0$, donc $f(0)\\times f\\left(\\dfrac\\pi2\\right)<0$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "La solution est unique."
+                    "Par le TVI, $x+\\sin x-1=0$ admet une \\textbf{solution unique} dans $\\left]0\\,;\\dfrac\\pi2\\right[$."
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 27
         },
         {
           "type": "application",
           "enonce": [
             "\\mot{montrer}{Montrer que} l’équation $8x^3-6x-1=0$ a une solution dans chacun des intervalles $\\left]-1\\,;-\\dfrac12\\right[$, $\\left]-\\dfrac12\\,;0\\right[$ et $\\left]0\\,;1\\right[$."
           ],
-          "but": "المطلوب أن نبين أن في كل مجال من المجالات الثلاثة حلا.",
+          "but": "نحسب صور الأطراف الأربعة لنلاحظ ثلاثة تغيرات متتالية في الإشارة.",
           "etapes": [
             {
-              "q": 0,
-              "titre": "Calculer quatre valeurs",
               "body": [
-                "Soit $g(x)=8x^3-6x-1$, continue sur $\\mathbb R$.",
+                "La fonction polynomiale $P(x)=8x^3-6x-1$ est \\textbf{continue} sur $\\mathbb{R}$. On évalue aux quatre bornes :",
                 {
-                  "t": "table",
+                  "t": "calc",
                   "rows": [
                     [
-                      "$g(x)$",
-                      "$-3$",
-                      "$\\blank[t46]{1}$",
-                      "$-1$",
-                      "$1$"
+                      "P(-1)=\\blank[t44]{-3}<0,\\quad P\\!\\left(-\\dfrac12\\right)=\\blank[t45]{1}>0"
+                    ],
+                    [
+                      "P(0)=-1<0,\\quad P(1)=1>0"
                     ]
-                  ],
-                  "head": [
-                    "$x$",
-                    "$-1$",
-                    "$-\\dfrac12$",
-                    "$0$",
-                    "$1$"
                   ]
                 }
               ]
             },
             {
-              "q": 0,
-              "titre": "Conclure sur chaque intervalle",
               "body": [
-                "Aux bornes de chaque intervalle, $g$ prend des valeurs de signes \\blank[t47]{contraires}.",
+                "\\bleu{Le produit aux bornes est strictement négatif sur chacun des trois intervalles.}",
                 {
                   "t": "resultat",
                   "parts": [
-                    "Chaque intervalle contient une solution."
+                    "Par le TVI, l’équation admet au moins une solution dans chacun des trois intervalles."
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 28
         },
         {
           "type": "application",
@@ -819,67 +1023,33 @@
             },
             "Combien l’équation $h(x)=0$ a-t-elle de solutions ?"
           ],
-          "but": "جدول التغيرات يكفي لمعرفة عدد الحلول.",
+          "but": "نقسم المجال إلى مجالي الرتابة القطعية ونبحث هل ينتمي $0$ إلى صورة كل مجال.",
           "etapes": [
             {
-              "q": 0,
-              "titre": "Regarder l’image de chaque intervalle",
               "body": [
-                "Sur $\\left]-\\infty\\,;0\\right]$, $h$ est strictement croissante et l’image est $\\left]-3\\,;\\blank[t48]{2}\\right]$. Elle contient $0$ : une solution.",
-                "Sur $\\left[0\\,;3\\right[$, $h$ est strictement décroissante et l’image est $\\blank[t49]{\\left]-\\infty\\,;2\\right]}$. Elle contient $0$ : une solution."
+                "\\rouge{On découpe sur chaque intervalle de \\textbf{stricte monotonie}.}",
+                "Sur $]-\\infty\\,;0]$, $h$ est continue et strictement croissante, avec $h(]-\\infty\\,;0])=\\blank[t46]{]-3\\,;2]}$ qui contient $0$ : une solution unique."
               ]
             },
             {
-              "q": 0,
-              "titre": "Compter",
               "body": [
-                "$h(0)\\ne0$ : les deux solutions sont différentes.",
+                "Sur $[0\\,;3[$, $h$ est continue et strictement décroissante, avec $h([0\\,;3[)=]-\\infty\\,;2]$ qui contient $0$ : une seconde solution.",
+                "Comme $h(0)=2\\ne0$, ces deux solutions sont \\textbf{distinctes}.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "L’équation a exactement \\blank[t50]{deux} solutions."
+                    "L’équation $h(x)=0$ admet exactement \\blank[t47]{$2$} solutions."
                   ]
                 }
               ]
             }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Dichotomie",
-          "titleAr": "التفرع الثنائي",
-          "body": [
-            "La \\terme{dichotomie}{dichotomie} donne une valeur approchée de la solution $\\alpha$.",
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "dichotomie",
-              "recit": true,
-              "aspect": 1.8431,
-              "legend": "Comment approcher la solution $\\alpha$ ?",
-              "alt": "L’intervalle qui contient alpha est coupé en deux à chaque étape"
-            }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Encadrer $\\alpha$ par dichotomie",
-          "titleAr": "طريقة : تأطير $\\alpha$ بالتفرع الثنائي",
-          "body": [
-            {
-              "t": "ol",
-              "items": [
-                "Calculer le milieu $m=\\dfrac{a+b}2$, puis $f(m)$.",
-                "Garder la moitié où $f$ change de \\blank[t51]{signe}.",
-                "Recommencer : la longueur est divisée par \\blank[t52]{$2$} à chaque étape."
-              ]
-            }
-          ]
+          ],
+          "rang": 29
         },
         {
           "type": "application",
           "enonce": [
-            "Soit $f(x)=2x^3+3x-4$, strictement croissante sur $\\mathbb R$, et $\\alpha$ la solution de $f(x)=0$.",
+            "Soit $f(x)=2x^3+3x-4$, strictement croissante sur $\\mathbb{R}$, et $\\alpha$ la solution de $f(x)=0$.",
             {
               "t": "ol",
               "items": [
@@ -888,38 +1058,35 @@
               ]
             }
           ],
-          "but": "لا نعرف القيمة المضبوطة للعدد $\\alpha$. نريد حصره بين عددين قريبين.",
+          "but": "نطبق التفرع الثنائي مرتين على $[0\\,;1]$ لتقليص السعة إلى $0{,}5$ ثم $0{,}25$.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Comparer les signes",
               "body": [
-                "$f(0)=-4$ et $f(1)=\\blank[t53]{1}$ sont de signes contraires, et $f$ est continue."
+                "La fonction $f$ est continue et strictement croissante sur $[0\\,;1]$, avec $f(0)=-4<0$ et $f(1)=\\blank[t48]{1}>0$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$0<\\alpha<1$"
+                  ]
+                }
               ]
             },
             {
               "q": 2,
-              "titre": "Couper en deux, puis encore en deux",
               "body": [
-                "$f(0{,}5)=-2{,}25<0$ : on garde $\\blank[t54]{\\left]0{,}5\\,;1\\right[}$.",
-                "$f(0{,}75)\\approx-0{,}91$, encore \\blank[t55]{négatif} : on garde $\\left]0{,}75\\,;1\\right[$.",
+                "Milieu $0{,}5$ : $f(0{,}5)=2(0{,}125)+1{,}5-4=\\blank[t49]{-2{,}25}<0$, donc $0{,}5<\\alpha<1$ (amplitude $0{,}5$).",
+                "Milieu $0{,}75$ : $f(0{,}75)=2(0{,}421875)+2{,}25-4=-0{,}90625<0$. \\rouge{On garde la moitié où $f$ \\textbf{change de signe}.}",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$0{,}75<\\alpha<1$"
+                    "$\\blank[t50]{0{,}75}<\\alpha<1$ (amplitude $0{,}25$)"
                   ]
                 }
               ]
             }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Signe d’une fonction continue",
-          "titleAr": "إشارة دالة متصلة",
-          "body": [
-            "Une fonction continue qui ne s’annule pas sur $I$ garde un signe \\blank[t56]{constant} sur $I$. Une seule valeur suffit alors pour le connaître."
-          ]
+          ],
+          "rang": 30
         },
         {
           "type": "application",
@@ -928,25 +1095,24 @@
             {
               "t": "ol",
               "items": [
-                "\\mot{montrer}{Montrer que} $g(x)=0$ a une solution unique $\\alpha$ dans $\\mathbb R$, avec $0<\\alpha<1$.",
+                "\\mot{montrer}{Montrer que} $g(x)=0$ a une solution unique $\\alpha$ dans $\\mathbb{R}$, avec $0<\\alpha<1$.",
                 "\\mot{resoudre}{Résoudre} l’inéquation $x^3+x>1$."
               ]
             }
           ],
-          "but": "نستعمل مبرهنة القيم الوسيطية لتحديد إشارة تعبير وحل متراجحة.",
+          "but": "نثبت وجود الحل الوحيد $\\alpha$ ثم نستنتج إشارة $g(x)$ من الرتابة لحل المتراجحة.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Appliquer le théorème",
               "body": [
-                "$g$ est continue et strictement croissante, car $g^{\\prime}(x)=3x^2+1>0$.",
-                "$g(\\mathbb R)=\\mathbb R$ contient $0$, et $g(0)=-1$, $g(1)=\\blank[t57]{1}$ : la solution $\\alpha$ est unique et $0<\\alpha<1$."
+                "La fonction $g$ est continue sur $\\mathbb{R}$ et $g'(x)=\\blank[t51]{3x^2+1}>0$ : $g$ est \\textbf{strictement croissante}.",
+                "Comme $g(0)=-1<0$ et $g(1)=1>0$, $g(x)=0$ admet une \\textbf{solution unique} $\\alpha\\in\\,]0\\,;1[$."
               ]
             },
             {
               "q": 2,
-              "titre": "Lire le signe autour de $\\alpha$",
               "body": [
+                "L’inéquation s’écrit $g(x)>0$, soit $g(x)>g(\\alpha)$. \\bleu{Comme $g$ est strictement croissante, l’ordre est conservé.}",
                 {
                   "t": "figure",
                   "kind": "tikz",
@@ -956,16 +1122,16 @@
                   "caption": "$g$ est négative avant $\\alpha$, positive après",
                   "width": "85%"
                 },
-                "$x^3+x>1$ s’écrit $g(x)\\blank[t58]{>0}$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$S=\\left]\\alpha\\,;+\\infty\\right[$"
+                    "$S=\\blank[t52]{]\\alpha\\,;+\\infty[}$"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 31
         }
       ]
     },
@@ -978,7 +1144,16 @@
         {
           "type": "idee",
           "body": [
-            "$f$ mène de $x$ à $y$. Peut-on faire le chemin dans l’autre sens, sans hésiter entre deux valeurs de $x$ ?",
+            "Par continuité et stricte monotonie, chaque $y\\in f(I)$ provient d’un unique antécédent $x$ dans $I$.",
+            "Comment définir la fonction qui remonte de $y$ vers $x$, et relier sa courbe à celle de $f$ ?"
+          ],
+          "rang": 32
+        },
+        {
+          "type": "idee",
+          "title": "Définition",
+          "titleAr": "تعريف",
+          "body": [
             {
               "t": "figure",
               "kind": "tikz",
@@ -987,29 +1162,35 @@
               "aspect": 1.4314,
               "legend": "Peut-on revenir de $y$ à $x$ ?",
               "alt": "Un point va de x à y en passant par la courbe, puis revient ; avec une courbe qui redescend, le retour hésite entre deux valeurs"
-            }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Existence et définition",
-          "titleAr": "الوجود والتعريف",
-          "body": [
-            "Si $f$ est continue et \\blank[t59]{strictement monotone} sur un intervalle $I$, elle admet une \\terme{reciproque}{fonction réciproque} $f^{-1}$, définie sur $J=\\blank[t60]{f(I)}$ :",
+            },
+            "Si $f$ est \\textbf{continue} et \\textbf{strictement monotone} sur $I$, elle admet une \\textbf{\\terme{reciproque}{fonction réciproque}} $f^{-1}$ sur $J=f(I)$ :",
             {
               "t": "eq",
-              "text": "$y=f(x)\\iff x=\\blank[t61]{f^{-1}(y)}\\qquad(x\\in I,\\ y\\in J)$",
+              "text": "$\\forall x\\in I,\\ \\forall y\\in J,\\qquad y=f(x)\\iff \\blank[t53]{x=f^{-1}(y)}$",
               "encadre": true
             },
-            "On a donc $f^{-1}(f(x))=\\blank[t62]{x}$ pour tout $x\\in I$."
-          ]
+            "Sur l’animation, une courbe qui redescend fait hésiter le retour entre deux valeurs : la \\textbf{stricte monotonie} garantit un retour unique."
+          ],
+          "trous": {
+            "t53": {
+              "mode": "choix",
+              "choix": [
+                "y=f^{-1}(x)",
+                "x=\\dfrac{1}{f(y)}"
+              ],
+              "erreurs": {
+                "y=f^{-1}(x)": "$f^{-1}$ ramène $y\\in J$ vers son antécédent $x\\in I$ : c’est $x=f^{-1}(y)$.",
+                "x=\\dfrac{1}{f(y)}": "$f^{-1}$ désigne la fonction réciproque, jamais l’inverse $\\dfrac1f$."
+              }
+            }
+          },
+          "rang": 33
         },
         {
           "type": "idee",
-          "title": "Propriétés",
-          "titleAr": "الخاصيات",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
-            "$f^{-1}$ est continue sur $J$ et a \\blank[t63]{le même} sens de variation que $f$.",
             {
               "t": "figure",
               "kind": "tikz",
@@ -1019,31 +1200,39 @@
               "legend": "Où est la courbe de $f^{-1}$ ?",
               "alt": "Un point M parcourt la courbe de f ; en échangeant ses deux coordonnées on obtient M′, qui dessine la courbe de la réciproque"
             },
-            "L’axe de symétrie est la droite d’équation $\\blank[t64]{y=x}$."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Attention",
-          "titleAr": "انتبه",
-          "body": [
-            "$f^{-1}(x)$ n’est pas $\\dfrac1{f(x)}$ : c’est l’antécédent de $x$, pas l’\\blank[t65]{inverse} de $f(x)$."
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Déterminer $f^{-1}(x)$",
-          "titleAr": "طريقة : تحديد $f^{-1}(x)$",
-          "body": [
+            "Soit $f$ continue et strictement monotone sur $I$, et $J=f(I)$ :",
             {
-              "t": "ol",
+              "t": "lignes",
               "items": [
-                "Écrire $y=f(x)$, avec $x\\in I$ et $y\\in J$.",
-                "Isoler \\blank[t66]{$x$}.",
-                "S’il y a deux valeurs possibles, garder celle qui est dans \\blank[t67]{$I$}."
+                {
+                  "label": "Composition",
+                  "text": "$\\forall x\\in I,\\ f^{-1}(f(x))=x\\qquad\\text{et}\\qquad \\forall y\\in J,\\ f(f^{-1}(y))=y$"
+                },
+                {
+                  "label": "Régularité",
+                  "text": "$f^{-1}$ est \\textbf{continue} sur $J$ et a le \\blank[t54]{même sens de variation} que $f$."
+                },
+                {
+                  "label": "Symétrie",
+                  "text": "Dans un repère orthonormé, $\\mathcal{C}_f$ et $\\mathcal{C}_{f^{-1}}$ sont \\textbf{symétriques} par rapport à la droite $\\blank[t55]{y=x}$.",
+                  "encadre": true
+                }
               ]
+            },
+            "Sur l’animation pour $f(x)=x^2-4x+3$, échanger les coordonnées de $M(4\\,;3)$ donne $M'(3\\,;4)$ sur $\\mathcal{C}_{f^{-1}}$."
+          ],
+          "trous": {
+            "t54": {
+              "mode": "choix",
+              "choix": [
+                "sens de variation contraire"
+              ],
+              "erreurs": {
+                "sens de variation contraire": "La réciproque d’une fonction croissante reste croissante, et celle d’une décroissante reste décroissante."
+              }
             }
-          ]
+          },
+          "rang": 34
         },
         {
           "type": "application",
@@ -1057,110 +1246,138 @@
               ]
             }
           ],
-          "but": "هل يمكن الرجوع من $y$ إلى $x$؟ وما صيغة الدالة التي تقوم بذلك؟",
+          "but": "نثبت الاتصال والرتابة القطعية لتحديد $J=f(I)$، ثم نعزل $x$ باستعمال الشكل القانوني.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Vérifier les deux conditions",
               "body": [
-                "$f$ est continue. $f^{\\prime}(x)=2(x-2)$ est positif et ne s’annule qu’en $2$ : $f$ est strictement \\blank[t68]{croissante}.",
-                "$f(2)=-1$ et $f(x)$ tend vers $+\\infty$ en $+\\infty$.",
+                "La fonction polynomiale $f$ est \\textbf{continue} sur $I$, et $f'(x)=2x-4>0$ sur $]2\\,;+\\infty[$ : $f$ est \\textbf{strictement croissante}.",
+                "Avec $f(2)=-1$ et $\\displaystyle\\lim_{x\\to+\\infty}f(x)=+\\infty$, on obtient l’intervalle image :",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$J=\\blank[t69]{[-1\\,;+\\infty[}$"
+                    "$J=f(I)=\\blank[t56]{[-1\\,;+\\infty[}$"
                   ]
                 }
               ]
             },
             {
               "q": 2,
-              "titre": "Isoler $x$",
               "body": [
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "x^2-4x+3",
-                      "=",
-                      "y"
-                    ],
-                    [
-                      "\\iff",
-                      "(x-2)^2",
-                      "=",
-                      "\\blank[t70]{y+1}"
-                    ],
-                    [
-                      "\\iff",
-                      "x-2",
-                      "=",
-                      "\\sqrt{y+1}"
-                    ]
-                  ]
-                },
-                "Le signe est $+$, car $x\\ge2$.",
+                "Pour $x\\in I$ et $y\\in J$, $y=x^2-4x+3=(x-2)^2-1\\iff (x-2)^2=y+1$.",
+                "\\rouge{Comme $x\\ge2$, on a $x-2\\ge0$ : on retient la racine \\textbf{positive}} ($f^{-1}(x)$ est l’\\textbf{antécédent}, \\textbf{jamais} $\\dfrac1{f(x)}$).",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$f^{-1}(x)=2+\\sqrt{x+1}$"
+                    "$f^{-1}(x)=\\blank[t57]{2+\\sqrt{x+1}}$"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 35
         },
         {
           "type": "application",
           "enonce": [
             "Soit $f(x)=\\dfrac{2x}{x+1}$ sur $I=[0\\,;+\\infty[$. \\mot{admet1}{On admet que} $f$ est continue et strictement croissante. \\mot{determiner}{Déterminer} $J=f(I)$, puis $f^{-1}(x)$."
           ],
-          "but": "نحسب صورة المجال أولا، ثم نعزل $x$.",
+          "but": "نحسب الصورة عند $0$ والنهاية عند $+\\infty$ لتحديد $J$، ثم نحل المعادلة $y=f(x)$ لإيجاد $x$.",
           "etapes": [
             {
-              "q": 0,
-              "titre": "Chercher $J$",
               "body": [
-                "$f(0)=0$ et $f(x)$ tend vers $2$ en $+\\infty$.",
+                "Comme $f$ est strictement croissante sur $[0\\,;+\\infty[$, avec $f(0)=0$ et $\\displaystyle\\lim_{x\\to+\\infty}f(x)=2$ :",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$J=\\left[0\\,;\\blank[t71]{2}\\right[$"
+                    "$J=\\blank[t58]{[0\\,;2[}$"
                   ]
                 }
               ]
             },
             {
-              "q": 0,
-              "titre": "Isoler $x$",
               "body": [
+                "Pour $x\\in I$ et $y\\in J$, on résout $y=\\dfrac{2x}{x+1}$ :",
                 {
                   "t": "calc",
                   "rows": [
                     [
                       "",
-                      "y(x+1)",
-                      "=",
-                      "2x"
+                      "y(x+1)=2x",
+                      "\\iff",
+                      "x(2-y)=y"
                     ],
                     [
-                      "\\iff",
-                      "y",
+                      "",
+                      "x",
                       "=",
-                      "x\\blank[t72]{(2-y)}"
+                      "\\dfrac{y}{2-y}"
+                    ]
+                  ]
+                },
+                "La division est permise car $y\\in[0\\,;2[$ assure $2-y\\ne0$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f^{-1}(x)=\\blank[t59]{\\dfrac{x}{2-x}}$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "rang": 36
+        },
+        {
+          "type": "application",
+          "enonce": [
+            "Soit $g(x)=1-\\sqrt{x+3}$ sur $I=[-3\\,;+\\infty[$.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{montrer}{Montrer que} $g$ admet une réciproque sur un intervalle $J$ à préciser.",
+                "\\mot{determiner}{Déterminer} $g^{-1}(x)$ pour $x\\in J$."
+              ]
+            }
+          ],
+          "but": "الدالة تناقصية قطعا فتقلب ترتيب الطرفين في $J$؛ نتحقق من إشارة $1-y$ قبل التربيع.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "La fonction $g$ est \\textbf{continue} et \\textbf{strictement décroissante} sur $[-3\\,;+\\infty[$, avec $g(-3)=1$ et $\\displaystyle\\lim_{x\\to+\\infty}g(x)=-\\infty$.",
+                "\\rouge{La décroissance \\textbf{inverse l’ordre} des bornes :}",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$J=\\blank[t60]{]-\\infty\\,;1]}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Pour $x\\ge-3$ et $y\\le1$, on a $\\sqrt{x+3}=1-y$. \\bleu{Comme $y\\le1$, on a $1-y\\ge0$ : on peut élever au carré.}",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "x+3",
+                      "=",
+                      "(1-y)^2\\iff x=(1-y)^2-3"
                     ]
                   ]
                 },
                 {
                   "t": "resultat",
                   "parts": [
-                    "$f^{-1}(x)=\\dfrac x{2-x}$"
+                    "$g^{-1}(x)=\\blank[t61]{(1-x)^2-3}$"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 37
         }
       ]
     },
@@ -1173,27 +1390,30 @@
         {
           "type": "idee",
           "body": [
-            "$x\\mapsto x^n$ est continue et strictement croissante sur $[0\\,;+\\infty[$. Sa réciproque porte un nom."
-          ]
+            "La fonction puissance $x\\mapsto x^n$ ($n\\in\\mathbb{N}^*$) est continue et strictement croissante sur $[0\\,;+\\infty[$ : elle y possède donc une réciproque.",
+            "Comment résoudre $x^n=a$ selon la parité de $n$, et étendre les règles de puissances à tout exposant rationnel ?"
+          ],
+          "rang": 38
         },
         {
           "type": "idee",
-          "title": "Racine $n$-ième",
-          "titleAr": "الجذر من الرتبة $n$",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
-            "Pour $x\\ge0$, $y\\ge0$ et $n\\in\\mathbb N^*$ :",
+            "Pour tout entier $n\\in\\mathbb{N}^*$, la réciproque de $x\\mapsto x^n$ sur $[0\\,;+\\infty[$ est la \\textbf{\\terme{racinen}{racine $n$-ième}}, notée $x\\mapsto\\sqrt[n]{x}$ :",
             {
               "t": "eq",
-              "text": "$\\sqrt[n]x=y\\iff x=\\blank[t73]{y^n}$",
+              "text": "$\\forall x\\ge0,\\ \\forall y\\ge0,\\qquad y=\\sqrt[n]{x}\\iff \\blank[t62]{y^n=x}$",
               "encadre": true
             },
-            "Elle est continue et strictement \\blank[t74]{croissante} sur $[0\\,;+\\infty[$. Par exemple, $\\sqrt[3]8=\\blank[t75]{2}$."
-          ]
+            "La fonction $x\\mapsto\\sqrt[n]{x}$ est \\textbf{continue} et \\textbf{strictement croissante} sur $[0\\,;+\\infty[$, avec $\\displaystyle\\lim_{x\\to+\\infty}\\sqrt[n]{x}=+\\infty$."
+          ],
+          "rang": 39
         },
         {
           "type": "idee",
-          "title": "Équation $x^n=a$",
-          "titleAr": "المعادلة $x^n=a$",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
             {
               "t": "figure",
@@ -1204,207 +1424,196 @@
               "legend": "Combien de solutions pour $x^n=a$ ?",
               "alt": "Une droite horizontale à la hauteur a descend ; elle coupe la courbe d’exposant pair en deux points puis aucun, et celle d’exposant impair toujours en un point"
             },
+            "Le nombre de solutions réelles de $x^n=a$ dépend de la \\textbf{parité} de $n\\in\\mathbb{N}^*$ et du \\textbf{signe} de $a$ :",
             {
               "t": "table",
+              "head": [
+                "Cas",
+                "$a>0$",
+                "$a=0$",
+                "$a<0$"
+              ],
               "rows": [
                 [
-                  "$a>0$",
-                  "$\\sqrt[n]a$ et $\\blank[t76]{-\\sqrt[n]a}$",
-                  "$\\sqrt[n]a$"
+                  "$n$ \\textbf{pair}",
+                  "$\\sqrt[n]{a}$ et $\\blank[t63]{-\\sqrt[n]{a}}$",
+                  "$0$",
+                  "\\blank[t64]{aucune solution}"
                 ],
                 [
-                  "$a<0$",
-                  "aucune",
-                  "$\\blank[t77]{-\\sqrt[n]{-a}}$"
+                  "$n$ \\textbf{impair}",
+                  "$\\sqrt[n]{a}$",
+                  "$0$",
+                  "$\\blank[t65]{-\\sqrt[n]{-a}}$"
                 ]
-              ],
-              "head": [
-                "",
-                "$n$ pair",
-                "$n$ impair"
               ]
-            }
-          ]
+            },
+            "Sur l’animation, pour $n$ impair, toute droite horizontale coupe la courbe en un point \\textbf{unique}."
+          ],
+          "rang": 40
         },
         {
           "type": "idee",
-          "title": "Règles de calcul",
-          "titleAr": "قواعد الحساب",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
-            "Pour $a\\ge0$, $b\\ge0$ et $n$, $p$ entiers non nuls :",
+            "Pour tous réels $a>0$, $b>0$, tous entiers $n,p\\in\\mathbb{N}^*$ et tout rationnel $r=\\dfrac{p}{q}$ ($p\\in\\mathbb{Z}$, $q\\in\\mathbb{N}^*$) :",
             {
               "t": "lignes",
               "items": [
                 {
-                  "label": "Produit",
-                  "text": "$\\sqrt[n]a\\times\\sqrt[n]b=\\blank[t78]{\\sqrt[n]{ab}}$"
+                  "label": "Racines",
+                  "text": "$\\sqrt[n]{ab}=\\blank[t66]{\\sqrt[n]{a}\\,\\sqrt[n]{b}},\\qquad \\sqrt[n]{\\sqrt[p]{a}}=\\sqrt[np]{a},\\qquad \\sqrt[np]{a^p}=\\sqrt[n]{a}$"
                 },
                 {
-                  "label": "Indice",
-                  "text": "$\\sqrt[np]{a^{\\blank[t79]{p}}}=\\sqrt[n]a$"
+                  "label": "Puissance rationnelle",
+                  "text": "$a^{\\frac pq}=\\blank[t67]{\\sqrt[q]{a^p}}=(\\sqrt[q]{a})^p$",
+                  "encadre": true
+                },
+                {
+                  "label": "Exposants",
+                  "text": "$a^r\\cdot a^{r'}=a^{r+r'},\\qquad (a^r)^{r'}=a^{rr'},\\qquad a^{-r}=\\dfrac{1}{a^r}$"
+                },
+                {
+                  "label": "\\terme{conjuguee}{Identité cubique}",
+                  "text": "$a^3-b^3=(a-b)\\blank[t68]{(a^2+ab+b^2)}$",
+                  "encadre": true
                 }
               ]
             }
-          ]
-        },
-        {
-          "type": "idee",
-          "title": "Puissances rationnelles",
-          "titleAr": "القوى الجذرية",
-          "body": [
-            "Pour $x>0$, $p\\in\\mathbb Z$ et $q\\in\\mathbb N^*$ :",
-            {
-              "t": "eq",
-              "text": "$x^{\\frac pq}=\\blank[t80]{\\sqrt[q]{x^p}}$",
-              "encadre": true
-            },
-            "Les règles des puissances restent vraies pour des exposants rationnels :",
-            {
-              "t": "eq",
-              "text": "$x^r\\times x^s=x^{\\blank[t81]{r+s}}\\qquad(x^r)^s=x^{\\blank[t82]{rs}}$",
-              "encadre": true
-            }
-          ]
+          ],
+          "rang": 41
         },
         {
           "type": "application",
           "enonce": [
             "\\mot{simplifierv}{Simplifier} $A=\\dfrac{\\sqrt2\\times\\sqrt[3]4}{\\sqrt[6]2}$."
           ],
-          "but": "نكتب كل الجذور على شكل قوى للعدد $2$.",
+          "but": "نكتب كل الجذور على شكل قوى جذرية للعدد $2$ ثم نجمع ونطرح الأسس.",
           "etapes": [
             {
-              "q": 0,
-              "titre": "Écrire des puissances de $2$",
               "body": [
-                "$\\sqrt2=2^{\\frac12}$, $\\sqrt[3]4=2^{\\blank[t83]{\\frac23}}$ et $\\sqrt[6]2=2^{\\frac16}$."
+                "\\bleu{On convertit chaque racine en puissance rationnelle de $2$ :} $\\sqrt2=2^{\\frac12}$, $\\sqrt[3]{4}=\\sqrt[3]{2^2}=2^{\\blank[t69]{\\frac23}}$ et $\\sqrt[6]{2}=2^{\\frac16}$."
               ]
             },
             {
-              "q": 0,
-              "titre": "Calculer l’exposant",
               "body": [
-                "$\\dfrac12+\\dfrac23-\\dfrac16=\\blank[t84]{1}$.",
+                "On regroupe les exposants : $\\dfrac12+\\dfrac23-\\dfrac16=\\dfrac{3+4-1}{6}=\\blank[t70]{1}$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$A=2$"
+                    "$A=2^1=2$"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 42
         },
         {
           "type": "application",
           "enonce": [
-            "\\mot{resoudre}{Résoudre} :",
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb{R}$ :",
             {
               "t": "ol",
               "items": [
-                "dans $\\mathbb R$, les équations $x^4=16$ et $x^3=-27$ ;",
+                "les équations $x^4=16$ et $x^3=-27$ ;",
                 "l’inéquation $\\sqrt[3]{x-5}<2$."
               ]
             }
           ],
-          "but": "ننتبه إلى زوجية الأس، ثم إلى شرط وجود الجذر.",
+          "but": "ننتبه إلى زوجية الأس في المعادلات، ثم إلى شرط وجود الجذر قبل التكعيب.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Regarder la parité de l’exposant",
               "body": [
-                "$4$ est pair et $16>0$ : $x=2$ ou $x=\\blank[t85]{-2}$. $3$ est impair : $x=-\\sqrt[3]{27}=\\blank[t86]{-3}$."
+                "\\rouge{Exposant \\textbf{pair} et $16>0$ : deux solutions opposées} : $x=2$ ou $x=\\blank[t71]{-2}$.",
+                "Exposant \\textbf{impair} : une solution unique $x=-\\sqrt[3]{27}=\\blank[t72]{-3}$."
               ]
             },
             {
               "q": 2,
-              "titre": "Élever au cube",
               "body": [
-                "La racine existe si $x\\blank[t87]{\\ge5}$. Alors :",
-                {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\sqrt[3]{x-5}",
-                      "<",
-                      "2"
-                    ],
-                    [
-                      "\\iff",
-                      "x-5",
-                      "<",
-                      "\\blank[t88]{8}"
-                    ]
-                  ]
-                },
+                "\\rouge{La racine cubique exige d’abord le \\textbf{domaine} $x-5\\ge0$, soit $x\\ge5$.}",
+                "La fonction cube étant \\textbf{strictement croissante}, $\\sqrt[3]{x-5}<2\\iff x-5<\\blank[t73]{8}\\iff x<13$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$S=[5\\,;13[$"
+                    "$S=\\blank[t74]{[5\\,;13[}$"
                   ]
                 }
               ]
             }
-          ]
-        },
-        {
-          "type": "cadre",
-          "title": "Méthode : Utiliser l’expression conjuguée",
-          "titleAr": "طريقة : استعمال المرافق",
-          "body": [
-            "On utilise $a^3-b^3=(a-b)\\blank[t89]{(a^2+ab+b^2)}$ pour faire disparaître une racine cubique."
-          ]
+          ],
+          "rang": 43
         },
         {
           "type": "application",
           "enonce": [
-            "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{x\\to8}\\dfrac{\\sqrt[3]x-2}{x-8}$."
+            "\\mot{calculer}{Calculer} les limites suivantes :",
+            {
+              "t": "ol",
+              "items": [
+                "$\\displaystyle\\lim_{x\\to8}\\dfrac{\\sqrt[3]x-2}{x-8}$ ;",
+                "$\\displaystyle\\lim_{x\\to+\\infty}\\left(\\sqrt[3]{x^3+2x^2}-x\\right)$."
+              ]
+            }
           ],
-          "but": "نستعمل المرافق لإزالة الشكل $\\dfrac00$.",
+          "but": "نستعمل المتطابقة $a^3-b^3=(a-b)(a^2+ab+b^2)$ لإزالة الجذر من الرتبة $3$ ورفع الشكل غير المحدد.",
           "etapes": [
             {
-              "q": 0,
-              "titre": "Multiplier par l’expression conjuguée",
+              "q": 1,
               "body": [
-                "Avec $a=\\sqrt[3]x$ et $b=2$, on a $a^3-b^3=\\blank[t90]{x-8}$, donc :",
+                "Forme $\\dfrac00$ : avec $a=\\sqrt[3]x$ et $b=2$, on a $x-8=a^3-b^3=(\\sqrt[3]x-2)\\left((\\sqrt[3]x)^2+2\\sqrt[3]x+4\\right)$.",
+                "Après simplification, en $8$ le dénominateur tend vers $4+4+4=\\blank[t75]{12}$.",
                 {
-                  "t": "calc",
-                  "rows": [
-                    [
-                      "",
-                      "\\dfrac{\\sqrt[3]x-2}{x-8}",
-                      "=",
-                      "\\dfrac1{(\\sqrt[3]x)^2+2\\sqrt[3]x+4}"
-                    ]
+                  "t": "resultat",
+                  "parts": [
+                    "$\\displaystyle\\lim_{x\\to8}\\dfrac{\\sqrt[3]x-2}{x-8}=\\blank[t76]{\\dfrac{1}{12}}$"
                   ]
                 }
               ]
             },
             {
-              "q": 0,
-              "titre": "Passer à la limite",
+              "q": 2,
               "body": [
-                "En $8$, $\\sqrt[3]x$ tend vers $2$ : le dénominateur tend vers $4+4+4$.",
+                "Forme $\\infty-\\infty$ : on multiplie par l’\\textbf{expression conjuguée} $a^2+ab+b^2$ avec $a=\\sqrt[3]{x^3+2x^2}$ et $b=x$ :",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "a-b",
+                      "=",
+                      "\\dfrac{2x^2}{\\left(x^3+2x^2\\right)^{\\frac23}+x\\sqrt[3]{x^3+2x^2}+x^2}"
+                    ],
+                    [
+                      "",
+                      "=",
+                      "\\dfrac{2}{\\left(1+\\frac2x\\right)^{\\frac23}+\\sqrt[3]{1+\\frac2x}+1}"
+                    ]
+                  ]
+                },
+                "\\bleu{En factorisant $x^2$ au dénominateur}, chaque terme tend vers $1$ en $+\\infty$ (somme $3$).",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$\\displaystyle\\lim_{x\\to8}\\dfrac{\\sqrt[3]x-2}{x-8}=\\blank[t91]{\\dfrac1{12}}$"
+                    "$\\displaystyle\\lim_{x\\to+\\infty}\\left(\\sqrt[3]{x^3+2x^2}-x\\right)=\\blank[t77]{\\dfrac23}$"
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "rang": 44
         }
       ],
       "bilan": [
-        "Je sais étudier la continuité en un point, de chaque côté si besoin. \\voir{a}",
-        "Je sais justifier qu’une fonction est continue sur un intervalle. \\voir{b}",
-        "Je sais trouver l’image d’un intervalle. \\voir{c}",
-        "Je sais prouver qu’une équation a une solution, puis qu’elle est unique. \\voir{d}",
-        "Je sais encadrer une solution par dichotomie et en déduire un signe. \\voir{d}",
-        "Je sais trouver l’intervalle et l’expression d’une fonction réciproque. \\voir{e}",
-        "Je sais calculer avec les racines $n$-ièmes et les puissances rationnelles. \\voir{f}"
+        "Je sais étudier la continuité en un point, à droite et à gauche si besoin. \\voir{a}",
+        "Je sais justifier la continuité sur un intervalle par opérations et composition. \\voir{b}",
+        "Je sais déterminer l’image d’un segment ou d’un intervalle avec les bons crochets. \\voir{c}",
+        "Je sais appliquer le TVI pour prouver l’existence puis l’unicité d’une solution. \\voir{d}",
+        "Je sais encadrer une solution par dichotomie et en déduire le signe d’une fonction. \\voir{d}",
+        "Je sais justifier l’existence de $f^{-1}$, préciser $J=f(I)$ et calculer $f^{-1}(x)$. \\voir{e}",
+        "Je sais calculer avec les racines $n$-ièmes, les puissances rationnelles et lever une limite cubique. \\voir{f}"
       ]
     }
   ]

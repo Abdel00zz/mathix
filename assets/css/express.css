@@ -17,6 +17,8 @@
    Tout est cantonné à #xp : aucune règle ne touche le reste de l'application.
    ========================================================================== */
 
+:root{--in-oklab:}
+@supports (background:linear-gradient(in oklab,white,black)){:root{--in-oklab:in oklab}}
 #xp{
   --encre:#191b22;
   --texte:#252831;
@@ -520,7 +522,7 @@
 #xp .reflexe>b:first-child:not([class])::after{content:" : "}
 
 /* ── Applications et solutions (carte serrée et cohérente, Optima/Belleza, crayon sans cadre) ─ */
-#xp .app{margin-block-start:var(--e2);padding:clamp(1.15rem,2.2vw,1.6rem) clamp(1.15rem,2.4vw,1.7rem) clamp(1rem,1.9vw,1.35rem);background:var(--blanc);border:1px solid var(--cadre-box);border-radius:var(--rad);line-height:1.76}
+#xp .app{--app-px:clamp(1.15rem,2.4vw,1.7rem);--app-pb:clamp(1rem,1.9vw,1.35rem);margin-block-start:var(--e2);padding:clamp(1.15rem,2.2vw,1.6rem) var(--app-px) var(--app-pb);background:var(--blanc);border:1px solid var(--cadre-box);border-radius:var(--rad);line-height:1.76}
 #xp :not(.app)+.app{margin-block-start:var(--e3)}
 #xp .app .app-n.et{--c:var(--quiet);font:400 calc(clamp(1.18rem,1.06rem + 0.45vw,1.38rem)*var(--t))/1.3 var(--label);letter-spacing:.005em;text-transform:none;color:var(--quiet);text-box:normal}
 #xp .enonce{margin-block-start:0.85rem;color:var(--encre)}
@@ -703,8 +705,30 @@
 #xp .aidee{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:start}
 #xp .aidee>.exo-hint{grid-column:1/-1;font-family:inherit}
 #xp :is(.exo-idx,.exo-hint){--accent-soft:var(--accent-p);--accent-border:var(--accent-l);--on-accent:var(--blanc);--surface:var(--blanc);--ink:var(--encre);--line:var(--bord)}
-#xp .solution{margin-block-start:1rem;padding-block:clamp(1.9rem,3.2vw,2.6rem) 1rem;border-top:1px solid var(--bord)}
+#xp .solution{
+  position:relative;
+  margin-block:.75rem calc(var(--app-pb) * -1);
+  margin-inline:calc(var(--app-px) * -1);
+  padding-block:clamp(1.85rem,3vw,2.45rem) clamp(1.35rem,2.2vw,1.8rem);
+  padding-inline:var(--app-px);
+  border-top:1.5px solid color-mix(in oklab,var(--accent) 32%,var(--bord));
+  border-radius:20px 20px calc(var(--rad) - 1px) calc(var(--rad) - 1px);
+  background:linear-gradient(to bottom var(--in-oklab),color-mix(in oklab,var(--accent) 3.4%,var(--blanc)) 0%,var(--blanc) 54px);
+}
+#xp .solution::before{
+  content:"";
+  position:absolute;
+  inset-block-start:-1.5px;
+  inset-inline:clamp(22%,25vw,32%);
+  block-size:2.5px;
+  border-radius:999px;
+  background:linear-gradient(to right var(--in-oklab),transparent 0%,color-mix(in oklab,var(--accent) 72%,var(--blanc)) 24%,var(--accent) 50%,color-mix(in oklab,var(--accent) 72%,var(--blanc)) 76%,transparent 100%);
+  box-shadow:0 1px 10px color-mix(in oklab,var(--accent) 26%,transparent);
+  transform-origin:center;
+  pointer-events:none;
+}
 #xp .solution:not([hidden]){animation:xp-ouvre .28s ease-out}
+#xp .solution:not([hidden])::before{animation:xp-trait .46s var(--xp-spring) both}
 #xp .etapes{list-style:none}
 #xp .etape{display:grid;grid-template-columns:2.1em minmax(0,1fr);align-items:first baseline;margin:0}
 #xp .sansq .etape{grid-template-columns:minmax(0,1fr)}
@@ -838,6 +862,7 @@
 /* ── Mouvements : brefs, et toujours en réponse à un geste ──────────────── */
 @keyframes xp-fondu{from{opacity:0}}
 @keyframes xp-ouvre{from{opacity:0;transform:translateY(-8px)}}
+@keyframes xp-trait{from{opacity:0;transform:scaleX(.2)}to{opacity:1;transform:scaleX(1)}}
 @keyframes xp-bulle{from{opacity:0;transform:translateY(4px)}}
 @keyframes xp-coche{from{stroke-dashoffset:16}}
 @keyframes xp-juste{from{background:#dfe3f7}to{background:transparent}}
@@ -865,7 +890,9 @@
   #xp .ouverture h2{gap:10px;font-size:clamp(1.04rem,calc((100cqi - 45px)/var(--lg)/1.05),1.28rem);line-height:1.3}
   #xp .ouverture h2[data-long]{font-size:1.12rem}
   #xp h2 .let{min-inline-size:2.1rem;block-size:2.1rem;border-radius:2px;font-size:1.25rem}
-  #xp .app{padding:1.05rem 1rem 0.95rem;border-radius:var(--rad);margin-inline:0}
+  #xp .app{--app-px:1rem;--app-pb:0.95rem;padding:1.05rem var(--app-px) var(--app-pb);border-radius:var(--rad);margin-inline:0}
+  #xp .solution{border-radius:16px 16px calc(var(--rad) - 1px) calc(var(--rad) - 1px)}
+  #xp .solution::before{inset-inline:18%}
   #xp{--pu:22px;--pd:5px}
   #xp .fig-box.recit{padding:1rem .9rem .75rem;border-radius:var(--rad);margin-inline:0;width:100%;max-width:none}
   #xp .fig-box .recit-t{margin-top:18px;font-size:calc(1.02rem*var(--t))}
@@ -989,7 +1016,8 @@
   #xp .app.ouverte{break-inside:auto}
   #xp .but-ar{margin-top:.6mm;font-size:12pt;line-height:1.6}
   #xp .prelim{margin-top:1.4mm}
-  #xp .solution{margin-top:2mm;padding:0 0 0 4mm;border-inline-start:.6pt solid var(--filet)}
+  #xp .solution{margin:2mm 0 0;padding:0 0 0 4mm;border-top:0;border-inline-start:.6pt solid var(--filet);border-radius:0;background:none}
+  #xp .solution::before{display:none!important}
   #xp :is(.enonce ol,.enonce ul){margin-top:1mm!important}
   #xp .reflexe{margin-top:2mm!important}
   #xp .etape+.etape,#xp .etape.neuf{margin-top:2mm}

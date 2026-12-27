@@ -1,6 +1,7 @@
 /* Schémas tout prêts : chaque commande s'écrit en TikZ ordinaire, que le moteur dessine et que
    l'export LaTeX reprend tel quel. */
 import { compile, ErreurTikz } from './expression.js';
+import { EXPERIENCES } from './experiences.js';
 import { ALGEBRE } from './algebre.js';
 import { ETUDES } from './etudes.js';
 import { SCENES } from './scenes.js';
@@ -36,6 +37,7 @@ class Schema {
 
 const S = {
   ...ALGEBRE,
+  ...EXPERIENCES,
   ...ETUDES,
   ...SCENES,
   ...PEDAGOGIE,
@@ -174,7 +176,9 @@ export function schema(it, c, e, env) {
   /* comme dans une boucle : rien n'est retenu instruction par instruction, le schéma entier l'est déjà */
   const l = it.ligne, k = it.cases, debut = it.sortie.et.length;
   it.cases = k || d.cases; it.boucle++;
-  try { it.bloc(p, e, env.enfant()); }
+  const local = env.enfant();
+  if (s.variables) Object.assign(local.v, s.variables);
+  try { it.bloc(p, e, local); }
   finally { it.boucle--; it.ligne = l; it.cases = k; }
   if (s.reperes && it.sortie.et.length - debut === s.reperes.length) {
     s.reperes.forEach((nom, i) => Object.assign(it.sortie.et[debut+i], { li: l, repere: nom }));

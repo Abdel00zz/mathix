@@ -56,3 +56,10 @@ test('pente : le triangle monte de m quand x avance de dx', () => {
 test('erreurs en clair', () => {
   for (const [c, m] of [['\\bande{0}', /1 à 60/], ['\\sauts{0}{a}', /./], ['\\trianglerectangle{0}{3}', /positifs/], ['\\trianglerectangle[marque=sec]{4}{3}', /cos, sin ou tan/], ['\\chasles{(0,0),(1,1)}', /3 à 12/], ['\\antecedents[solution=x]{\\x}{0:1}{0}', /solution/]]) assert.throws(() => rend(c), m, c);
 });
+
+test('dichotomie agrandie : on lit les bornes, on s’arrête sur une valeur exacte', () => {
+  const s = rend('\\dichotomie[largeur=4,etapes=3,ecart=1]{\\x*\\x-2}{1:2}');
+  assert.deepEqual(textes(s).slice(-2),['1{,}375','1{,}5']);
+  const t = rend('\\dichotomie[largeur=4,etapes=3]{\\x-1}{0:2}');
+  assert.deepEqual(textes(t),['0','2','1']);
+});

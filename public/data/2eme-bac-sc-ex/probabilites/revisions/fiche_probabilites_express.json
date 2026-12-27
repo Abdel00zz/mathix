@@ -117,9 +117,9 @@
               "kind": "tikz",
               "ref": "menus",
               "recit": true,
-              "aspect": 1.6875,
-              "alt": "Un arbre : trois plats, puis deux desserts pour chaque plat, soit six menus",
-              "legend": "Combien de menus différents ?"
+              "aspect": 1.7308,
+              "alt": "On tire deux boules sans remise. La première donne les dizaines, la seconde les unités.",
+              "legend": "Quels nombres peut-on former avec 3, 4 et 5 ?"
             },
             "Lorsqu’un choix se fait en $p$ étapes successives offrant respectivement $n_1,n_2,\\dots,n_p$ possibilités, on \\blank[t1]{multiplie} ces nombres :",
             {
@@ -151,21 +151,78 @@
           }
         },
         {
-          "rang": 3,
           "type": "idee",
-          "title": "Définition",
-          "titleAr": "تعريف",
+          "title": "Tirages successifs avec remise",
+          "titleAr": "سحبان متتاليان بإرجاع",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "avec_remise",
+              "recit": true,
+              "aspect": 1.6937,
+              "alt": "La boule 1 sort, retourne dans l’urne et peut être tirée une seconde fois.",
+              "legend": "La même boule peut-elle sortir deux fois ?"
+            },
+            "Après la remise et le mélange, les quatre boules ont à nouveau la même chance de sortir. Si le premier numéro est $1$, la probabilité de tirer encore le $1$ vaut $\\frac14$."
+          ],
+          "rang": 3
+        },
+        {
+          "type": "idee",
+          "title": "Tirages successifs sans remise",
+          "titleAr": "سحبان متتاليان دون إرجاع",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "sans_remise",
+              "recit": true,
+              "aspect": 1.6937,
+              "alt": "La première boule verte reste dehors. L’autre verte et les deux rouges restent disponibles.",
+              "legend": "Deux vertes, est-ce la même boule deux fois ?"
+            },
+            "La première boule reste dehors. Après le $1$, seule la boule $2$ permet d’obtenir une deuxième verte. Sa probabilité est $\\frac13$."
+          ],
+          "rang": 4
+        },
+        {
+          "rang": 5,
+          "type": "idee",
+          "title": "Tirage simultané",
+          "titleAr": "السحب المتزامن",
           "body": [
             {
               "t": "figure",
               "kind": "tikz",
               "ref": "tirages",
               "recit": true,
-              "aspect": 1.7885,
-              "alt": "Un tableau de 16 cases : 16 tirages avec remise, 12 sans remise, 6 simultanés",
-              "legend": "Deux boules parmi quatre"
+              "aspect": 1.6937,
+              "alt": "Deux boules sortent ensemble. Les six paires de quatre boules distinctes sont énumérées une seule fois.",
+              "legend": "Tirage simultané, y a-t-il une première boule ?"
             },
-            "Pour tirer $p$ objets parmi $n$ ($0\\le p\\le n$), le nombre d’issues dépend de l’ordre et de la répétition :",
+            "Échanger les deux boules dans la main ne change pas le tirage. Chaque paire correspond à deux ordres possibles, d’où $\\frac{12}{2}=6$ paires."
+          ],
+          "trous": {
+            "t5": {
+              "mode": "choix",
+              "choix": [
+                "A_n^p",
+                "n^p"
+              ],
+              "erreurs": {
+                "A_n^p": "$A_n^p$ distingue $AB$ et $BA$. En tirage simultané, l’ordre n’intervient pas.",
+                "n^p": "En tirage simultané, on ne peut pas tirer deux fois la même boule."
+              }
+            }
+          }
+        },
+        {
+          "type": "idee",
+          "title": "Choix du modèle",
+          "titleAr": "اختيار النموذج",
+          "body": [
+            "Pour tirer $p$ objets parmi $n$ ($0\\le p\\le n$), le nombre d’issues dépend de l’\\textbf{ordre} et de la \\textbf{répétition} :",
             {
               "t": "table",
               "head": [
@@ -195,29 +252,53 @@
                 ]
               ]
             },
-            "Sur la grille de $4$ boules, on retrouve bien $4^2=16$, $A_4^2=12$ et $C_4^2=6$."
+            "Pour deux tirages successifs parmi quatre boules, on obtient $4^2=16$ couples avec remise et $A_4^2=12$ sans remise. Le tirage simultané donne $C_4^2=6$ paires."
           ],
-          "trous": {
-            "t5": {
-              "mode": "choix",
-              "choix": [
-                "A_n^p",
-                "n^p"
-              ],
-              "erreurs": {
-                "A_n^p": "$A_n^p$ distingue $AB$ et $BA$. En tirage simultané, l’ordre n’intervient pas.",
-                "n^p": "En tirage simultané, on ne peut pas tirer deux fois la même boule."
-              }
-            }
-          }
+          "rang": 6
         },
         {
-          "rang": 4,
+          "type": "idee",
+          "title": "Le test de l’inversion",
+          "titleAr": "اختبار الترتيب",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "inverser",
+              "recit": true,
+              "aspect": 1.7037,
+              "alt": "Les boules 1 et 3 échangent leurs places dans deux cases, puis se retrouvent dans un même récipient.",
+              "legend": "Inverser deux boules change-t-il le résultat ?"
+            },
+            "Les couples $(1,3)$ et $(3,1)$ donnent des nombres différents, $13$ et $31$. Si l’on s’intéresse à la somme, les deux donnent $4$."
+          ],
+          "rang": 7
+        },
+        {
+          "type": "idee",
+          "title": "Numéro et identité",
+          "titleAr": "الرقم وهوية الكرة",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "numero_repete",
+              "recit": true,
+              "aspect": 1.8113,
+              "alt": "Les deux boules marquées 1 ont des couleurs différentes. Chacune peut accompagner la boule marquée 2.",
+              "legend": "Deux boules portent le 1. Combien de paires font 3 ?"
+            },
+            "Pour vérifier le comptage, imaginez une étoile sur le $1$ rouge. Enlever cette étoile ne change pas le nombre de boules dans l’urne."
+          ],
+          "rang": 8
+        },
+        {
+          "rang": 9,
           "type": "idee",
           "title": "Propriété",
           "titleAr": "خاصية",
           "body": [
-            "Pour $n\\in\\mathbb{N}^*$, on note $n!=1\\times2\\times\\cdots\\times n$ (avec $0!=1$), nombre de permutations de $n$ objets.",
+            "Pour $n\\in\\mathbb{N}^*$, on note $n!=1\\times2\\times\\cdots\\times n$ (avec $0!=1$), nombre de \\textbf{permutations} de $n$ objets.",
             {
               "t": "lignes",
               "items": [
@@ -247,7 +328,7 @@
                 }
               ]
             },
-            "Dans un tirage successif, on compte un ordre fixé puis on multiplie par le nombre d’ordres possibles."
+            "Dans un tirage \\textbf{successif}, on compte un ordre fixé puis on multiplie par le \\textbf{nombre d’ordres} possibles."
           ],
           "trous": {
             "t6": {
@@ -263,7 +344,7 @@
           }
         },
         {
-          "rang": 5,
+          "rang": 10,
           "type": "application",
           "enonce": [
             "On forme un code de $4$ \\mot{chiffre}{chiffres} choisis parmi $0,1,\\dots,9$. \\mot{calculer}{Calculer} le nombre de codes :",
@@ -288,7 +369,8 @@
                     "$10^4=\\blank[t9]{10\\,000}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Quatre positions"
             },
             {
               "q": 2,
@@ -300,12 +382,13 @@
                     "$A_{10}^4=10\\times9\\times8\\times7=\\blank[t10]{5\\,040}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Chiffres distincts"
             },
             {
               "q": 3,
               "body": [
-                "\\rouge{On fixe d’abord le premier chiffre} : il y a $5$ chiffres impairs ($1,3,5,7,9$).",
+                "\\rouge{On fixe \\textbf{d’abord} le premier chiffre} : il y a $5$ chiffres impairs ($1,3,5,7,9$).",
                 "Il reste alors $9$ chiffres disponibles pour les $3$ positions suivantes : $A_9^3=\\blank[t11]{504}$.",
                 {
                   "t": "resultat",
@@ -313,12 +396,13 @@
                     "$5\\times504=\\blank[t12]{2\\,520}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Premier chiffre impair"
             }
           ]
         },
         {
-          "rang": 6,
+          "rang": 11,
           "type": "application",
           "enonce": [
             "Une \\mot{urne}{urne} contient $4$ boules rouges, $3$ blanches et $2$ noires. On tire \\mot{simultane}{simultanément} $3$ boules. Combien de \\mot{tirage}{tirages} donnent :",
@@ -337,26 +421,28 @@
             {
               "q": 1,
               "body": [
-                "L’ordre n’intervient pas dans un tirage simultané.",
+                "L’ordre n’intervient pas dans un tirage \\textbf{simultané}.",
                 {
                   "t": "resultat",
                   "parts": [
                     "$C_9^3=\\dfrac{9\\times8\\times7}{3\\times2\\times1}=\\blank[t13]{84}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Tous les tirages"
             },
             {
               "q": 2,
               "body": [
-                "On choisit $1$ rouge, puis $1$ blanche, puis $1$ noire : \\rouge{un enchaînement de choix se multiplie}.",
+                "On choisit $1$ rouge, puis $1$ blanche, puis $1$ noire : \\rouge{un enchaînement de choix se \\textbf{multiplie}}.",
                 {
                   "t": "resultat",
                   "parts": [
                     "$C_4^1\\times C_3^1\\times C_2^1=4\\times3\\times2=\\blank[t14]{24}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Trois couleurs"
             },
             {
               "q": 3,
@@ -368,24 +454,26 @@
                     "$C_4^2\\times C_5^1=6\\times\\blank[t15]{5}=\\blank[t16]{30}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Deux rouges exactement"
             },
             {
               "q": 4,
               "body": [
-                "\\bleu{Face à « au moins une », le contraire est plus court} : « aucune rouge » donne $C_5^3=\\blank[t17]{10}$ tirages.",
+                "\\bleu{Face à « \\textbf{au moins une} », le \\textbf{contraire} est plus court} : « aucune rouge » donne $C_5^3=\\blank[t17]{10}$ tirages.",
                 {
                   "t": "resultat",
                   "parts": [
                     "$84-10=\\blank[t18]{74}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Aucune rouge"
             }
           ]
         },
         {
-          "rang": 7,
+          "rang": 12,
           "type": "application",
           "enonce": [
             "Dans la même \\mot{urne}{urne} ($4$ rouges, $3$ blanches et $2$ noires), on tire $3$ boules l’une après l’autre. Combien de \\mot{tirage}{tirages} donnent :",
@@ -403,14 +491,15 @@
             {
               "q": 1,
               "body": [
-                "\\rouge{Ne pas oublier le coefficient d’ordre} : la non-rouge peut sortir en $1$ʳᵉ, $2$ᵉ ou $3$ᵉ position, soit $C_3^1=\\blank[t19]{3}$ ordres.",
+                "\\rouge{Ne pas oublier le \\textbf{coefficient d’ordre}} : la non-rouge peut sortir en $1$ʳᵉ, $2$ᵉ ou $3$ᵉ position, soit $C_3^1=\\blank[t19]{3}$ ordres.",
                 {
                   "t": "resultat",
                   "parts": [
                     "$3\\times4^2\\times5=\\blank[t20]{240}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Avec remise"
             },
             {
               "q": 2,
@@ -422,7 +511,8 @@
                     "$3\\times A_4^2\\times A_5^1=3\\times12\\times5=\\blank[t21]{180}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Sans remise"
             },
             {
               "q": 3,
@@ -434,12 +524,13 @@
                     "$6\\times4\\times3\\times2=\\blank[t23]{144}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Ordres des couleurs"
             }
           ]
         },
         {
-          "rang": 8,
+          "rang": 13,
           "type": "application",
           "enonce": [
             "Une \\mot{urne}{urne} contient $3$ boules portant le numéro $1$ et $4$ boules portant le numéro $2$. On tire \\mot{simultane}{simultanément} $3$ boules. Combien de tirages donnent :",
@@ -464,19 +555,21 @@
                     "$C_3^2\\times C_4^1=3\\times4=\\blank[t24]{12}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Somme des numéros"
             },
             {
               "q": 2,
               "body": [
-                "On obtient trois « $1$ » ou bien trois « $2$ » : \\rouge{des cas exclusifs s’additionnent, jamais en produit}.",
+                "On obtient trois « $1$ » ou bien trois « $2$ » : \\rouge{des cas exclusifs s’\\textbf{additionnent}, jamais en produit}.",
                 {
                   "t": "resultat",
                   "parts": [
                     "$C_3^3+C_4^3=1+\\blank[t25]{4}=\\blank[t26]{5}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Trois numéros identiques"
             },
             {
               "q": 3,
@@ -488,7 +581,8 @@
                     "$35-1=\\blank[t28]{34}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Produit impair"
             }
           ]
         }
@@ -501,7 +595,7 @@
       "titleAr": "التردد واحتمال حدث",
       "blocks": [
         {
-          "rang": 9,
+          "rang": 14,
           "type": "idee",
           "body": [
             "Savoir dénombrer les issues est indispensable. Pourtant, un effectif seul ne dit pas si un résultat est fréquent ou rare.",
@@ -509,12 +603,12 @@
           ]
         },
         {
-          "rang": 10,
+          "rang": 15,
           "type": "idee",
           "title": "Définition",
           "titleAr": "تعريف",
           "body": [
-            "L’ensemble des résultats possibles d’une expérience aléatoire est l’\\terme{univers}{univers} $\\Omega$. Une partie de $\\Omega$ est un \\terme{evenement}{événement}.",
+            "L’ensemble des résultats possibles est l’\\textbf{\\terme{univers}{univers}} $\\Omega$. Une partie de $\\Omega$ est un \\textbf{\\terme{evenement}{événement}}.",
             {
               "t": "lignes",
               "items": [
@@ -553,7 +647,7 @@
           }
         },
         {
-          "rang": 11,
+          "rang": 16,
           "type": "idee",
           "title": "Stabilité de la fréquence",
           "titleAr": "استقرار التردد",
@@ -583,16 +677,16 @@
               "kind": "tikz",
               "ref": "frequence",
               "recit": true,
-              "aspect": 2.3462,
-              "alt": "La fréquence du 6 au cours de mille lancers simulés : elle saute au début, puis se stabilise près d’un sixième",
-              "legend": "Que devient la fréquence ?"
+              "aspect": 1.92,
+              "alt": "On lance un dé équilibré dix-huit fois. Chaque dé miniature garde le résultat d’un lancer.",
+              "legend": "Combien de fois le 6 apparaît-il ?"
             },
             "Quand $n$ grandit, la fréquence se \\blank[t31]{stabilise} autour d’une limite théorique : ici $\\blank[t32]{\\dfrac16}$.",
-            "La fréquence se mesure après des essais, tandis que la probabilité se calcule avant toute expérience."
+            "La \\textbf{fréquence} se mesure après des essais, tandis que la \\textbf{probabilité} se calcule avant toute expérience."
           ]
         },
         {
-          "rang": 12,
+          "rang": 17,
           "type": "idee",
           "title": "Définition",
           "titleAr": "تعريف",
@@ -602,21 +696,39 @@
               "kind": "tikz",
               "ref": "des",
               "recit": true,
-              "aspect": 1.5424,
-              "alt": "Tableau des 36 couples de deux dés avec leur somme ; la somme 7 occupe six cases",
-              "legend": "Deux dés : quelle somme sort le plus ?"
+              "aspect": 1.7864,
+              "alt": "Deux dés équilibrés de couleurs différentes permettent de distinguer six couples de somme sept.",
+              "legend": "Comment obtenir 7 avec deux dés ?"
             },
-            "Lorsque toutes les issues élémentaires ont exactement la même chance de sortir, on parle d’\\terme{equiprobabilite}{équiprobabilité} :",
+            "Lorsque toutes les issues élémentaires ont la \\textbf{même chance} de sortir, on parle d’\\textbf{\\terme{equiprobabilite}{équiprobabilité}} :",
             {
               "t": "eq",
               "text": "$P(A)=\\dfrac{\\operatorname{Card}(A)}{\\blank[t33]{\\operatorname{Card}(\\Omega)}}$",
               "encadre": true
             },
-            "Sur la grille des $36$ couples de deux dés, la somme $7$ occupe $6$ cases : sa probabilité vaut $\\dfrac{6}{36}=\\blank[t34]{\\dfrac16}$."
+            "Les deux dés sont équilibrés et indépendants. Parmi les $36$ couples équiprobables, $6$ donnent la somme $7$. Sa probabilité vaut $\\dfrac{6}{36}=\\blank[t34]{\\dfrac16}$."
           ]
         },
         {
-          "rang": 13,
+          "type": "idee",
+          "title": "Les paires équiprobables",
+          "titleAr": "الأزواج المتساوية الاحتمال",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "messages",
+              "recit": true,
+              "aspect": 1.7407,
+              "alt": "Quatre boules vertes et deux rouges. On extrait deux boules simultanément et on regroupe les paires par couleur.",
+              "legend": "Deux boules de même couleur ?"
+            },
+            "Les boules sont indiscernables au toucher. Un tirage simultané de deux boules parmi six donne $C_6^2=15$ paires équiprobables. Les cas favorables sont les $C_4^2=6$ paires vertes et la seule paire rouge."
+          ],
+          "rang": 18
+        },
+        {
+          "rang": 19,
           "type": "idee",
           "title": "Propriété",
           "titleAr": "خاصية",
@@ -626,9 +738,9 @@
               "kind": "tikz",
               "ref": "evenements",
               "recit": true,
-              "aspect": 1.7037,
-              "alt": "Douze boules : A les multiples de 2, B les multiples de 3 ; 6 et 12 sont dans les deux",
-              "legend": "Pourquoi retirer les issues communes ?"
+              "aspect": 2.4744,
+              "alt": "Douze boules numérotées. Les paires sont bleues et les multiples de trois entourés en orange.",
+              "legend": "Quelles boules compte-t-on deux fois ?"
             },
             "Pour tous événements $A$ et $B$ de $\\Omega$ :",
             {
@@ -669,7 +781,43 @@
           }
         },
         {
-          "rang": 14,
+          "type": "idee",
+          "title": "Exactement ou au moins",
+          "titleAr": "بالضبط أو على الأقل",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "au_moins",
+              "recit": true,
+              "aspect": 1.6491,
+              "alt": "On classe les six paires selon le nombre de boules rouges. La paire de deux rouges complète les quatre paires mixtes.",
+              "legend": "« Au moins une rouge » signifie-t-il « une seule rouge » ?"
+            },
+            "« Au moins une rouge » a pour contraire « aucune rouge ». La paire de deux rouges convient aussi."
+          ],
+          "rang": 20
+        },
+        {
+          "type": "idee",
+          "title": "Les deux ordres possibles",
+          "titleAr": "الترتيبان الممكنان",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "deux_ordres",
+              "recit": true,
+              "aspect": 1.6667,
+              "alt": "On tire successivement sans remise. Les quatre couples commençant par une verte et les quatre couples commençant par une rouge sont distingués.",
+              "legend": "« Une de chaque couleur » impose-t-il de commencer par une verte ?"
+            },
+            "« Puis » impose un ordre. Pour obtenir une boule de chaque couleur, on additionne les probabilités des deux ordres car ils sont incompatibles."
+          ],
+          "rang": 21
+        },
+        {
+          "rang": 22,
           "type": "application",
           "enonce": [
             "On lance deux \\mot{de}{dés} \\mot{equilibre}{équilibrés} et on note $S$ la somme obtenue. \\mot{calculer}{Calculer} la \\mot{probabilite}{probabilité} des événements :",
@@ -687,7 +835,7 @@
             {
               "q": 1,
               "body": [
-                "\\rouge{Les $11$ sommes ne sont pas équiprobables} : on travaille sur les $\\operatorname{Card}(\\Omega)=\\blank[t38]{36}$ couples ordonnés.",
+                "\\rouge{Les $11$ sommes ne sont \\textbf{pas équiprobables}} : on travaille sur les $\\operatorname{Card}(\\Omega)=\\blank[t38]{36}$ \\textbf{couples ordonnés}.",
                 "Les couples de somme $9$ sont $(3\\,;6),(4\\,;5),(5\\,;4),(6\\,;3)$, soit $4$ couples.",
                 {
                   "t": "resultat",
@@ -695,7 +843,8 @@
                     "$P(A)=\\dfrac{4}{36}=\\blank[t39]{\\dfrac19}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Somme égale à neuf"
             },
             {
               "q": 2,
@@ -707,7 +856,8 @@
                     "$P(B)=\\dfrac{6}{36}=\\blank[t40]{\\dfrac16}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Grandes sommes"
             },
             {
               "q": 3,
@@ -719,12 +869,13 @@
                     "$P(C)=1-\\dfrac{6}{36}=\\blank[t41]{\\dfrac56}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Faces identiques"
             }
           ]
         },
         {
-          "rang": 15,
+          "rang": 23,
           "type": "application",
           "enonce": [
             "Une \\mot{urne}{urne} contient $4$ boules rouges, $3$ blanches et $2$ noires. On tire \\mot{simultane}{simultanément} et \\mot{hasard}{au hasard} $3$ boules. \\mot{calculer}{Calculer} la \\mot{probabilite}{probabilité} d’obtenir :",
@@ -749,7 +900,8 @@
                     "$P=\\dfrac{24}{84}=\\blank[t42]{\\dfrac27}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Trois couleurs"
             },
             {
               "q": 2,
@@ -762,7 +914,8 @@
                     "$P=\\blank[t44]{\\dfrac{5}{84}}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Une seule couleur"
             },
             {
               "q": 3,
@@ -774,12 +927,13 @@
                     "$P=1-\\dfrac27=\\blank[t45]{\\dfrac57}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Événement contraire"
             }
           ]
         },
         {
-          "rang": 16,
+          "rang": 24,
           "type": "application",
           "enonce": [
             "On lance $4$ fois de suite un \\mot{de}{dé} \\mot{equilibre}{équilibré}. Est-il avantageux de parier sur « \\mot{auplus}{au moins un} $6$ » ?"
@@ -790,13 +944,15 @@
               "q": 0,
               "body": [
                 "Chaque lancer a $6$ issues possibles, donc $\\operatorname{Card}(\\Omega)=\\blank[t46]{6^4}=1\\,296$."
-              ]
+              ],
+              "titre": "Tous les lancers"
             },
             {
               "q": 0,
               "body": [
                 "Pour n’obtenir aucun $6$, il reste $5$ faces à chaque lancer, soit $5^4=\\blank[t47]{625}$ suites."
-              ]
+              ],
+              "titre": "Aucun six"
             },
             {
               "q": 0,
@@ -809,12 +965,13 @@
                   ]
                 },
                 "Comme $0{,}518>0{,}5$, le pari est légèrement favorable."
-              ]
+              ],
+              "titre": "Décision du joueur"
             }
           ]
         },
         {
-          "rang": 17,
+          "rang": 25,
           "type": "application",
           "enonce": [
             "Une \\mot{urne}{urne} contient $8$ boules indiscernables : $4$ rouges numérotées $1,1,2,2$ et $4$ vertes numérotées $1,2,2,2$. On tire \\mot{simultane}{simultanément} $2$ boules. Soient $A$ : « deux boules rouges » et $B$ : « deux boules portant $2$ ».",
@@ -840,7 +997,8 @@
                     "$P(B)=\\dfrac{C_5^2}{28}=\\dfrac{10}{28}=\\dfrac{5}{14}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Compter les paires"
             },
             {
               "q": 2,
@@ -852,19 +1010,21 @@
                     "$P(A\\cap B)=\\dfrac{C_2^2}{28}=\\blank[t51]{\\dfrac{1}{28}}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Intersection"
             },
             {
               "q": 2,
               "body": [
-                "\\rouge{Comme $P(A\\cap B)\\ne0$, il faut retrancher l’intersection} pour ne pas la compter deux fois.",
+                "\\rouge{Comme $P(A\\cap B)\\ne0$, il faut \\textbf{retrancher l’intersection}} pour ne pas la compter deux fois.",
                 {
                   "t": "resultat",
                   "parts": [
                     "$P(A\\cup B)=\\dfrac{6}{28}+\\dfrac{10}{28}-\\dfrac{1}{28}=\\blank[t52]{\\dfrac{15}{28}}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Réunion"
             }
           ]
         }
@@ -877,7 +1037,7 @@
       "titleAr": "الاحتمال الشرطي والاحتمالات الكلية",
       "blocks": [
         {
-          "rang": 18,
+          "rang": 26,
           "type": "idee",
           "body": [
             "Dans la section précédente, chaque probabilité était calculée avant de disposer d’une information sur le résultat.",
@@ -885,7 +1045,7 @@
           ]
         },
         {
-          "rang": 19,
+          "rang": 27,
           "type": "idee",
           "title": "Définition",
           "titleAr": "تعريف",
@@ -895,17 +1055,17 @@
               "kind": "tikz",
               "ref": "information",
               "recit": true,
-              "aspect": 1.8947,
-              "alt": "Douze jetons dont six bleus ; parmi les huit ronds, trois seulement sont bleus",
-              "legend": "Le jeton est-il bleu ?"
+              "aspect": 1.9231,
+              "alt": "La classe compte 14 garçons et 10 filles. Parmi les garçons, 11 sont nouveaux et 3 redoublent.",
+              "legend": "Parmi les garçons, combien sont nouveaux ?"
             },
-            "Soit $A$ un événement tel que $P(A)\\ne0$. La \\terme{conditionnelle}{probabilité conditionnelle} de $B$ \\blank[t53]{sachant} $A$ est :",
+            "Soit $A$ un événement tel que $P(A)\\ne0$. La \\textbf{\\terme{conditionnelle}{probabilité conditionnelle}} de $B$ \\blank[t53]{sachant} $A$ est :",
             {
               "t": "eq",
               "text": "$P_A(B)=\\dfrac{P(A\\cap B)}{\\blank[t54]{P(A)}}$",
               "encadre": true
             },
-            "Pour les $12$ jetons, $A$ : « rond » et $B$ : « bleu » donnent $\\dfrac{3/12}{8/12}=\\dfrac38$, au lieu de $\\dfrac12$."
+            "Dans la classe, on note $A$ « choisir un garçon » et $B$ « choisir un nouvel élève ». Parmi les $24$ élèves, $19$ sont nouveaux. Parmi les $14$ garçons, $11$ sont nouveaux. Ainsi $P(B)=\\dfrac{19}{24}$ et $P_A(B)=\\dfrac{11/24}{14/24}=\\dfrac{11}{14}$."
           ],
           "trous": {
             "t54": {
@@ -922,26 +1082,35 @@
           }
         },
         {
-          "rang": 20,
+          "type": "idee",
+          "title": "La composition après le premier tirage",
+          "titleAr": "تركيب الصندوق بعد السحب الأول",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "sachant",
+              "recit": true,
+              "aspect": 1.6529,
+              "alt": "Deux urnes représentent les deux cas possibles du premier tirage sans remise. Il reste une rouge dans un cas et deux dans l’autre.",
+              "legend": "Le premier tirage change-t-il la chance de tirer rouge ensuite ?"
+            },
+            "À chaque fois, il reste trois boules. Selon la couleur déjà tirée, le nombre de rouges restantes change. Les deux tirages sont donc dépendants."
+          ],
+          "rang": 28
+        },
+        {
+          "rang": 29,
           "type": "idee",
           "title": "Le filtre de messages",
           "titleAr": "مصفاة الرسائل",
           "body": [
             "Dans une boîte mail, $20\\,\\%$ des messages sont indésirables ($A$). Un filtre bloque $90\\,\\%$ des indésirables, mais aussi $10\\,\\%$ des messages normaux ($\\overline A$).",
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "messages",
-              "recit": true,
-              "aspect": 1.4444,
-              "alt": "Cent messages : 20 indésirables dont 18 bloqués, 80 normaux dont 8 bloqués",
-              "legend": "Bloqué, donc indésirable ?"
-            },
             "Sur $100$ messages, le filtre en bloque $18+8=\\blank[t55]{26}$ : l’arbre pondéré ci-dessous formalise exactement ce calcul."
           ]
         },
         {
-          "rang": 21,
+          "rang": 30,
           "type": "idee",
           "title": "Propriété",
           "titleAr": "خاصية",
@@ -955,7 +1124,7 @@
               "alt": "Arbre pondéré : 0,2 puis 0,9 donne 0,18 ; 0,8 puis 0,1 donne 0,08 ; total 0,26",
               "legend": "Le même filtre, avec un arbre"
             },
-            "Sur un arbre pondéré, la somme des branches issues d’un même nœud vaut $\\blank[t56]{1}$. On multiplie le long d’un chemin et on additionne entre chemins :",
+            "Sur un \\textbf{arbre pondéré}, la somme des branches d’un nœud vaut $\\blank[t56]{1}$. On \\textbf{multiplie} le long d’un chemin et on \\textbf{additionne} entre chemins :",
             {
               "t": "lignes",
               "items": [
@@ -993,7 +1162,7 @@
           ]
         },
         {
-          "rang": 22,
+          "rang": 31,
           "type": "idee",
           "title": "Retour sur le partage de Pascal",
           "titleAr": "العودة إلى مسألة باسكال",
@@ -1012,7 +1181,7 @@
           ]
         },
         {
-          "rang": 23,
+          "rang": 32,
           "type": "application",
           "enonce": [
             "Un lycée compte $200$ élèves en 2ᵉ Bac : $120$ en PC ($A$) dont $90$ réussissent l’examen blanc ($R$), et $80$ en SVT ($\\overline A$) dont $50$ réussissent. On choisit un élève \\mot{hasard}{au hasard}. \\mot{calculer}{Calculer} :",
@@ -1030,43 +1199,46 @@
             {
               "q": 1,
               "body": [
-                "\\rouge{« PC et réussite » se rapporte à tout le lycée} ($200$ élèves).",
+                "\\rouge{« PC \\textbf{et} réussite » se rapporte à \\textbf{tout le lycée}} ($200$ élèves).",
                 {
                   "t": "resultat",
                   "parts": [
                     "$P(A\\cap R)=\\dfrac{90}{200}=\\blank[t63]{0{,}45}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Parmi tous les élèves"
             },
             {
               "q": 2,
               "body": [
-                "« Parmi les PC » fixe l’univers aux $120$ élèves de PC.",
+                "« \\textbf{Parmi les PC} » restreint l’univers aux $120$ élèves de PC.",
                 {
                   "t": "resultat",
                   "parts": [
                     "$P_A(R)=\\dfrac{90}{120}=\\blank[t64]{\\dfrac34}=0{,}75$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Parmi les PC"
             },
             {
               "q": 3,
               "body": [
-                "Au total, $90+50=\\blank[t65]{140}$ élèves ont réussi. \\rouge{$P_R(A)$ et $P_A(R)$ sont deux nombres distincts}.",
+                "Au total, $90+50=\\blank[t65]{140}$ élèves ont réussi. \\rouge{$P_R(A)$ et $P_A(R)$ sont \\textbf{distincts}}.",
                 {
                   "t": "resultat",
                   "parts": [
                     "$P_R(A)=\\dfrac{90}{140}=\\blank[t66]{\\dfrac{9}{14}}\\approx0{,}64$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Parmi les admis"
             }
           ]
         },
         {
-          "rang": 24,
+          "rang": 33,
           "type": "application",
           "enonce": [
             "L’\\mot{urne}{urne} $U_1$ contient $3$ rouges et $1$ noire ; $U_2$ contient $1$ rouge et $1$ noire. On lance un \\mot{de}{dé} \\mot{equilibre}{équilibré} : si on obtient $1$ ou $2$, on tire dans $U_1$, sinon dans $U_2$. Soit $R$ : « la boule est rouge ».",
@@ -1084,7 +1256,8 @@
               "q": 1,
               "body": [
                 "On a $P(U_1)=\\dfrac26=\\dfrac13$ et \\bleu{la somme des branches vaut $1$}, donc $P(U_2)=\\blank[t67]{\\dfrac23}$."
-              ]
+              ],
+              "titre": "Choix de l’urne"
             },
             {
               "q": 1,
@@ -1118,7 +1291,8 @@
                     "$P(R)=\\blank[t69]{\\dfrac{7}{12}}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Deux chemins possibles"
             },
             {
               "q": 2,
@@ -1129,12 +1303,13 @@
                     "$P_R(U_1)=\\dfrac{P(U_1\\cap R)}{P(R)}=\\dfrac{1/4}{7/12}=\\blank[t70]{\\dfrac37}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Origine de la boule"
             }
           ]
         },
         {
-          "rang": 25,
+          "rang": 34,
           "type": "application",
           "enonce": [
             "Une \\mot{urne}{urne} contient $5$ boules rouges et $3$ vertes. On tire $2$ boules successivement sans remise. On note $R_1$ : « la 1ʳᵉ est rouge » et $R_2$ : « la 2ᵉ est rouge ».",
@@ -1151,7 +1326,7 @@
             {
               "q": 1,
               "body": [
-                "\\rouge{Sans remise, il ne reste que $7$ boules au second tirage} : $4$ rouges si $R_1$ a eu lieu, $5$ rouges sinon.",
+                "\\rouge{\\textbf{Sans remise}, il ne reste que $7$ boules au second tirage} : $4$ rouges si $R_1$ a eu lieu, $5$ rouges sinon.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1160,7 +1335,8 @@
                     "$P_{\\overline{R_1}}(R_2)=\\dfrac57$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Après le premier tirage"
             },
             {
               "q": 2,
@@ -1188,7 +1364,8 @@
                     "$P(R_2)=\\blank[t72]{\\dfrac58}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Au second tirage"
             },
             {
               "q": 2,
@@ -1199,12 +1376,13 @@
                     "$P_{R_2}(R_1)=\\dfrac{20/56}{35/56}=\\blank[t73]{\\dfrac47}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Retrouver le premier tirage"
             }
           ]
         },
         {
-          "rang": 26,
+          "rang": 35,
           "type": "application",
           "enonce": [
             "Une usine possède deux chaînes $A$ et $B$. La chaîne $A$ assure $60\\,\\%$ de la production avec $5\\,\\%$ de pièces défectueuses ($D$). La chaîne $B$ assure $40\\,\\%$ avec $2\\,\\%$ de pièces défectueuses.",
@@ -1222,7 +1400,8 @@
               "q": 1,
               "body": [
                 "$P(A)=0{,}6$, $P(B)=0{,}4$, $P_A(D)=0{,}05$ et $P_B(D)=\\blank[t74]{0{,}02}$."
-              ]
+              ],
+              "titre": "Parts de production"
             },
             {
               "q": 1,
@@ -1250,7 +1429,8 @@
                     "$P(D)=\\blank[t75]{0{,}038}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Probabilité du défaut"
             },
             {
               "q": 2,
@@ -1261,7 +1441,8 @@
                     "$P_D(A)=\\dfrac{0{,}030}{0{,}038}=\\blank[t76]{\\dfrac{15}{19}}\\approx0{,}79$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Origine du défaut"
             }
           ]
         }
@@ -1274,7 +1455,7 @@
       "titleAr": "استقلالية الأحداث والتجارب المتكررة",
       "blocks": [
         {
-          "rang": 27,
+          "rang": 36,
           "type": "idee",
           "body": [
             "Savoir qu’un événement $A$ est réalisé modifie le plus souvent la probabilité d’un événement $B$.",
@@ -1282,7 +1463,7 @@
           ]
         },
         {
-          "rang": 28,
+          "rang": 37,
           "type": "idee",
           "title": "Définition",
           "titleAr": "تعريف",
@@ -1292,11 +1473,11 @@
               "kind": "tikz",
               "ref": "independance",
               "recit": true,
-              "aspect": 1.4717,
-              "alt": "Carré unité : quand les deux hauteurs bleues sont égales, A et B sont indépendants",
-              "legend": "$A$ change-t-il les chances de $B$ ?"
+              "aspect": 2.0833,
+              "alt": "On lance indépendamment une pièce et un dé équilibrés. Une ligne pour pile, une pour face, avec les mêmes six résultats.",
+              "legend": "Obtenir pile aide-t-il à faire un 6 ?"
             },
-            "Deux événements $A$ et $B$ sont \\terme{independants}{indépendants} lorsque :",
+            "Deux événements $A$ et $B$ sont \\textbf{\\terme{independants}{indépendants}} lorsque :",
             {
               "t": "eq",
               "text": "$P(A\\cap B)=\\blank[t77]{P(A)\\times P(B)}$",
@@ -1319,7 +1500,7 @@
           }
         },
         {
-          "rang": 29,
+          "rang": 38,
           "type": "idee",
           "title": "Propriété",
           "titleAr": "خاصية",
@@ -1333,7 +1514,7 @@
           ]
         },
         {
-          "rang": 30,
+          "rang": 39,
           "type": "idee",
           "title": "Propriété",
           "titleAr": "خاصية",
@@ -1347,7 +1528,7 @@
               "alt": "Arbre de trois épreuves : trois chemins sur huit contiennent exactement deux succès",
               "legend": "Trois essais, deux succès exactement"
             },
-            "On répète $n$ fois de manière indépendante une épreuve donnant un résultat favorable de probabilité $p$. La probabilité d’obtenir exactement $k$ réalisations ($0\\le k\\le n$) est :",
+            "On répète $n$ fois de manière \\textbf{indépendante} une épreuve de probabilité $p$. La probabilité d’obtenir \\textbf{exactement} $k$ réalisations ($0\\le k\\le n$) est :",
             {
               "t": "eq",
               "text": "$\\blank[t80]{C_n^k}\\;p^k\\,(1-p)^{\\blank[t81]{n-k}}$",
@@ -1370,7 +1551,7 @@
           }
         },
         {
-          "rang": 31,
+          "rang": 40,
           "type": "application",
           "enonce": [
             "On tire une boule \\mot{hasard}{au hasard}. Soient $A$ : « multiple de $2$ » et $B$ : « multiple de $3$ ». $A$ et $B$ sont-ils \\mot{independants}{indépendants} si les boules sont numérotées :",
@@ -1395,12 +1576,13 @@
                     "$A$ et $B$ sont \\blank[t83]{indépendants}"
                   ]
                 }
-              ]
+              ],
+              "titre": "Douze boules"
             },
             {
               "q": 2,
               "body": [
-                "\\rouge{L’indépendance ne se devine jamais à l’œil} : ici $P(A)=\\dfrac{5}{10}$, $P(B)=\\dfrac{3}{10}$, donc $P(A)P(B)=0{,}15$.",
+                "\\rouge{L’indépendance se \\textbf{vérifie par le calcul}} : ici $P(A)=\\dfrac{5}{10}$, $P(B)=\\dfrac{3}{10}$, donc $P(A)P(B)=0{,}15$.",
                 "Or $A\\cap B=\\{6\\}$, d’où $P(A\\cap B)=\\blank[t84]{0{,}10}\\ne0{,}15$.",
                 {
                   "t": "resultat",
@@ -1408,12 +1590,13 @@
                     "$A$ et $B$ ne sont \\blank[t85]{pas} indépendants"
                   ]
                 }
-              ]
+              ],
+              "titre": "Dix boules"
             }
           ]
         },
         {
-          "rang": 32,
+          "rang": 41,
           "type": "application",
           "enonce": [
             "Soient deux \\mot{evenement}{événements} $A$ et $B$ tels que $P(A)=0{,}4$ et $P(B)=0{,}5$.",
@@ -1431,8 +1614,9 @@
               "q": 1,
               "body": [
                 "On a $P(A\\cap B)=0$, donc $P(A\\cup B)=0{,}4+0{,}5=\\blank[t86]{0{,}9}$.",
-                "\\rouge{Deux événements incompatibles de probabilités non nulles ne sont jamais indépendants} : si $A$ arrive, $B$ devient impossible, et $P(A)P(B)=0{,}2\\ne0$."
-              ]
+                "\\rouge{Deux événements \\textbf{incompatibles} non nuls ne sont \\textbf{jamais indépendants}} : si $A$ arrive, $B$ devient impossible."
+              ],
+              "titre": "Événements incompatibles"
             },
             {
               "q": 2,
@@ -1444,7 +1628,8 @@
                     "$P(A\\cup B)=0{,}4+0{,}5-0{,}2=\\blank[t88]{0{,}7}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Événements indépendants"
             },
             {
               "q": 2,
@@ -1456,12 +1641,13 @@
                     "$P(A\\cap\\overline B)=0{,}4\\times0{,}5=\\blank[t89]{0{,}2}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Événement contraire"
             }
           ]
         },
         {
-          "rang": 33,
+          "rang": 42,
           "type": "application",
           "enonce": [
             "Un QCM comporte $5$ questions \\mot{independants}{indépendantes}. Chacune propose $4$ choix dont un seul est juste. On répond \\mot{hasard}{au hasard}. \\mot{calculer}{Calculer} la \\mot{probabilite}{probabilité} d’obtenir :",
@@ -1479,7 +1665,7 @@
               "q": 1,
               "body": [
                 "On répète $n=5$ épreuves indépendantes avec $p=\\blank[t90]{\\dfrac14}$ et $1-p=\\dfrac34$.",
-                "\\rouge{Le facteur $C_5^3=10$ est indispensable} : il compte les positions possibles des $3$ bonnes réponses.",
+                "\\rouge{Le \\textbf{facteur combinatoire} $C_5^3=10$ est \\textbf{indispensable}} : il compte les positions possibles des $3$ bonnes réponses.",
                 {
                   "t": "calc",
                   "rows": [
@@ -1503,7 +1689,8 @@
                     "$P=\\blank[t91]{\\dfrac{45}{512}}\\approx0{,}088$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Trois bonnes réponses"
             },
             {
               "q": 2,
@@ -1515,12 +1702,13 @@
                     "$P=1-\\dfrac{243}{1\\,024}=\\blank[t92]{\\dfrac{781}{1\\,024}}\\approx0{,}763$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Au moins une réussite"
             }
           ]
         },
         {
-          "rang": 34,
+          "rang": 43,
           "type": "application",
           "enonce": [
             "Un tireur atteint une \\mot{cible}{cible} avec la probabilité $p=0{,}4$ à chaque tir, les tirs étant indépendants. Il effectue $n$ tirs ($n\\in\\mathbb{N}^*$).",
@@ -1544,7 +1732,8 @@
                     "$p_n=1-\\blank[t94]{0{,}6^n}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Manquer la cible"
             },
             {
               "q": 2,
@@ -1578,14 +1767,15 @@
                     ]
                   ]
                 },
-                "\\rouge{Le sens de l’inégalité s’inverse} car $\\ln(0{,}6)<0$. Or $\\dfrac{\\ln(0{,}05)}{\\ln(0{,}6)}\\approx5{,}86$.",
+                "\\rouge{Le \\textbf{sens de l’inégalité s’inverse}} car $\\ln(0{,}6)<0$. Or $\\dfrac{\\ln(0{,}05)}{\\ln(0{,}6)}\\approx5{,}86$.",
                 {
                   "t": "resultat",
                   "parts": [
                     "$n=\\blank[t95]{6}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Nombre minimal de tirs"
             }
           ]
         }
@@ -1598,7 +1788,7 @@
       "titleAr": "المتغير العشوائي والقانون الحداني",
       "blocks": [
         {
-          "rang": 35,
+          "rang": 44,
           "type": "idee",
           "body": [
             "Jusqu’ici, nous calculions la probabilité d’un événement précis, simple ou répété.",
@@ -1606,7 +1796,7 @@
           ]
         },
         {
-          "rang": 36,
+          "rang": 45,
           "type": "idee",
           "title": "Définition",
           "titleAr": "تعريف",
@@ -1616,11 +1806,11 @@
               "kind": "tikz",
               "ref": "variable",
               "recit": true,
-              "aspect": 1.7358,
-              "alt": "Les huit résultats de trois lancers rangés selon le nombre de piles : 1, 3, 3, 1",
-              "legend": "Trois lancers : combien de piles ?"
+              "aspect": 1.6,
+              "alt": "Trois lancers indépendants d’une pièce équilibrée donnent huit suites. Le nombre de piles va de zéro à trois.",
+              "legend": "Combien de piles en trois lancers ?"
             },
-            "Une \\terme{variable}{variable aléatoire} $X$ associe un \\blank[t96]{nombre} réel à chaque issue. Sa loi donne $P(X=x_i)$ pour chaque valeur $x_i\\in X(\\Omega)$ :",
+            "Une \\textbf{\\terme{variable}{variable aléatoire}} $X$ associe un \\blank[t96]{nombre} réel à chaque issue. Sa \\textbf{loi} donne $P(X=x_i)$ pour chaque $x_i\\in X(\\Omega)$ :",
             {
               "t": "table",
               "head": [
@@ -1645,7 +1835,7 @@
           ]
         },
         {
-          "rang": 37,
+          "rang": 46,
           "type": "idee",
           "title": "Définition",
           "titleAr": "تعريف",
@@ -1655,11 +1845,11 @@
               "kind": "tikz",
               "ref": "esperance",
               "recit": true,
-              "aspect": 1.5926,
-              "alt": "Trois gains −2, 0 et 4 avec leurs probabilités ; le point d’équilibre se déplace avec la probabilité de 4",
-              "legend": "Où se trouve l’équilibre ?"
+              "aspect": 1.6636,
+              "alt": "On tire une boule au hasard. Deux font perdre 2 DH, une ne rapporte rien et une fait gagner 4 DH.",
+              "legend": "Ce jeu est-il équitable ?"
             },
-            "L’\\terme{esperance}{espérance mathématique} de $X$ est la moyenne des valeurs $x_i$ pondérées par leurs probabilités $p_i=P(X=x_i)$ :",
+            "L’\\textbf{\\terme{esperance}{espérance mathématique}} de $X$ est la \\textbf{moyenne} des valeurs $x_i$ pondérées par leurs probabilités $p_i=P(X=x_i)$ :",
             {
               "t": "eq",
               "text": "$E(X)=x_1p_1+x_2p_2+\\cdots+x_rp_r$",
@@ -1669,7 +1859,7 @@
           ]
         },
         {
-          "rang": 38,
+          "rang": 47,
           "type": "idee",
           "title": "Définition",
           "titleAr": "تعريف",
@@ -1679,11 +1869,11 @@
               "kind": "tikz",
               "ref": "dispersion",
               "recit": true,
-              "aspect": 2.1667,
-              "alt": "Deux jeux de moyenne nulle : gains plus ou moins 1, puis plus ou moins 4",
-              "legend": "Même moyenne, même jeu ?"
+              "aspect": 2.2083,
+              "alt": "Avec une pièce équilibrée, pile fait gagner la mise et face la fait perdre. Les mises valent un puis quatre dirhams.",
+              "legend": "Même espérance, même risque ?"
             },
-            "Deux jeux de même espérance peuvent comporter des risques très différents. La variance et l’\\terme{ecart_type}{écart-type} mesurent cette dispersion :",
+            "Deux jeux de même espérance peuvent avoir des risques différents. La \\textbf{variance} et l’\\textbf{\\terme{ecart_type}{écart-type}} mesurent cette \\textbf{dispersion} :",
             {
               "t": "lignes",
               "items": [
@@ -1717,7 +1907,7 @@
           }
         },
         {
-          "rang": 39,
+          "rang": 48,
           "type": "idee",
           "title": "Propriété",
           "titleAr": "خاصية",
@@ -1727,11 +1917,11 @@
               "kind": "tikz",
               "ref": "binomiale",
               "recit": true,
-              "aspect": 2.32,
-              "alt": "Diagramme de la loi binomiale pour dix épreuves ; le sommet suit la valeur np",
-              "legend": "Dix essais : combien de succès ?"
+              "aspect": 2.0,
+              "alt": "On tire une boule quatre fois avec remise. Les six suites montrées comportent exactement deux boules rouges.",
+              "legend": "Quatre tirages avec remise, deux rouges ?"
             },
-            "Lors de $n$ épreuves indépendantes de même probabilité de succès $p$, le nombre $X$ de succès suit la \\terme{binomiale}{loi} $\\mathcal{B}(n\\,;p)$ :",
+            "Lors de $n$ épreuves \\textbf{indépendantes} de \\textbf{même probabilité} $p$, le nombre $X$ de succès suit la \\textbf{\\terme{binomiale}{loi binomiale}} $\\mathcal{B}(n\\,;p)$ :",
             {
               "t": "lignes",
               "items": [
@@ -1752,7 +1942,7 @@
                 }
               ]
             },
-            "Comme sur l’animation pour $n=10$, le sommet de la distribution se déplace autour de $np$."
+            "Chaque tirage avec remise est une épreuve de Bernoulli. Pour les quatre tirages de la figure, $X$ compte les boules rouges obtenues. On a $X\\sim\\mathcal B(4,\\frac12)$ et $P(X=2)=C_4^2(\\frac12)^4=\\frac38$."
           ],
           "trous": {
             "t104": {
@@ -1769,7 +1959,7 @@
           }
         },
         {
-          "rang": 40,
+          "rang": 49,
           "type": "application",
           "enonce": [
             "Une \\mot{urne}{urne} contient $3$ boules rouges et $2$ blanches. On tire \\mot{simultane}{simultanément} $2$ boules. Soit $X$ le nombre de rouges obtenues.",
@@ -1812,7 +2002,8 @@
                   "rowHead": true
                 },
                 "\\bleu{Contrôle immédiat} : $\\dfrac{1+6+3}{10}=1$."
-              ]
+              ],
+              "titre": "Loi de probabilité"
             },
             {
               "q": 2,
@@ -1823,13 +2014,14 @@
                     "$E(X)=\\dfrac{0\\times1+1\\times6+2\\times3}{10}=\\blank[t108]{1{,}2}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Espérance"
             },
             {
               "q": 2,
               "body": [
                 "On calcule $E(X^2)=\\dfrac{0^2\\times1+1^2\\times6+2^2\\times3}{10}=\\blank[t109]{1{,}8}$.",
-                "\\rouge{On retranche $1{,}2^2=1{,}44$, jamais $1{,}2$} ; la variance obtenue est bien positive.",
+                "\\rouge{On retranche le \\textbf{carré} $1{,}2^2=1{,}44$, \\textbf{jamais} $1{,}2$} ; la variance obtenue est bien positive.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1837,12 +2029,13 @@
                     "$\\sigma(X)=\\sqrt{0{,}36}=\\blank[t111]{0{,}6}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Variance et écart type"
             }
           ]
         },
         {
-          "rang": 41,
+          "rang": 50,
           "type": "application",
           "enonce": [
             "Une roue équilibrée à $8$ secteurs identiques donne : $1$ secteur « $20\\text{ DH}$ », $3$ secteurs « $4\\text{ DH}$ » et $4$ secteurs « $0\\text{ DH}$ ». Le joueur paie une mise $m$ en dirhams. Soit $G$ son gain algébrique.",
@@ -1859,7 +2052,7 @@
             {
               "q": 1,
               "body": [
-                "\\rouge{Le gain algébrique retranche toujours la mise} : $0-5=-5$, $4-5=-1$ et $20-5=\\blank[t112]{15}$.",
+                "\\rouge{Le \\textbf{gain algébrique} retranche toujours la \\textbf{mise}} : $0-5=-5$, $4-5=-1$ et $20-5=\\blank[t112]{15}$.",
                 {
                   "t": "calc",
                   "rows": [
@@ -1884,7 +2077,8 @@
                   ]
                 },
                 "Comme $E(G)<0$, le jeu est défavorable au joueur."
-              ]
+              ],
+              "titre": "Gain moyen"
             },
             {
               "q": 2,
@@ -1896,12 +2090,13 @@
                     "$E(G)=0\\iff m=\\blank[t114]{4}\\text{ DH}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Mise équitable"
             }
           ]
         },
         {
-          "rang": 42,
+          "rang": 51,
           "type": "application",
           "enonce": [
             "Le filtre de la section C bloque un message normal avec la probabilité $0{,}1$. On envoie $10$ messages normaux de façon \\mot{independants}{indépendante}. Soit $X$ le nombre de messages bloqués.",
@@ -1926,19 +2121,21 @@
                     "$V(X)=10\\times0{,}1\\times0{,}9=\\blank[t118]{0{,}9}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Nombre de messages bloqués"
             },
             {
               "q": 2,
               "body": [
-                "\\rouge{Le contraire de $X\\ge1$ est uniquement $X=0$} : $P(X=0)=0{,}9^{10}\\approx0{,}349$.",
+                "\\rouge{Le \\textbf{contraire} de $X\\ge1$ est \\textbf{uniquement} $X=0$} : $P(X=0)=0{,}9^{10}\\approx0{,}349$.",
                 {
                   "t": "resultat",
                   "parts": [
                     "$P(X\\ge1)=1-0{,}9^{10}\\approx\\blank[t119]{0{,}651}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Au moins un message"
             },
             {
               "q": 2,
@@ -1950,12 +2147,13 @@
                     "$P(X\\le1)=P(X=0)+P(X=1)\\approx\\blank[t120]{0{,}736}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Au plus un message"
             }
           ]
         },
         {
-          "rang": 43,
+          "rang": 52,
           "type": "application",
           "enonce": [
             "Une \\mot{urne}{urne} contient $3$ boules blanches et $4$ noires. On tire \\mot{simultane}{simultanément} $2$ boules et on considère $A$ : « les deux boules sont de même couleur ».",
@@ -1979,12 +2177,13 @@
                     "$P(A)=\\dfrac{9}{21}=\\dfrac37$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Paires favorables"
             },
             {
               "q": 2,
               "body": [
-                "\\bleu{La remise entre les tirages rend les $3$ épreuves indépendantes} : $Y$ suit $\\mathcal{B}\\left(3\\,;\\dfrac37\\right)$.",
+                "\\bleu{La \\textbf{remise} rend les $3$ épreuves \\textbf{indépendantes}} : $Y$ suit $\\mathcal{B}\\left(3\\,;\\dfrac37\\right)$.",
                 {
                   "t": "calc",
                   "rows": [
@@ -2008,7 +2207,8 @@
                     "$P(Y=2)=\\blank[t123]{\\dfrac{108}{343}}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Deux succès"
             },
             {
               "q": 2,
@@ -2021,7 +2221,8 @@
                     "$E(Y)=3\\times\\dfrac37=\\blank[t125]{\\dfrac97}$"
                   ]
                 }
-              ]
+              ],
+              "titre": "Au moins un succès"
             }
           ]
         }

@@ -68,9 +68,32 @@ export const PEDAGOGIE = {
 \\fill (mt-p) circle (${pt(s, 1.8)});`;
   } },
   /* \dichotomie[etapes=4]{\x*\x-2}{1:2} : l'intervalle qui contient la solution est coupé en deux, encore et encore */
-  dichotomie: { o: ['etapes', 'bas', 'ecart', 'avance'], f(s) {
+  dichotomie: { o: ['etapes', 'bas', 'ecart', 'avance', 'largeur'], f(s) {
     const f = fonction(s, 0), B = coupe(s.arg(1), ':').map(z => s.num(z)), n = Math.round(s.opt('etapes', 4)), u = s.O.avance, e = s.opt('ecart', 0.45), y0 = s.opt('bas', -1), R = []; let [a, b] = B, fa = f(a);
     if (B.length !== 2 || !(b > a) || !(n >= 1 && n <= 8)) throw new ErreurTikz('\\dichotomie[etapes=1 à 8]{f}{a:b}'); if (!(fa * f(b) < 0)) throw new ErreurTikz('\\dichotomie : f(a) et f(b) doivent être de signes contraires');
+    // À largeur constante, chaque ligne agrandit l'intervalle conservé.
+    if ('largeur' in s.O) {
+      const L = s.opt('largeur', 5), m = N(L/2);
+      if (!(L>0 && e>0 && Number.isFinite(L+e))) throw new ErreurTikz('\\dichotomie : largeur et écart positifs');
+      const nombre = x => String(+x.toPrecision(10)).replace('.', '{,}');
+      for (let i=0; i<=n; i++) {
+        const y = y0-i*e, milieu = a+(b-a)/2, v=f(milieu);
+        if (!Number.isFinite(v)) throw new ErreurTikz('\\dichotomie : fonction non définie au milieu');
+        const vue = i ? monte(u,i-1) : '', split = monte(u,i);
+        const droite = (v<0)===(fa<0);
+        const ligne = (x,z) => `(${x},${N(y)}) -- (${z},${N(y)})`;
+        R.push(`\\draw[${i===n?'teal':'blue!28'},line width=2.3pt${vue}] ${ligne(0,N(L))};`);
+        for (const [x,z] of [[0,a],[N(L),b]]) {
+          R.push(`\\fill[blue${vue}] (${x},${N(y)}) circle (2.1pt); \\node[blue${vue}] at (${x},${N(y+.4*e)}) {$${nombre(z)}$};`);
+        }
+        if (i===n) break;
+        if (v!==0) R.push(`\\draw[blue,line width=2.4pt${split}] ${droite?ligne(m,N(L)):ligne(0,m)};`);
+        R.push(`\\fill[orange${split}] (${m},${N(y)}) circle (3.1pt); \\node[orange${split}] at (${m},${N(y+.4*e)}) {$${nombre(milieu)}$};`);
+        if (v===0) break;
+        if (droite) { a=milieu; fa=v; } else b=milieu;
+      }
+      return R.join('\n');
+    }
     const k = 2.4 * s.u, barre = (i, c, v) => `\\draw[${c}${v}] (${N(a)},${N(y0 - i * e)}) -- (${N(b)},${N(y0 - i * e)}); \\draw[${c}${v}] (${N(a)},${N(y0 - i * e - k)}) -- (${N(a)},${N(y0 - i * e + k)}) (${N(b)},${N(y0 - i * e - k)}) -- (${N(b)},${N(y0 - i * e + k)});`;
     R.push(barre(0, 'thick', ''));
     for (let i = 0; i < n; i++) {

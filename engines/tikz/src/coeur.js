@@ -27,6 +27,10 @@ export function chargerCoeur(source) {
     .catch(e => { charge = null; if (typeof console !== 'undefined') console.warn('[mathix-tikz]', e); return false; }));
 }
 
+/** Le cœur renvoie le cardinal puis les k numéros de chaque issue retenue.
+    Un ancien cœur sans l'opération 4 laisse le relais au moteur local. */
+export function tiragesRust(parametres) { return demande([4, ...parametres]); }
+
 /* ---------- courbes ---------- */
 const TOL = 0.12, COIN = 24; /* pixels ; degrés */
 /** Points en pixels → { p0, g: tronçons de Bézier { c1, c2, p } }, ou null. Au-delà de `coin` degrés, un angle reste un angle. */

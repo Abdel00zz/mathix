@@ -1,14 +1,17 @@
-% E = 0 pour les deux ; écarts-types 1 et 4
-%! vue -5.2:5.2 -1.1:3.7
-% etape {Jeu $1$ : on gagne $1$ DH ou on perd $1$ DH.} : | g=1 0.8s | a=1 0.9s
-% etape {Jeu $2$ : on gagne $4$ DH ou on perd $4$ DH.} : b=1 0.9s
-% etape {La moyenne est la \bleu{même} : $0{.}$} : c=1 0.9s
-% etape {Les gains s’écartent de la moyenne de $1$ DH puis de $4$ DH.} : d=1 1.2s
-% bilan {L’\bleu{écart-type} mesure la dispersion. Ici, $\sigma_1=1$ et $\sigma_2=4$.} : p=1 0.8s
-\draw[gray,opacity=\g] (-4.8,2) -- (4.8,2); \draw[gray,opacity=\g] (-4.8,0) -- (4.8,0);
-\draw[dashed,opacity=\c] (0,-.6) -- (0,2.9); \node[above=1pt,opacity=\c] at (0,2.8) {$0$};
-\draw[blue,line width=2.4pt,opacity=\d,pulse=\p] (0,2) -- (1,2); \draw[blue,line width=2.4pt,opacity=\d] (0,0) -- (4,0);
-\fill[opacity=\a] (-1,2) circle (4pt); \fill[opacity=\a] (1,2) circle (4pt);
-\fill[opacity=\b] (-4,0) circle (4pt); \fill[opacity=\b] (4,0) circle (4pt);
-\node[below=5pt,opacity=\a] at (-1,2) {$-1$}; \node[below=5pt,opacity=\a] at (1,2) {$1$};
-\node[below=5pt,opacity=\b] at (-4,0) {$-4$}; \node[below=5pt,opacity=\b] at (4,0) {$4$};
+%! vue -5.3:5.3 -2.1:2.7
+%! description {Avec une pièce équilibrée, pile fait gagner la mise et face la fait perdre. Les mises valent un puis quatre dirhams.}
+% etape {On lance une pièce équilibrée. Pile fait gagner la mise, face la fait perdre.} : a=0 | .6s
+% etape {Premier jeu, la mise vaut $1$ DH. Les gains sont $-1$ et $+1$.} : a=1 1s
+% etape {Deuxième jeu, la mise vaut $4$ DH. Les gains sont $-4$ et $+4$.} : b=1 1.6s
+% etape {Les deux jeux ont une espérance nulle.} : c=1 1.1s
+% bilan {Les écarts types valent $1$ et $4$. Le second jeu est plus risqué.} : .8s
+\draw[gray,dashed,opacity=\c] (0,-1.83) -- (0,1.84);
+\node[gray,opacity=\c] at (0,2.19) {$0$};
+\piece[taille=.95,angle={360*\a}]{({-.72-.28*\a},1.32)}{2}
+\piece[taille=.95,angle={360*\a}]{({.72+.28*\a},1.32)}{1}
+\node[blue,opacity=\a] at (-1,.46) {$-1$};
+\node[orange,opacity=\a] at (1,.46) {$+1$};
+\piece[taille=.95,opacity=\b]{({-.72-3.28*\b},-.66)}{2}
+\piece[taille=.95,opacity=\b]{({.72+3.28*\b},-.66)}{1}
+\node[blue,opacity=\b] at ({-.72-3.28*\b},-1.54) {$-4$};
+\node[orange,opacity=\b] at ({.72+3.28*\b},-1.54) {$+4$};

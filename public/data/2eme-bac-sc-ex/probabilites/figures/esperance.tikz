@@ -1,12 +1,13 @@
-% p(-2)=0,75-q, p(0)=0,25, p(4)=q, donc E(X)=6q-1,5
-%! vue -3.3:5.3 -1.7:3.7
-% etape {Un jeu : on perd $2$ DH, on gagne $0$ ou $4$ DH.} : q=0.25 | g=1 1.3s
-% etape {Le point d’équilibre est ici : c’est l’espérance $E(X){.}$} : e=1 0.8s
-% etape {Le gain $4$ devient rare : l’équilibre va vers les \bleu{pertes}.} : q=0.1 2.4s
-% etape {Il devient fréquent : l’équilibre va vers les \bleu{gains}.} : q=0.5 3s
-% bilan {En $0$, le jeu est \bleu{équitable}.} : q=0.25 2.4s | p=1 0.8s
-\foreach \x/\u in {-2/{.75-\q},0/.25,4/\q} \fill[gray!45,opacity=\g] ({\x-.3},0) rectangle ({\x+.3},{4.4*(\u)});
-\draw[thick,opacity=\g] (-2.9,0) -- (4.9,0);
-\node[above=3pt,opacity=\g] at (-2,{4.4*(.75-\q)}) {$-2$}; \node[above=3pt,opacity=\g] at (0,1.1) {$0$}; \node[above=3pt,opacity=\g] at (4,{4.4*\q}) {$4$};
-\fill[blue,opacity=\e] ({6*\q-1.5},0) -- ({6*\q-1.82},-.55) -- ({6*\q-1.18},-.55) -- cycle;
-\node[below=3pt,blue,opacity=\e,pulse=\p] at ({6*\q-1.5},-.55) {$E(X)$};
+%! vue -.35:8.55 -.2:5.15
+%! description {On tire une boule au hasard. Deux font perdre 2 DH, une ne rapporte rien et une fait gagner 4 DH.}
+% etape {On tire une boule au hasard. Son inscription donne le gain en dirhams.} : a=0 | .8s
+% etape {Deux boules rouges font perdre chacune $2$ DH.} : a=1 2.4s
+% etape {La boule grise ne fait ni gagner ni perdre.} : b=1 2.5s
+% etape {Le gain de $4$ DH compense exactement les deux pertes.} : c=1 2.5s
+% bilan {Les quatre issues sont équiprobables. Le gain moyen est nul, donc le jeu est équitable.} : .8s
+% Les boules s'élèvent au-dessus du bord avant de rejoindre leur position.
+\urne[taille=3.55]{(1.65,1.72)}
+\boule[taille=1.07,couleur=red,nom={$-2$}]{({.99+4.04*(1-cos(180*min(1,max(0,(\a-.25)/.53))))/2},{2.24+.99*(1-cos(180*min(1,\a/.415)))-1.67*(1-cos(180*max(0,(\a-.585)/.415)))})}
+\boule[taille=1.07,couleur=red,nom={$-2$}]{({2.32+4.39*(1-cos(180*min(1,max(0,(\a-.25)/.53))))/2},{2.24+.99*(1-cos(180*min(1,\a/.415)))-1.67*(1-cos(180*max(0,(\a-.585)/.415)))})}
+\boule[taille=1.07,couleur=gray,nom={$0$}]{({.99+4.04*(1-cos(180*min(1,max(0,(\b-.25)/.53))))/2},{.95+1.635*(1-cos(180*min(1,\b/.415)))-.825*(1-cos(180*max(0,(\b-.585)/.415)))})}
+\boule[taille=1.07,couleur=green,nom={$+4$}]{({2.32+4.39*(1-cos(180*min(1,max(0,(\c-.25)/.53))))/2},{.95+1.635*(1-cos(180*min(1,\c/.415)))-.825*(1-cos(180*max(0,(\c-.585)/.415)))})}

@@ -1,15 +1,21 @@
-% 100 messages ; largeur : 20 indésirables, 80 normaux ; hauteur bloquée : 90 % et 10 % ; 18 + 8 = 26
-%! vue -.6:10.6 -.5:8.4
-% etape {$100$ messages : $20$ indésirables, $80$ normaux.} : d=0 | g=1 1.3s
-% etape {Le filtre bloque $18$ indésirables sur $20{.}$} : a=1 1.2s
-% etape {Il bloque aussi $8$ messages normaux sur $80{.}$} : b=1 1.2s
-% etape {Le filtre a bloqué $18+8=26$ messages. Parmi eux, $18$ sont indésirables.} : d=1 1.2s
-% bilan {Parmi les messages bloqués, la proportion d’indésirables vaut $\frac{18}{26}\approx\bleu{0{,}69}$.} : 0.8s
-\fill[gray!45,opacity={\g*(1-.8*\d)}] (0,0) rectangle (2,7);
-\fill[gray!14,opacity={\g*(1-.8*\d)}] (2,0) rectangle (10,7);
-\node[above,opacity=\g] at (1,7) {$20$}; \node[above,opacity=\g] at (6,7) {$80$};
-\node[gray,opacity={\g*(1-\d)}] at (6,3.6) {normaux};
-\node[rotate=90,opacity={\g*(1-\a)}] at (1,3.5) {indésirables};
-\fill[blue!34,opacity=\a] (0,0) rectangle (2,6.3); \draw[blue,very thick,trace=\a] (0,0) rectangle (2,6.3);
-\fill[blue!14,opacity=\b] (2,0) rectangle (10,.9); \draw[blue,very thick,trace=\b] (2,0) rectangle (10,.9);
-\node[blue,opacity=\a] at (1,3.2) {$18$}; \node[blue,opacity=\b] at (6,.45) {\small $8$};
+%! vue -.35:9.05 -.25:5.15
+%! description {Quatre boules vertes et deux rouges. On extrait deux boules simultanément et on regroupe les paires par couleur.}
+%! camera ({1.7+2.65*\cadre},{1.86+.59*\cadre+.57*\t*(1-\cadre)}) {1.22-.22*\cadre-.16*\t*(1-\cadre)}
+% etape {Quatre vertes, deux rouges. Un duo vert est-il aussi probable qu’un duo rouge ?} : t=0,cadre=0 | 1.5s
+% etape {On tire deux boules simultanément. Sur $C_6^2=15$ paires, six sont vertes.} : t=1 1.4s | cadre=1 1.4s | a=1 2.1s
+% etape {Un seul tirage donne deux rouges, la paire $\{5,6\}$.} : t=0 1.3s | b=1 1.4s
+% bilan {Six paires vertes et une rouge. La probabilité de même couleur vaut $\frac7{15}$.} : c=1 .8s
+\urne[taille=3.6]{(1.7,1.85)}
+\boule[couleur=green,nom={$3$}]{(.55,1)}
+\boule[couleur=green,nom={$4$}]{(2.85,1)}
+\boule[couleur=green,nom={$1$}]{({.55+.16*\t},{2.05+2.26*\t})}
+\boule[couleur=green,nom={$2$}]{({2.85-.16*\t},{2.05+2.26*\t})}
+\boule[couleur=red,nom={$6$}]{({1.7+.52*\b*\b},{1+3.31*\b*\b})}
+\boule[couleur=red,nom={$5$}]{({1.7-.52*\b},{2.05+2.26*(2*\b-\b*\b)})}
+\begin{scope}[shift={(5.08,4.32)}]
+\issues[mode=simultane,debut=1,seuil=4,compte=2,colonnes=2,taille=.75,avance=\a]{boule}{6}{2}
+\end{scope}
+\begin{scope}[shift={(6.16,.64)}]
+\issues[mode=simultane,debut=1,seuil=4,compte=0,taille=.75,avance=\b]{boule}{6}{2}
+\end{scope}
+\draw[teal,thick,trace=\c,rounded corners=6pt] (3.91,.02) rectangle (8.43,4.96);

@@ -1,0 +1,24 @@
+%! vue -.35:9.05 -.15:5.55
+%! description {On classe les six paires selon le nombre de boules rouges. La paire de deux rouges complète les quatre paires mixtes.}
+%! camera (4.37,{2.7+.17*\a-.17*\c}) {1+.054*\a-.054*\c}
+% etape {Deux rouges et deux vertes. On tire deux boules ensemble. Combien de paires différentes ?} : a=0,c=0,h=0 | 1.3s | h=1 .55s | g=1 2.3s
+% etape {Exactement une rouge impose une verte. Repérez les quatre paires mixtes.} : a=1 1.4s
+% etape {Au moins une rouge. Quelle paire faut-il ajouter ?} : 1.6s
+% etape {La paire de deux rouges convient aussi. On exclut seulement les deux vertes.} : c=1 1.4s | d=1 1.1s
+% bilan {Exactement une rouge donne $\frac46$. Au moins une rouge donne $1-\frac16=\frac56$.} : 1s
+\begin{scope}[opacity={1-\h}]
+\foreach \i/\teinte in {1/green,2/green,3/red,4/red}{
+\boule[nom={$\i$},couleur=\teinte,taille=1.02]{({4.4+1.33*(\i-2.5)},2.7)}
+}
+\end{scope}
+\begin{scope}[shift={(3.23,4.22)}]
+\issues[mode=simultane,compte=1,seuil=2,debut=1,taille=.83,colonnes=2,avance=\g]{boule}{4}{2}
+\end{scope}
+\begin{scope}[shift={(3.23,1.04)},opacity={1-.76*(\a-\c)}]
+\issues[mode=simultane,compte=0,seuil=2,debut=1,taille=.83,avance=\g]{boule}{4}{2}
+\end{scope}
+\begin{scope}[shift={(5.637,1.04)},opacity={1-.76*\a+.76*\d}]
+\issues[mode=simultane,compte=2,seuil=2,debut=1,taille=.83,avance=\g]{boule}{4}{2}
+\end{scope}
+\draw[blue,very thick,rounded corners=5pt,opacity=\a] (2,2.08) rectangle (6.88,4.98);
+\draw[blue,very thick,rounded corners=5pt,trace=\d] (2,.31) rectangle (4.45,1.77);

@@ -13,6 +13,7 @@ pub mod courbes;
 pub mod etiquettes;
 pub mod geo;
 pub mod scene;
+mod tirages;
 
 #[cfg(all(target_arch = "wasm32", feature = "wasm-entry"))]
 pub use wasm_abi::{alloc, dealloc, out_free, out_len, out_ptr};
@@ -27,6 +28,7 @@ pub fn traite(q: &[f64]) -> Vec<f64> {
         Some(1) => scene::lis(&q[1..]).map(|s| etiquettes::place(&s).en_nombres()).unwrap_or_default(),
         Some(2) if q.len() >= 5 => courbes::en_nombres(&courbes::lisse(&geo::points(&q[3..]), q[1], q[2])),
         Some(3) => scene::lis(&q[1..]).map(|s| clarte::mesure(&s).en_nombres()).unwrap_or_default(),
+        Some(4) => tirages::issues(&q[1..]).unwrap_or_default(),
         _ => Vec::new(),
     }
 }

@@ -1,6 +1,6 @@
 # Atelier : figures animées, formules et schémas
 
-Ce guide accompagne **TikZ‑Dyna 3.5**. Il mène d’une question de cours à une figure animée lisible sur téléphone. Pour démarrer avec une projection commentée, voir la [partie 7](#7-rendre-une-figure-vivante). Pour tourner autour d’un solide, voir la [partie 10](#10-espace).
+Ce guide accompagne **TikZ‑Dyna 3.6**. Il mène d’une question de cours à une figure animée lisible sur téléphone. Pour démarrer avec une projection commentée, voir la [partie 7](#7-rendre-une-figure-vivante). Pour tourner autour d’un solide, voir la [partie 10](#10-espace).
 
 Mathix a deux écritures, et un seul moteur derrière elles :
 
@@ -611,6 +611,66 @@ L’[API de la caméra](../../engines/tikz/README.md#caméra-et-haute-définitio
 relier plusieurs vues sans arrêt intermédiaire.
 
 ## 11. Schémas
+
+### Probabilités et expériences aléatoires
+
+Commencez par montrer le matériel de l’expérience. Indiquez ce que l’on relève,
+si l’ordre compte et si l’objet tiré retourne dans l’urne. Faites ensuite apparaître
+les issues favorables. Gardez le calcul dans la phrase du bilan.
+
+```tikz
+%! vue -1.35:6.05 -2.45:1.05
+%! description {Six couples ordonnés de dés ont pour somme sept.}
+% etape {Le dé bleu donne $1$. Il faut un $6$ sur le dé orange.} : a=0 | a=1 1s
+% etape {Pour chaque face bleue, une seule face orange convient.} : a=6 2.8s
+% bilan {Sur $36$ couples équiprobables, six donnent $7$. La probabilité vaut $\frac16$.} : .8s
+\issues[somme=7,colonnes=3,taille=.81,avance={\a/6}]{de}{6}{2}
+```
+
+| Matériel | Emploi |
+|---|---|
+| `\urne[taille=3.4]{(0,0)}` | Récipient centré en O. Dessinez les boules après le récipient. |
+| `\boule[couleur=green,nom={$3$}]{(0,0)}` | La boule porte son numéro pendant tout le trajet. |
+| `\piece[angle=180]{(0,0)}{1}` | 1 pour pile, 2 pour face. Un demi-tour révèle l’autre côté. |
+| `\de[couleur=orange]{(1,1)}{6}` | Face de 1 à 6. `taille` règle le côté. |
+| `\eleves[colonnes=6]{(0,0)}{11}` | Onze silhouettes sur deux rangées à partir de la première place. |
+| `\issues[mode=simultane,seuil=4,compte=2,debut=1]{boule}{6}{2}` | Paires parmi six boules, toutes deux dans les quatre premières. Les numéros distinguent les paires. |
+
+`\issues{type}{n}{k}` utilise `n` objets distincts et `k` tirages. Les modes
+`remise`, `successif` et `simultane` correspondent respectivement aux listes avec
+répétition, aux arrangements sans répétition et aux combinaisons. Par défaut,
+le tirage se fait avec remise. `somme` filtre la somme des numéros. `compte`
+retient les suites où exactement ce nombre de tirages sont dans le groupe
+de 1 à `seuil` inclus. Pour une pièce, le seuil par défaut compte les piles.
+`avance` de 0 à 1 révèle les résultats dans l’ordre. Cette liste est exhaustive
+pour le filtre choisi. Pour une fréquence observée, indiquez au contraire
+qu’il s’agit d’une série particulière de lancers.
+
+**Montrer le rôle de la remise.** Placez les quatre mêmes boules dans chaque
+urne. Les boules 1 et 2 sont vertes, les deux autres rouges. Après la sortie
+du 1, utilisez `premier=1` pour montrer les suites possibles. Comparez les
+deux lignes dans deux figures successives.
+
+```tex
+\issues[mode=remise,premier=1,seuil=2,debut=1,colonnes=2,avance=\u]{boule}{4}{2}
+\issues[mode=successif,premier=1,seuil=2,debut=1,colonnes=2,avance=\u]{boule}{4}{2}
+```
+
+Au premier passage, quatre couples commencent par 1. Au second, le couple
+$(1,1)$ disparaît, tandis que $(1,2)$ montre qu’une autre boule verte est
+encore possible. Pour un tirage simultané, retirez `premier` et passez à
+`mode=simultane`. Les six paires sont présentées une seule fois. `debut`
+décale les numéros **affichés**. Les filtres portent toujours sur les indices
+de 1 à `n`.
+
+**Faire réfléchir avant le bilan.** Faites varier une seule règle à la fois.
+Après ces trois expériences, inversez les deux boules et comparez le nombre
+formé avec leur somme. Donnez ensuite le même numéro à deux boules distinctes,
+puis comparez deux couleurs d’effectifs différents. Terminez en distinguant
+« exactement une » de « au moins une », « verte puis rouge » de « une de chaque
+couleur », puis en comparant deux seconds tirages après des premiers tirages
+différents. Gardez les boules en entier dans le cadre aux deux extrêmes du
+mouvement. La légende sous la figure donne le raisonnement et le calcul.
 
 ### Raccourcis Mathix
 

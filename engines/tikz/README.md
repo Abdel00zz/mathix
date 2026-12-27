@@ -19,7 +19,7 @@ La plupart des figures nouvelles s'écrivent en **Rasm**, un langage plus court 
 
 ### Le cœur Rust
 
-`figure_engine.wasm`, posé à côté du module, est écrit en Rust (`engines/rust/figure_engine`). Il fait trois calculs :
+`figure_engine.wasm`, posé à côté du module, est écrit en Rust (`engines/rust/figure_engine`). Il assure notamment les calculs suivants.
 
 - **placer les étiquettes** : chacune s'écarte au plus près de sa place pour ne toucher ni un trait, ni une autre étiquette, ni le bord. Le placement global utilise les étapes fournies dans `etats`. À chaque image, `protection.js` cherche d’abord du côté demandé par le nœud et amortit la correction locale. La projection du point suit directement la caméra.
 - **lisser les courbes** : une suite de points devient une courbe de Bézier, coins gardés ;
@@ -138,6 +138,23 @@ sur une figure qui déclare `%! rotation` reprend la main sur l’orbite.
 
 `camera` et `anime` utilisent la même chronologie. Lancer l'une interrompt l'autre.
 Le réglage système de réduction des animations affiche directement la vue finale.
+
+### Expériences finies
+
+`denombre(6, 2, { mode: 'simultane', seuil: 4, compte: 2 })` donne un objet
+immuable de cardinal 15 et la liste `issues` des six paires favorables.
+Le premier nombre désigne l’effectif de départ, le second la taille du tirage.
+Le filtre `premier: 1` retient les listes dont le premier objet est le numéro 1.
+Il est réservé aux modes ordonnés. `cardinal` reste la taille de l’univers
+initial. Pour une probabilité conditionnelle, comptez les listes satisfaisant
+la condition et utilisez ce nombre comme dénominateur.
+La commande `\issues` utilise ce même calcul. Le cœur WebAssembly réalise un
+parcours avec élagage des sommes et des effectifs impossibles. Sans WebAssembly,
+le parcours JavaScript conserve les résultats et leur ordre. Le cache conserve
+les 32 dernières requêtes, indépendamment de la position de la caméra et du
+temps de lecture. Les limites sont de 32 objets, huit tirages, un million
+de listes avant filtrage (`n ** k`) et 64 issues retenues par schéma.
+Voir le [guide Atelier](../../doc/guides/Atelier.md#11-schémas) pour les options.
 
 ### Performances
 

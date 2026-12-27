@@ -271,3 +271,25 @@ test('une formule en devient une autre, terme à terme', async () => {
   const S = rend('\\node[devient={$x=7-3$:0.5}] at (0,0) {$x+3=7$};').etiquettes; assert.deepEqual(S.map(x => x.mor && x.mor.c), [0, 1]);
   assert.equal(rend('\\node[devient={$x=4$:1}] at (0,0) {$x+3=7$};').etiquettes[0].mor, undefined);
 });
+
+test('simulation : un premier choc peut annuler le suivant, quel que soit l’ordre de déclaration', () => {
+  for (const ordre of [false,true]) {
+    const chocs = ['%! evenement \\x>=.75 : compte=\\compte+10','%! evenement \\x>=.25 : v=-1, compte=\\compte+1'];
+    const D = directives(['%! etat x=0, v=1, compte=0','%! derive x=\\v','%! pas 1',...(ordre?chocs.reverse():chocs)].join('\n'));
+    const V = {}, S = new Simulation(D,V,envDe(V));
+    S.init(); S.avance(1);
+    proche(V.x,-.5,1e-6);
+    assert.equal(V.compte,1);
+    assert.throws(()=>S.avance(-.01), /Durée/);
+    assert.throws(()=>S.avance(Infinity), /Durée/);
+  }
+  for (const dt of ['0','-1','Infinity','abc']) assert.throws(()=>directives('%! pas '+dt), /pas de simulation/);
+});
+
+test('simulation discrète : valeurs simultanées, identiques après redémarrage et découpage du temps', () => {
+  const D = directives('%! etat x=2, y=5\n%! chaque .1 : x=\\y, y=\\x');
+  const V={}, S=new Simulation(D,V,envDe(V));
+  S.init(); S.avance(.3); assert.deepEqual([V.x,V.y],[5,2]);
+  S.init(); for(let i=0;i<30;i++) S.avance(.01);
+  assert.deepEqual([V.x,V.y],[5,2]);
+});

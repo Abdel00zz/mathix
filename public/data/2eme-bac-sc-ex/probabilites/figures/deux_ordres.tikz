@@ -1,0 +1,20 @@
+%! vue -.35:9.15 -.25:5.45
+%! description {On tire successivement sans remise. Les quatre couples commençant par une verte et les quatre couples commençant par une rouge sont distingués.}
+%! camera ({4.4-.21*(1-\b)},{2.6+.82*(1-\b)}) {1+.045*(1-\b)}
+% etape {Deux vertes et deux rouges. On tire successivement sans remise. Combien de couples « verte puis rouge » ?} : b=0,h=0 | 1.5s
+% etape {Deux vertes possibles puis deux rouges donnent quatre couples.} : h=1 .55s | a=1 1.8s
+% etape {On demande maintenant une de chaque couleur. Quel ordre a-t-on oublié ?} : b=1 1.5s | .9s
+% etape {Rouge puis verte convient aussi. Quatre nouveaux couples apparaissent.} : c=1 1.8s
+% bilan {Huit couples sur douze conviennent, donc $P=\frac8{12}=\frac23$.} : .9s
+\begin{scope}[opacity={1-\h}]
+\foreach \i/\teinte in {1/green,2/green,3/red,4/red}{
+\boule[nom={$\i$},couleur=\teinte,taille=1.02]{({4.4+1.33*(\i-2.5)},3.22)}
+}
+\end{scope}
+\node at (4.4,4.78) {Verte puis rouge};
+\node[opacity=\b] at (4.4,2.15) {Rouge puis verte};
+\foreach \i/\t in {1/\a,2/\a,3/\c,4/\c}{
+\begin{scope}[shift={({1.06+4.18*mod(\i-1,2)},{3.68-2.58*floor((\i-1)/2)})}]
+\issues[mode=successif,premier=\i,seuil=2,compte=1,debut=1,colonnes=2,taille=.72,avance={2*\t-mod(\i-1,2)}]{boule}{4}{2}
+\end{scope}
+}

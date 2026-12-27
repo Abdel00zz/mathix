@@ -1,19 +1,19 @@
-% savoir « rond » retire les carrés de l'univers
-%! vue -.7:6.5 -1.95:.75
-% etape {Sur les $12$ jetons, $6$ sont bleus. La probabilité vaut $\frac6{12}=\frac12$.} : d=0 | g=1 1.2s
-% etape {Le jeton tiré est \bleu{rond}. On écarte les carrés.} : d=1 1.3s
-% etape {Parmi les $8$ jetons ronds, $3$ sont bleus. La probabilité devient $\frac38$.} : 0.8s
-% bilan {Connaître la forme du jeton fait passer la probabilité du bleu de $\frac12$ à $\frac38$.} : 0.8s
-\draw[thick,blue,fill=blue!45,opacity=\g] (0.00,0.00) circle (.38);
-\draw[thick,blue,fill=blue!45,opacity={\g*(1-.9*\d)}] (0.80,-0.35) rectangle (1.50,0.35);
-\draw[thick,gray,fill=gray!12,opacity=\g] (2.30,0.00) circle (.38);
-\draw[thick,gray,fill=gray!12,opacity=\g] (3.45,0.00) circle (.38);
-\draw[thick,blue,fill=blue!45,opacity={\g*(1-.9*\d)}] (4.25,-0.35) rectangle (4.95,0.35);
-\draw[thick,gray,fill=gray!12,opacity=\g] (5.75,0.00) circle (.38);
-\draw[thick,blue,fill=blue!45,opacity=\g] (0.00,-1.20) circle (.38);
-\draw[thick,gray,fill=gray!12,opacity={\g*(1-.9*\d)}] (0.80,-1.55) rectangle (1.50,-0.85);
-\draw[thick,gray,fill=gray!12,opacity=\g] (2.30,-1.20) circle (.38);
-\draw[thick,blue,fill=blue!45,opacity={\g*(1-.9*\d)}] (3.10,-1.55) rectangle (3.80,-0.85);
-\draw[thick,blue,fill=blue!45,opacity=\g] (4.60,-1.20) circle (.38);
-\draw[thick,gray,fill=gray!12,opacity=\g] (5.75,-1.20) circle (.38);
-
+%! vue -.35:9.65 -.15:5.05
+%! description {La classe compte 14 garçons et 10 filles. Parmi les garçons, 11 sont nouveaux et 3 redoublent.}
+% etape {On choisit au hasard un des $24$ élèves de la classe.} : a=0 | .8s
+% etape {En bleu, $11$ garçons et $8$ filles sont nouveaux, soit $19$ élèves.} : b=1 1s
+% etape {On sait que l’élève est un garçon. Il reste $14$ possibilités.} : a=1 1.4s
+% bilan {Parmi ces $14$ garçons, $11$ sont nouveaux. La probabilité conditionnelle vaut $\frac{11}{14}$.} : c=1 1s
+\filldraw[fill=blue!5,draw=blue!35,rounded corners=6pt] (0,.2) rectangle (5.12,4.62);
+\filldraw[fill=orange!5,draw=orange!35,rounded corners=6pt,opacity={1-.8*\a}] (5.48,.2) rectangle (9.35,4.62);
+\node at (2.56,4) {Garçons};
+\node[opacity={1-.75*\a}] at (7.42,4) {Filles};
+\eleves[taille=.74,colonnes=6,couleur=blue]{(.7,3.14)}{11}
+\eleves[taille=.74,couleur=orange]{(.7,.87)}{3}
+\eleves[taille=.74,colonnes=4,couleur=blue,opacity={1-.83*\a}]{(6.3,3.14)}{8}
+\eleves[taille=.74,couleur=orange,opacity={1-.83*\a}]{(6.3,.87)}{2}
+\draw[gray!54,thin] (.38,1.58) -- (4.74,1.58);
+\draw[gray!54,thin,opacity={1-.83*\a}] (5.82,1.58) -- (9,1.58);
+\draw[blue,rounded corners=4pt,thick,trace=\b] (.27,1.89) rectangle (4.85,3.58);
+\draw[blue,rounded corners=4pt,thick,opacity={\b*(1-\a)}] (5.82,1.89) rectangle (9,3.58);
+\draw[blue,very thick,rounded corners=6pt,trace=\c] (0,.2) rectangle (5.12,4.62);

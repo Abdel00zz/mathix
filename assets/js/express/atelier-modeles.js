@@ -543,6 +543,13 @@ export const AIDE = [
     [R`%! bouton {Relancer} : v=0, y=3`, 'Bouton qui change des variables.'],
     [R`%! rotation az el`, 'Glisser sur la figure change les deux angles.'],
     [R`% suivre a = x`, 'Glisser sur la figure règle le curseur a.']]],
+  ['Expériences aléatoires', [
+    [R`\urne[taille=3.4]{(0,0)}`, 'Le récipient se dessine avant son contenu.'],
+    [R`\boule[couleur=green,nom={$1$}]{(0,0)}`, 'Le numéro reste solidaire de la boule.'],
+    [R`\piece[angle=180]{(0,0)}{1}`, 'Pile vaut 1 et face vaut 2. Une rotation de 180° retourne la pièce.'],
+    [R`\de[couleur=orange]{(1,0)}{6}`, 'Face visible du dé, de 1 à 6.'],
+    [R`\eleves[colonnes=6]{(0,0)}{11}`, 'Silhouettes à compter en partant de la première place.'],
+    [R`\issues[somme=7,colonnes=3]{de}{6}{2}`, 'Les six couples dont la somme vaut sept. Les faces bleues et orange distinguent les dés.']]],
   ['Caméra et lisibilité', [
     [R`%! camera (0,0) {1+.15*\u}`, 'Le centre est donné en unités du dessin. Le zoom passe de 1 à 1,15 quand u va de 0 à 1.'],
     [R`\begin{scope}[3d view={\az}{\el}]`, 'Azimut et élévation en degrés. Pour une orbite guidée, animez les angles par étapes.'],

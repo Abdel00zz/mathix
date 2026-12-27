@@ -1,12 +1,18 @@
-% la même grille donne n^p, puis l'arrangement, puis la combinaison
-%! vue -.95:4.6 -.5:5.1
-% etape {Première boule en ligne, deuxième en colonne.} : d=0, e=0 | g=1 1.3s
-% etape {\bleu{Avec remise}, chaque boule peut revenir. On compte $4\times4=16$ couples.} : 0.8s
-% etape {\bleu{Sans remise}, la diagonale disparaît. Il reste $4\times3=12$ couples.} : d=1 1.2s
-% etape {\bleu{Simultanément}, $BA$ et $AB$ désignent le même tirage. On compte $12\div2=6$ paires.} : e=1 1.4s
-% bilan {La remise autorise les répétitions. L’ordre distingue les couples des paires.} : 0.8s
-\foreach \i/\L in {0/A,1/B,2/C,3/D} {\node[gray,opacity=\g] at (\i+.5,4.5) {$\L$}; \node[gray,opacity=\g] at (-.4,3.5-\i) {$\L$};}
-\foreach \i/\L in {0/A,1/B,2/C,3/D} \foreach \j/\M in {0/A,1/B,2/C,3/D} {
-\pgfmathsetmacro{\V}{\i==\j ? 1-.9*\d : (\i>\j ? 1-.9*\e : 1)}
-\fill[blue!16,rounded corners=2pt,opacity={\g*\V}] (\j+.05,3.05-\i) rectangle (\j+.95,3.95-\i);
-\node[opacity={\g*\V}] at (\j+.5,3.5-\i) {\small $\L\M$};}
+%! vue -.35:9.05 -.4:5.15
+%! description {Deux boules sortent ensemble. Les six paires de quatre boules distinctes sont énumérées une seule fois.}
+%! camera ({1.67+2.68*\cadre},{1.71+.665*\cadre+.60*\a*(1-\cadre)}) {1.31-.31*\cadre-.17*\a*(1-\cadre)}
+
+% etape {On prend deux boules ensemble. Laquelle serait la première ?} : a=0,b=0,cadre=0 | a=1,b=1 1.5s | .9s
+% etape {Aucune. Les écritures $\{1,2\}$ et $\{2,1\}$ désignent la même paire.} : cadre=1 1.5s | f=1 .8s
+% etape {Le $1$ forme trois paires avec les numéros plus grands.} : f=3 1.4s
+% etape {Il en reste deux avec le $2$, puis une avec le $3$.} : f=5 1.2s | f=6 .65s
+% bilan {On a compté chaque paire une fois. $C_4^2=3+2+1=6$.} : .8s
+\urne[taille=3.2]{(1.59,1.7)}
+\boule[nom={$3$},couleur=red]{(1.05,1.03)}
+\boule[nom={$4$},couleur=red]{(2.13,1.03)}
+\boule[nom={$1$},couleur=green]{(1.05,{2.11+1.96*\a})}
+\boule[nom={$2$},couleur=green]{(2.13,{2.11+1.96*\b})}
+
+\begin{scope}[shift={(4.96,3.78)}]
+\issues[mode=simultane,debut=1,seuil=2,colonnes=2,taille=.83,avance={\f/6}]{boule}{4}{2}
+\end{scope}

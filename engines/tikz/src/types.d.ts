@@ -3,6 +3,9 @@ export const CLAIR: Readonly<Record<string, string>>;
 export type Point = [number, number];
 /** Un nombre règle une variable, un couple règle un point. */
 export type Valeurs = Record<string, number | Point>;
+export function denombre(n: number, k: number, options?: {
+  mode?: 'remise' | 'successif' | 'simultane'; premier?: number; somme?: number; seuil?: number; compte?: number;
+}): { readonly cardinal: number; readonly issues: readonly (readonly number[])[] };
 export interface Mission { texte: string; reste: number }
 export interface Camera { x: number; y: number; zoom: number; azimut?: number; elevation?: number }
 /** Trajet interpolé sur un temps linéaire normalisé entre 0 et 1. */

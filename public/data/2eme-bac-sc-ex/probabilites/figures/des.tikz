@@ -1,12 +1,15 @@
-% on compte les couples, pas les sommes
-%! vue -.7:7.15 -.5:7.2
-% etape {Deux dés équilibrés donnent $6\times6=36$ couples équiprobables.} : s=0 | g=1 1.3s
-% etape {Seul le couple $(1\,;1)$ donne $2$. Sa probabilité est $\frac1{36}$.} : s=2 0.8s
-% etape {Six couples donnent $7$. La probabilité vaut $\frac6{36}=\frac16$.} : s=7 2.4s
-% bilan {La somme $7$ est la plus probable, car sa diagonale compte le plus de cases.} : 0.8s
-\foreach \i in {1,...,6} \foreach \j in {1,...,6} {
-\pgfmathsetmacro{\S}{\i+\j}
-\fill[gray!12,rounded corners=2pt,opacity=\g] (\j-.46,6.04-\i) rectangle (\j+.46,6.96-\i);
-\fill[blue!32,rounded corners=2pt,opacity={borne(1-2*abs(\s-\S))}] (\j-.46,6.04-\i) rectangle (\j+.46,6.96-\i);
-\node[opacity=\g] at (\j,6.5-\i) {\small $\S$};}
-\foreach \i in {1,...,6} {\node[gray,opacity=\g] at (\i,6.5) {\small $\i$}; \node[gray,opacity=\g] at (.05,6.5-\i) {\small $\i$};}
+%! vue -.4:8.8 -.2:4.95
+%! description {Deux dés équilibrés de couleurs différentes permettent de distinguer six couples de somme sept.}
+% etape {On lance deux dés équilibrés. Le bleu donne $2$, l’orange donne $5$.} : t=0 | t=1 1.4s
+% etape {On obtient aussi $7$ avec $5$ puis $2$. Ce sont deux issues différentes.} : t=2 1.4s
+% etape {Pour chaque face bleue, une seule face orange complète la somme à $7$.} : a=1 3s
+% bilan {Sur les $36$ couples équiprobables, six conviennent. La probabilité vaut $\frac6{36}=\frac16$.} : .8s
+\begin{scope}[shift={({.97+.22*sin(360*\t)},{3.2+.55*abs(sin(180*\t))})},rotate={-90*\t}]
+\de[taille=1.28]{(0,0)}{1+(\t>.5)+3*(\t>1.5)}
+\end{scope}
+\begin{scope}[shift={({1.77-.33*sin(360*\t)},{1.02+.64*abs(sin(180*\t))})},rotate={90*\t}]
+\de[couleur=orange,taille=1.28]{(0,0)}{6-(\t>.5)-3*(\t>1.5)}
+\end{scope}
+\begin{scope}[shift={(4.2,3.74)}]
+\issues[somme=7,colonnes=2,taille=.86,avance=\a]{de}{6}{2}
+\end{scope}

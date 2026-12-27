@@ -63,7 +63,11 @@ export function directives(code) {
       case 'boucle': D.boucle = parseFloat(s); break;
       case 'vitesse': D.vitesse = parseFloat(s) || 1; break;
       case 'depart': D.depart = true; break;
-      case 'pas': D.pas = parseFloat(s) || null; break;
+      case 'pas': {
+        D.pas = Number(s);
+        if (!Number.isFinite(D.pas) || D.pas <= 1e-12) throw new ErreurTikz('Le pas de simulation doit être positif et fini.');
+        break;
+      }
       case 'rotation': { const q = s.trim().split(/\s+/); D.rotation = { az: q[0].replace('\\', ''), el: (q[1] || '').replace('\\', '') }; break; }
       case 'graine': D.graine = parseInt(s, 10) || 1; break;
       case 'description': D.description = accolades(s)[0] ?? s.trim(); break;
