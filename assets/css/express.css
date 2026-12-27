@@ -69,7 +69,7 @@
 #xp :is(h1,h2,h3,h4){font-family:inherit;letter-spacing:0;color:var(--encre)}
 #xp button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #xp a{color:inherit;text-decoration:none}
-#xp .katex .fbox{border:1px solid color-mix(in srgb,var(--accent) 52%,var(--bord))!important;border-radius:0!important;background:var(--blanc)!important}
+#xp .katex .fbox{border:1.15px dashed color-mix(in srgb,var(--accent) 56%,var(--bord))!important;border-radius:0!important;background:var(--blanc)!important}
 /* Calibration optique maths / texte normal :
    1,00em en ligne (1:1 avec Latin Modern), 1,02em en équations/calculs (aligné sur KATEX Rust),
    1,08em dans l'UI sans-serif (Figtree) et 0,96em dans les titres Fraunces. */
@@ -223,6 +223,8 @@
 #xp :is(.idee,.cadre)>*+:is(p,ul,ol){margin-top:var(--e1)}
 #xp :is(.idee,.cadre)>.titre+*{margin-top:var(--e1)}
 #xp b,#xp strong{font-weight:700}
+#xp .note-r{color:var(--rouge);font-weight:500}
+#xp .note-b{color:var(--accent);font-weight:500}
 #xp .idee ul,#xp .cadre ul,#xp .idee ol,#xp .cadre ol,#xp .app .enonce ol:not(.recit-t),#xp .app ul{padding-left:1.9em}
 #xp :is(.idee,.cadre,.app) ul{padding-left:0;list-style:none}
 #xp :is(.idee,.cadre,.app) ul:not(.puces)>li{position:relative;padding-left:var(--pu,34px)}
@@ -268,28 +270,30 @@
    longue, elle passe dessous. --n (Rust) aligne les cadres quand tous les noms sont courts. */
 #xp .nommee{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
 #xp .nom-f{position:relative;flex:0 1 auto;min-width:min(100%,calc(var(--n,0)*1em));line-height:1.5;text-wrap:pretty}
-/* Le cadre d'une formule : simple, compact, minimaliste, contour moderne net (0 px, sans surcouches). */
-#xp :is(.nommee,.cle) .eq{--cx:clamp(10px,1.3vw,14px);box-sizing:border-box;min-width:0;max-width:100%}
+/* Le cadre d'une formule : une seule pièce moderne, compacte, sans arrondi (0 px), contour tireté élégant. */
+#xp :is(.nommee,.cle) .eq{--cx:clamp(12px,1.5vw,16px);box-sizing:border-box;min-width:0;max-width:100%}
 #xp .nommee .eq{flex:0 1 calc(var(--w)*1em + 2*var(--cx) + 4px)}
-#xp .cle:not(.nommee) .eq{width:calc(var(--w)*1em + 2*var(--cx) + 4px);margin-inline:auto}
+#xp .cle:not(.nommee) .eq{width:calc(var(--w)*1em + 2*var(--cx) + 6px);margin-inline:auto}
 #xp :is(.nommee,.cle) .eq>div{
-  padding:0.26em var(--cx);
+  padding:0.28em var(--cx);
   line-height:1.4;
-  border:1px solid color-mix(in srgb,var(--accent) 38%,var(--bord));
+  border:1.15px dashed color-mix(in srgb,var(--accent) 46%,var(--bord));
   border-radius:0;
   background:var(--blanc);
   box-shadow:none;
-  transition:border-color .18s ease;
+  transition:border-color .18s ease,background-color .18s ease;
 }
 #xp .cle .eq>div{
-  border:1.25px solid color-mix(in srgb,var(--accent) 72%,var(--bord));
+  padding:0.36em clamp(14px,2vw,20px);
+  border:1.35px dashed color-mix(in srgb,var(--accent) 64%,var(--bord));
   border-radius:0;
-  background:var(--blanc);
+  background:color-mix(in srgb,var(--accent-p) 18%,var(--blanc));
   box-shadow:none;
 }
 @media (hover:hover){
   #xp :is(.nommee,.cle) .eq>div:hover,#xp .etape .resultat:hover{
     border-color:var(--accent);
+    background:color-mix(in srgb,var(--accent-p) 26%,var(--blanc));
   }
 }
 #xp ul.puces.puces{margin-block:clamp(1.5rem,2.4vw,2.1rem);padding:0;list-style:none}
@@ -603,10 +607,10 @@
 #xp .mot{color:var(--doux)}
 #xp .etape .resultat{
   display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 12px;
-  width:fit-content;max-width:100%;margin:clamp(2.1rem,3.6vw,2.9rem) auto clamp(1.25rem,2.2vw,1.75rem);padding:0.38rem 0.95rem;
-  border:1.25px solid color-mix(in srgb,var(--accent) 72%,var(--bord));border-radius:0;
-  background:var(--blanc);box-shadow:none;
-  text-align:center;transition:border-color .18s ease;
+  width:fit-content;max-width:100%;margin:clamp(2.1rem,3.6vw,2.9rem) auto clamp(1.25rem,2.2vw,1.75rem);padding:0.42rem clamp(1rem,2vw,1.4rem);
+  border:1.35px dashed color-mix(in srgb,var(--accent) 64%,var(--bord));border-radius:0;
+  background:color-mix(in srgb,var(--accent-p) 18%,var(--blanc));box-shadow:none;
+  text-align:center;transition:border-color .18s ease,background-color .18s ease;
 }
 #xp .etape .resultat:last-child{margin-block-end:0.35rem}
 #xp .etape>div{container-type:inline-size}
@@ -779,7 +783,7 @@
   #xp .puces>li+li{margin-top:2.2mm}
   #xp .nommee{gap:1.2mm 3.5mm}
   #xp :is(.nommee,.cle) .eq{--cx:2.5mm}
-  #xp :is(.nommee,.cle) .eq>div{border:.7pt solid #302dab;border-radius:0;background:#fff;background-image:none;box-shadow:none}
+  #xp :is(.nommee,.cle) .eq>div{border:.75pt dashed #302dab;border-radius:0;background:#fff;background-image:none;box-shadow:none}
   /* Une ligne à remplir est plus large qu'un trou : sur papier, le cadre prend la taille du contenu. */
   #xp :is(.nommee,.cle) .eq{flex:0 1 auto!important;width:fit-content!important}
   #xp :is(.nommee,.cle) .eq>div{container-type:normal;padding:1.2mm var(--cx) 1.8mm!important}
@@ -825,7 +829,7 @@
   #xp .calc{margin:1mm 0;padding:0;overflow:visible;break-inside:avoid}
   #xp .seule{margin:1.5mm 0}
   #xp .eqs{row-gap:1.4mm}
-  #xp .etape .resultat{margin-top:2mm;padding:1.1mm 3.2mm;border:.7pt solid #302dab;border-radius:0;background:#fff;background-image:none;box-shadow:none;break-inside:avoid}
+  #xp .etape .resultat{margin-top:2mm;padding:1.1mm 3.2mm;border:.75pt dashed #302dab;border-radius:0;background:#fff;background-image:none;box-shadow:none;break-inside:avoid}
 
   /* Trous : un trait pointillé où écrire, sans points ni « ? » */
   #xp .blank-wrap{margin:0 .8mm}

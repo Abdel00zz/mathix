@@ -35,13 +35,6 @@
       "definitionAr": "دالة $F$ قابلة للاشتقاق على مجال $I$ بحيث $F^{\\prime}=f$ على $I$."
     },
     {
-      "key": "bijection",
-      "term": "Bijection",
-      "arabic": "تقابل",
-      "definition": "Une fonction qui associe à chaque valeur d’arrivée un unique antécédent.",
-      "definitionAr": "دالة تقرن كل عدد من مجموعة الوصول بسابق وحيد."
-    },
-    {
       "key": "asymptote",
       "term": "Asymptote verticale",
       "arabic": "مقارب عمودي",
@@ -102,14 +95,15 @@
           "rang": 1,
           "type": "idee",
           "body": [
-            "La fonction $x\\mapsto\\dfrac1x$ est continue sur $\\left]0\\,;+\\infty\\right[$ : elle admet des \\terme{primitive}{primitives}. Une seule s’annule en $1$ : c’est le logarithme népérien."
+            "En cherchant les \\terme{primitive}{primitives} des puissances $x^n$, une seule fonction résiste : $x^{-1}=\\dfrac1x$.",
+            "Existe-t-il sur $\\left]0\\,;+\\infty\\right[$ une fonction dérivable dont la dérivée vaut exactement $\\dfrac1x$ ?"
           ]
         },
         {
           "rang": 2,
           "type": "idee",
-          "title": "Définition : Logarithme népérien et dérivée",
-          "titleAr": "التعريف والمشتقة",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
             "Le \\terme{logarithme}{logarithme népérien} $\\ln$ est la primitive de $x\\mapsto\\dfrac1x$ sur $\\blank[t1]{\\left]0\\,;+\\infty\\right[}$ qui s’annule en $1$.",
             {
@@ -127,7 +121,7 @@
               ],
               "indice": "La fonction $x\\mapsto\\frac1x$ n’est pas définie en $0$.",
               "erreurs": {
-                "\\mathbb R": "Attention : $\\ln x$ n’existe jamais pour $x\\le0$.",
+                "\\mathbb R": "$\\ln x$ n’existe jamais pour $x\\le0$.",
                 "\\left[0\\,;+\\infty\\right[": "Le nombre $0$ est exclu du domaine de $\\ln$."
               }
             }
@@ -136,8 +130,8 @@
         {
           "rang": 3,
           "type": "idee",
-          "title": "Propriété : Variations et signe de $\\ln$",
-          "titleAr": "الرتابة والإشارة",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
             "Pour tout $x>0$, on a $\\ln^{\\prime}(x)=\\dfrac1x>0$ : la fonction $\\ln$ est strictement \\blank[t4]{croissante} sur $\\left]0\\,;+\\infty\\right[$.",
             {
@@ -156,9 +150,9 @@
                 "x<1",
                 "x<0"
               ],
-              "indice": "N’oublie pas que $x$ doit rester strictement positif.",
+              "indice": "Le réel $x$ doit rester strictement positif.",
               "erreurs": {
-                "x<1": "Piège classique : pour $x\\le0$, $\\ln x$ n’existe pas !",
+                "x<1": "Pour $x\\le0$, $\\ln x$ n’existe pas.",
                 "x<0": "Le logarithme n’est défini que pour $x>0$."
               }
             }
@@ -167,8 +161,8 @@
         {
           "rang": 4,
           "type": "cadre",
-          "title": "Propriété : Comparer deux logarithmes",
-          "titleAr": "مقارنة لوغاريتمين",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
             "Pour $x>0$ et $y>0$, la stricte croissance de $\\ln$ conserve l’égalité et l’ordre :",
             {
@@ -194,14 +188,8 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "\\mot{determiner}{Déterminer} le signe de $\\ln\\left(\\dfrac34\\right)$ et de $\\ln\\sqrt5$.",
-                  "indice": "Compare chaque nombre à $1$."
-                },
-                {
-                  "text": "\\mot{comparer}{Comparer} $\\ln5$ et $\\ln\\left(2\\sqrt6\\right)$.",
-                  "indice": "Compare les carrés de $5$ et de $2\\sqrt6$."
-                }
+                "\\mot{determiner}{Déterminer} le signe de $\\ln\\left(\\dfrac34\\right)$ et de $\\ln\\sqrt5$.",
+                "\\mot{comparer}{Comparer} $\\ln5$ et $\\ln\\left(2\\sqrt6\\right)$."
               ]
             }
           ],
@@ -211,7 +199,7 @@
               "q": 1,
               "titre": "Situer chaque nombre par rapport à $1$",
               "body": [
-                "Comme $0<\\dfrac34<1$, on obtient $\\ln\\left(\\dfrac34\\right)\\blank[t102]{<0}$.",
+                "Comme \\rouge{$0<\\dfrac34<1$}, on obtient $\\ln\\left(\\dfrac34\\right)\\blank[t102]{<0}$.",
                 "Comme $\\sqrt5>1$, on obtient $\\ln\\sqrt5>0$."
               ]
             },
@@ -219,8 +207,8 @@
               "q": 2,
               "titre": "Comparer les deux nombres positifs",
               "body": [
-                "On calcule $5^2=25$ et $\\left(2\\sqrt6\\right)^2=\\blank[t103]{24}$, donc $2\\sqrt6<5$.",
-                "Comme $\\ln$ est strictement croissante, l’ordre reste conservé.",
+                "On compare les carrés : $5^2=25$ et $\\left(2\\sqrt6\\right)^2=\\blank[t103]{24}$, donc $2\\sqrt6<5$.",
+                "\\bleu{La fonction $\\ln$ étant strictement croissante, l’ordre reste le même.}",
                 {
                   "t": "resultat",
                   "parts": [
@@ -252,19 +240,12 @@
             "\\mot{determiner}{Déterminer} l’ensemble de définition de la fonction $h(x)=\\ln\\left(\\dfrac{x-4}{x+1}\\right)$."
           ],
           "but": "نحدّد قيم $x$ التي تجعل ما داخل $\\ln$ موجبا قطعا والمقام غير منعدم.",
-          "prelim": {
-            "label": "Réflexe",
-            "items": [
-              "Ce qui est dans $\\ln$ est strictement positif",
-              "Dénominateur non nul"
-            ]
-          },
           "etapes": [
             {
               "q": 0,
               "titre": "Poser la condition d’existence",
               "body": [
-                "Il faut $x\\ne-1$ et $\\dfrac{x-4}{x+1}\\blank[t9]{>0}$."
+                "Il faut $x\\ne-1$ et $\\dfrac{x-4}{x+1}\\blank[t9]{>0}$ \\rouge{(inégalité stricte, car $\\ln0$ n’existe pas)}."
               ]
             },
             {
@@ -272,7 +253,7 @@
               "titre": "Étudier le signe du quotient",
               "body": [
                 "Ce quotient a le signe de $(x-4)(x+1)$ : il est strictement positif à l’\\blank[t10]{extérieur} des racines $-1$ et $4$.",
-                "Les bornes $-1$ et $4$ sont exclues car l’inégalité est stricte.",
+                "\\rouge{Les bornes $-1$ et $4$ sont exclues} car l’inégalité est stricte.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -291,8 +272,8 @@
               ],
               "indice": "$\\ln0$ n’existe pas.",
               "erreurs": {
-                "\\ge0": "L’inégalité doit être stricte : on rejette $x=4$.",
-                "\\ne0": "Il faut que le quotient soit positif, pas seulement non nul."
+                "\\ge0": "L’inégalité est stricte : $x=4$ annule le quotient et doit être exclu.",
+                "\\ne0": "Il faut que le quotient soit strictement positif, pas seulement non nul."
               }
             }
           }
@@ -305,14 +286,8 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "\\mot{determiner}{Déterminer} l’ensemble de définition $D$ de (E).",
-                  "indice": "Impose $x^2-4>0$ et $3x>0$ en même temps."
-                },
-                {
-                  "text": "\\mot{resoudre}{Résoudre} (E).",
-                  "indice": "Sur $D$, retire $\\ln$ puis ne garde que les racines dans $D$."
-                }
+                "\\mot{determiner}{Déterminer} l’ensemble de définition $D$ de (E).",
+                "\\mot{resoudre}{Résoudre} (E)."
               ]
             }
           ],
@@ -349,7 +324,7 @@
                       "x^2-4",
                       "=",
                       "3x",
-                      "$\\ln$ injective sur $D$"
+                      "$\\ln$ strictement croissante"
                     ],
                     [
                       "\\iff",
@@ -364,9 +339,9 @@
             },
             {
               "q": 2,
-              "titre": "Filtrer par rapport à $D$",
+              "titre": "Vérifier l’appartenance à $D$",
               "body": [
-                "$-1\\notin D$ donc on rejette $-1$, tandis que $4\\in D$.",
+                "\\rouge{$-1\\notin D$, donc on rejette $-1$} ; seul $4\\in D$ est conservé.",
                 {
                   "t": "figure",
                   "kind": "tikz",
@@ -392,12 +367,6 @@
             "\\mot{resoudre}{Résoudre} l’inéquation (I) : $\\ln(2x-1)\\le\\ln(x+3)$."
           ],
           "but": "نحدد مجموعة التعريف ثم نقاطعها مع حلول المتراجحة بعد حذف $\\ln$.",
-          "prelim": {
-            "label": "Attention",
-            "items": [
-              "L’ensemble final est l’intersection avec $D$"
-            ]
-          },
           "etapes": [
             {
               "q": 0,
@@ -425,7 +394,7 @@
                       "2x-1",
                       "\\le",
                       "x+3",
-                      "$\\ln$ croissante"
+                      "$\\ln$ strictement croissante"
                     ],
                     [
                       "\\iff",
@@ -439,9 +408,9 @@
             },
             {
               "q": 0,
-              "titre": "Couper avec $D$",
+              "titre": "Croiser avec $D$",
               "body": [
-                "On croise $x\\in\\left]\\dfrac12\\,;+\\infty\\right[$ et $x\\le4$.",
+                "\\rouge{Toute solution doit aussi appartenir à $D$} : on coupe $\\left]\\dfrac12\\,;+\\infty\\right[$ avec $\\left]-\\infty\\,;4\\right]$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -464,14 +433,15 @@
           "rang": 9,
           "type": "idee",
           "body": [
-            "Avant les calculatrices, les astronomes remplaçaient une longue multiplication par une simple addition grâce aux propriétés algébriques de $\\ln$."
+            "On sait désormais étudier le signe de $\\ln$ et comparer deux logarithmes, mais pas encore simplifier un calcul.",
+            "Par quelle propriété algébrique $\\ln$ transforme-t-il un produit ou une puissance en une opération plus simple ?"
           ]
         },
         {
           "rang": 10,
           "type": "idee",
-          "title": "Propriété : Règles de calcul",
-          "titleAr": "قواعد الحساب الجبري",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
             "Pour tous réels $a>0$, $b>0$ et tout rationnel $r\\in\\mathbb Q$ :",
             {
@@ -504,8 +474,8 @@
         {
           "rang": 12,
           "type": "idee",
-          "title": "Propriété : Logarithme de $x^2$ et valeur absolue",
-          "titleAr": "لوغاريتم $x^2$ والقيمة المطلقة",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
             "$\\ln(x^2)$ existe pour tout $x\\ne0$, alors que $2\\ln x$ exige $x\\blank[t22]{>0}$.",
             {
@@ -524,47 +494,30 @@
               ],
               "indice": "Le nombre $x$ peut être négatif quand $x^2>0$.",
               "erreurs": {
-                "x": "Si $x<0$, $\\ln x$ n’existe pas ! Il faut la valeur absolue $|x|$.",
-                "(-x)": "Cela ne marche que si $x<0$ ; pour tout $x\\ne0$, on écrit $|x|$."
+                "x": "Si $x<0$, $\\ln x$ n’existe pas : il faut la valeur absolue $|x|$.",
+                "(-x)": "Cela ne vaut que si $x<0$ ; pour tout $x\\ne0$, on écrit $|x|$."
               }
             }
           }
         },
         {
-          "rang": 13,
-          "type": "cadre",
-          "title": "Attention : Deux faux amis",
-          "titleAr": "انتبه : خطآن شائعان",
-          "body": [
-            "$\\ln(a+b)$ n’est pas égal à $\\ln a+\\ln b$. Pour $a=b=1$ : $\\ln2\\ne0$.",
-            "$(\\ln a)^2$ n’est pas égal à $2\\ln a$. Pour $a=e$ : $1\\ne2$."
-          ]
-        },
-        {
           "rang": 14,
           "type": "application",
           "enonce": [
-            "\\mot{ecrire}{Écrire} en fonction de $\\ln2$ et $\\ln3$ : $A=\\ln72$ et $B=\\ln\\left(\\dfrac{\\sqrt2}{27}\\right)$."
+            "\\mot{ecrire}{Écrire} en fonction de $\\ln2$ et $\\ln3$ : $A=\\ln72$, $B=\\ln\\left(\\dfrac{\\sqrt2}{27}\\right)$ et $C=\\ln(2+2)+(\\ln2)^2$."
           ],
-          "but": "نفكك كل عدد إلى جداء قوى للعددين $2$ و $3$ ثم نطبّق قواعد الحساب.",
-          "prelim": {
-            "label": "Piste",
-            "items": [
-              "$72=8\\times9$",
-              "$\\sqrt2=2^{1/2}$"
-            ]
-          },
+          "but": "نفكك الأعداد إلى جداء قوى $2$ و $3$، ونميّز بين $\\ln(a+b)$ و $\\ln(ab)$ وبين $(\\ln a)^2$ و $\\ln(a^2)$.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Décomposer en facteurs premiers",
+              "titre": "Décomposer $72$ et $27$",
               "body": [
                 "$72=2^3\\times3^2$ et $27=3^{\\blank[t24]{3}}$."
               ]
             },
             {
               "q": 0,
-              "titre": "Transformer produits, quotients et puissances",
+              "titre": "Calculer $A$ et $B$",
               "body": [
                 {
                   "t": "calc",
@@ -595,6 +548,20 @@
                       "=",
                       "\\blank[t26]{\\dfrac12\\ln2}-3\\ln3"
                     ]
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 0,
+              "titre": "Réduire $C=\\ln(2+2)+(\\ln2)^2$",
+              "body": [
+                "\\rouge{$\\ln$ ne casse jamais une somme} : on calcule d’abord $2+2=4$, donc $\\ln(2+2)=\\ln4=2\\ln2$.",
+                "\\rouge{Dans $(\\ln2)^2$, le carré porte sur le logarithme entier} : il ne descend pas devant $\\ln2$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$C=2\\ln2+(\\ln2)^2$"
                   ]
                 }
               ]
@@ -662,14 +629,8 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "$(E_1)\\ :\\ \\ln(x^2)=2\\ln3$ ;",
-                  "indice": "Écris $\\ln(x^2)=2\\ln|x|$ pour ne perdre aucune solution négative."
-                },
-                {
-                  "text": "$(E_2)\\ :\\ 2\\ln x=2\\ln3$.",
-                  "indice": "Vérifie d’abord le domaine de $(E_2)$."
-                }
+                "$(E_1)\\ :\\ \\ln(x^2)=2\\ln3$ ;",
+                "$(E_2)\\ :\\ 2\\ln x=2\\ln3$."
               ]
             }
           ],
@@ -679,7 +640,8 @@
               "q": 1,
               "titre": "Résoudre $(E_1)$ sur $\\mathbb R^*$",
               "body": [
-                "Pour $x\\ne0$, $\\ln(x^2)=2\\ln3\\iff\\ln|x|=\\ln3\\iff|x|=\\blank[t104]{3}$.",
+                "\\rouge{Ici $x$ peut être négatif}, donc on écrit $\\ln(x^2)=2\\ln|x|$ :",
+                "$2\\ln|x|=2\\ln3\\iff|x|=\\blank[t104]{3}$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -692,7 +654,7 @@
               "q": 2,
               "titre": "Résoudre $(E_2)$ sur $\\left]0\\,;+\\infty\\right[$",
               "body": [
-                "Ici, $x$ doit être strictement positif : seul $3$ convient.",
+                "\\rouge{Dans $2\\ln x$, la condition $x>0$ écarte $-3$} : seul $3$ convient.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -711,7 +673,7 @@
               ],
               "indice": "Peut-on remplacer $x$ par $-3$ dans $2\\ln x$ ?",
               "erreurs": {
-                "\\{-3\\,;3\\}": "Non : $\\ln(-3)$ n’existe pas dans $(E_2)$ !",
+                "\\{-3\\,;3\\}": "$\\ln(-3)$ n’existe pas dans $(E_2)$.",
                 "\\emptyset": "Le nombre $3$ est bien positif et vérifie $2\\ln3=2\\ln3$."
               }
             }
@@ -725,18 +687,12 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "\\mot{determiner}{Déterminer} l’ensemble de définition $D$ de (E).",
-                  "indice": "Impose $2x-1>0$ et $x-4>0$."
-                },
-                {
-                  "text": "\\mot{resoudre}{Résoudre} (E).",
-                  "indice": "Regroupe la somme en un seul $\\ln$ avant de le retirer."
-                }
+                "\\mot{determiner}{Déterminer} l’ensemble de définition $D$ de (E).",
+                "\\mot{resoudre}{Résoudre} (E)."
               ]
             }
           ],
-          "but": "نجمع اللوغاريتمين في واحد، دون أن ننسى التحقق من مجموعة التعريف.",
+          "but": "نجمع اللوغاريتمين في واحد، ثم نتحقق من انتماء الحلول إلى مجموعة التعريف.",
           "etapes": [
             {
               "q": 1,
@@ -755,7 +711,7 @@
               "q": 2,
               "titre": "Regrouper en un seul logarithme",
               "body": [
-                "Pour $x\\in D$ :",
+                "\\bleu{Pour $x\\in D$, la somme de deux logarithmes devient le logarithme d’un produit} :",
                 {
                   "t": "calc",
                   "rows": [
@@ -786,7 +742,7 @@
               "q": 2,
               "titre": "Filtrer par rapport à $D$",
               "body": [
-                "On trouve $0$ et $\\dfrac92=4{,}5$. On rejette \\blank[t31]{$0$} qui n’est pas dans $D$.",
+                "On trouve $0$ et $\\dfrac92=4{,}5$. \\rouge{Comme $0\\notin D$, on écarte \\blank[t31]{$0$}.}",
                 {
                   "t": "resultat",
                   "parts": [
@@ -809,16 +765,17 @@
           "rang": 17,
           "type": "idee",
           "body": [
-            "Quel nombre a pour logarithme $1$ ? La stricte croissance de $\\ln$ assure son existence et son unicité."
+            "Les règles algébriques ramènent souvent une équation à la forme $\\ln x=1$ ou $\\ln x=r$.",
+            "Quel réel unique a pour logarithme $1$, et comment retrouver $x$ à partir de son logarithme ?"
           ]
         },
         {
           "rang": 18,
           "type": "idee",
-          "title": "Définition : Le nombre $e$",
-          "titleAr": "العدد $e$",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
-            "La fonction $\\ln$ réalise une \\terme{bijection}{bijection} continue et strictement croissante de $\\left]0\\,;+\\infty\\right[$ sur $\\mathbb R$. L’équation $\\ln x=1$ admet donc \\blank[t32]{une seule} solution, notée $e$.",
+            "La fonction $\\ln$ est continue et strictement croissante de $\\left]0\\,;+\\infty\\right[$ sur $\\mathbb R$. L’équation $\\ln x=1$ admet donc \\blank[t32]{une seule} solution, notée $e$.",
             {
               "t": "eq",
               "text": "$\\ln e=\\blank[t33]{1}\\qquad\\ln(e^r)=\\blank[t34]{r}\\quad(r\\in\\mathbb Q)$",
@@ -830,8 +787,8 @@
         {
           "rang": 19,
           "type": "idee",
-          "title": "Propriété : Équations et inéquations avec $\\ln$",
-          "titleAr": "المعادلات والمتراجحات مع $\\ln$",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
             "Pour tout $x>0$ et tout rationnel $r\\in\\mathbb Q$ :",
             {
@@ -859,22 +816,13 @@
                 "x\\le e^r",
                 "0\\le x\\le e^r"
               ],
-              "indice": "N’oublie pas que $\\ln x$ n’existe que pour $x>0$.",
+              "indice": "Le logarithme $\\ln x$ n’existe que pour $x>0$.",
               "erreurs": {
-                "x\\le e^r": "Erreur fréquente au bac : il faut aussi $x>0$ !",
+                "x\\le e^r": "Il manque la borne inférieure $x>0$.",
                 "0\\le x\\le e^r": "L’inégalité en $0$ est stricte car $\\ln 0$ n’existe pas."
               }
             }
           }
-        },
-        {
-          "rang": 20,
-          "type": "cadre",
-          "title": "Attention",
-          "titleAr": "انتبه",
-          "body": [
-            "$\\ln x\\le2$ ne donne pas seulement $x\\le e^2$ : il faut aussi $x\\blank[t37]{>0}$."
-          ]
         },
         {
           "rang": 22,
@@ -884,18 +832,12 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "l’équation $\\ln(2x-1)=1$ ;",
-                  "indice": "Écris $1=\\ln e$ puis compare."
-                },
-                {
-                  "text": "l’inéquation $\\ln(x-3)\\le2$.",
-                  "indice": "Encadre $x-3$ entre $0$ et $e^2$."
-                }
+                "l’équation $\\ln(2x-1)=1$ ;",
+                "l’inéquation $\\ln(x-3)\\le2$."
               ]
             }
           ],
-          "but": "نحوّل العدد إلى لوغاريتم باستعمال $e$، دون نسيان شرط الوجود $>0$.",
+          "but": "نحوّل العدد إلى لوغاريتم باستعمال $e$، مع احترام شرط الوجود $>0$.",
           "etapes": [
             {
               "q": 1,
@@ -939,6 +881,7 @@
               "q": 2,
               "titre": "Encadrer ce qui est dans $\\ln$",
               "body": [
+                "\\rouge{Une inégalité $\\ln u\\le2$ impose aussi $u>0$} :",
                 {
                   "t": "calc",
                   "rows": [
@@ -946,8 +889,7 @@
                       "",
                       "\\ln(x-3)\\le2",
                       "\\iff",
-                      "\\blank[t40]{0<x-3\\le e^2}",
-                      "ne pas oublier $>0$"
+                      "\\blank[t40]{0<x-3\\le e^2}"
                     ],
                     [
                       "",
@@ -975,7 +917,7 @@
               ],
               "indice": "Le nombre $x-3$ doit rester strictement positif.",
               "erreurs": {
-                "x-3\\le e^2": "Attention : tu as oublié la borne $x-3>0$ !",
+                "x-3\\le e^2": "La borne inférieure $x-3>0$ est indispensable.",
                 "0\\le x-3\\le e^2": "L’inégalité à gauche est stricte car $\\ln0$ n’existe pas."
               }
             }
@@ -989,24 +931,12 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ l’équation $3X^2+2X-1=0$.",
-                  "indice": "Calcule le discriminant $\\Delta=b^2-4ac$."
-                },
-                {
-                  "text": "\\mot{deduire}{En déduire} les solutions de (E).",
-                  "indice": "Remplace $X$ par $\\ln x$, puis écris $x=e^X$."
-                }
+                "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ l’équation $3X^2+2X-1=0$.",
+                "\\mot{deduire}{En déduire} les solutions de (E)."
               ]
             }
           ],
           "but": "نضع $X=\\ln x$ لنحل معادلة من الدرجة الثانية، ثم نعود إلى $x=e^X$.",
-          "prelim": {
-            "label": "Changement de variable",
-            "items": [
-              "Poser $X=\\ln x$ avec $x>0$"
-            ]
-          },
           "etapes": [
             {
               "q": 1,
@@ -1018,9 +948,10 @@
             },
             {
               "q": 2,
-              "titre": "Revenir à $x=e^X$",
+              "titre": "Poser $X=\\ln x$ puis revenir à $x$",
               "body": [
-                "$\\ln x=-1\\iff x=\\blank[t43]{e^{-1}}$ et $\\ln x=\\dfrac13\\iff x=e^{\\frac13}$. Les deux valeurs sont strictement positives.",
+                "\\bleu{On résout $\\ln x=X_1$ et $\\ln x=X_2$} : $\\ln x=-1\\iff x=\\blank[t43]{e^{-1}}$ et $\\ln x=\\dfrac13\\iff x=e^{\\frac13}$.",
+                "Ces deux valeurs sont bien strictement positives.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1039,14 +970,8 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "\\mot{etudiersigne}{Étudier le signe} de $-X^2-X+6$.",
-                  "indice": "Le coefficient de $X^2$ est négatif : signe positif entre les racines."
-                },
-                {
-                  "text": "\\mot{deduire}{En déduire} les solutions de (I).",
-                  "indice": "Applique la croissance de $\\ln$ à $-3\\le\\ln x\\le2$."
-                }
+                "\\mot{etudiersigne}{Étudier le signe} de $-X^2-X+6$.",
+                "\\mot{deduire}{En déduire} les solutions de (I)."
               ]
             }
           ],
@@ -1062,7 +987,7 @@
             },
             {
               "q": 2,
-              "titre": "Passer des hauteurs aux abscisses",
+              "titre": "Passer de $\\ln x$ à $x$",
               "body": [
                 {
                   "t": "figure",
@@ -1106,7 +1031,7 @@
               "q": 0,
               "titre": "Poser $X=\\ln x$ et $Y=\\ln y$",
               "body": [
-                "Avec $x>0$ et $y>0$, le système devient $4X-3Y=10$ et $2X+5Y=-8$."
+                "\\rouge{Avec $x>0$ et $y>0$}, le système devient $4X-3Y=10$ et $2X+5Y=-8$."
               ]
             },
             {
@@ -1144,15 +1069,17 @@
           "rang": 26,
           "type": "idee",
           "body": [
-            "$\\ln x$ grandit sans fin, mais sa croissance est très lente. À l’infini, toute puissance de $x$ l’emporte sur $\\ln x$."
+            "Pour que $\\ln x$ augmente d’une seule unité, $x$ doit être multiplié par $e$.",
+            "Jusqu’où monte $\\ln x$ en $+\\infty$, et que devient-il face à $x$ ou près de $0^+$ ?"
           ]
         },
         {
           "rang": 27,
           "type": "idee",
-          "title": "Propriété : Limites aux bornes et tableau de variations",
-          "titleAr": "النهايات عند المحدات وجدول التغيرات",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
+            "Aux bornes de $\\left]0\\,;+\\infty\\right[$, la fonction $\\ln$ admet les limites suivantes :",
             {
               "t": "eq",
               "text": "$\\displaystyle\\lim_{x\\to+\\infty}\\ln x=\\blank[t48]{+\\infty}\\qquad\\lim_{x\\to0^+}\\ln x=\\blank[t49]{-\\infty}$",
@@ -1168,8 +1095,8 @@
         {
           "rang": 28,
           "type": "idee",
-          "title": "Propriété : Limites usuelles",
-          "titleAr": "النهايات الاعتيادية",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
             "Pour tout entier $n\\in\\mathbb N^*$, la puissance $x^n$ l’emporte sur $\\ln x$ :",
             {
@@ -1197,8 +1124,8 @@
         {
           "rang": 29,
           "type": "idee",
-          "title": "Propriété : Limites près de $1$",
-          "titleAr": "نهايات بجوار $1$",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
             "Le taux d’accroissement en $1$ donne le nombre dérivé $\\ln^{\\prime}(1)=1$ :",
             {
@@ -1212,18 +1139,12 @@
           "rang": 66,
           "type": "application",
           "enonce": [
-            "\\mot{calculer}{Calculer} directement :",
+            "\\mot{calculer}{Calculer} :",
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "$\\displaystyle\\lim_{x\\to0^+}(x^2\\ln x-3)$ ;",
-                  "indice": "Utilise directement $\\displaystyle\\lim_{x\\to0^+}x^n\\ln x=0$ avec $n=2$."
-                },
-                {
-                  "text": "$\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{\\ln x+5}{x^2}$.",
-                  "indice": "Sépare la fraction en deux quotients."
-                }
+                "$\\displaystyle\\lim_{x\\to0^+}(x^2\\ln x-3)$ ;",
+                "$\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{\\ln x+5}{x^2}$."
               ]
             }
           ],
@@ -1276,14 +1197,8 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "$\\displaystyle\\lim_{x\\to+\\infty}(x-\\ln x)$ ;",
-                  "indice": "Mets $x$ en facteur pour faire apparaître $\\frac{\\ln x}{x}$."
-                },
-                {
-                  "text": "$\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{2\\ln x-x}{\\ln x+2x}$.",
-                  "indice": "Mets $x$ en facteur au numérateur et au dénominateur."
-                }
+                "$\\displaystyle\\lim_{x\\to+\\infty}(x-\\ln x)$ ;",
+                "$\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{2\\ln x-x}{\\ln x+2x}$."
               ]
             }
           ],
@@ -1293,7 +1208,7 @@
               "q": 1,
               "titre": "Factoriser par $x$",
               "body": [
-                "On a une \\terme{indeterminee}{forme indéterminée} $\\infty-\\infty$.",
+                "On a une \\terme{indeterminee}{forme indéterminée} $\\infty-\\infty$. \\bleu{On met $x$ en facteur} :",
                 "$x-\\ln x=x\\left(1-\\blank[t55]{\\dfrac{\\ln x}x}\\right)$. La parenthèse tend vers $1$ et $x\\to+\\infty$.",
                 {
                   "t": "resultat",
@@ -1305,7 +1220,7 @@
             },
             {
               "q": 2,
-              "titre": "Diviser en haut et en bas par $x$",
+              "titre": "Mettre $x$ en facteur en haut et en bas",
               "body": [
                 {
                   "t": "calc",
@@ -1337,18 +1252,12 @@
             "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{(\\ln x)^2}x$."
           ],
           "but": "نُظهر المربع $\\left(\\dfrac{\\ln X}{X}\\right)^2$ بوضع $X=\\sqrt x$.",
-          "prelim": {
-            "label": "Astuce",
-            "items": [
-              "Écrire $x=(\\sqrt x)^2$ et $\\ln x=2\\ln\\sqrt x$"
-            ]
-          },
           "etapes": [
             {
               "q": 0,
-              "titre": "Faire apparaître un carré",
+              "titre": "Écrire $x=(\\sqrt x)^2$",
               "body": [
-                "Pour $x>0$, on écrit $x=(\\sqrt x)^2$ :",
+                "\\bleu{Pour ramener le carré à $\\dfrac{\\ln X}X$, on fait apparaître $\\sqrt x$} :",
                 {
                   "t": "calc",
                   "rows": [
@@ -1391,14 +1300,8 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "$\\displaystyle\\lim_{x\\to+\\infty}x\\ln\\left(1+\\dfrac7x\\right)$ ;",
-                  "indice": "Pose $t=\\dfrac7x$, qui tend vers $0^+$."
-                },
-                {
-                  "text": "$\\displaystyle\\lim_{x\\to0}\\dfrac{\\ln(\\cos x)}{x^2}$.",
-                  "indice": "Écris $\\cos x=1+(\\cos x-1)$ et pose $t=\\cos x-1$."
-                }
+                "$\\displaystyle\\lim_{x\\to+\\infty}x\\ln\\left(1+\\dfrac7x\\right)$ ;",
+                "$\\displaystyle\\lim_{x\\to0}\\dfrac{\\ln(\\cos x)}{x^2}$."
               ]
             }
           ],
@@ -1433,7 +1336,7 @@
               "q": 2,
               "titre": "Poser $t=\\cos x-1$",
               "body": [
-                "Quand $x\\to0$, $t\\to0$ :",
+                "\\bleu{On écrit $\\cos x=1+t$} avec $t\\to0$ quand $x\\to0$ :",
                 {
                   "t": "calc",
                   "rows": [
@@ -1468,14 +1371,15 @@
           "rang": 34,
           "type": "idee",
           "body": [
-            "$\\ln$ a pour dérivée $\\dfrac1x$. Que devient cette dérivée quand on compose $\\ln$ avec une fonction $u(x)$ ?"
+            "La fonction $\\ln x$ n’a plus de secret, mais les études du bac font intervenir $\\ln(u(x))$.",
+            "Comment dériver $\\ln|u|$ et utiliser la courbure de $\\ln$ pour comparer $\\ln x$ à $x-1$ ?"
           ]
         },
         {
           "rang": 35,
           "type": "idee",
-          "title": "Propriété : Dérivée de $\\ln\\lvert u\\rvert$",
-          "titleAr": "مشتقة $\\ln\\lvert u\\rvert$",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
             "Soit $u$ une fonction dérivable qui ne s’annule pas sur un intervalle $I$ :",
             {
@@ -1494,7 +1398,7 @@
               ],
               "indice": "Pense à la dérivée d’une fonction composée.",
               "erreurs": {
-                "\\dfrac1u": "N’oublie jamais le facteur $u^{\\prime}$ au numérateur !",
+                "\\dfrac1u": "Il manque le facteur $u^{\\prime}$ au numérateur.",
                 "\\dfrac{u^{\\prime}}{|u|}": "Le dénominateur est $u$ sans valeur absolue, même si $u<0$."
               }
             }
@@ -1503,8 +1407,8 @@
         {
           "rang": 59,
           "type": "idee",
-          "title": "Propriété : Concavité et inégalité $\\ln x \\le x - 1$",
-          "titleAr": "التقعّر والمتفاوتة $\\ln x \\le x - 1$",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
             "Pour tout $x>0$, $\\ln^{\\prime\\prime}(x)=-\\dfrac{1}{x^2}<0$ : la fonction $\\ln$ est \\terme{concave}{concave} sur $\\left]0\\,;+\\infty\\right[$.",
             "En particulier, la courbe reste toujours sous sa tangente au point $(1\\,;0)$ :",
@@ -1537,14 +1441,8 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "$f_1(x)=\\ln(3x^2+1)$ sur $\\mathbb R$ ;",
-                  "indice": "Pose $u(x)=3x^2+1$ puis calcule $\\dfrac{u^{\\prime}}{u}$."
-                },
-                {
-                  "text": "$f_2(x)=\\ln|2-5x|$ sur $\\left]\\dfrac25\\,;+\\infty\\right[$.",
-                  "indice": "La formule $\\dfrac{u^{\\prime}}{u}$ reste la même même si $2-5x<0$."
-                }
+                "$f_1(x)=\\ln(3x^2+1)$ sur $\\mathbb R$ ;",
+                "$f_2(x)=\\ln|2-5x|$ sur $\\left]\\dfrac25\\,;+\\infty\\right[$."
               ]
             }
           ],
@@ -1565,9 +1463,9 @@
             },
             {
               "q": 2,
-              "titre": "Appliquer $\\dfrac{u^{\\prime}}{u}$ malgré la valeur absolue",
+              "titre": "Appliquer $\\dfrac{u^{\\prime}}{u}$ sur $u(x)=2-5x$",
               "body": [
-                "Avec $u(x)=2-5x\\ne0$, on a $u^{\\prime}(x)=\\blank[t109]{-5}$ : la valeur absolue disparaît dans la dérivée.",
+                "On a $u^{\\prime}(x)=\\blank[t109]{-5}$. \\rouge{La valeur absolue disparaît dans la dérivée} : on divise par $2-5x$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1586,14 +1484,8 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "$g(x)=\\ln\\left|\\dfrac{x-2}{x+1}\\right|$ ;",
-                  "indice": "Sépare le quotient en une différence de deux $\\ln$ avant de dériver."
-                },
-                {
-                  "text": "$f(x)=\\ln\\left(x+\\sqrt{x^2+1}\\right)$.",
-                  "indice": "Dérive $u(x)=x+\\sqrt{x^2+1}$ puis réduis au même dénominateur."
-                }
+                "$g(x)=\\ln\\left|\\dfrac{x-2}{x+1}\\right|$ ;",
+                "$f(x)=\\ln\\left(x+\\sqrt{x^2+1}\\right)$."
               ]
             }
           ],
@@ -1603,7 +1495,7 @@
               "q": 1,
               "titre": "Éclater le quotient avant de dériver",
               "body": [
-                "$g(x)=\\ln|x-2|\\blank[t64]{-}\\ln|x+1|$, donc :",
+                "\\bleu{On sépare le quotient en différence} : $g(x)=\\ln|x-2|\\blank[t64]{-}\\ln|x+1|$, donc :",
                 {
                   "t": "calc",
                   "rows": [
@@ -1611,8 +1503,7 @@
                       "",
                       "g^{\\prime}(x)",
                       "=",
-                      "\\dfrac1{x-2}-\\dfrac1{x+1}",
-                      "bien plus rapide !"
+                      "\\dfrac1{x-2}-\\dfrac1{x+1}"
                     ]
                   ]
                 },
@@ -1665,14 +1556,8 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "\\mot{etudiervar}{Étudier les variations} de $h$.",
-                  "indice": "Calcule $h^{\\prime}(x)$ et mets au même dénominateur $x$."
-                },
-                {
-                  "text": "\\mot{deduire}{En déduire} que $\\ln x\\le x-1$ pour tout $x>0$.",
-                  "indice": "Utilise le maximum de $h$ lu dans le tableau."
-                }
+                "\\mot{etudiervar}{Étudier les variations} de $h$.",
+                "\\mot{deduire}{En déduire} que $\\ln x\\le x-1$ pour tout $x>0$."
               ]
             }
           ],
@@ -1722,18 +1607,9 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "\\mot{calculer}{Calculer} $f^{\\prime}(x)$ et $f^{\\prime\\prime}(x)$.",
-                  "indice": "Dérive le produit $x\\ln(1+x)$ avec $(uv)^{\\prime}=u^{\\prime}v+uv^{\\prime}$."
-                },
-                {
-                  "text": "\\mot{montrer}{Montrer que} $f^{\\prime}(x)=0$ a une seule solution $\\alpha$, avec $0<\\alpha<1$.",
-                  "indice": "Utilise le signe de $f^{\\prime\\prime}$ puis les valeurs $f^{\\prime}(0)$ et $f^{\\prime}(1)$."
-                },
-                {
-                  "text": "\\mot{dresser}{Dresser} le tableau de variations de $f$.",
-                  "indice": "$f^{\\prime}$ est croissante et s’annule en $\\alpha$ : déduis son signe."
-                }
+                "\\mot{calculer}{Calculer} $f^{\\prime}(x)$ et $f^{\\prime\\prime}(x)$.",
+                "\\mot{montrer}{Montrer que} $f^{\\prime}(x)=0$ a une seule solution $\\alpha$, avec $0<\\alpha<1$.",
+                "\\mot{dresser}{Dresser} le tableau de variations de $f$."
               ]
             }
           ],
@@ -1811,14 +1687,15 @@
           "rang": 41,
           "type": "idee",
           "body": [
-            "On lit la formule de dérivation dans l’autre sens : un quotient $\\dfrac{u^{\\prime}}u$ provient toujours d’un logarithme."
+            "Dériver $\\ln|u|$ fait toujours apparaître le quotient $\\dfrac{u^{\\prime}}u$.",
+            "En lisant cette relation à l’envers, quelles fractions rationnelles ou trigonométriques retrouvent aussitôt une primitive ?"
           ]
         },
         {
           "rang": 42,
           "type": "idee",
-          "title": "Propriété : Primitives de $\\dfrac{u^{\\prime}}u$",
-          "titleAr": "الدوال الأصلية",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
             "Soit $u$ une fonction dérivable qui ne s’annule pas sur un intervalle $I$. Les primitives de $\\dfrac{u^{\\prime}}u$ sur $I$ sont :",
             {
@@ -1836,20 +1713,11 @@
               ],
               "indice": "Le signe de $u(x)$ sur $I$ peut être négatif.",
               "erreurs": {
-                "\\ln(u(x))": "Si $u(x)<0$ sur $I$, il faut la valeur absolue $|u(x)|$ !",
+                "\\ln(u(x))": "Si $u(x)<0$ sur $I$, il faut la valeur absolue $|u(x)|$.",
                 "\\dfrac{1}{u(x)}": "La dérivée de $\\frac{1}{u}$ est $-\\frac{u^{\\prime}}{u^2}$, pas $\\frac{u^{\\prime}}{u}$."
               }
             }
           }
-        },
-        {
-          "rang": 62,
-          "type": "cadre",
-          "title": "Attention : Signe sur l’intervalle",
-          "titleAr": "انتبه : الإشارة على المجال",
-          "body": [
-            "Sur $\\left]-\\infty\\,;1\\right[$, on a $x-1<0$ : on remplace $|x-1|$ par $1-x$, jamais par $x-1$."
-          ]
         },
         {
           "rang": 44,
@@ -1859,14 +1727,8 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "$f(x)=\\dfrac1{x-1}$ sur $\\left]-\\infty\\,;1\\right[$ ;",
-                  "indice": "Attention au signe de $x-1$ quand $x<1$."
-                },
-                {
-                  "text": "$g(x)=\\dfrac x{x^2+1}$ sur $\\mathbb R$.",
-                  "indice": "Compare $x$ avec la dérivée de $x^2+1$."
-                }
+                "$f(x)=\\dfrac1{x-1}$ sur $\\left]-\\infty\\,;1\\right[$ ;",
+                "$g(x)=\\dfrac x{x^2+1}$ sur $\\mathbb R$."
               ]
             }
           ],
@@ -1876,7 +1738,7 @@
               "q": 1,
               "titre": "Reconnaître $\\dfrac{u^{\\prime}}u$ et traiter le signe",
               "body": [
-                "Avec $u(x)=x-1$, on a $u^{\\prime}(x)=1$. Sur $\\left]-\\infty\\,;1\\right[$, $u(x)<0$ : donc $|x-1|=\\blank[t78]{1-x}$.",
+                "Avec $u(x)=x-1$, on a $u^{\\prime}(x)=1$. \\rouge{Sur $\\left]-\\infty\\,;1\\right[$, $x-1$ est négatif} : $|x-1|=\\blank[t78]{1-x}$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1889,7 +1751,7 @@
               "q": 2,
               "titre": "Ajuster le facteur multiplicatif",
               "body": [
-                "Avec $u(x)=x^2+1>0$, on a $u^{\\prime}(x)=2x$. Donc $g=\\blank[t79]{\\dfrac12}\\times\\dfrac{u^{\\prime}}u$.",
+                "Avec $u(x)=x^2+1>0$, on a $u^{\\prime}(x)=2x$. \\bleu{On ajuste par $\\dfrac12$} : $g=\\blank[t79]{\\dfrac12}\\times\\dfrac{u^{\\prime}}u$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1908,7 +1770,7 @@
               ],
               "indice": "Quand $a<0$, que vaut $|a|$ ?",
               "erreurs": {
-                "x-1": "Sur $]-\\infty\\,;1[$, $x-1$ est négatif : $|x-1|=-(x-1)=1-x$.",
+                "x-1": "Sur $]-\\infty\\,;1[$, $x-1<0$ donc $|x-1|=-(x-1)=1-x$.",
                 "x+1": "L’opposé de $x-1$ est $1-x$, pas $x+1$."
               }
             }
@@ -1922,14 +1784,8 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "$h(x)=\\dfrac{1}{x\\ln x}$ sur $\\left]1\\,;+\\infty\\right[$ ;",
-                  "indice": "Réécris $h(x)=\\dfrac{\\frac1x}{\\ln x}$ et pose $u(x)=\\ln x$."
-                },
-                {
-                  "text": "$k(x)=\\dfrac{5}{3x-2}$ sur $\\left]\\dfrac23\\,;+\\infty\\right[$.",
-                  "indice": "La dérivée de $3x-2$ vaut $3$ : ajuste le numérateur $5$."
-                }
+                "$h(x)=\\dfrac{1}{x\\ln x}$ sur $\\left]1\\,;+\\infty\\right[$ ;",
+                "$k(x)=\\dfrac{5}{3x-2}$ sur $\\left]\\dfrac23\\,;+\\infty\\right[$."
               ]
             }
           ],
@@ -1939,7 +1795,7 @@
               "q": 1,
               "titre": "Poser $u(x)=\\ln x$",
               "body": [
-                "Sur $\\left]1\\,;+\\infty\\right[$, $\\ln x>0$ et $u^{\\prime}(x)=\\blank[t110]{\\dfrac1x}$, donc $h(x)=\\dfrac{u^{\\prime}(x)}{u(x)}$.",
+                "\\bleu{On réécrit $h(x)=\\dfrac{\\frac1x}{\\ln x}$}. Sur $\\left]1\\,;+\\infty\\right[$, $\\ln x>0$ et $u^{\\prime}(x)=\\blank[t110]{\\dfrac1x}$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1971,14 +1827,8 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "\\mot{determiner}{Déterminer} les primitives de $f$ sur $I$.",
-                  "indice": "Écris $\\tan x=\\dfrac{\\sin x}{\\cos x}$ et remarque que $(\\cos x)^{\\prime}=-\\sin x$."
-                },
-                {
-                  "text": "\\mot{deduire}{En déduire} la primitive $F$ qui s’annule en $\\dfrac\\pi4$.",
-                  "indice": "Résous $F\\left(\\dfrac\\pi4\\right)=0$ pour trouver $\\lambda$."
-                }
+                "\\mot{determiner}{Déterminer} les primitives de $f$ sur $I$.",
+                "\\mot{deduire}{En déduire} la primitive $F$ qui s’annule en $\\dfrac\\pi4$."
               ]
             }
           ],
@@ -2021,14 +1871,8 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "\\mot{determiner}{Déterminer} $a$ et $b$ tels que $f(x)=\\dfrac a{2x+1}+\\dfrac b{(2x+1)^2}$ sur $I$.",
-                  "indice": "Réduis au même dénominateur $(2x+1)^2$ et identifie les coefficients."
-                },
-                {
-                  "text": "\\mot{deduire}{En déduire} la primitive $F$ de $f$ qui s’annule en $0$.",
-                  "indice": "Intègre chaque fraction séparément puis impose $F(0)=0$."
-                }
+                "\\mot{determiner}{Déterminer} $a$ et $b$ tels que $f(x)=\\dfrac a{2x+1}+\\dfrac b{(2x+1)^2}$ sur $I$.",
+                "\\mot{deduire}{En déduire} la primitive $F$ de $f$ qui s’annule en $0$."
               ]
             }
           ],
@@ -2101,16 +1945,17 @@
           "rang": 47,
           "type": "idee",
           "body": [
-            "Pour comparer des grandeurs variant de $1$ à $10\\,000$, on utilise une \\terme{echelle_log}{échelle logarithmique}."
+            "Le logarithme népérien suit la base $e$, alors que les sciences comptent sur une \\terme{echelle_log}{échelle logarithmique} de base $10$.",
+            "Comment définir un logarithme pour n’importe quelle base $a>0$ et résoudre une équation comme $10^x=a$ ?"
           ]
         },
         {
           "rang": 48,
           "type": "idee",
-          "title": "Définition : Logarithme de base $a$",
-          "titleAr": "اللوغاريتم ذو الأساس $a$",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
-            "Pour $a>0$ avec $a\\ne1$, et pour tout $x>0$ :",
+            "Soit $a>0$ avec $a\\ne1$. Le logarithme de base $a$, noté $\\log_a$, est défini pour tout $x>0$ par :",
             {
               "t": "eq",
               "text": "$\\log_a(x)=\\blank[t85]{\\dfrac{\\ln x}{\\ln a}}\\qquad(\\log_a)^{\\prime}(x)=\\dfrac1{x\\ln a}$",
@@ -2122,8 +1967,8 @@
         {
           "rang": 49,
           "type": "idee",
-          "title": "Définition : Logarithme décimal",
-          "titleAr": "اللوغاريتم العشري",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
             "Le \\terme{decimal}{logarithme décimal} est celui de base $10$ : $\\log x=\\dfrac{\\ln x}{\\ln10}$.",
             {
@@ -2137,8 +1982,8 @@
         {
           "rang": 50,
           "type": "cadre",
-          "title": "Propriété : Équations et inéquations avec $10^x$",
-          "titleAr": "المعادلات والمتراجحات مع $10^x$",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
             "Pour tous réels strictement positifs $a$ et $b$ :",
             {
@@ -2169,14 +2014,8 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "\\mot{calculer}{Calculer} $[\\mathrm{H_3O^+}]$ pour l’eau pure, de pH $7$.",
-                  "indice": "Isole $\\log[\\mathrm{H_3O^+}]$ puis utilise $\\log x=r\\iff x=10^r$."
-                },
-                {
-                  "text": "Le pH baisse d’une unité. Par combien la concentration est-elle multipliée ?",
-                  "indice": "Compare $10^{-(\\mathrm{pH}-1)}$ et $10^{-\\mathrm{pH}}$."
-                }
+                "\\mot{calculer}{Calculer} $[\\mathrm{H_3O^+}]$ pour l’eau pure, de pH $7$.",
+                "Le pH baisse d’une unité. Par combien la concentration est-elle multipliée ?"
               ]
             }
           ],
@@ -2213,13 +2052,6 @@
             "\\mot{resoudre}{Résoudre} l’équation (E) : $\\log(x+11)+\\log(x-4)=2$."
           ],
           "but": "نطبق الطريقة نفسها كما مع $\\ln$، مع استبدال $e^2$ بـ $10^2=100$.",
-          "prelim": {
-            "label": "Réflexe",
-            "items": [
-              "Domaine $D$",
-              "$\\log A=2\\iff A=10^2$"
-            ]
-          },
           "etapes": [
             {
               "q": 0,
@@ -2262,7 +2094,7 @@
               "q": 0,
               "titre": "Filtrer par rapport à $D$",
               "body": [
-                "On trouve $9$ et $-16$ ; seul $9$ appartient à $D$.",
+                "On trouve $9$ et $-16$. \\rouge{Comme $-16\\notin D$, seul $9$ est retenu.}",
                 {
                   "t": "resultat",
                   "parts": [
@@ -2302,9 +2134,9 @@
             },
             {
               "q": 0,
-              "titre": "Diviser par $-\\log2<0$",
+              "titre": "Diviser par $-\\log2$",
               "body": [
-                "$-\\log2$ est négatif : le sens de l’inégalité \\blank[t97]{change}.",
+                "\\rouge{Comme $-\\log2<0$, le sens de l’inégalité \\blank[t97]{change}.}",
                 {
                   "t": "calc",
                   "rows": [
@@ -2346,14 +2178,8 @@
             {
               "t": "ol",
               "items": [
-                {
-                  "text": "\\mot{determiner}{Déterminer} les intensités $I$ dangereuses.",
-                  "indice": "Résous $10\\log\\left(\\dfrac I{I_0}\\right)\\ge85$."
-                },
-                {
-                  "text": "On double l’intensité. De combien augmente $L$ ?",
-                  "indice": "Développe $\\log\\left(\\dfrac{2I}{I_0}\\right)=\\log2+\\log\\left(\\dfrac I{I_0}\\right)$."
-                }
+                "\\mot{determiner}{Déterminer} les intensités $I$ dangereuses.",
+                "On double l’intensité. De combien augmente $L$ ?"
               ]
             }
           ],

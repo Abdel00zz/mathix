@@ -536,6 +536,15 @@ fn mk_avec(s: &str, c: &Ctx, pre: &str) -> String {
                             continue;
                         }
                     }
+                    "rouge" | "bleu" => {
+                        if let Some((txt, end)) = read_group(s, after) {
+                            flush_text(&mut buf, &mut out);
+                            let cls = if name == "rouge" { "note-r" } else { "note-b" };
+                            let _ = write!(out, r#"<span class="{cls}">{}</span>"#, mk(&txt, c));
+                            i = end;
+                            continue;
+                        }
+                    }
                     "" => {
                         let next = rest.chars().next();
                         match next {

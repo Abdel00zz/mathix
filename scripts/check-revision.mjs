@@ -53,7 +53,7 @@ function macro(s, nom, groupes, par) {
 }
 /** Le texte tel que l'élève le lit, trous remplis (ou vidés). */
 const lu = (s, trou = (r) => `{${r}}`) => {
-  const t = macro(macro(macro(s, 'mot', 2, (_, g) => g[1]), 'terme', 2, (_, g) => g[1]), 'voir', 1, () => '');
+  const t = macro(macro(macro(macro(macro(s, 'mot', 2, (_, g) => g[1]), 'terme', 2, (_, g) => g[1]), 'voir', 1, () => ''), 'rouge', 1, (_, g) => g[0]), 'bleu', 1, (_, g) => g[0]);
   return macro(t, 'blank', 1, (_, g) => trou(g[0]));
 };
 const nu = (s) => s.replace(/\\(?:displaystyle|text|dfrac|frac|left|right|[,;!: ])/g, '').replace(/[\s${}]/g, '');

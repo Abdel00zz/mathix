@@ -1362,26 +1362,27 @@ html[lang="ar"] #les .why-badge {
   margin-bottom: 0;
 }
 
-/* ── Cadre de formule isolée (\boxed / \fbox / \result) : minimaliste, compact, contour net 0 px ── */
+/* ── Cadre de formule isolée (\boxed / \fbox / \result) : une seule pièce moderne, contour tireté 0 px ── */
 #les :is(.result-box, .math-result, .is-boxed-formula) {
   position: relative;
   inline-size: fit-content;
   min-inline-size: 0;
   max-inline-size: 100%;
   margin: clamp(2rem, 1.55rem + 1.4cqi, 2.75rem) auto;
-  padding: 0.36em 0.85em;
-  border: 1.25px solid color-mix(in srgb, var(--les-violet) 68%, var(--les-edge));
+  padding: 0.42em clamp(0.95em, 1.6cqi, 1.35em);
+  border: 1.35px dashed color-mix(in srgb, var(--les-violet) 64%, var(--les-edge));
   border-radius: 0;
-  background: var(--les-surface);
+  background: color-mix(in srgb, var(--les-tint) 18%, var(--les-surface));
   color: var(--les-ink);
   text-align: center;
   line-height: 1.28;
   box-shadow: none;
-  transition: border-color 180ms ease;
+  transition: border-color 180ms ease, background-color 180ms ease;
 }
 @media (hover: hover) {
   #les :is(.result-box, .math-result, .is-boxed-formula):hover {
     border-color: var(--les-violet);
+    background: color-mix(in srgb, var(--les-tint) 28%, var(--les-surface));
   }
 }
 #les :is(.result-box, .math-result, .is-boxed-formula) .katex-display {
@@ -1390,16 +1391,16 @@ html[lang="ar"] #les .why-badge {
 #les :is(.math-boxed, .math-boxed-pill) {
   display: inline-block;
   padding: 0.08em 0.38em;
-  border: 1px solid color-mix(in srgb, var(--les-violet) 58%, var(--les-edge));
+  border: 1.15px dashed color-mix(in srgb, var(--les-violet) 54%, var(--les-edge));
   border-radius: 0;
-  background: var(--les-surface);
+  background: color-mix(in srgb, var(--les-tint) 16%, var(--les-surface));
   color: var(--les-ink);
   line-height: 1.22;
   vertical-align: middle;
   box-shadow: none;
 }
 #les .katex .fbox {
-  border: 1px solid color-mix(in srgb, var(--les-violet) 52%, var(--les-edge)) !important;
+  border: 1.15px dashed color-mix(in srgb, var(--les-violet) 54%, var(--les-edge)) !important;
   border-radius: 0 !important;
   background: var(--les-surface) !important;
 }
@@ -2546,7 +2547,7 @@ body[data-v="les"] #focus-dlg .katex .mfrac .math-blank.revealed {
     box-shadow: none !important;
   }
   #les :is(.result-box, .math-result, .is-boxed-formula) {
-    border: 0.9pt solid #302dab !important;
+    border: 0.85pt dashed #302dab !important;
     border-radius: 0 !important;
   }
   #les details.blk:is([data-t="property"], [data-t="theorem"], [data-t="proposition"], [data-t="corollary"], [data-t="lemma"], [data-t="consequence"]) > .bx {
