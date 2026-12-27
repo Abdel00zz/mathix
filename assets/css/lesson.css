@@ -62,11 +62,11 @@ body[data-v="les"] #focus-dlg {
   --les-measure: 50.6rem;
   --les-u: clamp(1.34rem, 1.2rem + 0.35vw, 1.62rem);
 
-  /* Rythme d'aération fluide (4 paliers : intra-bloc, inter-blocs, rupture, section) */
-  --les-sp-1: clamp(0.95rem, 0.8rem + 0.5vw, 1.25rem);
-  --les-sp-2: clamp(1.65rem, 1.25rem + 1.2vw, 2.25rem);
-  --les-sp-3: clamp(2.65rem, 1.9rem + 2.2vw, 3.75rem);
-  --les-sp-4: clamp(3.6rem, 2.5rem + 3.2vw, 5.2rem);
+  /* Rythme d'aération fluide généreux (4 paliers : intra-bloc, inter-blocs, rupture, section) */
+  --les-sp-1: clamp(1.15rem, 0.95rem + 0.55vw, 1.5rem);
+  --les-sp-2: clamp(2rem, 1.5rem + 1.35vw, 2.7rem);
+  --les-sp-3: clamp(3rem, 2.2rem + 2.4vw, 4.25rem);
+  --les-sp-4: clamp(4rem, 2.8rem + 3.4vw, 5.75rem);
 
   /* Compatibilité avec les composants partagés (tableaux, lexique, dialogues, blank-pop) */
   --sy-sheet: var(--les-surface);
@@ -207,7 +207,7 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
   overflow-wrap: break-word;
 }
 #les .math-renderer:not(.math-inline) p {
-  margin-block: 0 1.05em;
+  margin-block: 0 1.25em;
 }
 #les .math-renderer:not(.math-inline) p:last-child {
   margin-block-end: 0;
@@ -242,7 +242,7 @@ body[data-v="les"] #focus-dlg .math-display-fitted .katex-display > .katex {
 }
 /* Respiration généreuse autour des formules centrées */
 #les .math-renderer .math-display-shell {
-  margin-block: clamp(1.3rem, 1rem + 0.9cqi, 1.85rem);
+  margin-block: clamp(1.65rem, 1.3rem + 1.1cqi, 2.25rem);
 }
 #les .math-renderer .math-display-node .katex-display {
   margin-block: 0;
@@ -1362,40 +1362,26 @@ html[lang="ar"] #les .why-badge {
   margin-bottom: 0;
 }
 
-/* ── Cadre de formule isolée (\boxed / \fbox / \result) : compact, serré, angles vifs (0 px) ── */
+/* ── Cadre de formule isolée (\boxed / \fbox / \result) : minimaliste, compact, contour net 0 px ── */
 #les :is(.result-box, .math-result, .is-boxed-formula) {
   position: relative;
   inline-size: fit-content;
   min-inline-size: 0;
   max-inline-size: 100%;
-  margin: clamp(1.05rem, 0.85rem + 0.7cqi, 1.45rem) auto;
-  padding: 0.42em 0.92em;
-  border: 1.5px solid transparent;
+  margin: clamp(2rem, 1.55rem + 1.4cqi, 2.75rem) auto;
+  padding: 0.36em 0.85em;
+  border: 1.25px solid color-mix(in srgb, var(--les-violet) 68%, var(--les-edge));
   border-radius: 0;
-  background:
-    linear-gradient(90deg, transparent 8%, var(--les-violet) 50%, transparent 92%) top center / 58% 2px no-repeat padding-box,
-    linear-gradient(180deg, var(--les-surface) 0%, color-mix(in srgb, var(--les-tint) 26%, var(--les-surface)) 100%) padding-box,
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--les-violet) 86%, #6366f1) 0%,
-      color-mix(in srgb, var(--les-violet) 28%, var(--les-edge)) 48%,
-      color-mix(in srgb, var(--les-violet) 74%, #818cf8) 100%
-    ) border-box;
+  background: var(--les-surface);
   color: var(--les-ink);
   text-align: center;
   line-height: 1.28;
-  box-shadow:
-    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.09)),
-    0 2px 5px -2px light-dark(rgba(25, 27, 64, 0.06), rgba(0, 0, 0, 0.4)),
-    0 10px 22px -14px light-dark(rgba(48, 45, 171, 0.22), rgba(0, 0, 0, 0.62));
-  transition: box-shadow 200ms ease, transform 200ms var(--ease-spring);
+  box-shadow: none;
+  transition: border-color 180ms ease;
 }
 @media (hover: hover) {
   #les :is(.result-box, .math-result, .is-boxed-formula):hover {
-    box-shadow:
-      inset 0 1px 0 light-dark(rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.12)),
-      0 4px 10px -3px light-dark(rgba(25, 27, 64, 0.08), rgba(0, 0, 0, 0.45)),
-      0 14px 28px -14px light-dark(rgba(48, 45, 171, 0.28), rgba(0, 0, 0, 0.7));
+    border-color: var(--les-violet);
   }
 }
 #les :is(.result-box, .math-result, .is-boxed-formula) .katex-display {
@@ -1403,26 +1389,19 @@ html[lang="ar"] #les .why-badge {
 }
 #les :is(.math-boxed, .math-boxed-pill) {
   display: inline-block;
-  padding: 0.08em 0.4em;
-  border: 1.25px solid transparent;
+  padding: 0.08em 0.38em;
+  border: 1px solid color-mix(in srgb, var(--les-violet) 58%, var(--les-edge));
   border-radius: 0;
-  background:
-    linear-gradient(180deg, var(--les-surface) 0%, color-mix(in srgb, var(--les-tint) 32%, var(--les-surface)) 100%) padding-box,
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--les-violet) 78%, #6366f1) 0%,
-      color-mix(in srgb, var(--les-violet) 32%, var(--les-edge)) 52%,
-      color-mix(in srgb, var(--les-violet) 68%, #818cf8) 100%
-    ) border-box;
+  background: var(--les-surface);
   color: var(--les-ink);
   line-height: 1.22;
   vertical-align: middle;
-  box-shadow: 0 3px 10px -5px light-dark(rgba(48, 45, 171, 0.2), rgba(0, 0, 0, 0.5));
+  box-shadow: none;
 }
 #les .katex .fbox {
-  border: 1.25px solid color-mix(in srgb, var(--les-violet) 58%, var(--les-filet)) !important;
+  border: 1px solid color-mix(in srgb, var(--les-violet) 52%, var(--les-edge)) !important;
   border-radius: 0 !important;
-  background: color-mix(in srgb, var(--les-tint) 24%, var(--les-surface)) !important;
+  background: var(--les-surface) !important;
 }
 
 /* ── Alignement optique sur les signes (.measure > .axis) — Ch. 06 ─────── */
@@ -1911,8 +1890,8 @@ body[data-v="les"] #focus-dlg .katex .mfrac .math-blank.revealed {
   align-items: first baseline;
 }
 #les .math-renderer ul.math-list--unordered .math-list-item {
-  grid-template-columns: 1.55em minmax(0, 1fr);
-  column-gap: 0.65em;
+  grid-template-columns: 1.15em minmax(0, 1fr);
+  column-gap: 0.55em;
   align-items: first baseline;
 }
 #les .math-renderer .math-list-marker--num {
@@ -1945,18 +1924,17 @@ body[data-v="les"] #focus-dlg .katex .mfrac .math-blank.revealed {
   font-size: 0.98em;
   color: var(--les-quiet);
 }
-/* Puce académique moderne : losange architectural Indigo taillé net (0 px) */
+/* Puce minimaliste moderne : petit losange net Indigo, sans halo ni dégradé */
 #les .math-renderer .math-list-marker--bullet {
   display: inline-block;
-  width: 10px;
-  height: 10px;
+  width: 5.5px;
+  height: 5.5px;
   font-size: 0;
   color: transparent;
   line-height: 1;
   border-radius: 0;
-  transform: translateY(-0.12em) rotate(45deg);
-  background: linear-gradient(135deg, var(--les-violet) 0%, color-mix(in srgb, var(--les-violet) 72%, #6366f1) 100%);
-  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--les-violet) 16%, transparent);
+  transform: translateY(-0.14em) rotate(45deg);
+  background: var(--les-violet);
   justify-self: center;
 }
 
@@ -2170,12 +2148,12 @@ body[data-v="les"] #focus-dlg .katex .mfrac .math-blank.revealed {
 .app-steps-list {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.85rem;
   inline-size: 100%;
   min-inline-size: 0;
   max-inline-size: 100%;
   overflow-x: clip;
-  padding: clamp(1.2rem, 0.9rem + 1.4cqi, 1.75rem);
+  padding: clamp(1.45rem, 1.1rem + 1.6cqi, 2.1rem);
   border-radius: 12px;
   border: 1px solid var(--les-edge, var(--border));
   background: var(--les-paper, var(--surface-recessed));

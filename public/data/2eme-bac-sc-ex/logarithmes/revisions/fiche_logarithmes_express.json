@@ -187,29 +187,63 @@
           ]
         },
         {
-          "rang": 55,
-          "type": "cadre",
-          "title": "Cela permet de",
-          "titleAr": "فائدة هذه الخاصية",
-          "body": [
-            "Retirer $\\ln$ des deux côtés d’une équation ou d’une inéquation, dès que les deux expressions sont strictement positives."
-          ]
-        },
-        {
-          "rang": 5,
-          "type": "cadre",
-          "title": "Méthode : Résoudre une équation avec $\\ln$",
-          "titleAr": "طريقة : حل معادلة تحتوي على $\\ln$",
-          "body": [
+          "rang": 64,
+          "type": "application",
+          "enonce": [
+            "Sans calculatrice :",
             {
               "t": "ol",
               "items": [
-                "Chercher l’ensemble de définition $D$ : ce qui est dans $\\ln$ est \\blank[t7]{strictement positif}.",
-                "Comparer les nombres, sans les logarithmes.",
-                "Garder uniquement les solutions qui appartiennent à \\blank[t8]{$D$}."
+                {
+                  "text": "\\mot{determiner}{Déterminer} le signe de $\\ln\\left(\\dfrac34\\right)$ et de $\\ln\\sqrt5$.",
+                  "indice": "Compare chaque nombre à $1$."
+                },
+                {
+                  "text": "\\mot{comparer}{Comparer} $\\ln5$ et $\\ln\\left(2\\sqrt6\\right)$.",
+                  "indice": "Compare les carrés de $5$ et de $2\\sqrt6$."
+                }
               ]
             }
-          ]
+          ],
+          "but": "نتدرّب على تحديد إشارة $\\ln x$ ومقارنة لوغاريتمين بسرعة.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Situer chaque nombre par rapport à $1$",
+              "body": [
+                "Comme $0<\\dfrac34<1$, on obtient $\\ln\\left(\\dfrac34\\right)\\blank[t102]{<0}$.",
+                "Comme $\\sqrt5>1$, on obtient $\\ln\\sqrt5>0$."
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Comparer les deux nombres positifs",
+              "body": [
+                "On calcule $5^2=25$ et $\\left(2\\sqrt6\\right)^2=\\blank[t103]{24}$, donc $2\\sqrt6<5$.",
+                "Comme $\\ln$ est strictement croissante, l’ordre reste conservé.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\ln\\left(2\\sqrt6\\right)<\\ln5$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "t102": {
+              "mode": "choix",
+              "choix": [
+                ">0",
+                "=0"
+              ],
+              "indice": "Un nombre entre $0$ et $1$ a un logarithme négatif.",
+              "erreurs": {
+                ">0": "Pour $0<x<1$, $\\ln x$ est strictement négatif.",
+                "=0": "Seul $\\ln1$ vaut $0$."
+              }
+            }
+          }
         },
         {
           "rang": 6,
@@ -217,11 +251,18 @@
           "enonce": [
             "\\mot{determiner}{Déterminer} l’ensemble de définition de la fonction $h(x)=\\ln\\left(\\dfrac{x-4}{x+1}\\right)$."
           ],
-          "but": "ما هي قيم $x$ التي يكون من أجلها للكتابة $h(x)$ معنى؟",
+          "but": "نحدّد قيم $x$ التي تجعل ما داخل $\\ln$ موجبا قطعا والمقام غير منعدم.",
+          "prelim": {
+            "label": "Réflexe",
+            "items": [
+              "Ce qui est dans $\\ln$ est strictement positif",
+              "Dénominateur non nul"
+            ]
+          },
           "etapes": [
             {
               "q": 0,
-              "titre": "Écrire la condition",
+              "titre": "Poser la condition d’existence",
               "body": [
                 "Il faut $x\\ne-1$ et $\\dfrac{x-4}{x+1}\\blank[t9]{>0}$."
               ]
@@ -231,6 +272,7 @@
               "titre": "Étudier le signe du quotient",
               "body": [
                 "Ce quotient a le signe de $(x-4)(x+1)$ : il est strictement positif à l’\\blank[t10]{extérieur} des racines $-1$ et $4$.",
+                "Les bornes $-1$ et $4$ sont exclues car l’inégalité est stricte.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -239,7 +281,21 @@
                 }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "t9": {
+              "mode": "choix",
+              "choix": [
+                "\\ge0",
+                "\\ne0"
+              ],
+              "indice": "$\\ln0$ n’existe pas.",
+              "erreurs": {
+                "\\ge0": "L’inégalité doit être stricte : on rejette $x=4$.",
+                "\\ne0": "Il faut que le quotient soit positif, pas seulement non nul."
+              }
+            }
+          }
         },
         {
           "rang": 7,
@@ -249,18 +305,24 @@
             {
               "t": "ol",
               "items": [
-                "\\mot{determiner}{Déterminer} l’ensemble de définition $D$ de (E).",
-                "\\mot{resoudre}{Résoudre} (E)."
+                {
+                  "text": "\\mot{determiner}{Déterminer} l’ensemble de définition $D$ de (E).",
+                  "indice": "Impose $x^2-4>0$ et $3x>0$ en même temps."
+                },
+                {
+                  "text": "\\mot{resoudre}{Résoudre} (E).",
+                  "indice": "Sur $D$, retire $\\ln$ puis ne garde que les racines dans $D$."
+                }
               ]
             }
           ],
-          "but": "نحدد أولا الأعداد المسموح بها، ثم نبحث عن التي تجعل الطرفين متساويين.",
+          "but": "نحدد مجموعة التعريف أولا، ثم نحذف $\\ln$ ونحتفظ فقط بالحلول المنتمية إلى $D$.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Réunir les conditions",
+              "titre": "Réunir les conditions de domaine",
               "body": [
-                "Il faut $x^2-4>0$ et $3x>0$. Comme $x$ est positif, la première donne $x\\blank[t11]{>2}$.",
+                "Il faut $x^2-4>0$ et $3x>0$. Comme $x>0$, la première donne $x\\blank[t11]{>2}$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -271,7 +333,7 @@
             },
             {
               "q": 2,
-              "titre": "Comparer les nombres",
+              "titre": "Retirer $\\ln$ sur $D$",
               "body": [
                 {
                   "t": "calc",
@@ -284,20 +346,27 @@
                     ],
                     [
                       "\\iff",
+                      "x^2-4",
+                      "=",
+                      "3x",
+                      "$\\ln$ injective sur $D$"
+                    ],
+                    [
+                      "\\iff",
                       "x^2-3x-4",
                       "=",
-                      "0",
-                      "sur $D$"
+                      "0"
                     ]
                   ]
                 },
-                "Les racines sont $-1$ et $\\blank[t12]{4}$."
+                "Les racines de $x^2-3x-4=0$ sont $-1$ et $\\blank[t12]{4}$."
               ]
             },
             {
               "q": 2,
-              "titre": "Revenir à $D$",
+              "titre": "Filtrer par rapport à $D$",
               "body": [
+                "$-1\\notin D$ donc on rejette $-1$, tandis que $4\\in D$.",
                 {
                   "t": "figure",
                   "kind": "tikz",
@@ -322,18 +391,25 @@
           "enonce": [
             "\\mot{resoudre}{Résoudre} l’inéquation (I) : $\\ln(2x-1)\\le\\ln(x+3)$."
           ],
-          "but": "نبحث عن الأعداد $x$ من مجموعة التعريف التي تحقق المتراجحة.",
+          "but": "نحدد مجموعة التعريف ثم نقاطعها مع حلول المتراجحة بعد حذف $\\ln$.",
+          "prelim": {
+            "label": "Attention",
+            "items": [
+              "L’ensemble final est l’intersection avec $D$"
+            ]
+          },
           "etapes": [
             {
               "q": 0,
-              "titre": "Chercher $D$",
+              "titre": "Chercher le domaine $D$",
               "body": [
-                "Il faut $2x-1>0$ et $x+3>0$, donc $x>\\blank[t13]{\\dfrac12}$."
+                "Il faut $2x-1>0$ et $x+3>0$, soit $x>\\blank[t13]{\\dfrac12}$ et $x>-3$.",
+                "On garde la condition la plus forte : $D=\\left]\\dfrac12\\,;+\\infty\\right[$."
               ]
             },
             {
               "q": 0,
-              "titre": "Comparer les nombres",
+              "titre": "Retirer $\\ln$ en gardant le sens",
               "body": [
                 {
                   "t": "calc",
@@ -363,9 +439,9 @@
             },
             {
               "q": 0,
-              "titre": "Garder la partie commune",
+              "titre": "Couper avec $D$",
               "body": [
-                "On croise $x>\\dfrac12$ et $x\\le4$.",
+                "On croise $x\\in\\left]\\dfrac12\\,;+\\infty\\right[$ et $x\\le4$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -422,19 +498,7 @@
                   "text": "$\\ln\\sqrt a=\\blank[t19]{\\dfrac12}\\ln a$"
                 }
               ]
-            },
-            "La règle du produit s’étend à tout produit fini de facteurs positifs."
-          ]
-        },
-        {
-          "rang": 11,
-          "type": "cadre",
-          "title": "Démonstration : Relation du produit",
-          "titleAr": "البرهان على قاعدة الجداء",
-          "body": [
-            "Fixons $a>0$ et posons $g(x)=\\ln(ax)-\\ln x$ pour $x>0$.",
-            "On dérive : $g^{\\prime}(x)=\\dfrac a{ax}-\\dfrac1x=\\blank[t20]{0}$. La fonction $g$ est donc constante sur $\\left]0\\,;+\\infty\\right[$.",
-            "Ainsi $g(b)=g(1)$, c’est-à-dire $\\ln(ab)-\\ln b=\\blank[t21]{\\ln a}$."
+            }
           ]
         },
         {
@@ -477,32 +541,30 @@
           ]
         },
         {
-          "rang": 56,
-          "type": "cadre",
-          "title": "Cela permet de",
-          "titleAr": "فائدة هذه القواعد",
-          "body": [
-            "Rassembler une somme de logarithmes en un seul avant de résoudre, ou séparer un quotient avant de dériver."
-          ]
-        },
-        {
           "rang": 14,
           "type": "application",
           "enonce": [
             "\\mot{ecrire}{Écrire} en fonction de $\\ln2$ et $\\ln3$ : $A=\\ln72$ et $B=\\ln\\left(\\dfrac{\\sqrt2}{27}\\right)$."
           ],
-          "but": "نفكك كل عدد إلى جداء قوى للعددين $2$ و $3$.",
+          "but": "نفكك كل عدد إلى جداء قوى للعددين $2$ و $3$ ثم نطبّق قواعد الحساب.",
+          "prelim": {
+            "label": "Piste",
+            "items": [
+              "$72=8\\times9$",
+              "$\\sqrt2=2^{1/2}$"
+            ]
+          },
           "etapes": [
             {
               "q": 0,
-              "titre": "Décomposer en puissances",
+              "titre": "Décomposer en facteurs premiers",
               "body": [
                 "$72=2^3\\times3^2$ et $27=3^{\\blank[t24]{3}}$."
               ]
             },
             {
               "q": 0,
-              "titre": "Appliquer les règles",
+              "titre": "Transformer produits, quotients et puissances",
               "body": [
                 {
                   "t": "calc",
@@ -511,11 +573,25 @@
                       "",
                       "A",
                       "=",
+                      "\\ln(2^3)+\\ln(3^2)",
+                      "produit $\\to$ somme"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
                       "3\\ln2+\\blank[t25]{2\\ln3}"
                     ],
                     [
                       "",
                       "B",
+                      "=",
+                      "\\ln\\sqrt2-\\ln(3^3)",
+                      "quotient $\\to$ différence"
+                    ],
+                    [
+                      "",
+                      "",
                       "=",
                       "\\blank[t26]{\\dfrac12\\ln2}-3\\ln3"
                     ]
@@ -531,7 +607,7 @@
           "enonce": [
             "Soient $a>0$ et $b>0$. \\mot{simplifierv}{Simplifier} $X=\\ln(ab^2)+\\ln\\left(\\dfrac a{\\sqrt b}\\right)-\\ln\\sqrt{ab^3}$."
           ],
-          "but": "نريد كتابة $X$ باستعمال $\\ln a$ و $\\ln b$ فقط.",
+          "but": "نفكك كل لوغاريتم بدلالة $\\ln a$ و $\\ln b$ ثم نجمع الحدود المتشابهة.",
           "etapes": [
             {
               "q": 0,
@@ -556,7 +632,8 @@
                       "",
                       "\\ln\\sqrt{ab^3}",
                       "=",
-                      "\\dfrac12\\ln a+\\blank[t28]{\\dfrac32\\ln b}"
+                      "\\dfrac12\\ln a+\\blank[t28]{\\dfrac32\\ln b}",
+                      "$\\sqrt{u}=u^{1/2}$"
                     ]
                   ]
                 }
@@ -564,9 +641,9 @@
             },
             {
               "q": 0,
-              "titre": "Regrouper",
+              "titre": "Regrouper les coefficients",
               "body": [
-                "Les termes en $\\ln b$ s’annulent : $2-\\dfrac12-\\dfrac32=0$.",
+                "Pour $\\ln a$ : $1+1-\\dfrac12=\\dfrac32$. Pour $\\ln b$ : $2-\\dfrac12-\\dfrac32=0$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -578,6 +655,69 @@
           ]
         },
         {
+          "rang": 65,
+          "type": "application",
+          "enonce": [
+            "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ les deux équations :",
+            {
+              "t": "ol",
+              "items": [
+                {
+                  "text": "$(E_1)\\ :\\ \\ln(x^2)=2\\ln3$ ;",
+                  "indice": "Écris $\\ln(x^2)=2\\ln|x|$ pour ne perdre aucune solution négative."
+                },
+                {
+                  "text": "$(E_2)\\ :\\ 2\\ln x=2\\ln3$.",
+                  "indice": "Vérifie d’abord le domaine de $(E_2)$."
+                }
+              ]
+            }
+          ],
+          "but": "نفرّق بدقة بين $\\ln(x^2)$ المعرّفة على $\\mathbb R^*$ و $2\\ln x$ المعرّفة فقط لـ $x>0$.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Résoudre $(E_1)$ sur $\\mathbb R^*$",
+              "body": [
+                "Pour $x\\ne0$, $\\ln(x^2)=2\\ln3\\iff\\ln|x|=\\ln3\\iff|x|=\\blank[t104]{3}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S_1=\\{-3\\,;3\\}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Résoudre $(E_2)$ sur $\\left]0\\,;+\\infty\\right[$",
+              "body": [
+                "Ici, $x$ doit être strictement positif : seul $3$ convient.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$S_2=\\blank[t105]{\\{3\\}}$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "t105": {
+              "mode": "choix",
+              "choix": [
+                "\\{-3\\,;3\\}",
+                "\\emptyset"
+              ],
+              "indice": "Peut-on remplacer $x$ par $-3$ dans $2\\ln x$ ?",
+              "erreurs": {
+                "\\{-3\\,;3\\}": "Non : $\\ln(-3)$ n’existe pas dans $(E_2)$ !",
+                "\\emptyset": "Le nombre $3$ est bien positif et vérifie $2\\ln3=2\\ln3$."
+              }
+            }
+          }
+        },
+        {
           "rang": 16,
           "type": "application",
           "enonce": [
@@ -585,12 +725,18 @@
             {
               "t": "ol",
               "items": [
-                "\\mot{determiner}{Déterminer} l’ensemble de définition $D$ de (E).",
-                "\\mot{resoudre}{Résoudre} (E)."
+                {
+                  "text": "\\mot{determiner}{Déterminer} l’ensemble de définition $D$ de (E).",
+                  "indice": "Impose $2x-1>0$ et $x-4>0$."
+                },
+                {
+                  "text": "\\mot{resoudre}{Résoudre} (E).",
+                  "indice": "Regroupe la somme en un seul $\\ln$ avant de le retirer."
+                }
               ]
             }
           ],
-          "but": "نجمع اللوغاريتمين في واحد، دون أن ننسى مجموعة التعريف.",
+          "but": "نجمع اللوغاريتمين في واحد، دون أن ننسى التحقق من مجموعة التعريف.",
           "etapes": [
             {
               "q": 1,
@@ -607,7 +753,7 @@
             },
             {
               "q": 2,
-              "titre": "Écrire un seul logarithme",
+              "titre": "Regrouper en un seul logarithme",
               "body": [
                 "Pour $x\\in D$ :",
                 {
@@ -622,9 +768,9 @@
                     ],
                     [
                       "\\iff",
-                      "2x^2-9x",
+                      "2x^2-9x+4",
                       "=",
-                      "0"
+                      "4"
                     ],
                     [
                       "\\iff",
@@ -638,9 +784,9 @@
             },
             {
               "q": 2,
-              "titre": "Revenir à $D$",
+              "titre": "Filtrer par rapport à $D$",
               "body": [
-                "On trouve $0$ et $\\dfrac92$. On rejette \\blank[t31]{$0$}.",
+                "On trouve $0$ et $\\dfrac92=4{,}5$. On rejette \\blank[t31]{$0$} qui n’est pas dans $D$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -731,31 +877,6 @@
           ]
         },
         {
-          "rang": 21,
-          "type": "cadre",
-          "title": "Méthode : Poser $X=\\ln x$",
-          "titleAr": "طريقة : وضع $X=\\ln x$",
-          "body": [
-            {
-              "t": "ol",
-              "items": [
-                "Poser $X=\\ln x$, avec la condition $x>0$.",
-                "Résoudre l’équation ou l’inéquation en $X$.",
-                "Revenir à $x=\\blank[t38]{e^X}$."
-              ]
-            }
-          ]
-        },
-        {
-          "rang": 57,
-          "type": "cadre",
-          "title": "Cela permet de",
-          "titleAr": "فائدة هذا التغيير",
-          "body": [
-            "Ramener une équation du second degré ou un système en $\\ln x$ à un calcul algébrique ordinaire."
-          ]
-        },
-        {
           "rang": 22,
           "type": "application",
           "enonce": [
@@ -763,18 +884,49 @@
             {
               "t": "ol",
               "items": [
-                "l’équation $\\ln(2x-1)=1$ ;",
-                "l’inéquation $\\ln(x-3)\\le2$."
+                {
+                  "text": "l’équation $\\ln(2x-1)=1$ ;",
+                  "indice": "Écris $1=\\ln e$ puis compare."
+                },
+                {
+                  "text": "l’inéquation $\\ln(x-3)\\le2$.",
+                  "indice": "Encadre $x-3$ entre $0$ et $e^2$."
+                }
               ]
             }
           ],
-          "but": "نكتب كل عدد على شكل لوغاريتم، أو نستعمل العدد $e$.",
+          "but": "نحوّل العدد إلى لوغاريتم باستعمال $e$، دون نسيان شرط الوجود $>0$.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Utiliser le nombre $e$",
+              "titre": "Passer par $1=\\ln e$",
               "body": [
-                "Il faut $x>\\dfrac12$. Alors $2x-1=\\blank[t39]{e}$, soit $x=\\dfrac{e+1}2$, qui convient.",
+                "Il faut $2x-1>0$, soit $x>\\dfrac12$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\ln(2x-1)",
+                      "=",
+                      "1"
+                    ],
+                    [
+                      "\\iff",
+                      "2x-1",
+                      "=",
+                      "\\blank[t39]{e}",
+                      "car $\\ln e=1$"
+                    ],
+                    [
+                      "\\iff",
+                      "x",
+                      "=",
+                      "\\dfrac{e+1}2",
+                      "$>\\frac12$"
+                    ]
+                  ]
+                },
                 {
                   "t": "resultat",
                   "parts": [
@@ -796,6 +948,12 @@
                       "\\iff",
                       "\\blank[t40]{0<x-3\\le e^2}",
                       "ne pas oublier $>0$"
+                    ],
+                    [
+                      "",
+                      "",
+                      "\\iff",
+                      "3<x\\le3+e^2"
                     ]
                   ]
                 },
@@ -807,7 +965,21 @@
                 }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "t40": {
+              "mode": "choix",
+              "choix": [
+                "x-3\\le e^2",
+                "0\\le x-3\\le e^2"
+              ],
+              "indice": "Le nombre $x-3$ doit rester strictement positif.",
+              "erreurs": {
+                "x-3\\le e^2": "Attention : tu as oublié la borne $x-3>0$ !",
+                "0\\le x-3\\le e^2": "L’inégalité à gauche est stricte car $\\ln0$ n’existe pas."
+              }
+            }
+          }
         },
         {
           "rang": 23,
@@ -817,25 +989,38 @@
             {
               "t": "ol",
               "items": [
-                "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ l’équation $3X^2+2X-1=0$.",
-                "\\mot{deduire}{En déduire} les solutions de (E)."
+                {
+                  "text": "\\mot{resoudre}{Résoudre} dans $\\mathbb R$ l’équation $3X^2+2X-1=0$.",
+                  "indice": "Calcule le discriminant $\\Delta=b^2-4ac$."
+                },
+                {
+                  "text": "\\mot{deduire}{En déduire} les solutions de (E).",
+                  "indice": "Remplace $X$ par $\\ln x$, puis écris $x=e^X$."
+                }
               ]
             }
           ],
-          "but": "المعادلة تخفي معادلة من الدرجة الثانية. نحلها أولا، ثم نرجع إلى $x$.",
+          "but": "نضع $X=\\ln x$ لنحل معادلة من الدرجة الثانية، ثم نعود إلى $x=e^X$.",
+          "prelim": {
+            "label": "Changement de variable",
+            "items": [
+              "Poser $X=\\ln x$ avec $x>0$"
+            ]
+          },
           "etapes": [
             {
               "q": 1,
-              "titre": "Calculer le discriminant",
+              "titre": "Résoudre le trinôme en $X$",
               "body": [
-                "$\\Delta=4+12=\\blank[t41]{16}$, donc $X=-1$ ou $X=\\blank[t42]{\\dfrac13}$."
+                "$\\Delta=2^2-4(3)(-1)=\\blank[t41]{16}=4^2$.",
+                "Les racines sont $X_1=\\dfrac{-2-4}6=-1$ et $X_2=\\dfrac{-2+4}6=\\blank[t42]{\\dfrac13}$."
               ]
             },
             {
               "q": 2,
-              "titre": "Revenir à $x$",
+              "titre": "Revenir à $x=e^X$",
               "body": [
-                "$\\ln x=-1$ donne $x=\\blank[t43]{e^{-1}}$. $\\ln x=\\dfrac13$ donne $x=e^{\\frac13}$.",
+                "$\\ln x=-1\\iff x=\\blank[t43]{e^{-1}}$ et $\\ln x=\\dfrac13\\iff x=e^{\\frac13}$. Les deux valeurs sont strictement positives.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -854,18 +1039,25 @@
             {
               "t": "ol",
               "items": [
-                "\\mot{etudiersigne}{Étudier le signe} de $-X^2-X+6$.",
-                "\\mot{deduire}{En déduire} les solutions de (I)."
+                {
+                  "text": "\\mot{etudiersigne}{Étudier le signe} de $-X^2-X+6$.",
+                  "indice": "Le coefficient de $X^2$ est négatif : signe positif entre les racines."
+                },
+                {
+                  "text": "\\mot{deduire}{En déduire} les solutions de (I).",
+                  "indice": "Applique la croissance de $\\ln$ à $-3\\le\\ln x\\le2$."
+                }
               ]
             }
           ],
-          "but": "المتراجحة تخفي ثلاثية حدود. ندرس إشارتها، ثم نرجع إلى $x$.",
+          "but": "ندرس إشارة ثلاثية الحدود بوضع $X=\\ln x$ ثم نستنتج مجال $x$.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Chercher les racines",
+              "titre": "Trouver les racines et le signe",
               "body": [
-                "Les racines sont $-3$ et $2$. Le trinôme est positif ou nul \\blank[t44]{entre} ses racines."
+                "$\\Delta=1+24=25$, donc les racines sont $-3$ et $2$.",
+                "Comme $a=-1<0$, le trinôme est positif ou nul \\blank[t44]{entre} ses racines : $-3\\le X\\le2$."
               ]
             },
             {
@@ -887,7 +1079,8 @@
                       "",
                       "-3\\le\\ln x\\le2",
                       "\\iff",
-                      "\\blank[t45]{e^{-3}\\le x\\le e^2}"
+                      "\\blank[t45]{e^{-3}\\le x\\le e^2}",
+                      "$e^{-3}>0$"
                     ]
                   ]
                 },
@@ -907,7 +1100,7 @@
           "enonce": [
             "\\mot{resoudre}{Résoudre} le système (S) : $\\begin{cases}4\\ln x-3\\ln y=10\\\\2\\ln x+5\\ln y=-8\\end{cases}$"
           ],
-          "but": "نحل نظمة بسيطة بمجهولين $X$ و $Y$، ثم نرجع إلى $x$ و $y$.",
+          "but": "نضع $X=\\ln x$ و $Y=\\ln y$ لحل نظمة خطية، ثم نعود إلى $x$ و $y$.",
           "etapes": [
             {
               "q": 0,
@@ -918,15 +1111,17 @@
             },
             {
               "q": 0,
-              "titre": "Éliminer $X$",
+              "titre": "Éliminer $X$ par combinaison",
               "body": [
-                "La première ligne moins deux fois la seconde donne $-13Y=\\blank[t46]{26}$. Donc $Y=-2$ et $X=\\blank[t47]{1}$."
+                "On calcule $L_1-2L_2$ : $-13Y=\\blank[t46]{26}$, donc $Y=-2$.",
+                "En remplaçant dans $2X+5(-2)=-8$, on trouve $2X=2$, soit $X=\\blank[t47]{1}$."
               ]
             },
             {
               "q": 0,
-              "titre": "Revenir à $x$ et $y$",
+              "titre": "Revenir au couple $(x\\,;y)$",
               "body": [
+                "$\\ln x=1\\iff x=e$ et $\\ln y=-2\\iff y=e^{-2}$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -993,8 +1188,8 @@
               ],
               "indice": "À l’infini, toute puissance $x^n$ grandit bien plus vite que $\\ln x$.",
               "erreurs": {
-                "1": "$\\ln x$ et $x^n$ ne grandissent pas à la même vitesse.",
-                "+\\infty": "C’est $x^n$ qui grandit le plus vite : le quotient tend vers $0$."
+                "+\\infty": "C’est $x^n$ qui grandit le plus vite : le quotient tend vers $0$.",
+                "1": "$\\ln x$ et $x^n$ ne grandissent pas à la même vitesse."
               }
             }
           }
@@ -1014,62 +1209,61 @@
           ]
         },
         {
-          "rang": 58,
-          "type": "cadre",
-          "title": "Méthode : Choisir le bon geste face à une limite",
-          "titleAr": "جدول : اختيار التقنية المناسبة للنهاية",
-          "body": [
-            "Devant une \\terme{indeterminee}{forme indéterminée}, on vise l’une des limites usuelles du cours :",
-            {
-              "t": "table",
-              "label": "Stratégies de calcul de limites avec ln",
-              "cols": [
-                30,
-                35,
-                35
-              ],
-              "head": [
-                "Je vois",
-                "Je pense à",
-                "Limite utilisée"
-              ],
-              "rows": [
-                [
-                  "$x-\\ln x$ en $+\\infty$",
-                  "Mettre $x$ en facteur",
-                  "$\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{\\ln x}{x}=0$"
-                ],
-                [
-                  "$\\dfrac{(\\ln x)^2}{x}$ en $+\\infty$",
-                  "Poser $X=\\sqrt x$",
-                  "$\\displaystyle\\lim_{X\\to+\\infty}\\dfrac{\\ln X}{X}=0$"
-                ],
-                [
-                  "$x\\ln(1+u)$ avec $u\\to0$",
-                  "Faire apparaître $\\dfrac{\\ln(1+u)}{u}$",
-                  "$\\displaystyle\\lim_{u\\to0}\\dfrac{\\ln(1+u)}{u}=1$"
-                ],
-                [
-                  "$x^n\\ln x$ en $0^+$",
-                  "Appliquer la limite usuelle",
-                  "$\\displaystyle\\lim_{x\\to0^+}x^n\\ln x=0$"
-                ]
-              ]
-            }
-          ]
-        },
-        {
-          "rang": 30,
-          "type": "cadre",
-          "title": "Méthode : Lever une indétermination",
-          "titleAr": "طريقة : رفع شكل غير محدد",
-          "body": [
+          "rang": 66,
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} directement :",
             {
               "t": "ol",
               "items": [
-                "Nommer la forme : $\\dfrac\\infty\\infty$, $\\infty-\\infty$, $0\\times\\infty$ ou $\\dfrac00$.",
-                "Mettre en facteur le terme \\blank[t54]{le plus fort}, ou changer de variable.",
-                "Faire apparaître une limite du cours."
+                {
+                  "text": "$\\displaystyle\\lim_{x\\to0^+}(x^2\\ln x-3)$ ;",
+                  "indice": "Utilise directement $\\displaystyle\\lim_{x\\to0^+}x^n\\ln x=0$ avec $n=2$."
+                },
+                {
+                  "text": "$\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{\\ln x+5}{x^2}$.",
+                  "indice": "Sépare la fraction en deux quotients."
+                }
+              ]
+            }
+          ],
+          "but": "نطبّق النهايات الاعتيادية مباشرة قبل الانتقال إلى الأشكال غير المحددة.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Reconnaître $x^2\\ln x$ en $0^+$",
+              "body": [
+                "D’après les limites usuelles, $\\displaystyle\\lim_{x\\to0^+}x^2\\ln x=\\blank[t106]{0}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\displaystyle\\lim_{x\\to0^+}(x^2\\ln x-3)=-3$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Couper la fraction",
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "\\dfrac{\\ln x+5}{x^2}",
+                      "=",
+                      "\\dfrac{\\ln x}{x^2}+\\dfrac5{x^2}",
+                      "chaque terme $\\to0$"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{\\ln x+5}{x^2}=\\blank[t107]{0}$"
+                  ]
+                }
               ]
             }
           ]
@@ -1082,18 +1276,25 @@
             {
               "t": "ol",
               "items": [
-                "$\\displaystyle\\lim_{x\\to+\\infty}(x-\\ln x)$ ;",
-                "$\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{2\\ln x-x}{\\ln x+2x}$."
+                {
+                  "text": "$\\displaystyle\\lim_{x\\to+\\infty}(x-\\ln x)$ ;",
+                  "indice": "Mets $x$ en facteur pour faire apparaître $\\frac{\\ln x}{x}$."
+                },
+                {
+                  "text": "$\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{2\\ln x-x}{\\ln x+2x}$.",
+                  "indice": "Mets $x$ en facteur au numérateur et au dénominateur."
+                }
               ]
             }
           ],
-          "but": "نضع الحد الأقوى في العامل.",
+          "but": "نرفع الشكل غير المحدد بتعميل الحد الأقوى $x$.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Mettre $x$ en facteur",
+              "titre": "Factoriser par $x$",
               "body": [
-                "$x-\\ln x=x\\left(1-\\blank[t55]{\\dfrac{\\ln x}x}\\right)$, et la parenthèse tend vers $1$.",
+                "On a une \\terme{indeterminee}{forme indéterminée} $\\infty-\\infty$.",
+                "$x-\\ln x=x\\left(1-\\blank[t55]{\\dfrac{\\ln x}x}\\right)$. La parenthèse tend vers $1$ et $x\\to+\\infty$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1104,7 +1305,7 @@
             },
             {
               "q": 2,
-              "titre": "Mettre $x$ en facteur en haut et en bas",
+              "titre": "Diviser en haut et en bas par $x$",
               "body": [
                 {
                   "t": "calc",
@@ -1114,11 +1315,11 @@
                       "\\dfrac{2\\ln x-x}{\\ln x+2x}",
                       "=",
                       "\\dfrac{2\\,\\frac{\\ln x}x-1}{\\frac{\\ln x}x+2}",
-                      "on divise par $x$"
+                      "$\\frac{\\ln x}x\\to0$"
                     ]
                   ]
                 },
-                "$\\dfrac{\\ln x}x$ tend vers $0$ : la limite est donc le quotient de $-1$ par $2$.",
+                "Le numérateur tend vers $-1$ et le dénominateur vers $2$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1135,13 +1336,19 @@
           "enonce": [
             "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{(\\ln x)^2}x$."
           ],
-          "but": "من يكبر أسرع: مربع $\\ln x$ أم $x$؟",
+          "but": "نُظهر المربع $\\left(\\dfrac{\\ln X}{X}\\right)^2$ بوضع $X=\\sqrt x$.",
+          "prelim": {
+            "label": "Astuce",
+            "items": [
+              "Écrire $x=(\\sqrt x)^2$ et $\\ln x=2\\ln\\sqrt x$"
+            ]
+          },
           "etapes": [
             {
               "q": 0,
               "titre": "Faire apparaître un carré",
               "body": [
-                "On écrit $x=(\\sqrt x)^2$ :",
+                "Pour $x>0$, on écrit $x=(\\sqrt x)^2$ :",
                 {
                   "t": "calc",
                   "rows": [
@@ -1163,9 +1370,9 @@
             },
             {
               "q": 0,
-              "titre": "Conclure avec $X=\\sqrt x$",
+              "titre": "Poser $X=\\sqrt x$ et conclure",
               "body": [
-                "Quand $x\\to+\\infty$, $X\\to\\blank[t58]{+\\infty}$ et $\\dfrac{\\ln X}X\\to0$.",
+                "Quand $x\\to+\\infty$, $X\\to\\blank[t58]{+\\infty}$ et $\\dfrac{\\ln X}X\\to0$, donc $4\\left(\\dfrac{\\ln X}X\\right)^2\\to0$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1184,12 +1391,18 @@
             {
               "t": "ol",
               "items": [
-                "$\\displaystyle\\lim_{x\\to+\\infty}x\\ln\\left(1+\\dfrac7x\\right)$ ;",
-                "$\\displaystyle\\lim_{x\\to0}\\dfrac{\\ln(\\cos x)}{x^2}$."
+                {
+                  "text": "$\\displaystyle\\lim_{x\\to+\\infty}x\\ln\\left(1+\\dfrac7x\\right)$ ;",
+                  "indice": "Pose $t=\\dfrac7x$, qui tend vers $0^+$."
+                },
+                {
+                  "text": "$\\displaystyle\\lim_{x\\to0}\\dfrac{\\ln(\\cos x)}{x^2}$.",
+                  "indice": "Écris $\\cos x=1+(\\cos x-1)$ et pose $t=\\cos x-1$."
+                }
               ]
             }
           ],
-          "but": "نظهر النهاية المرجعية $\\dfrac{\\ln(1+t)}t$.",
+          "but": "نُظهر النهاية المرجعية $\\dfrac{\\ln(1+t)}t$ عند $0$ بتغيير متغير مناسب.",
           "etapes": [
             {
               "q": 1,
@@ -1203,7 +1416,8 @@
                       "",
                       "x\\ln\\left(1+\\dfrac7x\\right)",
                       "=",
-                      "7\\times\\blank[t59]{\\dfrac{\\ln(1+t)}t}"
+                      "7\\times\\blank[t59]{\\dfrac{\\ln(1+t)}t}",
+                      "tend vers $7\\times1$"
                     ]
                   ]
                 },
@@ -1254,7 +1468,7 @@
           "rang": 34,
           "type": "idee",
           "body": [
-            "$\\ln$ a pour dérivée $\\dfrac1x$. Que devient cette dérivée quand on remplace $x$ par $2x$, ou plus généralement par une fonction $u(x)$ ?"
+            "$\\ln$ a pour dérivée $\\dfrac1x$. Que devient cette dérivée quand on compose $\\ln$ avec une fonction $u(x)$ ?"
           ]
         },
         {
@@ -1287,15 +1501,6 @@
           }
         },
         {
-          "rang": 36,
-          "type": "cadre",
-          "title": "Démonstration : Cas $u<0$",
-          "titleAr": "برهان الحالة $u<0$",
-          "body": [
-            "Si $u<0$, alors $\\ln|u|=\\ln(-u)$, et $\\dfrac{(-u)^{\\prime}}{-u}=\\dfrac{-u^{\\prime}}{\\blank[t62]{-u}}=\\dfrac{u^{\\prime}}u$."
-          ]
-        },
-        {
           "rang": 59,
           "type": "idee",
           "title": "Propriété : Concavité et inégalité $\\ln x \\le x - 1$",
@@ -1325,28 +1530,52 @@
           }
         },
         {
-          "rang": 37,
-          "type": "cadre",
-          "title": "Méthode : Démontrer une inégalité",
-          "titleAr": "طريقة : البرهنة على متفاوتة",
-          "body": [
+          "rang": 67,
+          "type": "application",
+          "enonce": [
+            "\\mot{calculer}{Calculer} la dérivée de chaque fonction :",
             {
               "t": "ol",
               "items": [
-                "Poser $h(x)=f(x)-g(x)$.",
-                "Dresser le tableau de variations de $h$.",
-                "Lire le \\blank[t63]{signe} de $h$ à partir de son extremum."
+                {
+                  "text": "$f_1(x)=\\ln(3x^2+1)$ sur $\\mathbb R$ ;",
+                  "indice": "Pose $u(x)=3x^2+1$ puis calcule $\\dfrac{u^{\\prime}}{u}$."
+                },
+                {
+                  "text": "$f_2(x)=\\ln|2-5x|$ sur $\\left]\\dfrac25\\,;+\\infty\\right[$.",
+                  "indice": "La formule $\\dfrac{u^{\\prime}}{u}$ reste la même même si $2-5x<0$."
+                }
               ]
             }
-          ]
-        },
-        {
-          "rang": 60,
-          "type": "cadre",
-          "title": "Cela permet de",
-          "titleAr": "فائدة هذه الخاصيات",
-          "body": [
-            "Dériver un logarithme de fraction en deux lignes et encadrer $\\ln x$ lors d’une étude complète."
+          ],
+          "but": "نكتسب سرعة في تطبيق صيغة المشتقة اللوغاريتمية $\\dfrac{u^{\\prime}}{u}$.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Identifier $u$ et $u^{\\prime}$",
+              "body": [
+                "Avec $u(x)=3x^2+1>0$, on a $u^{\\prime}(x)=\\blank[t108]{6x}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f_1^{\\prime}(x)=\\dfrac{6x}{3x^2+1}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Appliquer $\\dfrac{u^{\\prime}}{u}$ malgré la valeur absolue",
+              "body": [
+                "Avec $u(x)=2-5x\\ne0$, on a $u^{\\prime}(x)=\\blank[t109]{-5}$ : la valeur absolue disparaît dans la dérivée.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$f_2^{\\prime}(x)=\\dfrac{-5}{2-5x}=\\dfrac{5}{5x-2}$"
+                  ]
+                }
+              ]
+            }
           ]
         },
         {
@@ -1357,16 +1586,22 @@
             {
               "t": "ol",
               "items": [
-                "$g(x)=\\ln\\left|\\dfrac{x-2}{x+1}\\right|$",
-                "$f(x)=\\ln\\left(x+\\sqrt{x^2+1}\\right)$"
+                {
+                  "text": "$g(x)=\\ln\\left|\\dfrac{x-2}{x+1}\\right|$ ;",
+                  "indice": "Sépare le quotient en une différence de deux $\\ln$ avant de dériver."
+                },
+                {
+                  "text": "$f(x)=\\ln\\left(x+\\sqrt{x^2+1}\\right)$.",
+                  "indice": "Dérive $u(x)=x+\\sqrt{x^2+1}$ puis réduis au même dénominateur."
+                }
               ]
             }
           ],
-          "but": "نستعمل الصيغة $\\dfrac{u^{\\prime}}u$، بعد تبسيط الكتابة.",
+          "but": "نبسّط الكتابة قبل الاشتقاق عندما يسهل ذلك الحساب، ثم نطبّق $\\dfrac{u^{\\prime}}u$.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Séparer le quotient, puis dériver",
+              "titre": "Éclater le quotient avant de dériver",
               "body": [
                 "$g(x)=\\ln|x-2|\\blank[t64]{-}\\ln|x+1|$, donc :",
                 {
@@ -1376,7 +1611,8 @@
                       "",
                       "g^{\\prime}(x)",
                       "=",
-                      "\\dfrac1{x-2}-\\dfrac1{x+1}"
+                      "\\dfrac1{x-2}-\\dfrac1{x+1}",
+                      "bien plus rapide !"
                     ]
                   ]
                 },
@@ -1390,9 +1626,8 @@
             },
             {
               "q": 2,
-              "titre": "Dériver ce qui est dans $\\ln$",
+              "titre": "Dériver $u(x)=x+\\sqrt{x^2+1}$",
               "body": [
-                "Pour $u(x)=x+\\sqrt{x^2+1}$ :",
                 {
                   "t": "calc",
                   "rows": [
@@ -1406,11 +1641,12 @@
                       "",
                       "",
                       "=",
-                      "\\dfrac{\\sqrt{x^2+1}+x}{\\sqrt{x^2+1}}"
+                      "\\dfrac{\\sqrt{x^2+1}+x}{\\sqrt{x^2+1}}",
+                      "le numérateur vaut $u(x)$"
                     ]
                   ]
                 },
-                "Le numérateur est égal à $u(x)$ : il se simplifie.",
+                "En divisant $u^{\\prime}(x)$ par $u(x)$, le facteur $x+\\sqrt{x^2+1}$ se simplifie.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1429,23 +1665,29 @@
             {
               "t": "ol",
               "items": [
-                "\\mot{etudiervar}{Étudier les variations} de $h$.",
-                "\\mot{deduire}{En déduire} que $\\ln x\\le x-1$ pour tout $x>0$."
+                {
+                  "text": "\\mot{etudiervar}{Étudier les variations} de $h$.",
+                  "indice": "Calcule $h^{\\prime}(x)$ et mets au même dénominateur $x$."
+                },
+                {
+                  "text": "\\mot{deduire}{En déduire} que $\\ln x\\le x-1$ pour tout $x>0$.",
+                  "indice": "Utilise le maximum de $h$ lu dans le tableau."
+                }
               ]
             }
           ],
-          "but": "ندرس أين تزيد $h$ وأين تنقص، ثم نستخرج متفاوتة.",
+          "but": "نبرهن على المتفاوتة الشهيرة $\\ln x\\le x-1$ بدراسة دالة مساعدة وإيجاد قيمتها القصوى.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Dériver",
+              "titre": "Dériver et étudier le signe",
               "body": [
-                "$h^{\\prime}(x)=-1+\\dfrac1x=\\blank[t67]{\\dfrac{1-x}x}$ : cette dérivée a le signe de $1-x$."
+                "$h^{\\prime}(x)=-1+\\dfrac1x=\\blank[t67]{\\dfrac{1-x}x}$. Comme $x>0$, $h^{\\prime}(x)$ a le signe de $1-x$."
               ]
             },
             {
               "q": 1,
-              "titre": "Dresser le tableau",
+              "titre": "Dresser le tableau de variations",
               "body": [
                 {
                   "t": "tkz",
@@ -1455,9 +1697,9 @@
             },
             {
               "q": 2,
-              "titre": "Lire le maximum",
+              "titre": "Lire le maximum et conclure",
               "body": [
-                "Le maximum de $h$ vaut \\blank[t68]{$0$}, atteint en $1$.",
+                "Le maximum de $h$ vaut \\blank[t68]{$0$}, atteint en $x=1$.",
                 "Pour tout $x>0$, $h(x)\\blank[t69]{\\le}0$, c’est-à-dire $\\ln x\\le x-1$.",
                 {
                   "t": "figure",
@@ -1480,13 +1722,22 @@
             {
               "t": "ol",
               "items": [
-                "\\mot{calculer}{Calculer} $f^{\\prime}(x)$ et $f^{\\prime\\prime}(x)$.",
-                "\\mot{montrer}{Montrer que} $f^{\\prime}(x)=0$ a une seule solution $\\alpha$, avec $0<\\alpha<1$.",
-                "\\mot{dresser}{Dresser} le tableau de variations de $f$."
+                {
+                  "text": "\\mot{calculer}{Calculer} $f^{\\prime}(x)$ et $f^{\\prime\\prime}(x)$.",
+                  "indice": "Dérive le produit $x\\ln(1+x)$ avec $(uv)^{\\prime}=u^{\\prime}v+uv^{\\prime}$."
+                },
+                {
+                  "text": "\\mot{montrer}{Montrer que} $f^{\\prime}(x)=0$ a une seule solution $\\alpha$, avec $0<\\alpha<1$.",
+                  "indice": "Utilise le signe de $f^{\\prime\\prime}$ puis les valeurs $f^{\\prime}(0)$ et $f^{\\prime}(1)$."
+                },
+                {
+                  "text": "\\mot{dresser}{Dresser} le tableau de variations de $f$.",
+                  "indice": "$f^{\\prime}$ est croissante et s’annule en $\\alpha$ : déduis son signe."
+                }
               ]
             }
           ],
-          "but": "إشارة المشتقة لا تظهر مباشرة، فندرس المشتقة نفسها أولا.",
+          "but": "نموذج كلاسيكي في البكالوريا : ندرس المشتقة $f^{\\prime}$ باستعمال $f^{\\prime\\prime}$ ومبرهنة القيم الوسيطية.",
           "etapes": [
             {
               "q": 1,
@@ -1505,7 +1756,8 @@
                       "",
                       "f^{\\prime\\prime}(x)",
                       "=",
-                      "\\dfrac1{1+x}+\\dfrac1{(1+x)^2}"
+                      "\\dfrac1{1+x}+\\dfrac1{(1+x)^2}",
+                      "$>0$ sur $]-1\\,;+\\infty[$"
                     ]
                   ]
                 }
@@ -1513,21 +1765,21 @@
             },
             {
               "q": 2,
-              "titre": "Montrer que la solution est unique",
+              "titre": "Montrer l’unicité de $\\alpha$",
               "body": [
                 "$f^{\\prime\\prime}(x)>0$ : $f^{\\prime}$ est continue et strictement \\blank[t71]{croissante}, de $-\\infty$ à $+\\infty$. Elle s’annule une seule fois, en $\\alpha$."
               ]
             },
             {
               "q": 2,
-              "titre": "Encadrer $\\alpha$",
+              "titre": "Encadrer $\\alpha$ entre $0$ et $1$",
               "body": [
-                "$f^{\\prime}(0)=\\blank[t72]{-1}$ et $f^{\\prime}(1)=\\ln2-\\dfrac12\\approx0{,}19$ sont de signes contraires : $0<\\alpha<1$."
+                "$f^{\\prime}(0)=\\blank[t72]{-1}<0$ et $f^{\\prime}(1)=\\ln2-\\dfrac12\\approx0{,}19>0$ : donc $0<\\alpha<1$."
               ]
             },
             {
               "q": 3,
-              "titre": "Dresser le tableau",
+              "titre": "Dresser le tableau de variations",
               "body": [
                 "$f^{\\prime}$ est croissante et nulle en $\\alpha$ : elle est \\blank[t73]{négative} avant $\\alpha$, positive après.",
                 {
@@ -1591,66 +1843,6 @@
           }
         },
         {
-          "rang": 61,
-          "type": "cadre",
-          "title": "Méthode : Reconnaître une forme $\\dfrac{u^{\\prime}}u$",
-          "titleAr": "جدول : التعرّف على الصيغة $\\dfrac{u^{\\prime}}u$",
-          "body": [
-            {
-              "t": "table",
-              "label": "Primitives usuelles donnant un logarithme",
-              "cols": [
-                32,
-                30,
-                38
-              ],
-              "head": [
-                "Fonction $f(x)$",
-                "Choix de $u(x)$",
-                "Une primitive"
-              ],
-              "rows": [
-                [
-                  "$\\dfrac{1}{ax+b}$ ($a\\ne0$)",
-                  "$ax+b$",
-                  "$\\dfrac{1}{a}\\ln|ax+b|$"
-                ],
-                [
-                  "$\\dfrac{x}{x^2+c}$",
-                  "$x^2+c$",
-                  "$\\dfrac{1}{2}\\ln|x^2+c|$"
-                ],
-                [
-                  "$\\tan x=\\dfrac{\\sin x}{\\cos x}$",
-                  "$\\cos x$",
-                  "$-\\ln|\\cos x|$"
-                ],
-                [
-                  "$\\dfrac{1}{x\\ln x}$",
-                  "$\\ln x$",
-                  "$\\ln|\\ln x|$"
-                ]
-              ]
-            }
-          ]
-        },
-        {
-          "rang": 43,
-          "type": "cadre",
-          "title": "Méthode : Trouver une primitive",
-          "titleAr": "طريقة : إيجاد دالة أصلية",
-          "body": [
-            {
-              "t": "ol",
-              "items": [
-                "Poser $u$ égal au \\blank[t75]{dénominateur}, puis calculer $u^{\\prime}$.",
-                "Ajuster le numérateur par un facteur $k$ : $\\dfrac{k\\,u^{\\prime}}u$ a pour primitive $\\blank[t76]{k\\ln|u|}$.",
-                "Enlever la valeur absolue avec le \\blank[t77]{signe} de $u$ sur $I$."
-              ]
-            }
-          ]
-        },
-        {
           "rang": 62,
           "type": "cadre",
           "title": "Attention : Signe sur l’intervalle",
@@ -1667,18 +1859,24 @@
             {
               "t": "ol",
               "items": [
-                "$f(x)=\\dfrac1{x-1}$ sur $\\left]-\\infty\\,;1\\right[$ ;",
-                "$g(x)=\\dfrac x{x^2+1}$ sur $\\mathbb R$."
+                {
+                  "text": "$f(x)=\\dfrac1{x-1}$ sur $\\left]-\\infty\\,;1\\right[$ ;",
+                  "indice": "Attention au signe de $x-1$ quand $x<1$."
+                },
+                {
+                  "text": "$g(x)=\\dfrac x{x^2+1}$ sur $\\mathbb R$.",
+                  "indice": "Compare $x$ avec la dérivée de $x^2+1$."
+                }
               ]
             }
           ],
-          "but": "ما هي الدوال التي مشتقتها $f$ على هذا المجال؟",
+          "but": "نطبّق $\\ln|u|$ ونزيل القيمة المطلقة حسب إشارة $u$، ونضبط المعامل الثابت عند الحاجة.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Reconnaître $\\dfrac{u^{\\prime}}u$",
+              "titre": "Reconnaître $\\dfrac{u^{\\prime}}u$ et traiter le signe",
               "body": [
-                "Avec $u(x)=x-1$, on a $u^{\\prime}(x)=1$. Sur $\\left]-\\infty\\,;1\\right[$, $u$ est négatif : $|x-1|=\\blank[t78]{1-x}$.",
+                "Avec $u(x)=x-1$, on a $u^{\\prime}(x)=1$. Sur $\\left]-\\infty\\,;1\\right[$, $u(x)<0$ : donc $|x-1|=\\blank[t78]{1-x}$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1689,13 +1887,76 @@
             },
             {
               "q": 2,
-              "titre": "Ajuster le facteur",
+              "titre": "Ajuster le facteur multiplicatif",
               "body": [
-                "Avec $u(x)=x^2+1$, on a $u^{\\prime}(x)=2x$. Donc $g=\\blank[t79]{\\dfrac12}\\times\\dfrac{u^{\\prime}}u$, avec $u>0$.",
+                "Avec $u(x)=x^2+1>0$, on a $u^{\\prime}(x)=2x$. Donc $g=\\blank[t79]{\\dfrac12}\\times\\dfrac{u^{\\prime}}u$.",
                 {
                   "t": "resultat",
                   "parts": [
                     "$G(x)=\\dfrac12\\ln(x^2+1)+\\lambda$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "t78": {
+              "mode": "choix",
+              "choix": [
+                "x-1",
+                "x+1"
+              ],
+              "indice": "Quand $a<0$, que vaut $|a|$ ?",
+              "erreurs": {
+                "x-1": "Sur $]-\\infty\\,;1[$, $x-1$ est négatif : $|x-1|=-(x-1)=1-x$.",
+                "x+1": "L’opposé de $x-1$ est $1-x$, pas $x+1$."
+              }
+            }
+          }
+        },
+        {
+          "rang": 68,
+          "type": "application",
+          "enonce": [
+            "\\mot{determiner}{Déterminer} les primitives de :",
+            {
+              "t": "ol",
+              "items": [
+                {
+                  "text": "$h(x)=\\dfrac{1}{x\\ln x}$ sur $\\left]1\\,;+\\infty\\right[$ ;",
+                  "indice": "Réécris $h(x)=\\dfrac{\\frac1x}{\\ln x}$ et pose $u(x)=\\ln x$."
+                },
+                {
+                  "text": "$k(x)=\\dfrac{5}{3x-2}$ sur $\\left]\\dfrac23\\,;+\\infty\\right[$.",
+                  "indice": "La dérivée de $3x-2$ vaut $3$ : ajuste le numérateur $5$."
+                }
+              ]
+            }
+          ],
+          "but": "نكتسب عادة التعرّف على صيغتين متكررتين في البكالوريا : $\\dfrac{1}{x\\ln x}$ و $\\dfrac{c}{ax+b}$.",
+          "etapes": [
+            {
+              "q": 1,
+              "titre": "Poser $u(x)=\\ln x$",
+              "body": [
+                "Sur $\\left]1\\,;+\\infty\\right[$, $\\ln x>0$ et $u^{\\prime}(x)=\\blank[t110]{\\dfrac1x}$, donc $h(x)=\\dfrac{u^{\\prime}(x)}{u(x)}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$H(x)=\\ln(\\ln x)+\\lambda$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "titre": "Faire apparaître $u^{\\prime}(x)=3$",
+              "body": [
+                "Avec $u(x)=3x-2>0$, on écrit $k(x)=\\blank[t111]{\\dfrac53}\\times\\dfrac{3}{3x-2}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$K(x)=\\dfrac53\\ln(3x-2)+\\lambda$"
                   ]
                 }
               ]
@@ -1710,16 +1971,22 @@
             {
               "t": "ol",
               "items": [
-                "\\mot{determiner}{Déterminer} les primitives de $f$ sur $I$.",
-                "\\mot{deduire}{En déduire} la primitive $F$ qui s’annule en $\\dfrac\\pi4$."
+                {
+                  "text": "\\mot{determiner}{Déterminer} les primitives de $f$ sur $I$.",
+                  "indice": "Écris $\\tan x=\\dfrac{\\sin x}{\\cos x}$ et remarque que $(\\cos x)^{\\prime}=-\\sin x$."
+                },
+                {
+                  "text": "\\mot{deduire}{En déduire} la primitive $F$ qui s’annule en $\\dfrac\\pi4$.",
+                  "indice": "Résous $F\\left(\\dfrac\\pi4\\right)=0$ pour trouver $\\lambda$."
+                }
               ]
             }
           ],
-          "but": "نبحث عن كل الدوال الأصلية، ثم نختار التي تنعدم في $\\dfrac\\pi4$.",
+          "but": "نبحث عن كل الدوال الأصلية لـ $\\tan x$ ثم نحدد الثابتة $\\lambda$ من الشرط الابتدائي.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Reconnaître $\\dfrac{u^{\\prime}}u$",
+              "titre": "Reconnaître $-\\dfrac{u^{\\prime}}u$",
               "body": [
                 "$\\tan x=\\dfrac{\\sin x}{\\cos x}$. Avec $u(x)=\\cos x$, on a $u^{\\prime}(x)=\\blank[t80]{-\\sin x}$, donc $f=-\\dfrac{u^{\\prime}}u$.",
                 "Sur $I$, $\\cos x>0$ : la valeur absolue est inutile.",
@@ -1733,9 +2000,9 @@
             },
             {
               "q": 2,
-              "titre": "Trouver la constante",
+              "titre": "Calculer la constante $\\lambda$",
               "body": [
-                "$F\\left(\\dfrac\\pi4\\right)=0$ donne $\\lambda=\\ln\\dfrac{\\sqrt2}2=\\ln\\left(2^{\\blank[t81]{-\\frac12}}\\right)$.",
+                "$F\\left(\\dfrac\\pi4\\right)=0$ donne $\\lambda=\\ln\\dfrac{\\sqrt2}2=\\ln\\left(2^{\\blank[t81]{-\\frac12}}\\right)=-\\dfrac12\\ln2$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1754,16 +2021,22 @@
             {
               "t": "ol",
               "items": [
-                "\\mot{determiner}{Déterminer} $a$ et $b$ tels que $f(x)=\\dfrac a{2x+1}+\\dfrac b{(2x+1)^2}$ sur $I$.",
-                "\\mot{deduire}{En déduire} la primitive $F$ de $f$ qui s’annule en $0$."
+                {
+                  "text": "\\mot{determiner}{Déterminer} $a$ et $b$ tels que $f(x)=\\dfrac a{2x+1}+\\dfrac b{(2x+1)^2}$ sur $I$.",
+                  "indice": "Réduis au même dénominateur $(2x+1)^2$ et identifie les coefficients."
+                },
+                {
+                  "text": "\\mot{deduire}{En déduire} la primitive $F$ de $f$ qui s’annule en $0$.",
+                  "indice": "Intègre chaque fraction séparément puis impose $F(0)=0$."
+                }
               ]
             }
           ],
-          "but": "نفكك الكسر إلى حدين بسيطين، ثم نجد دالة أصلية لكل حد.",
+          "but": "نفكك الكسر إلى حدين بسيطين ثم نجد الدالة الأصلية التي تنعدم في $0$.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Comparer les numérateurs",
+              "titre": "Identifier les numérateurs",
               "body": [
                 "$a(2x+1)+b=3x+1$ pour tout $x\\in I$, donc $2a=3$ et $a+b=\\blank[t82]{1}$.",
                 {
@@ -1786,23 +2059,26 @@
                       "",
                       "\\dfrac1{2x+1}",
                       "\\longrightarrow",
-                      "\\blank[t83]{\\dfrac12\\ln(2x+1)}"
+                      "\\blank[t83]{\\dfrac12\\ln(2x+1)}",
+                      "$u^{\\prime}=2$"
                     ],
                     [
                       "",
                       "\\dfrac1{(2x+1)^2}",
                       "\\longrightarrow",
-                      "-\\dfrac1{2(2x+1)}"
+                      "-\\dfrac1{2(2x+1)}",
+                      "$\\left(-\\frac1u\\right)^{\\prime}=\\frac{u^{\\prime}}{u^2}$"
                     ]
                   ]
-                }
+                },
+                "D’où $F(x)=\\dfrac34\\ln(2x+1)+\\dfrac1{4(2x+1)}+\\lambda$."
               ]
             },
             {
               "q": 2,
-              "titre": "Trouver la constante",
+              "titre": "Déterminer la constante $\\lambda$",
               "body": [
-                "$F(0)=\\dfrac14+\\lambda=0$ donne $\\lambda=\\blank[t84]{-\\dfrac14}$.",
+                "$F(0)=0+\\dfrac14+\\lambda=0$ donne $\\lambda=\\blank[t84]{-\\dfrac14}$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1825,7 +2101,7 @@
           "rang": 47,
           "type": "idee",
           "body": [
-            "Comment afficher $1$, $10$, $100$ et $10\\,000$ sur un même axe ? On passe à une \\terme{echelle_log}{échelle logarithmique}."
+            "Pour comparer des grandeurs variant de $1$ à $10\\,000$, on utilise une \\terme{echelle_log}{échelle logarithmique}."
           ]
         },
         {
@@ -1886,15 +2162,6 @@
           ]
         },
         {
-          "rang": 63,
-          "type": "cadre",
-          "title": "Cela permet de",
-          "titleAr": "فائدة اللوغاريتم العشري",
-          "body": [
-            "Isoler un exposant inconnu dans $10^x=a$, calculer un pH ou trouver le seuil d’une suite géométrique."
-          ]
-        },
-        {
           "rang": 51,
           "type": "application",
           "enonce": [
@@ -1902,16 +2169,22 @@
             {
               "t": "ol",
               "items": [
-                "\\mot{calculer}{Calculer} $[\\mathrm{H_3O^+}]$ pour l’eau pure, de pH $7$.",
-                "Le pH baisse d’une unité. Par combien la concentration est-elle multipliée ?"
+                {
+                  "text": "\\mot{calculer}{Calculer} $[\\mathrm{H_3O^+}]$ pour l’eau pure, de pH $7$.",
+                  "indice": "Isole $\\log[\\mathrm{H_3O^+}]$ puis utilise $\\log x=r\\iff x=10^r$."
+                },
+                {
+                  "text": "Le pH baisse d’une unité. Par combien la concentration est-elle multipliée ?",
+                  "indice": "Compare $10^{-(\\mathrm{pH}-1)}$ et $10^{-\\mathrm{pH}}$."
+                }
               ]
             }
           ],
-          "but": "نعرف قيمة pH. المطلوب هو التركيز.",
+          "but": "نستخرج التركيز من قيمة pH باستعمال العلاقة بين $\\log$ و $10^x$.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Isoler le logarithme",
+              "titre": "Isoler le logarithme décimal",
               "body": [
                 "$\\log[\\mathrm{H_3O^+}]=\\blank[t92]{-7}$, donc $[\\mathrm{H_3O^+}]=10^{-7}\\ \\mathrm{mol\\cdot L^{-1}}$."
               ]
@@ -1939,18 +2212,25 @@
           "enonce": [
             "\\mot{resoudre}{Résoudre} l’équation (E) : $\\log(x+11)+\\log(x-4)=2$."
           ],
-          "but": "الطريقة نفسها كما مع $\\ln$، لكن الأساس هنا هو $10$.",
+          "but": "نطبق الطريقة نفسها كما مع $\\ln$، مع استبدال $e^2$ بـ $10^2=100$.",
+          "prelim": {
+            "label": "Réflexe",
+            "items": [
+              "Domaine $D$",
+              "$\\log A=2\\iff A=10^2$"
+            ]
+          },
           "etapes": [
             {
               "q": 0,
-              "titre": "Chercher $D$",
+              "titre": "Chercher le domaine $D$",
               "body": [
                 "Il faut $x+11>0$ et $x-4>0$, donc $D=\\left]\\blank[t94]{4}\\,;+\\infty\\right[$."
               ]
             },
             {
               "q": 0,
-              "titre": "Écrire un seul logarithme",
+              "titre": "Regrouper en un seul logarithme",
               "body": [
                 {
                   "t": "calc",
@@ -1980,9 +2260,9 @@
             },
             {
               "q": 0,
-              "titre": "Revenir à $D$",
+              "titre": "Filtrer par rapport à $D$",
               "body": [
-                "On trouve $9$ et $-16$ ; seul $9$ est dans $D$.",
+                "On trouve $9$ et $-16$ ; seul $9$ appartient à $D$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -1999,11 +2279,11 @@
           "enonce": [
             "\\mot{determiner}{Déterminer} les entiers naturels $n$ tels que $\\left(\\dfrac12\\right)^n\\le10^{-12}$."
           ],
-          "but": "ابتداء من أي عدد صحيح $n$ يصبح المقدار أصغر من $10^{-12}$؟",
+          "but": "ننزل الأس $n$ باستعمال $\\log$ وننتبه لتغيّر اتجاه المتراجحة عند القسمة على عدد سالب.",
           "etapes": [
             {
               "q": 0,
-              "titre": "Prendre le logarithme",
+              "titre": "Appliquer $\\log$ aux deux membres",
               "body": [
                 "$\\log$ est strictement croissante :",
                 {
@@ -2013,7 +2293,8 @@
                       "",
                       "\\left(\\dfrac12\\right)^n\\le10^{-12}",
                       "\\iff",
-                      "-n\\log2\\le\\blank[t96]{-12}"
+                      "-n\\log2\\le\\blank[t96]{-12}",
+                      "$\\log\\left(\\frac12\\right)=-\\log2$"
                     ]
                   ]
                 }
@@ -2021,7 +2302,7 @@
             },
             {
               "q": 0,
-              "titre": "Diviser par $-\\log2$",
+              "titre": "Diviser par $-\\log2<0$",
               "body": [
                 "$-\\log2$ est négatif : le sens de l’inégalité \\blank[t97]{change}.",
                 {
@@ -2065,12 +2346,18 @@
             {
               "t": "ol",
               "items": [
-                "\\mot{determiner}{Déterminer} les intensités $I$ dangereuses.",
-                "On double l’intensité. De combien augmente $L$ ?"
+                {
+                  "text": "\\mot{determiner}{Déterminer} les intensités $I$ dangereuses.",
+                  "indice": "Résous $10\\log\\left(\\dfrac I{I_0}\\right)\\ge85$."
+                },
+                {
+                  "text": "On double l’intensité. De combien augmente $L$ ?",
+                  "indice": "Développe $\\log\\left(\\dfrac{2I}{I_0}\\right)=\\log2+\\log\\left(\\dfrac I{I_0}\\right)$."
+                }
               ]
             }
           ],
-          "but": "نستعمل $10^x$ و $\\log$ في مسألة من الفيزياء.",
+          "but": "نستعمل $10^x$ و $\\log$ في مسألة تطبيقية من الفيزياء (مستوى شدة الصوت).",
           "etapes": [
             {
               "q": 1,
@@ -2093,6 +2380,7 @@
                     ]
                   ]
                 },
+                "En multipliant par $I_0=10^{-12}$, on obtient $I\\ge10^{-3{,}5}$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -2103,7 +2391,7 @@
             },
             {
               "q": 2,
-              "titre": "Transformer un produit en somme",
+              "titre": "Transformer le produit en somme",
               "body": [
                 "$10\\log\\left(\\dfrac{2I}{I_0}\\right)=\\blank[t100]{L}+10\\log2$, et $10\\log2\\approx3$.",
                 {
