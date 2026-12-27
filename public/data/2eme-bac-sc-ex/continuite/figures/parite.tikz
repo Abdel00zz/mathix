@@ -1,15 +1,20 @@
-%! vue -2.4:2.9 -2.5:2.7
-%! description {Une droite horizontale à la hauteur a descend ; elle coupe la courbe d’exposant pair en deux points puis aucun, et celle d’exposant impair toujours en un point}
+%! vue -2.86:3.14 -2.84:3.07
+%! description {Une droite orange traverse la parabole à deux endroits, puis en un seul au sommet, puis plus du tout. Avec la courbe du cube elle rencontre toujours un point.}
 %! calcule r = sqrt(max(0,\a))
-%! calcule q = \a<0 ? -((-\a)^.3333) : \a^.3333
-% etape {$n$ pair, $a>0$ : la droite coupe la courbe en \bleu{deux} points.} : a=1.6 | p=1 0.5s
-% etape {$a$ descend sous $0$ : \orange{plus aucun} point.} : a=0 1.4s | a=-1.3 1.2s
-% etape {$n$ impair : la courbe va de tout en bas à tout en haut.} : c=1 0.7s
-% bilan {Quel que soit $a$, il y a \bleu{un seul} point.} : a=1.6 2.4s
-\draw[->,gray] (-2.2,0) -- (2.4,0); \draw[->,gray] (0,-2.3) -- (0,2.5);
-\draw[very thick,opacity={1-\c}] plot[domain=-1.55:1.55,samples=60] (\x,{\x*\x}); \draw[very thick,opacity=\c] plot[domain=-1.32:1.35,samples=60] (\x,{\x*\x*\x});
-\draw[orange,dashed,thick] (-2.1,\a) -- (2.2,\a); \node[orange,right] at (2.2,\a) {$a$};
+%! calcule q = \a<0 ? -((-\a)^(1/3)) : \a^(1/3)
+% etape {Pour le carré, à une hauteur positive correspondent deux abscisses opposées.} : a=1.58 | p=1 .65s
+% etape {Quand la hauteur atteint zéro, les deux intersections se rejoignent. Il reste une seule solution.} : a=0 1.9s
+% etape {Et sous l’axe ? Aucun carré réel ne peut être négatif.} : a=-1.36 1.65s
+% etape {Remplaçons le carré par le cube. Même une hauteur négative a un antécédent.} : c=1 1.2s
+% bilan {Pour un exposant impair, toute hauteur réelle donne exactement une solution.} : a=0 1.6s | a=1.6 1.7s
+\draw[gray,->] (-2.48,0) -- (2.51,0);
+\draw[gray,->] (0,-2.42) -- (0,2.62);
+\draw[blue,line width=1.36pt,opacity={1-\c}] plot[domain=-1.53:1.53,samples=82] (\x,{\x*\x});
+\draw[teal,line width=1.36pt,opacity=\c] plot[domain=-1.31:1.31,samples=82] (\x,{\x*\x*\x});
+\draw[orange,line width=1pt,dashed] (-2.4,\a) -- (2.39,\a);
 \pgfmathtruncatemacro{\deux}{\a>=0}
-\ifnum\deux=1 \fill[blue,opacity={\p*(1-\c)}] (\r,\a) circle (4.4pt) ({-\r},\a) circle (4.4pt);\fi
-\fill[blue,opacity=\c] (\q,\a) circle (4.4pt);
-\node[opacity={1-\c}] at (1.5,-2.05) {$n$ pair}; \node[opacity=\c] at (1.5,-2.05) {$n$ impair};
+\ifnum\deux=1
+\fill[orange,opacity={\p*(1-\c)}] (\r,\a) circle (3.25pt) ({-\r},\a) circle (3.25pt);
+\fi
+\fill[orange,opacity=\c] (\q,\a) circle (3.25pt);
+\node[orange] at (2.73,\a) {$a$};

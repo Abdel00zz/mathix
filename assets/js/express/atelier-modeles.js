@@ -622,6 +622,7 @@ export const AIDE = [
     [R`\trianglerectangle[noms={A,B,C},angle=$\alpha$,marque=cos,mots]{4}{3}`, 'marque=cos, sin ou tan ; « cotes={$4$,$3$,$5$} » écrit les longueurs.'],
     [R`\projete[mesure,decalage=-.34,couleur=teal]{A}{B}{C}`, 'Projette C sur (AB) en H. « mesure » montre AH. « decalage » reporte la flèche parallèlement à (AB), en cm. « nom=K », « sans nom » et « sans marque » règlent les annotations.'],
     [R`\chasles[noms={A,B,C}]{(0,0),(2,1),(3,0)}`, 'Vecteurs bout à bout, puis leur somme.'],
+    [R`\dichotomie[largeur=5,bas=4,ecart=1,etapes=3]{\x*\x-2}{1:2}`, 'Chaque ligne agrandit la moitié conservée. Les points orange sont les milieux testés.'],
     [R`\dichotomie[etapes=4]{\x*\x-2}{1:2}`, 'On garde à chaque fois la moitié où f change de signe.'],
     [R`… avance=\u`, 'Un pas de plus chaque fois que \\u augmente de 1.']]],
   ['Études', [

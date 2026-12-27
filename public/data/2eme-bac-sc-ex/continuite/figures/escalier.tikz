@@ -1,11 +1,21 @@
-%! vue -2.4:3.5 -2.4:2.7
-%! description {Un nombre x avance sur l’axe ; la hauteur est le plus grand entier qui ne le dépasse pas, elle saute à chaque entier}
-%! calcule n = floor(\x+.0001)
-% etape {Sur l’intervalle $[0,1[$, la partie entière garde la valeur $E(x)=0$.} : x=0 | x=.96 2s ~ lineaire
-% etape {Quand $x$ atteint $1$, la hauteur change. Ici, $E(x)=\num[precision=0]{\n}$.} : x=1 0.5s | x=1.96 2s ~ lineaire
-% etape {À gauche de zéro, la marche contenant $-0{,}5$ a pour hauteur $-1$.} : x=-.5 1.4s
-% bilan {La partie entière augmente d’une unité à chaque entier. Ici, $E(x)=\num[precision=0]{\n}$.} : x=2.4 1.6s ~ lineaire
-\draw[->,gray] (-2.2,0) -- (3.3,0) node[below] {$x$}; \draw[->,gray] (0,-2.2) -- (0,2.5);
-\foreach \k in {-2,-1,0,1,2} { \draw[blue,line width=2pt] (\k,\k) -- ({\k+1},\k); \fill[blue] (\k,\k) circle (3.2pt); \filldraw[fill=white,draw=blue,thick] ({\k+1},\k) circle (.085); }
-\draw[orange,dashed,thick] (\x,0) -- (\x,\n) -- (0,\n); \fill[orange] (\x,\n) circle (4.2pt); \fill (\x,0) circle (3.4pt);
-\foreach \k in {1,2} { \node[below,scale=.85] at ({\k+.16},0) {$\k$}; } \node[above,scale=.85] at (-1,0) {$-1$};
+%! vue -2.58:3.52 -2.48:2.93
+%! description {Un point glisse sur la droite des nombres. Un second point suit la partie entière. À chaque entier le point plein appartient à la marche supérieure.}
+%! calcule n = floor(\x)
+% etape {À $-0{,}5$, quel entier est juste en dessous ? La marche bleue est à $-1$.} : x=-.5 | p=1 .9s
+% etape {On atteint zéro. Le rond vide ferme la marche précédente, le point plein commence la suivante.} : x=0 1.6s
+% etape {Entre $0$ inclus et $1$ exclu, la partie entière reste nulle.} : x=.98 2.1s
+% etape {À $1$ exactement, on monte d’une marche. La limite à gauche reste $0$.} : x=1 .85s | x=1.52 1.5s
+% bilan {À chaque entier, la fonction saute. Elle est continue à droite, discontinue à gauche.} : x=2.44 2s
+\draw[gray,->] (-2.22,0) -- (3.22,0);
+\draw[gray,->] (0,-2.24) -- (0,2.56);
+\foreach \k in {-2,-1,0,1,2}{
+\draw[blue,line width=1.45pt] (\k,\k) -- ({\k+1},\k);
+\fill[blue] (\k,\k) circle (2.65pt);
+\filldraw[fill=white,draw=blue,thick] ({\k+1},\k) circle (2.75pt);
+}
+\draw[orange,dashed,opacity=\p] (\x,0) -- (\x,\n) -- (0,\n);
+\fill[orange] (\x,\n) circle (3.35pt);
+\fill[orange] (\x,0) circle (2.25pt);
+\foreach \k in {1,2}{\node[below] at (\k,-.12) {$\k$};}
+\node[above] at (-1,.12) {$-1$};
+\node[above left] at (-.03,.03) {$0$};

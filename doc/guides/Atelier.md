@@ -711,6 +711,25 @@ le premier, `\u=2` pour le deuxième, et ainsi de suite.
 | `\tableausignes[produit=$P(x)$]{$-2$,$1$}{…}` | le signe d'un produit ; pour chaque facteur `-0+\|+`, avec `d` pour une valeur interdite |
 | `\dichotomie[etapes=4]{\x*\x-2}{1:2}` | l'intervalle coupé en deux, la moitié gardée ; `bas` et `ecart` placent les segments |
 
+**Pour expliquer la dichotomie**, montrez ce qui fait choisir une moitié.
+Par exemple, le côté du carré d’aire 2 est compris entre 1 et 2. Le carré
+de côté 1,5 est trop grand. Le suivant, de côté 1,25, est trop petit.
+
+```tex
+%! vue -.9:5.9 -.6:4.8
+% etape {Le côté cherché est compris entre $1$ et $2$.} : u=0 | 1s
+% etape {Le carré de côté $1{,}5$ est trop grand. On garde la moitié gauche.} : u=1 1.4s
+% etape {Le côté $1{,}25$ donne un carré trop petit. On garde la moitié droite.} : u=2 1.4s
+% bilan {Après trois partages, $1{,}375<\sqrt2<1{,}5$.} : u=3 1.4s
+\dichotomie[largeur=5,bas=3.65,ecart=1.1,etapes=3,avance=\u]{\x*\x-2}{1:2}
+```
+
+Avec `largeur`, chaque ligne agrandit la moitié retenue pour laisser ses
+deux bornes lisibles. Chaque point orange marque le milieu testé. La lecture
+s’arrête si ce milieu est la solution. Sans `largeur`, chaque ligne garde
+l’échelle initiale. Dans les deux cas, vérifiez auparavant la continuité et
+le changement de signe aux bornes.
+
 `\pente`, `\lecture`, `\antecedents` et `\dichotomie` ne tracent ni la courbe ni les axes : ajoutez `\repere` et votre
 `plot`, avec la même fonction.
 

@@ -78,6 +78,7 @@ Toute couleur de TikZ se redéfinit ainsi (`--mt-red`, `--mt-gray`…). Le nom d
 | `%! mission {texte} : abs(\d-2)<0.05` | objectif, validé quand la condition devient vraie |
 | `%! etat x=0, v=3` | valeurs de départ d'une simulation |
 | `%! derive x=\v, v=-\x` | équations différentielles ; `\t` est le temps |
+| `%! pas 0.004` | durée du pas d’intégration en secondes, positive et finie. Par défaut, 1/240 s |
 | `%! evenement \x<0 : v=-\v, x=0` | action à l'instant où la condition devient vraie |
 | `%! chaque 0.1 : n=\n+1, x=rnd` | mise à jour régulière, tirage au hasard |
 | `%! trace (\t,\x) [blue]` | trace ; ajoutez `points` pour un nuage, un nombre pour la longueur, `si …` pour une condition |
@@ -155,6 +156,16 @@ les 32 dernières requêtes, indépendamment de la position de la caméra et du
 temps de lecture. Les limites sont de 32 objets, huit tirages, un million
 de listes avant filtrage (`n ** k`) et 64 issues retenues par schéma.
 Voir le [guide Atelier](../../doc/guides/Atelier.md#11-schémas) pour les options.
+
+### Simulation
+
+Le moteur intègre les dérivées à pas fixe. Si plusieurs conditions deviennent
+vraies au cours d’un pas, il localise le premier passage observé par dichotomie,
+applique les changements puis recalcule la trajectoire restante. Les affectations
+d’une même action lisent toutes les valeurs d’avant cette action. Pour éviter de
+manquer un aller-retour entre deux échantillons, choisissez un pas plus court que
+la durée du phénomène. Le moteur limite à 16 les reprises d’un même pas en cas
+de rebonds très rapprochés.
 
 ### Performances
 
@@ -259,6 +270,7 @@ Comprendre pas à pas (`src/pedagogie.js`), un raisonnement par commande :
 | `\antecedents[nom=$k$,solution=<,noms={$x_1$,$x_2$}]{\x*\x-1}{-2:2}{1}` | f(x) = k, f(x) ≤ k |
 | `\tableausignes[produit=$P(x)$]{$-2$,$1$}{$x+2$/-0+\|+, $x-1$/-\|-0+}` | la règle des signes ; `d` pour une valeur interdite |
 | `\dichotomie[etapes=4,bas=-.7,ecart=.3]{\x*\x-2}{1:2}` | l'encadrement d'une solution |
+| `\dichotomie[largeur=5,bas=4,ecart=1,etapes=3]{\x*\x-2}{1:2}` | chaque intervalle est agrandi avec ses bornes et le milieu testé |
 
 Toutes sauf `\balance` avancent avec `avance=\u` : une unité par geste.
 
