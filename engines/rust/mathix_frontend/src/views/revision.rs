@@ -14,6 +14,8 @@ use crate::math_html::{
 };
 use crate::store::Store;
 
+const APP_SOL_ICON: &str = r#"<span class="crayon-ic" aria-hidden="true"><svg class="stylo" viewBox="0 0 80 46" width="80" height="46" focusable="false"><path class="parafe-lueur" pathLength="1" d="M5 34.5c7-9 13-11 14-6s-7 10-3 11 10-11 15-10-1 9 4 9 6-2 11.5-2"/><path class="parafe" pathLength="1" d="M5 34.5c7-9 13-11 14-6s-7 10-3 11 10-11 15-10-1 9 4 9 6-2 11.5-2"/><g class="eclats"><circle class="etincelle e1" cx="46.5" cy="36.5" r="1.4"/><circle class="etincelle e2" cx="44" cy="39" r="1.05"/><circle class="etincelle e3" cx="49.5" cy="39.2" r="1.15"/></g><g class="plume"><path class="corps" d="M47 36.5l2.6-8.3L69 7.5a3.1 3.1 0 0 1 4.5-.1l.3.3a3.1 3.1 0 0 1 0 4.4L54.6 33z"/><path class="bague" d="M49.6 28.2l5 4.8M65.4 11.3l4.9 4.8"/><path class="mine" d="M47 36.5l1.1-3.5 2.3 1.95z"/></g></svg><svg class="ferme" viewBox="0 0 24 24" width="18" height="18" focusable="false"><path class="croix-a" pathLength="1" d="M6.5 6.5l11 11"/><path class="croix-b" pathLength="1" d="M17.5 6.5l-11 11"/></svg></span>"#;
+
 #[derive(Clone, Debug)]
 pub struct FocusBlockNav {
     pub blk_idx: usize,
@@ -571,7 +573,7 @@ fn render_revision_core(
                       <div class="bx">
                         <div>{stmt_html}</div>
                         <details class="app-sol"{exclude_attr}{open_attr}>
-                          <summary class="app-sol-summary"><span class="app-sol-pill">Solution</span></summary>
+                          <summary class="app-sol-summary" aria-label="Voir la solution" title="Voir la solution"><span class="app-sol-pill">{APP_SOL_ICON}</span></summary>
                           <div class="app-correction-panel sol-bx">
                             <div class="app-steps-list">{corr_html}</div>
                           </div>

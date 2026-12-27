@@ -1,11 +1,20 @@
-%! vue -3.2:4.7 -0.85:3.1
-%! description {Le point C tourne autour de A ; son projeté H passe de l’autre côté de A et le signe change}
-%! calcule X = 2.6*cos(\a)
-%! calcule Y = 2.6*sin(\a)
-% etape {$H$ est l’ombre de $C$ sur la droite $(AB){.}$} : a=40
-% etape {$H$ du côté de $B$ : produit \bleu{positif}.} : a=62 1.5s
-% etape {$H$ de l’autre côté : produit \orange{négatif}.} : a=140 2.4s
-% bilan {Entre les deux, $H=A$ : le produit est \textbf{nul}.} : a=90 1.8s
-\draw[gray] (-3.1,0) -- (4.6,0); \draw[gray!60] (2.6,0) arc (0:180:2.6); \draw[very thick,->] (0,0) -- (3.9,0); \draw[thick,->] (0,0) -- (\X,\Y); \draw[gray,dashed] (\X,\Y) -- (\X,0);
-\draw[blue,line width=4pt,opacity={\X>.1}] (0,0) -- (\X,0); \draw[orange,line width=4pt,opacity={\X<-.1}] (0,0) -- (\X,0); \fill (0,0) circle (2.6pt) (\X,\Y) circle (2.6pt); \fill (\X,0) circle (2.4pt);
-\node[below] at (0,-.06) {$A$}; \node[below] at (3.9,-.06) {$B$}; \node[above] at (\X,{\Y+.05}) {$C$}; \node[below,opacity={abs(\X)>.42}] at (\X,-.06) {$H$};
+%! vue -3.2:4.7 -1.12:2.83
+%! description {Le point C tourne autour de A. Son projeté H passe de droite à gauche et le produit scalaire change de signe.}
+%! calcule X = 2.08*cos(\a)
+%! calcule Y = 2.08*sin(\a)
+%! calcule droit = max(0,1-abs(\a-90)/4)
+% etape {La perpendiculaire menée depuis $C$ coupe la droite $(AB)$ en $H$.} : a=40 | p=1 1s
+% etape {$H$ est du côté de $B$. La projection suit $\bleu{\vec{AB}}$, le produit est positif.} : p=2 0.9s | a=62 1.5s
+% etape {$H$ passe derrière $A$. La projection change de sens, le produit devient négatif.} : a=140 3s
+% bilan {Quand $H$ rejoint $A$, les vecteurs sont perpendiculaires et le produit est nul.} : a=90 2.4s
+\draw[gray!50] (-3,0) -- (4.45,0);
+\draw[gray!45,thin] (2.08,0) arc (0:180:2.08);
+\draw[gray,thick,opacity=\droit] (.28,0) -- (.28,.28) -- (0,.28);
+\draw[blue,->,ultra thick] (0,0) -- (3.85,0);
+\projete[mesure,decalage=-.28,couleur=teal,sans nom,sans marque,avance=\p]{(0,0)}{(3.85,0)}{(\X,\Y)}
+\draw[orange,->,ultra thick] (0,0) -- (\X,\Y);
+\fill (0,0) circle (2.2pt);
+\node at (0,-.74) {$A$};
+\node[blue,above=2pt] at (3.85,0) {$B$};
+\node[orange,above=1pt] at ({1.05*\X},\Y) {$C$};
+\node[teal,opacity={max(0,min(1,4*\p-3,4*abs(\X)-2))}] at (\X,-.74) {$H$};

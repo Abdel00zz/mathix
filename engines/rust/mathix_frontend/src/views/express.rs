@@ -21,7 +21,7 @@ use crate::math_html::{french_spacing, prepare_tex, resolve_media_src, sanitize_
 
 /// Version de vendor/mathix-tikz : dans l'URL, pour qu'un navigateur ne garde jamais une ancienne
 /// réponse (/vendor/ est servi « immutable », y compris une erreur 404).
-pub(crate) const TIKZ_V: &str = "3.4.0";
+pub(crate) const TIKZ_V: &str = "3.5.0";
 
 pub(crate) fn tikz_url(root_prefix: &str) -> String {
     format!("{root_prefix}vendor/mathix-tikz/mathix-tikz.js?v={TIKZ_V}")
@@ -78,6 +78,7 @@ fn options_html() -> String {
     )
 }
 const CASE: &str = r#"<span class="case"><svg viewBox="0 0 16 16" aria-hidden="true"><polyline points="3.5 8.5 6.8 11.8 13 4.8"/></svg></span>"#;
+const STYLO: &str = r#"<span class="crayon-ic" aria-hidden="true"><svg class="stylo" viewBox="0 0 80 46" width="80" height="46" focusable="false"><path class="parafe-lueur" pathLength="1" d="M5 34.5c7-9 13-11 14-6s-7 10-3 11 10-11 15-10-1 9 4 9 6-2 11.5-2"/><path class="parafe" pathLength="1" d="M5 34.5c7-9 13-11 14-6s-7 10-3 11 10-11 15-10-1 9 4 9 6-2 11.5-2"/><g class="eclats"><circle class="etincelle e1" cx="46.5" cy="36.5" r="1.4"/><circle class="etincelle e2" cx="44" cy="39" r="1.05"/><circle class="etincelle e3" cx="49.5" cy="39.2" r="1.15"/></g><g class="plume"><path class="corps" d="M47 36.5l2.6-8.3L69 7.5a3.1 3.1 0 0 1 4.5-.1l.3.3a3.1 3.1 0 0 1 0 4.4L54.6 33z"/><path class="bague" d="M49.6 28.2l5 4.8M65.4 11.3l4.9 4.8"/><path class="mine" d="M47 36.5l1.1-3.5 2.3 1.95z"/></g></svg><svg class="ferme" viewBox="0 0 24 24" width="18" height="18" focusable="false"><path class="croix-a" pathLength="1" d="M6.5 6.5l11 11"/><path class="croix-b" pathLength="1" d="M17.5 6.5l-11 11"/></svg></span>"#;
 
 fn ar_badge(s: &str, tag: &str, c: &Ctx) -> String {
     if s.trim().is_empty() {
@@ -1315,7 +1316,7 @@ fn app_html(blk: &Value, c: &Ctx, f: &Figs, num: usize, rang: usize) -> String {
     let sansq = steps.iter().all(|s| s["q"].as_u64().unwrap_or(0) == 0);
     let _ = write!(
         out,
-        r#"<button type="button" class="crayon" aria-expanded="false" aria-controls="xp-cor-{num}" aria-label="Voir la solution" title="Voir la solution"><span class="tri" aria-hidden="true"></span><em>Solution</em><span class="ar" lang="ar" dir="rtl">الحل</span></button><div class="solution{}" id="xp-cor-{num}" hidden><ol class="etapes">"#,
+        r#"<button type="button" class="crayon" aria-expanded="false" aria-controls="xp-cor-{num}" aria-label="Voir la solution" title="Voir la solution">{STYLO}</button><div class="solution{}" id="xp-cor-{num}" hidden><ol class="etapes">"#,
         if sansq { " sansq" } else { "" }
     );
     let mut prev_q: Option<u64> = None;

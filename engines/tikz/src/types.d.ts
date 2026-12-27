@@ -5,6 +5,8 @@ export type Point = [number, number];
 export type Valeurs = Record<string, number | Point>;
 export interface Mission { texte: string; reste: number }
 export interface Camera { x: number; y: number; zoom: number; azimut?: number; elevation?: number }
+/** Trajet interpolé sur un temps linéaire normalisé entre 0 et 1. */
+export function parcoursCamera(depart: Camera, plans: Partial<Camera>[], duree?: number): (u: number) => Camera;
 export function objectif(c: { x: string; y: string; zoom: string }): (env: { lire(nom: string): number | undefined }) => Camera;
 export interface Options {
   code?: string;
@@ -46,7 +48,7 @@ export class Figure {
   readonly code: string;
   readonly vueCamera: Camera | null;
   /** Centre en unités du dessin, zoom relatif, angles en degrés. null rétablit le cadrage du code. */
-  camera(cible: Partial<Camera> | null, ms?: number): Promise<this>;
+  camera(cible: Partial<Camera> | Partial<Camera>[] | null, ms?: number): Promise<this>;
   readonly variables: Record<string, number>;
   readonly points: Record<string, Point>;
   readonly temps: { rendu: number; images: number; fps: number; support: 'svg' | 'webgl2' };

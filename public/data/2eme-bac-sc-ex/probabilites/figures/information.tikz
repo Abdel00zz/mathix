@@ -1,9 +1,9 @@
 % savoir « rond » retire les carrés de l'univers
-%! vue -0.7:6.5 -3.1:0.7
-% etape {$12$ jetons, dont $6$ bleus : une chance sur deux.} : d=0 | g=1 1.2s | a=1 0.6s
-% etape {On apprend que le jeton tiré est \bleu{rond}.} : a=0 0.5s | d=1 1.3s
-% etape {Il reste $8$ jetons, dont $3$ bleus.} : b=1 0.8s
-% bilan {L’information \bleu{réduit l’univers} : la chance change.} : p=1 0.8s
+%! vue -.7:6.5 -1.95:.75
+% etape {Sur les $12$ jetons, $6$ sont bleus. La probabilité vaut $\frac6{12}=\frac12$.} : d=0 | g=1 1.2s
+% etape {Le jeton tiré est \bleu{rond}. On écarte les carrés.} : d=1 1.3s
+% etape {Parmi les $8$ jetons ronds, $3$ sont bleus. La probabilité devient $\frac38$.} : 0.8s
+% bilan {Connaître la forme du jeton fait passer la probabilité du bleu de $\frac12$ à $\frac38$.} : 0.8s
 \draw[thick,blue,fill=blue!45,opacity=\g] (0.00,0.00) circle (.38);
 \draw[thick,blue,fill=blue!45,opacity={\g*(1-.9*\d)}] (0.80,-0.35) rectangle (1.50,0.35);
 \draw[thick,gray,fill=gray!12,opacity=\g] (2.30,0.00) circle (.38);
@@ -17,5 +17,3 @@
 \draw[thick,blue,fill=blue!45,opacity=\g] (4.60,-1.20) circle (.38);
 \draw[thick,gray,fill=gray!12,opacity=\g] (5.75,-1.20) circle (.38);
 
-\node[scale=1.1,opacity=\a] at (2.87,-2.4) {$\dfrac6{12}=\dfrac12$};
-\node[blue,scale=1.1,opacity=\b,pulse=\p] at (2.87,-2.4) {$\dfrac38$};

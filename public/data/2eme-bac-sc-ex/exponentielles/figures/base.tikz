@@ -2,12 +2,11 @@
 %! description {La courbe de a puissance x quand a change : elle monte si a dépasse un, elle est plate pour un, elle descend si a est plus petit que un}
 %! calcule k = ln(\a)
 % etape {$a=2$ : la courbe monte. Elle passe par $1$ quand $x=0$.} : a=2 | v=1 0.8s
-% etape {$a$ diminue jusqu’à $1$ : la courbe devient \bleu{plate}.} : a=1 2s
-% etape {$a=0{,}4$ : elle se met à \bleu{descendre}.} : a=.4 1.8s
-% bilan {Tout se lit sur $a$ : plus grand ou plus petit que \orange{$1$} ?} : a=.4 0.3s | w=1 0.8s
+% etape {Pour $a=\num[precision=1,zerofill]{\a}$, la courbe s’aplatit à mesure que $a$ approche de $1$.} : a=1 2s
+% etape {Quand $a$ descend sous $1$, la courbe devient décroissante. Ici, $a=\num[precision=1,zerofill]{\a}$.} : a=.4 1.8s
+% bilan {La courbe grise monte pour $a=2$. La bleue descend pour $a=0{,}4$.} : a=.4 0.3s | w=1 0.8s
 \draw[->,gray] (-2.95,0) -- (2.95,0) node[below] {$x$}; \draw[->,gray] (0,-.6) -- (0,5.2) node[left] {$y$};
-\draw[gray!70,very thick,opacity=\w,domain=-2.9:2.3,samples=60] plot (\x,{exp(.693*\x)}); \node[gray,opacity=\w] at (1.45,4.6) {$a=2$};
+\draw[gray!70,very thick,opacity=\w,domain=-2.9:2.3,samples=60] plot (\x,{exp(.693*\x)});
 \draw[blue,very thick,opacity=\v] plot[domain={\k<-.01?max(-2.9,1.62/\k):-2.9}:{\k>.01?min(2.9,1.62/\k):2.9},samples=80] (\x,{exp(\x*\k)});
 \draw[gray,dashed] (1,0) -- (1,\a) -- (0,\a); \fill[blue] (1,\a) circle (3.2pt); \fill[orange] (0,1) circle (3.6pt);
 \node[below] at (1,0) {$1$}; \node[orange] at ({-.28+.56*max(0,min(1,5*(1-\a)))},1.38) {$1$};
-\node[blue] at (2.25,2.1) {$a=\num[precision=1]{\a}$};

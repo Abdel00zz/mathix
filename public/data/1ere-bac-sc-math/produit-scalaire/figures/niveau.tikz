@@ -6,7 +6,7 @@
 %! calcule y = \r*sin(\t)
 % etape {$AB=4$. $M$ bouge, mais $MA^2+MB^2$ garde la valeur $20$.} : k=20, t=50, w=50 | t=410 4s ~ lineaire, w=410 4s ~ lineaire
 % etape {$MI$ ne dépend que de $k$ : $M$ décrit un \bleu{cercle} de centre $I$.} : c=1 1s
-% etape {$k$ diminue : le cercle se resserre sur $I$.} : k=10 1.8s
+% etape {Quand $k$ diminue, le cercle se resserre autour de $I$. Ici, $k=\num[precision=1,zerofill]{\k}$.} : k=10 1.8s
 % bilan {$k=8$ : il ne reste que $I$. Pour $k<8$, \bleu{rien}.} : k=8 1.2s
 \draw[thick] (-2,0) -- (2,0);
 \draw[blue,very thick] plot[domain=50:{max(50.5,\w)},samples=90] ({\r*cos(\x)},{\r*sin(\x)});
@@ -14,4 +14,3 @@
 \fill (-2,0) circle (2.6pt) (2,0) circle (2.6pt) (0,0) circle (2.6pt); \fill[blue] (\x,\y) circle (3.4pt);
 \node[below=2pt] at (-2,0) {$A$}; \node[below=2pt] at (2,0) {$B$}; \node[below=2pt] at (0,0) {$I$};
 \node[blue,opacity={min(1,2*\r)}] at ({\x*1.16+.1},{\y*1.16+.1}) {$M$};
-\node[orange,opacity=\c] at (0,-2.95) {$k=\num[precision=0]{\k}$};

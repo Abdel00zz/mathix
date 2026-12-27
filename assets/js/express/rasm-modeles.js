@@ -146,21 +146,22 @@ affiche "$\cos\theta={=cos(a)}$"` },
 vue -1.4..6.4, -2..4
 O = (0, 0)
 A = (5, 0)
-mobile B = (2.5, 3) dans -1..6, -1.8..3.8
-H = projeté(B, (OA))
-trace vecteur(O, A) ; trace vecteur(O, B) en bleu
-trace [BH] en gris pointillés
-trace [OH] en orange très épais
-trace angle_droit(B, H, A) en gris
-place H en orange
-place O, A sans nom
-écris "$\vec u$" au-dessus de A
-si B.x > 0 :
-    écris "positif" en (5.4, 3.4) en vert
-si B.x < 0 :
-    écris "négatif" en (5.4, 3.4) en rouge
+mobile B = (2.5, 3) dans -1..6, -1.8..3.8 pas 0.01 en orange sans nom
+trace segment((-1.2, 0), (6.2, 0)) en gris clair fin
+tikz :
+    \projete[mesure,decalage=-.4,couleur=teal,sans nom]{O}{A}{B}
+    \node[teal,opacity={max(0,min(1,4*abs(\Bx)-2))}] at (\Bx,-.85) {$H$};
+trace vecteur(O, A) en bleu très épais
+trace vecteur(O, B) en orange très épais
+place O sans nom
+écris "$O$" en (0, -0.85)
+écris "$\vec u$" au-dessus de A en bleu
+écris "$\vec v$" au-dessus de B en orange
 affiche "$\vec u\cdot\vec v={=5*B.x}$"
-guide B : "Passez de l'autre côté de $O$."` },
+affiche "$H$ est à droite de $O$. Le produit est positif." si B.x > 0
+affiche "$H$ rejoint $O$. Le produit est nul." si B.x == 0
+affiche "$H$ est à gauche de $O$. Le produit est négatif." si B.x < 0
+guide B : "Déplacez la pointe orange et observez la projection verte."` },
   { id: 'rasm-cercles', titre: 'Deux cercles · l’intersection', programme: R`titre "Deux cercles se coupent, se touchent, puis se séparent"
 vue -2.4..7, -2.5..2.7
 curseur d = 2.5 de 0.5 à 5 pas 0.1 "$OO'$"

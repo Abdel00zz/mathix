@@ -47,7 +47,7 @@ const S = {
 \\foreach \\mtx in {${L.join(',')}} \\draw (\\mtx,${h}) -- (\\mtx,-${h})${'sans valeurs' in s.O ? '' : ' node[below=1pt] {$\\pgfmathprintnumber{\\mtx}$}'};`;
   } },
   /* Repère gradué : quadrillage léger, axes, unités. `complexe` nomme les axes Re et Im. */
-  repere: { o: ['complexe', 'x', 'y', 'pas', 'sans grille', 'sans valeurs'], f(s) {
+  repere: { o: ['complexe', 'x', 'y', 'pas', 'sans grille', 'sans valeurs', 'valeurs au bord'], f(s) {
     const [a, b] = s.bornes(s.arg(0), 1), [c, d] = s.bornes(s.arg(1), 1), p = s.opt('pas', 1), C = 'complexe' in s.O, z = s.u, V = !('sans valeurs' in s.O);
     if (!(p > 0) || (b - a + d - c) / p > 200) throw new ErreurTikz('\\repere : pas incorrect');
     const L = (u, v, q) => { const R = []; for (let i = Math.ceil(u / p - 1e-9); i * p <= v - q + 1e-9; i++) if (i) R.push(N(i * p)); return R; };
@@ -55,8 +55,16 @@ const S = {
     if (!('sans grille' in s.O)) R.push(`\\draw[lightgray!72,thin] ${[...X.map(x => `(${x},${N(c)}) -- (${x},${N(d)})`), ...Y.map(y => `(${N(a)},${y}) -- (${N(b)},${y})`)].join(' ')};`);
     R.push(`\\draw[->,darkgray!88,semithick${s.plus}] (${N(a)},0) -- (${N(b)},0);`, `\\draw[->,darkgray!88,semithick${s.plus}] (0,${N(c)}) -- (0,${N(d)});`);
     if (X.length + Y.length) R.push(`\\draw[gray] ${[...X.map(x => `(${x},${N(1.6 * z)}) -- (${x},${N(-1.6 * z)})`), ...Y.map(y => `(${N(1.6 * z)},${y}) -- (${N(-1.6 * z)},${y})`)].join(' ')};`);
-    if (V) R.push(...X.map(x => `\\node[gray,below=2pt] at (${x},0) {${un(x)}};`), ...Y.map(y => `\\node[gray,left=2pt] at (0,${y}) {${un(y)}};`));
-    R.push(`\\node[darkgray,below left=1pt] at (0,0) {\\small $O$};`, `\\node[darkgray,above left=2pt] at (${N(b)},0) {\\small ${nx}};`, `\\node[darkgray,below right=2pt] at (0,${N(d)}) {\\small ${ny}};`);
+    // Les lignes du programme généré se décalent quand un zoom révèle
+    // une graduation. Identifier chaque nombre par sa valeur et son axe.
+    // Dans un graphique animé, les courbes peuvent balayer les deux axes.
+    // Ranger les nombres au bout des lignes de grille hors du tracé.
+    const bord = V && 'valeurs au bord' in s.O, bas = bord ? N(c) : '0', gauche = bord ? N(a) : '0';
+    s.reperes = V ? [...X.map(x => 'x:'+x), ...Y.map(y => 'y:'+y)] : [];
+    s.reperes.push('O', 'x', 'y');
+    if (V) R.push(...X.map(x => `\\node[gray,below=2pt] at (${x},${bas}) {${un(x)}};`), ...Y.map(y => `\\node[gray,left=2pt] at (${gauche},${y}) {${un(y)}};`));
+    R.push(bord ? `\\node[gray,below=2pt] at (0,${bas}) {\\scriptsize $0$};`
+      : `\\node[darkgray,below left=1pt] at (0,0) {\\small $O$};`, `\\node[darkgray,above left=2pt] at (${N(b)},0) {\\small ${nx}};`, `\\node[darkgray,below right=2pt] at (0,${N(d)}) {\\small ${ny}};`);
     return R.join('\n');
   } },
   intervalle: { o: ['limites', 'hauteur'], f(s) {
@@ -164,5 +172,11 @@ export function schema(it, c, e, env) {
   it.envC = env; const d = S[c.n], s = new Schema(it, c, e, env, d.o), code = d.f(s); c.equivalent = { t: 'code', code: s.effet ?? code }; if (!code) return;
   let p = memo.get(code); if (!p) { p = analyse(code); if (memo.size > 80) memo.clear(); memo.set(code, p); }
   /* comme dans une boucle : rien n'est retenu instruction par instruction, le schéma entier l'est déjà */
-  const l = it.ligne, k = it.cases; it.cases = k || d.cases; it.boucle++; try { it.bloc(p, e, env.enfant()); } finally { it.boucle--; it.ligne = l; it.cases = k; }
+  const l = it.ligne, k = it.cases, debut = it.sortie.et.length;
+  it.cases = k || d.cases; it.boucle++;
+  try { it.bloc(p, e, env.enfant()); }
+  finally { it.boucle--; it.ligne = l; it.cases = k; }
+  if (s.reperes && it.sortie.et.length - debut === s.reperes.length) {
+    s.reperes.forEach((nom, i) => Object.assign(it.sortie.et[debut+i], { li: l, repere: nom }));
+  }
 }

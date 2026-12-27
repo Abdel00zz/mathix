@@ -1939,14 +1939,293 @@ body[data-v="les"] #focus-dlg .katex .mfrac .math-blank.revealed {
   justify-self: center;
 }
 
-/* ── Déclencheur « Solution » natif (Ch. 09 : min 44px, triangle rotatif) ── */
+/* ── Déclencheur solution : crayon & parafe calligraphique animé (bas-droite) ── */
+#les {
+  --les-pencil-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@supports (animation-timing-function: linear(0, 1)) {
+  #les {
+    --les-pencil-spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+  }
+}
 #les :is(.app-sol, .solution) {
   position: relative;
   inline-size: 100%;
-  margin-block: 1.1rem 0;
+  margin-block: 0.95rem 0;
   padding: 0;
 }
-#les :is(.app-sol-summary, .solution-toggle) {
+#les .app-sol-summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#les .app-sol-summary::-webkit-details-marker {
+  display: none;
+}
+#les .app-sol-summary:focus-visible {
+  outline: 0;
+}
+#les .app-sol-pill {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 84px;
+  block-size: 48px;
+  margin-inline-end: -0.2rem;
+  margin-block-end: -0.35rem;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--les-violet);
+  transition: inline-size 0.34s var(--les-pencil-spring), margin-block-end 0.24s ease, color 0.18s ease;
+}
+#les .app-sol-summary:focus-visible .app-sol-pill {
+  outline: 2px solid var(--les-violet);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+#les .app-sol[open] > .app-sol-summary .app-sol-pill {
+  inline-size: 44px;
+  block-size: 44px;
+  margin-inline-end: -0.35rem;
+  margin-block-end: 0.2rem;
+}
+#les .app-sol .crayon-ic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  transition: transform 110ms ease-out;
+}
+#les .app-sol-summary:active .crayon-ic {
+  transform: scale(0.92);
+}
+#les .app-sol .crayon-ic > svg {
+  grid-area: 1 / 1;
+  overflow: visible;
+}
+#les .app-sol .stylo {
+  width: 80px;
+  height: 46px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: 75% 75%;
+  transition: opacity 0.24s ease, transform 0.42s var(--les-pencil-spring);
+}
+#les .app-sol .stylo .parafe {
+  stroke: color-mix(in srgb, var(--les-muted) 74%, var(--les-violet));
+  stroke-width: 1.45;
+  stroke-dasharray: 1.02;
+  stroke-dashoffset: 0;
+  transition: stroke 0.24s ease, stroke-dashoffset 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.05s;
+}
+#les .app-sol .stylo .parafe-lueur {
+  stroke: var(--les-violet);
+  stroke-width: 4;
+  opacity: 0;
+  stroke-dasharray: 1.02;
+  stroke-dashoffset: 1.02;
+}
+#les .app-sol .stylo .plume {
+  transform-box: view-box;
+  transform-origin: 47px 36.5px;
+  transition: transform 0.46s var(--les-pencil-spring);
+}
+#les .app-sol .stylo .corps {
+  stroke: var(--les-ink);
+  stroke-width: 1.55;
+  fill: var(--les-surface);
+  transition: stroke 0.22s ease;
+}
+#les .app-sol .stylo .bague {
+  stroke: var(--les-ink);
+  stroke-width: 1.4;
+  transition: stroke 0.22s ease;
+}
+#les .app-sol .stylo .mine {
+  fill: var(--les-ink);
+  stroke: var(--les-ink);
+  stroke-width: 0.9;
+  transition: fill 0.22s ease, stroke 0.22s ease;
+}
+#les .app-sol .stylo .etincelle {
+  fill: var(--les-violet);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+#les .app-sol:not([open]) > .app-sol-summary:is(:hover, :focus-visible) .stylo .parafe {
+  stroke: var(--les-violet);
+}
+#les .app-sol:not([open]) > .app-sol-summary:is(:hover, :focus-visible) .stylo .mine {
+  fill: var(--les-violet);
+  stroke: var(--les-violet);
+}
+#les .app-sol .ferme {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: var(--les-muted);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: scale(0.55) rotate(-75deg);
+  transition: opacity 0.2s ease, transform 0.46s var(--les-pencil-spring), stroke 0.2s ease;
+}
+#les .app-sol .ferme path {
+  stroke-dasharray: 1.02;
+  stroke-dashoffset: 1.02;
+  transition: stroke-dashoffset 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#les .app-sol[open] > .app-sol-summary .stylo {
+  opacity: 0;
+  transform: translate(10px, -8px) rotate(14deg) scale(0.7);
+}
+#les .app-sol[open] > .app-sol-summary .stylo .parafe {
+  stroke-dashoffset: 1.02;
+  transition-delay: 0s;
+  transition-duration: 0.22s;
+}
+#les .app-sol[open] > .app-sol-summary .ferme {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+#les .app-sol[open] > .app-sol-summary .ferme .croix-a {
+  stroke-dashoffset: 0;
+  transition-delay: 75ms;
+}
+#les .app-sol[open] > .app-sol-summary .ferme .croix-b {
+  stroke-dashoffset: 0;
+  transition-delay: 140ms;
+}
+#les .app-sol[open] > .app-sol-summary:is(:hover, :focus-visible) .ferme {
+  stroke: var(--les-violet);
+  transform: scale(1.12) rotate(90deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #les .app-sol:not([open]) > .app-sol-summary:is(:hover, :focus-visible) .stylo .plume {
+    animation: les-plume-ecrit 2.6s linear infinite;
+    animation-timeline: auto;
+  }
+  #les .app-sol:not([open]) > .app-sol-summary:is(:hover, :focus-visible) .stylo .parafe {
+    animation: les-parafe-ecrit 2.6s linear infinite;
+    animation-timeline: auto;
+  }
+  #les .app-sol:not([open]) > .app-sol-summary:is(:hover, :focus-visible) .stylo .parafe-lueur {
+    animation: les-lueur-ecrit 2.6s linear infinite;
+    animation-timeline: auto;
+  }
+  #les .app-sol:not([open]) > .app-sol-summary:is(:hover, :focus-visible) .stylo .e1 {
+    animation: les-etincelle-1 2.6s ease-out infinite;
+  }
+  #les .app-sol:not([open]) > .app-sol-summary:is(:hover, :focus-visible) .stylo .e2 {
+    animation: les-etincelle-2 2.6s ease-out infinite;
+  }
+  #les .app-sol:not([open]) > .app-sol-summary:is(:hover, :focus-visible) .stylo .e3 {
+    animation: les-etincelle-3 2.6s ease-out infinite;
+  }
+  @supports (animation-timeline: view()) {
+    #les .app-sol:not([open]) > .app-sol-summary:not(:hover):not(:focus-visible) .stylo .plume {
+      animation: les-plume-entree linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 96%;
+    }
+    #les .app-sol:not([open]) > .app-sol-summary:not(:hover):not(:focus-visible) .stylo .parafe {
+      animation: les-parafe-entree linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 96%;
+    }
+  }
+}
+@keyframes les-plume-ecrit {
+  0% { transform: translate(0, 0) rotate(0deg); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  5.5% { transform: translate(3px, -7px) rotate(12deg); animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+  11% { transform: translate(-42.5px, -6px) rotate(-13deg); animation-timing-function: ease-in; }
+  12% { transform: translate(-42px, -2px) rotate(-10.5deg); animation-timing-function: linear; }
+  15.25% { transform: translate(-38.93px, -5.58px) rotate(-9deg); animation-timing-function: linear; }
+  18.5% { transform: translate(-35.19px, -8.88px) rotate(-6.3deg); animation-timing-function: linear; }
+  21.75% { transform: translate(-31.34px, -10.64px) rotate(-1.2deg); animation-timing-function: linear; }
+  25% { transform: translate(-28.08px, -8.36px) rotate(11deg); animation-timing-function: linear; }
+  28.25% { transform: translate(-28.78px, -3.96px) rotate(10.5deg); animation-timing-function: linear; }
+  31.5% { transform: translate(-31.21px, -0.14px) rotate(8.8deg); animation-timing-function: linear; }
+  34.75% { transform: translate(-30.39px, 3.06px) rotate(-0.5deg); animation-timing-function: linear; }
+  38% { transform: translate(-26.19px, 0.39px) rotate(-8deg); animation-timing-function: linear; }
+  41.25% { transform: translate(-23.08px, -2.82px) rotate(-8.4deg); animation-timing-function: linear; }
+  44.5% { transform: translate(-19.89px, -5.72px) rotate(-6.3deg); animation-timing-function: linear; }
+  47.75% { transform: translate(-15.65px, -6.91px) rotate(2.6deg); animation-timing-function: linear; }
+  51% { transform: translate(-13.9px, -3.08px) rotate(11deg); animation-timing-function: linear; }
+  54.25% { transform: translate(-13.73px, 1.35px) rotate(6.7deg); animation-timing-function: linear; }
+  57.5% { transform: translate(-9.41px, 1.79px) rotate(-1.4deg); animation-timing-function: linear; }
+  60.75% { transform: translate(-4.99px, 0.56px) rotate(-2.1deg); animation-timing-function: linear; }
+  64% { transform: translate(0, 0) rotate(-3.2deg); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  71% { transform: translate(0.6px, -1.6px) rotate(2.4deg); animation-timing-function: ease-in-out; }
+  78%, 100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes les-parafe-ecrit {
+  0% { stroke-dashoffset: 0; opacity: 1; animation-timing-function: ease-in; }
+  6.5% { stroke-dashoffset: -1.02; opacity: 0.18; }
+  7%, 11.8% { stroke-dashoffset: 1.02; opacity: 0; }
+  12% { stroke-dashoffset: 1.02; opacity: 1; animation-timing-function: linear; }
+  64%, 100% { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes les-lueur-ecrit {
+  0%, 11.8% { stroke-dashoffset: 1.02; opacity: 0; }
+  12% { stroke-dashoffset: 1.02; opacity: 0.24; animation-timing-function: linear; }
+  64% { stroke-dashoffset: 0; opacity: 0.2; animation-timing-function: ease-out; }
+  84%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes les-etincelle-1 {
+  0%, 62% { opacity: 0; transform: translate(0, 0) scale(0.2); }
+  66% { opacity: 0.95; transform: translate(1px, -5.5px) scale(1.1); }
+  80%, 100% { opacity: 0; transform: translate(2.8px, -9.5px) scale(0.15); }
+}
+@keyframes les-etincelle-2 {
+  0%, 63% { opacity: 0; transform: translate(0, 0) scale(0.2); }
+  68% { opacity: 0.85; transform: translate(-5px, 3.2px) scale(1.05); }
+  81%, 100% { opacity: 0; transform: translate(-9px, 5.8px) scale(0.15); }
+}
+@keyframes les-etincelle-3 {
+  0%, 64% { opacity: 0; transform: translate(0, 0) scale(0.2); }
+  69% { opacity: 0.9; transform: translate(5.5px, 3.2px) scale(1.05); }
+  83%, 100% { opacity: 0; transform: translate(9.5px, 6px) scale(0.15); }
+}
+@keyframes les-plume-entree {
+  0% { transform: translate(-42px, -2px) rotate(-10.5deg); }
+  6.25% { transform: translate(-38.93px, -5.58px) rotate(-9deg); }
+  12.5% { transform: translate(-35.19px, -8.88px) rotate(-6.3deg); }
+  18.75% { transform: translate(-31.34px, -10.64px) rotate(-1.2deg); }
+  25% { transform: translate(-28.08px, -8.36px) rotate(11deg); }
+  31.25% { transform: translate(-28.78px, -3.96px) rotate(10.5deg); }
+  37.5% { transform: translate(-31.21px, -0.14px) rotate(8.8deg); }
+  43.75% { transform: translate(-30.39px, 3.06px) rotate(-0.5deg); }
+  50% { transform: translate(-26.19px, 0.39px) rotate(-8deg); }
+  56.25% { transform: translate(-23.08px, -2.82px) rotate(-8.4deg); }
+  62.5% { transform: translate(-19.89px, -5.72px) rotate(-6.3deg); }
+  68.75% { transform: translate(-15.65px, -6.91px) rotate(2.6deg); }
+  75% { transform: translate(-13.9px, -3.08px) rotate(11deg); }
+  81.25% { transform: translate(-13.73px, 1.35px) rotate(6.7deg); }
+  87.5% { transform: translate(-9.41px, 1.79px) rotate(-1.4deg); }
+  93.75% { transform: translate(-4.99px, 0.56px) rotate(-2.1deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes les-parafe-entree {
+  0% { stroke-dashoffset: 1.02; }
+  100% { stroke-dashoffset: 0; }
+}
+#les .solution-toggle {
   list-style: none;
   cursor: pointer;
   display: inline-flex;
@@ -1962,13 +2241,13 @@ body[data-v="les"] #focus-dlg .katex .mfrac .math-blank.revealed {
   user-select: none;
   transition: color var(--dur-fast) ease;
 }
-#les :is(.app-sol-summary, .solution-toggle)::-webkit-details-marker {
+#les .solution-toggle::-webkit-details-marker {
   display: none;
 }
-#les :is(.app-sol-summary, .solution-toggle):hover {
+#les .solution-toggle:hover {
   color: var(--les-violet-hover);
 }
-#les :is(.app-sol-summary, .solution-toggle)::before {
+#les .solution-toggle::before {
   content: "";
   width: 0;
   height: 0;
@@ -1978,25 +2257,16 @@ body[data-v="les"] #focus-dlg .katex .mfrac .math-blank.revealed {
   border-inline-start-color: currentColor;
   transition: transform 180ms var(--ease-spring);
 }
-:root[dir="rtl"] #les :is(.app-sol-summary, .solution-toggle)::before {
+:root[dir="rtl"] #les .solution-toggle::before {
   border-width: 0.27em 0.47em 0.27em 0;
   border-inline-start-color: transparent;
   border-inline-end-color: currentColor;
 }
-#les :is(.app-sol, .solution)[open] > :is(.app-sol-summary, .solution-toggle)::before {
+#les .solution[open] > .solution-toggle::before {
   transform: rotate(90deg);
 }
-:root[dir="rtl"] #les :is(.app-sol, .solution)[open] > :is(.app-sol-summary, .solution-toggle)::before {
+:root[dir="rtl"] #les .solution[open] > .solution-toggle::before {
   transform: rotate(-90deg);
-}
-#les .app-sol-pill {
-  display: inline;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-box: trim-both cap alphabetic;
 }
 
 /* ── Correction guidée étape par étape (style calme Indigo) ─────────────── */
@@ -2451,6 +2721,28 @@ body[data-v="les"] #focus-dlg .katex .mfrac .math-blank.revealed {
   #les .blk.is-app-focus .app-correction-panel,
   #les .app-steps-list [data-step] {
     animation: none !important;
+  }
+  #les .app-sol :is(.app-sol-pill, .crayon-ic, .stylo, .stylo .plume, .stylo .parafe, .ferme, .ferme path) {
+    transition-property: color, background-color, border-color, opacity, stroke, fill;
+    transition-duration: 0.14s;
+    transition-delay: 0s;
+  }
+}
+@media (forced-colors: active) {
+  #les .app-sol .stylo .corps,
+  #les .app-sol .stylo .bague,
+  #les .app-sol .stylo .parafe {
+    stroke: CanvasText;
+  }
+  #les .app-sol .stylo .corps {
+    fill: Canvas;
+  }
+  #les .app-sol .stylo .mine {
+    fill: CanvasText;
+    stroke: CanvasText;
+  }
+  #les .app-sol .ferme {
+    stroke: LinkText;
   }
 }
 

@@ -80,12 +80,33 @@ export const PEDAGOGIE = {
     R.unshift(`\\fill[blue!14${monte(u, n - 1)}] (${N(a)},${N(y0 - n * e)}) rectangle (${N(b)},0);`); return R.join('\n');
   } },
   /* \projete[nom=H,mesure]{A}{B}{C} : H, projeté orthogonal de C sur la droite (AB) */
-  projete: { o: ['nom', 'mesure', 'avance', 'sans nom'], f(s) {
-    const [A, B, C] = [0, 1, 2].map(i => par(s.arg(i))), H = s.txt('nom', 'H').replace(/\$/g, ''), i = (/^[A-Za-z]\w*$/.test(H) ? H : 'mt-h'), u = s.O.avance;
-    return `\\coordinate (${i}) at ($${A}!${C}!${B}$);
-\\draw[gray,densely dashed${trait(u, 0)}] ${C} -- (${i});
-\\draw[gray${monte(u, 0)}] ($(${i})!5pt!${C}$) -- ($(${i})!7.07pt!45:${C}$) -- ($(${i})!5pt!90:${C}$);
-${'mesure' in s.O ? `\\draw[blue,line width=2pt${s.plus}${trait(u, 1)}] ${A} -- (${i});\n` : ''}\\fill[blue${monte(u, 0)}] (${i}) circle (${pt(s, 2)});${'sans nom' in s.O ? '' : `\n\\path ($(${i})!-11pt!${C}$) node[blue${ecris(u, 0)}] {$${H}$};`}`;
+  projete: { o: ['nom', 'mesure', 'decalage', 'couleur', 'avance', 'sans nom', 'sans marque'], f(s) {
+    const [A, B, C] = [0, 1, 2].map(i => par(s.arg(i))), H = s.txt('nom', 'H').replace(/\$/g, ''), h = /^[A-Za-z]\w*$/.test(H) ? `(${H})` : '(mt-h)';
+    const u = s.O.avance, col = s.txt('couleur', 'blue'), d = s.opt('decalage', 0);
+    // Le pied apparaît à l'arrivée du trait de construction. À l'étape suivante
+    // la mesure est portée parallèlement à AB, sans recouvrir le vecteur.
+    const arrive = u ? `,opacity={${etape(`4*(${u})`, 3)}}` : '';
+    const R = [`\\coordinate ${h} at ($${A}!${C}!${B}$);`, `\\draw[gray!82,semithick,dashed${trait(u, 0)}] ${C} -- ${h};`];
+    if (!('sans marque' in s.O)) R.push(`\\draw[gray${arrive}] ($${h}!5pt!${C}$) -- ($${h}!7.07pt!45:${C}$) -- ($${h}!5pt!90:${C}$);`);
+    if ('mesure' in s.O && d) {
+      // Un même déplacement pour les deux extrémités, même si H passe derrière A.
+      const [a, b, c] = [A, B, C].map(p => s.point(p));
+      const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+      if (L < 1e-10) throw new ErreurTikz('\\projete : deux points distincts pour la droite.');
+      const longueur = Math.abs((c[0] - a[0]) * dx + (c[1] - a[1]) * dy) / L;
+      const vis = N(Math.min(1, longueur / (5 * s.u)));
+      const alpha = u ? `${vis}*${etape(`4*(${u})`, 4)}` : vis;
+      R.push(`\\coordinate (mt-proj-a) at ($${A}!{${N(d)}cm}!90:${B}$);`,
+        `\\coordinate (mt-proj-h) at ($${h}+(mt-proj-a)-${A}$);`,
+        `\\draw[${col}!60,thin,opacity={${alpha}}] ${A} -- (mt-proj-a) ${h} -- (mt-proj-h);`,
+        `\\draw[${col},very thick,->,line cap=butt,opacity={${alpha}}${s.plus}${trait(u, 1)}] (mt-proj-a) -- (mt-proj-h);`);
+    } else if ('mesure' in s.O) R.push(`\\draw[${col},line width=2pt,line cap=butt${s.plus}${trait(u, 1)}] ${A} -- ${h};`);
+    R.push(`\\fill[${col}${arrive}] ${h} circle (${pt(s, 2)});`);
+    if (!('sans nom' in s.O)) {
+      const nom = d && 'mesure' in s.O ? `(mt-proj-h)!-11pt!${h}` : `${h}!-11pt!${C}`;
+      R.push(`\\path ($${nom}$) node[${col}${arrive}] {$${H}$};`);
+    }
+    return R.join('\n');
   } },
   /* \chasles[noms={A,B,C}]{(0,0),(2,1),(3,0)} : bout à bout, les vecteurs font le vecteur du départ à l'arrivée */
   chasles: { o: ['noms', 'avance', 'sans somme'], f(s) {

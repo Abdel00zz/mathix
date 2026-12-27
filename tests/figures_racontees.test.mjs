@@ -5,7 +5,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { commentaires } from '../assets/js/express/tikz-kit.js';
+import { chiffreEtape, commentaires } from '../assets/js/express/tikz-kit.js';
+import { verifie } from '../assets/js/express/tikz-verif.js';
+import * as MT from '../engines/tikz/src/index.js';
 
 const PUBLIC = path.resolve(import.meta.dirname, '../public');
 const DATA = path.join(PUBLIC, 'data');
@@ -43,6 +45,36 @@ test('aucune figure à régler dans les fiches, les exercices, les quiz et les p
 
 test('aucun fichier de figure à régler ne reste dans les chapitres', () => {
   assert.deepEqual(tous.filter((f) => f.endsWith('.tikz') && REGLAGE.test(fs.readFileSync(f, 'utf8'))).map(nom), []);
+});
+
+test('les nombres du récit suivent le dessin sans remplacer les commandes LaTeX', () => {
+  const it = new MT.Interprete({ palette: MT.palette('clair') });
+  const v = { h: 2.2, vec: 8 };
+  const env = { lire: (n) => v[n] };
+  const phrase = 'Avec $\\vec u$, le volume vaut $\\num[precision=1,zerofill]{4*\\h}$.';
+  for (const [h, resultat] of [[2.2, '8{,}8'], [0.625, '2{,}5'], [0, '0{,}0']]) {
+    v.h = h;
+    assert.equal(chiffreEtape(phrase, it, env), 'Avec $\\vec u$, le volume vaut $' + resultat + '$.');
+  }
+  const faux = '% etape {Départ.} : h=1\n% bilan {$\\num{4*\\inconnue}$.} : h=0\n\\draw (0,0) -- (1,1);';
+  const [erreur] = verifie(MT, faux).erreurs;
+  assert.equal(erreur.etat, 'étape 2');
+  assert.match(erreur.message, /inconnue/);
+});
+
+test('le signe du produit scalaire et le calcul de la projection figurent sous le dessin', () => {
+  const lire = (id) => fs.readFileSync(path.join(DATA, '2eme-bac-sc-ex/geometrie-analytique-espace/figures', id + '.tikz'), 'utf8');
+  const dessin = (s) => s.replace(/^\s*%.*$/gm, '');
+  const angle = lire('angle'), aplomb = lire('aplomb');
+  assert.doesNotMatch(dessin(angle), /\\cdot/);
+  assert.match(dessin(angle), /\\vec u/);
+  assert.match(dessin(angle), /\\vec v/);
+  const signes = commentaires(angle).etape.filter((e) => e.t.includes('\\cdot'));
+  assert.deepEqual(signes.map((e) => Math.sign(90 - e.v.c)), [1, 0, -1]);
+  assert.doesNotMatch(dessin(aplomb), /x-y\+z|\\num/);
+  const it = new MT.Interprete({ palette: MT.palette('clair') });
+  const lectures = commentaires(aplomb).etape.filter((e) => e.t.includes('\\num'));
+  assert.deepEqual(lectures.map((e) => chiffreEtape(e.t, it, { lire: (n) => e.v[n] }).match(/x-y\+z=([^$]+)/)[1]), ['1{,}5', '0{,}0']);
 });
 
 test('une figure à étapes est annoncée par « recit », et seulement elle', () => {

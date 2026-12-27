@@ -1,5 +1,8 @@
 % deux angles repèrent un point de la sphère
 %! vue -2.9:2.9 -2.4:2.7
+%! calcule az = 94+31*\t/78
+%! calcule el = 8+3*\f/60
+%! camera (0,{.22-.12*\f/60}) {1+.045*\f/60}
 %! calcule sx = sin(\f)*cos(\t)
 %! calcule sy = sin(\f)*sin(\t)
 %! calcule cz = cos(\f)
@@ -9,9 +12,9 @@
 % bilan {Deux angles donnent \bleu{toute} la sphère.} : p=1 0.8s
 \shade[ball color=gray!7!white,outer color=blue!9,opacity=\s] (0,0) circle (2);
 \draw[black,line width=1.15pt,opacity=\s] (0,0) circle (2);
-\begin{scope}[3d view={115}{20}]
-\draw[gray!58,thin,dash pattern=on 2.7pt off 2.3pt,opacity=\s] plot[domain=115:295,samples=50] ({2*cos(\x)},{2*sin(\x)},0);
-\draw[gray!65,thin,opacity=\s] plot[domain=-65:115,samples=50] ({2*cos(\x)},{2*sin(\x)},0);
+\begin{scope}[3d view={\az}{\el}]
+\draw[gray!58,thin,dash pattern=on 2.7pt off 2.3pt,opacity=\s] plot[domain=\az:{\az+180},samples=50] ({2*cos(\x)},{2*sin(\x)},0);
+\draw[gray!65,thin,opacity=\s] plot[domain={\az-180}:\az,samples=50] ({2*cos(\x)},{2*sin(\x)},0);
 \draw[gray!65,thin,opacity=\s] (0,0,0) -- (0,0,2) (0,0,0) -- (2,0,0);
 \fill[orange,opacity={.12*\a}] (0,0,0) -- plot[domain=0:\f,samples=30] ({2*sin(\x)*cos(\t)},{2*sin(\x)*sin(\t)},{2*cos(\x)}) -- cycle;
 \draw[orange,very thick,opacity=\a] plot[domain=0:\f,samples=30] ({2*sin(\x)*cos(\t)},{2*sin(\x)*sin(\t)},{2*cos(\x)});
@@ -19,7 +22,7 @@
 \draw[blue,dashed,opacity=\b] (0,0,0) -- ({2*cos(\t)},{2*sin(\t)},0);
 \draw[black,thick,dash pattern=on 4pt off 3pt,opacity=\q] (0,0,0) -- ({2*\sx},{2*\sy},{2*\cz});
 \fill[opacity=\s] (0,0,0) circle (1.95pt); \fill[opacity=\q,pulse=\p] ({2*\sx},{2*\sy},{2*\cz}) circle (2.15pt);
-\node[left=3pt,opacity=\s] at (0,0,0) {$\Omega$}; \node[opacity=\q] at ({2.4*\sx},{2.4*\sy},{2.42*\cz}) {$M$};
-\node[orange,opacity=\a] at ({1.2*sin(.5*\f)*cos(\t)},{1.2*sin(.5*\f)*sin(\t)},{1.2*cos(.5*\f)}) {$\varphi$};
+\node[left=3pt,opacity=\s] at (0,0,0) {$\Omega$}; \node[right=2pt,opacity=\q] at ({2*\sx},{2*\sy},{2*\cz}) {$M$};
+\node[orange,left=3pt,opacity=\a] at (0,0,1.48) {$\varphi$};
 \node[blue,opacity=\b] at ({2.35*cos(.5*\t)},{2.35*sin(.5*\t)},0) {$\theta$};
 \end{scope}

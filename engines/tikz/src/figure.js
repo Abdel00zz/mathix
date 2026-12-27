@@ -6,7 +6,7 @@ import { Env } from './etat.js';
 import { Rendu, oublieMesures } from './rendu.js';
 import { directives } from './directives.js';
 import { scenario, chronologie } from './animation.js';
-import { objectif, trajetCamera } from './camera.js';
+import { objectif, trajetCamera, parcoursCamera } from './camera.js';
 import { Simulation } from './simulation.js';
 import { html } from './texte.js';
 import { versLatex, equivalents } from './latex.js';
@@ -151,7 +151,9 @@ export class Figure {
     if (!this.base || this.mort) return Promise.resolve(this);
     if (!Number.isFinite(ms)) throw new ErreurTikz('Durée de caméra incorrecte.');
     const depart = this.vueCamera, r = this.D.rotation;
-    const trajet = trajetCamera(depart, cible ?? (this.objectif ? this.objectif(this.env) : this.base));
+    const plans = Array.isArray(cible);
+    const trajet = plans ? parcoursCamera(depart, cible, Math.max(0, ms))
+      : trajetCamera(depart, cible ?? (this.objectif ? this.objectif(this.env) : this.base));
     this.arrete();
     const cadrer = u => {
       const p = trajet(u);
@@ -160,7 +162,7 @@ export class Figure {
       this.cadrage = u === 1 && cible == null ? null : p;
     };
     if (calme() || ms <= 0) { cadrer(1); this.dessine(); this.emet('change', this.variables); return Promise.resolve(this); }
-    return this.lance(chronologie([{ v: { u: 1 }, duree: ms }], { u: 0 }), cadrer);
+    return this.lance(chronologie([{ v: { u: 1 }, duree: ms, allure: plans ? "lineaire" : "lisse" }], { u: 0 }), cadrer);
   }
   /** Reprojection à l'échelle finale. Les fontes, tracés et poignées restent en pixels CSS. */
   projette() {
@@ -202,11 +204,15 @@ export class Figure {
     const actif = !!(this.geste || this.enMarche || this.film?.marche);
     this.r.mouvement(actif);
     if (!actif && this.scene?.etiquettes.at(-1)?.sortie) {
-      // Ne pas figer un fondu à mi-chemin lors de la pause.
-      const etiquettes = this.scene.etiquettes.filter(e => !e.sortie).map(e =>
-        e.original == null ? e : { ...e, op: e.original, original: undefined });
+      // Garder la pose qui domine à la pause, y compris dans la mémoire du suivi.
+      const etiquettes = this.scene.etiquettes.filter(e => !e.sortie), C = cles(etiquettes);
+      for (const q of this.scene.etiquettes.slice(etiquettes.length)) {
+        const i = q.sortieDe, e = etiquettes[i], d = this.decalages.get(C[i]);
+        const visible = q.op > e.op ? q : e;
+        etiquettes[i] = { ...e, x: visible.x, y: visible.y, op: e.original, original: undefined };
+        if (d) this.decalages.set(C[i], [d[0] + visible.x - e.x, d[1] + visible.y - e.y]);
+      }
       this.scene = { ...this.scene, etiquettes };
-      for (const d of this.decalages.values()) delete d.sortie;
       this.r.affiche(this.scene);
     }
     if (!actif) { this.debutMesure = null; this.temps.support = 'svg'; }
@@ -240,7 +246,7 @@ export class Figure {
     const E = [...(this.o.etats || [])], fin = E.at(-1) || {};
     if (!E.length) E.push({});
     for (const c of this.D.curseurs.slice(0, 3)) for (const b of [c.min, c.max]) { try { E.push({ ...fin, [c.n]: compile(b)(this.env) }); } catch (_) { /* borne qui dépend d'un autre réglage */ } }
-    if (this.D.simulation || this.D.rotation) E.length = 1;
+    if (this.D.simulation || (this.D.rotation && !this.o.etats?.length)) E.length = 1;
     return E.slice(0, 12);
   }
   /** Dessine à blanc chaque état, puis remet la figure comme elle était. */
@@ -285,7 +291,7 @@ export class Figure {
   pose(s) {
     if (!this.poses) return s;
     const C = cles(s.etiquettes), M = (this.deplacees ||= new WeakMap());
-    return { ...s, etiquettes: s.etiquettes.map((e, i) => { const p = this.poses.get(C[i]); if (!p) return e; let r = M.get(e); if (!r || r.p !== p) M.set(e, (r = { p, e: { ...e, x: e.x + p.x, y: e.y + p.y, v: e.v && [e.v[0] + p.x, e.v[1] + p.y] } })); return r.e; }) };
+    return { ...s, etiquettes: s.etiquettes.map((e, i) => { const p = this.poses.get(C[i]); if (!p) return e; let r = M.get(e); if (!r || r.p !== p) M.set(e, (r = { p, e: { ...e, x: e.x + p.x, y: e.y + p.y, vAuteur: e.v, v: e.v && [e.v[0] + p.x, e.v[1] + p.y] } })); return r.e; }) };
   }
   finition(s, instant) {
     const dt = this.instantPose == null ? 16.67 : instant - this.instantPose;
@@ -309,7 +315,6 @@ export class Figure {
       this.resous();
       this.projette();
       const pts = {}; for (const n in this.P) pts[n] = this.P[n].p;
-      if (!this.r.enMouvement) this.decalages?.clear();
       this.scene = this.finition(this.it.rend(this.code, { k: this.k, variables: this.variables, points: pts, graine: this.graineFigure }), t0);
       this.instantPose = t0;
       this.r.affiche(this.scene);
@@ -462,8 +467,29 @@ export class Figure {
   /* tourner la figure en glissant */
   orbite(R) {
     const s = this.r.boite; if (this.finOrbite) { this.finOrbite(); this.finOrbite = null; } if (!R) return; if (this.V[R.az] === undefined) this.V[R.az] = 30; if (R.el && this.V[R.el] === undefined) this.V[R.el] = 20;
-    let d = null; const bas = e => { if (this.fige_ || e.target.closest('.mt-main')) return; if (this.film?.cadrer) this.arrete(); d = [e.clientX, e.clientY, this.V[R.az], this.V[R.el]]; s.setPointerCapture(e.pointerId); }, va = e => { if (!d) return; this.touchee = true; this.V[R.az] = d[2] - (e.clientX - d[0]) * 0.5; if (R.el) this.V[R.el] = borne(d[3] + (e.clientY - d[1]) * 0.4, -89, 89); this.manipule(); this.emet('change', this.variables); }, haut = () => { d = null; };
-    s.addEventListener('pointerdown', bas); s.addEventListener('pointermove', va); s.addEventListener('pointerup', haut); s.addEventListener('pointercancel', haut); this.finOrbite = () => { s.removeEventListener('pointerdown', bas); s.removeEventListener('pointermove', va); s.removeEventListener('pointerup', haut); s.removeEventListener('pointercancel', haut); };
+    let d = null;
+    const bas = e => {
+      if (this.fige_ || d || e.button || e.target.closest('.mt-main')) return;
+      d = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      s.setPointerCapture(e.pointerId);
+    };
+    const va = e => {
+      if (!d || d.id !== e.pointerId || this.fige_) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (d.az === undefined) {
+        // Un simple clic ne doit pas interrompre le film.
+        if (Math.hypot(dx,dy) < 2) return;
+        if (this.film?.cadrer) this.arrete();
+        d.az = this.V[R.az]; d.el = this.V[R.el];
+      }
+      this.V[R.az] = d.az - dx * 0.5;
+      if (R.el) this.V[R.el] = borne(d.el + dy * 0.4, -89, 89);
+      this.manipule(); this.emet('change', this.variables);
+    };
+    const haut = e => { if (d?.id === e.pointerId) d = null; };
+    const actions = { pointerdown: bas, pointermove: va, pointerup: haut, pointercancel: haut, lostpointercapture: haut };
+    for (const t in actions) s.addEventListener(t, actions[t]);
+    this.finOrbite = () => { for (const t in actions) s.removeEventListener(t, actions[t]); };
   }
   /** Bloque (true) ou rend (false) les manipulations. */
   fige(b = true) { this.fige_ = b; if (b) this.pause(); this.racine.classList.toggle('mt-fige', b); this.racine.querySelectorAll('input,button').forEach(i => { i.disabled = b; }); return this; }
@@ -491,7 +517,7 @@ export class Figure {
   emet(t, x) { if (t === 'change') this.touchee = true; const l = this.ecouteurs.get(t); if (l) for (const f of l) f(x, this); }
   /** Code LaTeX de la figure dans son état actuel. { document: true } pour un fichier complet. */
   latex(o = {}) { return versLatex(this.code, this.variables, this.points, { vue: this.o.vue || (this.D && this.D.vue), ...o, traces: this.traces, equivalents: equivalents(this.code) }); }
-  detruit() { this.mort = true; clearTimeout(this.finGeste); cancelAnimationFrame(this.attente); cancelAnimationFrame(this.at); this.geste = false; this.arrete(); this.pause(true); for (const o of this.O || []) o.disconnect(); clearTimeout(this.tth); this.r.gpu?.detruit(); this.racine.remove(); }
+  detruit() { this.mort = true; clearTimeout(this.finGeste); cancelAnimationFrame(this.attente); cancelAnimationFrame(this.at); this.geste = false; this.finOrbite?.(); this.arrete(); this.pause(true); for (const o of this.O || []) o.disconnect(); clearTimeout(this.tth); this.r.gpu?.detruit(); this.racine.remove(); }
 }
 export const creerFigure = (hote, o) => new Figure(hote, o);
 /** Noms réservés aux fonctions de calcul. */

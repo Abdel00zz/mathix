@@ -1,9 +1,19 @@
 %! vue -0.6:6.4 -0.8:3.6
-%! description {Deux vecteurs v et w mis bout à bout ; leurs projections sur la direction de u se suivent et donnent la projection de la somme}
-% etape {L’ombre de $\bleu{\vec v}$ sur la direction de $\vec u{.}$} : a=0, b=0, c=0 | a=1 1.2s
-% etape {L’ombre de $\orange{\vec w}{,}$ placé à la suite.} : b=1 1.2s
-% etape {L’ombre de $\vec v+\vec w$ : ce sont les \textbf{deux ombres}, bout à bout.} : c=1 1.4s
-% bilan {$\vec u\cdot(\bleu{\vec v}+\orange{\vec w})=\vec u\cdot\bleu{\vec v}+\vec u\cdot\orange{\vec w}$} : c=1
-\draw[gray,->] (-.3,0) -- (6.2,0); \draw[thick,->] (0,-.55) -- (1.4,-.55); \node[right] at (1.4,-.55) {$\vec u$};
-\draw[blue,line width=2.2pt,->] (0,0) -- (2.2,2.3); \draw[orange,line width=2.2pt,->] (2.2,2.3) -- (5.2,3); \draw[line width=2.2pt,->,opacity=\c] (0,0) -- (5.2,3); \node[blue,left] at (1,1.35) {$\vec v$}; \node[orange,above] at (3.4,2.7) {$\vec w$};
-\draw[blue!60,dashed,opacity=\a] (2.2,2.3) -- (2.2,0); \draw[orange!70,dashed,opacity=\b] (5.2,3) -- (5.2,0); \draw[blue,line width=4pt,trace=\a] (0,0) -- (2.2,0); \draw[orange,line width=4pt,trace=\b] (2.2,0) -- (5.2,0);
+%! description {Deux vecteurs mis bout à bout. Leurs projections sur la direction de u se suivent et donnent la projection de la somme.}
+% etape {On projette $\bleu{\vec v}$ sur la droite orientée par $\vec u$.} : a=0, b=0, c=0 | a=1 1.6s
+% etape {La projection de $\orange{\vec w}$ commence là où se termine celle de $\bleu{\vec v}$.} : b=1 1.6s
+% etape {Les deux segments réunis donnent la projection de la somme $\vec v+\vec w$.} : c=1 1.3s
+% bilan {On retrouve la distributivité $\vec u\cdot(\bleu{\vec v}+\orange{\vec w})=\vec u\cdot\bleu{\vec v}+\vec u\cdot\orange{\vec w}$.} : d=1 0.8s
+\draw[gray!60,thin] (-.35,0) -- (6.15,0);
+\draw[very thick,->] (0,-.49) -- (1.4,-.49);
+\node[right] at (1.4,-.49) {$\vec u$};
+\draw[blue!65,semithick,dashed,trace={min(1,2*\a)}] (2.2,2.3) -- (2.2,0);
+\draw[orange!65,semithick,dashed,trace={min(1,2*\b)}] (5.2,3) -- (5.2,0);
+\draw[blue,ultra thick,->] (0,0) -- (2.2,2.3);
+\draw[orange,ultra thick,->] (2.2,2.3) -- (5.2,3);
+\draw[ultra thick,->,trace=\c] (0,0) -- (5.2,3);
+\node[blue,left=3pt] at (1.26,1.317) {$\vec v$};
+\node[orange,above=2pt] at (3.6,2.63) {$\vec w$};
+\draw[blue,line width=2.1pt,line cap=butt,trace={max(0,2*\a-1)}] (0,0) -- (2.2,0);
+\draw[orange,line width=2.1pt,line cap=butt,trace={max(0,2*\b-1)}] (2.2,0) -- (5.2,0);
+\draw[gray,thick,opacity=\d] (0,-.11) -- (0,.11) (5.2,-.11) -- (5.2,.11);

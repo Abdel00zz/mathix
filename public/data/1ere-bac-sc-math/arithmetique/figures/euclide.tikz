@@ -1,24 +1,33 @@
-%! description {L'algorithme d'Euclide}
-%! vue -4.4:4.4 -3.4:1.2
-% etape {On divise $357$ par $105$.} :  | anA=1 1s
-% etape {On divise $105$ par le reste $42$.} : anB=1 1s | anC=1 1.2s
-% etape {On divise $42$ par le reste $21$.} : anD=1 1s | anE=1 1.2s
-% bilan {Le dernier reste non nul est le pgcd : $21$.} : anF=1 1s
-\draw[blue,thick,trace=\anC,->] (0.75,0.25) -- (-1.05,-0.15);
-\draw[blue,thick,trace=\anE,->] (0.75,-0.85) -- (-0.85,-1.25);
-\node[black,ecris=\anA] at (0,0.6) {$357=3\times105+42$};
-\node[black,ecris=\anB] at (0,-0.5) {$105=2\times42+21$};
-\node[black,ecris=\anD] at (0,-1.6) {$42=2\times21+0$};
-\node[orange,ecris=\anF] at (0,-2.8) {$357\wedge105=21$};
-%~ titre "L'algorithme d'Euclide"
-%~ vue -4.4..4.4, -3.4..1.2
-%~ étape "On divise $357$ par $105$." :
-%~     écris "$357=3\times105+42$" en (0, 0.6)
-%~ étape "On divise $105$ par le reste $42$." :
-%~     écris "$105=2\times42+21$" en (0, -0.5)
-%~     trace vecteur((0.75, 0.25), (-1.05, -0.15)) en bleu
-%~ étape "On divise $42$ par le reste $21$." :
-%~     écris "$42=2\times21+0$" en (0, -1.6)
-%~     trace vecteur((0.75, -0.85), (-0.85, -1.25)) en bleu
-%~ bilan "Le dernier reste non nul est le pgcd : $21$." :
-%~     écris "$357\wedge105=21$" en (0, -2.8) en orange
+%! description {Les restes dans l’algorithme d’Euclide}
+%! vue -1.7:9.1 -3.8:1.8
+% etape {On partage $357$ en groupes de $105$. Le reste orange vaut $42$, car $357=3\times105+42$.} :  | anA=1 1s | anB=1 1.2s | anC=1 1.2s
+% etape {Le reste devient le nouveau diviseur. On obtient $105=2\times42+21$.} : anD=1 1s | anE=1 1.2s | anF=1 1.2s
+% etape {On obtient $42=2\times21$. La division est exacte, le reste vaut zéro.} : anG=1 1s | anH=1 1.2s
+% bilan {Le dernier reste non nul, $21$, est le PGCD de $357$ et $105$.} : anI=1 1s
+\filldraw[blue,thick,trace=\anB,fill=blue!14] (0,0) -- (2.5,0) -- (2.5,1) -- (0,1) -- cycle;
+\filldraw[blue,thick,trace=\anB,fill=blue!14] (2.5,0) -- (5,0) -- (5,1) -- (2.5,1) -- cycle;
+\filldraw[blue,thick,trace=\anB,fill=blue!14] (5,0) -- (7.5,0) -- (7.5,1) -- (5,1) -- cycle;
+\filldraw[orange,thick,trace=\anC,fill=orange!14] (7.5,0) -- (8.5,0) -- (8.5,1) -- (7.5,1) -- cycle;
+\filldraw[blue,thick,trace=\anE,fill=blue!14] (0,-1.5) -- (1,-1.5) -- (1,-0.5) -- (0,-0.5) -- cycle;
+\filldraw[blue,thick,trace=\anE,fill=blue!14] (1,-1.5) -- (2,-1.5) -- (2,-0.5) -- (1,-0.5) -- cycle;
+\filldraw[orange,thick,trace=\anF,flash=\anI,fill=orange!14] (2,-1.5) -- (2.5,-1.5) -- (2.5,-0.5) -- (2,-0.5) -- cycle;
+\filldraw[blue,thick,trace=\anH,fill=blue!14] (0,-3) -- (0.5,-3) -- (0.5,-2) -- (0,-2) -- cycle;
+\filldraw[blue,thick,trace=\anH,fill=blue!14] (0.5,-3) -- (1,-3) -- (1,-2) -- (0.5,-2) -- cycle;
+\node[black,ecris=\anA] at (-0.8,0.5) {$357$};
+\node[black,ecris=\anD] at (-0.8,-1) {$105$};
+\node[black,ecris=\anG] at (-0.8,-2.5) {$42$};
+%~ titre "Les restes dans l’algorithme d’Euclide"
+%~ vue -1.7..9.1, -3.8..1.8
+%~ étape "On partage $357$ en groupes de $105$. Le reste orange vaut $42$, car $357=3\times105+42$." :
+%~     écris "$357$" en (-0.8, 0.5)
+%~     trace rectangle((0, 0), (2.5, 1)), rectangle((2.5, 0), (5, 1)), rectangle((5, 0), (7.5, 1)) en bleu rempli en bleu
+%~     trace rectangle((7.5, 0), (8.5, 1)) en orange rempli en orange
+%~ étape "Le reste devient le nouveau diviseur. On obtient $105=2\times42+21$." :
+%~     écris "$105$" en (-0.8, -1)
+%~     trace rectangle((0, -1.5), (1, -0.5)), rectangle((1, -1.5), (2, -0.5)) en bleu rempli en bleu
+%~     trace rectangle((2, -1.5), (2.5, -0.5)) en orange rempli en orange
+%~ étape "On obtient $42=2\times21$. La division est exacte, le reste vaut zéro." :
+%~     écris "$42$" en (-0.8, -2.5)
+%~     trace rectangle((0, -3), (0.5, -2)), rectangle((0.5, -3), (1, -2)) en bleu rempli en bleu
+%~ bilan "Le dernier reste non nul, $21$, est le PGCD de $357$ et $105$." :
+%~     signale rectangle((2, -1.5), (2.5, -0.5))

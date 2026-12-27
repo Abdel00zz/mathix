@@ -43,7 +43,7 @@ const NOMBRE = /[-+]?\d+(?:(?:\{,\}|[.,])\d+)?/g;
 /** Nom stable d'une étiquette d'une image à l'autre : sa ligne, son texte sans ses valeurs, son rang. */
 export function cles(E_) {
   const n = new Map();
-  return E_.map(e => { const c = `${e.li}|${e.tx.replace(NOMBRE, '0')}`, k = (n.get(c) || 0) + 1; n.set(c, k); return `${c}|${k}`; });
+  return E_.map(e => { const c = `${e.li}|${e.tx.replace(NOMBRE, '0')}` + (e.repere ? '|'+e.repere : ''), k = (n.get(c) || 0) + 1; n.set(c, k); return `${c}|${k}`; });
 }
 const MEMO = new WeakMap();
 const I = [1, 0, 0, 1, 0, 0], mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];

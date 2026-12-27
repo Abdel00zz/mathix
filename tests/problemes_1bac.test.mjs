@@ -86,7 +86,7 @@ test('toutes les formules des problèmes se composent', () => {
       assert.equal((t.replace(/\\\$/g, '').match(/\$/g) || []).length % 2, 0, `${p.id} : $ seul dans « ${t.slice(0, 80)} »`);
       for (const [, f] of t.matchAll(/\$([^$]+)\$/g)) {
         n++;
-        katex.renderToString(f.replace(/\\blank(\[\w+\])?\{/g, '{').replace(/\\(bleu|orange)\{/g, '{'), { throwOnError: true, strict: false });
+        katex.renderToString(f.replace(/\\blank(\[\w+\])?\{/g, '{').replace(/\\(bleu|orange)\{/g, '{').replace(/\\num(\[[^\]]*\])?\{[^{}]*\}/g, '0'), { throwOnError: true, strict: false });
       }
     }
   }

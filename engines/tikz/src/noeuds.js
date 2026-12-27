@@ -8,6 +8,10 @@ import { analyse, options, coupe, nu, groupe, coordonnee } from './lecture.js';
 import { delimiteur } from './complements.js';
 import { passage } from './termes.js';
 
+// Agrandir le nom seul avant la mesure, pour que les ancrages et les tests de
+// collision utilisent la boîte réellement affichée. Une formule garde son corps.
+const nomUV = /^\s*(?:\$|\\\()?\s*(?:\\(?:vec|vv|overrightarrow)\b\s*)?(?:[uv]|\{\s*[uv]\s*\})\s*(?:\$|\\\))?\s*$/;
+
 export class Noeuds {
   /* ---------- nœuds ---------- */
   /** Pose un nœud déjà mis en style. N : { nom, tx, p, f (état), inc } */
@@ -28,7 +32,8 @@ export class Noeuds {
     if (f.forme) { ech *= Math.sqrt(Math.abs(f.m[0] * f.m[3] - f.m[1] * f.m[2])); rotation += Math.atan2(f.m[1], f.m[0]) / DEG; }
     if (tx) {
       const t = f.police || '', g = /\\(tiny|scriptsize|footnotesize|small|normalsize|large|Large|LARGE|huge|Huge)\b/.exec(t);
-      fmt = { taille: f2(this.police * (g ? POLICES[g[1]] : 1) * ech), gras: /bfseries/.test(t), ital: /itshape/.test(t), sans: /sffamily/.test(t), largeur: n.tw ? n.tw * ech : null, align: n.al || (n.tw ? 'left' : null) };
+      const corps = this.police * (g ? POLICES[g[1]] : 1) * ech;
+      fmt = { taille: f2(!this.cases && !parts && nomUV.test(tx) ? corps * 1.1 : corps), gras: /bfseries/.test(t), ital: /itshape/.test(t), sans: /sffamily/.test(t), largeur: n.tw ? n.tw * ech : null, align: n.al || (n.tw ? 'left' : null) };
       if (parts) { /* rectangle split, circle split : une boîte par partie */
         parts = parts.map(t => ({ tx: t, ...(t ? this.mesure(t, fmt) : { w: 0, h: this.police }) })); const H = n.parts.h, W = Math.max(...parts.map(q => q.w)), T = Math.max(...parts.map(q => q.h));
         parts.forEach(q => { q.cw = H ? q.w + 2 * sx : W + 2 * sx; q.ch = H ? T + 2 * sy : q.h + 2 * sy; });

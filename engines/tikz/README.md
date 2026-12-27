@@ -21,7 +21,7 @@ La plupart des figures nouvelles s'écrivent en **Rasm**, un langage plus court 
 
 `figure_engine.wasm`, posé à côté du module, est écrit en Rust (`engines/rust/figure_engine`). Il fait trois calculs :
 
-- **placer les étiquettes** : chacune s'écarte au plus près de sa place pour ne toucher ni un trait, ni une autre étiquette, ni le bord. La place convient à toutes les étapes à la fois : une étiquette ne saute pas pendant l'animation ;
+- **placer les étiquettes** : chacune s'écarte au plus près de sa place pour ne toucher ni un trait, ni une autre étiquette, ni le bord. Le placement global utilise les étapes fournies dans `etats`. À chaque image, `protection.js` cherche d’abord du côté demandé par le nœud et amortit la correction locale. La projection du point suit directement la caméra.
 - **lisser les courbes** : une suite de points devient une courbe de Bézier, coins gardés ;
 - **mesurer la lisibilité** : `figure.lisibilite()`.
 
@@ -33,7 +33,7 @@ await chargerCoeur();             // ou chargerCoeur('/chemin/figure_engine.wasm
 creerFigure(hote, { code, etats: [{ u: 0 }, { u: 1 }] });
 ```
 
-Sans lui (fichier absent, navigateur sans WebAssembly), la figure se dessine quand même, étiquettes là où le code les pose.
+Sans WebAssembly, le contrôle local des étiquettes fonctionne toujours. Le placement commun aux étapes et la mesure de lisibilité nécessitent le cœur Rust.
 
 | Option | Effet |
 |---|---|
@@ -114,7 +114,28 @@ await figure.camera(null, 900); // revient au cadrage du code
 
 Sur une figure qui déclare `%! rotation az el` et utilise `3d view={\az}{\el}`,
 ajoutez `azimut` et `elevation` en degrés dans la cible. L'orbite emprunte le chemin
-le plus court. Pour une révolution complète, animez directement `az` avec `anime`.
+le plus court entre deux poses. Depuis la version 3.5, on peut transmettre un tableau
+de poses partielles pour décrire un tour complet autour du sujet.
+
+```js
+const { azimut: a, elevation, zoom } = figure.vueCamera;
+await figure.camera([
+  { azimut: a + 100, elevation: 38, zoom: zoom * 1.05 },
+  { azimut: a + 225, elevation: 18 },
+  { azimut: a + 360, elevation, zoom }
+], 9000);
+```
+
+Chaque pose hérite des valeurs manquantes de la précédente. La durée totale est répartie
+suivant les déplacements, les angles et le changement de zoom. Les poses intermédiaires
+partagent leur vitesse et le zoom est interpolé sur une échelle logarithmique.
+Les azimuts restent continus au passage de 360°. Pour échantillonner sans lecteur,
+`parcoursCamera(depart, poses, duree)(u)` attend une fraction de temps **linéaire** entre 0 et 1.
+Une pose unique peut aussi être donnée directement à `camera`, comme auparavant.
+
+`suspend()` fige le mouvement et `reprend()` le poursuit. Un glissement manuel
+sur une figure qui déclare `%! rotation` reprend la main sur l’orbite.
+
 `camera` et `anime` utilisent la même chronologie. Lancer l'une interrompt l'autre.
 Le réglage système de réduction des animations affiche directement la vue finale.
 

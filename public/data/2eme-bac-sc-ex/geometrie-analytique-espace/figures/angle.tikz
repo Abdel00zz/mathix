@@ -1,18 +1,20 @@
-% angle
+%! description {Le vecteur orange tourne autour de l’origine. Sa projection verte se raccourcit, s’annule puis change de sens.}
 %! vue -2.5:4 -.9:3.3
 %! calcule vx = 2.4*cos(\c)
 %! calcule vy = 2.4*sin(\c)
-% etape {$\vec v$ penche vers l’avant : son \bleu{ombre} sur $\vec u$ aussi.} : c=48 | u=1 0.8s | v=1 0.8s | o=1 1s | i=1 0.5s
-% etape {Angle droit : l’ombre disparaît.} : i=0 0.3s | c=90 2.4s | j=1 0.5s
-% etape {$\vec v$ part en arrière : l’ombre aussi.} : j=0 0.3s | c=140 2.4s | k=1 0.5s
-% bilan {Produit nul : les vecteurs sont \bleu{orthogonaux}.} : k=0 0.3s | c=90 2.2s | j=1 0.5s
-\draw[gray,dashed,opacity=\u] (-2.2,0) -- (3.7,0);
-\fill[orange,opacity={.16*\v}] (0,0) -- (.62,0) arc[start angle=0,end angle=\c,radius=.62] -- cycle;
-\draw[->,line width=1.7pt,trace=\u] (0,0) -- (3,0);
-\draw[->,line width=1.7pt,trace=\v] (0,0) -- (\vx,\vy);
-\draw[gray,dashed,opacity=\o] (\vx,\vy) -- (\vx,0);
-\draw[blue,line width=3.4pt,opacity=\o] (0,0) -- (\vx,0);
-\fill (0,0) circle (2pt);
-\node[below=5pt,opacity=\u] at (2.7,0) {$\vec u$}; \node[opacity=\v] at ({2.75*cos(\c)},{2.75*sin(\c)}) {$\vec v$};
-\node[orange,opacity=\v] at ({.95*cos(\c/2)},{.95*sin(\c/2)}) {$\theta$};
-\node[blue,opacity=\i] at (3,2.6) {$\vec u\cdot\vec v>0$}; \node[blue,opacity=\j] at (3,2.6) {$\vec u\cdot\vec v=0$}; \node[blue,opacity=\k] at (3,2.6) {$\vec u\cdot\vec v\lt0$};
+% etape {On projette l’extrémité de $\orange{\vec v}$ sur la droite dirigée par $\bleu{\vec u}$.} : c=48 | u=1 0.8s | v=1 0.8s | o=1 1.1s
+% etape {La projection verte suit le sens de $\bleu{\vec u}$. L’angle est aigu et $\vec u\cdot\vec v>0$.} : o=2 0.9s
+% etape {À $90^\circ$, la projection se réduit à l’origine et $\vec u\cdot\vec v=0$.} : c=90 2.4s
+% etape {La projection change de sens. L’angle devient obtus et $\vec u\cdot\vec v\lt0$.} : c=140 2.4s
+% bilan {Au retour à l’angle droit, les vecteurs sont \bleu{orthogonaux}. Leur produit scalaire est nul.} : c=90 2.2s
+%! calcule droit = max(0,1-abs(\c-90)/4)
+\draw[gray!52,thin,opacity=\u] (-2.25,0) -- (3.65,0);
+\fill[orange,opacity={.10*\v*(1-\droit)}] (0,0) -- (.58,0) arc (0:\c:.58) -- cycle;
+\draw[orange!80,semithick,opacity={\v*(1-\droit)}] (.58,0) arc (0:\c:.58);
+\draw[gray,thick,opacity={\v*\droit}] (.27,0) -- (.27,.27) -- (0,.27);
+\draw[->,blue,line width=1.7pt,trace=\u] (0,0) -- (3,0);
+\projete[mesure,decalage=-.36,couleur=teal,sans nom,sans marque,avance=\o]{(0,0)}{(3,0)}{(\vx,\vy)}
+\draw[->,orange,line width=1.7pt,trace=\v] (0,0) -- (\vx,\vy);
+\fill (0,0) circle (2.1pt);
+\node[blue,above=2pt,opacity={max(0,4*\u-3)}] at (2.68,0) {$\vec u$};
+\node[orange,above=2pt,opacity={max(0,4*\v-3)}] at (\vx,\vy) {$\vec v$};

@@ -275,15 +275,18 @@ export const MODELES = [
 % etape {Puis de $B$ à $C{.}$} : u=2 1.2s
 % bilan {$\vec{AB}+\vec{BC}=\bleu{\vec{AC}}$} : u=3 1.4s
 \chasles[noms={A,B,C},avance=\u]{(0,0),(1.6,2.1),(4.4,.4)}` },
-  { id: 'projete', titre: 'Le projeté orthogonal', code: R`%! vue -.7:5.2 -1:3.1
+  { id: 'projete', titre: 'Le projeté orthogonal', code: R`%! vue -.7:5.2 -1.15:3.1
 %! description {Le projeté orthogonal du point C sur la droite AB}
-% etape {On part de $C{.}$} : u=0 | g=1 1s
-% etape {On descend sur $(AB)$ à angle droit.} : u=1 1.4s
-% bilan {$H$ est le projeté orthogonal de $C$ sur $(AB){.}$} : u=3 1.2s
+% etape {On oriente la droite de $A$ vers $B$.} : u=0 | g=1 1s
+% etape {La perpendiculaire menée depuis $C$ rencontre $(AB)$ en $H$.} : u=1 1.4s
+% bilan {La flèche verte représente la projection de $\vec{AC}$ sur la direction de $\vec{AB}$.} : u=2 1.2s
 \coordinate (A) at (0,0); \coordinate (B) at (4.4,.4); \coordinate (C) at (2.6,2.4);
-\draw[thick] (A) -- (B); \fill (A) circle (2pt) (B) circle (2pt) (C) circle (2pt);
-\node[left] at (A) {$A$}; \node[right] at (B) {$B$}; \node[above] at (C) {$C$};
-\projete[mesure,avance=\u]{A}{B}{C}` },
+\draw[blue,ultra thick,->,trace=\g] (A) -- (B);
+\draw[orange,ultra thick,->,trace=\g] (A) -- (C);
+\projete[mesure,decalage=-.34,couleur=teal,avance=\u]{A}{B}{C}
+\fill (A) circle (2pt);
+\node[left] at (A) {$A$}; \node[blue,right,opacity=\g] at (B) {$B$};
+\node[orange,above,opacity=\g] at (C) {$C$};` },
   { id: 'escalier', titre: 'Une suite en escalier', code: R`%! vue -.6:4 -.6:3.4
 %! description {Les termes d'une suite récurrente, construits entre la courbe et la droite y=x}
 % etape {On part de $u_0{.}$ La courbe donne $u_1{.}$} : | u=1 1.6s
@@ -507,6 +510,7 @@ export const BLOCS = [
 %! evenement \y<0 : v=-0.8*\v, y=0
 %! fin \t>10`],
   ['Rotation dans l’espace', R`%! rotation az el`],
+  ['Caméra centrée', R`%! camera (0,0) {1.15}`],
   ['Fenêtre fixe', R`%! vue -5:5 -3:3`],
   ['Quadrillage', R`\draw[gray,opacity=.38] (-3,-3) grid (3,3);`, 'dessin'],
   ['Axes', R`\draw[->] (-3,0) -- (3,0) node[below left] {$x$};
@@ -519,6 +523,7 @@ export const BLOCS = [
   ['Cube', R`\begin{scope}[3d view={30}{20}]
 \solide[arete=2,sommets={A,B,C,D,E,F,G,H},etiquettes,fill=blue!12]{cube}
 \end{scope}`, 'dessin'],
+  ['Graduations en marge', R`\repere[valeurs au bord]{-2:4}{-2:4}`, 'dessin'],
   ['Repère gradué', R`\repere[complexe]{-1:5}{-1:4}`, 'dessin'],
   ['Droite graduée et intervalle', R`\droitegraduee[nom=$x$]{-4:4}
 \intervalle[blue]{[-2;3[}`, 'dessin'],
@@ -538,6 +543,11 @@ export const AIDE = [
     [R`%! bouton {Relancer} : v=0, y=3`, 'Bouton qui change des variables.'],
     [R`%! rotation az el`, 'Glisser sur la figure change les deux angles.'],
     [R`% suivre a = x`, 'Glisser sur la figure règle le curseur a.']]],
+  ['Caméra et lisibilité', [
+    [R`%! camera (0,0) {1+.15*\u}`, 'Le centre est donné en unités du dessin. Le zoom passe de 1 à 1,15 quand u va de 0 à 1.'],
+    [R`\begin{scope}[3d view={\az}{\el}]`, 'Azimut et élévation en degrés. Pour une orbite guidée, animez les angles par étapes.'],
+    [R`\node[above=2pt] at (A) {$\vec u$};`, 'Choisissez le côté libre du point. Les noms u et v isolés sont agrandis de 10 %.'],
+    [R`\repere[valeurs au bord]{-2:4}{-2:4}`, 'Garde les nombres en marge quand un tracé traverse les axes.']]],
   ['Points mobiles', [
     [R`%! point A = (1,2) dans -3:3 -2:2`, R`Point à déplacer ; coordonnées \Ax et \Ay.`],
     [R`… pas 0.5`, 'S’accroche à une grille.'],
@@ -552,7 +562,8 @@ export const AIDE = [
     [R`\val{\num[precision=6]{\d}}`, 'Écrit « = 1,5 » ou « ≈ 0,67 » si la valeur est arrondie.'],
     [R`\cx{\num{\a}}{\num{\b}}`, 'Écrit a + bi correctement ; \\cxp ajoute les parenthèses.'],
     [R`\radian{\num{60}}`, 'Écrit π/3 (angle entier, en degrés).'],
-    [R`% etape {On tourne d’un quart de tour.} : a=90`, R`Une étape de l’explication : sa phrase, puis les valeurs où la figure va en douceur. La figure s’anime seule.`],
+    [R`% etape {La distance vaut $AM=\num[precision=1,zerofill]{\d}$.} : d=1 | d=4 3s`, 'Le calcul évolue sous le dessin en même temps que la figure.'],
+    [R`% etape {On tourne d’un quart de tour.} : a=0 | a=90 2s`, R`Une étape de l’explication : sa phrase, puis les valeurs où la figure va en douceur. La figure s’anime seule.`],
     [R`% bilan {Donc $i^2=-1{.}$}`, R`La formule à retenir, en dernier. Dans une phrase, \bleu{…} reprend la couleur du trait dont on parle.`],
     [R`% trou f : z_B-z_A`, R`\f vaut 1 quand l'élève a trouvé ce trou, sinon 0.`],
     [R`%! mission {Obtenez $d=2$.} : abs(\d-2)<0.05`, 'Objectif validé quand la condition devient vraie.']]],
@@ -602,7 +613,7 @@ export const AIDE = [
     [R`\antecedents[nom=$k$,solution=<]{\x*\x-1}{-2:2}{1}`, 'Solutions de f(x) = k ; « solution=< » ou « > » colore l’axe.'],
     [R`\tableausignes[produit=$P(x)$]{$-2$,$1$}{$x+2$/-0+|+, $x-1$/-|-0+}`, 'Les racines, puis les signes de chaque facteur ; « d » : valeur interdite.'],
     [R`\trianglerectangle[noms={A,B,C},angle=$\alpha$,marque=cos,mots]{4}{3}`, 'marque=cos, sin ou tan ; « cotes={$4$,$3$,$5$} » écrit les longueurs.'],
-    [R`\projete[mesure]{A}{B}{C}`, 'Projeté H de C sur (AB) ; « nom=K », « mesure » épaissit [AH].'],
+    [R`\projete[mesure,decalage=-.34,couleur=teal]{A}{B}{C}`, 'Projette C sur (AB) en H. « mesure » montre AH. « decalage » reporte la flèche parallèlement à (AB), en cm. « nom=K », « sans nom » et « sans marque » règlent les annotations.'],
     [R`\chasles[noms={A,B,C}]{(0,0),(2,1),(3,0)}`, 'Vecteurs bout à bout, puis leur somme.'],
     [R`\dichotomie[etapes=4]{\x*\x-2}{1:2}`, 'On garde à chaque fois la moitié où f change de signe.'],
     [R`… avance=\u`, 'Un pas de plus chaque fois que \\u augmente de 1.']]],

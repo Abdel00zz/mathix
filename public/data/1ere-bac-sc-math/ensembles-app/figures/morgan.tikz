@@ -3,11 +3,10 @@
 % etape {Tout ce qui est hors de $A$ : c’est $\overline A{.}$} : a=1 1.6s
 % etape {Tout ce qui est hors de $B$ : c’est $\overline B{.}$} : b=1 1.6s
 % etape {Colorié \bleu{deux fois} : à la fois hors de $A$ et hors de $B{.}$} : c=1 1.2s
-% bilan {C’est exactement l’extérieur de $A\cup B{.}$} : p=1 1s
+% bilan {La zone commune est l’extérieur de la réunion. $\overline A\cap\overline B=\overline{A\cup B}$.} : 0.8s
 \begin{scope}\clip (-2.9,-2.3) rectangle ({-2.9+5.8*\a},2); \fill[blue,fill opacity=.16,even odd rule] (-2.9,-2.3) rectangle (2.9,2) (-.8,0) circle (1.4);\end{scope}
 \begin{scope}\clip (-2.9,-2.3) rectangle ({-2.9+5.8*\b},2); \fill[orange,fill opacity=.2,even odd rule] (-2.9,-2.3) rectangle (2.9,2) (.8,0) circle (1.4);\end{scope}
 \begin{scope}[opacity=\c]\fill[blue!30] (-2.9,-2.3) rectangle (2.9,2); \fill[white] (-.8,0) circle (1.4); \fill[white] (.8,0) circle (1.4);\end{scope}
 \draw[gray,thick] (-2.9,-2.3) rectangle (2.9,2);
 \draw[thick] (-.8,0) circle (1.4); \draw[thick] (.8,0) circle (1.4);
 \node at (-2.6,1.65) {$E$}; \node at (-1.4,0) {$A$}; \node at (1.4,0) {$B$};
-\node[blue,opacity=\p] at (0,-1.86) {$\overline A\cap\overline B=\overline{A\cup B}$};

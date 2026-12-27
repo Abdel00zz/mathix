@@ -6,13 +6,25 @@ import { tailleTete, longueurTete } from './etat.js';
 
 /* Contours des pointes : le bout en (0 ; 0), le trait vers les l positifs. Un tronçon : [point] ou [contrôle, contrôle, point]. */
 const CONTOURS = {
+  // Pointe par défaut des vecteurs. Deux ailes symétriques adoucies,
+  // un raccord tangent autour du fût et un sommet à l'extrémité exacte.
+  V: [[[9.45, 3.8]], [[10.02, 4.03], [10.15, 3.76], [9.85, 3.31]],
+    [[8.9, 1.91], [8.48, 1.1], [8.48, 0]], [[8.48, -1.1], [8.9, -1.91], [9.85, -3.31]],
+    [[10.15, -3.76], [10.02, -4.03], [9.45, -3.8]], [[0, 0]]],
   S: [[[10.6, 3.6]], [[7.7, 0]], [[10.6, -3.6]], [[0, 0]]],
   L: [[[2.9, 0.5], [7.6, 2.1], [10.8, 3.6]], [[10.8, -3.6]], [[7.6, -2.1], [2.9, -0.5], [0, 0]]],
   G: [[[8.8, 3.9]], [[8.8, -3.9]], [[0, 0]]],
 };
 const VIRAGE = 0.75; /* au plus 43° de courbe sous une pointe : au-delà, elle rapetisse */
 const COIN = 0.45; /* au-delà de 26°, c'est un angle, pas une courbe */
-const encombre = (f, w) => (f ? (f.t === 'T' ? 5 * tailleTete(w) * (f.e || 1) : longueurTete(f, w)) : 0);
+// Les ailes dépassent la jonction avec le fût. Les compter pour réduire
+// progressivement les pointes d'un vecteur qui tend vers zéro.
+const encombre = (f, w) => {
+  if (!f) return 0;
+  const e = tailleTete(w) * (f.e || 1);
+  if (f.t === 'T') return 5 * e;
+  return longueurTete(f, w) + (f.t === 'V' ? 3 * e : 0);
+};
 const angle = (a, b) => Math.abs(Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]));
 
 export class Finition {
@@ -21,7 +33,9 @@ export class Finition {
 
   /** Pointes plus petites quand le trait est trop court pour elles : deux pointes ne se chevauchent jamais. */
   ajustePointes(S, [fa, fb], w, s) {
-    const seul = S.length === 1, A = encombre(fa, w), B = encombre(fb, w), z = (place, taille) => (taille && place < 1.3 * taille ? Math.max(0.35, place / (1.3 * taille)) : 1), r = (f, e) => (f && e < 1 ? { ...f, e: (f.e || 1) * e } : f);
+    const seul = S.length === 1, A = encombre(fa, w), B = encombre(fb, w);
+    const z = (place, taille) => taille ? Math.max(0, Math.min(1, place / (1.3 * taille))) : 1;
+    const r = (f, e) => !e ? null : f && e < 1 ? { ...f, e: (f.e || 1) * e } : f;
     if (seul) { const e = z(this.longueur(S[0]) - s.sg - s.sd, A + B); return [r(fa, e), r(fb, e)]; }
     return [r(fa, fa ? z(this.longueur(S[0]) - s.sg, A) : 1), r(fb, fb ? z(this.longueur(S.at(-1)) - s.sd, B) : 1)];
   }
@@ -66,7 +80,7 @@ export class Finition {
       if (f.t === 'H') { const h = 5.6 * (f.cote || 1); this.ajoute('path', { d: `M${a(0, 0)}C${a(-5.6, 0)} ${a(-5.6, h)} ${a(0, h)}`, fill: 'none', stroke: c, 'stroke-width': f2(w), 'stroke-linecap': 'round', opacity: q }); continue; }
       if (f.t === 'T') { this.ajoute('path', { d: `M${a(g + 5.2, 4.6)}C${a(g + 3.6, 1.7)} ${a(g + 1.7, 0.45)} ${a(g, 0)}C${a(g + 1.7, -0.45)} ${a(g + 3.6, -1.7)} ${a(g + 5.2, -4.6)}`, fill: 'none', stroke: c, 'stroke-width': f2(Math.max(w, 0.95)), 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: q }); continue; }
       let d = `M${a(g, 0)}`, ici = [0, 0];
-      for (const s of CONTOURS[f.t === 'L' || f.t === 'G' ? f.t : 'S']) {
+      for (const s of CONTOURS[f.t] || CONTOURS.S) {
         const b = s.at(-1);
         if (!rail) d += s.length > 1 ? `C${s.map(x => a(g + x[0], x[1])).join(' ')}` : `L${a(g + b[0], b[1])}`;
         else for (let t = 1; t <= 6; t++) { const x = s.length > 1 ? bez(ici, s[0], s[1], b, t / 6) : [ici[0] + ((b[0] - ici[0]) * t) / 6, ici[1] + ((b[1] - ici[1]) * t) / 6]; d += `L${a(g + x[0], x[1])}`; }

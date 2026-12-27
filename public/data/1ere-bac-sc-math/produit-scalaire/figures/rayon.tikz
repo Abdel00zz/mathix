@@ -3,12 +3,11 @@
 %! calcule q = 5-\c
 %! calcule r = sqrt(max(0,\q))
 % etape {On trouve $\Omega(2\,;1)$ et $R^2=5-c$. Ici $c=1$ : $R=2$.} : c=1 | v=1 1.2s
-% etape {$c$ augmente : $R^2$ diminue, le cercle se resserre.} : c=4 1.8s
+% etape {Quand $c$ augmente, le cercle se resserre. $R^2=\num[precision=1,zerofill]{\q}$.} : c=4 1.8s
 % etape {$c=5$ : $R^2=0$. Il ne reste que le point $\Omega$.} : c=5 1.4s
-% bilan {$c>5$ : $R^2$ serait négatif. \bleu{Aucun point}.} : c=6.5 1.2s
+% bilan {Pour $c>5$, $5-c$ devient négatif. Aucun rayon réel ne convient.} : c=6.5 1.2s
 \draw[->,gray] (-1.6,0) -- (5.5,0) node[below] {$x$}; \draw[->,gray] (0,-2.2) -- (0,4.4) node[left] {$y$};
 \draw[gray,dashed] (2,0) -- (2,1) -- (0,1); \node[below] at (2,0) {$2$}; \node[left] at (0,1) {$1$};
 \pgfmathtruncatemacro{\la}{\q>.004} \pgfmathtruncatemacro{\pt}{\q>-.03}
 \ifnum\la=1 \draw[blue,very thick,trace=\v] (2,1) circle ({\r}); \draw[blue,opacity=\v] (2,1) -- ({2+\r*cos(35)},{1+\r*sin(35)});\fi
 \ifnum\pt=1 \fill[blue] (2,1) circle (3pt); \node[above left=1pt] at (2,1) {$\Omega$};\else \draw[gray,thick] (2,1) circle (3pt);\fi
-\node[orange] at (3.9,4) {$R^2=\num[precision=1]{\q}$};

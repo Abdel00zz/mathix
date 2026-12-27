@@ -2137,6 +2137,12 @@ function setupAppGuide() {
   document.addEventListener('toggle', (ev) => {
     const det = ev.target;
     if (!(det instanceof HTMLDetailsElement) || !det.matches('#les details.app-sol')) return;
+    const sum = det.querySelector(':scope > summary.app-sol-summary');
+    if (sum) {
+      const lbl = det.open ? 'Masquer la solution' : 'Voir la solution';
+      sum.setAttribute('aria-label', lbl);
+      sum.title = lbl;
+    }
     const user = det.dataset.userToggle === '1';
     delete det.dataset.userToggle;
     if (det.dataset.guideClosing === '1') { delete det.dataset.guideClosing; return; }

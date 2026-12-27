@@ -1,6 +1,6 @@
 # Atelier : figures animées, formules et schémas
 
-Ce guide mène d'une idée de cours à une figure finie : belle, animée, juste, lisible sur un téléphone.
+Ce guide accompagne **TikZ‑Dyna 3.5**. Il mène d’une question de cours à une figure animée lisible sur téléphone. Pour démarrer avec une projection commentée, voir la [partie 7](#7-rendre-une-figure-vivante). Pour tourner autour d’un solide, voir la [partie 10](#10-espace).
 
 Mathix a deux écritures, et un seul moteur derrière elles :
 
@@ -383,9 +383,10 @@ Une valeur de 0 (absent) à 1 (en place) pilote chaque geste.
 | `suit={…:\u}`, `deforme={…:\u}`, `zoom={(1,1):1+\u}` | suivre un chemin, déformer le plan, agrandir |
 | `passe`, `flash`, `cerne`, `souligne` | attirer l'œil un instant |
 
-Pour montrer un calcul, écrivez la nouvelle formule dans `devient` : dans
-`\node[devient={$x=7-3$:\u}] {$x+3=7$};`, le $3$ passe de l'autre côté sous les yeux de l'élève. Les
-accolades doubles `{{x+1}}` gardent un groupe d'un seul tenant.
+Dans un schéma de géométrie, le dessin porte les noms des objets, les mesures utiles et
+les marques de construction. Écrivez le calcul et sa justification sous le dessin,
+dans la phrase de l’étape. Gardez `devient` pour une animation dont le sujet est
+la transformation d’une expression algébrique.
 
 ### Raconter en étapes
 
@@ -413,14 +414,70 @@ Pour qu'un élève suive sans effort :
 5. **Effacer ce qui ne sert plus** : `opacity=\a` ramène un ancien trait au gris ou le retire.
 6. **Finir sur une image qui se suffit** : la dernière image, imprimée, doit rappeler l'idée.
 
-L'allure par défaut finit en douceur. `~pose` convient à presque tout, `~cascade` fait partir les objets l'un après
+L’allure par défaut démarre et finit en douceur. `~pose` commence à pleine vitesse puis freine, `~cascade` fait partir les objets l'un après
 l'autre ; évitez `~rebond` et `~elastique`, qui attirent l'œil sans rien expliquer.
 
 Dans les fiches, une figure animée démarre seule quand elle apparaît à l'écran. Une petite icône
 en haut à droite la met en pause. Le format des étapes est décrit dans
 [FORMAT_EXPRESS.md](FORMAT_EXPRESS.md).
 
+### Faire lire une projection
+
+Quelle partie du vecteur orange agit dans le sens du bleu ? On commence par la
+perpendiculaire, puis on reporte la projection juste sous la droite. Quand l’angle
+passe par 90°, la flèche verte se résorbe avant de repartir dans l’autre sens.
+
+```tikz
+%! vue -2.6:3.7 -1:3.6
+%! description {La projection du vecteur orange change de sens en passant par l’angle droit.}
+%! calcule xB = 2.4*cos(\a)
+%! calcule yB = 2.4*sin(\a)
+% etape {On projette la pointe du vecteur orange sur la droite du vecteur bleu.} : a=45 | p=1 1s
+% etape {La projection suit le vecteur bleu. Le produit scalaire est positif.} : p=2 1s
+% etape {À $90^\circ$, la projection est nulle, donc $\vec u\cdot\vec v=0$.} : a=90 2s
+% bilan {À $135^\circ$, la projection a changé de sens, donc $\vec u\cdot\vec v\lt0$.} : a=135 2s
+\draw[thin,gray] (-2.3,0) -- (3.3,0);
+\draw[blue,very thick,->] (0,0) -- (3,0) node[above=2pt] {$\vec u$};
+\projete[mesure,decalage=-.36,couleur=teal,sans nom,avance=\p]{(0,0)}{(3,0)}{(\xB,\yB)}
+\draw[orange,very thick,->] (0,0) -- (\xB,\yB) node[above=2pt] {$\vec v$};
+\fill (0,0) circle (1.8pt);
+```
+
+- `avance` de 0 à 1 trace la perpendiculaire. De 1 à 2, elle révèle la mesure orientée.
+- `decalage=-.36` déplace la mesure de 0,36 unité vers la droite quand on regarde de A vers B. Un décalage positif la place à gauche.
+- `sans nom` retire le nom du pied. `sans marque` convient si l’angle droit est déjà codé.
+- Les étiquettes isolées `$u$`, `$v$`, `$\vec u$` et `$\vec v$` gagnent 10 % avant la mesure de leur encombrement. Le corps d’une équation reste inchangé.
+
+### Faire évoluer un nombre sous la figure
+
+Dans une fiche Express, `% etape` et `% bilan` alimentent le bandeau sous la figure.
+La barre verticale de la première étape sépare les valeurs initiales des gestes à jouer.
+Avec `\num`, le nombre suit le mouvement, y compris après une pause. À l’impression,
+chaque phrase reprend la valeur atteinte à la fin de son étape.
+
+```tikz
+%! vue -.6:4.7 -.6:2
+%! description {Un point glisse sur la demi-droite issue de A.}
+% etape {La distance augmente. On lit $AM=\num[precision=1,zerofill]{\xM}$.} : xM=1 | xM=4 3s
+% bilan {Le point revient à mi-chemin. La distance vaut $AM=\num{\xM}$.} : xM=2 2s
+\draw[gray,->] (0,0) -- (4.5,0);
+\draw[blue,very thick] (0,0) -- (\xM,0);
+\fill (0,0) circle (2pt) node[above] {$A$};
+\fill[blue] (\xM,0) circle (2pt) node[above] {$M$};
+```
+
+Dans une **Application**, placez la question dans l’énoncé. Donnez à la figure
+un titre qui indique quoi observer. Faites décrire le geste par le bandeau et
+réservez la démonstration complète aux étapes de la solution dépliable. Vérifiez
+que la figure permet de chercher avant d’ouvrir la solution.
+
 ## 8. Courbes et repères
+
+Quand une droite animée balaie les deux axes, `\repere[valeurs au bord]{-2:4}{-2:4}`
+aligne les nombres au pied et à gauche de la grille. Prévoyez une marge pour ces
+deux rangées. Un zoom qui fait apparaître une graduation préserve désormais
+l’identité des autres nombres sur chaque axe.
+
 
 Les repères sont ceux de `pgfplots`. Le moteur ajoute seul des points là où la courbe tourne, et la
 coupe à une asymptote ou à un saut : `plot (\x,{1/\x})` ne trace pas de trait vertical en $0$.
@@ -525,6 +582,33 @@ tetraedre octaedre dodecaedre icosaedre cylindre cone sphere tore plan surface r
 un morceau.
 
 `\tdplotsetmaincoords{70}{110}` et `tdplot_main_coords` (paquet `tikz-3dplot`) sont aussi compris.
+
+### Guider le regard avec la caméra
+
+`%! vue` fixe les limites de départ. `%! camera (x,y) {zoom}` suit un centre dans
+les coordonnées du dessin. À 1, le zoom garde l’échelle initiale. Les lettres gardent
+leur taille à l’écran. Pour tourner, changez les deux angles de `3d view`
+en degrés. L’exemple part d’une vue basse et s’élève pour révéler la face supérieure.
+
+```tikz
+%! vue -3:3 -2.7:2.7
+%! description {Le cube pivote et découvre sa face supérieure.}
+%! calcule az = 15+52*\u
+%! calcule el = 12+23*\u
+%! camera (0,0) {1+.09*sin(180*\u)^2}
+% etape {La face supérieure paraît étroite quand on regarde presque de face.} : u=0 | 1s
+% bilan {La vue plongeante révèle la profondeur du cube. Ses arêtes gardent la même longueur réelle.} : u=1 3.6s
+\begin{scope}[3d view={\az}{\el}]
+\solide[arete=2,fill=blue!12]{cube}
+\end{scope}
+```
+
+Pour une section de sphère, ralentissez au contact avec le plan. Élevez ensuite
+le regard pour ouvrir l’ellipse et terminez dans une vue où le triangle rectangle
+se lit en entier. Pour une orbite libre dans l’Atelier, utilisez `%! rotation az el`
+avec `3d view={\az}{\el}`. Dans une fiche, pilotez les angles par les étapes.
+L’[API de la caméra](../../engines/tikz/README.md#caméra-et-haute-définition) permet aussi de
+relier plusieurs vues sans arrêt intermédiaire.
 
 ## 11. Schémas
 
@@ -921,12 +1005,8 @@ découpées (`rectangle split`), ombre (`drop shadow`), loupe (`spy using outlin
 
 - **Une idée par figure.** Elle répond à une question que se pose l'élève et n'utilise aucune
   notion qu'il n'a pas encore vue.
-- **Une seule couleur d'accent**, `blue`. Le reste est `black` ou `gray`. Les fonds vont de
-  `blue!8` à `blue!20`.
-- **De l'air** : peu d'étiquettes. Chacune se place seule, au plus près de l'endroit demandé, sans toucher un
-  trait, une autre étiquette ni le bord, à toutes les étapes. Donnez donc seulement le bon côté (`above`,
-  `right`…), sans régler les décalages au millimètre. Une étiquette posée exprès sur un trait garde sa
-  place avec `fill=white` ; `%! etiquettes fixes` les garde toutes.
+- **Des couleurs qui gardent leur sens.** Pour un seul objet mobile, le bleu suffit. Pour une projection, le bleu désigne le vecteur de référence, l’orange celui qui tourne et le vert la projection. Les traits auxiliaires restent gris.
+- **Des noms proches de leur objet.** Donnez un côté explicite avec `above`, `left` ou `below right`. Le moteur suit l’ancrage et cherche d’abord à glisser de ce côté. Si le passage est trop étroit, dégagez-le en changeant le cadrage ou l’angle de vue. Ne cachez pas une ligne sous un fond opaque.
 - **Pas de consigne dans la figure** : elle explique, l'exercice demande.
 - **Un mouvement lent et utile** : il montre ce qui change et ce qui ne change pas.
 - **Une phrase de description** (`%! description {…}`) pour les lecteurs d'écran.
@@ -978,7 +1058,9 @@ corrige dans cet ordre :
 
 - [ ] une seule idée, et le bilan la dit ;
 - [ ] quatre étapes et un bilan au plus, une dizaine de mots par phrase ;
-- [ ] une seule couleur d'accent ;
+- [ ] les couleurs gardent le même sens durant toute l’animation
+- [ ] les étiquettes restent du bon côté pendant le zoom, la pause et la reprise
+- [ ] les formules du raisonnement apparaissent sous le dessin à l’étape correspondante
 - [ ] « Largeur téléphone » cochée : tout se lit ;
 - [ ] « Tester tous les réglages » : aucun échec ;
 - [ ] aucun conseil sous l'éditeur ;
@@ -1037,7 +1119,7 @@ Demande type :
 Phrase que l'élève doit pouvoir dire à la fin : « … ».
 Ce qui le bloque : « … ».
 Ce qui bouge : … ; ce qui reste fixe : …
-Au plus 4 étapes et un bilan ; phrases de 10 mots ; une seule couleur d'accent, le bleu.
+Au plus 4 étapes et un bilan ; phrases de 10 mots ; couleurs stables et explications sous la figure.
 Réponds seulement par le programme.
 ```
 

@@ -2,7 +2,7 @@
 %! description {Une droite glisse vers le bord d’un cercle : elle le coupe en deux points, le touche en un point, puis ne le rencontre plus}
 %! calcule t = acos(max(-1,min(1,\c/2)))
 % etape {$\sqrt3\cos x+\sin x=1$ : la droite coupe le cercle en \bleu{deux} points.} : c=1 | l=1 0.8s | p=1 0.5s
-% etape {$c$ grandit : les deux points se \bleu{rapprochent}.} : c=1.85 1.8s
+% etape {Quand $c$ augmente, les intersections se rapprochent. Ici, $c=\num[precision=2,zerofill]{\c}$.} : c=1.85 1.8s
 % etape {$c=2$ : ils se confondent. La droite est tangente.} : c=2 0.9s
 % bilan {$c>2$ : la droite est trop loin. \bleu{Aucune} solution.} : p=0 0.2s | c=2.8 1s
 \draw[gray,->] (-3.1,0) -- (3.4,0); \draw[gray,->] (0,-3.1) -- (0,3.3); \draw[thick] (0,0) circle (1.9);
@@ -10,4 +10,3 @@
 \draw[orange,very thick,opacity=\l] ({.95*\c*cos(30)-2.5*sin(30)},{.95*\c*sin(30)+2.5*cos(30)}) -- ({.95*\c*cos(30)+2.5*sin(30)},{.95*\c*sin(30)-2.5*cos(30)});
 \draw[blue,thick,opacity=\p] (0,0) -- ({30+\t}:1.9) (0,0) -- ({30-\t}:1.9);
 \fill[blue,opacity=\p] ({30+\t}:1.9) circle (4pt) ({30-\t}:1.9) circle (4pt); \fill (0,0) circle (2.2pt);
-\node[orange] at (0,-3.35) {$c=\num[precision=2]{\c}$};

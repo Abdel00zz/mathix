@@ -146,12 +146,15 @@ function suit(b, e, poses, segments, cadre, avant, cible, dt, ancre) {
   // Un chemin plus court de l'autre côté du trait n'est pas une raison
   // de changer de côté. Conserver la pose actuelle tant qu'elle reste proche.
   const rayon = ancre?.rayon ?? Math.max(Math.hypot(vx,vy), 0.85*e.h) + 0.46*e.h;
+  // Après un rétrécissement du passage, le texte peut se trouver un peu
+  // plus loin. Autoriser son retour progressif sans le téléporter au rayon.
+  const limite = Math.max(rayon, Math.hypot(vx+x,vy+y), Math.hypot(vx+a,vy+c));
   const garder = ancre && ancre.cote(x,y) >= 0 && ancre.cote(a,c) >= 0;
-  const pres = segments.filter(t => Math.abs(b.x-t.x) < b.rx+t.ax+t.r+Math.abs(x)+12 &&
-    Math.abs(b.y-t.y) < b.ry+t.ay+t.r+Math.abs(y)+12 && !rature(b,t,e));
+  const pres = segments.filter(t => Math.abs(b.x-t.x) < b.rx+t.ax+t.r+Math.max(Math.abs(x),Math.abs(a))+12 &&
+    Math.abs(b.y-t.y) < b.ry+t.ay+t.r+Math.max(Math.abs(y),Math.abs(c))+12 && !rature(b,t,e));
   function libre(u,v,air) {
     const X = b.x+u, Y = b.y+v;
-    return (!garder || ancre.cote(u,v) >= 0) && Math.hypot(vx+u,vy+v) <= rayon && dedans(b,X,Y,cadre) &&
+    return (!garder || ancre.cote(u,v) >= 0) && Math.hypot(vx+u,vy+v) <= limite + 0.01 && dedans(b,X,Y,cadre) &&
       !poses.some(q => touche(b,q,X,Y)) && !pres.some(t => croise(b,X,Y,t,air));
   }
   // Réponse d'un ressort à amortissement critique, intégrée en temps réel.
@@ -245,14 +248,14 @@ export function protege(s, { cadre, papier, mobile, memoire, fixes, dt = 1000/60
     const cle = noms?.[b.i];
     // Une rature centrée appartient au nombre. Ne pas prolonger le glissement
     // de l'étape précédente quand les valeurs ont fini de se ranger.
-    const avant = dt && memoire?.get(cle) && !(nombre.test(e.tx) && segments.some(t => rature(b,t,e)))
+    const avant = memoire?.get(cle) && !(nombre.test(e.tx) && segments.some(t => rature(b,t,e)))
       ? memoire.get(cle) : null;
     const ancre = ancrage(b,e);
     const cible = placeLibre(b, e, poses, segments, cadre, avant, ancre);
     let d = cible;
     if (e.mv && avant && (cible || avant[0] || avant[1] || avant.sortie)) {
       d = suit(b, e, poses, segments, cadre, avant, cible || [0,0], dt, ancre);
-      const sortie = passage(b, E[b.i], avant, d, dt, segments, poses, cadre);
+      const sortie = dt > 0 && passage(b, E[b.i], avant, d, dt, segments, poses, cadre);
       if (sortie) {
         E[b.i] = { ...E[b.i], op: (E[b.i].op ?? 1)-sortie.op, original: E[b.i].op ?? 1 };
         poses.push(boite(sortie, E.length));

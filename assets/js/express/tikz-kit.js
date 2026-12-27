@@ -101,6 +101,12 @@ const ICON_RAZ = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d
 /** Valeurs simples d'une étape (les points se placent à part). */
 export const valeursEtape = (e) => Object.fromEntries(Object.entries(e?.v || {}).filter(([, x]) => !Array.isArray(x)));
 
+/** Seuls les calculs explicitement demandés par \num suivent l'image.
+ * Un nom de variable comme « vec » ne doit jamais remplacer la commande LaTeX \vec. */
+export function chiffreEtape(t, it, env) {
+  return t.replace(/\\num\s*(?:\[[^\]]*\])?\s*\{[^{}]*\}/g, (n) => it.texte(n, env));
+}
+
 /** Une phrase de la figure : le même LaTeX que ses étiquettes, et `\bleu{…}`, `\orange{…}`, `\viol{…}` pour la couleur du trait qu'elle explique. */
 function phrase(t, MT) {
   const s = el('span');
@@ -299,10 +305,33 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
     // Sous le dessin, une phrase à la fois ; des petits traits disent où l'on en est.
     pas = el('ol', 'recit-t');
     const pts = el('div', 'recit-p');
+    const mesures = new Map();
     const T = E.map((e, i) => {
       const li = el('li', e.bilan ? 'fin' : ''), b = el('button');
       b.type = 'button';
-      b.append(...phrase(e.t, MT));
+      if (/\\num\b/.test(e.t)) {
+        // Pour l'impression, chaque phrase garde les valeurs de la fin de sa propre étape.
+        const V = fig.V;
+        let fin;
+        try {
+          fig.V = { ...V, ...valeursEtape(e) };
+          for (const [n, x] of Object.entries(e.v)) if (Array.isArray(x)) [fig.V[n+'x'], fig.V[n+'y']] = x;
+          fin = fig.ensemble(() => chiffreEtape(e.t, fig.it, fig.env));
+        } catch { fin = e.t; } finally { fig.V = V; }
+        let dernier;
+        const actualiser = (direct) => {
+          let t = fin;
+          if (direct) {
+            try { t = chiffreEtape(e.t, fig.it, fig.env); }
+            catch { /* expression incomplète pendant la saisie dans l'atelier */ }
+          }
+          if (t === dernier) return;
+          dernier = t;
+          b.replaceChildren(...phrase(t, MT));
+        };
+        mesures.set(i, actualiser);
+        actualiser(false);
+      } else b.append(...phrase(e.t, MT));
       li.append(b);
       pas.append(li);
       const q = el('button');
@@ -311,6 +340,11 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
       pts.append(q);
       return li;
     });
+    // Une seule mesure active. Aucun travail supplémentaire pour les récits ordinaires.
+    if (mesures.size) finis.push(fig.sur('rendu', () => {
+      if (film?.papier) mesures.forEach((actualiser) => actualiser(false));
+      else mesures.get(ici)?.(true);
+    }));
     const Q = [...pts.children];
     // Le temps de lire une phrase, sans se presser ; une partie s'est déjà écoulée pendant le mouvement. Une formule se lit plus lentement qu'un mot.
     const lecture = (n, vu) => { const t = E[n].t, f = (t.match(/\$[^$]*\$/g) || []).length; return Math.max(1900, Math.min(8500, 1700 + 52 * t.replace(/\\[a-z]+|[{}$]/gi, '').length + 350 * f) - 0.5 * vu); };
@@ -335,6 +369,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
     bouton.type = 'button';
     let tour = null; // la lecture en cours
     const montrer = () => T.forEach((p, i) => {
+      mesures.get(i)?.(i === ici);
       p.classList.toggle('vu', i < ici);
       p.classList.toggle('ici', i === ici);
       Q[i].className = i < ici ? 'vu' : i === ici ? 'ici' : '';

@@ -3,7 +3,7 @@
    figure se dessine-t-elle dans tous ses réglages ? Sert aux tests du projet et
    à l'atelier du Studio.
    ========================================================================== */
-import { commentaires, valeursEtape } from './tikz-kit.js';
+import { chiffreEtape, commentaires, valeursEtape } from './tikz-kit.js';
 import { tracesVisibles } from './tikz-clarte.js';
 
 /**
@@ -75,7 +75,6 @@ export function verifie(MT, code, { complet = false, max = Infinity } = {}) {
     return true;
   });
   if (!pret) return R;
-  R.C.etape.forEach((e, i) => ecrit(e.t, `étape ${i + 1}`));
   for (const g of R.C.guide) ecrit(g.t, 'guide');
   for (const m of D.missions) ecrit(m.t, 'mission');
   for (const c of [...D.curseurs, ...D.bascules]) ecrit(c.nom || '', 'réglage');
@@ -89,7 +88,9 @@ export function verifie(MT, code, { complet = false, max = Infinity } = {}) {
         if (!Array.isArray(x)) V[n] = a + (x - a) * q;
         else if (pts[n]) place(n, [a[0] + (x[0] - a[0]) * q, a[1] + (x[1] - a[1]) * q]);
       }
-      essai(`étape ${i + 1}`);
+      const etat = `étape ${i + 1}`;
+      essai(etat);
+      if (q === 1 || e.t.includes('\\num')) garde(etat, () => ecrit(chiffreEtape(e.t, it, env), etat));
     }
   });
   if (!complet || R.erreurs.length) return R;
