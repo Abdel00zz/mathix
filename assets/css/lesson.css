@@ -1362,45 +1362,40 @@ html[lang="ar"] #les .why-badge {
   margin-bottom: 0;
 }
 
-/* ── Cadre de formule isolée (\boxed / \fbox / \result) : bordure moderne stylée ── */
+/* ── Cadre de formule isolée (\boxed / \fbox / \result) : compact, serré, angles vifs (0 px) ── */
 #les :is(.result-box, .math-result, .is-boxed-formula) {
   position: relative;
   inline-size: fit-content;
   min-inline-size: 0;
   max-inline-size: 100%;
-  margin: clamp(1.5rem, 1.15rem + 1cqi, 2.05rem) auto;
-  padding: 0.9em 1.55em;
+  margin: clamp(1.05rem, 0.85rem + 0.7cqi, 1.45rem) auto;
+  padding: 0.42em 0.92em;
   border: 1.5px solid transparent;
-  border-radius: 10px;
+  border-radius: 0;
   background:
     linear-gradient(90deg, transparent 8%, var(--les-violet) 50%, transparent 92%) top center / 58% 2px no-repeat padding-box,
     linear-gradient(180deg, var(--les-surface) 0%, color-mix(in srgb, var(--les-tint) 26%, var(--les-surface)) 100%) padding-box,
     linear-gradient(
       135deg,
       color-mix(in srgb, var(--les-violet) 86%, #6366f1) 0%,
-      color-mix(in srgb, var(--les-violet) 26%, var(--les-edge)) 48%,
-      color-mix(in srgb, var(--les-violet) 72%, #818cf8) 100%
+      color-mix(in srgb, var(--les-violet) 28%, var(--les-edge)) 48%,
+      color-mix(in srgb, var(--les-violet) 74%, #818cf8) 100%
     ) border-box;
   color: var(--les-ink);
   text-align: center;
-  line-height: 1.35;
+  line-height: 1.28;
   box-shadow:
     inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.09)),
-    0 2px 6px -2px light-dark(rgba(25, 27, 64, 0.06), rgba(0, 0, 0, 0.4)),
-    0 12px 28px -14px light-dark(rgba(48, 45, 171, 0.22), rgba(0, 0, 0, 0.62));
+    0 2px 5px -2px light-dark(rgba(25, 27, 64, 0.06), rgba(0, 0, 0, 0.4)),
+    0 10px 22px -14px light-dark(rgba(48, 45, 171, 0.22), rgba(0, 0, 0, 0.62));
   transition: box-shadow 200ms ease, transform 200ms var(--ease-spring);
-}
-@supports (corner-shape: superellipse(1.35)) {
-  #les :is(.result-box, .math-result, .is-boxed-formula) {
-    corner-shape: superellipse(1.35);
-  }
 }
 @media (hover: hover) {
   #les :is(.result-box, .math-result, .is-boxed-formula):hover {
     box-shadow:
       inset 0 1px 0 light-dark(rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.12)),
       0 4px 10px -3px light-dark(rgba(25, 27, 64, 0.08), rgba(0, 0, 0, 0.45)),
-      0 16px 34px -14px light-dark(rgba(48, 45, 171, 0.28), rgba(0, 0, 0, 0.7));
+      0 14px 28px -14px light-dark(rgba(48, 45, 171, 0.28), rgba(0, 0, 0, 0.7));
   }
 }
 #les :is(.result-box, .math-result, .is-boxed-formula) .katex-display {
@@ -1408,9 +1403,9 @@ html[lang="ar"] #les .why-badge {
 }
 #les :is(.math-boxed, .math-boxed-pill) {
   display: inline-block;
-  padding: 0.14em 0.52em;
+  padding: 0.08em 0.4em;
   border: 1.25px solid transparent;
-  border-radius: 7px;
+  border-radius: 0;
   background:
     linear-gradient(180deg, var(--les-surface) 0%, color-mix(in srgb, var(--les-tint) 32%, var(--les-surface)) 100%) padding-box,
     linear-gradient(
@@ -1420,13 +1415,13 @@ html[lang="ar"] #les .why-badge {
       color-mix(in srgb, var(--les-violet) 68%, #818cf8) 100%
     ) border-box;
   color: var(--les-ink);
-  line-height: 1.25;
+  line-height: 1.22;
   vertical-align: middle;
   box-shadow: 0 3px 10px -5px light-dark(rgba(48, 45, 171, 0.2), rgba(0, 0, 0, 0.5));
 }
 #les .katex .fbox {
   border: 1.25px solid color-mix(in srgb, var(--les-violet) 58%, var(--les-filet)) !important;
-  border-radius: 6px !important;
+  border-radius: 0 !important;
   background: color-mix(in srgb, var(--les-tint) 24%, var(--les-surface)) !important;
 }
 
@@ -1916,8 +1911,8 @@ body[data-v="les"] #focus-dlg .katex .mfrac .math-blank.revealed {
   align-items: first baseline;
 }
 #les .math-renderer ul.math-list--unordered .math-list-item {
-  grid-template-columns: 1.1em minmax(0, 1fr);
-  column-gap: 0.55em;
+  grid-template-columns: 1.55em minmax(0, 1fr);
+  column-gap: 0.65em;
   align-items: first baseline;
 }
 #les .math-renderer .math-list-marker--num {
@@ -1950,10 +1945,19 @@ body[data-v="les"] #focus-dlg .katex .mfrac .math-blank.revealed {
   font-size: 0.98em;
   color: var(--les-quiet);
 }
+/* Puce académique moderne : losange architectural Indigo taillé net (0 px) */
 #les .math-renderer .math-list-marker--bullet {
-  color: var(--les-violet);
-  font-size: 0.92em;
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  font-size: 0;
+  color: transparent;
   line-height: 1;
+  border-radius: 0;
+  transform: translateY(-0.12em) rotate(45deg);
+  background: linear-gradient(135deg, var(--les-violet) 0%, color-mix(in srgb, var(--les-violet) 72%, #6366f1) 100%);
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--les-violet) 16%, transparent);
+  justify-self: center;
 }
 
 /* ── Déclencheur « Solution » natif (Ch. 09 : min 44px, triangle rotatif) ── */
@@ -2565,7 +2569,7 @@ body[data-v="les"] #focus-dlg .katex .mfrac .math-blank.revealed {
   }
   #les :is(.result-box, .math-result, .is-boxed-formula) {
     border: 0.9pt solid #302dab !important;
-    border-radius: 3pt !important;
+    border-radius: 0 !important;
   }
   #les details.blk:is([data-t="property"], [data-t="theorem"], [data-t="proposition"], [data-t="corollary"], [data-t="lemma"], [data-t="consequence"]) > .bx {
     border-top: 1.8pt solid #302dab !important;
