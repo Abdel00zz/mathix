@@ -4,14 +4,12 @@
   "header": {
     "title": "Fonctions logarithmes",
     "titleAr": "الدوال اللوغاريتمية",
-    "subtitle": "Révision express",
-    "subtitleAr": "مراجعة سريعة",
     "context": "2e bac Sciences expérimentales"
   },
   "accueil": {
     "intro": [
-      "Un séisme de magnitude $6$ fait vibrer le sol dix fois plus qu’un séisme de magnitude $5$. Un de plus sur l’échelle, dix fois plus sur le terrain !",
-      "Le logarithme range des nombres immenses sur une petite échelle : séismes, sons, acidité. Et il change les produits en sommes."
+      "Un séisme de magnitude $6$ fait vibrer le sol dix fois plus qu’un séisme de magnitude $5$. Un pas sur l’échelle cache un facteur dix sur le terrain.",
+      "Inventé par John Napier en 1614, le logarithme transforme chaque multiplication en addition et range des grandeurs immenses : séismes, sons, acidité."
     ],
     "portrait": {
       "photo": true,
@@ -30,6 +28,20 @@
       "definitionAr": "الدالة الأصلية للدالة $x\\mapsto\\frac1x$ على $\\left]0\\,;+\\infty\\right[$ التي تنعدم في $1$."
     },
     {
+      "key": "primitive",
+      "term": "Primitive",
+      "arabic": "دالة أصلية",
+      "definition": "Une fonction $F$ dérivable sur un intervalle $I$ telle que $F^{\\prime}=f$ sur $I$.",
+      "definitionAr": "دالة $F$ قابلة للاشتقاق على مجال $I$ بحيث $F^{\\prime}=f$ على $I$."
+    },
+    {
+      "key": "bijection",
+      "term": "Bijection",
+      "arabic": "تقابل",
+      "definition": "Une fonction qui associe à chaque valeur d’arrivée un unique antécédent.",
+      "definitionAr": "دالة تقرن كل عدد من مجموعة الوصول بسابق وحيد."
+    },
+    {
       "key": "asymptote",
       "term": "Asymptote verticale",
       "arabic": "مقارب عمودي",
@@ -37,11 +49,39 @@
       "definitionAr": "مستقيم عمودي يقترب منه المنحنى بلا نهاية."
     },
     {
+      "key": "branche",
+      "term": "Branche parabolique",
+      "arabic": "فرع شلجمي",
+      "definition": "Une courbe qui part à l’infini en s’aplatissant vers une direction donnée.",
+      "definitionAr": "منحنى يتجه نحو اللانهاية وهو يقترب في اتجاهه من مستقيم معين."
+    },
+    {
+      "key": "indeterminee",
+      "term": "Forme indéterminée",
+      "arabic": "شكل غير محدد",
+      "definition": "Une limite que les règles ordinaires ne donnent pas directement : $\\frac\\infty\\infty$, $\\infty-\\infty$, $0\\times\\infty$ ou $\\frac00$.",
+      "definitionAr": "نهاية لا تعطيها القواعد المباشرة، مثل $\\frac\\infty\\infty$ أو $\\infty-\\infty$ أو $0\\times\\infty$ أو $\\frac00$."
+    },
+    {
       "key": "derivelog",
       "term": "Dérivée logarithmique",
       "arabic": "المشتقة اللوغاريتمية",
-      "definition": "Le quotient $\\dfrac{u^{\\prime}}{u}$.",
-      "definitionAr": "الخارج $\\dfrac{u^{\\prime}}{u}$."
+      "definition": "Le quotient $\\dfrac{u^{\\prime}}{u}$, dérivée de $\\ln|u|$.",
+      "definitionAr": "الخارج $\\dfrac{u^{\\prime}}{u}$ وهو مشتقة $\\ln|u|$."
+    },
+    {
+      "key": "concave",
+      "term": "Fonction concave",
+      "arabic": "دالة مقعّرة",
+      "definition": "Une fonction dont la courbe reste toujours sous chacune de ses tangentes.",
+      "definitionAr": "دالة يبقى منحناها دائما تحت كل مماس من مماساته."
+    },
+    {
+      "key": "echelle_log",
+      "term": "Échelle logarithmique",
+      "arabic": "سلّم لوغاريتمي",
+      "definition": "Une graduation où chaque pas multiplie la grandeur par un même facteur.",
+      "definitionAr": "تدريج يضرب فيه كل انتقال المقدار في نفس المعامل."
     },
     {
       "key": "decimal",
@@ -59,14 +99,25 @@
       "titleAr": "دالة اللوغاريتم النيبيري",
       "blocks": [
         {
+          "rang": 1,
           "type": "idee",
           "body": [
-            "La fonction $x\\mapsto\\dfrac1x$ est continue sur $\\left]0\\,;+\\infty\\right[$ : elle y a des primitives. Une seule s’annule en $1$ : c’est elle qu’on étudie ici."
+            "La fonction $x\\mapsto\\dfrac1x$ est continue sur $\\left]0\\,;+\\infty\\right[$ : elle admet des \\terme{primitive}{primitives}. Une seule s’annule en $1$ : c’est le logarithme népérien.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "aire_ln",
+              "recit": true,
+              "aspect": 1.5263,
+              "legend": "Pourquoi la dérivée de $\\ln$ vaut-elle $\\frac{1}{x}$ ?",
+              "alt": "Sous l’hyperbole y = 1/t, l’aire bleue de 1 à x vaut ln x ; sa bordure droite a pour hauteur 1/x, qui diminue quand x grandit"
+            }
           ]
         },
         {
+          "rang": 2,
           "type": "idee",
-          "title": "Définition et dérivée",
+          "title": "Définition : Logarithme népérien et dérivée",
           "titleAr": "التعريف والمشتقة",
           "body": [
             "Le \\terme{logarithme}{logarithme népérien} $\\ln$ est la primitive de $x\\mapsto\\dfrac1x$ sur $\\blank[t1]{\\left]0\\,;+\\infty\\right[}$ qui s’annule en $1$.",
@@ -84,14 +135,29 @@
               "legend": "La courbe de $\\ln$ monte-t-elle vite ?",
               "alt": "La tangente à la courbe du logarithme se déplace ; un petit escalier montre sa pente, qui diminue quand x grandit"
             }
-          ]
+          ],
+          "trous": {
+            "t1": {
+              "mode": "choix",
+              "choix": [
+                "\\mathbb R",
+                "\\left[0\\,;+\\infty\\right["
+              ],
+              "indice": "La fonction $x\\mapsto\\frac1x$ n’est pas définie en $0$.",
+              "erreurs": {
+                "\\mathbb R": "Attention : $\\ln x$ n’existe jamais pour $x\\le0$.",
+                "\\left[0\\,;+\\infty\\right[": "Le nombre $0$ est exclu du domaine de $\\ln$."
+              }
+            }
+          }
         },
         {
+          "rang": 3,
           "type": "idee",
-          "title": "Variations et signe",
+          "title": "Propriété : Variations et signe de $\\ln$",
           "titleAr": "الرتابة والإشارة",
           "body": [
-            "Pour $x>0$, on a $\\dfrac1x>0$ : la fonction $\\ln$ est strictement \\blank[t4]{croissante}.",
+            "Pour tout $x>0$, on a $\\ln^{\\prime}(x)=\\dfrac1x>0$ : la fonction $\\ln$ est strictement \\blank[t4]{croissante} sur $\\left]0\\,;+\\infty\\right[$.",
             {
               "t": "figure",
               "kind": "tikz",
@@ -105,17 +171,33 @@
               "t": "ul",
               "items": [
                 "$\\ln x<0$ quand $\\blank[t5]{0<x<1}$ ;",
+                "$\\ln x=0$ quand $x=1$ ;",
                 "$\\ln x>0$ quand $x>1$."
               ]
             }
-          ]
+          ],
+          "trous": {
+            "t5": {
+              "mode": "choix",
+              "choix": [
+                "x<1",
+                "x<0"
+              ],
+              "indice": "N’oublie pas que $x$ doit rester strictement positif.",
+              "erreurs": {
+                "x<1": "Piège classique : pour $x\\le0$, $\\ln x$ n’existe pas !",
+                "x<0": "Le logarithme n’est défini que pour $x>0$."
+              }
+            }
+          }
         },
         {
+          "rang": 4,
           "type": "cadre",
-          "title": "Comparer deux logarithmes",
+          "title": "Propriété : Comparer deux logarithmes",
           "titleAr": "مقارنة لوغاريتمين",
           "body": [
-            "Pour $x>0$ et $y>0$ :",
+            "Pour $x>0$ et $y>0$, la stricte croissance de $\\ln$ conserve l’égalité et l’ordre :",
             {
               "t": "lignes",
               "items": [
@@ -132,6 +214,16 @@
           ]
         },
         {
+          "rang": 55,
+          "type": "cadre",
+          "title": "Cela permet de",
+          "titleAr": "فائدة هذه الخاصية",
+          "body": [
+            "Retirer $\\ln$ des deux côtés d’une équation ou d’une inéquation, dès que les deux expressions sont strictement positives."
+          ]
+        },
+        {
+          "rang": 5,
           "type": "cadre",
           "title": "Méthode : Résoudre une équation avec $\\ln$",
           "titleAr": "طريقة : حل معادلة تحتوي على $\\ln$",
@@ -141,12 +233,13 @@
               "items": [
                 "Chercher l’ensemble de définition $D$ : ce qui est dans $\\ln$ est \\blank[t7]{strictement positif}.",
                 "Comparer les nombres, sans les logarithmes.",
-                "Garder les solutions qui sont dans \\blank[t8]{$D$}."
+                "Garder uniquement les solutions qui appartiennent à \\blank[t8]{$D$}."
               ]
             }
           ]
         },
         {
+          "rang": 6,
           "type": "application",
           "enonce": [
             "\\mot{determiner}{Déterminer} l’ensemble de définition de la fonction $h(x)=\\ln\\left(\\dfrac{x-4}{x+1}\\right)$."
@@ -164,7 +257,7 @@
               "q": 0,
               "titre": "Étudier le signe du quotient",
               "body": [
-                "Il a le signe de $(x-4)(x+1)$ : il est strictement positif à l’\\blank[t10]{extérieur} des racines $-1$ et $4$.",
+                "Ce quotient a le signe de $(x-4)(x+1)$ : il est strictement positif à l’\\blank[t10]{extérieur} des racines $-1$ et $4$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -176,6 +269,7 @@
           ]
         },
         {
+          "rang": 7,
           "type": "application",
           "enonce": [
             "On considère l’équation (E) : $\\ln(x^2-4)=\\ln(3x)$.",
@@ -219,7 +313,8 @@
                       "\\iff",
                       "x^2-3x-4",
                       "=",
-                      "0"
+                      "0",
+                      "sur $D$"
                     ]
                   ]
                 },
@@ -249,6 +344,7 @@
           ]
         },
         {
+          "rang": 8,
           "type": "application",
           "enonce": [
             "\\mot{resoudre}{Résoudre} l’inéquation (I) : $\\ln(2x-1)\\le\\ln(x+3)$."
@@ -279,7 +375,8 @@
                       "\\iff",
                       "2x-1",
                       "\\le",
-                      "x+3"
+                      "x+3",
+                      "$\\ln$ croissante"
                     ],
                     [
                       "\\iff",
@@ -295,6 +392,7 @@
               "q": 0,
               "titre": "Garder la partie commune",
               "body": [
+                "On croise $x>\\dfrac12$ et $x\\le4$.",
                 {
                   "t": "resultat",
                   "parts": [
@@ -314,9 +412,10 @@
       "titleAr": "الخاصيات الجبرية للوغاريتم",
       "blocks": [
         {
+          "rang": 9,
           "type": "idee",
           "body": [
-            "Avant les calculatrices, on multipliait avec une table de logarithmes et une seule addition. Voici pourquoi.",
+            "Avant les calculatrices, les astronomes remplaçaient une longue multiplication par une simple addition grâce à une table de logarithmes. Voici pourquoi.",
             {
               "t": "figure",
               "kind": "tikz",
@@ -329,11 +428,12 @@
           ]
         },
         {
+          "rang": 10,
           "type": "idee",
-          "title": "Règles de calcul",
-          "titleAr": "قواعد الحساب",
+          "title": "Propriété : Règles de calcul",
+          "titleAr": "قواعد الحساب الجبري",
           "body": [
-            "Pour $a>0$, $b>0$ et $r\\in\\mathbb Q$ :",
+            "Pour tous réels $a>0$, $b>0$ et tout rationnel $r\\in\\mathbb Q$ :",
             {
               "t": "lignes",
               "items": [
@@ -358,23 +458,26 @@
                   "text": "$\\ln\\sqrt a=\\blank[t19]{\\dfrac12}\\ln a$"
                 }
               ]
-            }
+            },
+            "La règle du produit s’étend à tout produit fini de facteurs positifs."
           ]
         },
         {
+          "rang": 11,
           "type": "cadre",
-          "title": "Démonstration du produit",
-          "titleAr": "البرهان",
+          "title": "Démonstration : Relation du produit",
+          "titleAr": "البرهان على قاعدة الجداء",
           "body": [
             "Fixons $a>0$ et posons $g(x)=\\ln(ax)-\\ln x$ pour $x>0$.",
-            "$g^{\\prime}(x)=\\dfrac a{ax}-\\dfrac1x=\\blank[t20]{0}$ : la fonction $g$ est constante.",
-            "Donc $g(b)=g(1)$, c’est-à-dire $\\ln(ab)-\\ln b=\\blank[t21]{\\ln a}$."
+            "On dérive : $g^{\\prime}(x)=\\dfrac a{ax}-\\dfrac1x=\\blank[t20]{0}$. La fonction $g$ est donc constante sur $\\left]0\\,;+\\infty\\right[$.",
+            "Ainsi $g(b)=g(1)$, c’est-à-dire $\\ln(ab)-\\ln b=\\blank[t21]{\\ln a}$."
           ]
         },
         {
+          "rang": 12,
           "type": "idee",
-          "title": "Logarithme de $x^2$",
-          "titleAr": "لوغاريتم $x^2$",
+          "title": "Propriété : Logarithme de $x^2$ et valeur absolue",
+          "titleAr": "لوغاريتم $x^2$ والقيمة المطلقة",
           "body": [
             {
               "t": "figure",
@@ -385,24 +488,50 @@
               "legend": "$\\ln(x^2)$ et $2\\ln x$ : la même courbe ?",
               "alt": "La courbe de deux ln x n’existe qu’à droite ; celle de ln de x au carré a une seconde branche à gauche, symétrique"
             },
-            "$\\ln(x^2)$ existe pour tout $x\\ne0$, mais $2\\ln x$ demande $x\\blank[t22]{>0}$.",
+            "$\\ln(x^2)$ existe pour tout $x\\ne0$, alors que $2\\ln x$ exige $x\\blank[t22]{>0}$.",
             {
               "t": "eq",
               "text": "$\\ln(x^2)=2\\ln\\blank[t23]{|x|}\\quad(x\\ne0)$",
               "encadre": true
+            },
+            "De même, si $a$ et $b$ sont de même signe non nul, $\\ln(ab)=\\ln|a|+\\ln|b|$."
+          ],
+          "trous": {
+            "t23": {
+              "mode": "choix",
+              "choix": [
+                "x",
+                "(-x)"
+              ],
+              "indice": "Le nombre $x$ peut être négatif quand $x^2>0$.",
+              "erreurs": {
+                "x": "Si $x<0$, $\\ln x$ n’existe pas ! Il faut la valeur absolue $|x|$.",
+                "(-x)": "Cela ne marche que si $x<0$ ; pour tout $x\\ne0$, on écrit $|x|$."
+              }
             }
-          ]
+          }
         },
         {
+          "rang": 13,
           "type": "cadre",
-          "title": "Attention",
-          "titleAr": "انتبه",
+          "title": "Attention : Deux faux amis",
+          "titleAr": "انتبه : خطآن شائعان",
           "body": [
-            "$\\ln(a+b)$ n’est pas $\\ln a+\\ln b$. Pour $a=b=1$ : $\\ln2\\ne0$.",
-            "$(\\ln a)^2$ n’est pas $2\\ln a$. Pour $a=e$ : $1\\ne2$."
+            "$\\ln(a+b)$ n’est pas égal à $\\ln a+\\ln b$. Pour $a=b=1$ : $\\ln2\\ne0$.",
+            "$(\\ln a)^2$ n’est pas égal à $2\\ln a$. Pour $a=e$ : $1\\ne2$."
           ]
         },
         {
+          "rang": 56,
+          "type": "cadre",
+          "title": "Cela permet de",
+          "titleAr": "فائدة هذه القواعد",
+          "body": [
+            "Rassembler une somme de logarithmes en un seul avant de résoudre, ou séparer un quotient avant de dériver."
+          ]
+        },
+        {
+          "rang": 14,
           "type": "application",
           "enonce": [
             "\\mot{ecrire}{Écrire} en fonction de $\\ln2$ et $\\ln3$ : $A=\\ln72$ et $B=\\ln\\left(\\dfrac{\\sqrt2}{27}\\right)$."
@@ -442,6 +571,7 @@
           ]
         },
         {
+          "rang": 15,
           "type": "application",
           "enonce": [
             "Soient $a>0$ et $b>0$. \\mot{simplifierv}{Simplifier} $X=\\ln(ab^2)+\\ln\\left(\\dfrac a{\\sqrt b}\\right)-\\ln\\sqrt{ab^3}$."
@@ -493,6 +623,7 @@
           ]
         },
         {
+          "rang": 16,
           "type": "application",
           "enonce": [
             "On considère l’équation (E) : $\\ln(2x-1)+\\ln(x-4)=2\\ln2$.",
@@ -531,7 +662,8 @@
                       "",
                       "\\ln\\big((2x-1)(x-4)\\big)",
                       "=",
-                      "\\ln\\blank[t30]{4}"
+                      "\\ln\\blank[t30]{4}",
+                      "$2\\ln2=\\ln(2^2)$"
                     ],
                     [
                       "\\iff",
@@ -573,9 +705,10 @@
       "titleAr": "العدد $e$ والمعادلات والمتراجحات",
       "blocks": [
         {
+          "rang": 17,
           "type": "idee",
           "body": [
-            "Quel nombre a pour logarithme $1$ ? La courbe de $\\ln$ répond : on part de la hauteur $1$ et on descend sur l’axe des abscisses.",
+            "Quel nombre a pour logarithme $1$ ? On part de la hauteur $1$ sur l’axe vertical et on lit son antécédent sur la courbe.",
             {
               "t": "figure",
               "kind": "tikz",
@@ -588,25 +721,27 @@
           ]
         },
         {
+          "rang": 18,
           "type": "idee",
-          "title": "Le nombre $e$",
+          "title": "Définition : Le nombre $e$",
           "titleAr": "العدد $e$",
           "body": [
-            "La fonction $\\ln$ est continue et strictement croissante, et prend toutes les valeurs réelles. L’équation $\\ln x=1$ a donc \\blank[t32]{une seule} solution, notée $e$.",
+            "La fonction $\\ln$ réalise une \\terme{bijection}{bijection} continue et strictement croissante de $\\left]0\\,;+\\infty\\right[$ sur $\\mathbb R$. L’équation $\\ln x=1$ admet donc \\blank[t32]{une seule} solution, notée $e$.",
             {
               "t": "eq",
               "text": "$\\ln e=\\blank[t33]{1}\\qquad\\ln(e^r)=\\blank[t34]{r}\\quad(r\\in\\mathbb Q)$",
               "encadre": true
             },
-            "Une valeur approchée est $e\\approx2{,}718$."
+            "Le nombre d’Euler vérifie $e\\approx2{,}718$."
           ]
         },
         {
+          "rang": 19,
           "type": "idee",
-          "title": "Équations et inéquations",
-          "titleAr": "المعادلات والمتراجحات",
+          "title": "Propriété : Équations et inéquations avec $\\ln$",
+          "titleAr": "المعادلات والمتراجحات مع $\\ln$",
           "body": [
-            "Pour $x>0$ et $r\\in\\mathbb Q$ :",
+            "Pour tout $x>0$ et tout rationnel $r\\in\\mathbb Q$ :",
             {
               "t": "lignes",
               "items": [
@@ -623,10 +758,34 @@
                   "text": "$\\blank[t36]{0<x\\le e^r}$"
                 }
               ]
+            },
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "inequation_ln",
+              "recit": true,
+              "aspect": 1.425,
+              "legend": "Pourquoi garde-t-on $x>0$ dans $\\ln x \\le 1$ ?",
+              "alt": "La droite y = 1 coupe la courbe de ln en e ; les solutions de ln x <= 1 reculent sur l’axe jusqu’à la barrière x = 0 sans jamais la franchir"
             }
-          ]
+          ],
+          "trous": {
+            "t36": {
+              "mode": "choix",
+              "choix": [
+                "x\\le e^r",
+                "0\\le x\\le e^r"
+              ],
+              "indice": "Regarde la barrière verticale $x=0$ sur l’animation.",
+              "erreurs": {
+                "x\\le e^r": "Erreur fréquente au bac : il faut aussi $x>0$ !",
+                "0\\le x\\le e^r": "L’inégalité en $0$ est stricte car $\\ln 0$ n’existe pas."
+              }
+            }
+          }
         },
         {
+          "rang": 20,
           "type": "cadre",
           "title": "Attention",
           "titleAr": "انتبه",
@@ -635,6 +794,7 @@
           ]
         },
         {
+          "rang": 21,
           "type": "cadre",
           "title": "Méthode : Poser $X=\\ln x$",
           "titleAr": "طريقة : وضع $X=\\ln x$",
@@ -642,14 +802,24 @@
             {
               "t": "ol",
               "items": [
-                "Poser $X=\\ln x$, avec $x>0$.",
-                "Résoudre en $X$.",
+                "Poser $X=\\ln x$, avec la condition $x>0$.",
+                "Résoudre l’équation ou l’inéquation en $X$.",
                 "Revenir à $x=\\blank[t38]{e^X}$."
               ]
             }
           ]
         },
         {
+          "rang": 57,
+          "type": "cadre",
+          "title": "Cela permet de",
+          "titleAr": "فائدة هذا التغيير",
+          "body": [
+            "Ramener une équation du second degré ou un système en $\\ln x$ à un calcul algébrique ordinaire."
+          ]
+        },
+        {
+          "rang": 22,
           "type": "application",
           "enonce": [
             "\\mot{resoudre}{Résoudre} :",
@@ -687,7 +857,8 @@
                       "",
                       "\\ln(x-3)\\le2",
                       "\\iff",
-                      "\\blank[t40]{0<x-3\\le e^2}"
+                      "\\blank[t40]{0<x-3\\le e^2}",
+                      "ne pas oublier $>0$"
                     ]
                   ]
                 },
@@ -702,6 +873,7 @@
           ]
         },
         {
+          "rang": 23,
           "type": "application",
           "enonce": [
             "On considère l’équation (E) : $3(\\ln x)^2+2\\ln x-1=0$, avec $x>0$.",
@@ -738,6 +910,7 @@
           ]
         },
         {
+          "rang": 24,
           "type": "application",
           "enonce": [
             "On considère l’inéquation (I) : $-(\\ln x)^2-\\ln x+6\\ge0$, avec $x>0$.",
@@ -792,6 +965,7 @@
           ]
         },
         {
+          "rang": 25,
           "type": "application",
           "enonce": [
             "\\mot{resoudre}{Résoudre} le système (S) : $\\begin{cases}4\\ln x-3\\ln y=10\\\\2\\ln x+5\\ln y=-8\\end{cases}$"
@@ -802,7 +976,7 @@
               "q": 0,
               "titre": "Poser $X=\\ln x$ et $Y=\\ln y$",
               "body": [
-                "$4X-3Y=10$ et $2X+5Y=-8$."
+                "Avec $x>0$ et $y>0$, le système devient $4X-3Y=10$ et $2X+5Y=-8$."
               ]
             },
             {
@@ -831,13 +1005,14 @@
     {
       "id": "d",
       "court": "Limites",
-      "title": "Limites fondamentales",
-      "titleAr": "النهايات الأساسية",
+      "title": "Limites fondamentales et branches infinies",
+      "titleAr": "النهايات الأساسية والفروع اللانهائية",
       "blocks": [
         {
+          "rang": 26,
           "type": "idee",
           "body": [
-            "$\\ln x$ devient aussi grand qu’on veut, mais il est très lent. Comparons-le à $x$.",
+            "$\\ln x$ grandit sans fin, mais sa croissance est très lente. Comparons-le à $x$ en prenant du recul.",
             {
               "t": "figure",
               "kind": "tikz",
@@ -850,29 +1025,36 @@
           ]
         },
         {
+          "rang": 27,
           "type": "idee",
-          "title": "Limites aux bornes",
-          "titleAr": "النهايات عند المحدات",
+          "title": "Propriété : Limites aux bornes et tableau de variations",
+          "titleAr": "النهايات عند المحدات وجدول التغيرات",
           "body": [
             {
               "t": "eq",
               "text": "$\\displaystyle\\lim_{x\\to+\\infty}\\ln x=\\blank[t48]{+\\infty}\\qquad\\lim_{x\\to0^+}\\ln x=\\blank[t49]{-\\infty}$",
               "encadre": true
             },
-            "L’axe des ordonnées est \\terme{asymptote}{asymptote verticale} à la courbe."
+            "L’axe des ordonnées ($x=0$) est \\terme{asymptote}{asymptote verticale} à la courbe de $\\ln$.",
+            {
+              "t": "tkz",
+              "src": "\\begin{array}{|c|ccccccc|} \\hline x & 0 &  & 1 &  & e &  & +\\infty \\\\ \\hline \\ln^{\\prime}(x) &  & + &  & + &  & + &  \\\\ \\hline  &  &  &  &  &  &  & +\\infty \\\\ \\ln x &  &  & 0 & \\nearrow & 1 & \\nearrow &  \\\\  & -\\infty & \\nearrow &  &  &  &  &  \\\\ \\hline \\end{array}"
+            }
           ]
         },
         {
+          "rang": 28,
           "type": "idee",
-          "title": "Limites usuelles",
+          "title": "Propriété : Limites usuelles",
           "titleAr": "النهايات الاعتيادية",
           "body": [
-            "Pour tout $n\\in\\mathbb N^*$, la puissance de $x$ l’emporte sur $\\ln x$ :",
+            "Pour tout entier $n\\in\\mathbb N^*$, la puissance $x^n$ l’emporte sur $\\ln x$ :",
             {
               "t": "eq",
               "text": "$\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{\\ln x}{x^n}=\\blank[t50]{0}\\qquad\\lim_{x\\to0^+}x^n\\ln x=\\blank[t51]{0}$",
               "encadre": true
             },
+            "En $+\\infty$, la courbe de $\\ln$ admet une \\terme{branche}{branche parabolique} de direction l’axe des abscisses.",
             {
               "t": "figure",
               "kind": "tikz",
@@ -882,11 +1064,26 @@
               "legend": "Que fait $x\\ln x$ près de $0$ ?",
               "alt": "Quand x se rapproche de zéro, la courbe de ln x plonge, mais celle de x ln x descend un peu puis revient vers l’origine"
             }
-          ]
+          ],
+          "trous": {
+            "t50": {
+              "mode": "choix",
+              "choix": [
+                "+\\infty",
+                "1"
+              ],
+              "indice": "Sur l’animation précédente, $\\ln x$ s’écrase devant $x$.",
+              "erreurs": {
+                "1": "$\\ln x$ et $x^n$ ne grandissent pas à la même vitesse.",
+                "+\\infty": "C’est $x^n$ qui grandit le plus vite : le quotient tend vers $0$."
+              }
+            }
+          }
         },
         {
+          "rang": 29,
           "type": "idee",
-          "title": "Limites près de $1$",
+          "title": "Propriété : Limites près de $1$",
           "titleAr": "نهايات بجوار $1$",
           "body": [
             {
@@ -898,6 +1095,7 @@
               "legend": "Quelle pente a la courbe de $\\ln$ en $1$ ?",
               "alt": "Le point M glisse vers A : la corde devient la tangente, de pente 1"
             },
+            "Le taux d’accroissement en $1$ donne le nombre dérivé $\\ln^{\\prime}(1)=1$ :",
             {
               "t": "eq",
               "text": "$\\displaystyle\\lim_{x\\to1}\\dfrac{\\ln x}{x-1}=\\blank[t52]{1}\\qquad\\lim_{x\\to0}\\dfrac{\\ln(1+x)}x=\\blank[t53]{1}$",
@@ -906,6 +1104,52 @@
           ]
         },
         {
+          "rang": 58,
+          "type": "cadre",
+          "title": "Méthode : Choisir le bon geste face à une limite",
+          "titleAr": "جدول : اختيار التقنية المناسبة للنهاية",
+          "body": [
+            "Devant une \\terme{indeterminee}{forme indéterminée}, on vise l’une des limites usuelles du cours :",
+            {
+              "t": "table",
+              "label": "Stratégies de calcul de limites avec ln",
+              "cols": [
+                30,
+                35,
+                35
+              ],
+              "head": [
+                "Je vois",
+                "Je pense à",
+                "Limite utilisée"
+              ],
+              "rows": [
+                [
+                  "$x-\\ln x$ en $+\\infty$",
+                  "Mettre $x$ en facteur",
+                  "$\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{\\ln x}{x}=0$"
+                ],
+                [
+                  "$\\dfrac{(\\ln x)^2}{x}$ en $+\\infty$",
+                  "Poser $X=\\sqrt x$",
+                  "$\\displaystyle\\lim_{X\\to+\\infty}\\dfrac{\\ln X}{X}=0$"
+                ],
+                [
+                  "$x\\ln(1+u)$ avec $u\\to0$",
+                  "Faire apparaître $\\dfrac{\\ln(1+u)}{u}$",
+                  "$\\displaystyle\\lim_{u\\to0}\\dfrac{\\ln(1+u)}{u}=1$"
+                ],
+                [
+                  "$x^n\\ln x$ en $0^+$",
+                  "Appliquer la limite usuelle",
+                  "$\\displaystyle\\lim_{x\\to0^+}x^n\\ln x=0$"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "rang": 30,
           "type": "cadre",
           "title": "Méthode : Lever une indétermination",
           "titleAr": "طريقة : رفع شكل غير محدد",
@@ -921,6 +1165,7 @@
           ]
         },
         {
+          "rang": 31,
           "type": "application",
           "enonce": [
             "\\mot{calculer}{Calculer} :",
@@ -958,7 +1203,8 @@
                       "",
                       "\\dfrac{2\\ln x-x}{\\ln x+2x}",
                       "=",
-                      "\\dfrac{2\\,\\frac{\\ln x}x-1}{\\frac{\\ln x}x+2}"
+                      "\\dfrac{2\\,\\frac{\\ln x}x-1}{\\frac{\\ln x}x+2}",
+                      "on divise par $x$"
                     ]
                   ]
                 },
@@ -974,6 +1220,7 @@
           ]
         },
         {
+          "rang": 32,
           "type": "application",
           "enonce": [
             "\\mot{calculer}{Calculer} $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{(\\ln x)^2}x$."
@@ -1020,6 +1267,7 @@
           ]
         },
         {
+          "rang": 33,
           "type": "application",
           "enonce": [
             "\\mot{calculer}{Calculer} :",
@@ -1089,18 +1337,29 @@
     {
       "id": "e",
       "court": "Dérivée et études",
-      "title": "Dérivée logarithmique et étude de fonctions",
-      "titleAr": "المشتقة اللوغاريتمية ودراسة الدوال",
+      "title": "Dérivée logarithmique, concavité et études",
+      "titleAr": "المشتقة اللوغاريتمية والتقعّر ودراسة الدوال",
       "blocks": [
         {
+          "rang": 34,
           "type": "idee",
           "body": [
-            "$\\ln$ a pour dérivée $\\dfrac1x$. Que devient cette dérivée quand on remplace $x$ par une fonction $u(x)$ ?"
+            "$\\ln$ a pour dérivée $\\dfrac1x$. Que devient cette dérivée quand on remplace $x$ par $2x$, ou plus généralement par une fonction $u(x)$ ?",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "derivee_composee",
+              "recit": true,
+              "aspect": 1.3182,
+              "legend": "Pourquoi $\\ln(2x)$ et $\\ln x$ ont-ils la même dérivée ?",
+              "alt": "La courbe de ln(2x) s’obtient en montant celle de ln x de ln 2 ; en x = 2, les deux tangentes sont donc parallèles de pente 1/2"
+            }
           ]
         },
         {
+          "rang": 35,
           "type": "idee",
-          "title": "Dérivée de $\\ln\\lvert u\\rvert$",
+          "title": "Propriété : Dérivée de $\\ln\\lvert u\\rvert$",
           "titleAr": "مشتقة $\\ln\\lvert u\\rvert$",
           "body": [
             "Soit $u$ une fonction dérivable qui ne s’annule pas sur un intervalle $I$ :",
@@ -1110,17 +1369,71 @@
               "encadre": true
             },
             "Ce quotient est la \\terme{derivelog}{dérivée logarithmique} de $u$. Si $u>0$, on écrit simplement $\\ln(u)$."
-          ]
+          ],
+          "trous": {
+            "t61": {
+              "mode": "choix",
+              "choix": [
+                "\\dfrac1u",
+                "\\dfrac{u^{\\prime}}{|u|}"
+              ],
+              "indice": "Pense à la dérivée d’une fonction composée.",
+              "erreurs": {
+                "\\dfrac1u": "N’oublie jamais le facteur $u^{\\prime}$ au numérateur !",
+                "\\dfrac{u^{\\prime}}{|u|}": "Le dénominateur est $u$ sans valeur absolue, même si $u<0$."
+              }
+            }
+          }
         },
         {
+          "rang": 36,
           "type": "cadre",
-          "title": "Démonstration pour $u<0$",
+          "title": "Démonstration : Cas $u<0$",
           "titleAr": "برهان الحالة $u<0$",
           "body": [
             "Si $u<0$, alors $\\ln|u|=\\ln(-u)$, et $\\dfrac{(-u)^{\\prime}}{-u}=\\dfrac{-u^{\\prime}}{\\blank[t62]{-u}}=\\dfrac{u^{\\prime}}u$."
           ]
         },
         {
+          "rang": 59,
+          "type": "idee",
+          "title": "Propriété : Concavité et inégalité $\\ln x \\le x - 1$",
+          "titleAr": "التقعّر والمتفاوتة $\\ln x \\le x - 1$",
+          "body": [
+            "Pour tout $x>0$, $\\ln^{\\prime\\prime}(x)=-\\dfrac{1}{x^2}<0$ : la fonction $\\ln$ est \\terme{concave}{concave} sur $\\left]0\\,;+\\infty\\right[$.",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "concavite_ln",
+              "recit": true,
+              "aspect": 1.1458,
+              "legend": "Pourquoi la courbe de $\\ln$ reste-t-elle sous $y=x-1$ ?",
+              "alt": "La tangente y = x - 1 au point (1, 0) reste toujours au-dessus de la courbe de ln x ; un segment orange mesure l’écart positif entre elles"
+            },
+            "En particulier, la courbe reste toujours sous sa tangente au point $(1\\,;0)$ :",
+            {
+              "t": "eq",
+              "text": "$\\ln x\\le\\blank[t101]{x-1}\\quad(x>0)$",
+              "encadre": true
+            }
+          ],
+          "trous": {
+            "t101": {
+              "mode": "choix",
+              "choix": [
+                "x",
+                "x+1"
+              ],
+              "indice": "Au point $x=1$, la droite touche la courbe en $(1\\,;0)$.",
+              "erreurs": {
+                "x": "C’est vrai, mais la tangente en $1$ donne la borne plus fine $x-1$.",
+                "x+1": "En $x=1$, on veut $0$, pas $2$."
+              }
+            }
+          }
+        },
+        {
+          "rang": 37,
           "type": "cadre",
           "title": "Méthode : Démontrer une inégalité",
           "titleAr": "طريقة : البرهنة على متفاوتة",
@@ -1136,6 +1449,16 @@
           ]
         },
         {
+          "rang": 60,
+          "type": "cadre",
+          "title": "Cela permet de",
+          "titleAr": "فائدة هذه الخاصيات",
+          "body": [
+            "Dériver un logarithme de fraction en deux lignes et encadrer $\\ln x$ lors d’une étude complète."
+          ]
+        },
+        {
+          "rang": 38,
           "type": "application",
           "enonce": [
             "\\mot{calculer}{Calculer} la dérivée de chaque fonction sur les intervalles de son ensemble de définition.",
@@ -1207,6 +1530,7 @@
           ]
         },
         {
+          "rang": 39,
           "type": "application",
           "enonce": [
             "Soit $h(x)=1-x+\\ln x$ sur $\\left]0\\,;+\\infty\\right[$.",
@@ -1257,6 +1581,7 @@
           ]
         },
         {
+          "rang": 40,
           "type": "application",
           "enonce": [
             "Soit $f(x)=x\\ln(1+x)+1-x$ sur $\\left]-1\\,;+\\infty\\right[$. \\mot{admet1}{On admet que} $f$ tend vers $+\\infty$ aux deux bornes. On admet aussi que $f^{\\prime}$ tend vers $-\\infty$ en $-1^+$ et vers $+\\infty$ en $+\\infty$.",
@@ -1339,14 +1664,16 @@
       "titleAr": "الدوال الأصلية للدالة $\\dfrac{u^{\\prime}}u$",
       "blocks": [
         {
+          "rang": 41,
           "type": "idee",
           "body": [
-            "On lit la formule de la dérivée dans l’autre sens : un quotient $\\dfrac{u^{\\prime}}u$ vient d’un logarithme."
+            "On lit la formule de dérivation dans l’autre sens : un quotient $\\dfrac{u^{\\prime}}u$ provient toujours d’un logarithme."
           ]
         },
         {
+          "rang": 42,
           "type": "idee",
-          "title": "Primitives de $\\dfrac{u^{\\prime}}u$",
+          "title": "Propriété : Primitives de $\\dfrac{u^{\\prime}}u$",
           "titleAr": "الدوال الأصلية",
           "body": [
             "Soit $u$ une fonction dérivable qui ne s’annule pas sur un intervalle $I$. Les primitives de $\\dfrac{u^{\\prime}}u$ sur $I$ sont :",
@@ -1364,9 +1691,68 @@
               "legend": "Que change la constante $\\lambda$ ?",
               "alt": "La courbe d’une primitive glisse vers le haut puis vers le bas ; en une même abscisse, les tangentes restent parallèles"
             }
+          ],
+          "trous": {
+            "t74": {
+              "mode": "choix",
+              "choix": [
+                "\\ln(u(x))",
+                "\\dfrac{1}{u(x)}"
+              ],
+              "indice": "Le signe de $u(x)$ sur $I$ peut être négatif.",
+              "erreurs": {
+                "\\ln(u(x))": "Si $u(x)<0$ sur $I$, il faut la valeur absolue $|u(x)|$ !",
+                "\\dfrac{1}{u(x)}": "La dérivée de $\\frac{1}{u}$ est $-\\frac{u^{\\prime}}{u^2}$, pas $\\frac{u^{\\prime}}{u}$."
+              }
+            }
+          }
+        },
+        {
+          "rang": 61,
+          "type": "cadre",
+          "title": "Méthode : Reconnaître une forme $\\dfrac{u^{\\prime}}u$",
+          "titleAr": "جدول : التعرّف على الصيغة $\\dfrac{u^{\\prime}}u$",
+          "body": [
+            {
+              "t": "table",
+              "label": "Primitives usuelles donnant un logarithme",
+              "cols": [
+                32,
+                30,
+                38
+              ],
+              "head": [
+                "Fonction $f(x)$",
+                "Choix de $u(x)$",
+                "Une primitive"
+              ],
+              "rows": [
+                [
+                  "$\\dfrac{1}{ax+b}$ ($a\\ne0$)",
+                  "$ax+b$",
+                  "$\\dfrac{1}{a}\\ln|ax+b|$"
+                ],
+                [
+                  "$\\dfrac{x}{x^2+c}$",
+                  "$x^2+c$",
+                  "$\\dfrac{1}{2}\\ln|x^2+c|$"
+                ],
+                [
+                  "$\\tan x=\\dfrac{\\sin x}{\\cos x}$",
+                  "$\\cos x$",
+                  "$-\\ln|\\cos x|$"
+                ],
+                [
+                  "$\\dfrac{1}{x\\ln x}$",
+                  "$\\ln x$",
+                  "$\\ln|\\ln x|$"
+                ]
+              ]
+            }
           ]
         },
         {
+          "rang": 43,
           "type": "cadre",
           "title": "Méthode : Trouver une primitive",
           "titleAr": "طريقة : إيجاد دالة أصلية",
@@ -1382,6 +1768,16 @@
           ]
         },
         {
+          "rang": 62,
+          "type": "cadre",
+          "title": "Attention : Signe sur l’intervalle",
+          "titleAr": "انتبه : الإشارة على المجال",
+          "body": [
+            "Sur $\\left]-\\infty\\,;1\\right[$, on a $x-1<0$ : on remplace $|x-1|$ par $1-x$, jamais par $x-1$."
+          ]
+        },
+        {
+          "rang": 44,
           "type": "application",
           "enonce": [
             "\\mot{determiner}{Déterminer} les primitives de :",
@@ -1424,6 +1820,7 @@
           ]
         },
         {
+          "rang": 45,
           "type": "application",
           "enonce": [
             "On considère $f(x)=\\tan x$ sur $I=\\left]-\\dfrac\\pi2\\,;\\dfrac\\pi2\\right[$.",
@@ -1467,6 +1864,7 @@
           ]
         },
         {
+          "rang": 46,
           "type": "application",
           "enonce": [
             "Soit $f(x)=\\dfrac{3x+1}{(2x+1)^2}$ sur $I=\\left]-\\dfrac12\\,;+\\infty\\right[$.",
@@ -1541,9 +1939,10 @@
       "titleAr": "اللوغاريتم ذو الأساس $a$ واللوغاريتم العشري",
       "blocks": [
         {
+          "rang": 47,
           "type": "idee",
           "body": [
-            "Comment montrer $1$, $10$, $100$ et $10\\,000$ sur un même axe ? On change d’échelle.",
+            "Comment afficher $1$, $10$, $100$ et $10\\,000$ sur un même axe ? On passe à une \\terme{echelle_log}{échelle logarithmique}.",
             {
               "t": "figure",
               "kind": "tikz",
@@ -1556,8 +1955,9 @@
           ]
         },
         {
+          "rang": 48,
           "type": "idee",
-          "title": "Logarithme de base $a$",
+          "title": "Définition : Logarithme de base $a$",
           "titleAr": "اللوغاريتم ذو الأساس $a$",
           "body": [
             "Pour $a>0$ avec $a\\ne1$, et pour tout $x>0$ :",
@@ -1566,7 +1966,7 @@
               "text": "$\\log_a(x)=\\blank[t85]{\\dfrac{\\ln x}{\\ln a}}\\qquad(\\log_a)^{\\prime}(x)=\\dfrac1{x\\ln a}$",
               "encadre": true
             },
-            "On a $\\log_a(1)=0$ et $\\log_a(a)=\\blank[t86]{1}$. Les règles de calcul de $\\ln$ restent vraies.",
+            "On a $\\log_a(1)=0$ et $\\log_a(a)=\\blank[t86]{1}$. Si $a>1$, $\\log_a$ est croissante ; si $0<a<1$, elle est décroissante.",
             {
               "t": "figure",
               "kind": "tikz",
@@ -1579,8 +1979,9 @@
           ]
         },
         {
+          "rang": 49,
           "type": "idee",
-          "title": "Logarithme décimal",
+          "title": "Définition : Logarithme décimal",
           "titleAr": "اللوغاريتم العشري",
           "body": [
             "Le \\terme{decimal}{logarithme décimal} est celui de base $10$ : $\\log x=\\dfrac{\\ln x}{\\ln10}$.",
@@ -1588,15 +1989,17 @@
               "t": "eq",
               "text": "$\\log(10^r)=\\blank[t87]{r}\\qquad\\log x=r\\iff x=\\blank[t88]{10^r}$",
               "encadre": true
-            }
+            },
+            "Les règles algébriques de $\\ln$ (produit, quotient, puissance) restent valables pour $\\log$."
           ]
         },
         {
+          "rang": 50,
           "type": "cadre",
-          "title": "Équations et inéquations avec $10^x$",
+          "title": "Propriété : Équations et inéquations avec $10^x$",
           "titleAr": "المعادلات والمتراجحات مع $10^x$",
           "body": [
-            "Pour $a>0$ :",
+            "Pour tous réels strictement positifs $a$ et $b$ :",
             {
               "t": "lignes",
               "items": [
@@ -1605,12 +2008,12 @@
                   "text": "$x=\\blank[t89]{\\log a}$"
                 },
                 {
-                  "label": "$10^x\\le a$",
-                  "text": "$x\\le\\log a$"
+                  "label": "$10^x\\le b$",
+                  "text": "$x\\le\\log b$"
                 },
                 {
-                  "label": "$10^x\\ge a$",
-                  "text": "$x\\blank[t90]{\\ge}\\log a$"
+                  "label": "$10^x\\ge b$",
+                  "text": "$x\\blank[t90]{\\ge}\\log b$"
                 }
               ]
             },
@@ -1618,6 +2021,16 @@
           ]
         },
         {
+          "rang": 63,
+          "type": "cadre",
+          "title": "Cela permet de",
+          "titleAr": "فائدة اللوغاريتم العشري",
+          "body": [
+            "Isoler un exposant inconnu dans $10^x=a$, calculer un pH ou trouver le seuil d’une suite géométrique."
+          ]
+        },
+        {
+          "rang": 51,
           "type": "application",
           "enonce": [
             "Le pH d’une solution est $\\mathrm{pH}=-\\log[\\mathrm{H_3O^+}]$.",
@@ -1656,6 +2069,7 @@
           ]
         },
         {
+          "rang": 52,
           "type": "application",
           "enonce": [
             "\\mot{resoudre}{Résoudre} l’équation (E) : $\\log(x+11)+\\log(x-4)=2$."
@@ -1686,7 +2100,8 @@
                       "\\iff",
                       "(x+11)(x-4)",
                       "=",
-                      "\\blank[t95]{100}"
+                      "\\blank[t95]{100}",
+                      "car $10^2=100$"
                     ],
                     [
                       "\\iff",
@@ -1714,6 +2129,7 @@
           ]
         },
         {
+          "rang": 53,
           "type": "application",
           "enonce": [
             "\\mot{determiner}{Déterminer} les entiers naturels $n$ tels que $\\left(\\dfrac12\\right)^n\\le10^{-12}$."
@@ -1762,9 +2178,22 @@
                 }
               ]
             }
-          ]
+          ],
+          "trous": {
+            "t97": {
+              "mode": "choix",
+              "choix": [
+                "ne change pas"
+              ],
+              "indice": "Quel est le signe de $-\\log2$ ?",
+              "erreurs": {
+                "ne change pas": "Comme $2>1$, $\\log2>0$ donc $-\\log2<0$ : diviser par un négatif renverse le sens."
+              }
+            }
+          }
         },
         {
+          "rang": 54,
           "type": "application",
           "enonce": [
             "Le niveau d’un son est $L=10\\log\\left(\\dfrac I{I_0}\\right)$ en décibels, avec $I_0=10^{-12}\\ \\mathrm{W\\cdot m^{-2}}$. Un son est dangereux dès $85$ dB.",

@@ -14,6 +14,7 @@
       try {
         el.innerHTML = window.katex.renderToString(tex, {
           displayMode: displayMode,
+          output: 'htmlAndMathml',
           throwOnError: false,
           strict: false,
           trust: true,
@@ -23,10 +24,23 @@
         el.textContent = tex;
       }
       el.dataset.rendered = '1';
+      if (displayMode) {
+        var kd = el.querySelector('.katex-display');
+        if (kd && kd.scrollWidth > kd.clientWidth + 2) {
+          kd.setAttribute('tabindex', '0');
+          kd.setAttribute('role', 'region');
+          kd.setAttribute('aria-label', 'Formule mathématique');
+        }
+      }
     }
   }
 
   function wireInteractiveBlanks() {
+    var initBlanks = document.querySelectorAll('.math-blank');
+    for (var j = 0; j < initBlanks.length; j++) {
+      var isRev = initBlanks[j].classList.contains('revealed');
+      initBlanks[j].setAttribute('aria-expanded', String(isRev));
+    }
     document.addEventListener('click', function (ev) {
       var t = ev.target;
       if (!(t instanceof Element)) return;
@@ -34,6 +48,7 @@
       if (blank) {
         var revealed = blank.classList.toggle('revealed');
         blank.setAttribute('aria-pressed', String(revealed));
+        blank.setAttribute('aria-expanded', String(revealed));
         return;
       }
       var lex = t.closest('.lexicon-term');
@@ -50,7 +65,26 @@
         ev.preventDefault();
         var revealed = active.classList.toggle('revealed');
         active.setAttribute('aria-pressed', String(revealed));
+        active.setAttribute('aria-expanded', String(revealed));
       }
+    });
+  }
+
+  function wirePrintLifecycle() {
+    var savedDetails = [];
+    window.addEventListener('beforeprint', function () {
+      savedDetails = [];
+      var list = document.querySelectorAll('#les details');
+      for (var i = 0; i < list.length; i++) {
+        savedDetails.push([list[i], list[i].open]);
+        list[i].open = true;
+      }
+    });
+    window.addEventListener('afterprint', function () {
+      for (var i = 0; i < savedDetails.length; i++) {
+        savedDetails[i][0].open = savedDetails[i][1];
+      }
+      savedDetails = [];
     });
   }
 
@@ -76,6 +110,7 @@
         for (var i = 0; i < blanks.length; i++) {
           blanks[i].classList.toggle('revealed', allRevealed);
           blanks[i].setAttribute('aria-pressed', String(allRevealed));
+          blanks[i].setAttribute('aria-expanded', String(allRevealed));
         }
         btnBlanks.textContent = allRevealed ? 'Masquer les blancs' : 'Révéler les blancs';
       });
@@ -103,6 +138,7 @@
     hydrateMath();
     wireInteractiveBlanks();
     wireToolbar();
+    wirePrintLifecycle();
   }
 
   if (document.readyState === 'loading') {

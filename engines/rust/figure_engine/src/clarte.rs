@@ -36,7 +36,7 @@ pub fn mesure(s: &Scene) -> Clarte {
             if q.sort(&s.cadre).iter().any(|&x| x > 1.5) {
                 c.insert(v.i);
             }
-            if s.etiquettes[v.i].jeu != crate::scene::Jeu::Fixe && !expres[v.i] && barree(s, v.i, v.c, &e.traits) {
+            if s.etiquettes[v.i].jeu != crate::scene::Jeu::Fixe && !expres[v.i] && barree(s, v, &e.traits) {
                 b.insert(v.i);
             }
             for o in &vues[k + 1..] {
@@ -62,7 +62,7 @@ mod tests {
     #[test]
     fn compte_les_defauts() {
         let e = |w| Etiquette { jeu: Jeu::Leger, v: [0.0; 2], w, h: 18.0 };
-        let v = |i, x| Vue { i, c: [x, 50.0], f: 1.0 };
+        let v = |i, x| Vue { texte: None, i, c: [x, 50.0], f: 1.0 };
         let s = Scene {
             cadre: Boite { x0: 0.0, y0: 0.0, x1: 200.0, y1: 100.0 },
             taille: 16.0,

@@ -109,38 +109,38 @@ fn escape_json_ld_script(json_str: &str) -> String {
 const ANTI_FOUC_JS: &str = r#"(function(){try{var p=JSON.parse(localStorage.getItem('mathplus:profile')||'{}');if(p&&(p.theme==='light'||p.theme==='dark')){document.documentElement.dataset.theme=p.theme;}if(p&&p.paletteVer===2&&p.palette==='quizlet'&&p.paletteBase){delete document.documentElement.dataset.palette;}else if(p&&p.paletteVer===2&&p.palette&&p.palette!=='quizlet'&&p.palette!=='botanique'){document.documentElement.dataset.palette=p.palette;}}catch(e){}})();"#;
 
 const STATIC_CSS: &str = r#"
-  body.static-fiche-body{margin:0;min-height:100vh}
-  .static-fiche-main{max-width:960px;margin:0 auto;padding:0 16px 64px}
-  .static-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;margin:0 -16px 18px;background:color-mix(in srgb,var(--bg,#F6F7FB) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line,rgba(46,56,86,.12))}
-  .static-crumb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted,#586380);min-width:0}
+  body.static-fiche-body{margin:0;min-height:100vh;background:var(--les-paper,#f6f8fc);color:var(--les-text,#252831)}
+  .static-fiche-main{max-width:57.5rem;margin:0 auto;padding:0 clamp(14px,3.2vw,32px) 72px}
+  .static-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px clamp(14px,3.2vw,32px);margin:0 calc(-1 * clamp(14px,3.2vw,32px)) 20px;background:var(--les-paper,#f6f8fc);border-bottom:1px solid var(--les-edge,#e3e6ed)}
+  .static-crumb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:500 13px/1.35 "Figtree","Plus Jakarta Sans",system-ui,sans-serif;color:var(--les-muted,#555968);min-width:0}
   .static-crumb a{color:inherit;text-decoration:none;font-weight:600}
-  .static-crumb a:hover{color:var(--accent,#4255FF);text-decoration:underline}
+  .static-crumb a:hover{color:var(--les-violet,#302dab);text-decoration:underline}
   .static-crumb__sep{opacity:.5}
-  .static-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .static-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-wrap:balance}
   .static-cta{white-space:nowrap;text-decoration:none}
-  .static-toc-panel{margin:0 0 22px;padding:14px 16px;border-radius:14px;border:1px solid var(--line,rgba(46,56,86,.14));background:var(--surface,#fff)}
-  .static-toc-panel summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--ink,#2E3856);list-style:none;display:flex;align-items:center;justify-content:space-between}
+  .static-toc-panel{margin:0 0 2rem;padding:1rem 1.25rem;border-radius:14px;border:1px solid var(--les-edge,#e3e6ed);background:var(--les-surface,#fff)}
+  .static-toc-panel summary{cursor:pointer;font:680 0.9rem/1.3 "Figtree","Plus Jakarta Sans",system-ui,sans-serif;color:var(--les-ink,#191b22);list-style:none;display:flex;align-items:center;justify-content:space-between;min-block-size:40px}
   .static-toc-panel summary::-webkit-details-marker{display:none}
-  .static-toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:12px}
-  .static-toc-link{display:flex;align-items:baseline;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line,rgba(46,56,86,.12));text-decoration:none;color:var(--ink,#2E3856);font-size:13.5px;background:var(--bg,#F6F7FB)}
-  .static-toc-link:hover{border-color:var(--accent,#4255FF);color:var(--accent,#4255FF)}
-  .static-toc-link b{color:var(--accent,#4255FF);font-size:12px}
-  .static-eyebrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:600;color:var(--muted,#586380);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
-  .static-footer{margin-top:42px;padding-top:22px;border-top:1px solid var(--line,rgba(46,56,86,.14));display:flex;flex-direction:column;gap:14px}
-  .static-footer__row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .static-toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+  .static-toc-link{display:flex;align-items:baseline;gap:8px;min-block-size:40px;padding:9px 12px;border-radius:10px;border:1px solid var(--les-edge,#e3e6ed);text-decoration:none;color:var(--les-ink,#191b22);font:500 0.88rem/1.35 "Figtree","Plus Jakarta Sans",system-ui,sans-serif;background:var(--les-paper,#f6f8fc)}
+  .static-toc-link:hover{border-color:var(--les-violet,#302dab);color:var(--les-violet,#302dab)}
+  .static-toc-link b{color:var(--les-violet,#302dab);font:700 1.02rem/1 "Cormorant Garamond","Newsreader",Georgia,serif;font-style:normal}
+  .static-eyebrow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:690 0.74rem/1.35 "Figtree","Plus Jakarta Sans",system-ui,sans-serif;color:var(--les-violet,#302dab);margin-bottom:0.85rem;text-transform:uppercase;letter-spacing:.115em;text-box:trim-both cap alphabetic}
+  .static-footer{margin-top:3.5rem;padding-top:1.75rem;border-top:1px solid var(--les-edge,#e3e6ed);display:flex;flex-direction:column;gap:14px}
+  .static-footer__row{display:flex;flex-wrap:wrap;flex-wrap:balance;gap:10px;align-items:center}
   .static-index-wrap{max-width:1080px;margin:0 auto;padding:24px 16px 72px}
-  .static-index-hero{margin:16px 0 30px;padding:24px;border-radius:18px;border:1px solid var(--line,rgba(46,56,86,.14));background:var(--surface,#fff)}
-  .static-index-hero h1{margin:0 0 8px;font-family:"Marcellus",Georgia,serif;font-size:clamp(26px,4vw,38px);line-height:1.15;color:var(--ink,#2E3856)}
-  .static-index-hero p{margin:0;color:var(--muted,#586380);line-height:1.6;max-width:66ch}
+  .static-index-hero{margin:16px 0 30px;padding:24px;border-radius:18px;border:1px solid var(--les-edge,#e3e6ed);background:var(--les-surface,#fff)}
+  .static-index-hero h1{margin:0 0 8px;font:460 clamp(28px,4vw,40px)/1.12 "Fraunces",Georgia,serif;letter-spacing:-.035em;color:var(--les-ink,#191b22)}
+  .static-index-hero p{margin:0;color:var(--les-muted,#555968);line-height:1.65;max-width:66ch}
   .static-class-sec{margin-bottom:32px}
-  .static-class-sec h2{margin:0 0 14px;font-family:"Marcellus",Georgia,serif;font-size:22px;color:var(--ink,#2E3856);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-  .static-class-count{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted,#586380)}
+  .static-class-sec h2{margin:0 0 14px;font:460 24px/1.2 "Fraunces",Georgia,serif;letter-spacing:-.025em;color:var(--les-ink,#191b22);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .static-class-count{font-family:"Figtree","Plus Jakarta Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;color:var(--les-muted,#555968)}
   .static-fiche-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
-  .static-fiche-card{display:flex;flex-direction:column;gap:6px;padding:15px 16px;border-radius:14px;border:1px solid var(--line,rgba(46,56,86,.14));background:var(--surface,#fff);text-decoration:none;color:var(--ink,#2E3856);transition:border-color .16s ease,transform .16s ease}
-  .static-fiche-card:hover{border-color:var(--accent,#4255FF);transform:translateY(-1px)}
-  .static-fiche-card__chap{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--accent,#4255FF)}
-  .static-fiche-card__title{font-weight:700;font-size:15.5px;line-height:1.35}
-  .static-fiche-card__meta{font-size:12.5px;color:var(--muted,#586380);margin-top:auto;padding-top:4px}
+  .static-fiche-card{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border-radius:18px;border:1px solid var(--les-edge,#e3e6ed);background:var(--les-surface,#fff);text-decoration:none;color:var(--les-ink,#191b22);transition:border-color .16s ease,transform .16s ease}
+  .static-fiche-card:hover{border-color:var(--les-violet,#302dab);transform:translateY(-1px)}
+  .static-fiche-card__chap{font:690 11.5px/1.3 "Figtree","Plus Jakarta Sans",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--les-violet,#302dab)}
+  .static-fiche-card__title{font:520 16px/1.35 "Fraunces",Georgia,serif}
+  .static-fiche-card__meta{font:500 12.5px/1.3 "Figtree","Plus Jakarta Sans",system-ui,sans-serif;color:var(--les-muted,#555968);margin-top:auto;padding-top:4px}
   @media (max-width:640px){
     .static-top{padding:10px 12px;margin:0 -12px 14px}
     .static-fiche-main{padding:0 12px 48px}
@@ -173,6 +173,7 @@ fn build_hydrate_js() -> String {
       try {{
         el.innerHTML = window.katex.renderToString(tex, {{
           displayMode: displayMode,
+          output: 'htmlAndMathml',
           throwOnError: false,
           strict: false,
           trust: true,
@@ -182,10 +183,23 @@ fn build_hydrate_js() -> String {
         el.textContent = tex;
       }}
       el.dataset.rendered = '1';
+      if (displayMode) {{
+        var kd = el.querySelector('.katex-display');
+        if (kd && kd.scrollWidth > kd.clientWidth + 2) {{
+          kd.setAttribute('tabindex', '0');
+          kd.setAttribute('role', 'region');
+          kd.setAttribute('aria-label', 'Formule mathématique');
+        }}
+      }}
     }}
   }}
 
   function wireInteractiveBlanks() {{
+    var initBlanks = document.querySelectorAll('.math-blank');
+    for (var j = 0; j < initBlanks.length; j++) {{
+      var isRev = initBlanks[j].classList.contains('revealed');
+      initBlanks[j].setAttribute('aria-expanded', String(isRev));
+    }}
     document.addEventListener('click', function (ev) {{
       var t = ev.target;
       if (!(t instanceof Element)) return;
@@ -193,6 +207,7 @@ fn build_hydrate_js() -> String {
       if (blank) {{
         var revealed = blank.classList.toggle('revealed');
         blank.setAttribute('aria-pressed', String(revealed));
+        blank.setAttribute('aria-expanded', String(revealed));
         return;
       }}
       var lex = t.closest('.lexicon-term');
@@ -209,7 +224,26 @@ fn build_hydrate_js() -> String {
         ev.preventDefault();
         var revealed = active.classList.toggle('revealed');
         active.setAttribute('aria-pressed', String(revealed));
+        active.setAttribute('aria-expanded', String(revealed));
       }}
+    }});
+  }}
+
+  function wirePrintLifecycle() {{
+    var savedDetails = [];
+    window.addEventListener('beforeprint', function () {{
+      savedDetails = [];
+      var list = document.querySelectorAll('#les details');
+      for (var i = 0; i < list.length; i++) {{
+        savedDetails.push([list[i], list[i].open]);
+        list[i].open = true;
+      }}
+    }});
+    window.addEventListener('afterprint', function () {{
+      for (var i = 0; i < savedDetails.length; i++) {{
+        savedDetails[i][0].open = savedDetails[i][1];
+      }}
+      savedDetails = [];
     }});
   }}
 
@@ -235,6 +269,7 @@ fn build_hydrate_js() -> String {
         for (var i = 0; i < blanks.length; i++) {{
           blanks[i].classList.toggle('revealed', allRevealed);
           blanks[i].setAttribute('aria-pressed', String(allRevealed));
+          blanks[i].setAttribute('aria-expanded', String(allRevealed));
         }}
         btnBlanks.textContent = allRevealed ? 'Masquer les blancs' : 'Révéler les blancs';
       }});
@@ -262,6 +297,7 @@ fn build_hydrate_js() -> String {
     hydrateMath();
     wireInteractiveBlanks();
     wireToolbar();
+    wirePrintLifecycle();
   }}
 
   if (document.readyState === 'loading') {{
@@ -293,7 +329,7 @@ fn render_express_html_page(fiche: &GeneratedFiche, body: &str) -> String {
     let canonical = format!("{SITE_ORIGIN}{}", fiche.rel_url);
     let page_title = format!("{} — {} | Mathix", fiche.plain_title, fiche.class_title);
     let meta_desc = if fiche.excerpt.is_empty() {
-        format!("Révision express ({}) : {} — Mathix. Cours à trous, figures interactives et applications corrigées.", fiche.class_title, fiche.plain_title)
+        format!("Révision ({}) : {} — Mathix. Cours à trous, figures interactives et applications corrigées.", fiche.class_title, fiche.plain_title)
     } else {
         fiche.excerpt.clone()
     };
@@ -336,7 +372,7 @@ fn render_express_html_page(fiche: &GeneratedFiche, body: &str) -> String {
                 link rel="stylesheet" href="/assets/min/app.min.css";
                 link rel="preconnect" href="https://fonts.googleapis.com";
                 link rel="preconnect" href="https://fonts.gstatic.com" crossorigin;
-                link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&display=swap";
+                link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Belleza&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Figtree:wght@400..700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Marcellus&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&display=swap";
                 style { (PreEscaped(".static-xp #xp .pct{display:none}")) }
             }
             body class="static-xp" data-v="revision" data-has-sb="0" {
@@ -381,7 +417,7 @@ fn render_fiche_html_page(fiche: &GeneratedFiche, rendered: &StaticRevisionOutpu
     });
     let json_ld_raw = escape_json_ld_script(&serde_json::to_string(&json_ld).unwrap_or_default());
 
-    let paper_attr = if rendered.is_problem { "plain" } else { "seyes" };
+    let paper_attr = "plain";
     let page_cls = if rendered.is_problem {
         "page-main page-main--lesson is-problem-sheet static-fiche-main"
     } else {
@@ -415,11 +451,12 @@ fn render_fiche_html_page(fiche: &GeneratedFiche, rendered: &StaticRevisionOutpu
                 link rel="icon" type="image/png" sizes="192x192" href="/public/icon-192.png";
                 script type="application/ld+json" { (PreEscaped(&json_ld_raw)) }
                 script { (PreEscaped(ANTI_FOUC_JS)) }
+                link rel="preload" href="/assets/fonts/lm-roman-regular.woff2" as="font" type="font/woff2" crossorigin;
                 link rel="stylesheet" href="/vendor/katex/katex.min.css";
                 link rel="stylesheet" href="/assets/min/app.min.css";
                 link rel="preconnect" href="https://fonts.googleapis.com";
                 link rel="preconnect" href="https://fonts.gstatic.com" crossorigin;
-                link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&display=swap";
+                link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Belleza&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Figtree:wght@400..700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Marcellus&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&display=swap";
                 style { (PreEscaped(STATIC_CSS)) }
             }
             body class="static-fiche-body" data-v="revision" data-has-sb="0" {
@@ -538,11 +575,12 @@ fn render_index_page(fiches: &[GeneratedFiche], class_order: &[(String, String)]
                 meta property="og:image" content=(og_image);
                 link rel="icon" type="image/png" sizes="192x192" href="/public/icon-192.png";
                 script { (PreEscaped(ANTI_FOUC_JS)) }
+                link rel="preload" href="/assets/fonts/lm-roman-regular.woff2" as="font" type="font/woff2" crossorigin;
                 link rel="stylesheet" href="/vendor/katex/katex.min.css";
                 link rel="stylesheet" href="/assets/min/app.min.css";
                 link rel="preconnect" href="https://fonts.googleapis.com";
                 link rel="preconnect" href="https://fonts.gstatic.com" crossorigin;
-                link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&display=swap";
+                link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Belleza&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Figtree:wght@400..700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Marcellus&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&display=swap";
                 style { (PreEscaped(STATIC_CSS)) }
             }
             body class="static-fiche-body" data-v="dashboard" data-has-sb="0" {

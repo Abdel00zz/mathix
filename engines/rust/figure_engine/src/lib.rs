@@ -18,7 +18,7 @@ pub mod scene;
 pub use wasm_abi::{alloc, dealloc, out_free, out_len, out_ptr};
 
 /// Version de l'échange : l'hôte refuse un cœur d'une autre version.
-pub const VERSION: f64 = 1.0;
+pub const VERSION: f64 = 2.0;
 
 /// Exécute une demande. Une demande mal formée donne une réponse vide : l'hôte garde alors son dessin.
 pub fn traite(q: &[f64]) -> Vec<f64> {

@@ -40,7 +40,7 @@ export class Interprete {
     if (M[i] === undefined) M[i] = c; else if (M[i] !== c) M[i] = 0; return M[i] === c;
   }
   /** Épaisseur en pixels. Sous 0,9 px, un trait noir pâlit : seuls les traits voulus très fins descendent plus bas. */
-  epais(s) { const w = s.ep * this.px * 1.05; return s.ep >= 0.35 ? Math.max(w, 0.9) : w; }
+  epais(s) { const w = s.ep * this.px; return s.ep >= 0.35 ? Math.max(w, 0.9) : w; }
   get px() { return this.police * 0.0964; } /* 1 pt de TeX en pixels */
   oublie() { this.memo.clear(); }
 

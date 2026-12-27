@@ -7,15 +7,16 @@
 % etape {Deux diagonales égales, même milieu : un \bleu{rectangle}.} : f=1 1.8s
 % etape {Où que soit $M{,}$ il reste un rectangle.} : m=112 2.2s | m=50 2.4s
 % bilan {L’angle en $M$ est droit : $\bleu{\overrightarrow{MA}\cdot\overrightarrow{MB}=0}{.}$} : c=1 0.8s
-\draw[thick,fill=blue!5,opacity=\s] (0,0) circle (2);
-\draw[gray,opacity={.7*\s}] plot[domain=180:360,samples=50] ({2*cos(\x)},{.62*sin(\x)}); \draw[gray,dashed,opacity={.7*\s}] plot[domain=0:180,samples=50] ({2*cos(\x)},{.62*sin(\x)});
+\shade[ball color=gray!7!white,outer color=blue!9,opacity=\s] (0,0) circle (2);
+\draw[black,line width=1.15pt,opacity=\s] (0,0) circle (2);
+\draw[gray!62,thin,opacity={.7*\s}] plot[domain=180:360,samples=50] ({2*cos(\x)},{.62*sin(\x)}); \draw[gray!58,thin,dash pattern=on 2.7pt off 2.3pt,opacity={.7*\s}] plot[domain=0:180,samples=50] ({2*cos(\x)},{.62*sin(\x)});
 \draw[blue!35,opacity=\t] plot[domain=0:360,samples=70] ({1.86*cos(\x)+.16*sin(\x)},{-.42*cos(\x)+1.7*sin(\x)});
-\fill[blue,opacity={.16*\f}] (1.86,-.42) -- (\X,\Y) -- (-1.86,.42) -- ({-\X},{-\Y}) -- cycle;
+\fill[blue,opacity={.105*\f}] (1.86,-.42) -- (\X,\Y) -- (-1.86,.42) -- ({-\X},{-\Y}) -- cycle;
 \draw[blue,opacity=\f] (1.86,-.42) -- ({-\X},{-\Y}) -- (-1.86,.42);
-\draw[very thick,trace=\b] (-1.86,.42) -- (1.86,-.42);
+\draw[black,thick,dash pattern=on 4pt off 2.8pt,trace=\b] (-1.86,.42) -- (1.86,-.42);
 \draw[orange,very thick,trace=\d] (\X,\Y) -- ({-\X},{-\Y});
 \draw[blue,very thick,trace=\t] (-1.86,.42) -- (\X,\Y) -- (1.86,-.42);
 \draw[orange,thick,opacity=\c] ({\X+.12*(-1.86-\X)},{\Y+.12*(.42-\Y)}) -- ({\X-.24*\X},{\Y-.24*\Y}) -- ({\X+.12*(1.86-\X)},{\Y+.12*(-.42-\Y)});
-\fill[opacity=\b] (-1.86,.42) circle (2.4pt) (1.86,-.42) circle (2.4pt) (0,0) circle (2.4pt); \fill[blue,opacity=\q] (\X,\Y) circle (3.2pt); \fill[orange,opacity=\n] ({-\X},{-\Y}) circle (2.8pt);
+\fill[opacity=\b] (-1.86,.42) circle (1.95pt) (1.86,-.42) circle (1.95pt) (0,0) circle (1.95pt); \fill[blue,opacity=\q] (\X,\Y) circle (2.15pt); \fill[orange,opacity=\n] ({-\X},{-\Y}) circle (2.1pt);
 \node[left=3pt,opacity=\b] at (-1.86,.5) {$A$}; \node[right=3pt,opacity=\b] at (1.86,-.5) {$B$}; \node[below left=2pt,opacity=\b] at (0,0) {$\Omega$};
-\node[blue,opacity=\q] at ({1.34*\X},{1.34*\Y}) {$M$}; \node[orange,opacity=\n] at ({-1.36*\X},{-1.36*\Y}) {$M^{\prime}$};
+\node[blue,opacity=\q] at ({1.16*\X},{1.16*\Y}) {$M$}; \node[orange,opacity=\n] at ({-1.16*\X},{-1.16*\Y}) {$M^{\prime}$};

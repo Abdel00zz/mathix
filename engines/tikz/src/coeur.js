@@ -2,7 +2,7 @@
    étiquettes, courbes lisses, lisibilité. On échange des suites de nombres.
    Sans lui (vieux navigateur, fichier absent), chaque fonction rend null : la figure se dessine
    comme l'auteur l'a écrite, étiquettes à leur place et courbes en ligne brisée fine. */
-const VERSION = 1;
+const VERSION = 2;
 let E = null;
 
 function demande(T) {
@@ -79,7 +79,7 @@ function lignes(n) {
 }
 const lumi = c => { const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(c || ''); return m ? (0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3]) / 255 : null; };
 /** Traits et surfaces visibles : { poids, plein, L }. `papier` : clarté du fond, de 0 à 1. */
-export function traits(svg, papier = 1) {
+export function traits(svg, papier = 1, detail = false) {
   const R = [], force = c => { const l = lumi(c); return l === null ? (c === '#000' ? papier : 0) : Math.min(1, Math.abs(papier - l) * 1.25); };
   const visite = (N, m, op) => {
     for (const n of N) {
@@ -87,6 +87,7 @@ export function traits(svg, papier = 1) {
       if (n.t === 'g') { visite(n.e || [], M, o); continue; }
       const T = a.stroke && a.stroke !== 'none' ? force(a.stroke) * o * (a['stroke-opacity'] ?? 1) * Math.min(1, 0.45 + 0.4 * (a['stroke-width'] || 1)) : 0;
       const F = a.fill && a.fill !== 'none' ? (a.fill.startsWith('url') ? 0.3 : force(a.fill)) * o * (a['fill-opacity'] ?? 1) : 0; if (T < 0.03 && F < 0.03) continue;
+      const debut = R.length;
       for (const l of lignes(n)) {
         if (l.length < 2) continue; const L = M === I ? l : l.map(p => [M[0] * p[0] + M[2] * p[1] + M[4], M[1] * p[0] + M[3] * p[1] + M[5]]);
         if (T >= 0.03) R.push({ poids: T, plein: 0, L });
@@ -95,6 +96,9 @@ export function traits(svg, papier = 1) {
           /* un point ou une pointe de flèche gêne comme un trait épais ; une surface, par son bord seulement */
           if (Math.max(x1 - x0, y1 - y0) < 16) { const x = (x0 + x1) / 2, y = (y0 + y1) / 2; R.push({ poids: Math.min(1, F * 1.4), plein: 0, L }, { poids: F, plein: 0, L: [[x0, y], [x1, y]] }, { poids: F, plein: 0, L: [[x, y0], [x, y1]] }); } else R.push({ poids: F, plein: 1, L });
         }
+      }
+      if (detail) for (let j = debut; j < R.length; j++) {
+        R[j].rayon = T ? 0.5 * (+a['stroke-width'] || 1) * Math.hypot(M[0], M[1]) : 0;
       }
     }
   };
@@ -119,7 +123,7 @@ function decris(op, scenes, cadre, taille, papier, reserve) {
   const T = [op, ...cadre, taille, ET.length]; for (const e of ET) T.push(e.mv, e.v[0], e.v[1], e.w, e.h);
   T.push(scenes.length);
   scenes.forEach((s, j) => {
-    T.push(s.etiquettes.length); s.etiquettes.forEach((e, i) => T.push(num.get(S[j][i]), e.x, e.y, e.mor ? 0 : e.part === 0 ? 0 : +e.op || 0));
+    T.push(s.etiquettes.length); s.etiquettes.forEach((e, i) => T.push(num.get(S[j][i]), e.x, e.y, e.mor ? 0 : e.part === 0 ? 0 : (e.op ?? 1), e.w * (e.z ?? 1), e.h * (e.z ?? 1), (e.rot || 0) * Math.PI / 180));
     const L = traits(s.svg, papier); if (reserve) L.push(...barreau(reserve)); T.push(L.length); for (const t of L) { T.push(t.poids, t.plein, t.L.length); for (const p of t.L) T.push(p[0], p[1]); }
   });
   return { T, K };

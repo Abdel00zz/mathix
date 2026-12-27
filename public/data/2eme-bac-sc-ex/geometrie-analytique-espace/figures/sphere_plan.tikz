@@ -3,13 +3,17 @@
 %! calcule r = sqrt(max(.0001,25-\d*\d))
 % etape {De profil, la sphère est un cercle et le plan une \bleu{droite}.} : d=3 | a=1 0.9s
 % etape {Un triangle \orange{rectangle} relie $d$, $R$ et le rayon $r$ de la coupe.} : b=1 1.2s
-% etape {Le plan s’éloigne : $d$ grandit, $r$ \bleu{diminue}.} : d=4.6 2.2s
-% bilan {Pour trouver $r$, on calcule d’abord la distance \orange{$d$}.} : d=3 1.4s
-\draw[thick] (0,0) circle (5); \draw[gray,thick] (-6,{-\d}) -- (6.2,{-\d});
-\fill[orange!24,opacity=\b] (0,0) -- (0,{-\d}) -- (\r,{-\d}) -- cycle;
-\draw[blue,line width=2.4pt,opacity=\a] ({-\r},{-\d}) -- (\r,{-\d});
-\draw[orange,very thick,trace=\b] (0,0) -- (0,{-\d}); \draw[very thick,trace=\b] (0,0) -- (\r,{-\d});
+% etape {Le plan s’éloigne : $d$ grandit, $r$ \orange{diminue}.} : d=4.6 2.2s
+% bilan {Pour trouver $r$, on calcule d’abord la distance \bleu{$d$}.} : d=3 1.4s
+\shade[ball color=gray!7!white,outer color=blue!9] (0,0) circle (5);
+\draw[black,line width=1.15pt] (0,0) circle (5); \draw[gray,thick] (-6,{-\d}) -- (6.2,{-\d});
+\fill[orange!14,opacity=\b] (0,0) -- (0,{-\d}) -- (\r,{-\d}) -- cycle;
+\draw[orange,line width=1.5pt,opacity=\a] ({-\r},{-\d}) -- (\r,{-\d});
+\draw[blue,line width=1.25pt,trace=\b] (0,0) -- (0,{-\d}); \draw[thick,dash pattern=on 4.5pt off 3pt,trace=\b] (0,0) -- (\r,{-\d});
 \draw[opacity=\b] (0,{-\d+.4}) -- (.4,{-\d+.4}) -- (.4,{-\d});
-\fill (0,0) circle (3pt) (0,{-\d}) circle (3pt);
+\fill (0,0) circle (2.6pt) (0,{-\d}) circle (2.6pt);
 \node[above=2pt] at (0,0) {$\Omega$}; \node[below left=1pt] at (0,{-\d}) {$H$};
-\node[orange,left=2pt,opacity=\b] at (0,{-\d/2}) {$d$}; \node[opacity=\b] at ({\r/2+.45},{-\d/2+.45}) {$R$}; \node[blue,below=2pt,opacity=\b] at ({\r/2},{-\d}) {$r$};
+\node[blue,left=2pt,opacity=\b] at (0,{-\d/2}) {$d$}; \node[opacity=\b] at ({\r/2+.45},{-\d/2+.45}) {$R$}; \node[orange,below=2pt,opacity=\b] at ({\r/2},{-\d}) {$r$};
+\fill[opacity=\a] (\r,{-\d}) circle (2.6pt);
+\node[right=2pt,opacity=\a] at (\r,{-\d}) {$M$};
+\node at (-4.9,3.1) {$(S)$};

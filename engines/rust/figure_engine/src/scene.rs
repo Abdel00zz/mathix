@@ -31,6 +31,8 @@ pub struct Vue {
     pub i: usize,
     pub c: P,
     pub f: f64,
+    /// Dimensions avant rotation et angle en radians dans cette image.
+    pub texte: Option<[f64; 3]>,
 }
 
 /// Une ligne visible. `poids` : 0 invisible, 1 trait noir épais. `plein` : le contour d'une surface.
@@ -71,7 +73,7 @@ impl Lecteur<'_> {
     }
 }
 
-/// `x0 y0 x1 y1 taille | n (jeu vx vy w h)… | états (n (i cx cy force)… | m (poids plein k x y…)…)…`
+/// `x0 y0 x1 y1 taille | n (jeu vx vy w h)… | états (n (i cx cy force largeur hauteur angle)… | m (poids plein k x y…)…)…`
 pub fn lis(q: &[f64]) -> Option<Scene> {
     let mut l = Lecteur(q.iter());
     let cadre = Boite { x0: l.x()?, y0: l.x()?, x1: l.x()?, y1: l.x()? };
@@ -93,7 +95,7 @@ pub fn lis(q: &[f64]) -> Option<Scene> {
         let mut e = Etat::default();
         for _ in 0..l.n()? {
             let i = l.x()? as usize;
-            let v = Vue { i, c: l.p()?, f: l.x()?.clamp(0.0, 1.0) };
+            let v = Vue { i, c: l.p()?, f: l.x()?.clamp(0.0, 1.0), texte: Some([l.x()?, l.x()?, l.x()?]) };
             if i >= etiquettes.len() {
                 return None;
             }

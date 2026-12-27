@@ -97,7 +97,10 @@ export class Chemin {
           if (o.o !== undefined) { const n = it.applique(o.o, this.e, env).n; rx = n.rx ?? n.r; ry = n.ry ?? n.r; if (rx === undefined) throw new ErreurTikz('Rayon attendu après circle'); }
           else if (rx === undefined) throw new ErreurTikz('Rayon attendu après circle');
           const [U, V] = this.rayons(rx, ry ?? rx, env), c = this.cu, T = p => [c[0] + p[0], c[1] + p[1]];
-          this.nouv(T(U)); arcs(U, V, 0, 360).forEach(z => this.seg({ c1: T(z.c1), c2: T(z.c2), p: T(z.p) })); this.sp.ferme = 1; this.nouv(c); this.f = t => { const a = t * 2 * Math.PI; return T([U[0] * Math.cos(a) + V[0] * Math.sin(a), U[1] * Math.cos(a) + V[1] * Math.sin(a)]); }; break;
+          this.nouv(T(U));
+          // Un point en unités typographiques, distinct d'un disque géométrique.
+          if (this.cmd === 'fill' && ry == null && /^\d*\.?\d+pt$/.test(rx) && parseFloat(rx) >= 1 && parseFloat(rx) <= 3.5) this.sp.pastille = true;
+          arcs(U, V, 0, 360).forEach(z => this.seg({ c1: T(z.c1), c2: T(z.c2), p: T(z.p) })); this.sp.ferme = 1; this.nouv(c); this.f = t => { const a = t * 2 * Math.PI; return T([U[0] * Math.cos(a) + V[0] * Math.sin(a), U[1] * Math.cos(a) + V[1] * Math.sin(a)]); }; break;
         }
         case 'arc': {
           let a, b, rx = o.rx, ry = o.ry;

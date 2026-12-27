@@ -17,7 +17,6 @@ import { MODELES_RASM } from './rasm-modeles.js';
 
 const ech = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const absolu = (u) => new URL(u, document.baseURI).href;
-const COULEURS = { black: '#15171C', blue: '#3B4FD8', red: '#C62828', gray: '#7A7E8C', darkgray: '#4A4D57', lightgray: '#E1E4EC', white: '#ffffff' };
 const CROIX = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
 
 /* ---------- bibliothèque : moteur, galerie, codes du chapitre ---------- */
@@ -34,7 +33,7 @@ function charge(url) {
       l.onload = l.onerror = ok;
       document.head.prepend(l);
     }),
-  ]).then(async ([MT, { EXEMPLES }]) => { await MT.chargerCoeur(); return { MT, EXEMPLES }; }).catch((e) => { moteur = null; throw e; });
+  ]).then(async ([MT, { EXEMPLES }]) => { await MT.chargerCoeur(src.replace('mathix-tikz.js', 'figure_engine.wasm')); return { MT, EXEMPLES }; }).catch((e) => { moteur = null; throw e; });
   return moteur;
 }
 async function lisFichier(url) {
@@ -186,7 +185,7 @@ export async function ouvreAtelier(o) {
         const grand = document.createElement('div');
         grand.className = 'atl-grand';
         mini.replaceChildren(grand);
-        const f = new MT.Figure(grand, { code, theme: 'clair', couleurs: COULEURS, commandes: false, variables: Object.fromEntries(commentaires(code).trou.map((t) => [t.n, 0]).concat(Object.entries(valeursEtape(commentaires(code).etape.at(-1))))), police: 15, hauteurMax: 170, pauseHorsEcran: false });
+        const f = new MT.Figure(grand, { code, theme: 'clair', couleurs: MT.CLAIR, commandes: false, variables: Object.fromEntries(commentaires(code).trou.map((t) => [t.n, 0]).concat(Object.entries(valeursEtape(commentaires(code).etape.at(-1))))), police: 15, hauteurMax: 170, pauseHorsEcran: false });
         await new Promise((ok) => setTimeout(ok, 30));
         const dessin = grand.querySelector('.mt-figure')?.cloneNode(true);
         const rate = !f.message.hidden;

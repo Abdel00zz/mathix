@@ -52,8 +52,8 @@ const S = {
     if (!(p > 0) || (b - a + d - c) / p > 200) throw new ErreurTikz('\\repere : pas incorrect');
     const L = (u, v, q) => { const R = []; for (let i = Math.ceil(u / p - 1e-9); i * p <= v - q + 1e-9; i++) if (i) R.push(N(i * p)); return R; };
     const X = L(a, b, 14 * z), Y = L(c, d, 14 * z), nx = s.txt('x', C ? '$\\mathrm{Re}$' : '$x$'), ny = s.txt('y', C ? '$\\mathrm{Im}$' : '$y$'), un = k => `\\scriptsize $${k.replace('.', '{,}')}$`, R = [];
-    if (!('sans grille' in s.O)) R.push(`\\draw[lightgray!85,thin] ${[...X.map(x => `(${x},${N(c)}) -- (${x},${N(d)})`), ...Y.map(y => `(${N(a)},${y}) -- (${N(b)},${y})`)].join(' ')};`);
-    R.push(`\\draw[->,gray${s.plus}] (${N(a)},0) -- (${N(b)},0);`, `\\draw[->,gray${s.plus}] (0,${N(c)}) -- (0,${N(d)});`);
+    if (!('sans grille' in s.O)) R.push(`\\draw[lightgray!72,thin] ${[...X.map(x => `(${x},${N(c)}) -- (${x},${N(d)})`), ...Y.map(y => `(${N(a)},${y}) -- (${N(b)},${y})`)].join(' ')};`);
+    R.push(`\\draw[->,darkgray!88,semithick${s.plus}] (${N(a)},0) -- (${N(b)},0);`, `\\draw[->,darkgray!88,semithick${s.plus}] (0,${N(c)}) -- (0,${N(d)});`);
     if (X.length + Y.length) R.push(`\\draw[gray] ${[...X.map(x => `(${x},${N(1.6 * z)}) -- (${x},${N(-1.6 * z)})`), ...Y.map(y => `(${N(1.6 * z)},${y}) -- (${N(-1.6 * z)},${y})`)].join(' ')};`);
     if (V) R.push(...X.map(x => `\\node[gray,below=2pt] at (${x},0) {${un(x)}};`), ...Y.map(y => `\\node[gray,left=2pt] at (0,${y}) {${un(y)}};`));
     R.push(`\\node[darkgray,below left=1pt] at (0,0) {\\small $O$};`, `\\node[darkgray,above left=2pt] at (${N(b)},0) {\\small ${nx}};`, `\\node[darkgray,below right=2pt] at (0,${N(d)}) {\\small ${ny}};`);

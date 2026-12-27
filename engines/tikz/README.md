@@ -88,6 +88,50 @@ Toute couleur de TikZ se redéfinit ainsi (`--mt-red`, `--mt-gray`…). Le nom d
 | `%! graine 7`, `%! description {…}` | hasard reproductible, texte pour lecteur d'écran |
 | `%! etiquettes fixes` | garde chaque étiquette exactement où le code la pose |
 
+## Caméra et haute définition
+
+Le centre de la caméra s'exprime dans les coordonnées du dessin. Un zoom de 1 conserve
+l'échelle de départ. La largeur du cadre et la taille des lettres restent stables.
+Les coordonnées et le zoom sont des expressions, réévaluées à chaque image.
+
+```tex
+%! vue -4:4 -2:3
+%! curseur u = 0 [0:1:0.005] {Trajet}
+%! calcule a = 4*\u-2
+%! camera (\a,{\a*\a/3}) {1+sin(180*\u)^2}
+\draw[blue,very thick] plot[domain=-4:4] (\x,{\x*\x/3});
+\fill (\a,{\a*\a/3}) circle (1.5pt) node[above right] {$M$};
+```
+
+Pour suivre un point interactif `M`, écrivez `%! camera (\Mx,\My) 1.5`.
+Le zoom accepté va de 0,05 à 64. Le cadrage agit sur la fenêtre du navigateur.
+L'export LaTeX conserve le dessin complet.
+
+```js
+await figure.camera({ x: 1, y: 0.5, zoom: 2 }, 1200);
+await figure.camera(null, 900); // revient au cadrage du code
+```
+
+Sur une figure qui déclare `%! rotation az el` et utilise `3d view={\az}{\el}`,
+ajoutez `azimut` et `elevation` en degrés dans la cible. L'orbite emprunte le chemin
+le plus court. Pour une révolution complète, animez directement `az` avec `anime`.
+`camera` et `anime` utilisent la même chronologie. Lancer l'une interrompt l'autre.
+Le réglage système de réduction des animations affiche directement la vue finale.
+
+### Performances
+
+- `figure.temps.rendu` mesure le temps moyen lissé du calcul et de la mise à jour en millisecondes.
+  `figure.temps.fps` estime la cadence des rendus en mouvement sur des fenêtres de 250 ms.
+  La dernière mesure reste consultable à l'arrêt. Cette valeur ne mesure pas la présentation physique des images par l'écran.
+- `figure.temps.support` indique `svg` ou `webgl2`. Le mode automatique essaie WebGL 2
+  pour une nappe opaque isolée d'au moins 225 facettes à maillage visible, sans motif,
+  dégradé, découpe ni tirets. `gpu: false` impose le SVG. `gpu: true` autorise aussi
+  les contextes WebGL 2 signalés lents par le navigateur. En cas d'échec ou de perte
+  du contexte, la figure revient au SVG. Les étiquettes restent composées en HTML.
+- Les tracés SVG restent vectoriels. Les toiles des simulations et du GPU suivent la
+  densité de l'écran, avec un plafond de 4×, 12 millions de pixels et 8 192 pixels par côté.
+  Le moteur recale les lettres à l'arrêt et quand la densité de l'écran change.
+
 ## Animer
 
 Des options, dans l'esprit de Manim, dont la valeur va de 0 (absent) à 1 (en place) : `trace` (le trait avance ;

@@ -135,7 +135,7 @@ export class Styles {
       case 'pattern': s.motif = x === true ? s.motif : this.subst(x, env); return;
       case 'pattern color': s.mcol = this.couleur(x, env); return;
       case 'left color': case 'top color': case 'inner color': s.g1 = this.couleur(x, env); s.gd = k[0]; s.g2 = s.g2 || this.pal.couleur('white'); return;
-      case 'right color': case 'bottom color': case 'outer color': s.g2 = this.couleur(x, env); s.g1 = s.g1 || this.pal.couleur('white'); s.gd = k[0] === 'r' ? 'l' : k[0] === 'b' ? 't' : 'i'; return;
+      case 'right color': case 'bottom color': case 'outer color': s.g2 = this.couleur(x, env); s.g1 = s.g1 || this.pal.couleur('white'); s.gd = k[0] === 'r' ? 'l' : k[0] === 'b' ? 't' : s.gd === 'b!' ? 'b!' : 'i'; return;
       case 'middle color': s.gm = this.couleur(x, env); return;
       case 'ball color': { const c = this.subst(x, env); s.g1 = this.pal.couleur(this.pal.theme === 'sombre' ? c + '!60!black' : c + '!25'); s.gm = this.pal.couleur(c); s.g2 = this.pal.couleur(this.pal.theme === 'sombre' ? c + '!55!white' : c + '!60!black') || s.gm; s.gd = 'b!'; return; }
       case 'shading': if (x === 'ball') this.option('ball color', 'blue', r, env, noeud, prof); return;

@@ -1,11 +1,11 @@
 /* Couleurs xcolor (blue!30!black) adaptées au thème : le noir devient l'encre,
    le blanc devient le papier. Un mélange « !20 » reste donc lisible en thème sombre. */
 
-const CLAIR = {
-  black: '#16161a', white: '#ffffff', red: '#c4261c', green: '#1b7a3d', blue: '#14308f', cyan: '#0086a8',
-  magenta: '#b0207c', yellow: '#e0b400', orange: '#c25f00', violet: '#6b2aa8', purple: '#8f2360', brown: '#7d4b1c',
-  teal: '#00756b', gray: '#80828c', darkgray: '#464852', lightgray: '#cdcfd6', lime: '#7ea800', olive: '#74740f', pink: '#e0809c',
-};
+export const CLAIR = Object.freeze({
+  black: '#19243a', white: '#ffffff', red: '#b53230', green: '#1f7551', blue: '#294ec1', cyan: '#007792',
+  magenta: '#ac2769', yellow: '#e0b400', orange: '#ad4b04', violet: '#6a3d9a', purple: '#8f2360', brown: '#7d4b1c',
+  teal: '#00756b', gray: '#5b657a', darkgray: '#35445a', lightgray: '#e1e6ef', lime: '#7ea800', olive: '#74740f', pink: '#e0809c',
+});
 const SOMBRE = {
   black: '#eceef4', white: '#15171d', red: '#ff8a80', green: '#6fd08c', blue: '#8fb0ff', cyan: '#5fd0ea',
   magenta: '#f08cc8', yellow: '#f0d060', orange: '#ffb066', violet: '#c6a0f5', purple: '#e39ac0', brown: '#d8a878',

@@ -1,5 +1,6 @@
 /* Affichage SVG incrémental : seuls les éléments et attributs modifiés sont touchés.
    Une branche de scène identique (même objet) est sautée sans être parcourue. */
+import { accelere, densite, nappeSeule } from './gpu.js';
 import { html, htmlTermes } from './texte.js';
 import { borne01 } from './animation.js';
 import { f2 } from './geometrie.js';
@@ -75,9 +76,15 @@ export class Rendu {
   }
   cadre(x, y, w, h) {
     this.boite.style.width = w + 'px'; this.boite.style.height = h + 'px';
-    this.svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`); this.svg.setAttribute('width', w); this.svg.setAttribute('height', h);
-    if (this.x0 !== x || this.y0 !== y) { this.x0 = x; this.y0 = y; for (const l of this.L) l.e = { ...l.e, x: NaN }; }
+    this.svg.setAttribute('width', w); this.svg.setAttribute('height', h);
+    this.vise(x, y, w, h, true);
     this.cale();
+  }
+  /** Le déplacement de caméra ne provoque aucune lecture de la disposition de la page. */
+  vise(x, y, w, h, force = false) {
+    if (!force && this.x0 === x && this.y0 === y) return;
+    this.svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+    this.x0 = x; this.y0 = y; this.w = w; this.h = h; this.replacer = true;
   }
   /** Le dessin reste dans sa vue ; les marges ajoutées autour ne servent qu'aux étiquettes. */
   fenetre(v) {
@@ -89,22 +96,46 @@ export class Rendu {
   /* Décalage de la figure par rapport à la grille de pixels de l'écran (conteneur centré, zoom…). */
   cale() {
     const b = this.boite.getBoundingClientRect(), d = globalThis.devicePixelRatio || 1, reste = v => +(v - Math.round(v * d) / d).toFixed(3), fx = reste(b.left), fy = reste(b.top);
-    if (this.d !== d || this.fx !== fx || this.fy !== fy) { this.d = d; this.fx = fx; this.fy = fy; for (const l of this.L) l.e = { ...l.e, x: NaN }; return true; }
+    if (this.d !== d || this.fx !== fx || this.fy !== fy) { this.d = d; this.fx = fx; this.fy = fy; this.replacer = true; return true; }
     return false;
   }
   /** En mouvement, une étiquette qui bouge glisse sans être arrondie au pixel ; à l'arrêt, elle s'y pose. */
   mouvement(oui) {
     if (this.enMouvement === oui) return; this.enMouvement = oui; this.boite.classList.toggle('mt-vif', oui);
+    if (!oui) this.retourSVG();
     if (!oui) for (const l of this.L) if (l.libre) { l.libre = false; this.pose(l.el, l.e); }
   }
   /* Une étiquette se pose sur des pixels entiers : entre deux pixels, le texte serait flou. */
   pose(s, e, libre) {
     const x = e.x - this.x0, y = e.y - this.y0, z = e.z === undefined || e.z === 1 ? '' : ` scale(${e.z})`;
     if (e.rot) { s.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${e.rot}deg)${z}`; return; }
-    const m = this.mesure(e.tx, e.fmt), d = this.d;
+    const m = e.w != null && e.h != null ? e : this.mesure(e.tx, e.fmt), d = this.d;
     if (libre) { s.style.transform = `translate(${(x - m.w / 2).toFixed(2)}px,${(y - m.h / 2).toFixed(2)}px)${z}`; return; }
     const net = (v, f) => +(Math.round((v + f) * d) / d - f).toFixed(3);
     s.style.transform = `translate(${net(x - m.w / 2, this.fx)}px,${net(y - m.h / 2, this.fy)}px)${z}`;
+  }
+  retourSVG() {
+    if (!this.enGPU) return;
+    compare(this.fond, this.R, this.enGPU);
+    this.enGPU = null; this.fond.removeAttribute('visibility'); this.gpu.toile.hidden = true;
+  }
+  afficheFond(svg) {
+    const nappe = this.enMouvement && this.acceleration !== false && !this.fond.hasAttribute('clip-path') && nappeSeule(svg);
+    if (nappe && this.gpu !== null) {
+      try {
+        if (!this.gpu) this.gpu = accelere(this.boite, this.acceleration === true, () => {
+          this.retourSVG(); this.gpu?.detruit(); this.gpu = null;
+        });
+        if (this.gpu?.dessine(nappe, this)) {
+          if (!this.enGPU) { this.gpu.toile.hidden = false; this.fond.setAttribute('visibility', 'hidden'); }
+          this.enGPU = svg; return;
+        }
+      } catch {
+        this.retourSVG(); this.gpu?.detruit(); this.gpu = null;
+      }
+    }
+    if (this.enGPU) { this.enGPU = svg; this.retourSVG(); }
+    else compare(this.fond, this.R, svg);
   }
   affiche(scene) {
     const vus = new Set();
@@ -114,22 +145,39 @@ export class Rendu {
       if (!r) { const q = monte(n); this.D.set(n.id, q); this.defs.appendChild(q.el); } else if (r.n !== n) { attributs(r.el, r.n.a, n.a); compare(r.el, r.e, n.e || []); r.n = n; }
     }
     for (const [id, r] of this.D) if (!vus.has(id)) { this.defs.removeChild(r.el); this.D.delete(id); }
-    compare(this.fond, this.R, scene.svg);
+    this.afficheFond(scene.svg);
     const E = scene.etiquettes, L = this.L;
     for (let i = 0; i < E.length; i++) {
       const e = E[i]; let l = L[i];
       if (!l) { const el = document.createElement('span'); this.et.appendChild(el); l = L[i] = { el, e: {} }; }
-      const a = l.e; if (a === e) continue; const s = l.el;
+      const a = l.e; if (a === e && !this.replacer) continue; const s = l.el;
       if (a.tx !== e.tx || (a.mor && a.mor.r) !== (e.mor && e.mor.r)) { s.innerHTML = e.mor ? htmlTermes(e.mor.c ? e.mor.r.B : e.mor.r.A) : html(e.tx); l.termes = e.mor ? s.querySelectorAll('[data-p]') : null; }
       if (e.mor && a.mor !== e.mor) this.glisse(l.termes, e.mor, e.fmt);
-      if (!a.fmt || !memeFormat(a.fmt, e.fmt)) format(s, e.fmt);
+      const reformate = !a.fmt || !memeFormat(a.fmt, e.fmt);
+      if (reformate) format(s, e.fmt);
       if (a.coul !== e.coul) s.style.color = e.coul;
-      if (!!a.lisere !== !!e.lisere) s.classList.toggle('mt-lisere', !!e.lisere);
-      if (a.op !== e.op) s.style.opacity = e.op < 1 ? e.op : '';
+      if (a.tx !== e.tx) {
+        s.classList.toggle('mt-nom', /^\$[A-Za-z](?:['′]+|_[0-9a-z])?\$$/.test(e.tx));
+        s.classList.toggle('mt-valeur', /^(?:\\(?:small|scriptsize|footnotesize)\s*)?\$[-+]?[\d{},.]+\$$/.test(e.tx));
+      }
+      // Une caméra qui traverse le dessin laisse disparaître un mot avant de le couper.
+      let op = e.op ?? 1;
+      if (this.mobile && op > 0) {
+        const x = e.x - this.x0, y = e.y - this.y0, z = (e.z ?? 1) / 2;
+        const angle = (e.rot || 0) * Math.PI / 180, c = Math.abs(Math.cos(angle)), q = Math.abs(Math.sin(angle));
+        const bord = Math.min(Math.min(x, this.w - x) - (e.w * c + e.h * q) * z, Math.min(y, this.h - y) - (e.h * c + e.w * q) * z);
+        const u = borne01(bord / Math.max(6, e.h * 0.55));
+        op *= u * u * (3 - 2 * u);
+      }
+      if (l.op !== op) { s.style.opacity = op < 1 ? op : ''; l.op = op; }
       if (a.part !== e.part) s.style.clipPath = e.part === undefined ? '' : ARABE.test(e.tx) ? `inset(-40% -8% -40% ${+(108 - 116 * e.part).toFixed(2)}%)` : `inset(-40% ${+(108 - 116 * e.part).toFixed(2)}% -40% -8%)`;
-      if (a.x !== e.x || a.y !== e.y || a.z !== e.z || a.rot !== e.rot || a.tx !== e.tx || a.fmt !== e.fmt) { if (this.enMouvement && a.tx === e.tx && a.x === a.x && (a.x !== e.x || a.y !== e.y)) l.libre = true; this.pose(s, e, l.libre); }
+      if (this.replacer || a.x !== e.x || a.y !== e.y || a.z !== e.z || a.rot !== e.rot || a.tx !== e.tx || reformate || a.w !== e.w || a.h !== e.h) {
+        if (this.enMouvement && Number.isFinite(a.x) && (this.replacer || a.x !== e.x || a.y !== e.y)) l.libre = true;
+        this.pose(s, e, l.libre);
+      }
       l.e = e;
     }
+    this.replacer = false;
     while (L.length > E.length) this.et.removeChild(L.pop().el);
   }
   /** Chemin de chaque terme commun, de l'ancienne formule à la nouvelle : mesuré une fois par paire de formules. */
@@ -150,8 +198,14 @@ export class Rendu {
   /** Toile pour les traces et les dessins libres, placée derrière la figure. */
   canevas(w, h) {
     if (!this.toile) { this.toile = document.createElement('canvas'); this.toile.className = 'mt-toile'; this.boite.insertBefore(this.toile, this.svg); }
-    const r = Math.min(3, globalThis.devicePixelRatio || 1), W = Math.round(w * r), H = Math.round(h * r);
-    if (this.toile.width !== W || this.toile.height !== H) { this.toile.width = W; this.toile.height = H; this.toile.style.width = w + 'px'; this.toile.style.height = h + 'px'; return true; }
+    // Conserver la densité native, avec un plafond mémoire pour les très grands écrans.
+    const r = densite(w, h);
+    const W = Math.max(1, Math.round(w * r)), H = Math.max(1, Math.round(h * r));
+    if (this.cw !== w || this.ch !== h || this.toile.width !== W || this.toile.height !== H) {
+      this.cw = w; this.ch = h;
+      this.toile.width = W; this.toile.height = H; this.toile.style.width = w + 'px'; this.toile.style.height = h + 'px';
+      return true;
+    }
     return false;
   }
 }

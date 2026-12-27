@@ -36,7 +36,7 @@
 .math-renderer .math-inline-node { display: inline; }
 .math-renderer .math-nowrap { white-space: nowrap; }
 .math-renderer .math-inline-rendered .katex {
-  font-size: calc(0.96em * var(--math-inline-scale, var(--math-scale, 1)));
+  font-size: calc(1.02em * var(--math-inline-scale, var(--math-scale, 1)));
 }
 
 /* ── Formules display $$ … $$ (centrées, taille optique cohérente avec inline) ─ */
@@ -77,21 +77,21 @@
 .math-renderer .math-display-node .katex-display::-webkit-scrollbar,
 .math-renderer .katex-display::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .math-renderer .katex-display > .katex {
-  font-size: calc(0.98em * var(--math-display-scale, var(--math-scale, 1)));
+  font-size: calc(1.06em * var(--math-display-scale, var(--math-scale, 1)));
   display: inline-block;
   max-width: none;
   text-align: center;
 }
-.math-renderer .math-display-fitted > .katex-display > .katex {
-  font-size: calc(0.98em * var(--math-display-scale, var(--math-scale, 1)) * var(--fit-ratio, 0.86));
+.math-renderer .math-display-fitted .katex-display > .katex {
+  font-size: max(0.74em, calc(1.06em * var(--math-display-scale, var(--math-scale, 1)) * var(--fit-ratio, 0.86)));
 }
 .btn .katex-display { margin: 0.2rem auto; }
 
 @media (max-width: 600px) {
-  .math-renderer:not(.math-inline) { font-size: 0.95rem; line-height: 1.66; }
-  .math-renderer .math-inline-rendered .katex { font-size: calc(0.92em * var(--math-inline-scale, var(--math-scale, 1))); }
-  .math-renderer .katex-display > .katex { font-size: calc(0.94em * var(--math-display-scale, var(--math-scale, 1))); }
-  .math-renderer .math-display-fitted > .katex-display > .katex { font-size: calc(0.94em * var(--math-display-scale, var(--math-scale, 1)) * var(--fit-ratio, 0.86)); }
+  .math-renderer:not(.math-inline) { font-size: 0.98rem; line-height: 1.72; }
+  .math-renderer .math-inline-rendered .katex { font-size: calc(1em * var(--math-inline-scale, var(--math-scale, 1))); }
+  .math-renderer .katex-display > .katex { font-size: calc(1.03em * var(--math-display-scale, var(--math-scale, 1))); }
+  .math-renderer .math-display-fitted .katex-display > .katex { font-size: max(0.72em, calc(1.03em * var(--math-display-scale, var(--math-scale, 1)) * var(--fit-ratio, 0.86))); }
 }
 
 /* ── Blancs interactifs (\blank{…} / .fill) : pointillés fins oklch(), minimalistes & GPU ─ */
@@ -326,25 +326,34 @@
   .math-blank::after { display: none !important; }
 }
 
-/* ── Boîtes encadrées (\boxed / \fbox / \result) : fond transparent, sans arrondi, noir ─ */
+/* ── Boîtes encadrées (\boxed / \fbox / \result) : bordure moderne dégradée ── */
 .result-box,
 .math-result,
 .is-boxed-formula {
   width: fit-content;
   min-width: 0;
   max-width: 100%;
-  margin: 0.7rem auto 0.45rem;
-  padding: 0.46rem 1.05rem;
-  border: 1.5px solid color-mix(in srgb, var(--ink) 82%, transparent);
-  border-radius: 0;
-  background: transparent;
-  background-image: none;
+  margin: 0.9rem auto 0.7rem;
+  padding: 0.62rem 1.25rem;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  background:
+    linear-gradient(90deg, transparent 10%, var(--accent) 50%, transparent 90%) top center / 54% 2px no-repeat padding-box,
+    linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--accent-soft, var(--surface)) 32%, var(--surface)) 100%) padding-box,
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--accent) 82%, #6366f1) 0%,
+      color-mix(in srgb, var(--accent) 26%, var(--line)) 48%,
+      color-mix(in srgb, var(--accent) 68%, #818cf8) 100%
+    ) border-box;
   color: var(--ink);
   text-align: center;
   font-family: inherit;
   font-size: inherit;
   font-weight: 500;
-  box-shadow: none;
+  box-shadow:
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.08)),
+    0 10px 24px -14px light-dark(rgba(48, 45, 171, 0.18), rgba(0, 0, 0, 0.55));
 }
 :is(.result-box, .math-result, .is-boxed-formula) .katex-display {
   margin: 0.08rem auto !important;
@@ -353,24 +362,30 @@
 .math-boxed,
 .math-boxed-pill {
   display: inline-block;
-  padding: 0.14rem 0.5rem;
-  border: 1.5px solid color-mix(in srgb, var(--ink) 82%, transparent);
-  border-radius: 0;
-  background: transparent;
-  background-image: none;
+  padding: 0.16rem 0.55rem;
+  border: 1.25px solid transparent;
+  border-radius: 7px;
+  background:
+    linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--accent-soft, var(--surface)) 35%, var(--surface)) 100%) padding-box,
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--accent) 75%, #6366f1) 0%,
+      color-mix(in srgb, var(--accent) 30%, var(--line)) 52%,
+      color-mix(in srgb, var(--accent) 65%, #818cf8) 100%
+    ) border-box;
   color: var(--ink);
   font-weight: 500;
   line-height: 1.25;
   vertical-align: middle;
-  box-shadow: none;
+  box-shadow: 0 3px 10px -5px light-dark(rgba(48, 45, 171, 0.18), rgba(0, 0, 0, 0.45));
 }
 :is(.math-boxed, .math-boxed-pill):has(.mfrac) {
-  padding: 0.24rem 0.56rem;
+  padding: 0.24rem 0.58rem;
 }
 .katex .fbox {
-  border: 1.25px solid color-mix(in srgb, var(--ink) 82%, transparent) !important;
-  background: transparent !important;
-  border-radius: 0 !important;
+  border: 1.25px solid color-mix(in srgb, var(--accent) 55%, var(--line)) !important;
+  background: color-mix(in srgb, var(--accent-soft, transparent) 28%, var(--surface)) !important;
+  border-radius: 6px !important;
 }
 @media print {
   .result-box,
@@ -575,7 +590,7 @@ table.art-table .align-r { text-align: right; }
 
 /* ── Bulle de choix d'un trou ──────────────────────────────────────────────────── */
 .blank-pop {
-  --bp-accent: light-dark(oklch(48% 0.19 262), oklch(73% 0.14 252));
+  --bp-accent: light-dark(#302dab, #b8bdff);
   --bp-bad: light-dark(#a4402a, #f0a28f);
   position: fixed;
   left: var(--bp-x, 8px);

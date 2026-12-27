@@ -97,8 +97,6 @@ function releve() {
 }
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) actif?.arreter(); else releve(); });
 const ICON_RAZ = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.6-5.7M4.5 4.5V9H9"/></svg>';
-/* L'encre dit, le bleu montre ce qu'il faut voir, le gris construit. Violet et vert : à garder pour un cas où deux couleurs ne suffisent pas. */
-const COULEURS = { black: '#1b1818', blue: '#1414c8', violet: '#6a3d9a', green: '#1f7551', red: '#c0392b', orange: '#c25f00', gray: '#7A7E8C', darkgray: '#4A4D57', lightgray: '#E1E4EC', white: '#ffffff' };
 
 /** Valeurs simples d'une étape (les points se placent à part). */
 export const valeursEtape = (e) => Object.fromEntries(Object.entries(e?.v || {}).filter(([, x]) => !Array.isArray(x)));
@@ -113,7 +111,7 @@ function phrase(t, MT) {
 /** Le moteur écrit ses formules avec le KaTeX de la page, les commandes du moteur math et les couleurs des figures. */
 export const brancherFormules = (MT, tex) => MT.choisisKatex({
   renderToString(s) { const h = tex(developpe(moderniser(s))); if (h === null || h === undefined) throw new Error('KaTeX absent'); return h; },
-}, COULEURS);
+}, MT.CLAIR);
 
 /**
  * Monte la figure `code` dans `box` (.fig-box) ; `cible` (.xp-tikz) reçoit le dessin.
@@ -132,11 +130,9 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
   // Le dessin fixe sa hauteur : le cadre carré d'attente ne reste que si la fiche l'impose.
   if (!/aspect-ratio/.test(stage.getAttribute('style') || '')) stage.classList.add('stage--libre');
   const fig = new MT.Figure(cible, {
-    code, theme: 'clair', couleurs: COULEURS, variables: { ...valeursEtape({ v: C.depart }), ...trouves() }, description: cible.getAttribute('aria-label') || undefined,
+    code, theme: 'clair', couleurs: MT.CLAIR, variables: { ...valeursEtape({ v: C.depart }), ...trouves() }, description: cible.getAttribute('aria-label') || undefined,
     // une étiquette trouve sa place une fois pour toutes les étapes : elle ne saute jamais
     etats: C.etape.length ? [C.depart, ...C.etape.map((e) => e.v)] : [],
-    // le bouton de lecture, en haut à droite de la carte : aucune étiquette ne passe dessous
-    reserve: () => { if (!recit) return null; const b = box.getBoundingClientRect(), c = cible.getBoundingClientRect(); return { w: c.right - b.right + 50, h: b.top + 48 - c.top }; },
     police: large < 260 ? 14 : innerWidth < 700 ? 15.5 : 17, hauteurMax: 640,
   });
   cible.removeAttribute('role');
@@ -384,7 +380,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
     film = {
       vue: false, joue: false, voulu: !matchMedia('(prefers-reduced-motion: reduce)').matches,
       peindre() {
-        const b = film.joue || (film.voulu && film.vue);
+        const b = film.joue;
         bouton.innerHTML = b ? ICON_PAUSE : ICON_JOUER;
         bouton.setAttribute('aria-label', b ? 'Mettre l’animation en pause' : 'Lancer l’animation');
       },
@@ -403,7 +399,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
       },
     };
     bouton.addEventListener('click', () => {
-      if (film.joue || (film.voulu && film.vue)) { film.voulu = false; film.arreter(); return; }
+      if (film.joue) { film.voulu = false; film.arreter(); return; }
       film.voulu = true;
       if (actif && actif !== film) { actif.voulu = false; actif.arreter(); } // l'élève choisit cette figure
       if (!film.joue) { actif = film; film.lancer(); }
@@ -413,7 +409,8 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
     box.addEventListener('pointerdown', saisir, true);
     box.addEventListener('keydown', saisir, true);
     if (reg) zone.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && film.joue) { film.voulu = false; film.arreter(); quitter(); } }, true);
-    box.append(bouton);
+    // Le bouton et les étapes restent hors du dessin, même sur les petits écrans.
+    pts.prepend(bouton);
     pied.hidden = !(fig.lignes.childElementCount || fig.buts.childElementCount || C.guide.length);
     stage.after(pas, pts);
     tenir();

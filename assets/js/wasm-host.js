@@ -1734,39 +1734,10 @@ function send(payload) {
   return res;
 }
 
-// Crayon « Correction guidée » : pastille dégradée, crayon de couleur qui flotte,
-// trace ondulée dessinée au survol et griffonnage pendant la correction.
-// Feuille d'exercice + crayon de couleur qui écrit une ligne ondulée, en boucle lente.
-const APP_PENCIL_SVG =
-  '<span class="app-pencil" aria-hidden="true"><svg class="app-pencil__svg" viewBox="0 0 32 32">' +
-  '<rect class="app-pencil__sheet" x="3.5" y="3" width="17.5" height="23" rx="3.2"/>' +
-  '<path class="app-pencil__tick" d="M7.6 9.6l1.7 1.7 3.2-3.4"/>' +
-  '<path class="app-pencil__row" d="M7.8 21h5.4"/>' +
-  '<path class="app-pencil__line" pathLength="1" d="M8 15.6c1.2-1.3 2.4 1.3 3.6 0s2.4 1.3 3.6 0"/>' +
-  '<g class="app-pencil__pen"><g transform="translate(8 15.6) rotate(38)">' +
-  '<path d="M0 0l-1.05-2.3h2.1z" fill="#2b2f45"/>' +
-  '<path d="M-2.3-5.2h4.6L1.05-2.3h-2.1z" fill="#f6d3a6"/>' +
-  '<rect x="-2.3" y="-15.6" width="4.6" height="10.4" fill="#fbbf24"/>' +
-  '<rect x="0.2" y="-15.6" width="2.1" height="10.4" fill="#f59e0b"/>' +
-  '<rect x="-2.3" y="-17.8" width="4.6" height="2.2" fill="#cbd5e1"/>' +
-  '<rect x="-2.3" y="-20.6" width="4.6" height="3.2" rx="1.2" fill="#fb7185"/>' +
-  '</g></g></svg></span><span class="sr-only">Correction guidée</span>';
-
 function enhanceLessonUI(root) {
   if (!root || typeof root.querySelectorAll !== 'function') return;
   setupWhyCards(root);
   restoreAppGuides(root);
-  const pills = root.querySelectorAll('.app-sol-pill');
-  for (const pill of pills) {
-    if (pill.dataset.pencilized === '1') continue;
-    pill.dataset.pencilized = '1';
-    pill.innerHTML = APP_PENCIL_SVG;
-    const sum = pill.closest('summary');
-    if (sum) {
-      sum.setAttribute('aria-label', 'Correction guidée');
-      sum.setAttribute('title', 'Correction guidée');
-    }
-  }
 }
 
 /* ── Correction guidée, étape par étape ─────────────────────────────────────────────
@@ -2435,6 +2406,7 @@ function renderTexSlot(el) {
     try {
       html = window.katex.renderToString(tex, {
         displayMode,
+        output: 'htmlAndMathml',
         throwOnError: false,
         strict: false,
         trust: true,
@@ -2554,7 +2526,7 @@ const EXPRESS_HOST = {
   tex(tex, display = false) {
     if (typeof window.katex === 'undefined') return null;
     try {
-      return window.katex.renderToString(tex, { displayMode: display, throwOnError: false, strict: false, trust: true, macros: MACROS });
+      return window.katex.renderToString(tex, { displayMode: display, output: 'htmlAndMathml', throwOnError: false, strict: false, trust: true, macros: MACROS });
     } catch {
       return null;
     }
@@ -2625,6 +2597,7 @@ function applyBlankVisualState(el) {
   const isRevealed = revealAllBlanks || (bid !== '' && revealedBlanksSet.has(bid));
   el.classList.toggle('revealed', isRevealed);
   el.setAttribute('aria-pressed', String(isRevealed));
+  el.setAttribute('aria-expanded', String(isRevealed));
   const outcome = isRevealed ? blankOutcome.get(bid) : undefined;
   el.classList.toggle('is-found', outcome === 'found');
   el.classList.toggle('is-given', outcome === 'given');
@@ -2692,6 +2665,7 @@ function setBlankRevealed(blank, revealed, outcome) {
   } else {
     blank.classList.toggle('revealed', revealed);
     blank.setAttribute('aria-pressed', String(revealed));
+    blank.setAttribute('aria-expanded', String(revealed));
   }
   send({ op: 'event', action: 'toggle-blank', data: { bid, revealed: String(revealed) } });
 }
@@ -2795,7 +2769,7 @@ function onBlankPopMove() {
 function renderChoice(text, math) {
   if (!math || !window.katex) return esc(text);
   try {
-    return window.katex.renderToString(text, { throwOnError: false, strict: false, trust: true, macros: MACROS });
+    return window.katex.renderToString(text, { output: 'htmlAndMathml', throwOnError: false, strict: false, trust: true, macros: MACROS });
   } catch {
     return esc(text);
   }
@@ -3172,6 +3146,13 @@ function fitDisplayMath(root) {
     }
     if (m.overflows) {
       m.node.classList.add('is-math-overflow');
+      m.blk.setAttribute('tabindex', '0');
+      m.blk.setAttribute('role', 'region');
+      m.blk.setAttribute('aria-label', 'Formule mathématique');
+    } else if (m.blk.getAttribute('role') === 'region') {
+      m.blk.removeAttribute('tabindex');
+      m.blk.removeAttribute('role');
+      m.blk.removeAttribute('aria-label');
     }
   }
   for (const t of tables) if (t.size) t.frame.style.fontSize = t.size;
@@ -3181,11 +3162,23 @@ function fitDisplayMath(root) {
 
 if (typeof window !== 'undefined' && !window.__mxBeforePrintBound) {
   window.__mxBeforePrintBound = true;
+  let savedLessonDetails = [];
   window.addEventListener('beforeprint', () => {
     const app = document.getElementById('app');
     if (app && document.body.dataset.studioPrinting !== '1') {
+      savedLessonDetails = [];
+      for (const det of app.querySelectorAll('#les details')) {
+        savedLessonDetails.push([det, det.open]);
+        det.open = true;
+      }
       fitDisplayMath(app);
     }
+  });
+  window.addEventListener('afterprint', () => {
+    for (const [det, wasOpen] of savedLessonDetails) {
+      if (det.isConnected) det.open = wasOpen;
+    }
+    savedLessonDetails = [];
   });
 }
 

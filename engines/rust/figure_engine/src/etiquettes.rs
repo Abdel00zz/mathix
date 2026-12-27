@@ -39,6 +39,7 @@ impl Placement {
 
 /// Ce qu'une étiquette rencontre dans un état.
 struct Lieu {
+    texte: Option<[f64; 3]>,
     c: P,
     f: f64,
     /// Segments à portée : départ, arrivée, poids.
@@ -97,7 +98,7 @@ impl<'a> Table<'a> {
                 }
                 let autres = e.vues.iter().filter(|o| o.i != v.i && o.f > 0.25).map(|o| (o.i, o.c, o.f)).collect();
                 let points = e.vues.iter().filter(|o| o.i != v.i && s.etiquettes[o.i].jeu == Jeu::Autour).map(|o| moins(o.c, s.etiquettes[o.i].v)).collect();
-                lieux[v.i].push(Lieu { c: v.c, f: v.f, s: seg, v: autres, p: points });
+                lieux[v.i].push(Lieu { texte: v.texte, c: v.c, f: v.f, s: seg, v: autres, p: points });
             }
         }
         Table { s, lieux, voulues: voulues(s) }
@@ -105,14 +106,14 @@ impl<'a> Table<'a> {
 
     /// Longueur de trait sous l'étiquette, pondérée, en largeurs de lettre. `air` : espace voulu autour.
     fn barre(&self, i: usize, l: &Lieu, d: P, air: f64) -> f64 {
-        let b = self.s.boite(i, plus(l.c, d)).elargie(air);
-        l.s.iter().map(|&(p, q, k)| k * b.dedans(p, q)).sum::<f64>() / (0.5 * self.s.taille)
+        let longueur = encre(self.s, i, plus(l.c, d), l.texte, air);
+        l.s.iter().map(|&(p, q, k)| k * longueur(p, q)).sum::<f64>() / (0.5 * self.s.taille)
     }
 
     fn gene_en(&self, i: usize, l: &Lieu, d: P, poses: &[Pose]) -> f64 {
         let b = self.s.boite(i, plus(l.c, d));
         // Toucher un trait gêne ; le frôler, un peu.
-        let mut g = 5.0 * self.barre(i, l, d, 0.0) + self.barre(i, l, d, 2.0);
+        let mut g = 5.0 * self.barre(i, l, d, 0.5) + 1.4 * self.barre(i, l, d, 2.5);
         // Sortir du cadre coûte moins : l'hôte peut l'agrandir.
         g += 0.6 * b.sort(&self.s.cadre).iter().sum::<f64>();
         for &(j, c, f) in &l.v {
@@ -123,8 +124,8 @@ impl<'a> Table<'a> {
             let part = b.commun(&o) / b.aire().min(o.aire()).max(1.0);
             if part > 0.02 {
                 g += f * (8.0 + 30.0 * part);
-            } else if b.elargie(2.5).commun(&o) > 0.0 {
-                g += 0.9 * f;
+            } else if b.elargie(3.0).commun(&o) > 0.0 {
+                g += 2.0 * f;
             }
         }
         // Le nom d'un point reste plus près de lui que de tout autre point.
@@ -228,7 +229,11 @@ pub fn place(s: &Scene) -> Placement {
     for (i, lieux) in table.lieux.iter().enumerate() {
         for l in lieux {
             let c = plus(l.c, poses[i].d);
-            for (m, x) in marges.iter_mut().zip(s.boite(i, c).sort(&s.cadre)) {
+            // Le cadre doit contenir la ligne entière, accents et indices compris.
+            // La boîte d'encre, plus serrée, sert seulement à éviter les collisions.
+            let e = &s.etiquettes[i];
+            let ligne = Boite::centree(c, e.w, e.h).elargie(1.0);
+            for (m, x) in marges.iter_mut().zip(ligne.sort(&s.cadre)) {
                 *m = m.max(x);
             }
             poses[i].halo |= s.etiquettes[i].jeu != Jeu::Fixe && !table.voulues[i] && table.barre(i, l, poses[i].d, 0.0) > 0.12;
@@ -247,10 +252,24 @@ pub fn place(s: &Scene) -> Placement {
     Placement { poses, marges, gene_avant: avant.iter().sum(), gene_apres: apres.iter().sum() }
 }
 
+/// Projeter les segments dans le repère du texte. Le rectangle englobant
+/// de toute la séquence est trop large pour juger un mot incliné ou animé.
+fn encre(s: &Scene, i: usize, c: P, texte: Option<[f64; 3]>, air: f64) -> impl Fn(P, P) -> f64 {
+    let e = &s.etiquettes[i];
+    let [w, h, angle] = texte.unwrap_or([e.w, e.h, 0.0]);
+    let b = Boite::centree([0.0; 2], w, h * 0.8).elargie(air);
+    let (sin, cos) = angle.sin_cos();
+    let local = move |p| {
+        let [x, y] = moins(p, c);
+        [cos * x + sin * y, cos * y - sin * x]
+    };
+    move |p, q| b.dedans(local(p), local(q))
+}
+
 /// Une étiquette et ce qui la touche, pour le contrôle de lisibilité.
-pub(crate) fn barree(s: &Scene, i: usize, c: P, traits: &[crate::scene::Trait]) -> bool {
-    let b: Boite = s.boite(i, c);
-    let l: f64 = traits.iter().filter(|t| !t.plein).map(|t| t.poids * t.l.windows(2).map(|w| b.dedans(w[0], w[1])).sum::<f64>()).sum();
+pub(crate) fn barree(s: &Scene, v: &crate::scene::Vue, traits: &[crate::scene::Trait]) -> bool {
+    let longueur = encre(s, v.i, v.c, v.texte, 0.0);
+    let l: f64 = traits.iter().filter(|t| !t.plein).map(|t| t.poids * t.l.windows(2).map(|w| longueur(w[0], w[1])).sum::<f64>()).sum();
     l > 0.45 * s.taille
 }
 
@@ -273,16 +292,24 @@ mod tests {
 
     #[test]
     fn une_etiquette_libre_ne_bouge_pas() {
-        let s = scene(vec![etiquette(Jeu::Autour, [12.0, -12.0])], vec![Etat { vues: vec![Vue { i: 0, c: [100.0, 100.0], f: 1.0 }], traits: vec![ligne(&[[0.0, 180.0], [300.0, 180.0]])] }]);
+        let s = scene(vec![etiquette(Jeu::Autour, [12.0, -12.0])], vec![Etat { vues: vec![Vue { texte: None, i: 0, c: [100.0, 100.0], f: 1.0 }], traits: vec![ligne(&[[0.0, 180.0], [300.0, 180.0]])] }]);
         let p = place(&s);
         assert_eq!(p.poses[0], Pose::default());
         assert_eq!(p.marges, [0.0; 4]);
     }
 
     #[test]
+    fn un_mot_incline_peut_longer_un_trait() {
+        let s = scene(vec![etiquette(Jeu::Leger, [0.0; 2])], vec![]);
+        let v = Vue { i: 0, c: [50.0, 50.0], f: 1.0, texte: Some([80.0, 12.0, std::f64::consts::FRAC_PI_4]) };
+        assert!(!barree(&s, &v, &[ligne(&[[0.0, 12.0], [90.0, 102.0]])]));
+        assert!(barree(&s, &v, &[ligne(&[[0.0, 0.0], [100.0, 100.0]])]));
+    }
+
+    #[test]
     fn elle_quitte_le_trait_qui_la_barre() {
         // un point sur une droite montante, son nom posé dessus par erreur
-        let s = scene(vec![etiquette(Jeu::Autour, [11.0, -11.0])], vec![Etat { vues: vec![Vue { i: 0, c: [111.0, 89.0], f: 1.0 }], traits: vec![ligne(&[[40.0, 160.0], [180.0, 20.0]])] }]);
+        let s = scene(vec![etiquette(Jeu::Autour, [11.0, -11.0])], vec![Etat { vues: vec![Vue { texte: None, i: 0, c: [111.0, 89.0], f: 1.0 }], traits: vec![ligne(&[[40.0, 160.0], [180.0, 20.0]])] }]);
         let p = place(&s);
         assert!(p.gene_avant > 5.0 && p.gene_apres < 0.5, "{} → {}", p.gene_avant, p.gene_apres);
         assert!(dist([111.0 + p.poses[0].d[0], 89.0 + p.poses[0].d[1]], [100.0, 100.0]) < 26.0, "elle reste près de son point");
@@ -291,7 +318,7 @@ mod tests {
 
     #[test]
     fn deux_etiquettes_superposees_se_separent() {
-        let vues = vec![Vue { i: 0, c: [100.0, 100.0], f: 1.0 }, Vue { i: 1, c: [104.0, 101.0], f: 1.0 }];
+        let vues = vec![Vue { texte: None, i: 0, c: [100.0, 100.0], f: 1.0 }, Vue { texte: None, i: 1, c: [104.0, 101.0], f: 1.0 }];
         let p = place(&scene(vec![etiquette(Jeu::Leger, [0.0; 2]), etiquette(Jeu::Leger, [0.0; 2])], vec![Etat { vues, traits: vec![] }]));
         assert!(p.gene_apres < 0.1 * p.gene_avant);
     }
@@ -299,7 +326,7 @@ mod tests {
     #[test]
     fn un_seul_deplacement_pour_toutes_les_etapes() {
         // le point avance ; à la seconde étape seulement, son nom rencontre un trait
-        let etat = |x: f64| Etat { vues: vec![Vue { i: 0, c: [x + 12.0, 100.0], f: 1.0 }], traits: vec![ligne(&[[162.0, 20.0], [162.0, 180.0]])] };
+        let etat = |x: f64| Etat { vues: vec![Vue { texte: None, i: 0, c: [x + 12.0, 100.0], f: 1.0 }], traits: vec![ligne(&[[162.0, 20.0], [162.0, 180.0]])] };
         let p = place(&scene(vec![etiquette(Jeu::Autour, [12.0, 0.0])], vec![etat(60.0), etat(150.0)]));
         assert!(p.poses[0].d != [0.0, 0.0] && p.gene_apres < 0.5);
     }
@@ -308,7 +335,7 @@ mod tests {
     fn une_etiquette_trop_longue_demande_de_la_place() {
         let mut e = etiquette(Jeu::Leger, [0.0; 2]);
         e.w = 120.0;
-        let p = place(&scene(vec![e], vec![Etat { vues: vec![Vue { i: 0, c: [290.0, 100.0], f: 1.0 }], traits: vec![] }]));
+        let p = place(&scene(vec![e], vec![Etat { vues: vec![Vue { texte: None, i: 0, c: [290.0, 100.0], f: 1.0 }], traits: vec![] }]));
         assert!(p.marges[2] > 30.0 && p.marges[0] == 0.0, "{:?}", p.marges);
     }
 
@@ -316,21 +343,21 @@ mod tests {
     fn un_nombre_barre_ou_entoure_reste_en_place() {
         let cercle = |n: i32| Trait { poids: 1.0, plein: false, l: (0..=n).map(|i| f64::from(i) * std::f64::consts::TAU / f64::from(n)).map(|a| [100.0 + 12.0 * a.cos(), 100.0 + 12.0 * a.sin()]).collect() };
         for t in [ligne(&[[92.0, 108.0], [108.0, 92.0]]), cercle(20), cercle(40)] {
-            let s = scene(vec![etiquette(Jeu::Leger, [0.0; 2])], vec![Etat { vues: vec![Vue { i: 0, c: [100.0, 100.0], f: 1.0 }], traits: vec![t] }]);
+            let s = scene(vec![etiquette(Jeu::Leger, [0.0; 2])], vec![Etat { vues: vec![Vue { texte: None, i: 0, c: [100.0, 100.0], f: 1.0 }], traits: vec![t] }]);
             assert_eq!(place(&s).poses[0], Pose::default());
         }
     }
 
     #[test]
     fn une_etiquette_en_remplace_une_autre() {
-        let vues = vec![Vue { i: 0, c: [100.0, 100.0], f: 1.0 }, Vue { i: 1, c: [100.0, 100.0], f: 1.0 }];
+        let vues = vec![Vue { texte: None, i: 0, c: [100.0, 100.0], f: 1.0 }, Vue { texte: None, i: 1, c: [100.0, 100.0], f: 1.0 }];
         let p = place(&scene(vec![etiquette(Jeu::Leger, [0.0; 2]), etiquette(Jeu::Leger, [0.0; 2])], vec![Etat { vues, traits: vec![] }]));
         assert_eq!(p.poses, vec![Pose::default(); 2]);
     }
 
     #[test]
     fn une_graduation_reste_en_face_de_son_trait() {
-        let s = scene(vec![etiquette(Jeu::Graduation, [-12.0, 0.0])], vec![Etat { vues: vec![Vue { i: 0, c: [100.0, 100.0], f: 1.0 }], traits: vec![ligne(&[[0.0, 160.0], [200.0, 40.0]])] }]);
+        let s = scene(vec![etiquette(Jeu::Graduation, [-12.0, 0.0])], vec![Etat { vues: vec![Vue { texte: None, i: 0, c: [100.0, 100.0], f: 1.0 }], traits: vec![ligne(&[[0.0, 160.0], [200.0, 40.0]])] }]);
         assert_eq!(place(&s).poses[0], Pose { d: [0.0, 0.0], halo: true });
     }
 
@@ -338,7 +365,7 @@ mod tests {
     fn un_nom_ne_va_pas_sur_un_autre_point() {
         // A en (100, 100), son nom barré ; B tout près, à droite
         let (a, b) = (etiquette(Jeu::Autour, [0.0, -14.0]), etiquette(Jeu::Autour, [0.0, 14.0]));
-        let vues = vec![Vue { i: 0, c: [100.0, 86.0], f: 1.0 }, Vue { i: 1, c: [126.0, 114.0], f: 1.0 }];
+        let vues = vec![Vue { texte: None, i: 0, c: [100.0, 86.0], f: 1.0 }, Vue { texte: None, i: 1, c: [126.0, 114.0], f: 1.0 }];
         let p = place(&scene(vec![a, b], vec![Etat { vues, traits: vec![ligne(&[[40.0, 86.0], [160.0, 86.0]])] }]));
         let c = [100.0 + p.poses[0].d[0], 86.0 + p.poses[0].d[1]];
         assert!(p.poses[0].d != [0.0, 0.0] && dist(c, [100.0, 100.0]) < dist(c, [126.0, 100.0]), "{c:?}");
@@ -346,14 +373,14 @@ mod tests {
 
     #[test]
     fn une_case_de_tableau_reste_en_place() {
-        let s = scene(vec![etiquette(Jeu::Fixe, [0.0; 2])], vec![Etat { vues: vec![Vue { i: 0, c: [100.0, 100.0], f: 1.0 }], traits: vec![ligne(&[[0.0, 100.0], [300.0, 100.0]])] }]);
+        let s = scene(vec![etiquette(Jeu::Fixe, [0.0; 2])], vec![Etat { vues: vec![Vue { texte: None, i: 0, c: [100.0, 100.0], f: 1.0 }], traits: vec![ligne(&[[0.0, 100.0], [300.0, 100.0]])] }]);
         assert_eq!(place(&s).poses[0], Pose::default());
     }
 
     #[test]
     fn lisere_sur_un_trait_mais_pas_sur_une_surface() {
         let grille: Vec<Trait> = (0..30).flat_map(|i| [ligne(&[[f64::from(i) * 10.0, 0.0], [f64::from(i) * 10.0, 200.0]])]).collect();
-        let vues = vec![Vue { i: 0, c: [100.0, 100.0], f: 1.0 }];
+        let vues = vec![Vue { texte: None, i: 0, c: [100.0, 100.0], f: 1.0 }];
         let e = vec![etiquette(Jeu::Leger, [0.0; 2])];
         assert!(place(&scene(e.clone(), vec![Etat { vues: vues.clone(), traits: grille.clone() }])).poses[0].halo);
         let mut t = grille;

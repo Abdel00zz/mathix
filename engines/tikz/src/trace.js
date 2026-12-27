@@ -38,8 +38,12 @@ export class Trace {
   degrade(s) {
     const blanc = this.pal.couleur('white');
     return this.def(['g', s.g1, s.gm, s.g2, s.gd, s.ga].join('|'), id => {
-      const st = [[0, s.g1 || blanc], ...(s.gm ? [[s.gd === 'b!' ? 0.35 : 0.5, s.gm]] : []), [1, s.g2 || blanc]].map(([o, c]) => ({ t: 'stop', a: { offset: o, 'stop-color': c } }));
-      if (s.gd === 'i' || s.gd === 'b!') return { t: 'radialGradient', a: s.gd === 'i' ? { id, cx: 0.5, cy: 0.5, r: 0.7 } : { id, cx: 0.36, cy: 0.32, r: 0.72 }, e: st };
+      // Foyer décentré, ombre portée vers le bas, lumière réfléchie au limbe.
+      const tons = s.gd === 'b!' && s.gm
+        ? [[0,s.g1],[0.06,s.g1],[0.6,s.gm],[0.92,s.g2],[1,s.gm]]
+        : [[0,s.g1 || blanc], ...(s.gm ? [[0.5,s.gm]] : []), [1,s.g2 || blanc]];
+      const st = tons.map(([o,c]) => ({ t: 'stop', a: { offset: o, 'stop-color': c } }));
+      if (s.gd === 'i' || s.gd === 'b!') return { t: 'radialGradient', a: s.gd === 'i' ? { id, cx: 0.5, cy: 0.5, r: 0.7 } : { id, cx: 0.5, cy: 0.5, r: 0.51, fx: 0.31, fy: 0.25 }, e: st };
       const h = s.gd === 'l';
       return { t: 'linearGradient', a: { id, x1: 0, y1: 0, x2: h ? 1 : 0, y2: h ? 0 : 1, ...(s.ga ? { gradientTransform: `rotate(${-s.ga} .5 .5)` } : {}) }, e: st };
     });
@@ -143,7 +147,11 @@ export class Trace {
     this.etendChemin(S, trait ? w : 0);
     if (plein && plein !== 'none') {
       if (s.motif && s.fond) this.ajoute('path', { d: this.d(S, s), fill: s.fond, 'fill-opacity': s.of ?? s.op });
-      this.ajoute('path', { d: this.d(S, s), fill: plein, 'fill-opacity': s.of ?? s.op, 'fill-rule': s.er ? 'evenodd' : null, 'shape-rendering': !s.rc && !s.enRoute && S.length < 40 && carre(S) && this.immobile(S) ? 'crispEdges' : null }); /* une barre, une bande : des bords nets */
+      const surface = this.ajoute('path', { d: this.d(S, s), fill: plein, 'fill-opacity': s.of ?? s.op, 'fill-rule': s.er ? 'evenodd' : null, 'shape-rendering': !s.rc && !s.enRoute && S.length < 40 && carre(S) && this.immobile(S) ? 'crispEdges' : null }); /* une barre, une bande : des bords nets */
+      if (!trait && !s.motif && !s.g2 && S.every(q => q.pastille) && plein !== this.pal.couleur('white')) {
+        surface.a.class = 'mt-pastille';
+        surface.a['stroke-opacity'] = s.of ?? s.op;
+      }
     }
     if (trait) {
       const op = s.od ?? s.op, der = S[S.length - 1], pr = S[0];
@@ -162,8 +170,10 @@ export class Trace {
         C = this.coupeBouts(S, g, d); rac = g + d;
       }
       const rond = s.tir && s.tir[0] === 0, courbe = S.some(q => q.g.length > 6 || q.g.some(z => z.c1)), seul = fixe && S.length === 1 && !der.ferme && der.g.length === 1 && !courbe;
-      const droit = fixe && !courbe && !s.tir && w < 2.6 && carre(S);
-      const a = { d: this.d(C, s), fill: 'none', stroke: trait, 'stroke-width': f2(rond ? w * 1.5 : w), 'stroke-dasharray': this.tirets(s, seul ? dist(der.p0, der.g[0].p) * this.k - rac : 0), 'stroke-linecap': rond ? 'round' : s.cap || (courbe && !s.tir && !s.fl && !der.ferme ? 'round' : s.cap), 'stroke-linejoin': s.join || (s.rc || courbe ? 'round' : 'miter'), 'shape-rendering': droit && !s.rc ? 'crispEdges' : null, opacity: op < 1 ? op : null };
+      // Seuls les filets orthogonaux immobiles gagnent à être calés au pixel.
+      const droit = fixe && !courbe && !s.tir && !s.cap && w >= 0.9 && w <= 1.1 && carre(S);
+      const arrondi = (courbe || S.length === 1 && der.g.length === 1) && !s.tir && !s.fl && !der.ferme;
+      const a = { d: this.d(C, s), fill: 'none', stroke: trait, 'stroke-width': f2(rond ? w * 1.5 : w), 'stroke-dasharray': this.tirets(s, seul ? dist(der.p0, der.g[0].p) * this.k - rac : 0), 'stroke-linecap': rond ? 'round' : s.cap || (arrondi ? 'round' : s.cap), 'stroke-linejoin': s.join || (s.rc || courbe ? 'round' : 'miter'), 'shape-rendering': droit && !s.rc ? 'crispEdges' : null, opacity: op < 1 ? op : null };
       if (s.dbl) { const d = s.dbl.d * this.px; this.ajoute('path', { ...a, 'stroke-width': f2(2 * w + d) }); this.ajoute('path', { ...a, stroke: s.dbl.c, 'stroke-width': f2(d) }); } else this.ajoute('path', a);
       this.sortie.g.push(...tetes);
     }

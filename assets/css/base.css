@@ -595,83 +595,16 @@ dialog p {
     margin: 0 !important;
   }
 
-  /* ── Impression FICHE DE RÉVISION (#les) ── */
-  #les .revision-hero {
-    margin: 0 0 14px !important;
-    padding-bottom: 10px !important;
-    border-bottom: 1px solid #cdd5cf !important;
-  }
-  #les .revision-hero-title {
-    font-size: 22pt !important;
-    margin-bottom: 6px !important;
-  }
-  #les .ls {
-    margin-bottom: 24px !important;
-  }
-  #les .lh {
-    break-after: avoid;
-    margin: 18px 0 10px !important;
-    padding-bottom: 4px;
-    border-bottom: 1px solid #dfe5e0;
-  }
-  #les .blk:not([data-t="text"]),
-  #les :has(> .revision-purpose-heading),
-  #les table {
-    break-inside: avoid;
-  }
-  #les details.blk.is-socratic {
-    margin: 12px 0 !important;
-    break-inside: avoid;
-  }
-  #les details.blk.is-socratic > summary {
-    justify-content: flex-start !important;
-    text-align: left !important;
-    padding: 4px 0 !important;
-    min-height: 0 !important;
-  }
-  #les details.blk.is-socratic > summary .blk-q {
-    text-align: left !important;
-    font-size: 12.5pt !important;
-  }
-  #les details.blk.is-socratic > .bx {
-    max-width: 100% !important;
-    margin: 4px 0 8px !important;
-    padding: 10px 14px !important;
-    border: 1px solid #cdd5cf !important;
-    border-radius: 8px !important;
-    background: #f7f9f7 !important;
-    background-image: none !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    break-inside: avoid;
-  }
-  #les .blk[data-t="application"] {
-    margin: 16px 0 !important;
-    padding: 10px 0 !important;
-    break-inside: avoid;
-  }
-  #les .app-correction-panel {
-    margin: 8px 0 4px !important;
-    padding: 10px 14px !important;
-    border: 1px solid #cdd5cf !important;
-    border-left: 3px solid #234a3a !important;
-    border-radius: 6px !important;
-    background: #f7f9f7 !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    break-inside: avoid;
-  }
-
+  /* ── Impression FICHE DE RÉVISION (#les) : mise en page gérée par lesson.css (Indigo A4) ── */
   body[data-print-hide-lex="1"] #les #les-lexique {
     display: none !important;
   }
 
-  /* Gestion des blancs (\blank) à l'impression */
-  body[data-print-rev-mode="worksheet"] #les .math-blank,
-  #les .math-blank:not(.revealed) {
+  /* Gestion des blancs (\blank) en mode feuille d'exercices imprimable */
+  body[data-print-rev-mode="worksheet"] #les .math-blank {
     color: transparent !important;
     background: transparent !important;
-    border-bottom: 1.5px dotted #334155 !important;
+    border-bottom: 1.2px dotted #414355 !important;
     min-width: 5.5em !important;
     display: inline-block !important;
     box-shadow: none !important;
@@ -679,9 +612,11 @@ dialog p {
   body[data-print-rev-mode="worksheet"] #les .math-blank * {
     visibility: hidden !important;
   }
-  #les .math-blank.revealed,
+  body[data-print-rev-mode="worksheet"] #les .math-blank::after {
+    display: none !important;
+  }
   #exo .math-blank.revealed {
-    color: #b91c1c !important;
+    color: #302dab !important;
     background: transparent !important;
     font-weight: 700 !important;
     border-bottom: 0 !important;

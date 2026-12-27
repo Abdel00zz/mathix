@@ -49,6 +49,7 @@ export function verifie(MT, code, { complet = false, max = Infinity } = {}) {
     garde(etat, () => {
       const v = { ...V };
       for (const n in calc) v[n] = lire(n);
+      if (D.camera) MT.objectif(D.camera)(env);
       const s = it.rend(code, { k: 50, variables: v, points: pts });
       R.charge.traits = Math.max(R.charge.traits, tracesVisibles(s.svg));
       R.charge.etiquettes = Math.max(R.charge.etiquettes, s.etiquettes.filter((e) => (e.op ?? 1) > 0.25).length);

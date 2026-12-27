@@ -1,15 +1,19 @@
 /* Mathix TikZ. Variables à redéfinir : --mt-encre, --mt-papier, --mt-blue, --mt-gray… */
-.mt{position:relative;width:100%;font-family:inherit;--mt-a:var(--mt-accent,#14308f)}
+.mt{position:relative;width:100%;font-family:inherit;--mt-a:var(--mt-accent,#294ec1)}
 .mt-figure{position:relative;margin:0 auto;overflow:hidden;max-width:100%}
-.mt-vif{contain:layout paint;will-change:transform}/* pendant un mouvement, seule la figure est repeinte */
-.mt-figure>svg{display:block;position:relative;overflow:hidden}
+.mt-vif{contain:layout paint}/* pendant un mouvement, seule la figure est repeinte */
+.mt-figure>svg{display:block;shape-rendering:geometricPrecision;position:relative;overflow:hidden}
+.mt-camera>svg [shape-rendering="crispEdges"]{shape-rendering:geometricPrecision}
+.mt-gpu{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media print{.mt-gpu{display:none}.mt-figure>svg>g[visibility=hidden]{visibility:visible}}
 .mt-toile{position:absolute;left:0;top:0;pointer-events:none}
 .mt-etiquettes{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
 .mt-etiquettes>span,.mt-jauge>span{position:absolute;left:0;top:0;white-space:nowrap;line-height:1.15;font-family:KaTeX_Main,"CMU Serif","Latin Modern Roman",Amiri,serif;unicode-bidi:plaintext;transform-origin:center}
-.mt-lisere{--l:var(--mt-papier,#fff);text-shadow:0 0 2px var(--l),0 0 2px var(--l),0 0 3px var(--l),1px 0 2px var(--l),-1px 0 2px var(--l),0 1px 2px var(--l),0 -1px 2px var(--l)}/* un trait passe derrière : il s'efface autour des lettres */
+.mt-nom .katex{-webkit-text-stroke:.012em currentColor}
+.mt-pastille{stroke:var(--mt-lisere,#fff);stroke-width:1.8;paint-order:stroke fill}
 .mt-jauge{position:absolute;visibility:hidden;left:0;top:0;width:4000px;height:0;overflow:visible;contain:layout style size}
 .mt .katex{font-size:1.02em;line-height:1.1}
-.mt-prise{fill:transparent}.mt-halo{fill:var(--mt-a);opacity:.16;transition:r .15s,opacity .15s}.mt-point{fill:var(--mt-a)}
+.mt-prise{fill:transparent}.mt-halo{fill:var(--mt-a);opacity:.16;transition:r .15s,opacity .15s}.mt-point{fill:var(--mt-a);stroke:var(--mt-lisere,#fff);stroke-width:1.35;paint-order:stroke fill}
 .mt-main{cursor:grab;outline:none;touch-action:none}.mt-main:hover .mt-halo,.mt-main:focus-visible .mt-halo{opacity:.3}.mt-tenu{cursor:grabbing}.mt-tenu .mt-halo{r:14px;opacity:.26}.mt-main:focus-visible .mt-halo{stroke:var(--mt-a);stroke-width:1.5}
 .mt-fige .mt-main{pointer-events:none}.mt-fige .mt-halo{display:none}
 .mt-orbite{cursor:grab;touch-action:pan-y}.mt-orbite:active{cursor:grabbing}

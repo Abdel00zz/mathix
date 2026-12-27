@@ -195,7 +195,7 @@ function dessineAxes(it, ax, env) {
   const tx = grad('x', x0, x1, W).filter(x => x >= x0 - 1e-9 && x <= x1 + 1e-9), ty = grad('y', y0, y1, H).filter(y => y >= y0 - 1e-9 && y <= y1 + 1e-9);
   const gm = O.grid || (O.xmajorgrids ? 'x' : '') + (O.ymajorgrids ? 'y' : '');
   if (gm && gm !== 'none') {
-    const mn = O['minor tick num'] ? +O['minor tick num'] : 0, gs = O['grid style'] && O['grid style'] !== true ? O['grid style'] : 'gray!35', L = [], l = [];
+    const mn = O['minor tick num'] ? +O['minor tick num'] : 0, gs = O['grid style'] && O['grid style'] !== true ? O['grid style'] : 'gray!24', L = [], l = [];
     const fins = (a, b) => { const R = []; for (let i = Math.floor(a); i <= b; i++) for (let m = 2; m < 10; m++) { const z = i + Math.log10(m); if (z > a && z < b) R.push(z); } return R; };
     if ((gm === 'both' || gm === 'minor') && (ax.lg[0] || ax.lg[1])) { if (ax.lg[0]) fins(x0, x1).forEach(z => l.push(G([X(z), 0], [X(z), H]))); if (ax.lg[1]) fins(y0, y1).forEach(z => l.push(G([0, Y(z)], [W, Y(z)]))); it.trace(l, etat('gray!18,very thin'), 'draw'); }
     if ((gm === 'both' || gm === 'minor') && mn) { const f = (T, a, b, g) => { const d = T.length > 1 ? T[1] - T[0] : 0; if (d) for (let z = T[0] - d; z <= b + 1e-9; z += d / (mn + 1)) if (z >= a - 1e-9 && z <= b + 1e-9) l.push(g(z)); }; f(tx, x0, x1, z => G([X(z), 0], [X(z), H])); f(ty, y0, y1, z => G([0, Y(z)], [W, Y(z)])); it.trace(l, etat('gray!18,very thin'), 'draw'); }

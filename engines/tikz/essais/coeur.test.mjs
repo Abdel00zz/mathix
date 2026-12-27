@@ -56,3 +56,8 @@ test('traits : jamais trop pâles, tirets entiers aux deux bouts d’un segment 
   const T = rend('\\draw[dashed] (0,0) -- (3,0);').svg[0].a['stroke-dasharray'].split(' ').map(Number), n = (120 + T[1]) / (T[0] + T[1]); assert.ok(Math.abs(n - Math.round(n)) < 1e-2, `${n}`);
   const m = it(), a = x => rend('\\draw[dashed] (0,0) -- (\\x,0);', { x }, m).svg[0].a['stroke-dasharray']; a(1); assert.equal(a(2), a(2.3), 'un segment qui s’allonge garde son motif');
 });
+test('le cadre protège la hauteur mesurée de la ligne, accents et indices inclus', () => {
+  const s = rend('\\node[draw] at (1,0) {Énergie};');
+  const r = place([s], CADRE, 16);
+  assert.ok(r.marges[3] >= s.etiquettes[0].h / 2 + 1);
+});

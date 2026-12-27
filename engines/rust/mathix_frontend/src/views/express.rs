@@ -21,7 +21,7 @@ use crate::math_html::{french_spacing, prepare_tex, resolve_media_src, sanitize_
 
 /// Version de vendor/mathix-tikz : dans l'URL, pour qu'un navigateur ne garde jamais une ancienne
 /// réponse (/vendor/ est servi « immutable », y compris une erreur 404).
-pub(crate) const TIKZ_V: &str = "3.1.0";
+pub(crate) const TIKZ_V: &str = "3.4.0";
 
 pub(crate) fn tikz_url(root_prefix: &str) -> String {
     format!("{root_prefix}vendor/mathix-tikz/mathix-tikz.js?v={TIKZ_V}")
@@ -1389,13 +1389,26 @@ fn data_json(doc: &Value, page: &ExpressPage, sh: &str) -> String {
     data.to_string().replace("</", "<\\/")
 }
 
+fn is_express_label(s: &str) -> bool {
+    let t = s.trim();
+    t.eq_ignore_ascii_case("révision express")
+        || t.eq_ignore_ascii_case("revision express")
+        || t == "مراجعة سريعة"
+}
+
 fn accueil_html(doc: &Value, f: &Figs) -> String {
     let c = Ctx::plain();
     let h = &doc["header"];
     let a = &doc["accueil"];
     let title = text_of(h, "title");
-    let sub = h["subtitle"].as_str().unwrap_or("Révision express");
-    let ar_line: Vec<&str> = [text_of(h, "titleAr"), text_of(h, "subtitleAr")].into_iter().filter(|s| !s.is_empty()).collect();
+    let sub = h["subtitle"]
+        .as_str()
+        .map(str::trim)
+        .filter(|s| !s.is_empty() && !is_express_label(s))
+        .unwrap_or("");
+    let sub_ar = text_of(h, "subtitleAr").trim();
+    let sub_ar = if is_express_label(sub_ar) { "" } else { sub_ar };
+    let ar_line: Vec<&str> = [text_of(h, "titleAr").trim(), sub_ar].into_iter().filter(|s| !s.is_empty()).collect();
     let mut out = format!(
         r#"<section class="chap vue" id="xp-accueil" data-k="" data-court="" data-sync="acc"><header class="une"><h1 tabindex="-1">{}</h1>{}{}</header>"#,
         // « y a-t-il » reste sur une ligne.

@@ -379,7 +379,7 @@ pub fn template(name: &str, doc: &Value) -> Option<Value> {
         "fiche" => json!({
             "format": "express",
             "version": 1,
-            "header": { "title": "Titre du chapitre", "titleAr": "", "subtitle": "Révision express", "subtitleAr": "مراجعة سريعة" },
+            "header": { "title": "Titre du chapitre", "titleAr": "", "subtitle": "", "subtitleAr": "" },
             "accueil": { "intro": ["Pourquoi ce chapitre compte, en deux phrases."] },
             "lexique": [],
             "consignes": {},

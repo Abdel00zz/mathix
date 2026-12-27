@@ -26,7 +26,7 @@ function texHTML(tex, display = false) {
   if (host.tex) return host.tex(tex, display);
   if (!window.katex) return null;
   try {
-    return window.katex.renderToString(tex, { displayMode: display, throwOnError: false, strict: false, trust: true });
+    return window.katex.renderToString(tex, { displayMode: display, output: 'htmlAndMathml', throwOnError: false, strict: false, trust: true });
   } catch {
     return null;
   }
@@ -154,7 +154,7 @@ function chargerConsignes(url) {
 }
 
 /* Ouverture d'une fiche : attente maximale des fichiers, puis des dessins (ms). */
-const POLICES = ['16px KaTeX_Main', 'italic 16px KaTeX_Math', '16px KaTeX_Size1', '16px KaTeX_Size2', '16px "Latin Modern"', '16px Marcellus'];
+const POLICES = ['16px KaTeX_Main', 'italic 16px KaTeX_Math', '16px KaTeX_Size1', '16px KaTeX_Size2', '16px "Latin Modern"', '16px Fraunces', '700 16px "Cormorant Garamond"'];
 const IMAGES_MAX = 1500, CHARGE_MAX = 6000, DESSIN_MAX = 900;
 const delai = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 

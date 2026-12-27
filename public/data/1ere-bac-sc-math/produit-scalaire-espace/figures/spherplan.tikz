@@ -1,16 +1,28 @@
-%! vue -3.3:3.4 -3.5:2.9
+%! vue -3.3:3.4 -3.92:2.48
 %! description {Une sphère et un plan qui descend : il la coupe suivant un cercle, puis la touche en un point, puis la quitte}
 %! calcule r = sqrt(max(0,4-\d*\d))
-% etape {Le plan passe près du centre : il coupe la sphère en un grand \bleu{cercle}.} : d=.5 | m=1 0.7s
+% etape {Le plan passe près du centre : il coupe la sphère en un grand \orange{cercle}.} : d=.5 | m=1 0.7s
 % etape {Le plan s’éloigne du centre : le cercle \bleu{rétrécit}.} : d=1.6 2s
-% etape {$d=R$ : il ne reste qu’un \orange{point}. Le plan est tangent.} : d=2 1.2s
+% etape {$d=R$ : il ne reste qu’un \bleu{point}. Le plan est tangent.} : d=2 1.2s
 % bilan {$d>R$ : plus rien. On compare toujours $d$ et $R$.} : d=2.7 1.2s
-\begin{scope}[3d view={24}{16}]
-\draw[gray,fill=gray!10] (-2.7,-2.1,-\d) -- (2.7,-2.1,-\d) -- (2.7,2.1,-\d) -- (-2.7,2.1,-\d) -- cycle;
-\pgfmathtruncatemacro{\k}{\d<1.985} \pgfmathtruncatemacro{\q}{\d<2.02}
-\ifnum\k=1 \filldraw[fill=blue!26,draw=blue,very thick] plot[domain=0:360,samples=60] ({\r*cos(\x)},{\r*sin(\x)},-\d) -- cycle; \draw[blue,thick] (0,0,-\d) -- (\r,0,-\d);\fi
-\draw[orange,very thick,trace=\m] (0,0,0) -- (0,0,-\d); \fill (0,0,0) circle (2.8pt);
-\ifnum\q=1 \fill[orange] (0,0,-\d) circle (3.2pt);\fi
-\node[above=2pt] at (0,0,0) {$\Omega$}; \node[orange,left=2pt,opacity=\m] at (0,0,{-\d/2}) {$d$};
-\end{scope}
-\draw[thick] (0,0) circle (2);
+%! calcule y = -\d*cos(18)
+%! calcule k = \d<2
+%! calcule b = \r*sin(18)
+%! calcule w = acos(min(1,\d*tan(18)/max(.001,\r)))
+\shade[ball color=gray!7!white,outer color=blue!9] (0,0) circle (2);
+\draw[gray!55,thin,dash pattern=on 3pt off 2pt,domain=0:180,samples=48] plot ({2*cos(\x)},{.618*sin(\x)});
+\draw[gray!55,thin,domain=180:360,samples=48] plot ({2*cos(\x)},{.618*sin(\x)});
+\shadedraw[draw=gray!60,top color=blue!6,bottom color=cyan!14,fill opacity=.68,thin] (-3.03,{\y-.26}) -- (-1.5,{\y+1.02}) -- (3.03,{\y+.26}) -- (1.5,{\y-1.02}) -- cycle;
+\draw[black,line width=1.15pt] (0,0) circle (2);
+\ifnum\k=1
+  \fill[orange,opacity=.055] (0,\y) ellipse (\r and \b);
+  \draw[orange,thick,dash pattern=on 4pt off 3pt,domain={-90+\w}:{270-\w},samples=72] plot ({\r*cos(\x)},{\y+\b*sin(\x)});
+  \draw[orange,line width=1.35pt,domain={270-\w}:{270+\w},samples=56] plot ({\r*cos(\x)},{\y+\b*sin(\x)});
+  \draw[orange,thick] (0,\y) -- (\r,\y);
+\fi
+\draw[blue,line width=1.25pt,trace=\m] (0,0) -- (0,\y);
+\fill (0,0) circle (2pt) (0,\y) circle (2pt);
+\node[above left=1pt] at (0,0) {$\Omega$};
+\node[blue,left=2pt,opacity=\m] at (0,{.5*\y}) {$d$};
+\node at (-2.21,1.1) {$(S)$};
+\node at (2.33,{\y+.16}) {\small $(P)$};

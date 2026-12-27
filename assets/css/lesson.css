@@ -1,155 +1,310 @@
 /* ============================================================================
-   lesson.css — Finition éditoriale Cahier Seyès + Architecture Mathix
-   - 3 polices / 3 rôles (Newsreader · Plus Jakarta Sans · Caveat) + 4 encres Seyès
-   - Bureau bleu-gris + feuilles Seyès séparées (.ls-zone) avec marge rouge
-   - Positionnements conservés : hero/questions/encadrés/attention centrés,
-     A./B./C. en ligne, pilule « Résolvons l’exercice » à droite
-   - Styles des box conservés : 5 palettes pastel dynamiques à badge centré,
-     Preuve monochrome noir/blanc sans arrondi, intros libres sans cadre
-   - Formules mathématiques −10 % uniformes sur toute la vue Révision
+   lesson.css — Système éditorial Indigo 2026 pour la vue Révision classique (#les)
+   - Voix typographique unifiée : Fraunces (titres) · Latin Modern / KaTeX_Main
+     (prose de cours) · Optima / Belleza (intitulés d'application) · Figtree (UI)
+   - Rapport optique unique KaTeX 0,955em calé sur la prose (zéro double échelle)
+   - Contraste géométrique : cadres de formules & théorèmes à angles vifs (0 px)
+     vs cartes d'application aux angles doux (18 px)
+   - Alignement optique sur les relations (.measure > .axis) avec repli mobile
+   - Lacunes réservant la largeur exacte de la réponse (0 px de décalage) + états
+     de choix multiples (.is-asking, .is-found, .is-given)
+   - Préservation intégrale des fonctionnalités Mathix : titres bilingues (.lh.has-ar),
+     fiche « Pourquoi cette section ? » repliable (.why-card), correction guidée
+     étape par étape (.app-guide), remarques/alertes dépliables en ligne, mode Focus,
+     Cadre Référentiel, Lexique, Seyès optionnel, WCAG 2.2 & impression A4
    ============================================================================ */
 
-@supports (interpolate-size: allow-keywords) {
-  #les details { interpolate-size: allow-keywords; }
-  #les details::details-content {
-    transition: opacity 220ms var(--ease-spring), content-visibility 220ms;
-    transition-behavior: allow-discrete;
-    opacity: 0;
-  }
-  #les details[open]::details-content { opacity: 1; }
-}
-
-/* ── Toile de fond éditoriale Papier & Sauge (clair & foncé) ── */
-body[data-v="les"] {
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(ellipse 78% 54% at 10% 4%, var(--bg-glow-1) 0%, transparent 62%),
-    radial-gradient(ellipse 68% 54% at 90% 14%, var(--bg-glow-2) 0%, transparent 60%),
-    radial-gradient(ellipse 64% 50% at 48% 98%, var(--bg-glow-3) 0%, transparent 64%);
-  background-attachment: fixed;
-  color: var(--ink);
-}
-body:is([data-v="les"], [data-v="exo"], [data-v="exo-list"]) .rp { height: 2.5px; }
-body[data-v="les"] :focus-visible:not([tabindex="-1"]) { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-body[data-v="les"] [tabindex="-1"]:focus { outline: 0; }
-:root:not([data-palette]) body[data-v="les"],
-:root[data-palette="quizlet"] body[data-v="les"] {
-  --bg: light-dark(#f6f2eb, oklch(0.155 0.015 75));
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(ellipse 74% 44% at 50% -6%, light-dark(#fffdf9, oklch(0.24 0.02 75 / 0.35)) 0%, transparent 72%);
-  background-attachment: fixed;
-}
-@media print {
-  body:is([data-v="les"], [data-v="learn"]) { background: #ffffff !important; background-image: none !important; }
-  #les.page-main--lesson,
-  #les .ls-zone {
-    background: #ffffff !important;
-    background-image: none !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    content-visibility: visible !important;
-  }
-}
-
-/* ── Conteneur principal de la fiche (Tokens dynamiques Confort aux Yeux) ── */
+/* ── Jetons Indigo 2026 (clair & sombre via light-dark(), indépendants de data-palette) ── */
+body:is([data-v="les"], [data-v="revision"]),
 #les.page-main--lesson,
 body[data-v="les"] #focus-dlg {
-  --display: "Newsreader", Georgia, serif;
-  --serif: "Newsreader", Georgia, serif;
-  --f-classic: var(--display);
-  --qst-font: "Newsreader", Georgia, serif;
-  --sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --hand: "Caveat", "Segoe Print", cursive;
+  --les-paper: light-dark(#f6f8fc, #12141e);
+  --les-surface: light-dark(#ffffff, #191c2a);
+  --les-recessed: light-dark(#eef1f9, #151824);
+  --les-ink: light-dark(#191b22, #eef0f8);
+  --les-text: light-dark(#252831, #dce0ec);
+  --les-quiet: light-dark(#555961, #a4aac0);
+  --les-muted: light-dark(#555968, #a4aac0);
+  --les-violet: light-dark(#302dab, #b8bdff);
+  --les-violet-hover: light-dark(#16147c, #d4d7ff);
+  --les-on-violet: light-dark(#ffffff, #12141e);
+  --les-tint: light-dark(#e9ecfc, rgba(184, 189, 255, 0.16));
+  --les-tint-hover: light-dark(#dce2fb, rgba(184, 189, 255, 0.26));
+  --les-filet: light-dark(#888ba4, #6c7394);
+  --les-edge: light-dark(#e3e6ed, #2a2e42);
+  --les-stroke: light-dark(#dfe2ed, #31364d);
+  --les-grid: light-dark(rgba(48, 45, 171, 0.065), rgba(184, 189, 255, 0.075));
+  --les-hl: light-dark(#f8f5cf, rgba(248, 245, 207, 0.2));
+  --les-warn-ink: light-dark(#7c2d12, #fdba74);
+  --les-warn-bg: light-dark(#fdfaf0, rgba(245, 158, 11, 0.1));
+  --les-warn-edge: light-dark(#c6912c, rgba(245, 158, 11, 0.42));
+  --les-ok-ink: light-dark(#0f7a57, #6ee7b7);
+  --les-ok-bg: light-dark(rgba(15, 122, 87, 0.1), rgba(110, 231, 183, 0.14));
+  --les-given-ink: light-dark(#8a4b08, #fcd34d);
+  --les-given-bg: light-dark(rgba(217, 119, 6, 0.12), rgba(252, 211, 77, 0.14));
 
-  --u: clamp(1.34rem, 1.2rem + 0.35vw, 1.62rem);
-  --sy-desk: var(--bg);
-  --sy-sheet: var(--surface);
-  --sy-recessed: var(--surface-recessed);
-  --sy-grid: var(--rule);
-  --sy-blue: var(--accent);
-  --sy-blue-bg: var(--accent-soft);
-  --sy-red: var(--err);
-  --sy-gold: var(--gold, var(--am));
-  --sy-hl: light-dark(#f4d97e, rgba(239, 182, 92, 0.34));
-  --sy-hl-soft: light-dark(#faf0cc, rgba(239, 182, 92, 0.14));
-  --sy-on: var(--on-accent);
+  --les-tit: "Fraunces", Georgia, serif;
+  --les-monument: "Cormorant Garamond", "Newsreader", Georgia, serif;
+  --les-roman: "Latin Modern", "KaTeX_Main", "Newsreader", Georgia, serif;
+  --les-sans: "Figtree", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --les-label: Optima, "Belleza", "Figtree", sans-serif;
 
-  --math-scale: 0.96;
-  --les-katex-size: clamp(1.06rem, 0.96rem + 0.25vw, 1.18rem);
+  /* Échelle typographique fluide (rapport max/min ≤ 1,55 ≤ 2,5 : WCAG 1.4.4 zoom 200 %)
+     Colonne PC élargie (+15 % : 50,6 rem) ; maths calées optiquement sur leur contexte :
+     1,00em en ligne (même hauteur d'x que Latin Modern), 1,07em en display, 1,08em dans l'UI sans-serif. */
+  --les-body: clamp(1.05rem, 0.97rem + 0.36vw, 1.18rem);
+  --les-math-inline: 1em;
+  --les-math-display: 1.07em;
+  --les-math-boxed: 1.08em;
+  --les-math-heading: 0.96em;
+  --les-math-ui: 1.08em;
+  --les-math: var(--les-math-inline);
+  --les-measure: 50.6rem;
+  --les-u: clamp(1.34rem, 1.2rem + 0.35vw, 1.62rem);
+
+  /* Rythme d'aération fluide (4 paliers : intra-bloc, inter-blocs, rupture, section) */
+  --les-sp-1: clamp(0.95rem, 0.8rem + 0.5vw, 1.25rem);
+  --les-sp-2: clamp(1.65rem, 1.25rem + 1.2vw, 2.25rem);
+  --les-sp-3: clamp(2.65rem, 1.9rem + 2.2vw, 3.75rem);
+  --les-sp-4: clamp(3.6rem, 2.5rem + 3.2vw, 5.2rem);
+
+  /* Compatibilité avec les composants partagés (tableaux, lexique, dialogues, blank-pop) */
+  --sy-sheet: var(--les-surface);
+  --sy-desk: var(--les-paper);
+  --sy-blue: var(--les-violet);
+  --sy-blue-bg: var(--les-tint);
+  --sheet-bg: var(--les-surface);
+  --math-scale: 1;
 }
-#les.page-main--lesson {
-  position: relative;
-  width: 100%;
-  max-width: min(100%, var(--lesson-max, 880px));
-  min-height: 100dvh;
-  margin: 0 auto;
-  padding: 0 clamp(14px, 3vw, 32px) calc(84px * var(--space-y, 1));
-  background: transparent;
-  overflow-x: clip;
-  font-family: var(--sans);
-  color: var(--ink);
-  -webkit-font-smoothing: antialiased;
-}
-#les table.art-table .katex { font-size: 1.05em; }
-#les .tkz-tab .katex { font-size: 0.97em; }
-#les .tkz-tab .tkz-row--sign .tkz-i--sign .katex { font-size: 1.06em; }
 
-/* Code 4 encres Seyès sur les micro-éléments (surligneur effilé, résultats vert stylo, puces bleu stylo) */
-#les .math-highlight {
-  padding: 0 0.28em;
-  margin: 0 -0.06em;
-  border-radius: 0.9em 0.25em 0.8em 0.3em;
-  background: linear-gradient(100deg, transparent 0, var(--sy-hl) 4%, var(--sy-hl) 96%, transparent 100%) 0 85%/100% 58% no-repeat;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+/* Repli léger pour les navigateurs sans light-dark() */
+@supports not (color: light-dark(white, black)) {
+  body:is([data-v="les"], [data-v="revision"]),
+  #les.page-main--lesson,
+  body[data-v="les"] #focus-dlg {
+    --les-paper: #f6f8fc;
+    --les-surface: #ffffff;
+    --les-recessed: #eef1f9;
+    --les-ink: #191b22;
+    --les-text: #252831;
+    --les-quiet: #555961;
+    --les-muted: #555968;
+    --les-violet: #302dab;
+    --les-violet-hover: #16147c;
+    --les-on-violet: #ffffff;
+    --les-tint: #e9ecfc;
+    --les-tint-hover: #dce2fb;
+    --les-filet: #888ba4;
+    --les-edge: #e3e6ed;
+    --les-stroke: #dfe2ed;
+    --les-grid: rgba(48, 45, 171, 0.065);
+    --les-hl: #f8f5cf;
+    --les-warn-ink: #7c2d12;
+    --les-warn-bg: #fdfaf0;
+    --les-warn-edge: #c6912c;
+    --les-ok-ink: #0f7a57;
+    --les-ok-bg: rgba(15, 122, 87, 0.1);
+    --les-given-ink: #8a4b08;
+    --les-given-bg: rgba(217, 119, 6, 0.12);
+  }
+  :root[data-theme="dark"] :is(body:is([data-v="les"], [data-v="revision"]), #les.page-main--lesson, body[data-v="les"] #focus-dlg) {
+    --les-paper: #12141e;
+    --les-surface: #191c2a;
+    --les-recessed: #151824;
+    --les-ink: #eef0f8;
+    --les-text: #dce0ec;
+    --les-quiet: #a4aac0;
+    --les-muted: #a4aac0;
+    --les-violet: #b8bdff;
+    --les-violet-hover: #d4d7ff;
+    --les-on-violet: #12141e;
+    --les-tint: rgba(184, 189, 255, 0.16);
+    --les-tint-hover: rgba(184, 189, 255, 0.26);
+    --les-filet: #6c7394;
+    --les-edge: #2a2e42;
+    --les-stroke: #31364d;
+    --les-grid: rgba(184, 189, 255, 0.075);
+    --les-hl: rgba(248, 245, 207, 0.2);
+    --les-warn-ink: #fdba74;
+    --les-warn-bg: rgba(245, 158, 11, 0.1);
+    --les-warn-edge: rgba(245, 158, 11, 0.42);
+    --les-ok-ink: #6ee7b7;
+    --les-ok-bg: rgba(110, 231, 183, 0.14);
+    --les-given-ink: #fcd34d;
+    --les-given-bg: rgba(252, 211, 77, 0.14);
+  }
+}
+
+/* ── Toile de fond calme : Papier Indigo sans relief topographique ni grain ── */
+body:is([data-v="les"], [data-v="revision"]) {
+  background-color: var(--les-paper);
+  background-image: none;
+  color: var(--les-text);
+  scroll-padding-block-start: calc(4.25rem + env(safe-area-inset-top, 0px));
+}
+body:is([data-v="les"], [data-v="revision"])::before {
+  display: none !important;
+}
+body:is([data-v="les"], [data-v="revision"]) :is(.sheet, .paint, .mx-mosque-frame) {
+  display: none !important;
+}
+body:is([data-v="les"], [data-v="exo"], [data-v="exo-list"], [data-v="quiz"]) .rp {
+  height: 2.5px;
+}
+body[data-v="les"] :focus-visible:not([tabindex="-1"]),
+body[data-v="revision"] :focus-visible:not([tabindex="-1"]) {
+  outline: 2px solid var(--les-violet);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+body[data-v="les"] [tabindex="-1"]:focus,
+body[data-v="revision"] [tabindex="-1"]:focus {
+  outline: 0;
+}
+body[data-v="learn"] {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 74% 52% at 12% 8%, var(--bg-glow-1) 0%, transparent 60%),
+    radial-gradient(ellipse 62% 48% at 88% 82%, var(--bg-glow-2) 0%, transparent 62%);
+  background-attachment: fixed;
+}
+
+/* ── Mode Focus (#focus-dlg) harmonisé Indigo ───────────────────────────── */
+body[data-v="les"] #focus-dlg {
+  background: var(--les-surface);
+  color: var(--les-text);
+  border: 1px solid var(--les-stroke);
+  border-radius: 16px;
 }
 body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
-  border-color: color-mix(in srgb, var(--sy-hl) 85%, var(--sy-gold));
-  background: var(--sy-hl-soft);
-  color: var(--sy-red);
-}
-#les :is(.result-box, .math-result, .is-boxed-formula),
-#les :is(.math-boxed, .math-boxed-pill) {
-  border: 1.5px solid color-mix(in srgb, var(--ink) 78%, transparent);
-  border-radius: 6px;
-  background: transparent;
-  background-image: none;
-  color: var(--ink);
-  box-shadow: none;
-}
-#les .math-renderer .math-list-marker--num {
-  border-color: var(--accent-border);
-  background: var(--sy-blue-bg);
-  color: var(--sy-blue);
+  color: var(--les-warn-ink);
+  background: var(--les-warn-bg);
+  border-color: var(--les-warn-edge);
 }
 
-/* ── Barre supérieure collante monoligne ────────────────────────────────── */
-#les .top {
+/* ── Colonne de lecture Indigo (#les) ───────────────────────────────────── */
+#les.page-main--lesson {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: min(100%, calc(var(--les-measure) + clamp(2.25rem, 8.4vw, 5.5rem)));
+  min-block-size: 100dvh;
+  margin-inline: auto;
+  padding-block: 0 calc(6rem * var(--space-y, 1));
+  padding-inline: clamp(1.125rem, 4.2vw, 2.75rem);
+  background: transparent;
+  overflow-x: clip;
+  font-family: var(--les-sans);
+  color: var(--les-text);
+  -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
+}
+
+/* Uniformisation de toute la prose de cours (y compris remarques, synthèses, alertes) */
+#les .math-renderer:not(.math-inline) {
+  font: 400 var(--les-body)/1.8 var(--les-roman);
+  color: var(--les-text);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+#les .math-renderer:not(.math-inline) p {
+  margin-block: 0 1.05em;
+}
+#les .math-renderer:not(.math-inline) p:last-child {
+  margin-block-end: 0;
+}
+
+/* Calibration optique KaTeX par contexte + isolation WCAG 1.4.12 (letter/word-spacing) */
+#les .katex,
+body[data-v="les"] #focus-dlg .katex {
+  font-size: var(--les-math-inline);
+  letter-spacing: normal !important;
+  word-spacing: normal !important;
+  line-height: 1.2;
+}
+#les .math-inline-rendered .katex,
+body[data-v="les"] #focus-dlg .math-inline-rendered .katex {
+  font-size: var(--les-math-inline);
+}
+/* Formules en ligne hautes (fractions, grands opérateurs) : léger retrait pour préserver l'interligne */
+#les .math-inline-rendered:has(.mfrac, .mop) .katex {
+  font-size: 0.965em;
+}
+#les .katex-display > .katex,
+body[data-v="les"] #focus-dlg .katex-display > .katex {
+  font-size: var(--les-math-display);
+}
+#les :is(.result-box, .math-result, .is-boxed-formula) .katex-display > .katex {
+  font-size: var(--les-math-boxed);
+}
+#les .math-display-fitted .katex-display > .katex,
+body[data-v="les"] #focus-dlg .math-display-fitted .katex-display > .katex {
+  font-size: max(0.74em, calc(var(--les-math-display) * var(--fit-ratio, 0.88)));
+}
+/* Respiration généreuse autour des formules centrées */
+#les .math-renderer .math-display-shell {
+  margin-block: clamp(1.3rem, 1rem + 0.9cqi, 1.85rem);
+}
+#les .math-renderer .math-display-node .katex-display {
+  margin-block: 0;
+  padding-block: 0.42em;
+}
+/* Maths dans les surfaces UI sans-serif (Figtree) : compensent la hauteur d'x plus grande */
+#toc .katex,
+.top-meta .katex,
+.blank-pop .katex {
+  font-size: var(--les-math-ui, 1.08em);
+}
+#les table.art-table .katex { font-size: 1em; }
+#les .tkz-tab .katex { font-size: 1em; }
+#les .tkz-tab .tkz-row--sign .tkz-i--sign .katex { font-size: 1.06em; }
+
+/* Transitions progressives sur <details> */
+#les details::details-content {
+  overflow: clip;
+  contain: layout;
+}
+#les details:not([open])::details-content {
+  block-size: 0;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    #les details {
+      interpolate-size: allow-keywords;
+    }
+    #les details::details-content {
+      transition:
+        block-size 240ms var(--ease-spring),
+        opacity 200ms ease,
+        content-visibility 240ms allow-discrete;
+    }
+    #les details[open]::details-content {
+      opacity: 1;
+    }
+  }
+}
+
+/* ── Barre supérieure collante minimaliste (SPA) ────────────────────────── */
+body:is([data-v="les"], [data-v="revision"]) #les .top {
   position: sticky;
-  top: calc(env(safe-area-inset-top, 0px) + var(--cadre, 0px));
-  z-index: 12;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  height: 46px;
-  min-height: 46px;
-  margin: 0 -12px 6px;
-  padding: 0 14px;
-  border-radius: 0 0 10px 10px;
-  background: color-mix(in srgb, var(--sy-desk) 90%, transparent);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  min-block-size: 52px;
+  margin-block: 0 0.75rem;
+  margin-inline: calc(-1 * clamp(1.125rem, 4.2vw, 2.75rem));
+  padding-block: 0.35rem;
+  padding-inline: clamp(1.125rem, 4.2vw, 2.75rem);
+  background: var(--les-paper);
   border-bottom: 1px solid transparent;
-  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
 }
-#les .top.is-scrolled {
-  background: color-mix(in srgb, var(--sy-sheet) 94%, transparent);
-  border-bottom-color: var(--border);
-  box-shadow: 0 8px 24px -16px light-dark(oklch(25% 0.03 145 / 0.18), rgba(0, 0, 0, 0.58));
+body:is([data-v="les"], [data-v="revision"]) #les .top.is-scrolled {
+  background: var(--les-paper);
+  border-bottom-color: var(--les-edge);
 }
 .top-meta {
   flex: 1 1 auto;
@@ -157,40 +312,53 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 600 11px/1.2 var(--sans);
+  font: 660 0.74rem/1.3 var(--les-sans);
   letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--les-violet);
   opacity: 0;
   transform: translateY(3px);
   pointer-events: none;
   transition: opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-spring);
 }
 .top-meta .math-renderer { display: inline; font: inherit; color: inherit; }
-.top-meta .katex { text-transform: none; letter-spacing: 0; font-size: calc(1.18em * var(--math-scale, 1)); vertical-align: -0.02em; }
-#les .top.is-scrolled .top-meta { opacity: 1; transform: translateY(0); pointer-events: auto; }
-#les .top .cnt { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font: 500 12.5px/1 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
+.top-meta .katex { text-transform: none; font-size: 1.05em; vertical-align: -0.02em; }
+#les .top.is-scrolled .top-meta {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+#les .top .cnt {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font: 550 0.82rem/1 var(--les-sans);
+  color: var(--les-muted);
+  font-variant-numeric: tabular-nums;
+}
 #les #les-pct {
   font-variant-numeric: tabular-nums;
-  transition: color 260ms ease;
+  transition: color 220ms ease;
 }
 #les:is([data-stage="exploration"], [data-stage="pratique"]) #les-pct {
-  color: color-mix(in oklab, var(--ink) 78%, var(--accent));
+  color: var(--les-text);
 }
 #les[data-stage="consolide"] #les-pct {
-  color: var(--accent);
-  font-weight: 600;
+  color: var(--les-violet);
+  font-weight: 640;
 }
 #les[data-stage="maitrise"] #les-pct {
   color: var(--ok);
-  font-weight: 600;
+  font-weight: 660;
 }
 #les #rt {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   white-space: nowrap;
-  margin-inline-end: 6px;
+  margin-inline-end: 4px;
 }
 #les #rt::before {
   content: "";
@@ -198,97 +366,138 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
   height: 13px;
   flex: none;
   background: currentColor;
-  opacity: 0.78;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center/contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center/contain no-repeat;
+  opacity: 0.72;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center/contain no-repeat;
 }
-#les .top .ib { width: 34px; height: 34px; flex: none; box-shadow: none; transition: transform 160ms var(--ease-spring), background-color var(--dur-fast) ease, color var(--dur-fast) ease; }
-#les .top .ib:hover { background: var(--sy-blue-bg); color: var(--sy-blue); }
-#les .top > a.ib svg { transition: transform 160ms var(--ease-spring); }
-:root[dir="rtl"] #les .top > a.ib svg { transform: scaleX(-1); }
+#les .top .ib {
+  min-width: 40px;
+  min-height: 40px;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--les-muted);
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+#les .top .ib:hover {
+  background: var(--les-tint);
+  color: var(--les-violet);
+}
+#les .top > a.ib svg {
+  transition: transform 160ms var(--ease-spring);
+}
 @media (hover: hover) {
   #les .top > a.ib:hover svg { transform: translateX(-2px); }
-  :root[dir="rtl"] #les .top > a.ib:hover svg { transform: scaleX(-1) translateX(-2px); }
 }
-@media (hover: none) { #les .top .ib:hover:not([aria-expanded="true"]) { background: none; color: var(--muted); } }
+@media (hover: none) {
+  #les .top .ib:hover:not([aria-expanded="true"]) { background: none; color: var(--les-muted); }
+}
 
 /* ── Popovers unifiés : Sommaire (#toc) & Options (#les-menu, #exo-menu) ─ */
 :is(#les-menu, #toc, #exo-menu) {
   inset: auto;
-  top: calc(52px + env(safe-area-inset-top, 0px));
-  inset-inline-end: max(16px, calc((100vw - 880px) / 2 + 16px));
+  top: calc(54px + env(safe-area-inset-top, 0px));
+  inset-inline-end: max(16px, calc((100vw - 944px) / 2 + 16px));
   margin: 0;
   max-height: 76dvh;
   overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 8px;
-  border: 1px solid color-mix(in srgb, var(--line) 88%, var(--ink) 12%);
+  padding: 10px;
+  border: 1px solid var(--les-stroke, var(--line));
   border-radius: 14px;
-  background: light-dark(rgba(255, 255, 255, 0.98), rgba(18, 22, 38, 0.97));
-  -webkit-backdrop-filter: blur(20px) saturate(1.15);
-  backdrop-filter: blur(20px) saturate(1.15);
-  color: var(--ink);
+  background: var(--les-surface, var(--surface));
+  color: var(--les-ink, var(--ink));
   box-shadow: var(--notion-modal-shadow);
+  opacity: 0;
+  transform: translateY(-6px) scale(0.975);
   transform-origin: top right;
   transition:
     opacity 170ms var(--ease-notion),
     transform 190ms var(--ease-notion),
-    overlay 190ms,
-    display 190ms;
-  transition-behavior: allow-discrete;
+    overlay 190ms allow-discrete,
+    display 190ms allow-discrete;
 }
 #les-menu,
-#exo-menu { width: min(296px, calc(100vw - 28px)); padding: 10px; }
-#toc { width: min(320px, calc(100vw - 28px)); }
-:is(#les-menu, #toc, #exo-menu):popover-open { opacity: 1; transform: translateY(0) scale(1); }
-@starting-style {
-  :is(#les-menu, #toc, #exo-menu):popover-open { opacity: 0; transform: translateY(-6px) scale(0.975); }
+#exo-menu { width: min(296px, calc(100vw - 28px)); }
+#toc { width: min(328px, calc(100vw - 28px)); }
+:is(#les-menu, #toc, #exo-menu):popover-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
-:is(#les-menu, #toc, #exo-menu) .ctx { margin: 0 0 4px; padding: 5px 8px; font: 600 10.5px/1.2 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-#toc button {
+@starting-style {
+  :is(#les-menu, #toc, #exo-menu):popover-open {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.975);
+  }
+}
+:is(#les-menu, #toc, #exo-menu) .ctx {
+  margin: 0 0 4px;
+  padding: 5px 8px;
+  font: 690 0.72rem/1.2 var(--les-sans, var(--sans));
+  letter-spacing: 0.115em;
+  text-transform: uppercase;
+  color: var(--les-violet, var(--accent));
+}
+#toc .ib {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 8px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+#toc .ib:hover:not(:disabled) {
+  background: var(--les-tint, var(--accent-soft));
+  color: var(--les-violet, var(--accent));
+}
+#toc button[data-target] {
   position: relative;
   display: flex;
   align-items: baseline;
   gap: 10px;
   width: 100%;
   min-width: 0;
+  min-block-size: 40px;
   padding: 8px 10px;
   border: 0;
   border-radius: 8px;
   background: transparent;
   text-align: start;
-  font-size: 13.5px;
+  font: 480 0.92rem/1.35 var(--les-sans, var(--sans));
+  color: var(--les-muted, var(--muted));
   white-space: normal;
   overflow-wrap: anywhere;
   cursor: pointer;
   transition: background-color var(--dur-fast), color var(--dur-fast);
 }
-#toc button:hover { background: var(--sy-blue-bg); color: var(--sy-blue); }
-#toc button.is-active {
-  background: color-mix(in srgb, var(--sy-blue-bg) 82%, transparent);
-  color: var(--sy-blue);
-  font-weight: 600;
+#toc button[data-target]:hover {
+  background: var(--les-tint, var(--accent-soft));
+  color: var(--les-violet, var(--accent));
 }
-#toc button.is-active::before {
-  content: "";
-  position: absolute;
-  inset-block: 6px;
-  inset-inline-start: 0;
-  width: 2.5px;
-  border-radius: 999px;
-  background: var(--sy-gold);
+#toc button[data-target].is-active {
+  background: var(--les-tint, var(--accent-soft));
+  color: var(--les-violet, var(--accent));
+  font-weight: 660;
 }
 #toc b {
-  font: 700 1.12em/1 var(--f-classic);
+  font: 700 1.08rem/1 var(--les-monument, var(--serif));
   font-style: normal;
-  letter-spacing: 0.02em;
-  color: var(--sy-gold);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+  color: var(--les-violet, var(--accent));
+  min-width: 1.55rem;
   flex: none;
 }
 
-/* En-tête + sélecteur segmenté 3 modes Clair / Sombre / Auto (#les-menu) */
+/* Sélecteur de thème et contrôles du menu (#les-menu) */
 .les-menu__head {
   display: flex;
   align-items: center;
@@ -298,12 +507,11 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
 }
 .les-menu__head .ctx { margin: 0; padding: 2px 6px; }
 .les-menu__state {
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
-  background: var(--sy-blue-bg);
-  color: var(--sy-blue);
-  font: 600 10.5px/1.2 var(--sans);
-  letter-spacing: 0.03em;
+  background: var(--les-tint, var(--accent-soft));
+  color: var(--les-violet, var(--accent));
+  font: 600 0.72rem/1.3 var(--les-sans, var(--sans));
   white-space: nowrap;
 }
 .les-theme-seg {
@@ -313,23 +521,25 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
   padding: 3px;
   margin: 0 2px 8px;
   border-radius: 10px;
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  border: 1px solid var(--les-edge, var(--border));
+  background: var(--les-paper, var(--bg));
 }
 .les-theme-seg::before {
   content: "";
   position: absolute;
   top: 3px;
   bottom: 3px;
-  left: 3px;
+  inset-inline-start: 3px;
   width: calc((100% - 6px) / 3);
   border-radius: 7px;
-  background: var(--sy-sheet);
-  border: 1px solid var(--accent-border);
-  box-shadow: 0 2px 8px -3px light-dark(rgba(72, 54, 30, 0.16), rgba(0, 0, 0, 0.55));
+  background: var(--les-surface, var(--surface));
+  border: 1px solid var(--les-stroke, var(--accent-border));
   transform: translateX(calc(var(--seg-idx, 2) * 100%));
-  transition: transform 240ms var(--ease-spring);
+  transition: transform 220ms var(--ease-spring);
   pointer-events: none;
+}
+:root[dir="rtl"] .les-theme-seg::before {
+  transform: translateX(calc(var(--seg-idx, 2) * -100%));
 }
 .les-theme-opt {
   position: relative;
@@ -338,22 +548,19 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 30px;
-  padding: 0 6px;
+  min-block-size: 34px;
+  padding: 4px 6px;
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: var(--muted);
-  font: 600 11.5px/1 var(--sans);
+  color: var(--les-muted, var(--muted));
+  font: 600 0.78rem/1.1 var(--les-sans, var(--sans));
   cursor: pointer;
   transition: color var(--dur-fast) ease;
 }
-.les-theme-opt svg { flex: none; transition: transform 200ms var(--ease-spring); }
-.les-theme-opt:hover { color: var(--ink); }
-.les-theme-opt.is-active { color: var(--sy-blue); }
-.les-theme-opt.is-active svg { transform: scale(1.08); }
+.les-theme-opt:hover { color: var(--les-ink, var(--ink)); }
+.les-theme-opt.is-active { color: var(--les-violet, var(--accent)); }
 
-/* Ligne interrupteur Papier Seyès / Mode sobre */
 .les-menu__row {
   display: flex;
   align-items: center;
@@ -367,19 +574,19 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
   align-items: center;
   gap: 9px;
   min-width: 0;
-  color: var(--muted);
+  color: var(--les-muted, var(--muted));
 }
 .les-menu__row-txt { display: flex; flex-direction: column; gap: 1px; }
-.les-menu__hint { font: 400 11px/1.2 var(--sans); color: var(--muted); }
+.les-menu__hint { font: 400 0.72rem/1.25 var(--les-sans, var(--sans)); color: var(--les-muted, var(--muted)); }
 .les-switch {
   position: relative;
   flex: none;
-  width: 36px;
-  height: 20px;
+  width: 38px;
+  height: 22px;
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--les-stroke, var(--border));
   border-radius: 999px;
-  background: color-mix(in srgb, var(--line) 85%, transparent);
+  background: var(--les-recessed, var(--line));
   cursor: pointer;
   transition: background-color 180ms ease, border-color 180ms ease;
 }
@@ -388,1207 +595,1232 @@ body[data-v="les"] #focus-dlg .focus-dlg__head[data-k="a"] .focus-dlg__badge {
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: var(--surface-elevated);
-  box-shadow: 0 1px 3px light-dark(oklch(25% 0.03 145 / 0.24), rgba(0, 0, 0, 0.5));
+  background: var(--les-surface, #ffffff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   transition: transform 200ms var(--ease-spring);
 }
 .les-switch[aria-checked="true"] {
-  background: var(--sy-blue);
-  border-color: var(--sy-blue);
+  background: var(--les-violet, var(--accent));
+  border-color: var(--les-violet, var(--accent));
 }
 .les-switch[aria-checked="true"]::after { transform: translateX(16px); }
 
-.les-menu__zoom { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; }
-.les-menu__lbl { font: 500 13px/1.2 var(--sans); color: var(--ink); }
-.les-menu__stepper { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--ink) 2.5%, var(--surface)); }
-.les-menu__stepper button { height: 26px; border: 0; background: transparent; color: var(--ink); font: 600 12px/1 var(--sans); cursor: pointer; transition: background-color var(--dur-fast), color var(--dur-fast); }
+.les-menu__zoom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+}
+.les-menu__lbl { font: 550 0.84rem/1.25 var(--les-sans, var(--sans)); color: var(--les-ink, var(--ink)); }
+.les-menu__stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid var(--les-stroke, var(--line));
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--les-paper, var(--surface));
+}
+.les-menu__stepper button {
+  min-block-size: 30px;
+  border: 0;
+  background: transparent;
+  color: var(--les-ink, var(--ink));
+  font: 600 0.78rem/1 var(--les-sans, var(--sans));
+  cursor: pointer;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
 .les-menu__stepper #btn-zoom-out,
 .les-menu__stepper #btn-zoom-in,
 .les-menu__stepper #exo-zoom-out,
-.les-menu__stepper #exo-zoom-in { width: 30px; }
-.les-menu__stepper button:hover { background: var(--sy-blue-bg); color: var(--sy-blue); }
+.les-menu__stepper #exo-zoom-in { width: 32px; }
+.les-menu__stepper button:hover {
+  background: var(--les-tint, var(--accent-soft));
+  color: var(--les-violet, var(--accent));
+}
 #les-zoom-val,
-#exo-zoom-val { min-width: 42px; padding: 0 4px; text-align: center; font: 600 11.5px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--muted); }
-.les-menu__sep { height: 1px; margin: 6px 4px; border: 0; background: color-mix(in srgb, var(--line) 80%, transparent); }
+#exo-zoom-val {
+  min-width: 42px;
+  padding: 0 4px;
+  text-align: center;
+  font: 600 0.76rem/1 var(--les-sans, var(--sans));
+  font-variant-numeric: tabular-nums;
+  color: var(--les-muted, var(--muted));
+}
+.les-menu__sep {
+  height: 1px;
+  margin: 6px 4px;
+  border: 0;
+  background: var(--les-edge, var(--line));
+}
 .les-menu__item {
   display: flex;
   align-items: center;
   gap: 9px;
   width: 100%;
+  min-block-size: 40px;
   padding: 8px 10px;
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: var(--ink);
-  font: 500 13px/1.3 var(--sans);
+  color: var(--les-ink, var(--ink));
+  font: 550 0.85rem/1.3 var(--les-sans, var(--sans));
   text-align: start;
   cursor: pointer;
-  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, transform 120ms var(--ease-notion);
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
-.les-menu__item svg { flex: none; color: var(--muted); transition: color var(--dur-fast) ease, transform 160ms var(--ease-notion); }
-.les-menu__item:hover { background: var(--sy-blue-bg); color: var(--sy-blue); }
-.les-menu__item:hover svg { color: var(--sy-blue); transform: scale(1.06); }
-.les-menu__item:active { transform: scale(0.985); }
+.les-menu__item svg { flex: none; color: var(--les-muted, var(--muted)); transition: color var(--dur-fast) ease; }
+.les-menu__item:hover {
+  background: var(--les-tint, var(--accent-soft));
+  color: var(--les-violet, var(--accent));
+}
+.les-menu__item:hover svg { color: var(--les-violet, var(--accent)); }
+.les-menu__badge {
+  margin-inline-start: auto;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--les-tint, var(--accent-soft));
+  color: var(--les-violet, var(--accent));
+  font: 600 0.72rem/1.2 var(--les-sans, var(--sans));
+  font-variant-numeric: tabular-nums;
+}
+.les-menu__badge:empty { display: none; }
 
-/* ── Hero éditorial classique restauré (« Fiche » rouge profond, Marcellus) ─ */
-#les .revision-hero { margin: 24px 0 38px; text-align: center; }
+/* ── En-tête de leçon (Ch. 02 & 04 : surtitre Figtree + titre Fraunces) ──── */
+#les .revision-hero {
+  container: les-cours / inline-size;
+  margin-block: clamp(2rem, 4.5vw, 3.75rem) clamp(2rem, 4vw, 3.25rem);
+  text-align: center;
+}
+#les .revision-eyebrow {
+  margin: 0 0 0.85rem;
+  font: 690 0.74rem/1.35 var(--les-sans);
+  letter-spacing: 0.125em;
+  text-transform: uppercase;
+  color: var(--les-violet);
+  text-box: trim-both cap alphabetic;
+}
 #les .revision-hero-title {
   margin: 0 auto;
-  max-width: 680px;
-  font: 700 clamp(1.65rem, 3.6vw, 2.2rem)/1.16 var(--f-classic);
-  font-style: normal;
-  letter-spacing: -0.02em;
-  color: var(--ink);
+  max-inline-size: 19ch;
+  font: 460 clamp(2rem, 1.35rem + 2.6vw, 3.05rem)/1.12 var(--les-tit);
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.036em;
+  color: var(--les-ink);
   text-wrap: balance;
 }
-#les .revision-hero-word { font-style: normal; font-weight: 700; color: light-dark(#991b1b, #f87171); }
-#les .revision-hero-rest { font-style: normal; font-weight: 700; color: var(--ink); }
+#les .revision-hero-title .katex {
+  font-size: var(--les-math-heading);
+}
+#les .revision-hero-title :is(em, i),
+#les .revision-hero-word {
+  font-style: italic;
+  font-weight: 425;
+  color: var(--les-violet);
+}
+#les .revision-hero-rest {
+  font-weight: 460;
+  color: var(--les-ink);
+}
+#les .revision-subtitle {
+  margin: 1rem auto 0;
+  max-inline-size: 56ch;
+  font: 400 clamp(0.98rem, 0.91rem + 0.28vw, 1.1rem)/1.65 var(--les-roman);
+  color: var(--les-muted);
+  text-wrap: balance;
+}
 
-/* ── Zone d'introduction d'ouverture (libre, sans cadre, Inter) ─────────── */
-#les .ls-intro-zone { margin: 0 0 2.25rem; scroll-margin-top: 64px; }
-#les .blk[data-t="intro"] {
-  margin: 0;
-  padding: 0 clamp(4px, 1vw, 10px);
+/* ── Ouverture & prose continue (Ch. 04 : sans cadre, colonne lisible) ──── */
+#les .ls-intro-zone {
+  container: les-cours / inline-size;
+  margin-block: 0 var(--les-sp-3);
+  scroll-margin-block-start: calc(4.5rem + env(safe-area-inset-top, 0px));
+}
+#les .blk[data-t="intro"],
+#les .blk[data-t="text"] {
+  position: relative;
+  inline-size: 100%;
+  margin-block: 0 var(--les-sp-2);
+  padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  font: 400 0.985rem/1.72 var(--font-inter);
-  letter-spacing: -0.008em;
-  color: var(--ink);
+  font: 400 var(--les-body)/1.8 var(--les-roman);
+  color: var(--les-text);
 }
-/* Portrait de savant en tirage Polaroïd scotché (position droite conservée) */
-#les .blk[data-t="intro"] .media-fig {
-  position: relative;
-  overflow: visible;
-  padding: 0.42rem 0.42rem 0.52rem;
-  background: var(--sy-sheet);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  box-shadow: 0 14px 28px -16px light-dark(oklch(25% 0.03 145 / 0.26), rgba(0, 0, 0, 0.65));
-  transform: rotate(1.8deg);
-  transition: transform 240ms var(--ease-spring), box-shadow 240ms ease;
+#les .blk[data-t="text"] + .blk[data-t="text"] {
+  margin-block-start: var(--les-sp-1);
 }
-#les .blk[data-t="intro"] .media-fig::before {
-  content: "";
-  position: absolute;
-  top: -0.58rem;
-  left: 50%;
-  z-index: 2;
-  width: 3.8rem;
-  height: 1.1rem;
-  transform: translateX(-50%) rotate(-3.5deg);
-  opacity: 0.9;
-  background:
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0 5px, transparent 5px 10px),
-    var(--sy-hl);
-  clip-path: polygon(0 0, 100% 0, 96% 30%, 100% 62%, 96% 100%, 0 100%, 4% 62%, 0 30%);
-  pointer-events: none;
+#les .blk:is([data-t="intro"], [data-t="text"]) > .bx {
+  margin: 0;
 }
-#les .blk[data-t="intro"] .media-fig:hover {
-  transform: rotate(0deg) translateY(-2px);
-  box-shadow: 0 18px 34px -16px light-dark(oklch(25% 0.03 145 / 0.34), rgba(0, 0, 0, 0.72));
+#les .blk:is([data-t="intro"], [data-t="text"]) .math-renderer {
+  font: inherit;
+  color: inherit;
+  text-wrap: pretty;
 }
-#les .blk[data-t="intro"] .media-fig__img { border-radius: 2px; }
-#les .blk[data-t="intro"] .media-fig__cap {
-  margin-top: 0.42rem;
-  text-align: center;
-  font: 600 1.08rem/1.15 var(--hand);
-  color: var(--ink);
+#les .blk:is([data-t="intro"], [data-t="text"]) .math-renderer :is(strong, b, .math-defi) {
+  color: var(--les-ink);
+  font-weight: 700;
 }
-#les .blk:is([data-t="intro"], [data-t="text"]) > .bx { margin-top: 0; }
-#les .blk[data-t="intro"] .math-renderer { font: inherit; color: inherit; }
+#les .blk:is([data-t="intro"], [data-t="text"]) .math-renderer :is(em, i) {
+  color: var(--les-ink);
+}
 #les .ru {
   font-family: inherit;
-  font-size: inherit;
-  font-weight: 500;
-  line-height: inherit;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--ink);
-  padding: 0 0.28em;
-  margin: 0 -0.06em;
-  border-radius: 0.9em 0.25em 0.8em 0.3em;
-  background: linear-gradient(100deg, transparent 0, var(--sy-hl) 4%, var(--sy-hl) 96%, transparent 100%) 0 85%/100% 58% no-repeat;
+  font-weight: 600;
+  color: var(--les-ink);
+  padding: 0 0.16em;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--les-violet) 48%, transparent);
+  background: var(--les-tint);
+  border-radius: 3px;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
-#les .math-defi { font-family: inherit; font-weight: 600; color: var(--ink); }
-#les .math-savant { font: 600 1em var(--font-inter); font-style: normal; color: var(--sy-red); }
+#les .math-defi {
+  font-family: inherit;
+  font-weight: 700;
+  color: var(--les-ink);
+}
+#les .math-savant {
+  font-family: var(--les-roman);
+  font-variant-caps: small-caps;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--les-ink);
+}
+#les .math-highlight {
+  padding: 0.04em 0.24em;
+  border-radius: 3px;
+  background: var(--les-hl);
+  color: var(--les-ink);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+/* Portrait / illustration en ouverture : sobre, droit, sans ruban ni rotation */
+#les .blk[data-t="intro"] .media-fig {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+}
+#les .blk[data-t="intro"] .media-fig__frame {
+  border-radius: 10px;
+  border: 1px solid var(--les-edge);
+  background: var(--les-surface);
+}
+#les .blk[data-t="intro"] .media-fig__cap {
+  margin-top: 0.45em;
+  text-align: center;
+  font: italic 0.84rem/1.45 var(--les-roman);
+  color: var(--les-muted);
+}
 
-/* ── Zones / Feuilles Seyès épurées (sans ligne rouge verticale · adaptatives) ── */
+/* ── Sections de cours (.ls-zone) : flux éditorial calme sur Papier Indigo ── */
 #les .ls-zone {
   position: relative;
-  container-type: inline-size;
-  container-name: les-sheet;
-  --les-px: clamp(1.15rem, 3.8cqi, 2.35rem);
-  background-color: var(--sy-sheet);
-  background-image:
-    linear-gradient(90deg, var(--sy-grid) 1px, transparent 1px),
-    linear-gradient(var(--sy-grid) 1px, transparent 1px);
-  background-size: var(--u) var(--u);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: var(--sculpt-sheet-shadow);
-  margin: 0 0 calc(2rem * var(--space-y, 1));
-  scroll-margin-top: 64px;
+  container: les-cours / inline-size;
+  margin-block: 0 var(--les-sp-4);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  scroll-margin-block-start: calc(4.5rem + env(safe-area-inset-top, 0px));
   content-visibility: auto;
-  contain-intrinsic-size: auto 440px;
-  overflow: clip;
-  transition: box-shadow 0.28s ease;
+  contain-intrinsic-size: auto 480px;
 }
-#les[data-paper="plain"] .ls-zone { background-image: none; }
-#les .ls-zone:hover { box-shadow: 0 24px 48px -24px light-dark(oklch(25% 0.03 145 / 0.22), rgba(0, 0, 0, 0.72)); }
-#les .section-header { padding: clamp(0.95rem, 1.8cqi, 1.25rem) clamp(0.8rem, 2.2cqi, 1.35rem) 0.34rem; border-bottom: 0; }
+/* La 1re zone est au-dessus de la ligne de flottaison : rendue tout de suite. */
+#les .ls-zone:not(.ls-zone ~ .ls-zone) {
+  content-visibility: visible;
+}
+#les .ls-zone + .ls-zone,
+#les .ls-intro-zone + .ls-zone {
+  padding-block-start: var(--les-sp-3);
+  border-top: 1px solid var(--les-edge);
+}
+
+/* Option facultative « Papier Seyès » (interrupteur du menu options) */
+#les[data-paper="seyes"] .ls-zone {
+  padding: clamp(1.5rem, 3.2cqi, 2.35rem) clamp(1.25rem, 3.8cqi, 2.5rem);
+  background-color: var(--les-surface);
+  background-image:
+    linear-gradient(90deg, var(--les-grid) 1px, transparent 1px),
+    linear-gradient(var(--les-grid) 1px, transparent 1px);
+  background-size: var(--les-u) var(--les-u);
+  border: 1px solid var(--les-edge);
+  border-radius: 16px;
+  margin-block-end: var(--les-sp-3);
+}
+#les[data-paper="seyes"] .ls-zone + .ls-zone,
+#les[data-paper="seyes"] .ls-intro-zone + .ls-zone {
+  border-top: 1px solid var(--les-edge);
+}
+
+#les .section-header {
+  margin-block: 0 var(--les-sp-2);
+}
 #les :is(.lh, .section-title) {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  gap: 0.35em 0.65em;
   margin: 0;
-  font: 600 clamp(1.1rem, 1.06cqi + 0.65rem, 1.3rem)/1.3 var(--serif);
+  font: 460 clamp(1.44rem, 1.14rem + 1.25cqi, 1.96rem)/1.2 var(--les-tit);
   font-optical-sizing: auto;
   font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: -0.012em;
-  color: var(--ink);
-  text-wrap: pretty;
+  letter-spacing: -0.026em;
+  color: var(--les-ink);
+  text-wrap: balance;
 }
 #les .lh.has-ar {
   direction: ltr;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.32em;
 }
 #les .lh-fr {
   display: inline-flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 0.56em;
   min-width: 0;
   flex: 1 1 auto;
 }
-/* Lettres de parties A., B., C. : or classique épuré */
+/* Capitales monumentales A., B., C. : Cormorant Garamond 700 droite + filet architectural */
 #les .lh .ltr {
-  font: 700 clamp(1.22rem, 1.25cqi + 0.7rem, 1.48rem)/0.98 var(--f-classic);
+  font-family: var(--les-monument);
   font-style: normal;
-  letter-spacing: 0.025em;
-  color: var(--sy-gold);
+  font-weight: 700;
+  font-size: 1.24em;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  font-variant-numeric: lining-nums;
+  font-feature-settings: "lnum" 1;
+  color: var(--les-violet);
+  padding-inline-end: 0.48em;
+  border-inline-end: 1.5px solid color-mix(in srgb, var(--les-violet) 30%, var(--les-edge));
   flex: none;
 }
+/* Sous-titre arabe discret : commence strictement à droite et coule de droite à gauche (RTL) */
 #les .lh-ar {
-  display: inline-flex;
+  display: flex;
+  flex-direction: row;
   align-items: baseline;
-  gap: 6px;
-  flex: 0 1 auto;
+  justify-content: flex-start;
+  gap: 0.45em;
+  inline-size: 100%;
   min-width: 0;
-  max-width: 100%;
-  margin-left: auto;
-  font: 600 clamp(1.12rem, 1.02cqi + 0.65rem, 1.3rem)/1.42 var(--arabic, var(--sans));
+  direction: rtl;
+  unicode-bidi: isolate;
+  font: 500 clamp(0.95rem, 0.78rem + 0.5cqi, 1.08rem)/1.55 var(--arabic, var(--les-sans));
   letter-spacing: 0;
-  color: color-mix(in oklab, var(--ink) 74%, var(--sy-gold));
+  color: var(--les-muted);
   text-align: right;
   text-wrap: pretty;
 }
-/* Lettres de parties arabes أ.، ب.، ج. : même or classique que A., B., C. */
 #les .lh .ltr-ar {
-  font: 700 clamp(1.18rem, 1.18cqi + 0.68rem, 1.42rem)/1.12 var(--arabic, var(--sans));
-  color: var(--sy-gold);
+  font: 700 1.06em/1.1 var(--arabic, var(--les-sans));
+  color: var(--les-violet);
+  padding-inline-end: 0.42em;
+  border-inline-end: 1.5px solid color-mix(in srgb, var(--les-violet) 26%, var(--les-edge));
   flex: none;
 }
 #les .lh-ar .lh-qm {
   display: inline-block;
-  font-family: var(--serif);
-  font-weight: 600;
+  font-family: var(--les-tit);
+  font-weight: 500;
   line-height: 1;
   transform: scaleX(-1);
   margin-inline-start: 2px;
 }
-#les :is(.lh-t, .lh-ar, .blk-title) .math-renderer { display: inline; font: inherit; color: inherit; }
-#les .lh-t .katex { font-size: calc(0.95em * var(--math-scale, 1)); vertical-align: -0.02em; }
+#les :is(.lh-t, .lh-ar, .blk-title) .math-renderer {
+  display: inline;
+  font: inherit;
+  color: inherit;
+}
+#les .lh-t .katex {
+  font-size: var(--les-math-heading);
+  vertical-align: -0.02em;
+}
 #les .lh-ar .katex {
-  font-size: calc(0.94em * var(--math-scale, 1));
+  font-size: 0.98em;
   vertical-align: -0.02em;
   direction: ltr;
   unicode-bidi: isolate;
 }
-#les .section-body { padding: 0.65rem var(--les-px) clamp(1.4rem, 3cqi, 2.15rem); }
+#les .section-body {
+  padding: 0;
+}
 
-/* ── Chapeau / Intro de section (#les .ls-zone .blk[data-t="intro"] sans portrait) ──
-   Fiche « Pourquoi cette section ? » : un organisateur avancé, pas un décor. Papier
-   crème, marge rouge de cahier, un seul ruban et une étiquette manuscrite posée sur le
-   contour ; ni rotation, ni double trait, ni surligneur : la charge visuelle reste sur
-   le texte (principe de cohérence). */
-#les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) {
-  --in-paper: light-dark(#fdf6e3, color-mix(in oklab, var(--surface) 82%, #4a3a26));
-  --in-ink: light-dark(#2b2620, #eee6d8);
-  --in-line: light-dark(rgb(120 104 80 / 0.28), rgb(238 230 216 / 0.16));
-  --in-margin: light-dark(#c0392b, #f08a7c);
-  --in-label: light-dark(#b23a2e, #f59a8c);
+/* ── Fiche « Pourquoi cette section ? » repliable (.why-card) — sobre en Indigo ── */
+#les .ls-zone .blk.why-card[data-t="intro"]:not(:has(.media-fig)) {
   position: relative;
-  width: 100%;
-  margin: 1.6rem 0 calc(var(--u) * 1.2);
-  padding: 1.35rem 1.35rem 0.95rem;
-  border: 1px solid var(--in-line);
-  border-inline-start: 3px solid var(--in-margin);
-  border-radius: 6px 6px 16px 6px;
-  background: var(--in-paper);
-  color: var(--in-ink);
-  box-shadow: 0 8px 16px -6px light-dark(rgb(60 45 20 / 0.12), rgb(0 0 0 / 0.5));
+  inline-size: 100%;
+  margin-block: 0 var(--les-sp-2);
+  padding: clamp(1.15rem, 0.9rem + 1cqi, 1.55rem) clamp(1.2rem, 0.95rem + 1.4cqi, 1.75rem);
+  border: 1px solid var(--les-edge);
+  border-inline-start: 3px solid var(--les-violet);
+  border-radius: 12px;
+  background: var(--les-surface);
+  color: var(--les-text);
+  box-shadow: none;
 }
-/* Ruban de masquage, unique accent artisanal. */
-#les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig))::before {
-  content: "";
-  position: absolute;
-  top: -0.66rem;
-  inset-inline-end: 1.8rem;
-  width: 5.2rem;
-  height: 1.35rem;
-  rotate: -2deg;
-  background: light-dark(rgb(240 210 80 / 0.62), rgb(220 190 70 / 0.4));
-  pointer-events: none;
+#les .ls-zone .blk.why-card[data-t="intro"]:not(:has(.media-fig)) > .bx {
+  margin-block-start: 0.75rem;
 }
-#les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) > .bx {
-  position: relative;
-}
-/* Étiquette manuscrite posée sur le contour. */
-#les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) > .bx::before {
-  content: "Pourquoi cette section ?";
-  position: absolute;
-  top: calc(-1.35rem - 0.72em);
-  inset-inline-start: -0.45rem;
-  padding: 0 0.5rem;
-  background: var(--in-paper);
-  font: 700 1.2rem/1.2 var(--hand);
-  color: var(--in-label);
+#les .why-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-block-size: 40px;
+  padding: 0.3em 0.8em 0.3em 0.5em;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  font: 660 0.78rem/1.25 var(--les-sans);
+  letter-spacing: 0.04em;
+  color: var(--les-violet);
   white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
-html[lang="ar"] #les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) > .bx::before {
-  content: "لماذا هذا الجزء؟";
+#les .why-badge > span:last-child {
+  text-box: trim-both cap alphabetic;
+}
+#les .why-badge:hover {
+  background: var(--les-tint);
+  color: var(--les-violet-hover);
+}
+#les .why-badge:focus-visible {
+  outline: 2px solid var(--les-violet);
+  outline-offset: 2px;
+}
+#les .why-badge__q {
+  display: inline-grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  font: 700 0.75rem/1 var(--les-sans);
+  color: var(--les-on-violet);
+  background: var(--les-violet);
+  transition: transform 220ms var(--ease-spring);
+}
+html[lang="ar"] #les .why-badge {
   font-family: var(--arabic);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
+  letter-spacing: 0;
 }
-#les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .math-renderer {
-  width: 100%;
-  max-width: none;
-  font: 400 0.97rem/1.65 var(--font-inter);
-  letter-spacing: 0.002em;
-  color: var(--in-ink);
+#les .ls-zone .blk.why-card.is-folded[data-t="intro"]:not(:has(.media-fig)) {
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
-#les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .math-renderer :is(strong, b) {
-  color: inherit;
-  font-weight: 650;
+#les .why-card.is-folded > .bx {
+  display: none;
 }
-#les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .math-renderer .katex {
-  color: inherit;
+#les .why-card.is-folded > .why-badge {
+  border-color: var(--les-stroke);
+  background: var(--les-surface);
+  padding: 0.35em 0.9em 0.35em 0.5em;
 }
-#les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .lexicon-term {
-  color: inherit;
+#les .why-card.is-folded > .why-badge:hover {
+  border-color: var(--les-violet);
+  background: var(--les-tint);
 }
-#les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .lexicon-term.is-translated {
-  color: var(--in-label);
+#les .why-card.is-folded > .why-badge:hover .why-badge__q {
+  transform: scale(1.08);
+}
+#les .why-card:not(.is-folded) > .bx {
+  animation: whyOpen 240ms var(--ease-spring);
+}
+@keyframes whyOpen {
+  from { opacity: 0; transform: translateY(-4px); }
 }
 
-/* ── Paragraphe libre (#les .blk[data-t="text"]) : sans cadre, touche éditoriale claire & fluide ── */
-#les .blk[data-t="text"] {
-  position: relative;
-  width: 100%;
-  margin: 0.45rem 0 calc(var(--u) * 1.15);
-  padding: 0.22rem 0.1rem;
+/* Confinement strict de la mise en page (0 débordement horizontal) */
+#les .ls-zone,
+#les .section-body,
+#les .blk,
+#les .blk > .bx,
+#les .blk > .bx > div,
+#les .app-sol,
+#les .app-correction-panel,
+#les .app-steps-list,
+#les .app-step,
+#les .math-renderer,
+#les .math-display-shell,
+#les .math-display-node,
+#les .math-tex {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* ── Questions socratiques & révélations de cours (details.blk.is-socratic) ─ */
+#les details.blk:is(.is-socratic, .is-reveal) {
+  margin-block: var(--les-sp-2) var(--les-sp-3);
+  padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
-  box-shadow: none;
 }
-#les .blk[data-t="text"] > .bx {
-  position: relative;
+#les details.blk:is(.is-socratic, .is-reveal) + details.blk:is(.is-socratic, .is-reveal):not([open]) {
+  margin-block-start: var(--les-sp-1);
 }
-#les .blk[data-t="text"] > .bx > .math-renderer,
-#les .blk[data-t="text"] > .bx > .media-stack > .math-renderer,
-#les .blk[data-t="text"] .media-body > .math-renderer,
-#les .blk[data-t="text"] .media-flow > .math-renderer {
-  max-width: none;
-  font: 400 1.005rem/1.82 var(--font-inter);
-  letter-spacing: -0.004em;
-  color: light-dark(
-    color-mix(in oklab, var(--ink) 95%, #0f172a 5%),
-    color-mix(in oklab, var(--ink) 92%, #ffffff 8%)
-  );
-  text-rendering: optimizeLegibility;
-  font-kerning: normal;
-  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
-}
-:root[data-theme="dark"] #les .blk[data-t="text"] > .bx > .math-renderer,
-:root[data-theme="dark"] #les .blk[data-t="text"] > .bx > .media-stack > .math-renderer,
-:root[data-theme="dark"] #les .blk[data-t="text"] .media-body > .math-renderer,
-:root[data-theme="dark"] #les .blk[data-t="text"] .media-flow > .math-renderer {
-  letter-spacing: 0.004em;
-}
-#les .blk[data-t="text"] .math-renderer :is(strong, b) {
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: light-dark(
-    color-mix(in oklab, var(--accent) 28%, transparent),
-    color-mix(in oklab, var(--accent) 42%, transparent)
-  );
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
-  text-decoration-skip-ink: auto;
-}
-#les .blk[data-t="text"] .math-renderer .katex-display {
-  margin: 1.05em auto;
-  padding: 0.25rem 0;
-  text-align: center;
-}
-#les .blk[data-t="text"] .math-renderer .katex {
-  color: var(--ink);
-}
-#les .blk[data-t="text"] > .bx > .media-stack > .math-renderer {
-  align-self: flex-start;
-}
-@container les-sheet (max-width: 540px) {
-  #les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) {
-    padding: 1.2rem 1rem 0.85rem;
-  }
-  #les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .math-renderer {
-    font-size: 0.92rem;
-    line-height: 1.56;
-  }
-  #les .blk[data-t="text"] > .bx > .math-renderer,
-  #les .blk[data-t="text"] > .bx > .media-stack > .math-renderer,
-  #les .blk[data-t="text"] .media-body > .math-renderer,
-  #les .blk[data-t="text"] .media-flow > .math-renderer {
-    font-size: 0.98rem;
-    line-height: 1.76;
-  }
-}
-@media print {
-  #les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) {
-    background: transparent !important;
-    color: #111827 !important;
-    box-shadow: none !important;
-    border-color: #111827 !important;
-  }
-  #les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig))::before {
-    display: none;
-  }
-  #les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .math-renderer,
-  #les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .math-renderer .katex,
-  #les .ls-zone .blk[data-t="intro"]:not(:has(.media-fig)) .lexicon-term {
-    color: #111827 !important;
-  }
-  #les .blk[data-t="text"] + .blk[data-t="text"]::before {
-    display: none;
-  }
-}
-
-/* ── Questions Socratiques (centrées · lettrine rouge · surligneur jaune) ─ */
-#les details.blk:is(.is-socratic, .is-reveal) { margin: 22px 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-#les details.blk:is(.is-socratic, .is-reveal)[open] { margin: 24px 0 32px; }
 #les details.blk:is(.is-socratic, .is-reveal) > summary {
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  width: 100%;
-  min-height: 40px;
-  padding: 6px 0;
+  gap: 0.28em;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-block: 0.35em;
+  padding-inline: 1.35em 0;
   border: 0;
   background: transparent;
   list-style: none;
   cursor: pointer;
-  text-align: center;
+  text-align: start;
   user-select: none;
-  transition: transform var(--dur-fast) var(--ease-notion);
+  color: var(--les-ink);
 }
-#les details.blk:is(.is-socratic, .is-reveal) > summary::-webkit-details-marker { display: none; }
-#les details.blk:is(.is-socratic, .is-reveal) > summary:focus-visible .blk-q { outline: 2.5px solid var(--sy-red); outline-offset: 2px; }
-#les details.blk:is(.is-socratic, .is-reveal) > summary:active { transform: scale(0.99); }
-
-#les details.blk:is(.is-socratic, .is-reveal) > summary .blk-q {
+#les details.blk:is(.is-socratic, .is-reveal) > summary::-webkit-details-marker {
+  display: none;
+}
+#les details.blk:is(.is-socratic, .is-reveal) > summary::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.15em;
+  top: 0.82em;
+  width: 0;
+  height: 0;
+  border: solid transparent;
+  border-width: 0.28em 0 0.28em 0.48em;
+  border-inline-start-color: var(--les-violet);
+  transition: transform 180ms var(--ease-spring);
+}
+:root[dir="rtl"] #les details.blk:is(.is-socratic, .is-reveal) > summary::before {
+  border-width: 0.28em 0.48em 0.28em 0;
+  border-inline-start-color: transparent;
+  border-inline-end-color: var(--les-violet);
+}
+#les details.blk:is(.is-socratic, .is-reveal)[open] > summary::before {
+  transform: rotate(90deg);
+}
+:root[dir="rtl"] #les details.blk:is(.is-socratic, .is-reveal)[open] > summary::before {
+  transform: rotate(-90deg);
+}
+#les .blk-kicker.small {
   display: inline-block;
-  max-width: 100%;
-  margin: 0 auto;
-  padding: 4px 14px;
-  border-radius: 999px;
-  font: 500 clamp(1.18rem, 2.2vw, 1.32rem)/1.44 var(--qst-font, var(--display));
+  font: 690 0.72rem/1.3 var(--les-sans);
+  letter-spacing: 0.115em;
+  text-transform: uppercase;
+  color: var(--les-violet);
+  text-box: trim-both cap alphabetic;
+}
+#les details.blk:is(.is-socratic, .is-reveal) > summary .blk-q {
+  display: inline;
+  font: 480 clamp(1.16rem, 1.02rem + 0.55cqi, 1.38rem)/1.36 var(--les-tit);
   font-optical-sizing: auto;
-  font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: -0.004em;
-  color: var(--ink);
-  text-align: center;
+  letter-spacing: -0.018em;
+  color: var(--les-ink);
   text-wrap: balance;
-  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-spring);
+  transition: color var(--dur-fast) ease;
 }
 #les details.blk:is(.is-socratic, .is-reveal) > summary:hover .blk-q {
-  background: color-mix(in oklab, var(--accent) 8%, transparent);
-  transform: translateY(-1px);
+  color: var(--les-violet);
 }
-#les .soc-lead { font: 500 1em var(--qst-font, var(--display)); color: var(--ink); margin-inline-end: 0; }
-#les .soc-cap { display: inline-block; font: 600 1.38em/0.85 var(--qst-font, var(--display)); color: var(--sy-red); vertical-align: -0.01em; }
-#les .blk-q .math-renderer { display: inline; font: inherit; color: inherit; }
-#les .blk-q .katex { font-size: calc(1.08em * var(--math-scale, 1)); font-style: normal; vertical-align: -0.02em; }
-#les :is(.soc-focus, .blk-q .math-mathqst) {
-  font-family: var(--serif);
+#les .soc-lead,
+#les .soc-cap {
+  font: inherit;
+  color: inherit;
+}
+#les .blk-q .math-renderer {
+  display: inline;
+  font: inherit;
+  color: inherit;
+}
+#les .blk-q .katex {
+  font-size: var(--les-math-heading);
   font-style: normal;
+  vertical-align: -0.02em;
+}
+#les :is(.soc-focus, .blk-q .math-mathqst) {
+  font-style: italic;
+  font-weight: 440;
+  color: var(--les-violet);
+}
+#les .q-mark {
+  display: inline-block;
+  margin-inline-start: 0.14em;
+  color: var(--les-violet);
   font-weight: 500;
-  color: var(--ink) !important;
-  padding: 0 0.28em;
-  margin: 0 -0.06em;
-  border-radius: 0.9em 0.25em 0.8em 0.3em;
-  background: linear-gradient(100deg, transparent 0, var(--sy-hl) 4%, var(--sy-hl) 96%, transparent 100%) 0 85%/100% 56% no-repeat;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
 }
-#les .blk-q.is-q::after { content: none; }
-#les .q-mark { display: inline-block; margin-inline-start: 0.22em; font: 600 1.16em var(--serif); color: var(--sy-red); transition: color 0.2s ease, opacity 0.2s ease, transform 0.2s var(--ease-spring); }
-#les details.blk > summary:hover .q-mark { transform: translateY(-2px) rotate(10deg) scale(1.1); }
-#les details.blk[open] > summary .q-mark { color: var(--muted); opacity: 0.45; transform: rotate(-6deg) scale(0.88); }
 
-/* ════════════════════════════════════════════════════════════════════════════
-   ENCADRÉS PÉDAGOGIQUES MODERNES (.bx)
-   - Palettes pastel lumineuses modernes :
-     · Définition / Vocabulaire / Notation : Menthe-Aqua  rgb(134, 233, 209)
-     · Théorème                            : Corail-Rose  rgb(255, 182, 182)
-     · Propriété / Conséquence             : Ciel Glacier rgb(152, 222, 252)
-     · Proposition                         : Orchidée     rgb(254, 237, 254)
-     · Lemme / Corollaire                  : Pervenche    rgb(206, 198, 255)
-     · Méthode / Technique / Rappel (déf.) : Pêche douce  rgb(255, 218, 175)
-   ════════════════════════════════════════════════════════════════════════════ */
+/* ── Contenu des blocs de cours (.bx) : cartouche académique majestueux ── */
 #les details.blk > .bx {
-  /* Défaut : Pêche-Abricot éditorial fondu dans le papier ivoire / pin élevé (Méthode) */
-  --bx-bg: light-dark(
-    color-mix(in oklab, rgb(255, 206, 154) 30%, var(--paper)),
-    color-mix(in oklab, rgb(245, 184, 120) 15%, var(--surface-elevated))
-  );
-  --bx-bg2: light-dark(
-    color-mix(in oklab, rgb(255, 206, 154) 15%, var(--paper)),
-    color-mix(in oklab, rgb(245, 184, 120) 8%, var(--surface))
-  );
-  --bx-border: light-dark(
-    color-mix(in oklab, rgb(224, 150, 84) 55%, var(--border)),
-    color-mix(in oklab, rgb(245, 192, 134) 34%, var(--border))
-  );
-  --bx-badge-bg: light-dark(
-    color-mix(in oklab, rgb(255, 206, 154) 76%, var(--paper)),
-    color-mix(in oklab, rgb(245, 184, 120) 24%, var(--surface-elevated))
-  );
-  --bx-badge-ink: light-dark(#7c3a0f, #ffd9ad);
-  --bx-dot: light-dark(rgba(146, 72, 18, 0.055), rgba(255, 214, 170, 0.06));
-
   position: relative;
-  display: block;
-  width: fit-content;
-  min-width: min(100%, 22rem);
-  max-width: min(100%, 39rem);
-  margin: 22px auto 16px;
-  padding: 22px 26px 17px;
-  border-radius: 15px;
-  border: 1px solid var(--bx-border);
-  background-color: var(--bx-bg);
-  background-image:
-    linear-gradient(158deg, var(--bx-bg) 0%, var(--bx-bg2) 100%),
-    radial-gradient(var(--bx-dot) 0.9px, transparent 0.9px);
-  background-size: 100% 100%, 15px 15px;
-  box-shadow:
-    inset 0 1px 0 var(--box-bevel-top),
-    0 10px 24px -16px light-dark(oklch(25% 0.03 145 / 0.16), rgba(0, 0, 0, 0.56));
-  animation: socUnfold 220ms var(--ease-spring);
-  color: var(--ink);
-  font: 400 1rem/1.58 var(--serif);
+  margin-block: 0.95rem 0.55rem;
+  padding: clamp(1.45rem, 1.1rem + 1.3cqi, 2rem) clamp(1.35rem, 0.98rem + 1.9cqi, 2.25rem);
+  border: 1px solid color-mix(in srgb, var(--les-violet) 22%, var(--les-filet));
+  border-radius: 0;
+  background: var(--les-surface);
+  color: var(--les-text);
+  font: 400 var(--les-body)/1.78 var(--les-roman);
+  box-shadow: 0 12px 28px -22px light-dark(rgba(25, 27, 64, 0.16), rgba(0, 0, 0, 0.55));
 }
 
-@container les-sheet (max-width: 540px) {
-  #les details.blk > .bx {
-    min-width: 100%;
-    padding: 19px 15px 14px;
+/* En-tête éditorial majestueux (Propriété, Théorème, Définition, Proposition, Méthode…) :
+   Cormorant Garamond 700 sans soulignement */
+#les details.blk > .bx[data-label]::before {
+  content: attr(data-label);
+  display: block;
+  margin: 0 0 0.85rem;
+  font-family: var(--les-monument);
+  font-style: normal;
+  font-weight: 700;
+  font-size: clamp(1.18rem, 1.06rem + 0.42cqi, 1.38rem);
+  line-height: 1.15;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+  font-feature-settings: "lnum" 1;
+  color: var(--les-violet);
+}
+
+/* Propriété, Proposition, Corollaire, Lemme, Conséquence : couronne architecturale Indigo */
+#les details.blk:is(
+  [data-t="property"],
+  [data-t="proposition"],
+  [data-t="consequence"],
+  [data-t="corollary"],
+  [data-t="lemma"]
+) > .bx,
+#les details.blk > .bx.frame {
+  border: 1px solid color-mix(in srgb, var(--les-violet) 26%, var(--les-filet));
+  border-top: 2.5px solid var(--les-violet);
+  border-radius: 0;
+  background: var(--les-surface);
+}
+
+/* Théorème : couronne majestueuse 3 px + lavis supérieur très subtil */
+#les details.blk[data-t="theorem"] > .bx {
+  border: 1px solid color-mix(in srgb, var(--les-violet) 32%, var(--les-filet));
+  border-top: 3px solid var(--les-violet);
+  border-radius: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--les-tint) 38%, var(--les-surface)) 0%,
+    var(--les-surface) 78px
+  );
+}
+
+/* Définition, Vocabulaire, Notation, Convention : pilier architectural gauche Indigo */
+#les details.blk:is(
+  [data-t="definition"],
+  [data-t="vocabulaire"],
+  [data-t="notation"],
+  [data-t="convention"]
+) > .bx {
+  border: 1px solid color-mix(in srgb, var(--les-violet) 22%, var(--les-filet));
+  border-inline-start: 3.5px solid var(--les-violet);
+  border-radius: 0;
+  background: var(--les-surface);
+}
+
+/* Méthode, Technique, Stratégie, Rappel : pilier Indigo sur papier légèrement en retrait */
+#les details.blk:is([data-t="method"], [data-t="technique"], [data-t="strategy"], [data-t="rappel"], [data-t="recall"], [data-t="tip"]) > .bx,
+#les details.blk > .bx.method-bx {
+  border: 1px solid var(--les-edge);
+  border-inline-start: 3px solid var(--les-violet);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--les-recessed) 55%, var(--les-surface));
+}
+
+/* Blocs formels non repliables (Propriété, Théorème, Définition, Méthode hors <details>) */
+#les .blk:not(details):is(
+  [data-t="property"],
+  [data-t="theorem"],
+  [data-t="definition"],
+  [data-t="proposition"],
+  [data-t="consequence"],
+  [data-t="corollary"],
+  [data-t="lemma"],
+  [data-t="method"]
+) {
+  margin-block: var(--les-sp-2);
+  padding: clamp(1.45rem, 1.1rem + 1.3cqi, 2rem) clamp(1.35rem, 0.98rem + 1.9cqi, 2.25rem);
+  border: 1px solid color-mix(in srgb, var(--les-violet) 26%, var(--les-filet));
+  border-top: 2.5px solid var(--les-violet);
+  border-radius: 0;
+  background: var(--les-surface);
+  box-shadow: 0 12px 28px -22px light-dark(rgba(25, 27, 64, 0.16), rgba(0, 0, 0, 0.55));
+}
+#les .blk:not(details):is(
+  [data-t="definition"],
+  [data-t="method"]
+) {
+  border-top: 1px solid color-mix(in srgb, var(--les-violet) 22%, var(--les-filet));
+  border-inline-start: 3.5px solid var(--les-violet);
+}
+#les .blk:not(details):is(
+  [data-t="property"],
+  [data-t="theorem"],
+  [data-t="definition"],
+  [data-t="proposition"],
+  [data-t="consequence"],
+  [data-t="corollary"],
+  [data-t="lemma"],
+  [data-t="method"]
+) > .bh {
+  margin: 0 0 0.85rem;
+}
+#les .blk:not(details):is(
+  [data-t="property"],
+  [data-t="theorem"],
+  [data-t="definition"],
+  [data-t="proposition"],
+  [data-t="consequence"],
+  [data-t="corollary"],
+  [data-t="lemma"],
+  [data-t="method"]
+) > .bh .bt {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--les-monument);
+  font-style: normal;
+  font-weight: 700;
+  font-size: clamp(1.18rem, 1.06rem + 0.42cqi, 1.38rem);
+  line-height: 1.15;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+  font-feature-settings: "lnum" 1;
+  color: var(--les-violet);
+}
+
+/* Démonstration / Preuve : fond légèrement en retrait, filet neutre, carré QED sobre */
+#les details.blk > .bx.proof-bx,
+#les .blk[data-t="proof"] > .bx {
+  border: 0;
+  border-inline-start: 2px solid var(--les-filet);
+  border-radius: 0;
+  background: var(--les-recessed);
+  padding: 1em 1.35em;
+}
+#les .blk[data-t="proof"]:not(details) {
+  margin: 1.4em 0;
+}
+#les .blk[data-t="proof"] > .bh {
+  margin-bottom: 0.45em;
+}
+#les .blk[data-t="proof"] .bt {
+  font: 690 0.74rem/1.3 var(--les-sans);
+  letter-spacing: 0.115em;
+  text-transform: uppercase;
+  color: var(--les-muted);
+}
+#les .blk[data-t="proof"] .qed {
+  display: block;
+  margin-inline-start: auto;
+  margin-top: 0.5em;
+  width: 0.55em;
+  height: 0.55em;
+  border: 1.5px solid var(--les-filet);
+  background: transparent;
+}
+
+#les details.blk > .bx .math-renderer,
+#les .blk > .bx .math-renderer {
+  font: 400 var(--les-body)/1.76 var(--les-roman);
+  color: var(--les-text);
+  text-wrap: pretty;
+}
+#les details.blk > .bx .math-renderer :is(strong, b),
+#les .blk > .bx .math-renderer :is(strong, b) {
+  font-weight: 700;
+  color: var(--les-ink);
+}
+#les details.blk > .bx .math-renderer p {
+  margin: 0 0 0.85em;
+}
+#les details.blk > .bx .math-renderer p:last-child {
+  margin-bottom: 0;
+}
+
+/* ── Cadre de formule isolée (\boxed / \fbox / \result) : bordure moderne stylée ── */
+#les :is(.result-box, .math-result, .is-boxed-formula) {
+  position: relative;
+  inline-size: fit-content;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: clamp(1.5rem, 1.15rem + 1cqi, 2.05rem) auto;
+  padding: 0.9em 1.55em;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  background:
+    linear-gradient(90deg, transparent 8%, var(--les-violet) 50%, transparent 92%) top center / 58% 2px no-repeat padding-box,
+    linear-gradient(180deg, var(--les-surface) 0%, color-mix(in srgb, var(--les-tint) 26%, var(--les-surface)) 100%) padding-box,
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--les-violet) 86%, #6366f1) 0%,
+      color-mix(in srgb, var(--les-violet) 26%, var(--les-edge)) 48%,
+      color-mix(in srgb, var(--les-violet) 72%, #818cf8) 100%
+    ) border-box;
+  color: var(--les-ink);
+  text-align: center;
+  line-height: 1.35;
+  box-shadow:
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.09)),
+    0 2px 6px -2px light-dark(rgba(25, 27, 64, 0.06), rgba(0, 0, 0, 0.4)),
+    0 12px 28px -14px light-dark(rgba(48, 45, 171, 0.22), rgba(0, 0, 0, 0.62));
+  transition: box-shadow 200ms ease, transform 200ms var(--ease-spring);
+}
+@supports (corner-shape: superellipse(1.35)) {
+  #les :is(.result-box, .math-result, .is-boxed-formula) {
+    corner-shape: superellipse(1.35);
+  }
+}
+@media (hover: hover) {
+  #les :is(.result-box, .math-result, .is-boxed-formula):hover {
+    box-shadow:
+      inset 0 1px 0 light-dark(rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.12)),
+      0 4px 10px -3px light-dark(rgba(25, 27, 64, 0.08), rgba(0, 0, 0, 0.45)),
+      0 16px 34px -14px light-dark(rgba(48, 45, 171, 0.28), rgba(0, 0, 0, 0.7));
+  }
+}
+#les :is(.result-box, .math-result, .is-boxed-formula) .katex-display {
+  margin: 0 !important;
+}
+#les :is(.math-boxed, .math-boxed-pill) {
+  display: inline-block;
+  padding: 0.14em 0.52em;
+  border: 1.25px solid transparent;
+  border-radius: 7px;
+  background:
+    linear-gradient(180deg, var(--les-surface) 0%, color-mix(in srgb, var(--les-tint) 32%, var(--les-surface)) 100%) padding-box,
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--les-violet) 78%, #6366f1) 0%,
+      color-mix(in srgb, var(--les-violet) 32%, var(--les-edge)) 52%,
+      color-mix(in srgb, var(--les-violet) 68%, #818cf8) 100%
+    ) border-box;
+  color: var(--les-ink);
+  line-height: 1.25;
+  vertical-align: middle;
+  box-shadow: 0 3px 10px -5px light-dark(rgba(48, 45, 171, 0.2), rgba(0, 0, 0, 0.5));
+}
+#les .katex .fbox {
+  border: 1.25px solid color-mix(in srgb, var(--les-violet) 58%, var(--les-filet)) !important;
+  border-radius: 6px !important;
+  background: color-mix(in srgb, var(--les-tint) 24%, var(--les-surface)) !important;
+}
+
+/* ── Alignement optique sur les signes (.measure > .axis) — Ch. 06 ─────── */
+#les .math-display-shell--axis {
+  width: 100%;
+  max-width: 100%;
+  margin: 1.15em auto;
+}
+#les .measure {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+#les .measure .axis {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, auto);
+  align-items: baseline;
+  column-gap: 0.42em;
+  row-gap: 0.85rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+#les .measure .axis .row { display: contents; }
+#les .measure .axis .lhs { justify-self: end; text-align: end; white-space: nowrap; }
+#les .measure .axis .op { justify-self: center; text-align: center; color: var(--les-violet); white-space: nowrap; }
+#les .measure .axis .op .katex { color: inherit; }
+#les .measure .axis .rhs { justify-self: start; text-align: start; min-width: 0; }
+#les .measure .axis .math { font-style: normal; white-space: nowrap; }
+#les .measure.fold .axis { grid-template-columns: max-content minmax(0, auto); justify-content: start; }
+#les .measure.fold .axis .lhs:not(:empty) { grid-column: 1 / -1; justify-self: start; text-align: start; margin-bottom: -0.22em; }
+#les .measure.fold .axis .lhs:empty { display: none; }
+#les .measure.fold .axis .op { grid-column: 1; }
+#les .measure.fold .axis .rhs { grid-column: 2; }
+#les .measure.scroll { width: 100%; overflow-x: auto; padding-bottom: 0.32em; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+#les .measure.scroll .axis { margin-inline: 0; }
+
+/* ── Lacunes interactives Indigo dans la vue Révision (Ch. 10–11) ─────────
+   Largeur exacte réservée dès le départ : métriques strictement identiques
+   (font-weight, padding, margin, min-width) avant et après révélation -> 0 px de décalage. */
+#les .math-blank,
+body[data-v="les"] #focus-dlg .math-blank {
+  position: relative;
+  display: inline-block;
+  min-width: 2.35em;
+  padding: 0.04em 0.36em;
+  margin: 0 0.08em;
+  border: 0;
+  border-radius: 4px;
+  background: var(--les-tint);
+  color: transparent;
+  font-family: inherit;
+  font-weight: 600;
+  text-align: center;
+  vertical-align: baseline;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+#les .math-blank:hover,
+body[data-v="les"] #focus-dlg .math-blank:hover {
+  background: var(--les-tint-hover);
+}
+#les .math-blank.is-asking:not(.revealed) {
+  background: var(--les-tint-hover);
+  box-shadow: inset 0 0 0 1.5px var(--les-violet);
+}
+#les .math-blank:focus-visible,
+body[data-v="les"] #focus-dlg .math-blank:focus-visible {
+  outline: 2px solid var(--les-violet);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+#les .math-blank:not(.revealed)::before,
+body[data-v="les"] #focus-dlg .math-blank:not(.revealed)::before {
+  content: none;
+  display: none;
+}
+#les .math-blank:not(.revealed) > *,
+body[data-v="les"] #focus-dlg .math-blank:not(.revealed) > * {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+#les .math-blank:not(.revealed)::after,
+body[data-v="les"] #focus-dlg .math-blank:not(.revealed)::after {
+  content: "···";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  height: auto;
+  background: none;
+  color: var(--les-violet);
+  font: 680 0.92em/1 var(--les-sans);
+  letter-spacing: 0.14em;
+  transform: none;
+  animation: none;
+  pointer-events: none;
+}
+#les .math-blank.revealed,
+body[data-v="les"] #focus-dlg .math-blank.revealed {
+  min-width: 2.35em;
+  padding: 0.04em 0.36em;
+  margin: 0 0.08em;
+  background: var(--les-tint);
+  color: var(--les-violet);
+  font-family: inherit;
+  font-weight: 600;
+  animation: none;
+}
+#les .math-blank.revealed.is-found {
+  background: var(--les-ok-bg);
+  color: var(--les-ok-ink);
+}
+#les .math-blank.revealed.is-given {
+  background: var(--les-given-bg);
+  color: var(--les-given-ink);
+}
+#les .math-blank.revealed::before,
+#les .math-blank.revealed::after,
+body[data-v="les"] #focus-dlg .math-blank.revealed::before,
+body[data-v="les"] #focus-dlg .math-blank.revealed::after {
+  content: none;
+  display: none;
+}
+#les .math-blank.revealed .katex,
+body[data-v="les"] #focus-dlg .math-blank.revealed .katex {
+  color: inherit;
+}
+/* Dans KaTeX : graisse 400 identique avant/après pour éviter tout élargissement de glyphe */
+#les .katex .math-blank,
+#les .katex .math-blank.revealed,
+body[data-v="les"] #focus-dlg .katex .math-blank,
+body[data-v="les"] #focus-dlg .katex .math-blank.revealed {
+  min-width: 1.9em;
+  padding: 0 0.24em;
+  margin: 0 0.06em;
+  font-weight: 400;
+  line-height: 1.18;
+}
+#les .katex .math-blank.revealed:has(.mfrac),
+body[data-v="les"] #focus-dlg .katex .math-blank.revealed:has(.mfrac) {
+  padding: 0 0.24em;
+}
+#les .katex .mfrac .math-blank,
+#les .katex .mfrac .math-blank.revealed,
+body[data-v="les"] #focus-dlg .katex .mfrac .math-blank,
+body[data-v="les"] #focus-dlg .katex .mfrac .math-blank.revealed {
+  min-width: 1.65em;
+  padding: 0 0.18em;
+  margin: 0;
+  font-weight: 400;
+  line-height: 1.12;
+}
+@media (pointer: coarse) {
+  #les .math-blank:not(.katex .math-blank),
+  #les .math-blank.revealed:not(.katex .math-blank) {
+    min-width: 44px;
+    padding-block: 0.18em;
   }
 }
 
-#les details.blk > .bx[data-label]::before {
-  content: attr(data-label);
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  padding: 0.24rem 1rem;
-  border-radius: 999px;
-  background: var(--bx-badge-bg);
-  border: 1px solid var(--bx-border);
-  color: var(--bx-badge-ink);
-  font: 700 0.68rem/1.2 var(--sans);
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  box-shadow:
-    0 0 0 2.5px var(--sy-sheet),
-    0 4px 12px -5px light-dark(oklch(25% 0.03 145 / 0.16), rgba(0, 0, 0, 0.5));
+/* ── Blocs Remarque, Attention, Synthèse, Astuce, Exploration ──────────── */
+#les .blk .blk-title {
+  margin: 0.35em 0 0.45em;
+  font: 500 1.12rem/1.38 var(--les-tit);
+  color: var(--les-ink);
 }
-
-/* Définition / Vocabulaire / Notation / Convention : Menthe-Aqua papier */
-#les details.blk:is([data-t="definition"], [data-t="vocabulaire"], [data-t="notation"], [data-t="convention"]) > .bx {
-  --bx-bg: light-dark(
-    color-mix(in oklab, rgb(120, 218, 192) 26%, var(--paper)),
-    color-mix(in oklab, rgb(104, 210, 184) 15%, var(--surface-elevated))
-  );
-  --bx-bg2: light-dark(
-    color-mix(in oklab, rgb(120, 218, 192) 13%, var(--paper)),
-    color-mix(in oklab, rgb(104, 210, 184) 7%, var(--surface))
-  );
-  --bx-border: light-dark(
-    color-mix(in oklab, rgb(64, 168, 144) 52%, var(--border)),
-    color-mix(in oklab, rgb(118, 224, 198) 36%, var(--border))
-  );
-  --bx-badge-bg: light-dark(
-    color-mix(in oklab, rgb(122, 222, 198) 68%, var(--paper)),
-    color-mix(in oklab, rgb(104, 210, 184) 24%, var(--surface-elevated))
-  );
-  --bx-badge-ink: light-dark(#0a5242, #9bf0da);
-  --bx-dot: light-dark(rgba(10, 82, 66, 0.05), rgba(134, 233, 209, 0.065));
-}
-
-/* Théorème : Corail-Rose papier */
-#les details.blk[data-t="theorem"] > .bx {
-  --bx-bg: light-dark(
-    color-mix(in oklab, rgb(246, 166, 164) 27%, var(--paper)),
-    color-mix(in oklab, rgb(242, 144, 142) 15%, var(--surface-elevated))
-  );
-  --bx-bg2: light-dark(
-    color-mix(in oklab, rgb(246, 166, 164) 13%, var(--paper)),
-    color-mix(in oklab, rgb(242, 144, 142) 7%, var(--surface))
-  );
-  --bx-border: light-dark(
-    color-mix(in oklab, rgb(206, 98, 96) 52%, var(--border)),
-    color-mix(in oklab, rgb(246, 168, 168) 36%, var(--border))
-  );
-  --bx-badge-bg: light-dark(
-    color-mix(in oklab, rgb(248, 174, 172) 72%, var(--paper)),
-    color-mix(in oklab, rgb(242, 144, 142) 24%, var(--surface-elevated))
-  );
-  --bx-badge-ink: light-dark(#7f1d1d, #ffc2c2);
-  --bx-dot: light-dark(rgba(140, 30, 30, 0.05), rgba(255, 182, 182, 0.06));
-}
-
-/* Propriété : Bleu Ciel Glacier papier */
-#les details.blk[data-t="property"] > .bx {
-  --bx-bg: light-dark(
-    color-mix(in oklab, rgb(136, 208, 246) 26%, var(--paper)),
-    color-mix(in oklab, rgb(124, 198, 240) 15%, var(--surface-elevated))
-  );
-  --bx-bg2: light-dark(
-    color-mix(in oklab, rgb(136, 208, 246) 13%, var(--paper)),
-    color-mix(in oklab, rgb(124, 198, 240) 7%, var(--surface))
-  );
-  --bx-border: light-dark(
-    color-mix(in oklab, rgb(62, 146, 196) 52%, var(--border)),
-    color-mix(in oklab, rgb(144, 214, 250) 36%, var(--border))
-  );
-  --bx-badge-bg: light-dark(
-    color-mix(in oklab, rgb(146, 214, 248) 70%, var(--paper)),
-    color-mix(in oklab, rgb(124, 198, 240) 24%, var(--surface-elevated))
-  );
-  --bx-badge-ink: light-dark(#0c4a6e, #a8e0fc);
-  --bx-dot: light-dark(rgba(12, 74, 110, 0.05), rgba(152, 222, 252, 0.065));
-}
-
-/* Conséquence : Turquoise Lagon papier */
-#les details.blk[data-t="consequence"] > .bx {
-  --bx-bg: light-dark(
-    color-mix(in oklab, rgb(136, 226, 222) 26%, var(--paper)),
-    color-mix(in oklab, rgb(118, 218, 214) 15%, var(--surface-elevated))
-  );
-  --bx-bg2: light-dark(
-    color-mix(in oklab, rgb(136, 226, 222) 13%, var(--paper)),
-    color-mix(in oklab, rgb(118, 218, 214) 7%, var(--surface))
-  );
-  --bx-border: light-dark(
-    color-mix(in oklab, rgb(42, 162, 156) 52%, var(--border)),
-    color-mix(in oklab, rgb(144, 232, 228) 36%, var(--border))
-  );
-  --bx-badge-bg: light-dark(
-    color-mix(in oklab, rgb(144, 232, 228) 68%, var(--paper)),
-    color-mix(in oklab, rgb(118, 218, 214) 24%, var(--surface-elevated))
-  );
-  --bx-badge-ink: light-dark(#115e59, #9ef0ec);
-  --bx-dot: light-dark(rgba(17, 94, 89, 0.05), rgba(153, 240, 236, 0.065));
-}
-
-/* Proposition : Orchidée-Lilas Perle papier */
-#les details.blk[data-t="proposition"] > .bx {
-  --bx-bg: light-dark(
-    color-mix(in oklab, rgb(236, 192, 242) 28%, var(--paper)),
-    color-mix(in oklab, rgb(224, 168, 234) 15%, var(--surface-elevated))
-  );
-  --bx-bg2: light-dark(
-    color-mix(in oklab, rgb(236, 192, 242) 14%, var(--paper)),
-    color-mix(in oklab, rgb(224, 168, 234) 7%, var(--surface))
-  );
-  --bx-border: light-dark(
-    color-mix(in oklab, rgb(186, 114, 198) 50%, var(--border)),
-    color-mix(in oklab, rgb(238, 194, 246) 36%, var(--border))
-  );
-  --bx-badge-bg: light-dark(
-    color-mix(in oklab, rgb(242, 202, 246) 76%, var(--paper)),
-    color-mix(in oklab, rgb(224, 168, 234) 24%, var(--surface-elevated))
-  );
-  --bx-badge-ink: light-dark(#701a75, #f5d0fa);
-  --bx-dot: light-dark(rgba(124, 29, 133, 0.05), rgba(246, 208, 250, 0.06));
-}
-
-/* Corollaire : Pervenche-Indigo papier */
-#les details.blk[data-t="corollary"] > .bx {
-  --bx-bg: light-dark(
-    color-mix(in oklab, rgb(188, 180, 248) 26%, var(--paper)),
-    color-mix(in oklab, rgb(176, 168, 244) 15%, var(--surface-elevated))
-  );
-  --bx-bg2: light-dark(
-    color-mix(in oklab, rgb(188, 180, 248) 13%, var(--paper)),
-    color-mix(in oklab, rgb(176, 168, 244) 7%, var(--surface))
-  );
-  --bx-border: light-dark(
-    color-mix(in oklab, rgb(110, 100, 206) 50%, var(--border)),
-    color-mix(in oklab, rgb(196, 188, 252) 36%, var(--border))
-  );
-  --bx-badge-bg: light-dark(
-    color-mix(in oklab, rgb(198, 190, 252) 72%, var(--paper)),
-    color-mix(in oklab, rgb(176, 168, 244) 24%, var(--surface-elevated))
-  );
-  --bx-badge-ink: light-dark(#312e81, #cfc8ff);
-  --bx-dot: light-dark(rgba(55, 48, 163, 0.05), rgba(206, 198, 255, 0.065));
-}
-
-/* Lemme : Sable Champagne papier */
-#les details.blk[data-t="lemma"] > .bx {
-  --bx-bg: light-dark(
-    color-mix(in oklab, rgb(238, 214, 148) 28%, var(--paper)),
-    color-mix(in oklab, rgb(228, 198, 120) 15%, var(--surface-elevated))
-  );
-  --bx-bg2: light-dark(
-    color-mix(in oklab, rgb(238, 214, 148) 14%, var(--paper)),
-    color-mix(in oklab, rgb(228, 198, 120) 7%, var(--surface))
-  );
-  --bx-border: light-dark(
-    color-mix(in oklab, rgb(186, 146, 56) 52%, var(--border)),
-    color-mix(in oklab, rgb(238, 214, 148) 36%, var(--border))
-  );
-  --bx-badge-bg: light-dark(
-    color-mix(in oklab, rgb(242, 222, 162) 74%, var(--paper)),
-    color-mix(in oklab, rgb(228, 198, 120) 24%, var(--surface-elevated))
-  );
-  --bx-badge-ink: light-dark(#6c3e12, #f5e2a8);
-  --bx-dot: light-dark(rgba(124, 72, 18, 0.05), rgba(245, 226, 168, 0.06));
-}
-
-/* Technique : Pistache Tilleul papier */
-#les details.blk[data-t="technique"] > .bx {
-  --bx-bg: light-dark(
-    color-mix(in oklab, rgb(194, 230, 154) 26%, var(--paper)),
-    color-mix(in oklab, rgb(176, 218, 132) 15%, var(--surface-elevated))
-  );
-  --bx-bg2: light-dark(
-    color-mix(in oklab, rgb(194, 230, 154) 13%, var(--paper)),
-    color-mix(in oklab, rgb(176, 218, 132) 7%, var(--surface))
-  );
-  --bx-border: light-dark(
-    color-mix(in oklab, rgb(104, 154, 46) 50%, var(--border)),
-    color-mix(in oklab, rgb(198, 232, 160) 36%, var(--border))
-  );
-  --bx-badge-bg: light-dark(
-    color-mix(in oklab, rgb(204, 236, 168) 72%, var(--paper)),
-    color-mix(in oklab, rgb(176, 218, 132) 24%, var(--surface-elevated))
-  );
-  --bx-badge-ink: light-dark(#365314, #d2f0ad);
-  --bx-dot: light-dark(rgba(63, 98, 18, 0.05), rgba(210, 240, 173, 0.06));
-}
-
-/* Stratégie : Bois de Rose / Pétale papier */
-#les details.blk[data-t="strategy"] > .bx {
-  --bx-bg: light-dark(
-    color-mix(in oklab, rgb(242, 190, 212) 28%, var(--paper)),
-    color-mix(in oklab, rgb(236, 166, 196) 15%, var(--surface-elevated))
-  );
-  --bx-bg2: light-dark(
-    color-mix(in oklab, rgb(242, 190, 212) 14%, var(--paper)),
-    color-mix(in oklab, rgb(236, 166, 196) 7%, var(--surface))
-  );
-  --bx-border: light-dark(
-    color-mix(in oklab, rgb(198, 76, 128) 48%, var(--border)),
-    color-mix(in oklab, rgb(244, 194, 216) 36%, var(--border))
-  );
-  --bx-badge-bg: light-dark(
-    color-mix(in oklab, rgb(246, 200, 220) 74%, var(--paper)),
-    color-mix(in oklab, rgb(236, 166, 196) 24%, var(--surface-elevated))
-  );
-  --bx-badge-ink: light-dark(#831843, #f8cde0);
-  --bx-dot: light-dark(rgba(157, 23, 77, 0.05), rgba(248, 205, 224, 0.06));
-}
-
-/* Rappel / Astuce : Miel Ambré papier */
-#les details.blk:is([data-t="rappel"], [data-t="recall"], [data-t="tip"]) > .bx {
-  --bx-bg: light-dark(
-    color-mix(in oklab, rgb(248, 212, 134) 28%, var(--paper)),
-    color-mix(in oklab, rgb(240, 194, 102) 15%, var(--surface-elevated))
-  );
-  --bx-bg2: light-dark(
-    color-mix(in oklab, rgb(248, 212, 134) 14%, var(--paper)),
-    color-mix(in oklab, rgb(240, 194, 102) 7%, var(--surface))
-  );
-  --bx-border: light-dark(
-    color-mix(in oklab, rgb(206, 134, 28) 52%, var(--border)),
-    color-mix(in oklab, rgb(248, 214, 138) 36%, var(--border))
-  );
-  --bx-badge-bg: light-dark(
-    color-mix(in oklab, rgb(250, 218, 146) 74%, var(--paper)),
-    color-mix(in oklab, rgb(240, 194, 102) 24%, var(--surface-elevated))
-  );
-  --bx-badge-ink: light-dark(#8a3c0e, #fce09e);
-  --bx-dot: light-dark(rgba(158, 72, 14, 0.05), rgba(252, 224, 158, 0.06));
-}
-
-/* Formule encadrée à l'intérieur des blocs : centrée, transparente, encre éditoriale */
-#les details.blk > .bx:has(.media-inline, .media-side, .media-stack, .media-gallery) {
-  width: 100%;
-  max-width: 100%;
-}
-#les .blk > .bx .is-boxed-formula {
-  width: fit-content;
-  min-width: 0;
-  max-width: 100%;
-  margin: 0.78rem auto 0.42rem;
-  padding: 0.6rem 1.28rem;
-  border-radius: 6px;
+#les .blk:not(details):is([data-t="remark"], [data-t="note"], [data-t="intuition"], [data-t="tip"], [data-t="history"]) {
+  margin: 1.35em 0;
+  padding: 0.2em 0 0.2em 1.15em;
+  border: 0;
+  border-inline-start: 2px solid var(--les-edge);
   background: transparent;
-  background-image: none;
-  border: 1.5px solid color-mix(in srgb, var(--ink) 78%, transparent);
-  color: var(--ink);
-  font: inherit;
-  text-align: center;
-  box-shadow: none;
 }
-
-#les details.blk > .bx .math-renderer {
-  font: 500 clamp(1.06rem, 1.9vw, 1.14rem)/1.58 var(--qst-font, var(--display));
-  font-variant-numeric: lining-nums tabular-nums;
-  color: inherit;
+#les .blk:not(details)[data-t="warning"] {
+  margin: 1.45em 0;
+  padding: 0.95em 1.25em;
+  border: 1px solid var(--les-warn-edge);
+  border-inline-start-width: 3px;
+  border-radius: 0;
+  background: var(--les-warn-bg);
 }
-#les details.blk > .bx .math-renderer p { margin: 0 0 0.5rem; }
-#les details.blk > .bx .math-renderer p:last-child { margin-bottom: 0; }
-#les details.blk > .bx .math-renderer :is(strong, b) { font-weight: 700; color: var(--ink); }
-
-/* Parité optique exacte des formules KaTeX dans toute la fiche (Propriété, Définition, Théorème, Méthode, Preuve, Remarque, Cela permet de, Application & Résolution — inline, display & \boxed) */
-#les .blk > .bx .math-inline-rendered .katex,
-#les .blk > .bx .katex-display > .katex,
-#les .blk[data-t="intro"] .math-inline-rendered .katex,
-#les .blk[data-t="intro"] .katex-display > .katex,
-#les .revision-purpose-block .math-inline-rendered .katex,
-#les .revision-purpose-block .katex-display > .katex,
-body[data-v="les"] #focus-dlg .math-inline-rendered .katex,
-body[data-v="les"] #focus-dlg .katex-display > .katex {
-  font-size: var(--les-katex-size);
-}
-#les .blk > .bx .math-display-fitted > .katex-display > .katex,
-#les .blk[data-t="intro"] .math-display-fitted > .katex-display > .katex,
-body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
-  font-size: calc(var(--les-katex-size) * var(--fit-ratio, 0.86));
-}
-
-@keyframes socUnfold {
-  from { opacity: 0; transform: translateY(-5px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* ── Zone « Warning / Attention » : pense-bête jaune épinglé & révélation en ligne ── */
-#les .blk.is-warn-trigger {
+#les .blk:is([data-t="remark"], [data-t="warning"], [data-t="note"], [data-t="intuition"], [data-t="tip"], [data-t="history"]) > .bh {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  margin: 26px 0 12px;
+  margin-bottom: 0.35em;
+}
+#les .blk:is([data-t="remark"], [data-t="note"], [data-t="intuition"], [data-t="tip"], [data-t="history"]) .bt,
+#les .blk[data-t="warning"] .bt {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 690 0.74rem/1.3 var(--les-sans);
+  letter-spacing: 0.115em;
+  text-transform: uppercase;
+  color: var(--les-muted);
+}
+#les .blk[data-t="warning"] .bt {
+  color: var(--les-warn-ink);
+}
+
+/* Remarque & Vigilance dépliables en ligne (details.blk.is-warn-trigger / .is-remark-trigger)
+   Sans punaise rouge ni inclinaison : déclencheur Figtree sobre + cadre architectural */
+#les details.blk.is-warn-trigger {
+  display: block;
+  margin: 1.35em 0;
   padding: 0;
   border: 0;
   background: transparent;
-  box-shadow: none;
 }
 #les .warn-btn {
   list-style: none;
-  position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  min-height: 36px;
-  padding: 0.24rem 1.15rem 0.28rem 0.85rem;
-  border: 1.5px solid color-mix(in srgb, var(--sy-hl) 88%, var(--sy-gold));
-  border-radius: 3px 3px 15px 3px;
-  background: var(--sy-hl-soft);
-  color: var(--sy-red);
+  gap: 0.5em;
+  min-block-size: 40px;
+  padding: 0.25em 0.75em 0.25em 0.55em;
+  border: 1px solid var(--les-warn-edge);
+  border-radius: 999px;
+  background: var(--les-warn-bg);
+  color: var(--les-warn-ink);
   cursor: pointer;
   user-select: none;
-  box-shadow: 3px 4px 0 light-dark(oklch(25% 0.03 145 / 0.1), rgba(0, 0, 0, 0.36));
-  transform: rotate(-1.5deg);
-  transition: transform 200ms var(--ease-spring), box-shadow 200ms ease, background-color 180ms ease;
+  transform: none;
+  box-shadow: none;
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 #les .warn-btn::-webkit-details-marker { display: none; }
-/* Punaise rouge 3D en tête du pense-bête */
-#les .warn-btn::after {
+#les .warn-btn::after { content: none; }
+#les .warn-btn::before {
   content: "";
-  position: absolute;
-  top: -6px;
-  left: 50%;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--sy-red);
-  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.24), 0 2px 2px rgba(0, 0, 0, 0.2);
-  transform: translateX(-50%);
-  pointer-events: none;
+  width: 0;
+  height: 0;
+  flex: none;
+  border: solid transparent;
+  border-width: 0.24em 0 0.24em 0.42em;
+  border-inline-start-color: currentColor;
+  transition: transform 180ms var(--ease-spring);
 }
-#les .warn-btn:is(:hover, :focus-visible),
-#les details.blk.is-warn-trigger[open] > .warn-btn {
-  transform: rotate(0deg) translateY(-2px);
-  box-shadow: 4px 6px 0 light-dark(oklch(25% 0.03 145 / 0.14), rgba(0, 0, 0, 0.46));
-  background: light-dark(#fff2a6, rgba(255, 213, 64, 0.22));
-  color: var(--sy-red);
+#les details.blk.is-warn-trigger[open] > .warn-btn::before {
+  transform: rotate(90deg);
 }
-#les .warn-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
+#les .warn-btn.is-remark {
+  border-color: var(--les-stroke);
+  background: var(--les-surface);
+  color: var(--les-violet);
 }
-#les .warn-btn:active {
-  transform: rotate(0deg) translateY(1px);
-  box-shadow: 1px 2px 0 light-dark(oklch(25% 0.03 145 / 0.1), rgba(0, 0, 0, 0.32));
+#les .warn-btn.is-remark:hover {
+  border-color: var(--les-violet);
+  background: var(--les-tint);
 }
-#les .warn-ico { display: inline-block; flex: none; width: 15px; height: 15px; color: currentColor; }
-#les .warn-btn .bt { padding: 0; border: 0; background: none; color: currentColor; font: 600 1.44rem/1.28 var(--hand); letter-spacing: 0.01em; text-transform: none; }
-#les .blk.is-warn-trigger > .warn-inline-bx {
-  width: 100%;
-  margin-top: 14px;
-  padding: 16px 20px;
-  border: 1px solid color-mix(in oklab, var(--sy-gold) 36%, var(--border));
-  border-radius: 16px;
-  background: light-dark(oklch(0.985 0.025 90 / 0.86), oklch(0.23 0.024 80 / 0.72));
-  box-shadow: inset 0 1px 0 light-dark(oklch(1 0 0 / 0.65), oklch(1 0 0 / 0.06)), 0 10px 24px -16px light-dark(oklch(0.3 0.05 80 / 0.25), rgba(0, 0, 0, 0.45));
+#les .warn-btn .warn-ico {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: currentColor;
 }
-#les .blk.is-remark-trigger > .warn-inline-bx {
-  border-color: color-mix(in oklab, light-dark(#0369a1, #7dd3fc) 34%, var(--border));
-  background: light-dark(oklch(0.975 0.018 228 / 0.88), oklch(0.22 0.028 232 / 0.72));
+#les .warn-btn .bt,
+#les .warn-btn .remark-label {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 690 0.74rem/1.2 var(--les-sans);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  text-box: trim-both cap alphabetic;
 }
-@supports (interpolate-size: allow-keywords) {
-  #les details.blk.is-warn-trigger::details-content {
-    inline-size: 100%;
-    overflow: hidden;
-    block-size: 0;
-    opacity: 0;
-    transition: block-size 320ms cubic-bezier(0.22, 0.7, 0.2, 1), opacity 240ms ease, content-visibility 320ms allow-discrete;
-  }
-  #les details.blk.is-warn-trigger[open]::details-content {
-    block-size: auto;
-    opacity: 1;
-  }
+#les details.blk.is-warn-trigger > .warn-inline-bx {
+  margin-block: 0.75rem 0;
+  padding: clamp(1.15rem, 0.9rem + 1cqi, 1.5rem) clamp(1.2rem, 0.95rem + 1.4cqi, 1.7rem);
+  border: 1px solid var(--les-warn-edge);
+  border-inline-start: 3px solid var(--les-warn-edge);
+  border-radius: 0;
+  background: var(--les-warn-bg);
+  box-shadow: none;
 }
-
-/* ── Blocs Remarque / Synthèse / À retenir & « Cela permet de : » ───────── */
-#les .blk .blk-title {
-  margin: 8px 0 4px;
-  font: 600 1.06rem/1.44 var(--display);
-  color: var(--ink);
+#les details.blk.is-remark-trigger > .warn-inline-bx {
+  border-color: var(--les-edge);
+  border-inline-start: 3px solid var(--les-violet);
+  background: var(--les-surface);
 }
 
 #les .blk:is([data-t="summary"], [data-t="keypoint"]) {
-  margin: 26px 0 18px;
-  padding: 16px 0 0;
-  border: 0;
-  border-top: 1px solid var(--border);
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
+  margin: 1.65em 0;
+  padding: 1.1em 1.35em;
+  border: 1px solid var(--les-edge);
+  border-radius: 12px;
+  background: var(--les-surface);
 }
 #les .blk:is([data-t="summary"], [data-t="keypoint"]) .bt {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: 700 0.76rem/1.2 var(--sans);
-  letter-spacing: 0.11em;
+  font: 690 0.74rem/1.3 var(--les-sans);
+  letter-spacing: 0.115em;
   text-transform: uppercase;
-  color: var(--sy-gold);
+  color: var(--les-violet);
 }
-#les .blk[data-t="keypoint"] .bt {
-  color: light-dark(#6d28d9, #c4b5fd);
-}
-#les .blk:is([data-t="summary"], [data-t="keypoint"]) > .bx { margin-top: 8px; }
-
-/* ── Blocs Remarque & Intuition : sans filet supérieur, ruban washi distinct (céleste vs mauve doux) ── */
-#les .blk:is([data-t="remark"], [data-t="intuition"], [data-t="note"]) {
-  margin: 24px 0 20px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-#les .blk:is([data-t="remark"], [data-t="intuition"], [data-t="note"]) > .bh {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
-  padding: 0;
-  border: 0;
-}
-#les .blk:is([data-t="remark"], [data-t="intuition"], [data-t="note"]) .bt {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.34rem 1.05rem;
-  border: 0;
-  border-radius: 0;
-  font: 600 0.72rem/1.15 var(--sans);
-  letter-spacing: 0.095em;
-  text-transform: uppercase;
-  box-shadow: none;
-  clip-path: polygon(0 0, 100% 0, 97.5% 25%, 100% 50%, 97.5% 75%, 100% 100%, 0 100%, 2.5% 75%, 0 50%, 2.5% 25%);
-  transform: rotate(-1deg);
-  transition: transform 200ms var(--ease-spring), filter 180ms ease;
-}
-/* Remarque : Bleu céleste */
-#les .blk:is([data-t="remark"], [data-t="note"]) .bt {
-  background:
-    repeating-linear-gradient(135deg, light-dark(rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.08)) 0 6px, transparent 6px 12px),
-    light-dark(#d4effe, rgba(56, 189, 248, 0.22));
-  color: light-dark(#0369a1, #7dd3fc);
-}
-/* Intuition : Mauve doux */
-#les .blk[data-t="intuition"] .bt {
-  background:
-    repeating-linear-gradient(135deg, light-dark(rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.08)) 0 6px, transparent 6px 12px),
-    light-dark(#eadcff, rgba(192, 132, 252, 0.22));
-  color: light-dark(#6b21a8, #d8b4fe);
-}
-#les .blk:is([data-t="remark"], [data-t="intuition"], [data-t="note"]):hover .bt {
-  transform: rotate(0deg);
-}
-#les .blk:is([data-t="remark"], [data-t="intuition"], [data-t="note"]) > .bx { margin-top: 8px; }
-
-/* Remarque : même pense-bête centré que l'avertissement, en bleu céleste. */
-#les .blk.is-remark-trigger[data-t="remark"] { margin: 26px 0 10px; }
-#les .warn-btn.is-remark {
-  border-color: color-mix(in srgb, light-dark(#0369a1, #7dd3fc) 54%, var(--border));
-  background:
-    repeating-linear-gradient(135deg, light-dark(rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.08)) 0 6px, transparent 6px 12px),
-    light-dark(#d4effe, rgba(56, 189, 248, 0.22));
-  color: light-dark(#0369a1, #7dd3fc);
-}
-#les .warn-btn.is-remark::after {
-  background: #111827;
-  outline: 1px solid light-dark(#ffffff, rgba(255, 255, 255, 0.78));
-  outline-offset: 1px;
-}
-#les .warn-btn.is-remark:is(:hover, :focus-visible) {
-  border-color: color-mix(in srgb, light-dark(#0369a1, #7dd3fc) 72%, var(--border));
-  background:
-    repeating-linear-gradient(135deg, light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.1)) 0 6px, transparent 6px 12px),
-    light-dark(#c2e9fb, rgba(56, 189, 248, 0.32));
-  color: light-dark(#0369a1, #7dd3fc);
-}
-#les .blk.is-remark-trigger[data-t="remark"] .warn-btn .remark-label {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: currentColor;
-  font: 600 1.44rem/1.28 var(--hand);
-  letter-spacing: 0.01em;
-  text-transform: none;
-  box-shadow: none;
-  clip-path: none;
-  transform: none;
-}
-#les .warn-btn.is-remark .remark-ico { filter: drop-shadow(0 1px 1px rgba(3, 105, 161, 0.2)); }
-
-/* ── Blocs Preuve : Encre éditoriale gravée (harmonisée au thème) ── */
-#les .blk[data-t="proof"] {
-  margin: 26px 0 22px;
-  padding: 18px 22px;
-  border: 1px solid color-mix(in srgb, var(--border) 86%, var(--ink) 14%);
-  border-radius: 14px;
-  background: var(--sy-recessed);
-  box-shadow: var(--sculpt-engraved-shadow);
-}
-#les .blk[data-t="proof"] > .bh { margin-bottom: 10px; }
-#les .blk[data-t="proof"] .bt {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0.34rem 0.9rem;
-  border: 1px solid color-mix(in srgb, var(--ink) 32%, var(--border));
-  border-radius: 8px;
-  background: light-dark(var(--ink), color-mix(in oklab, var(--ink) 16%, var(--surface-elevated)));
-  color: light-dark(var(--paper), var(--ink));
-  font: 700 0.68rem/1.2 var(--sans);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  box-shadow: 0 2px 6px -2px light-dark(oklch(25% 0.03 145 / 0.26), rgba(0, 0, 0, 0.44));
-  transition: transform 150ms var(--ease-spring), box-shadow 150ms ease;
-}
-#les .blk[data-t="proof"] .bt::before {
-  content: "";
-  width: 6.5px;
-  height: 6.5px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.78;
-  flex: none;
-}
-#les .blk[data-t="proof"]:hover .bt {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 10px -4px light-dark(oklch(25% 0.03 145 / 0.34), rgba(0, 0, 0, 0.56));
-}
-#les .blk[data-t="proof"] > .bx { margin-top: 8px; }
-#les .blk[data-t="proof"] .qed {
-  width: 9px;
-  height: 9px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--ink) 74%, var(--muted));
-  box-shadow: none;
-}
-
-/* ── Blocs Exploration / Contre-exemple / Problème : 3 teintes distinctes ── */
 #les .blk:is([data-t="exploration"], [data-t="counterexample"], [data-t="problem"]) {
-  margin: 24px 0 20px;
-  padding: 18px 22px;
-  border: 1px solid var(--border);
-  border-top-color: color-mix(in srgb, var(--border) 74%, var(--box-engraved-top));
-  border-radius: 11px;
-  background: var(--sy-recessed);
-  box-shadow: var(--sculpt-engraved-shadow);
+  margin: 1.5em 0;
+  padding: 1.15em 1.35em;
+  border: 1px solid var(--les-edge);
+  border-radius: 14px;
+  background: var(--les-surface);
 }
 #les .blk:is([data-t="exploration"], [data-t="counterexample"], [data-t="problem"]) .bt {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0.28rem 0.88rem;
-  border-radius: 999px;
-  font: 700 0.68rem/1.2 var(--sans);
-  letter-spacing: 0.1em;
+  display: inline-block;
+  margin-bottom: 0.45em;
+  font: 690 0.74rem/1.3 var(--les-sans);
+  letter-spacing: 0.115em;
   text-transform: uppercase;
-}
-/* Exploration : Bleu Cobalt */
-#les .blk[data-t="exploration"] .bt {
-  border: 1px solid light-dark(#93c5fd, rgba(96, 165, 250, 0.38));
-  background: light-dark(#dbeafe, rgba(59, 130, 246, 0.2));
-  color: light-dark(#1d4ed8, #93c5fd);
-}
-/* Contre-exemple : Grenat / Framboise */
-#les .blk[data-t="counterexample"] .bt {
-  border: 1px solid light-dark(#fda4af, rgba(251, 113, 133, 0.38));
-  background: light-dark(#ffe4e6, rgba(244, 63, 94, 0.2));
-  color: light-dark(#9f1239, #fda4af);
-}
-/* Problème : Ambre Cuivré */
-#les .blk[data-t="problem"] .bt {
-  border: 1px solid light-dark(#fcd34d, rgba(251, 191, 36, 0.38));
-  background: light-dark(#fef3c7, rgba(245, 158, 11, 0.2));
-  color: light-dark(#92400e, #fcd34d);
+  color: var(--les-violet);
 }
 
-/* ── Feuille Problème épurée (sans encadrés lourds ni label « Problème ») ── */
-#les.is-problem-sheet .revision-hero {
-  margin: 18px 0 28px;
-}
+/* ── Feuille Problème épurée ────────────────────────────────────────────── */
+#les.is-problem-sheet .revision-hero { margin: 18px 0 28px; }
 #les.is-problem-sheet .ls-zone {
   background: transparent;
   background-image: none;
   border: 0;
   border-radius: 0;
-  box-shadow: none;
-  padding: 20px 0 8px;
+  padding: 1.25em 0 0.5em;
   margin: 0;
 }
 #les.is-problem-sheet .ls-zone + .ls-zone,
 #les.is-problem-sheet .ls-intro-zone + .ls-zone {
-  border-top: 1px dotted color-mix(in srgb, var(--line) 85%, var(--muted) 15%);
-  margin-top: 16px;
-}
-#les.is-problem-sheet .section-header {
-  padding-inline: 0;
-  border-bottom: 0;
-  margin-bottom: 10px;
-}
-#les.is-problem-sheet .section-body {
-  padding-inline: 0;
+  border-top: 1px solid var(--les-edge);
+  margin-top: 1.25em;
 }
 #les.is-problem-sheet .blk[data-t="problem"] {
-  margin: 4px 0 14px;
+  margin: 0.25em 0 1em;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
-  box-shadow: none;
 }
-
 #les.is-problem-sheet .blk[data-t="problem"] .blk-title {
-  margin: 0 0 10px;
-  font: 600 1.08rem/1.35 var(--display);
-  color: var(--accent);
-}
-#les.is-problem-sheet .blk[data-t="problem"] > .bx {
-  margin-top: 0;
+  margin: 0 0 0.55em;
+  font: 500 1.15rem/1.35 var(--les-tit);
+  color: var(--les-violet);
 }
 
+/* ── Liste « Cela permet de : » (Ch. 08 & 12 : puce ronde indigo 0,35em) ── */
 #les .revision-purpose-block {
   width: 100%;
-  margin: 20px 0;
-  padding: 18px 22px;
-  border-radius: 11px;
-  background: linear-gradient(180deg, var(--sy-recessed), color-mix(in srgb, var(--sy-blue-bg) 34%, var(--sy-sheet)));
-  border: 1px solid var(--border);
-  border-top-color: color-mix(in srgb, var(--border) 74%, var(--box-engraved-top));
-  box-shadow: var(--sculpt-engraved-shadow);
-  color: var(--ink);
+  margin: 1.5em 0;
+  padding: 1.2em 1.45em;
+  border-radius: 14px;
+  background: var(--les-surface);
+  border: 1px solid var(--les-edge);
+  color: var(--les-text);
 }
-#les .revision-purpose-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+#les .revision-purpose-heading {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.85em;
+}
 #les .revision-purpose-badge {
-  display: inline-block;
-  padding: 0;
-  font: 600 0.9rem/1.3 var(--sans);
-  letter-spacing: 0.005em;
-  text-transform: none;
-  color: var(--sy-blue);
-  background: transparent;
-  border: 0;
-  border-radius: 0;
+  font: 690 0.74rem/1.3 var(--les-sans);
+  letter-spacing: 0.115em;
+  text-transform: uppercase;
+  color: var(--les-violet);
 }
-#les .revision-purpose-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+#les .revision-purpose-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.86em;
+}
 #les .revision-purpose-item {
   display: grid;
-  grid-template-columns: 10px minmax(0, 1fr);
-  column-gap: 11px;
+  grid-template-columns: 0.85em minmax(0, 1fr);
+  column-gap: 0.55em;
   align-items: first baseline;
   margin: 0;
-  font: 500 clamp(1.06rem, 1.9vw, 1.14rem)/1.6 var(--qst-font, var(--display));
-  font-variant-numeric: lining-nums tabular-nums;
-  color: inherit;
+  font: 400 var(--les-body)/1.65 var(--les-roman);
+  color: var(--les-text);
 }
 #les .revision-purpose-item > :last-child {
   min-width: 0;
   overflow-wrap: break-word;
-}
-#les .revision-purpose-item:has(> span > .math-renderer > .math-display-shell:first-child) {
-  align-items: center;
 }
 #les .revision-purpose-bullet {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 10px;
+  width: 0.85em;
   height: 1em;
-  margin: 0;
-  padding: 0;
-  font: inherit;
-  line-height: 1;
-  background: none;
-  border-radius: 0;
-  flex-shrink: 0;
 }
 #les .revision-purpose-bullet::before {
   content: "\200B";
@@ -1597,276 +1829,214 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
 }
 #les .revision-purpose-bullet::after {
   content: "";
-  width: 7px;
-  height: 7px;
+  width: 0.35em;
+  height: 0.35em;
   border-radius: 50%;
-  background: var(--sy-blue);
-  transform: translateY(-0.04em);
+  background: var(--les-violet);
 }
 
-/* ════════════════════════════════════════════════════════════════════════════
-   EXERCICES D'APPLICATION & EXEMPLES (+10 % texte & formules · limites-modernes)
-   ════════════════════════════════════════════════════════════════════════════ */
+/* ── Cartes d'Application & Exemples (Ch. 09 : surface blanche, angles doux 18 px) ─ */
+#les .blk.app.card,
 #les .blk:is([data-t="application"], [data-t="example"]) {
-  --math-scale: 0.99;
-  margin: 28px 0 24px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  margin-block: var(--les-sp-3);
+  padding: clamp(1.45rem, 1.1rem + 1.5cqi, 2.15rem) clamp(1.3rem, 0.95rem + 2cqi, 2.25rem) clamp(1.2rem, 0.95rem + 1.2cqi, 1.75rem);
+  border: 1px solid var(--les-edge);
+  border-radius: 18px;
+  background: var(--les-surface);
   box-shadow: none;
+  overflow-x: clip;
 }
 #les .blk:is([data-t="application"], [data-t="example"]) > .bh {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 12px;
+  margin-block-end: 0.95rem;
   padding: 0;
   border: 0;
 }
-/* Badge ruban washi à bords déchirés : Application (Terre cuite) vs Exemple (Sauge émeraude) */
-#les .blk:is([data-t="application"], [data-t="example"]) .bt {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.34rem 1.05rem;
+/* Intitulé d'application Indigo : Optima / Belleza sobre (#555961 clair) */
+#les .blk:is([data-t="application"], [data-t="example"]) > .bh .bt {
+  margin: 0;
+  padding: 0;
   border: 0;
   border-radius: 0;
-  background:
-    repeating-linear-gradient(135deg, light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.08)) 0 6px, transparent 6px 12px),
-    var(--sy-blue-bg);
-  font: 600 0.72rem/1.15 var(--sans);
-  letter-spacing: 0.095em;
-  text-transform: uppercase;
-  color: var(--sy-blue);
-  box-shadow: none;
-  clip-path: polygon(0 0, 100% 0, 97.5% 25%, 100% 50%, 97.5% 75%, 100% 100%, 0 100%, 2.5% 75%, 0 50%, 2.5% 25%);
-  transform: rotate(-1deg);
-  transition: transform 200ms var(--ease-spring), filter 180ms ease;
-}
-/* Exemple : Sauge Émeraude (distinct d'Application terre cuite) */
-#les .blk[data-t="example"] .bt {
-  background:
-    repeating-linear-gradient(135deg, light-dark(rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.08)) 0 6px, transparent 6px 12px),
-    light-dark(#d4eedb, rgba(74, 222, 128, 0.2));
-  color: light-dark(#166534, #86efac);
-}
-#les .blk:is([data-t="application"], [data-t="example"]):hover .bt {
-  transform: rotate(0deg);
-}
-
-/* Étoiles de difficulté épurées (rouge de marge Seyès, sans pastille lourde) */
-
-/* Typographie énoncé & résolution : taille optique strictement identique pour toutes les formules KaTeX */
-#les .blk:is([data-t="application"], [data-t="example"]) {
-  --app-katex-size: var(--les-katex-size);
+  background: transparent;
+  font: 400 clamp(1.18rem, 1.06rem + 0.45cqi, 1.38rem)/1.3 var(--les-label);
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--les-quiet);
+  clip-path: none;
+  transform: none;
 }
 #les .blk:is([data-t="application"], [data-t="example"]) > .bx > :first-child > .math-renderer,
-#les .blk:is([data-t="application"], [data-t="example"]) > .bx > :first-child > :not(.media-stack__fig) > .math-renderer {
-  font: 400 clamp(1.14rem, 2.1vw, 1.22rem)/1.64 var(--serif);
-  font-optical-sizing: auto;
-  color: var(--ink);
+#les .blk:is([data-t="application"], [data-t="example"]) .app-stmt,
+#les .blk:is([data-t="application"], [data-t="example"]) .app-stmt .math-renderer,
+#les .blk:is([data-t="application"], [data-t="example"]) > .bx > .math-renderer {
+  font: 400 var(--les-body)/1.74 var(--les-roman);
+  color: var(--les-ink);
 }
-#les .blk:is([data-t="application"], [data-t="example"]) :is(.app-sol, .sol-bx) {
-  --math-scale: 0.99;
-}
-#les .blk:is([data-t="application"], [data-t="example"]) .sol-bx .math-renderer {
-  font: 400 1.045rem/1.8 var(--sans);
-}
-/* Parité optique exacte des formules KaTeX entre l'énoncé et la résolution (inline, display & \boxed) */
-#les .blk:is([data-t="application"], [data-t="example"]) .math-inline-rendered .katex,
-#les .blk:is([data-t="application"], [data-t="example"]) .katex-display > .katex {
-  font-size: var(--app-katex-size);
-}
-#les .blk:is([data-t="application"], [data-t="example"]) .math-display-fitted > .katex-display > .katex {
-  font-size: calc(var(--app-katex-size) * var(--fit-ratio, 0.86));
-}
-#les .blk:is([data-t="application"], [data-t="example"]) .sol-bx .katex-display {
-  margin: 0.78rem auto 0.85rem;
-}
-#les .blk:is([data-t="application"], [data-t="example"]) .sol-bx :is(.result-box, .is-boxed-formula) {
-  padding: 0.56rem 1.25rem;
+#les .blk:is([data-t="application"], [data-t="example"]) :is(em, i) {
+  font-style: italic;
 }
 
-/* Listes numérotées dans Application / Exemple : −10 % & alignement optique flexible */
-#les .blk:is([data-t="application"], [data-t="example"]) ul.math-list--ordered {
-  margin: 12px 0;
-  gap: 11px;
-  font-size: 0.9em;
-  line-height: 1.72;
+/* Étoiles de difficulté sobres */
+.dif-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 7.5px;
+  border-radius: 999px;
+  background: var(--surface-recessed);
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  flex: none;
 }
-#les .blk:is([data-t="application"], [data-t="example"]) ul.math-list--ordered .math-list-item {
-  grid-template-columns: 24px minmax(0, 1fr);
-  column-gap: 11px;
+#les .dif-stars { padding: 0; background: transparent; border: 0; }
+.dif-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12.75px;
+  height: 12.75px;
+  color: var(--les-edge, var(--line));
+}
+.dif-star-svg { width: 100%; height: 100%; fill: currentColor; stroke: currentColor; stroke-width: 1.4; }
+.dif-star.is-on { color: var(--les-violet, var(--gold)); }
+
+/* Listes numérotées dans les fiches : chiffres classiques alignés sur la ligne de base (sans pastille ronde) */
+#les .math-renderer ul.math-list {
+  margin-block: 1.15rem;
+  gap: 0.95rem;
+}
+#les .math-renderer ul.math-list--ordered .math-list-item {
+  grid-template-columns: 2.05em minmax(0, 1fr);
+  column-gap: 0.6em;
   align-items: first baseline;
 }
-#les .blk:is([data-t="application"], [data-t="example"]) ul.math-list--ordered .math-list-content > .math-renderer {
-  font: inherit;
-  color: inherit;
+#les .math-renderer ul.math-list--unordered .math-list-item {
+  grid-template-columns: 1.1em minmax(0, 1fr);
+  column-gap: 0.55em;
+  align-items: first baseline;
 }
-#les .blk:is([data-t="application"], [data-t="example"]) ul.math-list--ordered .math-list-marker--num {
-  width: 23px;
-  height: 23px;
-  margin: 0;
-  font-size: 0.73rem;
-  transform: translateY(-0.08em);
+#les .math-renderer .math-list-marker--num {
+  display: inline-block;
+  width: auto;
+  height: auto;
+  min-width: 1.85em;
+  padding: 0 0.1em 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--les-violet);
+  text-align: end;
+  font-family: var(--les-monument);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 1.12em;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+  transform: none;
+}
+#les .math-renderer ul.math-list--ordered:not(.math-list--nested) > .math-list-item > .math-list-marker--num::after {
+  content: ".";
+}
+#les .math-renderer ul.math-list--nested .math-list-marker--num {
+  font-family: var(--les-roman);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 0.98em;
+  color: var(--les-quiet);
+}
+#les .math-renderer .math-list-marker--bullet {
+  color: var(--les-violet);
+  font-size: 0.92em;
+  line-height: 1;
 }
 
-/* ── Crayon « Correction guidée » (Application / Exemple) ─────────────────────────
-   Pastille dégradée posée à droite de l'énoncé ; le crayon flotte, se penche au survol
-   en traçant une ligne ondulée, et griffonne tant que la correction est ouverte. */
-#les .ls-zone,
-#les .section-body,
-#les .blk,
-#les .blk > .bx,
-#les .blk > .bx > div {
-  min-width: 0;
-  max-width: 100%;
-}
-#les .blk:is([data-t="application"], [data-t="example"]) > .bx {
-  position: relative;
-}
+/* ── Déclencheur « Solution » natif (Ch. 09 : min 44px, triangle rotatif) ── */
 #les :is(.app-sol, .solution) {
-  position: static;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  margin: 10px 0 2px;
-  padding-top: 0;
-  border-top: 0;
+  position: relative;
+  inline-size: 100%;
+  margin-block: 1.1rem 0;
+  padding: 0;
 }
-/* Déclencheur en bas de l'énoncé, à droite : icône seule (feuille cochée + crayon),
-   sans pastille ni cadre ; le crayon écrit au survol et pendant la correction. */
-#les .app-sol-summary {
-  display: flex;
-  justify-content: flex-end;
+#les :is(.app-sol-summary, .solution-toggle) {
   list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.57em;
+  min-block-size: 44px;
+  padding: 0.25em 0.35em 0.25em 0;
+  border: 0;
+  background: transparent;
+  color: var(--les-violet);
+  font: 680 0.96rem/1.2 var(--les-sans);
+  user-select: none;
+  transition: color var(--dur-fast) ease;
+}
+#les :is(.app-sol-summary, .solution-toggle)::-webkit-details-marker {
+  display: none;
+}
+#les :is(.app-sol-summary, .solution-toggle):hover {
+  color: var(--les-violet-hover);
+}
+#les :is(.app-sol-summary, .solution-toggle)::before {
+  content: "";
+  width: 0;
+  height: 0;
+  flex: none;
+  border: solid transparent;
+  border-width: 0.27em 0 0.27em 0.47em;
+  border-inline-start-color: currentColor;
+  transition: transform 180ms var(--ease-spring);
+}
+:root[dir="rtl"] #les :is(.app-sol-summary, .solution-toggle)::before {
+  border-width: 0.27em 0.47em 0.27em 0;
+  border-inline-start-color: transparent;
+  border-inline-end-color: currentColor;
+}
+#les :is(.app-sol, .solution)[open] > :is(.app-sol-summary, .solution-toggle)::before {
+  transform: rotate(90deg);
+}
+:root[dir="rtl"] #les :is(.app-sol, .solution)[open] > :is(.app-sol-summary, .solution-toggle)::before {
+  transform: rotate(-90deg);
+}
+#les .app-sol-pill {
+  display: inline;
   padding: 0;
   border: 0;
   background: transparent;
-  cursor: pointer;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-#les .app-sol-summary::-webkit-details-marker { display: none; }
-#les .app-sol-pill {
-  display: grid;
-  place-items: center;
-  padding: 3px;
-  border-radius: 6px;
-  color: var(--accent);
-  transition: background-color 0.15s ease, color 0.2s ease, transform 0.2s var(--ease-spring, ease);
-}
-#les .app-sol-summary:hover .app-sol-pill {
-  background: light-dark(rgb(55 53 47 / 0.06), rgb(255 255 255 / 0.06));
-}
-#les .app-sol-summary:focus-visible .app-sol-pill {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 6px;
-}
-#les .app-pencil {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  transition: transform 0.3s var(--ease-spring, ease);
-}
-#les .app-pencil__svg {
-  width: 32px;
-  height: 32px;
-  overflow: visible;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-#les .app-pencil__sheet {
-  stroke: currentColor;
-  stroke-width: 1.5;
-  fill: color-mix(in oklab, currentColor 8%, var(--sy-sheet, var(--surface)));
-  transition: fill 0.3s ease;
-}
-#les .app-pencil__tick {
-  stroke: currentColor;
-  stroke-width: 1.9;
-}
-#les .app-pencil__row {
-  stroke: currentColor;
-  stroke-width: 1.5;
-  opacity: 0.4;
-}
-#les .app-pencil__line {
-  stroke: var(--accent);
-  stroke-width: 1.6;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: appPencilLine 5.2s ease-in-out infinite;
-}
-#les .app-pencil__pen {
-  filter: drop-shadow(0 1.2px 0.8px rgb(15 23 42 / 0.25));
-  animation: appPencilWrite 5.2s ease-in-out infinite;
-}
-/* Le crayon écrit, se lève, revient, puis marque une pause. */
-@keyframes appPencilWrite {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  8% { transform: translate(1.8px, -0.9px) rotate(-3deg); }
-  16% { transform: translate(3.6px, 0) rotate(0deg); }
-  24% { transform: translate(5.4px, -0.9px) rotate(-3deg); }
-  32% { transform: translate(7.2px, 0) rotate(0deg); }
-  40% { transform: translate(7.6px, -2.6px) rotate(6deg); }
-  54% { transform: translate(0.4px, -2.6px) rotate(4deg); }
-  62% { transform: translate(0, 0) rotate(0deg); }
-}
-@keyframes appPencilLine {
-  0% { stroke-dashoffset: 1; opacity: 1; }
-  32% { stroke-dashoffset: 0; opacity: 1; }
-  70% { stroke-dashoffset: 0; opacity: 1; }
-  86%, 100% { stroke-dashoffset: 0; opacity: 0; }
-}
-#les .app-sol-summary:hover .app-pencil,
-#les .app-sol-summary:focus-visible .app-pencil {
-  transform: translateY(-2px) rotate(-4deg) scale(1.08);
-}
-#les .app-sol-summary:hover :is(.app-pencil__pen, .app-pencil__line),
-#les .app-sol-summary:focus-visible :is(.app-pencil__pen, .app-pencil__line) {
-  animation-duration: 1.9s;
-}
-#les .app-sol-summary:active .app-pencil {
-  transform: scale(0.92);
-}
-#les .app-sol[open] .app-pencil__sheet {
-  fill: color-mix(in oklab, var(--accent) 16%, var(--sy-sheet, var(--surface)));
-}
-/* Pendant une correction guidée, les autres crayons se taisent. */
-#les.app-focus-on .blk:not(.is-app-focus) :is(.app-pencil__pen, .app-pencil__line) {
-  animation-play-state: paused;
+  color: inherit;
+  font: inherit;
+  text-box: trim-both cap alphabetic;
 }
 
-/* ── Correction guidée : une étape à la fois, le reste de la fiche s'atténue ─────── */
+/* ── Correction guidée étape par étape (style calme Indigo) ─────────────── */
 #les.app-focus-on .ls-zone:not(:has(.is-app-focus)),
 #les.app-focus-on .ls-zone:has(.is-app-focus) .section-header,
 #les.app-focus-on .ls-zone:has(.is-app-focus) .section-body > :not(.is-app-focus):not(:has(.is-app-focus)) {
-  opacity: 0.16;
+  opacity: 0.18;
   pointer-events: none;
 }
 #les .ls-zone,
 #les .section-header,
 #les .section-body > * {
-  transition: opacity 0.5s ease;
+  transition: opacity 0.4s ease;
 }
 #les .blk.is-app-focus .app-correction-panel {
-  animation: appGuideRise 0.35s var(--ease-spring, ease);
+  animation: appGuideRise 260ms var(--ease-spring);
 }
 #les .app-steps-list [data-step]:not([hidden]) {
-  animation: appGuideIn 0.4s ease;
+  animation: appGuideIn 260ms ease;
 }
-
 #les .app-steps-list .app-chunk + .app-chunk {
   margin-top: 0.45em;
 }
-/* ── Correction guidée, style calme (Notion) ─────────────────────────────────
-   Pas de sous-titres d'étape à l'écran (le titre reste lu par les lecteurs
-   d'écran) ; une seule police sans empattement ; boutons carrés sans libellé. */
 #les .app-step-ttl {
   position: absolute;
   width: 1px;
@@ -1875,35 +2045,15 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-#les .app-sol .app-steps-list {
-  padding: 1.1rem 1.25rem;
-  border: 1px solid light-dark(rgb(55 53 47 / 0.1), rgb(255 255 255 / 0.08));
-  border-radius: 10px;
-  background: light-dark(rgb(251 251 250), rgb(255 255 255 / 0.03));
-  box-shadow: none;
-  font-family: var(--sans);
-}
-#les .app-sol .app-steps-list .math-display-shell { margin-block: 0.35rem; }
-#les .app-sol .app-steps-list :is(.app-step, .app-step p, .math-renderer) {
-  font-family: var(--sans);
-  font-size: 0.97rem;
-  line-height: 1.72;
-  color: light-dark(rgb(55 53 47), var(--ink));
-}
-#les .app-steps-list > .app-step + .app-step {
-  margin-top: 0.9rem;
-}
-/* Retrait des étapes passées seulement au premier plan ; une correction laissée
-   en attente montre ses étapes vues à pleine lisibilité. */
 #les .is-app-focus .app-steps-list .is-past {
-  opacity: 0.45;
+  opacity: 0.46;
 }
 #les .app-guide-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin: 0 0 0.95rem;
+  margin: 0 0 0.85rem;
 }
 #les .app-guide__dots {
   display: inline-flex;
@@ -1913,37 +2063,36 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
   width: 18px;
   height: 3px;
   border-radius: 2px;
-  background: light-dark(rgb(55 53 47 / 0.12), rgb(255 255 255 / 0.12));
-  transition: background-color 0.3s ease;
+  background: var(--les-edge);
+  transition: background-color 0.25s ease;
 }
 #les .app-guide__dots i.on {
-  background: var(--accent);
+  background: var(--les-violet);
 }
 #les .app-guide__lbl {
-  font: 500 0.75rem/1 var(--sans);
+  font: 550 0.76rem/1 var(--les-sans);
   font-variant-numeric: tabular-nums;
-  color: light-dark(rgb(55 53 47 / 0.5), rgb(255 255 255 / 0.45));
+  color: var(--les-muted);
 }
 #les .app-guide {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 6px;
-  margin: 1rem 0 0;
+  margin: 0.9rem 0 0;
 }
 #les .app-guide :is(.app-guide__prev, .app-guide__next) {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   padding: 0;
-  border: 1px solid light-dark(rgb(55 53 47 / 0.16), rgb(255 255 255 / 0.14));
-  border-radius: 6px;
-  background: transparent;
-  color: light-dark(rgb(55 53 47 / 0.75), rgb(255 255 255 / 0.75));
-  box-shadow: 0 1px 2px light-dark(rgb(15 15 15 / 0.06), rgb(0 0 0 / 0.3));
+  border: 1px solid var(--les-stroke);
+  border-radius: 8px;
+  background: var(--les-surface);
+  color: var(--les-ink);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 #les .app-guide svg {
   width: 16px;
@@ -1955,142 +2104,79 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
   stroke-linejoin: round;
 }
 #les .app-guide :is(.app-guide__prev, .app-guide__next):hover:not(:disabled) {
-  background: light-dark(rgb(55 53 47 / 0.06), rgb(255 255 255 / 0.06));
-  color: light-dark(rgb(55 53 47), #fff);
+  background: var(--les-tint);
+  border-color: var(--les-violet);
+  color: var(--les-violet);
 }
 #les .app-guide__prev:disabled {
   opacity: 0.35;
   cursor: default;
-  box-shadow: none;
 }
 #les .app-guide__next.is-done {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #fff;
+  border-color: var(--les-violet);
+  background: var(--les-violet);
+  color: var(--les-on-violet);
 }
 #les .app-guide__next.is-done:hover {
-  background: color-mix(in oklab, var(--accent) 88%, black);
-  color: #fff;
+  background: var(--les-violet-hover);
+  color: var(--les-on-violet);
 }
-#les .app-guide :is(.app-guide__prev, .app-guide__next):active:not(:disabled) {
-  transform: scale(0.94);
-}
-#les .app-guide :is(.app-guide__prev, .app-guide__next):focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-/* ── Tactile, tablette, téléphone ───────────────────────────────────────────── */
-#les .app-sol .app-steps-list { touch-action: pan-y pinch-zoom; }
-#les .app-sol .app-steps-list :is(.math-display-shell, .math-display-node) {
-  max-width: 100%;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-}
-/* Le pied reste à portée de pouce quand l'étape est longue. */
 #les .is-app-focus .app-guide {
   position: sticky;
   bottom: max(10px, env(safe-area-inset-bottom, 0px));
   z-index: 2;
-  margin-inline: -0.5rem;
-  padding: 6px 0.5rem;
-  border-radius: 8px;
-  background: light-dark(rgb(251 251 250 / 0.92), rgb(32 32 32 / 0.9));
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  margin-inline: -0.4rem;
+  padding: 6px 0.4rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--les-paper) 94%, transparent);
 }
 #les.app-focus-on .les-top-fab {
   opacity: 0 !important;
   pointer-events: none !important;
 }
 @media (pointer: coarse) {
-  #les .app-sol-summary { margin-inline-end: -6px; }
-  #les .app-sol-pill { padding: 5px; }
-  #les .app-pencil { width: 38px; height: 38px; }
-  #les .app-pencil__svg { width: 34px; height: 34px; }
   #les .app-guide { gap: 10px; }
   #les .app-guide :is(.app-guide__prev, .app-guide__next) {
     width: 44px;
     height: 44px;
-    border-radius: 8px;
+    border-radius: 10px;
   }
   #les .app-guide svg { width: 19px; height: 19px; }
+  #les .app-guide-head { flex-wrap: wrap; row-gap: 4px; }
   #les .app-guide-head::after {
     content: "Glissez pour changer d'étape";
     order: 3;
     flex-basis: 100%;
-    font: 400 0.7rem/1.2 var(--sans);
-    color: light-dark(rgb(55 53 47 / 0.42), rgb(255 255 255 / 0.4));
+    font: 400 0.72rem/1.25 var(--les-sans);
+    color: var(--les-muted);
   }
-  #les .app-guide-head { flex-wrap: wrap; row-gap: 4px; }
 }
-@media (max-width: 1024px) {
-  #les .app-sol .app-steps-list { padding: 1rem 1.1rem; }
-}
-@media (max-width: 1024px) and (pointer: fine) {
-  #les .app-guide :is(.app-guide__prev, .app-guide__next) { width: 38px; height: 38px; border-radius: 7px; }
-}
-@media (max-width: 600px) {
-  #les .app-sol .app-steps-list {
-    padding: 0.85rem 0.9rem;
-    border-radius: 9px;
-    margin-inline: -0.25rem;
-  }
-  #les .app-sol .app-steps-list :is(.app-step, .app-step p, .math-renderer) {
-    font-size: 0.94rem;
-    line-height: 1.66;
-  }
-  #les .app-guide__dots i { width: 14px; }
-  #les .app-steps-list > .app-step + .app-step { margin-top: 0.75rem; }
-}
+@keyframes appGuideRise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes appGuideIn { from { opacity: 0; transform: translateY(6px); } }
 
-@keyframes appGuideRise { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
-@keyframes appGuideIn { from { opacity: 0; transform: translateY(8px); } }
-@media (prefers-reduced-motion: reduce) {
-  #les :is(.app-pencil__pen, .app-pencil__line, .app-pencil),
-  #les .blk.is-app-focus .app-correction-panel,
-  #les .app-steps-list [data-step] {
-    animation: none !important;
-  }
-  #les .app-pencil__line { stroke-dashoffset: 0; opacity: 1; }
-}
-@media print {
-  #les :is(.app-guide, .app-guide-head) { display: none !important; }
-  #les .app-steps-list [data-step] { display: block !important; opacity: 1 !important; }
-}
-
-/* Résolution fusionnée en une seule boîte architecturale gris moderne (anti-débordement strict) */
+/* Panneau de résolution (.sol-bx) */
 #les :is(.app-correction-panel, .app-sol .sol-bx) {
   width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  margin: 10px 0 8px;
+  margin: 0.35em 0 0.25em;
   padding: 0;
   border: 0;
-  border-inline-start: 0;
   background: transparent;
-  box-shadow: none;
   overflow-x: clip;
-  animation: socUnfold 240ms var(--ease-spring);
 }
 .app-steps-list {
   display: flex;
   flex-direction: column;
-  gap: 0;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
+  gap: 1.25rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   overflow-x: clip;
-  padding: 1.15rem 1.35rem;
-  border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--border) 84%, var(--ink) 16%);
-  background: linear-gradient(
-    162deg,
-    color-mix(in srgb, var(--surface) 64%, var(--bg)) 0%,
-    color-mix(in srgb, var(--bg) 56%, var(--surface)) 100%
-  );
-  box-shadow: var(--sculpt-engraved-shadow);
-  color: var(--ink);
+  padding: clamp(1.2rem, 0.9rem + 1.4cqi, 1.75rem);
+  border-radius: 12px;
+  border: 1px solid var(--les-edge, var(--border));
+  background: var(--les-paper, var(--surface-recessed));
+  color: var(--les-text, var(--ink));
+  touch-action: pan-y pinch-zoom;
 }
 .app-steps-list > *,
 .app-steps-list .math-renderer,
@@ -2104,76 +2190,130 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
   overflow-x: auto;
   box-sizing: border-box;
 }
-#les .app-steps-list {
-  background: linear-gradient(
-    162deg,
-    color-mix(in srgb, var(--sy-sheet) 58%, var(--sy-desk)) 0%,
-    color-mix(in srgb, var(--sy-desk) 52%, var(--sy-sheet)) 100%
-  );
-  border: 1px solid color-mix(in srgb, var(--border) 84%, var(--ink) 16%);
-}
 :is(.step, .app-step) {
   width: 100%;
   min-width: 0;
   max-width: 100%;
   background: transparent;
   border: 0;
-  border-radius: 0;
   padding: 0;
-  font-size: 1.045rem;
-  line-height: 1.76;
-  color: var(--ink);
-  box-shadow: none;
+  font: 400 var(--les-body, 1.05rem)/1.76 var(--les-roman, var(--sans));
+  color: var(--les-text, var(--ink));
   overflow-wrap: break-word;
 }
-.app-steps-list > :is(.step, .app-step) + :is(.step, .app-step) {
-  margin-top: 0.85rem;
+#les :is(.step, .app-step) .math-renderer {
+  font: inherit;
+  color: inherit;
 }
-#les :is(.step, .app-step) {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-}
-:is(.step, .app-step) p { margin: 0 0 0.55rem; color: var(--muted); }
-#les :is(.step, .app-step) p { color: var(--ink); }
+:is(.step, .app-step) p { margin: 0 0 0.55em; color: inherit; }
 :is(.step, .app-step) p:last-child { margin-bottom: 0; }
 
-/* ── Pied de page éditorial de fiche & bouton discret Retour en haut ────── */
-#les .les-footer { margin: 28px 0 16px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; text-align: center; }
-#les .les-footer__meta { font: 400 0.8rem/1.4 var(--sans); letter-spacing: 0.04em; color: var(--muted); }
+/* ── Figures & légendes dans la leçon (Ch. 10) ─────────────────────────── */
+#les .media-fig__frame.is-svg {
+  border-radius: 12px;
+  border: 1px solid var(--les-edge);
+  background: var(--les-surface);
+}
+#les .media-fig__cap {
+  margin-top: 0.65em;
+  font: italic 0.89em/1.5 var(--les-roman);
+  color: var(--les-muted);
+  text-wrap: balance;
+}
+#les .fig-num {
+  font-style: normal;
+  font-family: var(--les-sans);
+  font-weight: 640;
+  font-size: 0.86em;
+  color: var(--les-violet);
+}
+
+/* ── Lexique dans la vue Révision ───────────────────────────────────────── */
+#les #les-lexique .lex-item {
+  border-color: var(--les-edge);
+  background: var(--les-surface);
+  border-radius: 12px;
+}
+#les #les-lexique .lex-item:hover {
+  border-color: var(--les-violet);
+}
+#les #les-lexique .lex-ar {
+  display: block;
+  inline-size: 100%;
+  direction: rtl;
+  unicode-bidi: isolate;
+  text-align: right;
+}
+#les .lexicon-term {
+  text-decoration-color: color-mix(in srgb, var(--les-violet) 52%, transparent);
+}
+#les .lexicon-term:is(:hover, :focus-visible) {
+  background: var(--les-tint);
+  outline-color: var(--les-violet);
+  text-decoration-color: var(--les-violet);
+}
+#les .lexicon-term.is-translated {
+  color: var(--les-violet);
+}
+
+/* ── Pied de page & bouton discret Retour en haut ───────────────────────── */
+#les .les-footer {
+  margin: 2.6em 0 1em;
+  padding-top: 1.4em;
+  border-top: 1px solid var(--les-edge);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+#les .les-footer__meta {
+  font: 500 0.8rem/1.45 var(--les-sans);
+  letter-spacing: 0.03em;
+  color: var(--les-muted);
+}
 #les .les-top-fab {
   position: fixed;
-  right: max(18px, env(safe-area-inset-right, 0px));
+  inset-inline-end: max(18px, env(safe-area-inset-right, 0px));
   bottom: max(22px, env(safe-area-inset-bottom, 0px));
   z-index: 15;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--border);
+  border: 1px solid var(--les-stroke);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--sy-sheet) 92%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  color: var(--sy-blue);
-  box-shadow: 0 10px 24px -10px light-dark(oklch(25% 0.03 145 / 0.24), rgba(0, 0, 0, 0.65));
+  background: var(--les-surface);
+  color: var(--les-violet);
+  box-shadow: 0 8px 22px -12px rgba(25, 27, 34, 0.24);
   cursor: pointer;
   opacity: 0;
+  visibility: hidden;
   transform: translateY(10px) scale(0.92);
   pointer-events: none;
-  transition: opacity 200ms ease, transform 220ms var(--ease-spring), background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  transition:
+    opacity 200ms ease,
+    transform 220ms var(--ease-spring),
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    visibility 0s linear 220ms;
 }
-#les .les-top-fab.is-visible { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+#les .les-top-fab.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  transition-delay: 0s;
+}
 #les .les-top-fab:hover {
-  background: var(--sy-blue);
-  border-color: var(--sy-blue);
-  color: var(--sy-on);
-  transform: translateY(-2px) scale(1.04);
+  background: var(--les-violet);
+  border-color: var(--les-violet);
+  color: var(--les-on-violet);
+  transform: translateY(-2px);
 }
-#les .les-top-fab:active { transform: scale(0.96); }
 
 /* ── Cadre Référentiel hiérarchique ─────────────────────────────────────── */
-
+.cadre-filters { display: flex; flex-wrap: wrap; flex-wrap: balance; align-items: center; gap: 6px; margin: 14px 0 22px; }
 .cadre-domain { margin: 22px 0 6px; font: 600 clamp(15.5px, 2vw, 18px)/1.28 var(--display); letter-spacing: -0.012em; color: var(--ink); }
 .cadre-domain:first-child { margin-top: 6px; }
 .cadre-sub { margin: 18px 0 0; }
@@ -2190,244 +2330,100 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
 .cadre-skill__box { display: inline-grid; place-items: center; flex: none; width: 19px; height: 19px; margin-top: 2px; border: 1.5px solid color-mix(in srgb, var(--ink) 25%, var(--line)); border-radius: 5px; background: var(--surface); color: transparent; transition: background-color var(--dur-med) var(--ease-spring), border-color var(--dur-med) var(--ease-spring), transform var(--dur-fast) var(--ease-spring), color var(--dur-fast); }
 .cadre-skill:hover .cadre-skill__box { border-color: var(--accent); }
 .cadre-skill.is-done .cadre-skill__box { background: var(--accent); border-color: var(--accent); color: var(--on-accent); transform: scale(1.06); }
-.cadre-done-banner { margin-top: 24px; padding: 14px 18px; border: 1px solid color-mix(in srgb, var(--ok) 32%, var(--line)); border-radius: 10px; background: color-mix(in srgb, var(--ok) 9%, var(--surface)); color: var(--ok); text-align: center; animation: socUnfold 280ms var(--ease-spring); }
+.cadre-done-banner { margin-top: 24px; padding: 14px 18px; border: 1px solid color-mix(in srgb, var(--ok) 32%, var(--line)); border-radius: 10px; background: color-mix(in srgb, var(--ok) 9%, var(--surface)); color: var(--ok); text-align: center; }
 
-/* ── Amélioration progressive superellipse (navigateurs modernes) ────────── */
-@supports (corner-shape: superellipse(1.35)) {
-  #les .ls-zone,
-  #les .revision-purpose-block,
-  #les .app-correction-panel,
-  :is(#les-menu, #toc),
-  .btn,
-  dialog {
-    corner-shape: superellipse(var(--ui-curve, 1.35));
-    transition-property: --ui-curve, border-radius, background-color, border-color, box-shadow, transform, opacity;
-  }
-}
-
-/* ── Adaptations intelligentes par largeur de feuille (Container Queries) & Responsive ── */
-@container les-sheet (max-width: 520px) {
-  #les .ls-zone .section-body {
-    --les-katex-size: 1rem;
-  }
-  .app-steps-list {
-    padding: 0.96rem 1.05rem;
-    border-radius: 12px;
-  }
-}
-
-@container les-sheet (min-width: 720px) {
-  #les .ls-zone .section-body {
-    --les-katex-size: clamp(1.1rem, 0.92rem + 0.42cqi, 1.2rem);
-  }
-}
-
-@container les-sheet (min-width: 880px) {
-  .app-steps-list {
-    padding: 1.32rem 1.65rem;
-  }
-}
-
-@media (max-width: 1024px) and (min-width: 721px) {
-  #les .ls-zone { --les-px: clamp(1.25rem, 3.2vw, 1.85rem); }
-  #les .ls-intro-zone .media-side {
-    grid-template-columns: minmax(0, 1fr) minmax(132px, 168px);
-    gap: 18px;
-  }
-  #les .ls-intro-zone .media-fig {
-    max-width: 168px;
-    margin-inline: auto;
-  }
-  #les .katex-display,
-  #les .math-display-shell {
-    max-width: 100%;
-    overflow: visible;
-    scrollbar-width: none;
-  }
-  #les .math-display-node.is-math-overflow .katex-display {
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-}
-
-@media (max-width: 720px) {
-  body[data-v="lesson"] {
-    background-attachment: scroll;
-  }
-  #les.page-main--lesson {
-    --les-katex-size: 0.96rem;
-    padding: 0 max(10px, env(safe-area-inset-left, 0px)) calc(52px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-right, 0px));
-    overflow-x: clip;
-  }
-  #les .top {
-    height: 48px;
-    min-height: 48px;
-    margin: 0 -10px 6px;
-    padding: 0 8px 0 10px;
-    gap: 6px;
-  }
-  #les .top .cnt {
-    margin-inline-end: 3px;
-  }
-
-  #les .top .ib {
-    width: 40px;
-    height: 40px;
-  }
-  #les .revision-hero {
-    margin: 14px 0 18px;
-  }
-  #les .revision-hero-title {
-    font-size: clamp(1.58rem, 6.4vw, 1.98rem);
-    line-height: 1.16;
-  }
-  #les .ls-intro-zone {
-    margin-bottom: 1.35rem;
-  }
-  #les .ls-intro-zone .blk[data-t="intro"] {
-    padding: 0 2px;
-    font-size: 0.94rem;
-    line-height: 1.66;
-  }
-  #les .ls-intro-zone .media-side {
-    gap: 12px;
-  }
-  #les .ls-intro-zone .media-fig {
-    width: min(168px, 50%) !important;
-    max-width: 168px !important;
-    margin: 6px auto 10px !important;
-    transform: rotate(1deg);
-  }
-  #les .ls-intro-zone .media-fig__img {
-    max-height: 210px;
-    object-fit: cover;
-  }
-  #les .ls-intro-zone .media-fig__cap {
-    font-size: 0.96rem;
-    margin-top: 0.32rem;
-  }
-  #les .ls-zone {
-    --les-px: 0.95rem;
-    border-radius: 10px;
-    margin-bottom: 1.25rem;
-  }
-  #les .ls-zone .section-body,
-  #les .blk,
-  #les .blk > .bx,
-  #les .blk .math-renderer {
-    min-width: 0;
-    max-width: 100%;
-  }
-  #les .katex-display,
-  #les .math-display-shell {
-    max-width: 100%;
-    overflow: visible;
-    padding-block: 0.34em;
-    scrollbar-width: none;
-  }
-  #les .math-display-node.is-math-overflow .katex-display {
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    padding-block: 0.42em;
-    scrollbar-width: none;
-  }
-  #les .katex-display::-webkit-scrollbar { display: none; }
-  #les .katex-display > .katex {
-    max-width: none;
-    white-space: nowrap;
-  }
-  #les .math-renderer {
-    overflow-wrap: break-word;
-  }
-  #les .section-header {
-    padding: 0.85rem 0.65rem 0.32rem;
-  }
-  #les .section-body {
-    padding: 0.65rem var(--les-px) 1.2rem;
-  }
-  #les :is(.lh, .section-title) {
-    font-size: clamp(1.08rem, 4.5vw, 1.2rem);
-    gap: 4px 10px;
-  }
-  #les .lh-fr {
-    gap: 5px;
-  }
-  #les .lh .ltr {
-    font-size: clamp(1.18rem, 5vw, 1.35rem);
-  }
-  #les .lh .ltr-ar {
-    font-size: clamp(1.14rem, 4.7vw, 1.3rem);
-  }
-  #les .lh-ar {
-    font-size: clamp(1.08rem, 4.4vw, 1.2rem);
-    gap: 5px;
-  }
-  #les details.blk:is(.is-socratic, .is-reveal) {
-    margin: 16px 0;
-  }
-  #les details.blk:is(.is-socratic, .is-reveal) > summary .blk-q {
-    font-size: clamp(1.03rem, 4.3vw, 1.18rem);
-    padding: 4px 8px;
-    line-height: 1.42;
+/* ── Requêtes de conteneur Indigo (@container les-cours — Ch. 12) ──────── */
+@container les-cours (max-width: 33rem) {
+  #les .blk.app.card,
+  #les .blk:is([data-t="application"], [data-t="example"]) {
+    padding: 1.12em 1.15em 0.92em;
+    border-radius: 16px;
   }
   #les details.blk > .bx {
-    margin: 18px auto 12px;
-    padding: 18px 13px 13px;
-    min-width: min(100%, 15rem);
-    border-radius: 12px;
+    padding: 1em 1.1em;
   }
-  #les details.blk > .bx .math-renderer {
-    font-size: 0.97rem;
-    line-height: 1.56;
+  #les .app-steps-list {
+    padding: 0.92em 1em;
   }
-  #les details.blk > .bx .is-boxed-formula {
-    padding: 0.44rem 0.82rem;
-    overflow-x: auto;
-  }
-  #les .blk:is([data-t="application"], [data-t="example"]) > .bx > :first-child > .math-renderer {
-    font-size: 1.02rem;
-    line-height: 1.6;
-  }
-  #les .blk:is([data-t="exploration"], [data-t="counterexample"], [data-t="problem"], [data-t="proof"]) {
-    padding: 13px 14px;
-    margin: 16px 0 14px;
-  }
-  #les .revision-purpose-block {
-    padding: 14px;
-    margin: 14px 0;
-  }
-  #les .revision-purpose-item {
-    font-size: 0.97rem;
-    line-height: 1.56;
-  }
-  #les .warn-btn {
-    min-height: 40px;
-  }
-  #les .warn-btn .bt {
+  #les .blk:is([data-t="application"], [data-t="example"]) > .bh .bt {
     font-size: 1.24rem;
   }
-  #les .les-top-fab {
-    width: 40px;
-    height: 40px;
-    right: auto;
-    inset-inline-start: max(12px, env(safe-area-inset-left, 0px));
-    bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 10px));
+}
+
+@container les-cours (max-width: 22rem) {
+  #les .section-body,
+  #les .ls-intro-zone > .blk {
+    --les-math-inline: 0.97em;
+    --les-math-display: 1.02em;
+    --les-math-boxed: 1.03em;
   }
-  .app-steps-list {
-    padding: 0.92rem 1rem;
-    border-radius: 12px;
+  #les :is(.result-box, .math-result, .is-boxed-formula) {
+    padding: 0.65em 0.95em;
+    font-size: min(1em, 5.55cqi);
   }
-  :is(.step, .app-step) {
-    padding: 0;
-    font-size: 0.95rem;
-    line-height: 1.68;
+  #les .blk.app.card,
+  #les .blk:is([data-t="application"], [data-t="example"]) {
+    padding: 1.1rem 1rem 0.95rem;
   }
-  #les .blk:is([data-t="application"], [data-t="example"]) .sol-bx .math-renderer {
-    font-size: 0.95rem;
-    line-height: 1.66;
+  #les .revision-purpose-block {
+    padding: 1.1rem 1.05rem;
+  }
+  #les .blk:is([data-t="application"], [data-t="example"]) > .bh .bt {
+    font-size: 1.18rem;
+  }
+}
+
+@container les-cours (max-width: 20rem) {
+  #les .revision-purpose-item {
+    grid-template-columns: 0.72em minmax(0, 1fr);
+    column-gap: 0.45em;
+  }
+  #les .math-renderer .math-list-item {
+    grid-template-columns: 1.45em minmax(0, 1fr);
+    column-gap: 0.48em;
+  }
+}
+
+@container les-cours (max-width: 17rem) {
+  #les details.blk > .bx,
+  #les .blk.app.card,
+  #les .blk:is([data-t="application"], [data-t="example"]),
+  #les .app-steps-list {
+    padding-inline: 0.72em;
+  }
+}
+
+/* ── Responsive écran (mobile & tablettes) ──────────────────────────────── */
+@media (max-width: 720px) {
+  #les.page-main--lesson {
+    padding: 0 max(12px, env(safe-area-inset-left, 0px)) calc(56px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-right, 0px));
+  }
+  body:is([data-v="les"], [data-v="revision"]) #les .top {
+    top: env(safe-area-inset-top, 0px);
+    margin: 0 calc(-1 * max(12px, env(safe-area-inset-left, 0px))) 6px;
+    padding: 4px max(8px, env(safe-area-inset-right, 0px)) 4px max(10px, env(safe-area-inset-left, 0px));
+    gap: 4px;
+  }
+  #les .top .ib {
+    width: 44px;
+    height: 44px;
+  }
+  #les .revision-hero {
+    margin: 16px 0 22px;
+  }
+  #les .katex-display {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  #les .katex-display > .katex {
+    display: inline-block;
+    max-width: none;
+    white-space: nowrap;
   }
   #toc,
   #les-menu {
@@ -2438,323 +2434,176 @@ body[data-v="les"] #focus-dlg .math-display-fitted > .katex-display > .katex {
   }
   #toc button,
   #les-menu .les-menu__item {
-    min-height: 44px;
+    min-block-size: 44px;
     padding: 10px 12px;
-    align-items: center;
   }
-  #les-menu .les-theme-opt {
-    height: 40px;
-  }
-  #les-menu .les-menu__stepper button {
-    width: 44px;
-    height: 42px;
-  }
-
-  /* Cadre Référentiel sur téléphone */
-
-  .cadre-domain {
-    margin: 18px 0 7px;
-    font-size: 17px;
-  }
-  .cadre-sub {
-    margin: 14px 0 0;
-  }
-  .cadre-sub__hd {
-    gap: 7px;
-    margin-bottom: 5px;
-  }
-  .cadre-sub__title {
-    font-size: 13px;
-    gap: 7px;
-  }
-  .cadre-sub__rail {
-    padding-inline-start: 10px;
-    gap: 2px;
-  }
-  .cadre-skill {
-    padding: 8px 7px;
-    gap: 9px;
-    min-height: 38px;
-  }
-  .cadre-skill__txt {
-    font-size: 12.8px;
-    line-height: 1.5;
-  }
-  .cadre-skill__box {
-    width: 19px;
-    height: 19px;
-  }
-  .cadre-done-banner {
-    margin-top: 16px;
-    padding: 12px 14px;
-    font-size: 12.8px;
+  #les-menu .les-theme-opt { min-block-size: 40px; }
+  #les-menu .les-menu__stepper button { width: 44px; min-block-size: 40px; }
+  #les .les-top-fab {
+    inset-inline-end: auto;
+    inset-inline-start: max(12px, env(safe-area-inset-left, 0px));
+    bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 10px));
   }
 
+  .cadre-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    margin: 10px 0 15px;
+    padding-inline-end: 20px;
+    gap: 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cadre-filters::-webkit-scrollbar { display: none; }
+  .cadre-filters > * { flex: none; }
 }
 
 @media (max-width: 520px) {
-  #les #rt {
-    display: none;
+  #les #rt { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #les .why-card > .bx,
+  #les .blk.is-app-focus .app-correction-panel,
+  #les .app-steps-list [data-step] {
+    animation: none !important;
   }
 }
 
-@media (max-width: 480px) {
-  #les.page-main--lesson {
-    --les-katex-size: 0.91rem;
-  }
-  #les .top {
-    padding: 0 6px 0 10px;
-    gap: 3px;
-  }
-  #les .top .ib {
-    width: 40px;
-    height: 40px;
-  }
-  #les .ls-zone {
-    --les-px: 0.82rem;
-  }
-  #les .ls-intro-zone .media-fig {
-    width: min(156px, 48%) !important;
-    max-width: 156px !important;
-  }
-}
-
-/* ── Paragraphe libre v24 : lavis pointillé, sans cadre ──────────────────────
-   Le paragraphe garde sa colonne de texte : le lavis déborde de 1,1 rem de
-   chaque côté (marges négatives), puis s'efface en fondu sur ses quatre bords,
-   si bien qu'aucun contour n'apparaît.
-   · Fond : la feuille teintée de 9 % de ciel (5 % en sombre), à 92 % d'opacité :
-     le quadrillage s'estompe sous le texte sans disparaître sur les bords.
-   · Trame : points de 1,6 px au demi-pas du quadrillage (--u / 2), à l'encre de
-     la grille renforcée (12 %) : même rythme que les carreaux, en plus fin.
-   Écran seulement ; l'impression garde le paragraphe nu. */
-@media screen {
-  #les .blk[data-t="text"] {
-    --para-pad-x: 1.1rem;
-    --para-pad-y: 0.85rem;
-    isolation: isolate;
-    /* Le lavis déborde à parts égales des deux côtés : la largeur suit les marges
-       négatives (sinon le bloc garde 100 % et se décale vers la gauche). */
-    box-sizing: border-box;
-    width: calc(100% + 2 * var(--para-pad-x));
-    max-width: calc(100% + 2 * var(--para-pad-x));
-    margin-inline: calc(-1 * var(--para-pad-x));
-    padding: var(--para-pad-y) var(--para-pad-x);
-  }
-  #les .blk[data-t="text"]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-color: light-dark(
-      color-mix(in srgb, color-mix(in srgb, var(--sy-sheet) 91%, var(--pl-sky, #98defc) 9%) 92%, transparent),
-      color-mix(in srgb, color-mix(in srgb, var(--sy-sheet) 95%, var(--pl-sky, #98defc) 5%) 92%, transparent)
-    );
-    background-image: radial-gradient(
-      circle,
-      light-dark(rgba(46, 56, 86, 0.12), rgba(220, 230, 255, 0.11)) 0.8px,
-      transparent 1.1px
-    );
-    background-size: calc(var(--u) / 2) calc(var(--u) / 2);
-    background-position: center;
-    -webkit-mask-image:
-      linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.45) calc(var(--para-pad-x) * 0.45), #000 var(--para-pad-x), #000 calc(100% - var(--para-pad-x)), rgba(0, 0, 0, 0.45) calc(100% - var(--para-pad-x) * 0.45), transparent),
-      linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.45) calc(var(--para-pad-y) * 0.45), #000 var(--para-pad-y), #000 calc(100% - var(--para-pad-y)), rgba(0, 0, 0, 0.45) calc(100% - var(--para-pad-y) * 0.45), transparent);
-    -webkit-mask-composite: source-in;
-    mask-image:
-      linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.45) calc(var(--para-pad-x) * 0.45), #000 var(--para-pad-x), #000 calc(100% - var(--para-pad-x)), rgba(0, 0, 0, 0.45) calc(100% - var(--para-pad-x) * 0.45), transparent),
-      linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.45) calc(var(--para-pad-y) * 0.45), #000 var(--para-pad-y), #000 calc(100% - var(--para-pad-y)), rgba(0, 0, 0, 0.45) calc(100% - var(--para-pad-y) * 0.45), transparent);
-    mask-composite: intersect;
-  }
-  /* Deux paragraphes qui se suivent : l'espace entre les lavis suffit, plus de filet. */
-  #les .blk[data-t="text"] + .blk[data-t="text"] { padding-top: var(--para-pad-y); }
-  #les .blk[data-t="text"] + .blk[data-t="text"]::before { content: none; display: none; }
-
-  @container les-sheet (max-width: 540px) {
-    #les .blk[data-t="text"] { --para-pad-x: 0.8rem; --para-pad-y: 0.7rem; }
-  }
-}
-
-/* Taille du texte (A− / A+) : même mécanisme que la feuille d'exercice, une
-   échelle de tout le contenu (texte, formules, tableaux, espacements) ;
-   la barre du haut et les menus restent à leur taille. */
+/* ── Zoom lecture (A− / A+) sans affecter la barre du haut ni les menus ── */
 #les > :not(.top):not([popover]) {
   zoom: var(--les-zoom, 1);
 }
 
-/* ── Correctifs d'accessibilité et de rendu (audit Modern Web) ───────────── */
-/* La 1re zone est au-dessus de la ligne de flottaison : rendue tout de suite. */
-#les .ls-zone:not(.ls-zone ~ .ls-zone) { content-visibility: visible; }
-/* Menus : état fermé explicite, pour que la sortie s'anime aussi. */
-:is(#les-menu, #toc, #exo-menu) { opacity: 0; transform: translateY(-6px) scale(0.975); }
-/* Bouton « haut de page » : invisible = hors du parcours clavier ; côté logique (RTL). */
-#les .les-top-fab {
-  right: auto;
-  inset-inline-end: max(18px, env(safe-area-inset-right, 0px));
-  visibility: hidden;
-  transition: opacity 200ms ease, transform 220ms var(--ease-spring), background-color 160ms ease, color 160ms ease, border-color 160ms ease, visibility 0s linear 220ms;
-}
-#les .les-top-fab.is-visible { visibility: visible; transition-delay: 0s; }
-@media (max-width: 720px) {
-  #les .les-top-fab { inset-inline-end: auto; }
-}
-
-/* ── Rythme vertical de la fiche : espace calme et proportionné ──────────────
-   Un seul moteur décide de l'écart entre deux blocs, selon leur famille :
-     · suite d'une même famille (questions, paragraphes) → écart « suite » ;
-     · changement de famille                             → écart « bascule » ;
-     · autour d'un bloc chargé (exemple, application,
-       problème, encadré ouvert)                          → écart « respiration ».
-   L'unité est fluide : elle suit la largeur de la feuille (cqi, la zone est un
-   conteneur) et la densité globale (--space-y, réduite sur les écrans bas).
-   Les marges propres aux blocs sont neutralisées pour éviter leur fusion
-   imprévisible ; seul ce moteur espace les blocs. */
-#les :is(.ls-zone, .ls-intro-zone) {
-  --les-flow: calc(clamp(2.05rem, 1.4rem + 2.8cqi, 3.25rem) * var(--space-y, 1));
-  --les-gap-run: calc(var(--les-flow) * 0.72);
-  --les-gap-shift: calc(var(--les-flow) * 1.1);
-  --les-gap-major: calc(var(--les-flow) * 1.5);
-}
-#les :is(.section-body, .ls-intro-zone) > .blk.blk { margin-block: 0; }
-#les :is(.section-body, .ls-intro-zone) > .blk.blk + .blk { margin-block-start: var(--les-gap-shift); }
-/* Même famille : les éléments d'une série restent lisiblement groupés. */
-#les :is(.section-body, .ls-intro-zone) > .blk.is-socratic + .blk.is-socratic:not([open]),
-#les :is(.section-body, .ls-intro-zone) > .blk[data-t="text"] + .blk.blk[data-t="text"] {
-  margin-block-start: var(--les-gap-run);
-}
-/* Blocs chargés : de l'air avant et après, pour que l'œil se pose. */
-#les :is(.section-body, .ls-intro-zone) > .blk.blk + .blk:is([data-t="example"], [data-t="application"], [data-t="problem"], .is-socratic[open]),
-#les :is(.section-body, .ls-intro-zone) > .blk:is([data-t="example"], [data-t="application"], [data-t="problem"], .is-socratic[open]) + .blk.blk {
-  margin-block-start: var(--les-gap-major);
-}
-/* Notes « Attention » et « Remarque » : rattachées au bloc qu'elles commentent
-   (sélecteur renforcé pour primer sur la respiration des blocs chargés). */
-#les :is(.section-body, .ls-intro-zone) > .blk.blk.blk + .blk.blk.is-warn-trigger { margin-block-start: var(--les-gap-run); }
-#les .ls-zone.ls-zone { margin-block-end: calc(var(--les-flow) * 1.5); }
-/* Résultats encadrés et formules centrées : un temps de pause au-dessus et au-dessous. */
-#les .blk :is(.result-box, .is-boxed-formula) { margin-block: 0.9rem; }
-#les .blk .math-display-shell { margin-block: 0.7rem; }
-#les .section-body.section-body { padding-block-start: calc(var(--les-flow) * 0.5); }
-@media (prefers-reduced-motion: no-preference) {
-  #les :is(.section-body, .ls-intro-zone) > .blk.blk { transition: margin-block-start 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
-}
+/* ── Impression A4 académique Indigo (Ch. 17) ───────────────────────────── */
 @media print {
-  #les :is(.ls-zone, .ls-intro-zone) { --les-flow: 1.1rem; }
-}
-
-/* ── Titres bilingues : le sous-titre arabe passe sous le titre français ─────────────
-   Deux sens d'écriture sur une même ligne se disputent le regard ; le titre arabe,
-   plus petit et gris, se lit en appui, aligné à droite sous le titre. */
-#les .lh.has-ar {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 2px;
-}
-#les .lh.has-ar .lh-ar {
-  align-self: flex-end;
-  margin-left: 0;
-  font: 500 clamp(0.92rem, 0.6cqi + 0.68rem, 1.02rem)/1.55 var(--arabic, var(--sans));
-  color: color-mix(in oklab, var(--ink) 58%, transparent);
-}
-#les .lh.has-ar .ltr-ar {
-  font-size: inherit;
-  font-weight: 700;
-  color: var(--sy-gold);
-}
-@media (max-width: 720px) {
-  #les .lh.has-ar .lh-ar {
-    font-size: 0.95rem;
+  body:is([data-v="les"], [data-v="revision"]) {
+    background: #ffffff !important;
+    color: #191b22 !important;
   }
-}
-
-/* ── « Pourquoi cette section ? » : badge repliable ──────────────────────────── */
-#les .ls-zone .blk.why-card[data-t="intro"]:not(:has(.media-fig)) > .bx::before {
-  display: none;
-}
-#les .why-badge {
-  position: absolute;
-  top: -0.85em;
-  inset-inline-start: 0.85rem;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 0.5rem;
-  border: 0;
-  background: var(--in-paper);
-  font: 700 1.2rem/1.2 var(--hand);
-  color: var(--in-label);
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-#les .why-badge__q {
-  display: inline-grid;
-  place-items: center;
-  width: 1.15rem;
-  height: 1.15rem;
-  border-radius: 50%;
-  font: 700 0.72rem/1 var(--sans);
-  color: var(--in-paper);
-  background: var(--in-label);
-  transition: transform 0.3s var(--ease-spring, ease);
-}
-#les .why-badge:focus-visible {
-  outline: 2px solid var(--in-label);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-html[lang="ar"] #les .why-badge {
-  font-family: var(--arabic);
-  font-size: 0.95rem;
-}
-/* Replié : seule l'étiquette reste, posée comme un onglet de cahier. */
-#les .ls-zone .blk.why-card.is-folded[data-t="intro"]:not(:has(.media-fig)) {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-#les .ls-zone .blk.why-card.is-folded[data-t="intro"]:not(:has(.media-fig))::before {
-  display: none;
-}
-#les .why-card.is-folded > .bx {
-  display: none;
-}
-#les .why-card.is-folded > .why-badge {
-  position: static;
-  padding: 0.22rem 0.8rem 0.22rem 0.5rem;
-  border: 1px solid var(--in-line);
-  border-inline-start: 3px solid var(--in-margin);
-  border-radius: 6px 6px 12px 6px;
-  box-shadow: 0 3px 8px -4px light-dark(rgb(60 45 20 / 0.25), rgb(0 0 0 / 0.5));
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-#les .why-card.is-folded > .why-badge:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 12px -5px light-dark(rgb(60 45 20 / 0.3), rgb(0 0 0 / 0.55));
-}
-#les .why-card.is-folded > .why-badge:hover .why-badge__q {
-  transform: rotate(-12deg) scale(1.08);
-}
-#les .why-card:not(.is-folded) > .bx {
-  animation: whyOpen 0.34s var(--ease-spring, ease);
-}
-@keyframes whyOpen { from { opacity: 0; transform: translateY(-6px); } }
-@media (prefers-reduced-motion: reduce) {
-  #les .why-card > .bx { animation: none !important; }
-}
-@media print {
-  #les .why-badge { display: none !important; }
-  #les .why-card.is-folded > .bx { display: block !important; }
-}
-
-/* Titres de section : le français gagne 25 % ; le sous-titre arabe garde sa taille. */
-#les .lh-fr {
-  font-size: 1.25em;
-  line-height: 1.22;
-}
-#les .lh-fr .ltr {
-  font-size: 1.12em;
+  #les.page-main--lesson {
+    --les-paper: #ffffff;
+    --les-surface: #ffffff;
+    --les-recessed: #f6f8fc;
+    --les-ink: #191b22;
+    --les-text: #191b22;
+    --les-quiet: #454854;
+    --les-muted: #555968;
+    --les-violet: #302dab;
+    --les-tint: transparent;
+    --les-filet: #6e728a;
+    --les-edge: #d8dce6;
+    --les-body: 11pt;
+    --les-math-inline: 0.98em;
+    --les-math-display: 1.02em;
+    --les-math-boxed: 1.02em;
+    --les-math: 0.98em;
+    --les-sp-1: 6pt;
+    --les-sp-2: 10pt;
+    --les-sp-3: 14pt;
+    --les-sp-4: 18pt;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 11pt !important;
+    line-height: 1.43 !important;
+  }
+  #les > :not(.top):not([popover]) {
+    zoom: 1 !important;
+  }
+  #les .ls-zone,
+  #les .ls-intro-zone {
+    background: transparent !important;
+    background-image: none !important;
+    border-radius: 0 !important;
+    padding-inline: 0 !important;
+    content-visibility: visible !important;
+  }
+  #les .revision-hero {
+    margin: 0 0 14pt !important;
+    padding-bottom: 10pt !important;
+    border-bottom: 1px solid #d8dce6 !important;
+  }
+  #les .revision-hero-title {
+    font-size: 24pt !important;
+    max-width: none !important;
+  }
+  #les .section-header,
+  #les .lh,
+  #les h2,
+  #les h3,
+  #les h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  #les .blk.app.card,
+  #les .blk:is([data-t="application"], [data-t="example"]),
+  #les details.blk > .bx,
+  #les :is(.result-box, .math-result, .is-boxed-formula),
+  #les .measure,
+  #les .revision-purpose-block,
+  #les .blk[data-t="warning"] {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  #les .blk.app.card,
+  #les .blk:is([data-t="application"], [data-t="example"]) {
+    border: 1px solid #d8dce6 !important;
+    border-radius: 10pt !important;
+    padding: 10pt 13pt !important;
+    margin: 10pt 0 !important;
+    background: #ffffff !important;
+  }
+  #les details.blk > .bx,
+  #les :is(.result-box, .math-result, .is-boxed-formula) {
+    border: 1px solid #6e728a !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+  #les :is(.result-box, .math-result, .is-boxed-formula) {
+    border: 0.9pt solid #302dab !important;
+    border-radius: 3pt !important;
+  }
+  #les details.blk:is([data-t="property"], [data-t="theorem"], [data-t="proposition"], [data-t="corollary"], [data-t="lemma"], [data-t="consequence"]) > .bx {
+    border-top: 1.8pt solid #302dab !important;
+  }
+  #les details.blk > summary::before,
+  #les .app-sol-summary,
+  #les .why-badge,
+  #les :is(.app-guide, .app-guide-head) {
+    display: none !important;
+  }
+  #les .why-card.is-folded > .bx,
+  #les .app-steps-list [data-step] {
+    display: block !important;
+    opacity: 1 !important;
+  }
+  #les details.blk > summary {
+    padding-inline-start: 0 !important;
+    min-block-size: 0 !important;
+  }
+  #les .app-steps-list {
+    border: 0 !important;
+    border-top: 1px solid #d8dce6 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    padding: 8pt 0 0 !important;
+  }
+  body:not([data-print-rev-mode="worksheet"]) #les .math-blank {
+    min-width: 0 !important;
+    padding: 0 0.12em !important;
+    background: transparent !important;
+    border-bottom: 0 !important;
+    color: #302dab !important;
+  }
+  body:not([data-print-rev-mode="worksheet"]) #les .math-blank > * {
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  body:not([data-print-rev-mode="worksheet"]) #les .math-blank::after {
+    display: none !important;
+  }
 }

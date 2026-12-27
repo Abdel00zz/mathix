@@ -58,7 +58,7 @@ impl Default for RevisionState {
             class_id: String::new(),
             chapter_id: String::new(),
             path: String::new(),
-            seyes: true,
+            seyes: false,
             zoom: 100,
             all_open: false,
             all_blanks: false,
@@ -571,7 +571,7 @@ fn render_revision_core(
                       <div class="bx">
                         <div>{stmt_html}</div>
                         <details class="app-sol"{exclude_attr}{open_attr}>
-                          <summary class="app-sol-summary"><span class="app-sol-pill">Résolvons l’exercice</span></summary>
+                          <summary class="app-sol-summary"><span class="app-sol-pill">Solution</span></summary>
                           <div class="app-correction-panel sol-bx">
                             <div class="app-steps-list">{corr_html}</div>
                           </div>

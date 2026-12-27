@@ -597,4 +597,17 @@ export const EXEMPLES = [
 \fill[pattern=north east lines,pattern color=blue] (0,-4.8) rectangle (1.6,-4.1);
 \shade[left color=blue!60,right color=white,draw=gray] (2.1,-4.8) rectangle (4.1,-4.1);
 \draw[dash pattern=on 6pt off 2pt on 1pt off 2pt,line width=1.2pt] (4.6,-4.45) -- (7.2,-4.45);` },
+{ id: 'camera', groupe: 'Comprendre', titre: 'Caméra mobile sur une parabole', code: r`%! vue -4:4 -1:4
+%! curseur u = 0 [0:1:0.005] {Trajet}
+%! calcule a = 5*\u-2.5
+%! camera (\a,{\a*\a/3}) {1+1.5*sin(180*\u)^2}
+%! description {La caméra suit le point de tangence et se rapproche du sommet.}
+% etape {La tangente descend.} : u=0 | u=.5 3s
+% etape {Au sommet, elle est horizontale.} : 1s
+% bilan {Puis la tangente monte.} : u=1 3s
+\draw[gray!20,thin] (-7,-3) grid (7,5);
+\draw[gray] (-7,0) -- (7,0) (0,-3) -- (0,5);
+\draw[blue,very thick] plot[domain=-4:4,samples=81] (\x,{\x*\x/3});
+\draw[orange,thick] ({\a-2},{(\a*\a-4*\a)/3}) -- ({\a+2},{(\a*\a+4*\a)/3});
+\fill (\a,{\a*\a/3}) circle (1.2pt) node[above right=4pt] {$M$};` },
 ];

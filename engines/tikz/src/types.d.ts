@@ -1,8 +1,11 @@
 export type Theme = 'auto' | 'clair' | 'sombre';
+export const CLAIR: Readonly<Record<string, string>>;
 export type Point = [number, number];
 /** Un nombre règle une variable, un couple règle un point. */
 export type Valeurs = Record<string, number | Point>;
 export interface Mission { texte: string; reste: number }
+export interface Camera { x: number; y: number; zoom: number; azimut?: number; elevation?: number }
+export function objectif(c: { x: string; y: string; zoom: string }): (env: { lire(nom: string): number | undefined }) => Camera;
 export interface Options {
   code?: string;
   /** Valeurs initiales données par la page. */
@@ -19,6 +22,8 @@ export interface Options {
   /** Affiche curseurs et boutons (true). */
   commandes?: boolean;
   pauseHorsEcran?: boolean;
+  /** WebGL 2 pour les nappes en mouvement. Par défaut, seulement si accéléré. */
+  gpu?: boolean;
   description?: string;
   /** Valeurs à la fin de chaque étape : les étiquettes trouvent une place bonne pour toutes. */
   etats?: Valeurs[];
@@ -39,9 +44,12 @@ export interface Lisibilite { traits: number; etiquettes: number; coupees: numbe
 export class Figure {
   constructor(hote: HTMLElement, options?: Options | string);
   readonly code: string;
+  readonly vueCamera: Camera | null;
+  /** Centre en unités du dessin, zoom relatif, angles en degrés. null rétablit le cadrage du code. */
+  camera(cible: Partial<Camera> | null, ms?: number): Promise<this>;
   readonly variables: Record<string, number>;
   readonly points: Record<string, Point>;
-  readonly temps: { rendu: number; images: number };
+  readonly temps: { rendu: number; images: number; fps: number; support: 'svg' | 'webgl2' };
   remplace(code: string): this;
   regle(valeurs: Valeurs): this;
   /** Valeurs, ou suite de temps : « u=1, v=1 ~cascade | k=2 ~rebond 0.8s ». */
