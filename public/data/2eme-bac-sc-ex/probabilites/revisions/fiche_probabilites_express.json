@@ -3,13 +3,14 @@
   "version": 1,
   "header": {
     "title": "Dénombrement et probabilités",
-    "titleAr": "التعداد والاحتمالات"
+    "titleAr": "التعداد والاحتمالات",
+    "context": "2e bac Sciences expérimentales"
   },
   "accueil": {
     "intro": [
-      "Deux joueurs ont misé la même somme. Le premier à 3 victoires prend tout. Mais la partie s’arrête à 2 victoires contre 1. Comment partager l’argent ?",
-      "En 1654, Blaise Pascal et Pierre de Fermat répondent par lettres à cette question. Le calcul des probabilités commence là.",
-      "Ici, on apprend à compter les résultats, à mesurer une chance, puis à prévoir une moyenne. Le partage de Pascal se fera en deux lignes."
+      "Deux joueurs ont misé la même somme. Le premier à $3$ victoires remporte tout. La partie s’arrête à $2$ victoires contre $1$. Comment partager l’argent équitablement ?",
+      "En 1654, Blaise Pascal et Pierre de Fermat répondent par lettres à cette question. Le calcul des probabilités naît de ce problème concret.",
+      "Ici, on apprend à compter les issues, mesurer une chance et actualiser un calcul. On résume ensuite toute une loi par sa moyenne et sa dispersion."
     ],
     "portrait": {
       "name": "Blaise Pascal",
@@ -18,6 +19,78 @@
       "alt": "Portrait de Blaise Pascal"
     }
   },
+  "lexique": [
+    {
+      "key": "univers",
+      "term": "Univers",
+      "arabic": "كون الإمكانيات",
+      "definition": "L’ensemble $\\Omega$ de toutes les issues possibles d’une expérience aléatoire.",
+      "definitionAr": "مجموعة $\\Omega$ لجميع النتائج الممكنة لتجربة عشوائية."
+    },
+    {
+      "key": "evenement",
+      "term": "Événement",
+      "arabic": "حدث",
+      "definition": "Une partie de l’univers $\\Omega$, formée des issues qui réalisent une condition donnée.",
+      "definitionAr": "جزء من كون الإمكانيات $\\Omega$ يتكون من النتائج التي تحقق شرطا معينا."
+    },
+    {
+      "key": "incompatibles",
+      "term": "Événements incompatibles",
+      "arabic": "حدثان غير منسجمين",
+      "definition": "Deux événements $A$ et $B$ qui ne peuvent pas se réaliser en même temps : $A\\cap B=\\varnothing$.",
+      "definitionAr": "حدثان لا يمكن أن يتحققا في الوقت نفسه: $A\\cap B=\\varnothing$."
+    },
+    {
+      "key": "equiprobabilite",
+      "term": "Équiprobabilité",
+      "arabic": "تساوي الاحتمالات",
+      "definition": "Situation où toutes les issues élémentaires de $\\Omega$ ont exactement la même probabilité.",
+      "definitionAr": "وضعية يكون فيها لجميع النتائج الابتدائية في $\\Omega$ نفس الاحتمال."
+    },
+    {
+      "key": "conditionnelle",
+      "term": "Probabilité conditionnelle",
+      "arabic": "الاحتمال الشرطي",
+      "definition": "La probabilité $P_A(B)=\\dfrac{P(A\\cap B)}{P(A)}$ que $B$ se réalise sachant que $A$ est déjà réalisé.",
+      "definitionAr": "احتمال تحقق $B$ علما أن $A$ محقق: $P_A(B)=\\dfrac{P(A\\cap B)}{P(A)}$."
+    },
+    {
+      "key": "independants",
+      "term": "Événements indépendants",
+      "arabic": "حدثان مستقلان",
+      "definition": "Deux événements $A$ et $B$ tels que $P(A\\cap B)=P(A)\\times P(B)$.",
+      "definitionAr": "حدثان يحققان $P(A\\cap B)=P(A)\\times P(B)$، بحيث لا يؤثر تحقق أحدهما على احتمال الآخر."
+    },
+    {
+      "key": "variable",
+      "term": "Variable aléatoire",
+      "arabic": "متغير عشوائي",
+      "definition": "Une application $X$ qui associe un nombre réel à chaque issue de l’univers $\\Omega$.",
+      "definitionAr": "تطبيق $X$ يربط كل نتيجة من كون الإمكانيات $\\Omega$ بعدد حقيقي."
+    },
+    {
+      "key": "esperance",
+      "term": "Espérance mathématique",
+      "arabic": "الأمل الرياضي",
+      "definition": "La valeur moyenne théorique d’une variable aléatoire $X$, pondérée par les probabilités de ses valeurs.",
+      "definitionAr": "القيمة المتوسطة النظرية للمتغير العشوائي $X$ مرجحة باحتمالات قيمه."
+    },
+    {
+      "key": "ecart_type",
+      "term": "Écart-type",
+      "arabic": "الانحراف الطرازي",
+      "definition": "La racine carrée $\\sigma(X)=\\sqrt{V(X)}$ de la variance ; il mesure la dispersion autour de $E(X)$.",
+      "definitionAr": "الجذر المربع للمغايرة $\\sigma(X)=\\sqrt{V(X)}$، ويقيس مدى تشتت القيم حول الأمل الرياضي."
+    },
+    {
+      "key": "binomiale",
+      "term": "Loi binomiale",
+      "arabic": "القانون الحداني",
+      "definition": "La loi du nombre de succès obtenus lors de $n$ épreuves indépendantes de même probabilité de succès $p$.",
+      "definitionAr": "قانون عدد النجاحات عند تكرار نفس الاختبار $n$ مرة بكيفية مستقلة باحتمال نجاح $p$."
+    }
+  ],
   "sections": [
     {
       "id": "a",
@@ -26,8 +99,18 @@
       "titleAr": "التعداد",
       "blocks": [
         {
+          "rang": 1,
           "type": "idee",
-          "title": "",
+          "body": [
+            "Avant de calculer une probabilité, il faut recenser toutes les issues possibles sans en oublier ni en compter deux fois.",
+            "Comment compter rapidement des milliers de configurations selon que l’ordre et la répétition interviennent ou non ?"
+          ]
+        },
+        {
+          "rang": 2,
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
             {
               "t": "figure",
@@ -35,40 +118,43 @@
               "ref": "menus",
               "recit": true,
               "aspect": 1.6875,
-              "alt": "Un arbre : trois plats, puis deux desserts pour chaque plat, soit six menus",
-              "legend": "Combien de menus différents ?"
+              "alt": "Un arbre : trois plats, puis deux desserts pour chaque plat, soit six menus",
+              "legend": "Combien de menus différents ?"
             },
-            "Quand on fait un choix, puis un autre, puis un autre… on \\blank[c1]{multiplie} les nombres de possibilités :",
+            "Lorsqu’un choix se fait en $p$ étapes successives offrant respectivement $n_1,n_2,\\dots,n_p$ possibilités, on \\blank[t1]{multiplie} ces nombres :",
             {
               "t": "eq",
               "text": "$n_1\\times n_2\\times\\cdots\\times n_p$",
               "encadre": true
             },
-            "S’il y a une contrainte, on commence par le choix le plus \\blank[c2]{contraint}."
+            "En présence d’une condition particulière, on traite en premier l’étape la plus \\blank[t2]{contrainte}."
           ],
           "trous": {
-            "c1": {
+            "t1": {
+              "mode": "choix",
               "choix": [
                 "additionne"
               ],
               "erreurs": {
-                "additionne": "On additionne quand on fait un choix ou bien un autre. Ici, on fait les deux."
+                "additionne": "On additionne pour des cas exclusifs (« ou bien »). Ici, on enchaîne chaque étape."
               }
             },
-            "c2": {
+            "t2": {
+              "mode": "choix",
               "choix": [
                 "libre"
               ],
               "erreurs": {
-                "libre": "Les premiers choix pourraient alors bloquer la contrainte."
+                "libre": "Un choix libre fait trop tôt risque de modifier le nombre d’options de l’étape contrainte."
               }
             }
-          },
-          "rang": 1
+          }
         },
         {
+          "rang": 3,
           "type": "idee",
-          "title": "Types de tirages",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
             {
               "t": "figure",
@@ -76,60 +162,62 @@
               "ref": "tirages",
               "recit": true,
               "aspect": 1.7885,
-              "alt": "Un tableau de 16 cases : 16 tirages avec remise, 12 sans remise, 6 simultanés",
+              "alt": "Un tableau de 16 cases : 16 tirages avec remise, 12 sans remise, 6 simultanés",
               "legend": "Deux boules parmi quatre"
             },
-            "On prend $p$ boules parmi $n$ :",
+            "Pour tirer $p$ objets parmi $n$ ($0\\le p\\le n$), le nombre d’issues dépend de l’ordre et de la répétition :",
             {
               "t": "table",
               "head": [
-                "Tirage",
+                "Mode de tirage",
                 "Ordre",
                 "Répétition",
-                "Nombre"
+                "Nombre d’issues"
               ],
               "rows": [
                 [
                   "successif, avec remise",
                   "oui",
                   "oui",
-                  "$\\blank[c3]{n^p}$"
+                  "$\\blank[t3]{n^p}$"
                 ],
                 [
                   "successif, sans remise",
                   "oui",
                   "non",
-                  "$\\blank[c4]{A_n^p}$"
+                  "$\\blank[t4]{A_n^p}$"
                 ],
                 [
                   "simultané",
                   "non",
                   "non",
-                  "$\\blank[c5]{C_n^p}$"
+                  "$\\blank[t5]{C_n^p}$"
                 ]
               ]
-            }
+            },
+            "Sur la grille de $4$ boules, on retrouve bien $4^2=16$, $A_4^2=12$ et $C_4^2=6$."
           ],
-          "titleAr": "أنواع السحب",
           "trous": {
-            "c5": {
+            "t5": {
+              "mode": "choix",
               "choix": [
                 "A_n^p",
                 "n^p"
               ],
               "erreurs": {
-                "A_n^p": "$A_n^p$ compte l’ordre. Ici, il n’y a pas d’ordre.",
-                "n^p": "On ne peut pas prendre deux fois la même boule."
+                "A_n^p": "$A_n^p$ distingue $AB$ et $BA$. En tirage simultané, l’ordre n’intervient pas.",
+                "n^p": "En tirage simultané, on ne peut pas tirer deux fois la même boule."
               }
             }
-          },
-          "rang": 2
+          }
         },
         {
+          "rang": 4,
           "type": "idee",
-          "title": "Arrangements et combinaisons",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
-            "On note $n!=1\\times2\\times\\cdots\\times n$, avec $0!=1$. C’est le nombre de façons de ranger $n$ objets : les permutations.",
+            "Pour $n\\in\\mathbb{N}^*$, on note $n!=1\\times2\\times\\cdots\\times n$ (avec $0!=1$), nombre de permutations de $n$ objets.",
             {
               "t": "lignes",
               "items": [
@@ -140,205 +228,303 @@
                 },
                 {
                   "label": "Combinaisons",
-                  "text": "$C_n^p=\\dfrac{A_n^p}{\\blank[c6]{p!}}=\\dfrac{n!}{p!\\,(n-p)!}$",
+                  "text": "$C_n^p=\\dfrac{A_n^p}{\\blank[t6]{p!}}=\\dfrac{n!}{p!\\,(n-p)!}$",
                   "encadre": true
                 }
               ]
             },
-            "On divise, car les mêmes $p$ boules peuvent sortir dans plusieurs ordres.",
+            "On divise par $p!$ car les mêmes $p$ objets peuvent être rangés dans $p!$ ordres différents.",
             {
               "t": "lignes",
               "items": [
                 {
-                  "label": "Exemple",
-                  "text": "$C_5^2=\\dfrac{5\\times4}{2\\times1}=\\blank[c7]{10}$"
-                },
-                {
-                  "label": "À connaître",
-                  "text": "$C_n^0=1,\\quad C_n^1=\\blank[c8]{n},\\quad C_n^n=1$"
+                  "label": "Valeurs usuelles",
+                  "text": "$C_n^0=1,\\quad C_n^1=\\blank[t7]{n},\\quad C_n^n=1$"
                 },
                 {
                   "label": "Symétrie",
-                  "text": "$C_n^p=C_n^{\\blank[c9]{n-p}}$"
+                  "text": "$C_n^p=C_n^{\\blank[t8]{n-p}}$"
                 }
               ]
             },
-            "Choisir $2$ boules sur $5$, c’est aussi choisir les $3$ qu’on laisse."
+            "Dans un tirage successif, on compte un ordre fixé puis on multiplie par le nombre d’ordres possibles."
           ],
-          "titleAr": "الترتيبات والتأليفات",
           "trous": {
-            "c6": {
+            "t6": {
+              "mode": "choix",
               "choix": [
                 "p",
                 "n!"
               ],
               "erreurs": {
-                "p": "$p$ boules se rangent de $p!$ façons, pas de $p$ façons."
+                "p": "$p$ objets distincts admettent $p!$ rangements, pas seulement $p$."
               }
             }
-          },
-          "rang": 3
+          }
         },
         {
+          "rang": 5,
           "type": "application",
           "enonce": [
-            "Une \\mot{urne}{urne} contient $4$ boules rouges, $3$ blanches et $2$ noires. On tire \\mot{simultane}{simultanément} $3$ boules. Combien de \\mot{tirage}{tirages} donnent :",
+            "On forme un code de $4$ \\mot{chiffre}{chiffres} choisis parmi $0,1,\\dots,9$. \\mot{calculer}{Calculer} le nombre de codes :",
             {
               "t": "ol",
               "items": [
-                "un résultat quelconque ?",
-                "trois couleurs différentes ?",
-                "\\mot{exactement}{exactement} $2$ rouges ?",
-                "\\mot{auplus}{au moins une} rouge ?"
+                "quelconques ;",
+                "formés de $4$ chiffres \\mot{distincts}{distincts} ;",
+                "formés de $4$ chiffres distincts et commençant par un chiffre impair."
               ]
             }
           ],
-          "but": "نعد كل السحبات، ثم السحبات التي تحقق كل شرط.",
+          "but": "نعد الرموز الممكنة حسب السماح بالتكرار أو وجود شرط على الرقم الأول.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Choisir $3$ boules parmi $9$",
               "body": [
+                "Chaque position offre $10$ choix indépendants.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$C_9^3=\\dfrac{9\\times8\\times7}{3\\times2\\times1}=\\blank[a10]{84}$"
+                    "$10^4=\\blank[t9]{10\\,000}$"
                   ]
                 }
               ]
             },
             {
               "q": 2,
-              "titre": "Une boule de chaque couleur",
               "body": [
+                "On choisit $4$ chiffres distincts dans l’ordre parmi $10$ :",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$4\\times3\\times2=\\blank[a11]{24}$"
+                    "$A_{10}^4=10\\times9\\times8\\times7=\\blank[t10]{5\\,040}$"
                   ]
                 }
               ]
             },
             {
               "q": 3,
-              "titre": "$2$ rouges et $1$ autre",
               "body": [
+                "\\rouge{On fixe d’abord le premier chiffre} : il y a $5$ chiffres impairs ($1,3,5,7,9$).",
+                "Il reste alors $9$ chiffres disponibles pour les $3$ positions suivantes : $A_9^3=\\blank[t11]{504}$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$C_4^2\\times C_5^1=6\\times\\blank[a12]{5}=\\blank[a13]{30}$"
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 4,
-              "titre": "Passer par le contraire",
-              "body": [
-                "« Aucune rouge » : on choisit parmi les $5$ autres, donc $C_5^3=10$.",
-                {
-                  "t": "resultat",
-                  "parts": [
-                    "$84-\\blank[a14]{10}=\\blank[a15]{74}$"
+                    "$5\\times504=\\blank[t12]{2\\,520}$"
                   ]
                 }
               ]
             }
-          ],
-          "rang": 4
+          ]
         },
         {
-          "type": "idee",
-          "title": "Tirages successifs et ordre",
-          "body": [
-            "Deux rouges et une noire peuvent sortir dans $3$ ordres : $RRN$, $RNR$, $NRR$. On compte un ordre, puis on multiplie par le nombre d’ordres."
-          ],
-          "titleAr": "السحب بالتتابع والترتيب",
-          "rang": 5
-        },
-        {
+          "rang": 6,
           "type": "application",
           "enonce": [
-            "Même \\mot{urne}{urne} : $4$ rouges et $5$ autres boules. On tire $3$ boules l’une après l’autre. Combien de \\mot{tirage}{tirages} donnent \\mot{exactement}{exactement} $2$ rouges :",
+            "Une \\mot{urne}{urne} contient $4$ boules rouges, $3$ blanches et $2$ noires. On tire \\mot{simultane}{simultanément} $3$ boules. Combien de \\mot{tirage}{tirages} donnent :",
             {
               "t": "ol",
               "items": [
-                "avec remise ?",
-                "sans remise ?"
+                "un résultat quelconque ?",
+                "trois couleurs différentes ?",
+                "\\mot{exactement}{exactement} $2$ rouges ?",
+                "\\mot{auplus}{au moins une} rouge ?"
               ]
             }
           ],
-          "but": "نعد ترتيبا واحدا، ثم نضرب في عدد الترتيبات الممكنة.",
+          "but": "نستعمل التأليفات لحساب عدد السحبات التآنية في كل حالة.",
           "etapes": [
             {
-              "q": 0,
-              "titre": "Compter les ordres",
-              "body": [
-                "La boule qui n’est pas rouge sort en $1$ʳᵉ, $2$ᵉ ou $3$ᵉ position : $C_3^1=\\blank[a16]{3}$ ordres."
-              ]
-            },
-            {
               "q": 1,
-              "titre": "Avec remise",
               "body": [
+                "L’ordre n’intervient pas dans un tirage simultané.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$3\\times4^2\\times5=\\blank[a17]{240}$"
+                    "$C_9^3=\\dfrac{9\\times8\\times7}{3\\times2\\times1}=\\blank[t13]{84}$"
                   ]
                 }
               ]
             },
             {
               "q": 2,
-              "titre": "Sans remise",
               "body": [
+                "On choisit $1$ rouge, puis $1$ blanche, puis $1$ noire : \\rouge{un enchaînement de choix se multiplie}.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$3\\times A_4^2\\times A_5^1=3\\times\\blank[a18]{12}\\times5=\\blank[a19]{180}$"
+                    "$C_4^1\\times C_3^1\\times C_2^1=4\\times3\\times2=\\blank[t14]{24}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "body": [
+                "Il y a $4$ rouges et $5$ boules d’une autre couleur.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$C_4^2\\times C_5^1=6\\times\\blank[t15]{5}=\\blank[t16]{30}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 4,
+              "body": [
+                "\\bleu{Face à « au moins une », le contraire est plus court} : « aucune rouge » donne $C_5^3=\\blank[t17]{10}$ tirages.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$84-10=\\blank[t18]{74}$"
                   ]
                 }
               ]
             }
-          ],
-          "rang": 6
+          ]
         },
         {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "« $2$ rouges \\blank[c20]{puis} $1$ noire » : on multiplie. « $3$ rouges \\blank[c21]{ou bien} $3$ blanches » : on additionne."
+          "rang": 7,
+          "type": "application",
+          "enonce": [
+            "Dans la même \\mot{urne}{urne} ($4$ rouges, $3$ blanches et $2$ noires), on tire $3$ boules l’une après l’autre. Combien de \\mot{tirage}{tirages} donnent :",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{exactement}{exactement} $2$ rouges, avec remise ?",
+                "exactement $2$ rouges, sans remise ?",
+                "trois couleurs différentes, sans remise ?"
+              ]
+            }
           ],
-          "rang": 7
+          "but": "نعد ترتيبا واحدا ثم نضرب في معامل الترتيب المناسب.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "\\rouge{Ne pas oublier le coefficient d’ordre} : la non-rouge peut sortir en $1$ʳᵉ, $2$ᵉ ou $3$ᵉ position, soit $C_3^1=\\blank[t19]{3}$ ordres.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$3\\times4^2\\times5=\\blank[t20]{240}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Pour un ordre fixé, on choisit $2$ rouges sans remise ($A_4^2=12$) et $1$ non-rouge ($A_5^1=5$).",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$3\\times A_4^2\\times A_5^1=3\\times12\\times5=\\blank[t21]{180}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "body": [
+                "Les trois couleurs distinctes $(R,B,N)$ se rangent de $3!=\\blank[t22]{6}$ façons différentes.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$6\\times4\\times3\\times2=\\blank[t23]{144}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "rang": 8,
+          "type": "application",
+          "enonce": [
+            "Une \\mot{urne}{urne} contient $3$ boules portant le numéro $1$ et $4$ boules portant le numéro $2$. On tire \\mot{simultane}{simultanément} $3$ boules. Combien de tirages donnent :",
+            {
+              "t": "ol",
+              "items": [
+                "une somme des numéros égale à $4$ ?",
+                "trois boules portant le même numéro ?",
+                "un produit des numéros pair ?"
+              ]
+            }
+          ],
+          "but": "نترجم كل شرط عددي إلى عدد الكرات المسحوبة من كل رقم.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "La seule façon d’obtenir $4$ avec trois numéros dans $\\{1\\,;2\\}$ est $1+1+2$ : deux « $1$ » et un « $2$ ».",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$C_3^2\\times C_4^1=3\\times4=\\blank[t24]{12}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "On obtient trois « $1$ » ou bien trois « $2$ » : \\rouge{des cas exclusifs s’additionnent, jamais en produit}.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$C_3^3+C_4^3=1+\\blank[t25]{4}=\\blank[t26]{5}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "body": [
+                "Sur $C_7^3=\\blank[t27]{35}$ tirages, le produit est impair seulement avec trois « $1$ », soit $C_3^3=1$ tirage.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$35-1=\\blank[t28]{34}$"
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     {
       "id": "b",
-      "court": "Fréquence et probabilité d’un événement",
+      "court": "Fréquence et probabilité",
       "title": "Fréquence et probabilité d’un événement",
       "titleAr": "التردد واحتمال حدث",
       "blocks": [
         {
+          "rang": 9,
           "type": "idee",
-          "title": "",
           "body": [
-            "On lance un dé. Les résultats possibles forment l’univers $\\Omega$. Un événement est une partie de $\\Omega$.",
+            "Savoir dénombrer les issues est indispensable. Pourtant, un effectif seul ne dit pas si un résultat est fréquent ou rare.",
+            "Comment passer du comptage à un nombre entre $0$ et $1$ qui mesure les chances d’un événement ?"
+          ]
+        },
+        {
+          "rang": 10,
+          "type": "idee",
+          "title": "Définition",
+          "titleAr": "تعريف",
+          "body": [
+            "L’ensemble des résultats possibles d’une expérience aléatoire est l’\\terme{univers}{univers} $\\Omega$. Une partie de $\\Omega$ est un \\terme{evenement}{événement}.",
             {
               "t": "lignes",
               "items": [
                 {
-                  "label": "Univers",
-                  "text": "$\\Omega=\\{1\\,;2\\,;3\\,;4\\,;5\\,;6\\}$"
-                },
-                {
-                  "label": "$A$ : « pair »",
-                  "text": "$A=\\{2\\,;4\\,;6\\}$"
+                  "label": "Exemple (un dé)",
+                  "text": "$\\Omega=\\{1\\,;2\\,;3\\,;4\\,;5\\,;6\\},\\quad A=\\{2\\,;4\\,;6\\}$"
                 },
                 {
                   "label": "Contraire de $A$",
-                  "text": "$\\overline A=\\blank[c22]{\\{1\\,;3\\,;5\\}}$"
+                  "text": "$\\overline A=\\blank[t29]{\\{1\\,;3\\,;5\\}}$"
                 },
                 {
                   "label": "$A$ et $B$",
@@ -350,27 +536,29 @@
                 }
               ]
             },
-            "$A$ et $B$ sont \\blank[c23]{incompatibles} s’ils ne peuvent pas arriver ensemble : $A\\cap B=\\varnothing$."
+            "Deux événements $A$ et $B$ sont \\blank[t30]{incompatibles} lorsqu’ils ne peuvent pas se réaliser ensemble : $A\\cap B=\\varnothing$."
           ],
           "trous": {
-            "c23": {
+            "t30": {
+              "mode": "choix",
               "choix": [
                 "indépendants",
                 "contraires"
               ],
               "erreurs": {
-                "indépendants": "C’est une autre idée, qui vient dans la partie sur l’indépendance.",
-                "contraires": "Deux contraires sont incompatibles, mais ils remplissent aussi tout l’univers."
+                "indépendants": "L’indépendance porte sur les probabilités ; ici $A\\cap B=\\varnothing$ est une relation entre ensembles.",
+                "contraires": "Deux événements contraires vérifient aussi $A\\cup B=\\Omega$, ce qui n’est pas exigé ici."
               }
             }
-          },
-          "rang": 8
+          }
         },
         {
+          "rang": 11,
           "type": "idee",
           "title": "Stabilité de la fréquence",
+          "titleAr": "استقرار التردد",
           "body": [
-            "On lance un dé $n$ fois. La fréquence du $6$ est $\\dfrac{\\text{nombre de }6}{n}$. Une simulation sur ordinateur a donné :",
+            "On lance un dé équilibré $n$ fois et on observe la proportion de $6$ obtenus :",
             {
               "t": "table",
               "head": [
@@ -399,17 +587,15 @@
               "alt": "La fréquence du 6 au cours de mille lancers simulés : elle saute au début, puis se stabilise près d’un sixième",
               "legend": "Que devient la fréquence ?"
             },
-            "Quand le nombre d’essais grandit, la fréquence d’un événement se \\blank[p1]{stabilise} autour d’un nombre. Ce nombre est la \\blank[p2]{probabilité} de l’événement.",
-            {
-              "t": "reflexe",
-              "text": "La fréquence se mesure après les essais. La probabilité se calcule avant."
-            }
-          ],
-          "rang": 101
+            "Quand $n$ grandit, la fréquence se \\blank[t31]{stabilise} autour d’une limite théorique : ici $\\blank[t32]{\\dfrac16}$.",
+            "La fréquence se mesure après des essais, tandis que la probabilité se calcule avant toute expérience."
+          ]
         },
         {
+          "rang": 12,
           "type": "idee",
-          "title": "Équiprobabilité",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
             {
               "t": "figure",
@@ -417,31 +603,23 @@
               "ref": "des",
               "recit": true,
               "aspect": 1.5424,
-              "alt": "Tableau des 36 couples de deux dés avec leur somme ; la somme 7 occupe six cases",
-              "legend": "Deux dés : quelle somme sort le plus ?"
+              "alt": "Tableau des 36 couples de deux dés avec leur somme ; la somme 7 occupe six cases",
+              "legend": "Deux dés : quelle somme sort le plus ?"
             },
-            "Quand toutes les issues ont la même chance, il y a \\blank[c24]{équiprobabilité}. Alors :",
+            "Lorsque toutes les issues élémentaires ont exactement la même chance de sortir, on parle d’\\terme{equiprobabilite}{équiprobabilité} :",
             {
               "t": "eq",
-              "text": "$P(A)=\\dfrac{\\operatorname{Card}(A)}{\\operatorname{Card}(\\Omega)}=\\dfrac{\\text{cas favorables}}{\\text{cas possibles}}$",
+              "text": "$P(A)=\\dfrac{\\operatorname{Card}(A)}{\\blank[t33]{\\operatorname{Card}(\\Omega)}}$",
               "encadre": true
             },
-            "$\\operatorname{Card}(A)$ est le nombre d’éléments de $A$."
-          ],
-          "titleAr": "تساوي الاحتمالات",
-          "rang": 9
+            "Sur la grille des $36$ couples de deux dés, la somme $7$ occupe $6$ cases : sa probabilité vaut $\\dfrac{6}{36}=\\blank[t34]{\\dfrac16}$."
+          ]
         },
         {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "Avec deux dés, il y a $11$ sommes possibles, mais elles n’ont pas la même chance. On compte les couples, pas les \\blank[c25]{sommes}."
-          ],
-          "rang": 10
-        },
-        {
+          "rang": 13,
           "type": "idee",
-          "title": "Probabilité d’une réunion et du contraire",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
             {
               "t": "figure",
@@ -449,149 +627,268 @@
               "ref": "evenements",
               "recit": true,
               "aspect": 1.7037,
-              "alt": "Douze boules : A les multiples de 2, B les multiples de 3 ; 6 et 12 sont dans les deux",
-              "legend": "Pourquoi enlever $P(A\\cap B)$ ?"
+              "alt": "Douze boules : A les multiples de 2, B les multiples de 3 ; 6 et 12 sont dans les deux",
+              "legend": "Pourquoi retirer les issues communes ?"
             },
+            "Pour tous événements $A$ et $B$ de $\\Omega$ :",
             {
               "t": "lignes",
               "items": [
                 {
+                  "label": "Encadrement",
+                  "text": "$0\\le P(A)\\le1,\\quad P(\\varnothing)=0,\\quad P(\\Omega)=1$"
+                },
+                {
                   "label": "Réunion",
-                  "text": "$P(A\\cup B)=P(A)+P(B)-\\blank[c26]{P(A\\cap B)}$",
+                  "text": "$P(A\\cup B)=P(A)+P(B)-\\blank[t35]{P(A\\cap B)}$",
                   "encadre": true
                 },
                 {
-                  "label": "Incompatibles",
+                  "label": "Cas incompatible",
                   "text": "$P(A\\cup B)=P(A)+P(B)$"
                 },
                 {
                   "label": "Contraire",
-                  "text": "$P(\\overline A)=\\blank[c27]{1-P(A)}$",
+                  "text": "$P(\\overline A)=\\blank[t36]{1-P(A)}$",
                   "encadre": true
-                },
-                {
-                  "label": "Toujours",
-                  "text": "$0\\le P(A)\\le1\\ \\text{ et }\\ P(\\Omega)=1$"
                 }
               ]
-            }
+            },
+            "Sur les $12$ boules de la figure, $6$ et $12$ appartiennent aux deux groupes : $P(A\\cup B)=\\dfrac{6+4-2}{12}=\\blank[t37]{\\dfrac23}$."
           ],
-          "titleAr": "احتمال الاتحاد والحدث المضاد",
           "trous": {
-            "c26": {
+            "t35": {
+              "mode": "choix",
               "choix": [
                 "P(A)\\,P(B)"
               ],
               "erreurs": {
-                "P(A)\\,P(B)": "On enlève ce qui a été compté deux fois : les éléments communs."
+                "P(A)\\,P(B)": "On retranche la probabilité des issues communes comptées deux fois."
               }
             }
-          },
-          "rang": 11
+          }
         },
         {
+          "rang": 14,
           "type": "application",
           "enonce": [
-            "On lance $4$ fois un \\mot{de}{dé} \\mot{equilibre}{équilibré}. Faut-il parier sur « \\mot{auplus}{au moins un} six » ?"
-          ],
-          "but": "هل حظ الحصول على ستة مرة على الأقل أكبر من النصف؟",
-          "etapes": [
-            {
-              "q": 0,
-              "titre": "Compter les issues",
-              "body": [
-                "$4$ lancers, $6$ faces : $\\operatorname{Card}(\\Omega)=\\blank[a28]{6^4}=1296$."
-              ]
-            },
-            {
-              "q": 0,
-              "titre": "Passer par le contraire",
-              "body": [
-                "Le contraire est « \\blank[a29]{aucun six} » : il reste $5$ faces à chaque lancer, donc $5^4=625$ issues."
-              ]
-            },
-            {
-              "q": 0,
-              "titre": "Conclure",
-              "body": [
-                {
-                  "t": "resultat",
-                  "parts": [
-                    "$P=1-\\dfrac{625}{1296}=\\dfrac{\\blank[a30]{671}}{1296}$",
-                    "$P\\approx0{,}518$"
-                  ]
-                },
-                "Un peu plus d’une chance sur deux : le pari est bon."
-              ]
-            }
-          ],
-          "rang": 12
-        },
-        {
-          "type": "idee",
-          "title": "",
-          "body": [
-            {
-              "t": "reflexe",
-              "text": "« Au moins un » : on calcule d’abord « aucun »."
-            }
-          ],
-          "rang": 13
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "Une \\mot{urne}{urne} contient $4$ boules rouges, $3$ blanches et $2$ noires. On tire \\mot{simultane}{simultanément} et \\mot{hasard}{au hasard} $3$ boules. \\mot{calculer}{Calculer} la \\mot{probabilite}{probabilité} d’avoir :",
+            "On lance deux \\mot{de}{dés} \\mot{equilibre}{équilibrés} et on note $S$ la somme obtenue. \\mot{calculer}{Calculer} la \\mot{probabilite}{probabilité} des événements :",
             {
               "t": "ol",
               "items": [
-                "trois couleurs différentes ;",
-                "trois boules de la même couleur."
+                "$A$ : « $S=9$ » ;",
+                "$B$ : « $S\\ge10$ » ;",
+                "$C$ : « les deux faces obtenues sont différentes »."
               ]
             }
           ],
-          "but": "نقسم عدد الحالات الملائمة على عدد كل الحالات.",
+          "but": "نعد الأزواج الملائمة من بين $36$ زوجا متساوية الاحتمالات.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Diviser par le total",
               "body": [
-                "On a déjà compté : $24$ tirages sur $84$.",
+                "\\rouge{Les $11$ sommes ne sont pas équiprobables} : on travaille sur les $\\operatorname{Card}(\\Omega)=\\blank[t38]{36}$ couples ordonnés.",
+                "Les couples de somme $9$ sont $(3\\,;6),(4\\,;5),(5\\,;4),(6\\,;3)$, soit $4$ couples.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$P=\\dfrac{24}{84}=\\blank[a31]{\\dfrac27}$"
+                    "$P(A)=\\dfrac{4}{36}=\\blank[t39]{\\dfrac19}$"
                   ]
                 }
               ]
             },
             {
               "q": 2,
-              "titre": "Séparer les cas",
               "body": [
-                "$3$ rouges ou $3$ blanches : $C_4^3+C_3^3=4+\\blank[a32]{1}=5$ tirages.",
+                "On compte $3$ couples pour $10$, $2$ pour $11$ et $1$ pour $12$, soit $6$ couples.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$P=\\blank[a33]{\\dfrac5{84}}$"
+                    "$P(B)=\\dfrac{6}{36}=\\blank[t40]{\\dfrac16}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "body": [
+                "L’événement contraire $\\overline C$ rassemble les $6$ doubles $(1\\,;1),\\dots,(6\\,;6)$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P(C)=1-\\dfrac{6}{36}=\\blank[t41]{\\dfrac56}$"
                   ]
                 }
               ]
             }
+          ]
+        },
+        {
+          "rang": 15,
+          "type": "application",
+          "enonce": [
+            "Une \\mot{urne}{urne} contient $4$ boules rouges, $3$ blanches et $2$ noires. On tire \\mot{simultane}{simultanément} et \\mot{hasard}{au hasard} $3$ boules. \\mot{calculer}{Calculer} la \\mot{probabilite}{probabilité} d’obtenir :",
+            {
+              "t": "ol",
+              "items": [
+                "trois couleurs différentes ;",
+                "trois boules de la même couleur ;",
+                "au moins deux boules de la même couleur."
+              ]
+            }
           ],
-          "rang": 14
+          "but": "نقسم عدد الحالات الملائمة على $C_9^3=84$ ثم نستعمل الحدث المضاد.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "On a $\\operatorname{Card}(\\Omega)=C_9^3=84$ et $4\\times3\\times2=24$ tirages tricolores.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P=\\dfrac{24}{84}=\\blank[t42]{\\dfrac27}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "\\rouge{Impossible d’avoir $3$ noires car l’urne n’en contient que $2$} : seuls $3$ rouges ou $3$ blanches conviennent.",
+                "Cela donne $C_4^3+C_3^3=4+\\blank[t43]{1}=5$ tirages.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P=\\blank[t44]{\\dfrac{5}{84}}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "body": [
+                "Le contraire d’« au moins deux boules de même couleur » est « trois couleurs différentes ».",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P=1-\\dfrac27=\\blank[t45]{\\dfrac57}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "rang": 16,
+          "type": "application",
+          "enonce": [
+            "On lance $4$ fois de suite un \\mot{de}{dé} \\mot{equilibre}{équilibré}. Est-il avantageux de parier sur « \\mot{auplus}{au moins un} $6$ » ?"
+          ],
+          "but": "نحسب احتمال الحصول على الرقم $6$ مرة على الأقل باستعمال الحدث المضاد.",
+          "etapes": [
+            {
+              "q": 0,
+              "body": [
+                "Chaque lancer a $6$ issues possibles, donc $\\operatorname{Card}(\\Omega)=\\blank[t46]{6^4}=1\\,296$."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                "Pour n’obtenir aucun $6$, il reste $5$ faces à chaque lancer, soit $5^4=\\blank[t47]{625}$ suites."
+              ]
+            },
+            {
+              "q": 0,
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P=1-\\dfrac{625}{1\\,296}=\\dfrac{\\blank[t48]{671}}{1\\,296}$",
+                    "$P\\approx0{,}518$"
+                  ]
+                },
+                "Comme $0{,}518>0{,}5$, le pari est légèrement favorable."
+              ]
+            }
+          ]
+        },
+        {
+          "rang": 17,
+          "type": "application",
+          "enonce": [
+            "Une \\mot{urne}{urne} contient $8$ boules indiscernables : $4$ rouges numérotées $1,1,2,2$ et $4$ vertes numérotées $1,2,2,2$. On tire \\mot{simultane}{simultanément} $2$ boules. Soient $A$ : « deux boules rouges » et $B$ : « deux boules portant $2$ ».",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{calculer}{Calculer} $P(A)$ et $P(B)$.",
+                "Calculer $P(A\\cap B)$, puis $P(A\\cup B)$."
+              ]
+            }
+          ],
+          "but": "نحسب احتمالي الحدثين ثم تقاطعهما قبل تطبيق صيغة الاتحاد.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "L’urne compte $8$ boules dont $4$ rouges et $5$ boules portant le numéro $2$.",
+                "On a $\\operatorname{Card}(\\Omega)=C_8^2=\\blank[t49]{28}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P(A)=\\dfrac{C_4^2}{28}=\\dfrac{6}{28}=\\blank[t50]{\\dfrac{3}{14}}$",
+                    "$P(B)=\\dfrac{C_5^2}{28}=\\dfrac{10}{28}=\\dfrac{5}{14}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "$A\\cap B$ signifie « deux boules rouges portant le numéro $2$ » : il y a exactement $2$ telles boules dans l’urne.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P(A\\cap B)=\\dfrac{C_2^2}{28}=\\blank[t51]{\\dfrac{1}{28}}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "\\rouge{Comme $P(A\\cap B)\\ne0$, il faut retrancher l’intersection} pour ne pas la compter deux fois.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P(A\\cup B)=\\dfrac{6}{28}+\\dfrac{10}{28}-\\dfrac{1}{28}=\\blank[t52]{\\dfrac{15}{28}}$"
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     {
       "id": "c",
       "court": "Probabilité conditionnelle",
-      "title": "Probabilité conditionnelle",
-      "titleAr": "الاحتمال الشرطي",
+      "title": "Probabilité conditionnelle et probabilités totales",
+      "titleAr": "الاحتمال الشرطي والاحتمالات الكلية",
       "blocks": [
         {
+          "rang": 18,
           "type": "idee",
-          "title": "",
+          "body": [
+            "Dans la section précédente, chaque probabilité était calculée avant de disposer d’une information sur le résultat.",
+            "Comment la probabilité de $B$ évolue-t-elle dès que l’on apprend qu’un événement $A$ s’est déjà réalisé ?"
+          ]
+        },
+        {
+          "rang": 19,
+          "type": "idee",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
             {
               "t": "figure",
@@ -599,60 +896,55 @@
               "ref": "information",
               "recit": true,
               "aspect": 1.8947,
-              "alt": "Douze jetons dont six bleus ; parmi les huit ronds, trois seulement sont bleus",
-              "legend": "Le jeton est-il bleu ?"
+              "alt": "Douze jetons dont six bleus ; parmi les huit ronds, trois seulement sont bleus",
+              "legend": "Le jeton est-il bleu ?"
             },
-            "$A$ : « rond », $B$ : « bleu ». La probabilité de $B$ \\blank[c34]{sachant} $A$ est, si $P(A)\\ne0$ :",
+            "Soit $A$ un événement tel que $P(A)\\ne0$. La \\terme{conditionnelle}{probabilité conditionnelle} de $B$ \\blank[t53]{sachant} $A$ est :",
             {
               "t": "eq",
-              "text": "$P_A(B)=\\dfrac{P(A\\cap B)}{\\blank[c35]{P(A)}}$",
+              "text": "$P_A(B)=\\dfrac{P(A\\cap B)}{\\blank[t54]{P(A)}}$",
               "encadre": true
             },
-            "Pour les jetons : $\\dfrac{3/12}{8/12}=\\dfrac38$."
+            "Pour les $12$ jetons, $A$ : « rond » et $B$ : « bleu » donnent $\\dfrac{3/12}{8/12}=\\dfrac38$, au lieu de $\\dfrac12$."
           ],
           "trous": {
-            "c35": {
+            "t54": {
+              "mode": "choix",
               "choix": [
                 "P(B)",
                 "P(\\Omega)"
               ],
               "erreurs": {
-                "P(B)": "On divise par la probabilité de ce que l’on sait : $A$.",
-                "P(\\Omega)": "L’univers a changé : c’est maintenant $A$."
+                "P(B)": "On divise par la probabilité de l’événement déjà connu : $A$.",
+                "P(\\Omega)": "L’information restreint le nouvel univers à l’événement $A$."
               }
             }
-          },
-          "rang": 15
+          }
         },
         {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "« Rond et bleu » : $3$ jetons sur $\\blank[c36]{12}$. « Bleu sachant rond » : $3$ jetons sur $\\blank[c37]{8}$."
-          ],
-          "rang": 16
-        },
-        {
+          "rang": 20,
           "type": "idee",
-          "title": "Exemple : le filtre de messages",
+          "title": "Le filtre de messages",
+          "titleAr": "مصفاة الرسائل",
           "body": [
-            "$20\\,\\%$ des messages reçus sont indésirables. Un filtre bloque $90\\,\\%$ des indésirables, mais aussi $10\\,\\%$ des messages normaux.",
+            "Dans une boîte mail, $20\\,\\%$ des messages sont indésirables ($A$). Un filtre bloque $90\\,\\%$ des indésirables, mais aussi $10\\,\\%$ des messages normaux ($\\overline A$).",
             {
               "t": "figure",
               "kind": "tikz",
               "ref": "messages",
               "recit": true,
               "aspect": 1.4444,
-              "alt": "Cent messages : 20 indésirables dont 18 bloqués, 80 normaux dont 8 bloqués",
-              "legend": "Bloqué, donc indésirable ?"
-            }
-          ],
-          "titleAr": "مثال: مصفاة الرسائل",
-          "rang": 17
+              "alt": "Cent messages : 20 indésirables dont 18 bloqués, 80 normaux dont 8 bloqués",
+              "legend": "Bloqué, donc indésirable ?"
+            },
+            "Sur $100$ messages, le filtre en bloque $18+8=\\blank[t55]{26}$ : l’arbre pondéré ci-dessous formalise exactement ce calcul."
+          ]
         },
         {
+          "rang": 21,
           "type": "idee",
-          "title": "Arbre pondéré et probabilités totales",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
             {
               "t": "figure",
@@ -660,43 +952,26 @@
               "ref": "pondere",
               "recit": true,
               "aspect": 1.7037,
-              "alt": "Arbre pondéré : 0,2 puis 0,9 donne 0,18 ; 0,8 puis 0,1 donne 0,08 ; total 0,26",
+              "alt": "Arbre pondéré : 0,2 puis 0,9 donne 0,18 ; 0,8 puis 0,1 donne 0,08 ; total 0,26",
               "legend": "Le même filtre, avec un arbre"
             },
-            {
-              "t": "ul",
-              "items": [
-                "À partir d’un point, la somme des branches vaut $\\blank[c38]{1}$.",
-                "Le long d’un chemin, on \\blank[c39]{multiplie}.",
-                "Entre les chemins, on \\blank[c40]{additionne}."
-              ]
-            },
+            "Sur un arbre pondéré, la somme des branches issues d’un même nœud vaut $\\blank[t56]{1}$. On multiplie le long d’un chemin et on additionne entre chemins :",
             {
               "t": "lignes",
               "items": [
                 {
                   "label": "Un chemin",
-                  "text": "$P(A\\cap B)=P(A)\\times\\blank[c41]{P_A(B)}$",
+                  "text": "$P(A\\cap B)=P(A)\\times P_A(B)$",
+                  "encadre": true
+                },
+                {
+                  "label": "Probabilités totales",
+                  "text": "$P(B)=P(A)\\,P_A(B)+\\blank[t57]{P(\\overline A)\\,P_{\\overline A}(B)}$",
                   "encadre": true
                 }
               ]
             },
-            "Tous les chemins vers $B$ : c’est la formule des probabilités totales.",
-            {
-              "t": "eq",
-              "text": "$P(B)=P(A)\\,P_A(B)+P(\\overline A)\\,P_{\\overline A}(B)$",
-              "encadre": true
-            },
-            "S’il y a plus de deux cas, on ajoute un terme par cas."
-          ],
-          "titleAr": "شجرة الاحتمالات والاحتمالات الكلية",
-          "rang": 18
-        },
-        {
-          "type": "idee",
-          "title": "Probabilité d’une cause",
-          "body": [
-            "On sait que le message est bloqué. On cherche s’il est indésirable :",
+            "Pour remonter l’arbre et savoir si un message bloqué ($B$) est indésirable ($A$) :",
             {
               "t": "calc",
               "rows": [
@@ -704,30 +979,24 @@
                   "",
                   "P_B(A)",
                   "=",
-                  "\\dfrac{P(A\\cap B)}{\\blank[c42]{P(B)}}"
+                  "\\dfrac{P(A\\cap B)}{\\blank[t58]{P(B)}}"
                 ],
                 [
                   "",
                   "",
                   "=",
-                  "\\dfrac{0{,}18}{0{,}26}"
-                ],
-                [
-                  "",
-                  "",
-                  "\\approx",
-                  "\\blank[c43]{0{,}69}"
+                  "\\dfrac{0{,}18}{0{,}26}=\\dfrac{9}{13}\\approx\\blank[t59]{0{,}69}"
                 ]
               ]
             },
-            "Près d’un message bloqué sur trois est normal."
-          ],
-          "titleAr": "احتمال السبب",
-          "rang": 19
+            "Près d’un message bloqué sur trois est en réalité un message normal."
+          ]
         },
         {
+          "rang": 22,
           "type": "idee",
-          "title": "Problème du partage de Pascal",
+          "title": "Retour sur le partage de Pascal",
+          "titleAr": "العودة إلى مسألة باسكال",
           "body": [
             {
               "t": "figure",
@@ -735,33 +1004,91 @@
               "ref": "partage",
               "recit": true,
               "aspect": 2.2143,
-              "alt": "Arbre du partage de Pascal : de 2 à 1, Amine gagne avec probabilité un demi puis un quart",
+              "alt": "Arbre du partage de Pascal : de 2 à 1, Amine gagne avec probabilité un demi puis un quart",
               "legend": "Les parties qui manquent"
             },
-            "Chacun reçoit selon ses chances. Si la mise totale est de $64$ pièces, Amine prend $\\blank[c44]{48}$ pièces et Sara $\\blank[c45]{16}$."
-          ],
-          "titleAr": "مسألة باسكال في اقتسام الرهان",
-          "rang": 20
+            "L’arbre résout en deux lignes le problème de l’accueil : Amine a une probabilité $\\dfrac12+\\dfrac14=\\dfrac34$ de gagner.",
+            "Sur une mise totale de $64$ pièces, Amine reçoit $\\blank[t61]{48}$ pièces et Sara $\\blank[t62]{16}$."
+          ]
         },
         {
+          "rang": 23,
           "type": "application",
           "enonce": [
-            "$U_1$ contient $3$ boules rouges et $1$ noire. $U_2$ contient $1$ rouge et $1$ noire. On lance un \\mot{de}{dé} \\mot{equilibre}{équilibré} : si on obtient $1$ ou $2$, on tire une boule dans $U_1$, sinon dans $U_2$. $R$ : « la boule est rouge ».",
+            "Un lycée compte $200$ élèves en 2ᵉ Bac : $120$ en PC ($A$) dont $90$ réussissent l’examen blanc ($R$), et $80$ en SVT ($\\overline A$) dont $50$ réussissent. On choisit un élève \\mot{hasard}{au hasard}. \\mot{calculer}{Calculer} :",
             {
               "t": "ol",
               "items": [
-                "Calculer $P(R)$.",
-                "La boule est rouge. Quelle est la \\mot{probabilite}{probabilité} qu’elle vienne de $U_1$ ?"
+                "la probabilité qu’il soit en PC et réussisse ($P(A\\cap R)$) ;",
+                "la probabilité qu’il réussisse \\mot{parmi}{parmi} les élèves de PC ($P_A(R)$) ;",
+                "la probabilité qu’il soit en PC sachant qu’il a réussi ($P_R(A)$)."
               ]
             }
           ],
-          "but": "نتبع الطريقين المؤديين إلى الكرة الحمراء، ثم نرجع إلى الصندوق.",
+          "but": "نميز بدقة بين احتمال التقاطع والاحتمالين الشرطيين في جدول المعطيات.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Suivre les deux chemins",
               "body": [
-                "$P(U_1)=\\dfrac26=\\dfrac13$ et $P(U_2)=\\blank[a46]{\\dfrac23}$.",
+                "\\rouge{« PC et réussite » se rapporte à tout le lycée} ($200$ élèves).",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P(A\\cap R)=\\dfrac{90}{200}=\\blank[t63]{0{,}45}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "« Parmi les PC » fixe l’univers aux $120$ élèves de PC.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P_A(R)=\\dfrac{90}{120}=\\blank[t64]{\\dfrac34}=0{,}75$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 3,
+              "body": [
+                "Au total, $90+50=\\blank[t65]{140}$ élèves ont réussi. \\rouge{$P_R(A)$ et $P_A(R)$ sont deux nombres distincts}.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P_R(A)=\\dfrac{90}{140}=\\blank[t66]{\\dfrac{9}{14}}\\approx0{,}64$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "rang": 24,
+          "type": "application",
+          "enonce": [
+            "L’\\mot{urne}{urne} $U_1$ contient $3$ rouges et $1$ noire ; $U_2$ contient $1$ rouge et $1$ noire. On lance un \\mot{de}{dé} \\mot{equilibre}{équilibré} : si on obtient $1$ ou $2$, on tire dans $U_1$, sinon dans $U_2$. Soit $R$ : « la boule est rouge ».",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{calculer}{Calculer} $P(R)$.",
+                "La boule tirée est rouge. Quelle est la \\mot{probabilite}{probabilité} qu’elle provienne de $U_1$ ?"
+              ]
+            }
+          ],
+          "but": "نطبق صيغة الاحتمالات الكلية على الطريقين ثم نصعد الشجرة.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "On a $P(U_1)=\\dfrac26=\\dfrac13$ et \\bleu{la somme des branches vaut $1$}, donc $P(U_2)=\\blank[t67]{\\dfrac23}$."
+              ]
+            },
+            {
+              "q": 1,
+              "body": [
                 {
                   "t": "calc",
                   "rows": [
@@ -769,7 +1096,13 @@
                       "",
                       "P(R)",
                       "=",
-                      "\\dfrac13\\times\\dfrac34+\\dfrac23\\times\\blank[a47]{\\dfrac12}"
+                      "P(U_1)\\,P_{U_1}(R)+P(U_2)\\,P_{U_2}(R)"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac13\\times\\dfrac34+\\dfrac23\\times\\blank[t68]{\\dfrac12}"
                     ],
                     [
                       "",
@@ -782,37 +1115,177 @@
                 {
                   "t": "resultat",
                   "parts": [
-                    "$P(R)=\\blank[a48]{\\dfrac7{12}}$"
+                    "$P(R)=\\blank[t69]{\\dfrac{7}{12}}$"
                   ]
                 }
               ]
             },
             {
               "q": 2,
-              "titre": "Remonter l’arbre",
               "body": [
                 {
                   "t": "resultat",
                   "parts": [
-                    "$P_R(U_1)=\\dfrac{1/4}{7/12}=\\blank[a49]{\\dfrac37}$"
+                    "$P_R(U_1)=\\dfrac{P(U_1\\cap R)}{P(R)}=\\dfrac{1/4}{7/12}=\\blank[t70]{\\dfrac37}$"
                   ]
                 }
               ]
             }
+          ]
+        },
+        {
+          "rang": 25,
+          "type": "application",
+          "enonce": [
+            "Une \\mot{urne}{urne} contient $5$ boules rouges et $3$ vertes. On tire $2$ boules successivement sans remise. On note $R_1$ : « la 1ʳᵉ est rouge » et $R_2$ : « la 2ᵉ est rouge ».",
+            {
+              "t": "ol",
+              "items": [
+                "Donner $P(R_1)$, $P_{R_1}(R_2)$ et $P_{\\overline{R_1}}(R_2)$.",
+                "\\mot{calculer}{Calculer} $P(R_2)$, puis $P_{R_2}(R_1)$."
+              ]
+            }
           ],
-          "rang": 21
+          "but": "ننمذج السحب بدون إحلال بشجرة شرطية ثم نحسب $P(R_2)$ و$P_{R_2}(R_1)$.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "\\rouge{Sans remise, il ne reste que $7$ boules au second tirage} : $4$ rouges si $R_1$ a eu lieu, $5$ rouges sinon.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P(R_1)=\\dfrac58$",
+                    "$P_{R_1}(R_2)=\\blank[t71]{\\dfrac47}$",
+                    "$P_{\\overline{R_1}}(R_2)=\\dfrac57$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "P(R_2)",
+                      "=",
+                      "\\dfrac58\\times\\dfrac47+\\dfrac38\\times\\dfrac57"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{20+15}{56}=\\dfrac{35}{56}"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P(R_2)=\\blank[t72]{\\dfrac58}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P_{R_2}(R_1)=\\dfrac{20/56}{35/56}=\\blank[t73]{\\dfrac47}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "rang": 26,
+          "type": "application",
+          "enonce": [
+            "Une usine possède deux chaînes $A$ et $B$. La chaîne $A$ assure $60\\,\\%$ de la production avec $5\\,\\%$ de pièces défectueuses ($D$). La chaîne $B$ assure $40\\,\\%$ avec $2\\,\\%$ de pièces défectueuses.",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{calculer}{Calculer} la probabilité $P(D)$ qu’une pièce prise au hasard soit défectueuse.",
+                "Une pièce est défectueuse. Quelle est la probabilité qu’elle vienne de la chaîne $A$ ?"
+              ]
+            }
+          ],
+          "but": "نحول النسب المئوية إلى احتمالات في الشجرة ثم نحسب $P(D)$ و$P_D(A)$.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "$P(A)=0{,}6$, $P(B)=0{,}4$, $P_A(D)=0{,}05$ et $P_B(D)=\\blank[t74]{0{,}02}$."
+              ]
+            },
+            {
+              "q": 1,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "P(D)",
+                      "=",
+                      "0{,}6\\times0{,}05+0{,}4\\times0{,}02"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "0{,}030+0{,}008"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P(D)=\\blank[t75]{0{,}038}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P_D(A)=\\dfrac{0{,}030}{0{,}038}=\\blank[t76]{\\dfrac{15}{19}}\\approx0{,}79$"
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     {
       "id": "d",
-      "court": "Indépendance et épreuves répétées",
+      "court": "Indépendance et répétition",
       "title": "Indépendance et épreuves répétées",
       "titleAr": "استقلالية الأحداث والتجارب المتكررة",
       "blocks": [
         {
+          "rang": 27,
           "type": "idee",
-          "title": "",
+          "body": [
+            "Savoir qu’un événement $A$ est réalisé modifie le plus souvent la probabilité d’un événement $B$.",
+            "Quand l’information sur $A$ ne change-t-elle rien pour $B$ ? Comment exploiter cette propriété lors d’expériences répétées ?"
+          ]
+        },
+        {
+          "rang": 28,
+          "type": "idee",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
             {
               "t": "figure",
@@ -820,85 +1293,50 @@
               "ref": "independance",
               "recit": true,
               "aspect": 1.4717,
-              "alt": "Carré unité : quand les deux hauteurs bleues sont égales, A et B sont indépendants",
-              "legend": "$A$ change-t-il les chances de $B$ ?"
+              "alt": "Carré unité : quand les deux hauteurs bleues sont égales, A et B sont indépendants",
+              "legend": "$A$ change-t-il les chances de $B$ ?"
             },
-            "$A$ et $B$ sont indépendants quand :",
+            "Deux événements $A$ et $B$ sont \\terme{independants}{indépendants} lorsque :",
             {
               "t": "eq",
-              "text": "$P(A\\cap B)=\\blank[c50]{P(A)\\times P(B)}$",
+              "text": "$P(A\\cap B)=\\blank[t77]{P(A)\\times P(B)}$",
               "encadre": true
             },
-            "Si $P(A)\\ne0$, cela veut dire $P_A(B)=\\blank[c51]{P(B)}$ : savoir $A$ ne change rien pour $B$."
+            "Si $P(A)\\ne0$, cette égalité équivaut à $P_A(B)=\\blank[t78]{P(B)}$ : savoir que $A$ a eu lieu ne modifie pas les chances de $B$."
           ],
           "trous": {
-            "c50": {
+            "t77": {
+              "mode": "choix",
               "choix": [
                 "P(A)+P(B)",
                 "0"
               ],
               "erreurs": {
-                "0": "C’est le cas des événements incompatibles.",
-                "P(A)+P(B)": "La somme sert pour « ou », quand les événements sont incompatibles."
+                "0": "$P(A\\cap B)=0$ caractérise des événements incompatibles, pas indépendants.",
+                "P(A)+P(B)": "La somme intervient pour la réunion de deux événements incompatibles."
               }
             }
-          },
-          "rang": 22
+          }
         },
         {
-          "type": "cadre",
-          "title": "Attention",
-          "body": [
-            "Indépendants ne veut pas dire incompatibles. Si $A$ et $B$ sont incompatibles et que $A$ arrive, alors $B$ devient \\blank[c52]{impossible} : $A$ change tout."
-          ],
-          "rang": 23
-        },
-        {
-          "type": "application",
-          "enonce": [
-            "On tire une boule \\mot{hasard}{au hasard}. $A$ : « multiple de $2$ », $B$ : « multiple de $3$ ». $A$ et $B$ sont-ils \\mot{independants}{indépendants} si les boules sont numérotées :",
-            {
-              "t": "ol",
-              "items": [
-                "de $1$ à $12$ ?",
-                "de $1$ à $10$ ?"
-              ]
-            }
-          ],
-          "but": "نقارن الجداء باحتمال التقاطع في كل حالة.",
-          "etapes": [
-            {
-              "q": 1,
-              "titre": "Comparer avec $12$ boules",
-              "body": [
-                "$P(A)\\times P(B)=\\dfrac6{12}\\times\\dfrac4{12}=\\blank[a53]{\\dfrac16}$ et $P(A\\cap B)=\\dfrac2{12}=\\dfrac16$.",
-                {
-                  "t": "resultat",
-                  "parts": [
-                    "\\blank[a54]{oui}, indépendants"
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 2,
-              "titre": "Comparer avec $10$ boules",
-              "body": [
-                "$P(A)\\times P(B)=\\dfrac5{10}\\times\\dfrac3{10}=\\dfrac{15}{100}$ et $P(A\\cap B)=\\blank[a55]{\\dfrac1{10}}$.",
-                {
-                  "t": "resultat",
-                  "parts": [
-                    "\\blank[a56]{non}, pas indépendants"
-                  ]
-                }
-              ]
-            }
-          ],
-          "rang": 24
-        },
-        {
+          "rang": 29,
           "type": "idee",
-          "title": "Répétition d’épreuves indépendantes",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "Si $A$ et $B$ sont indépendants, alors $(A,\\overline B)$, $(\\overline A,B)$ et $(\\overline A,\\overline B)$ le sont aussi :",
+            {
+              "t": "eq",
+              "text": "$P(A\\cap\\overline B)=P(A)\\times\\blank[t79]{\\big(1-P(B)\\big)}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "rang": 30,
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
             {
               "t": "figure",
@@ -906,66 +1344,142 @@
               "ref": "chemins",
               "recit": true,
               "aspect": 1.5172,
-              "alt": "Arbre de trois épreuves : trois chemins sur huit contiennent exactement deux succès",
+              "alt": "Arbre de trois épreuves : trois chemins sur huit contiennent exactement deux succès",
               "legend": "Trois essais, deux succès exactement"
             },
-            "On répète $n$ fois la même épreuve, sans que les essais s’influencent. À chaque fois, le succès a la probabilité $p$. La probabilité d’avoir exactement $k$ succès est :",
+            "On répète $n$ fois de manière indépendante une épreuve donnant un résultat favorable de probabilité $p$. La probabilité d’obtenir exactement $k$ réalisations ($0\\le k\\le n$) est :",
             {
               "t": "eq",
-              "text": "$\\blank[c57]{C_n^k}\\;p^k\\,(1-p)^{n-k}$",
+              "text": "$\\blank[t80]{C_n^k}\\;p^k\\,(1-p)^{\\blank[t81]{n-k}}$",
               "encadre": true
             },
-            {
-              "t": "lignes",
-              "items": [
-                {
-                  "label": "$C_n^k$",
-                  "text": "$\\text{les places des succès}$"
-                },
-                {
-                  "label": "$p^k$",
-                  "text": "$\\text{les }k\\text{ \\blank[c58]{succès}}$"
-                },
-                {
-                  "label": "$(1-p)^{n-k}$",
-                  "text": "$\\text{les }n-k\\text{ \\blank[c59]{échecs}}$"
-                }
-              ]
-            }
+            "Sur l’arbre à $3$ essais, les $C_3^2=3$ chemins comportant deux « $S$ » ont chacun pour probabilité $p^2(1-p)$."
           ],
-          "titleAr": "تكرار تجارب مستقلة",
           "trous": {
-            "c57": {
+            "t80": {
+              "mode": "choix",
               "choix": [
                 "A_n^k",
                 "k"
               ],
               "erreurs": {
-                "A_n^k": "On choisit les places des succès, sans ordre.",
-                "k": "Il y a trois chemins pour $n=3$ et $k=2$, pas deux."
+                "A_n^k": "On choisit simplement les $k$ positions des réussites parmi $n$, sans ordre.",
+                "k": "Pour $n=3$ et $k=2$, l’arbre montre $3$ chemins, pas $2$."
               }
             }
-          },
-          "rang": 25
+          }
         },
         {
+          "rang": 31,
           "type": "application",
           "enonce": [
-            "Un QCM a $5$ questions. Chacune propose $4$ réponses, dont une seule est juste. On répond \\mot{hasard}{au hasard}. \\mot{calculer}{Calculer} la \\mot{probabilite}{probabilité} d’avoir \\mot{exactement}{exactement} $3$ bonnes réponses."
+            "On tire une boule \\mot{hasard}{au hasard}. Soient $A$ : « multiple de $2$ » et $B$ : « multiple de $3$ ». $A$ et $B$ sont-ils \\mot{independants}{indépendants} si les boules sont numérotées :",
+            {
+              "t": "ol",
+              "items": [
+                "de $1$ à $12$ ?",
+                "de $1$ à $10$ ?"
+              ]
+            }
           ],
-          "but": "ما حظوظ الحصول على ثلاثة أجوبة صحيحة بالضبط عند الإجابة عشوائيا؟",
+          "but": "نقارن $P(A\\cap B)$ بالجداء $P(A)\\times P(B)$ في كل حالة.",
           "etapes": [
             {
-              "q": 0,
-              "titre": "Reconnaître la répétition",
+              "q": 1,
               "body": [
-                "$n=5$ questions \\mot{independants}{indépendantes}, $p=\\blank[a60]{\\dfrac14}$, et $k=\\blank[a61]{3}$."
+                "On a $P(A)=\\dfrac{6}{12}=\\dfrac12$, $P(B)=\\dfrac{4}{12}=\\dfrac13$ et $A\\cap B=\\{6\\,;12\\}$.",
+                "$P(A)\\times P(B)=\\blank[t82]{\\dfrac16}$ et $P(A\\cap B)=\\dfrac{2}{12}=\\dfrac16$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$A$ et $B$ sont \\blank[t83]{indépendants}"
+                  ]
+                }
               ]
             },
             {
-              "q": 0,
-              "titre": "Appliquer",
+              "q": 2,
               "body": [
+                "\\rouge{L’indépendance ne se devine jamais à l’œil} : ici $P(A)=\\dfrac{5}{10}$, $P(B)=\\dfrac{3}{10}$, donc $P(A)P(B)=0{,}15$.",
+                "Or $A\\cap B=\\{6\\}$, d’où $P(A\\cap B)=\\blank[t84]{0{,}10}\\ne0{,}15$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$A$ et $B$ ne sont \\blank[t85]{pas} indépendants"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "rang": 32,
+          "type": "application",
+          "enonce": [
+            "Soient deux \\mot{evenement}{événements} $A$ et $B$ tels que $P(A)=0{,}4$ et $P(B)=0{,}5$.",
+            {
+              "t": "ol",
+              "items": [
+                "Si $A$ et $B$ sont \\mot{incompatibles}{incompatibles}, \\mot{calculer}{calculer} $P(A\\cup B)$. Sont-ils indépendants ?",
+                "Si $A$ et $B$ sont indépendants, calculer $P(A\\cap B)$, $P(A\\cup B)$ et $P(A\\cap\\overline B)$."
+              ]
+            }
+          ],
+          "but": "نفرق بوضوح بين عدم الانسجام والاستقلالية ونطبق خاصية الحدث المضاد.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "On a $P(A\\cap B)=0$, donc $P(A\\cup B)=0{,}4+0{,}5=\\blank[t86]{0{,}9}$.",
+                "\\rouge{Deux événements incompatibles de probabilités non nulles ne sont jamais indépendants} : si $A$ arrive, $B$ devient impossible, et $P(A)P(B)=0{,}2\\ne0$."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "$P(A\\cap B)=0{,}4\\times0{,}5=\\blank[t87]{0{,}2}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P(A\\cup B)=0{,}4+0{,}5-0{,}2=\\blank[t88]{0{,}7}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Comme $A$ et $\\overline B$ sont aussi indépendants et $P(\\overline B)=0{,}5$ :",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P(A\\cap\\overline B)=0{,}4\\times0{,}5=\\blank[t89]{0{,}2}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "rang": 33,
+          "type": "application",
+          "enonce": [
+            "Un QCM comporte $5$ questions \\mot{independants}{indépendantes}. Chacune propose $4$ choix dont un seul est juste. On répond \\mot{hasard}{au hasard}. \\mot{calculer}{Calculer} la \\mot{probabilite}{probabilité} d’obtenir :",
+            {
+              "t": "ol",
+              "items": [
+                "\\mot{exactement}{exactement} $3$ bonnes réponses ;",
+                "\\mot{auplus}{au moins une} bonne réponse."
+              ]
+            }
+          ],
+          "but": "نطبق صيغة تكرار التجارب المستقلة ثم نستعمل الحدث المضاد.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "On répète $n=5$ épreuves indépendantes avec $p=\\blank[t90]{\\dfrac14}$ et $1-p=\\dfrac34$.",
+                "\\rouge{Le facteur $C_5^3=10$ est indispensable} : il compte les positions possibles des $3$ bonnes réponses.",
                 {
                   "t": "calc",
                   "rows": [
@@ -973,39 +1487,129 @@
                       "",
                       "P",
                       "=",
-                      "C_5^3\\left(\\dfrac14\\right)^3\\left(\\blank[a62]{\\dfrac34}\\right)^2"
+                      "C_5^3\\left(\\dfrac14\\right)^3\\left(\\dfrac34\\right)^2"
                     ],
                     [
                       "",
                       "",
                       "=",
-                      "10\\times\\dfrac1{64}\\times\\dfrac9{16}"
+                      "10\\times\\dfrac{1}{64}\\times\\dfrac{9}{16}"
                     ]
                   ]
                 },
                 {
                   "t": "resultat",
                   "parts": [
-                    "$P=\\dfrac{45}{512}$",
-                    "$P\\approx0{,}09$"
+                    "$P=\\blank[t91]{\\dfrac{45}{512}}\\approx0{,}088$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Obtenir $0$ bonne réponse a pour probabilité $\\left(\\dfrac34\\right)^5=\\dfrac{243}{1\\,024}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P=1-\\dfrac{243}{1\\,024}=\\blank[t92]{\\dfrac{781}{1\\,024}}\\approx0{,}763$"
                   ]
                 }
               ]
             }
+          ]
+        },
+        {
+          "rang": 34,
+          "type": "application",
+          "enonce": [
+            "Un tireur atteint une \\mot{cible}{cible} avec la probabilité $p=0{,}4$ à chaque tir, les tirs étant indépendants. Il effectue $n$ tirs ($n\\in\\mathbb{N}^*$).",
+            {
+              "t": "ol",
+              "items": [
+                "Exprimer en fonction de $n$ la probabilité $p_n$ d’atteindre la cible au moins une fois.",
+                "\\mot{determiner}{Déterminer} le plus petit entier $n$ tel que $p_n\\ge0{,}95$."
+              ]
+            }
           ],
-          "rang": 26
+          "but": "نعبر عن $p_n$ بدلالة $n$ بالحدث المضاد ثم نحل المتراجحة باستعمال $\\ln$.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "À chaque tir, l’échec a pour probabilité $1-0{,}4=\\blank[t93]{0{,}6}$. Les $n$ tirs indépendants s’enchaînent en produit.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$p_n=1-\\blank[t94]{0{,}6^n}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "1-0{,}6^n",
+                      "\\ge",
+                      "0{,}95"
+                    ],
+                    [
+                      "\\iff",
+                      "0{,}6^n",
+                      "\\le",
+                      "0{,}05"
+                    ],
+                    [
+                      "\\iff",
+                      "n\\ln(0{,}6)",
+                      "\\le",
+                      "\\ln(0{,}05)"
+                    ],
+                    [
+                      "\\iff",
+                      "n",
+                      "\\ge",
+                      "\\dfrac{\\ln(0{,}05)}{\\ln(0{,}6)}"
+                    ]
+                  ]
+                },
+                "\\rouge{Le sens de l’inégalité s’inverse} car $\\ln(0{,}6)<0$. Or $\\dfrac{\\ln(0{,}05)}{\\ln(0{,}6)}\\approx5{,}86$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$n=\\blank[t95]{6}$"
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     {
       "id": "e",
-      "court": "Variable aléatoire et loi de probabilité",
-      "title": "Variable aléatoire et loi de probabilité",
-      "titleAr": "المتغير العشوائي",
+      "court": "Variable aléatoire et loi binomiale",
+      "title": "Variable aléatoire et loi binomiale",
+      "titleAr": "المتغير العشوائي والقانون الحداني",
       "blocks": [
         {
+          "rang": 35,
           "type": "idee",
-          "title": "",
+          "body": [
+            "Jusqu’ici, nous calculions la probabilité d’un événement précis, simple ou répété.",
+            "Quand chaque issue associe un nombre (gain ou score), une nouvelle question apparaît. Comment résumer sa loi, sa moyenne et sa dispersion ?"
+          ]
+        },
+        {
+          "rang": 36,
+          "type": "idee",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
             {
               "t": "figure",
@@ -1013,10 +1617,10 @@
               "ref": "variable",
               "recit": true,
               "aspect": 1.7358,
-              "alt": "Les huit résultats de trois lancers rangés selon le nombre de piles : 1, 3, 3, 1",
-              "legend": "Trois lancers : combien de piles ?"
+              "alt": "Les huit résultats de trois lancers rangés selon le nombre de piles : 1, 3, 3, 1",
+              "legend": "Trois lancers : combien de piles ?"
             },
-            "Une variable aléatoire $X$ donne un \\blank[c63]{nombre} à chaque issue. Sa loi donne la probabilité de chaque valeur :",
+            "Une \\terme{variable}{variable aléatoire} $X$ associe un \\blank[t96]{nombre} réel à chaque issue. Sa loi donne $P(X=x_i)$ pour chaque valeur $x_i\\in X(\\Omega)$ :",
             {
               "t": "table",
               "head": [
@@ -1030,20 +1634,21 @@
                 [
                   "$P(X=x_i)$",
                   "$\\dfrac18$",
-                  "$\\blank[c64]{\\dfrac38}$",
+                  "$\\blank[t97]{\\dfrac38}$",
                   "$\\dfrac38$",
-                  "$\\blank[c65]{\\dfrac18}$"
+                  "$\\blank[t98]{\\dfrac18}$"
                 ]
               ],
               "rowHead": true
             },
-            "On vérifie toujours : la somme des probabilités vaut $\\blank[c66]{1}$."
-          ],
-          "rang": 27
+            "La somme des probabilités de toutes les valeurs de $X$ vaut toujours $\\blank[t99]{1}$."
+          ]
         },
         {
+          "rang": 37,
           "type": "idee",
-          "title": "Espérance mathématique",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
             {
               "t": "figure",
@@ -1051,23 +1656,23 @@
               "ref": "esperance",
               "recit": true,
               "aspect": 1.5926,
-              "alt": "Trois gains −2, 0 et 4 avec leurs probabilités ; le point d’équilibre se déplace avec la probabilité de 4",
-              "legend": "Où se trouve l’équilibre ?"
+              "alt": "Trois gains −2, 0 et 4 avec leurs probabilités ; le point d’équilibre se déplace avec la probabilité de 4",
+              "legend": "Où se trouve l’équilibre ?"
             },
-            "L’espérance est la moyenne des valeurs, chacune multipliée par sa probabilité :",
+            "L’\\terme{esperance}{espérance mathématique} de $X$ est la moyenne des valeurs $x_i$ pondérées par leurs probabilités $p_i=P(X=x_i)$ :",
             {
               "t": "eq",
-              "text": "$E(X)=x_1p_1+x_2p_2+\\cdots+x_np_n$",
+              "text": "$E(X)=x_1p_1+x_2p_2+\\cdots+x_rp_r$",
               "encadre": true
             },
-            "Ici : $-2\\times0{,}5+0\\times0{,}25+4\\times0{,}25=\\blank[c67]{0}$."
-          ],
-          "titleAr": "الأمل الرياضي",
-          "rang": 28
+            "Pour le jeu de la figure, $-2\\times0{,}5+0\\times0{,}25+4\\times0{,}25=\\blank[t100]{0}$ : le jeu est équitable."
+          ]
         },
         {
+          "rang": 38,
           "type": "idee",
-          "title": "Variance et écart type",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
             {
               "t": "figure",
@@ -1075,61 +1680,113 @@
               "ref": "dispersion",
               "recit": true,
               "aspect": 2.1667,
-              "alt": "Deux jeux de moyenne nulle : gains plus ou moins 1, puis plus ou moins 4",
-              "legend": "Même moyenne, même jeu ?"
+              "alt": "Deux jeux de moyenne nulle : gains plus ou moins 1, puis plus ou moins 4",
+              "legend": "Même moyenne, même jeu ?"
             },
+            "Deux jeux de même espérance peuvent comporter des risques très différents. La variance et l’\\terme{ecart_type}{écart-type} mesurent cette dispersion :",
             {
               "t": "lignes",
               "items": [
                 {
                   "label": "Variance",
-                  "text": "$V(X)=E(X^2)-\\blank[c68]{\\big(E(X)\\big)^2}$",
+                  "text": "$V(X)=E(X^2)-\\blank[t101]{\\big(E(X)\\big)^2}$",
                   "encadre": true
                 },
                 {
                   "label": "avec",
-                  "text": "$E(X^2)=x_1^2p_1+\\cdots+x_n^2p_n$"
+                  "text": "$E(X^2)=x_1^2p_1+x_2^2p_2+\\cdots+x_r^2p_r$"
                 },
                 {
                   "label": "Écart-type",
-                  "text": "$\\sigma(X)=\\blank[c69]{\\sqrt{V(X)}}$",
+                  "text": "$\\sigma(X)=\\blank[t102]{\\sqrt{V(X)}}$",
                   "encadre": true
                 }
               ]
             }
           ],
-          "titleAr": "المغايرة والانحراف الطرازي",
           "trous": {
-            "c68": {
+            "t101": {
+              "mode": "choix",
               "choix": [
                 "E(X)"
               ],
               "erreurs": {
-                "E(X)": "On enlève le carré de l’espérance."
+                "E(X)": "On retranche le carré de l’espérance, jamais $E(X)$ directement."
               }
             }
-          },
-          "rang": 29
+          }
         },
         {
+          "rang": 39,
+          "type": "idee",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "binomiale",
+              "recit": true,
+              "aspect": 2.32,
+              "alt": "Diagramme de la loi binomiale pour dix épreuves ; le sommet suit la valeur np",
+              "legend": "Dix essais : combien de succès ?"
+            },
+            "Lors de $n$ épreuves indépendantes de même probabilité de succès $p$, le nombre $X$ de succès suit la \\terme{binomiale}{loi} $\\mathcal{B}(n\\,;p)$ :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Probabilité",
+                  "text": "$P(X=k)=C_n^k\\,p^k(1-p)^{n-k}\\quad(0\\le k\\le n)$",
+                  "encadre": true
+                },
+                {
+                  "label": "Espérance",
+                  "text": "$E(X)=\\blank[t103]{np}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Variance",
+                  "text": "$V(X)=\\blank[t104]{np(1-p)}$",
+                  "encadre": true
+                }
+              ]
+            },
+            "Comme sur l’animation pour $n=10$, le sommet de la distribution se déplace autour de $np$."
+          ],
+          "trous": {
+            "t104": {
+              "mode": "choix",
+              "choix": [
+                "np",
+                "np^2"
+              ],
+              "erreurs": {
+                "np": "$np$ est l’espérance ; il manque le facteur $(1-p)$.",
+                "np^2": "On multiplie $np$ par la probabilité de l’échec $(1-p)$, pas par $p$."
+              }
+            }
+          }
+        },
+        {
+          "rang": 40,
           "type": "application",
           "enonce": [
-            "Une \\mot{urne}{urne} contient $3$ boules rouges et $2$ blanches. On tire \\mot{simultane}{simultanément} $2$ boules. $X$ est le nombre de rouges.",
+            "Une \\mot{urne}{urne} contient $3$ boules rouges et $2$ blanches. On tire \\mot{simultane}{simultanément} $2$ boules. Soit $X$ le nombre de rouges obtenues.",
             {
               "t": "ol",
               "items": [
-                "Déterminer la \\mot{loi}{loi} de $X$.",
-                "Calculer $E(X)$, $V(X)$ et $\\sigma(X)$."
+                "\\mot{determiner}{Déterminer} la \\mot{loi}{loi} de probabilité de $X$.",
+                "\\mot{calculer}{Calculer} $E(X)$, $V(X)$ et $\\sigma(X)$."
               ]
             }
           ],
-          "but": "نكتب قانون الاحتمال في جدول، ثم نحسب المعدل والتشتت.",
+          "but": "ننشئ جدول قانون الاحتمال ونتحقق أن المجموع $1$، ثم نحسب $E(X)$ و$V(X)$ و$\\sigma(X)$.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Compter pour chaque valeur",
               "body": [
-                "$\\operatorname{Card}(\\Omega)=C_5^2=\\blank[a70]{10}$.",
+                "On a $\\operatorname{Card}(\\Omega)=C_5^2=\\blank[t105]{10}$ et $X(\\Omega)=\\{0\\,;1\\,;2\\}$.",
                 {
                   "t": "table",
                   "head": [
@@ -1142,190 +1799,241 @@
                     [
                       "Tirages",
                       "$C_2^2=1$",
-                      "$3\\times2=6$",
-                      "$C_3^2=\\blank[a71]{3}$"
+                      "$C_3^1C_2^1=6$",
+                      "$C_3^2=\\blank[t106]{3}$"
                     ],
                     [
                       "$P(X=x_i)$",
-                      "$\\dfrac1{10}$",
-                      "$\\blank[a72]{\\dfrac6{10}}$",
-                      "$\\dfrac3{10}$"
+                      "$\\dfrac{1}{10}$",
+                      "$\\blank[t107]{\\dfrac{6}{10}}$",
+                      "$\\dfrac{3}{10}$"
                     ]
                   ],
                   "rowHead": true
-                }
+                },
+                "\\bleu{Contrôle immédiat} : $\\dfrac{1+6+3}{10}=1$."
               ]
             },
             {
               "q": 2,
-              "titre": "Calculer l’espérance",
               "body": [
                 {
                   "t": "resultat",
                   "parts": [
-                    "$E(X)=\\dfrac{0+6+6}{10}=\\blank[a73]{1{,}2}$"
+                    "$E(X)=\\dfrac{0\\times1+1\\times6+2\\times3}{10}=\\blank[t108]{1{,}2}$"
                   ]
                 }
               ]
             },
             {
               "q": 2,
-              "titre": "Calculer la dispersion",
               "body": [
-                "$E(X^2)=\\dfrac{0+6+4\\times3}{10}=1{,}8$",
+                "On calcule $E(X^2)=\\dfrac{0^2\\times1+1^2\\times6+2^2\\times3}{10}=\\blank[t109]{1{,}8}$.",
+                "\\rouge{On retranche $1{,}2^2=1{,}44$, jamais $1{,}2$} ; la variance obtenue est bien positive.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$V(X)=1{,}8-1{,}2^2=\\blank[a74]{0{,}36}$",
-                    "$\\sigma(X)=\\blank[a75]{0{,}6}$"
+                    "$V(X)=1{,}8-1{,}44=\\blank[t110]{0{,}36}$",
+                    "$\\sigma(X)=\\sqrt{0{,}36}=\\blank[t111]{0{,}6}$"
                   ]
                 }
               ]
             }
-          ],
-          "rang": 30
+          ]
         },
         {
-          "type": "idee",
-          "title": "Loi binomiale",
-          "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "binomiale",
-              "recit": true,
-              "aspect": 2.32,
-              "alt": "Diagramme de la loi binomiale pour dix épreuves ; le sommet suit la valeur np",
-              "legend": "Dix essais : combien de succès ?"
-            },
-            "$n$ essais indépendants, tous avec la même probabilité $p$ : le nombre $X$ de succès suit la loi \\blank[c76]{binomiale} de paramètres $n$ et $p$.",
-            {
-              "t": "lignes",
-              "items": [
-                {
-                  "label": "Loi",
-                  "text": "$P(X=k)=C_n^k\\,p^k(1-p)^{n-k}$",
-                  "encadre": true
-                },
-                {
-                  "label": "Espérance",
-                  "text": "$E(X)=\\blank[c77]{np}$",
-                  "encadre": true
-                },
-                {
-                  "label": "Variance",
-                  "text": "$V(X)=\\blank[c78]{np(1-p)}$",
-                  "encadre": true
-                }
-              ]
-            },
-            "Pour les $3$ lancers d’une pièce : $E(X)=3\\times\\dfrac12=1{,}5$ pile en moyenne."
-          ],
-          "titleAr": "القانون الحداني",
-          "trous": {
-            "c78": {
-              "choix": [
-                "np",
-                "np^2"
-              ],
-              "erreurs": {
-                "np": "C’est l’espérance. Il manque un facteur.",
-                "np^2": "On multiplie $np$ par la probabilité de l’échec, $1-p$."
-              }
-            }
-          },
-          "rang": 31
-        },
-        {
+          "rang": 41,
           "type": "application",
           "enonce": [
-            "Le filtre bloque un message normal avec la \\mot{probabilite}{probabilité} $0{,}1$. On envoie $10$ messages normaux, de façon \\mot{independants}{indépendante}. $X$ est le nombre de messages bloqués.",
+            "Une roue équilibrée à $8$ secteurs identiques donne : $1$ secteur « $20\\text{ DH}$ », $3$ secteurs « $4\\text{ DH}$ » et $4$ secteurs « $0\\text{ DH}$ ». Le joueur paie une mise $m$ en dirhams. Soit $G$ son gain algébrique.",
             {
               "t": "ol",
               "items": [
-                "Donner la \\mot{loi}{loi} de $X$, puis $E(X)$ et $V(X)$.",
-                "Calculer la probabilité qu’\\mot{auplus}{au moins un} message soit bloqué."
+                "Pour $m=5\\text{ DH}$, \\mot{calculer}{calculer} $E(G)$. Le jeu est-il favorable au joueur ?",
+                "Pour quelle mise $m$ le jeu est-il équitable ?"
               ]
             }
           ],
-          "but": "نتعرف على القانون الحداني، ثم نستعمل الحدث المضاد.",
+          "but": "نطرح الرهان من كل ربح لحساب $E(G)$ ثم نحل المعادلة $E(G)=0$.",
           "etapes": [
             {
               "q": 1,
-              "titre": "Reconnaître la loi",
               "body": [
-                "Loi \\mot{binomiale}{binomiale} avec $n=\\blank[a79]{10}$ et $p=\\blank[a80]{0{,}1}$.",
+                "\\rouge{Le gain algébrique retranche toujours la mise} : $0-5=-5$, $4-5=-1$ et $20-5=\\blank[t112]{15}$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "E(G)",
+                      "=",
+                      "-5\\times\\dfrac48+(-1)\\times\\dfrac38+15\\times\\dfrac18"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "\\dfrac{-20-3+15}{8}"
+                    ]
+                  ]
+                },
                 {
                   "t": "resultat",
                   "parts": [
-                    "$E(X)=\\blank[a81]{1}$",
-                    "$V(X)=10\\times0{,}1\\times0{,}9=\\blank[a82]{0{,}9}$"
+                    "$E(G)=\\blank[t113]{-1}\\text{ DH}$"
+                  ]
+                },
+                "Comme $E(G)<0$, le jeu est défavorable au joueur."
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "En moyenne, la roue rapporte $0\\times\\dfrac48+4\\times\\dfrac38+20\\times\\dfrac18=\\dfrac{32}{8}=4\\text{ DH}$, donc $E(G)=4-m$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$E(G)=0\\iff m=\\blank[t114]{4}\\text{ DH}$"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "rang": 42,
+          "type": "application",
+          "enonce": [
+            "Le filtre de la section C bloque un message normal avec la probabilité $0{,}1$. On envoie $10$ messages normaux de façon \\mot{independants}{indépendante}. Soit $X$ le nombre de messages bloqués.",
+            {
+              "t": "ol",
+              "items": [
+                "Préciser la \\mot{loi}{loi} de $X$, puis \\mot{calculer}{calculer} $E(X)$ et $V(X)$.",
+                "Calculer $P(X\\ge1)$, puis $P(X\\le1)$."
+              ]
+            }
+          ],
+          "but": "نتعرف على القانون الحداني ثم نحسب احتمال «واحد على الأقل» و«واحد على الأكثر».",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "$X$ suit la loi $\\mathcal{B}(n\\,;p)$ avec $n=\\blank[t115]{10}$ et $p=\\blank[t116]{0{,}1}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$E(X)=\\blank[t117]{1}$",
+                    "$V(X)=10\\times0{,}1\\times0{,}9=\\blank[t118]{0{,}9}$"
                   ]
                 }
               ]
             },
             {
               "q": 2,
-              "titre": "Passer par le contraire",
               "body": [
-                "« Aucun bloqué » : $P(X=0)=0{,}9^{10}\\approx0{,}35$.",
+                "\\rouge{Le contraire de $X\\ge1$ est uniquement $X=0$} : $P(X=0)=0{,}9^{10}\\approx0{,}349$.",
                 {
                   "t": "resultat",
                   "parts": [
-                    "$P(X\\ge1)=1-P(X=0)\\approx\\blank[a83]{0{,}65}$"
+                    "$P(X\\ge1)=1-0{,}9^{10}\\approx\\blank[t119]{0{,}651}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "On a $P(X=1)=C_{10}^1\\times0{,}1\\times0{,}9^9=0{,}9^9\\approx0{,}387$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P(X\\le1)=P(X=0)+P(X=1)\\approx\\blank[t120]{0{,}736}$"
                   ]
                 }
               ]
             }
-          ],
-          "rang": 32
+          ]
         },
         {
-          "type": "idee",
-          "title": "Choisir la méthode",
-          "body": [
+          "rang": 43,
+          "type": "application",
+          "enonce": [
+            "Une \\mot{urne}{urne} contient $3$ boules blanches et $4$ noires. On tire \\mot{simultane}{simultanément} $2$ boules et on considère $A$ : « les deux boules sont de même couleur ».",
             {
-              "t": "table",
-              "head": [
-                "Je lis…",
-                "Je pense à…"
-              ],
-              "rows": [
-                [
-                  "« simultanément »",
-                  "$\\blank[c84]{C_n^p}$"
-                ],
-                [
-                  "« au moins un »",
-                  "le \\blank[c85]{contraire}"
-                ],
-                [
-                  "« sachant que », « parmi les »",
-                  "$P_A(B)$"
-                ],
-                [
-                  "deux étapes, plusieurs cas",
-                  "un \\blank[c86]{arbre}"
-                ],
-                [
-                  "« $n$ fois », « exactement $k$ fois »",
-                  "la loi \\blank[c87]{binomiale}"
-                ]
+              "t": "ol",
+              "items": [
+                "Montrer que $P(A)=\\dfrac37$.",
+                "On répète cette expérience $3$ fois de suite en remettant les $2$ boules après chaque tirage. Soit $Y$ le nombre de réalisations de $A$. \\mot{calculer}{Calculer} $P(Y=2)$, $P(Y\\ge1)$ et $E(Y)$."
               ]
             }
           ],
-          "titleAr": "اختيار الطريقة",
-          "rang": 33
+          "but": "نحسب احتمال الحدث $A$ في السحب التآني ثم نطبق القانون الحداني عند تكرار التجربة.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "Il y a $C_7^2=\\blank[t121]{21}$ tirages possibles, et $C_3^2+C_4^2=3+6=9$ tirages unicolores.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P(A)=\\dfrac{9}{21}=\\dfrac37$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "\\bleu{La remise entre les tirages rend les $3$ épreuves indépendantes} : $Y$ suit $\\mathcal{B}\\left(3\\,;\\dfrac37\\right)$.",
+                {
+                  "t": "calc",
+                  "rows": [
+                    [
+                      "",
+                      "P(Y=2)",
+                      "=",
+                      "C_3^2\\left(\\dfrac37\\right)^2\\left(\\blank[t122]{\\dfrac47}\\right)^1"
+                    ],
+                    [
+                      "",
+                      "",
+                      "=",
+                      "3\\times\\dfrac{9}{49}\\times\\dfrac47"
+                    ]
+                  ]
+                },
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P(Y=2)=\\blank[t123]{\\dfrac{108}{343}}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "Pour « au moins une réalisation », on retire $P(Y=0)=\\left(\\dfrac47\\right)^3=\\dfrac{64}{343}$.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P(Y\\ge1)=1-\\dfrac{64}{343}=\\blank[t124]{\\dfrac{279}{343}}$",
+                    "$E(Y)=3\\times\\dfrac37=\\blank[t125]{\\dfrac97}$"
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ],
       "bilan": [
-        "Je sais reconnaître le type de tirage et compter les résultats. \\voir{a}",
-        "Je sais calculer une probabilité en comptant, ou par le contraire. \\voir{b}",
-        "Je sais construire un arbre, le lire et le remonter. \\voir{c}",
-        "Je sais tester l’indépendance de deux événements. \\voir{d}",
-        "Je sais écrire la loi de $X$ et calculer $E(X)$, $V(X)$ et $\\sigma(X)$. \\voir{e}",
-        "Je sais reconnaître et utiliser une loi binomiale. \\voir{e}",
-        "Je sais faire le lien entre fréquence et probabilité. \\voir{b}"
+        "Je sais distinguer les trois modes de tirage et compter les issues avec ou sans contrainte. \\voir{a}",
+        "Je sais relier fréquence expérimentale et probabilité d’un événement. \\voir{b}",
+        "Je sais calculer une probabilité en équiprobabilité, par réunion ou par le contraire. \\voir{b}",
+        "Je sais construire un arbre pondéré, appliquer les probabilités totales et remonter vers une cause. \\voir{c}",
+        "Je sais vérifier l’indépendance de deux événements et utiliser la répétition d’épreuves indépendantes. \\voir{d}",
+        "Je sais déterminer la loi d’une variable aléatoire et calculer $E(X)$, $V(X)$ et $\\sigma(X)$. \\voir{e}",
+        "Je sais reconnaître une loi binomiale $\\mathcal{B}(n\\,;p)$ et en calculer les probabilités et l’espérance. \\voir{e}"
       ]
     }
   ],
@@ -1373,17 +2081,7 @@
     "de": {
       "fr": "Dé",
       "ar": "نرد",
-      "sens": "مكعب أوجهه مرقمة من $1$ إلى $6$‏."
-    },
-    "premier": {
-      "fr": "Nombre premier",
-      "ar": "عدد أولي",
-      "sens": "عدد له قاسمان فقط: $1$ والعدد نفسه."
-    },
-    "diviseur": {
-      "fr": "Diviseur",
-      "ar": "قاسم",
-      "sens": "عدد نقسم عليه فيكون الباقي منعدما."
+      "sens": "مكعب أوجهه مرقمة من $1$ إلى $6$."
     },
     "distincts": {
       "fr": "Distincts",
@@ -1439,21 +2137,6 @@
       "fr": "Parmi",
       "ar": "من بين",
       "sens": "ننظر إلى هذه المجموعة وحدها."
-    },
-    "enquete": {
-      "fr": "Enquête",
-      "ar": "بحث ميداني",
-      "sens": "أسئلة تطرح على مجموعة من الأشخاص لجمع معطيات."
-    },
-    "cadre": {
-      "fr": "Cadre",
-      "ar": "إطار",
-      "sens": "موظف له مسؤولية في الشركة."
-    },
-    "concours": {
-      "fr": "Concours",
-      "ar": "مباراة",
-      "sens": "امتحان لاختيار المترشحين."
     },
     "cible": {
       "fr": "Cible",

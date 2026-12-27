@@ -1,5 +1,5 @@
 // Mathix Service Worker — App Shell hors ligne, packs par classe et rappels natifs.
-const SW_VERSION = '6cc787bcac';
+const SW_VERSION = 'd5210dc3a4';
 const SHELL_CACHE = 'mathix-shell-v5';
 const ASSET_CACHE = 'mathix-assets-v5';
 const PACK_CACHE = 'mathix-packs-v2';
@@ -9,7 +9,7 @@ const META_KEY = '/__mx_pack_meta__';
 const VERSIONED_SHELL_ASSETS = /* @versioned-assets */ [
   "engines/mathix_app.wasm?v=b77602554a",
   "assets/min/host.min.js?v=8a3f9def5d",
-  "assets/min/app.min.css?v=647a109f80"
+  "assets/min/app.min.css?v=a4c7cb55c2"
 ] /* @end-versioned-assets */;
 
 const SHELL_URLS = /* @build-assets */ [
@@ -23,7 +23,7 @@ const SHELL_URLS = /* @build-assets */ [
   "/assets/fonts/qalam-maghribi.woff2",
   "/assets/fonts/qalam-romain.woff2",
   "/assets/fonts/qalam-source-2.woff2",
-  "/assets/min/app.min.css?v=647a109f80",
+  "/assets/min/app.min.css?v=a4c7cb55c2",
   "/assets/min/fleck-worklet.js?v=c97d7e2f3c",
   "/assets/min/host.min.js?v=8a3f9def5d",
   "/assets/min/qalam.min.js?v=0082869f26",

@@ -60,6 +60,8 @@ body[data-v="les"] #focus-dlg {
   --les-math-ui: 1.08em;
   --les-math: var(--les-math-inline);
   --les-measure: 50.6rem;
+  --les-rad: 10px;
+  --les-box-edge: color-mix(in srgb, var(--les-violet) 16%, var(--les-edge));
   --les-u: clamp(1.34rem, 1.2rem + 0.35vw, 1.62rem);
 
   /* Rythme d'aération fluide généreux (4 paliers : intra-bloc, inter-blocs, rupture, section) */
@@ -1169,17 +1171,17 @@ html[lang="ar"] #les .why-badge {
   font-weight: 500;
 }
 
-/* ── Contenu des blocs de cours (.bx) : cartouche académique majestueux ── */
+/* ── Contenu des blocs de cours (.bx) : cartouche serré, courbure moderne uniforme ── */
 #les details.blk > .bx {
   position: relative;
-  margin-block: 0.95rem 0.55rem;
-  padding: clamp(1.45rem, 1.1rem + 1.3cqi, 2rem) clamp(1.35rem, 0.98rem + 1.9cqi, 2.25rem);
-  border: 1px solid color-mix(in srgb, var(--les-violet) 22%, var(--les-filet));
-  border-radius: 0;
+  margin-block: 0.75rem 0.45rem;
+  padding: clamp(1rem, 0.85rem + 0.85cqi, 1.35rem) clamp(1.1rem, 0.9rem + 1.15cqi, 1.6rem);
+  border: 1px solid color-mix(in srgb, var(--les-violet) 22%, var(--les-edge));
+  border-radius: var(--les-rad);
   background: var(--les-surface);
   color: var(--les-text);
   font: 400 var(--les-body)/1.78 var(--les-roman);
-  box-shadow: 0 12px 28px -22px light-dark(rgba(25, 27, 64, 0.16), rgba(0, 0, 0, 0.55));
+  box-shadow: none;
 }
 
 /* En-tête éditorial majestueux (Propriété, Théorème, Définition, Proposition, Méthode…) :
@@ -1187,7 +1189,7 @@ html[lang="ar"] #les .why-badge {
 #les details.blk > .bx[data-label]::before {
   content: attr(data-label);
   display: block;
-  margin: 0 0 0.85rem;
+  margin: 0 0 0.6rem;
   font-family: var(--les-monument);
   font-style: normal;
   font-weight: 700;
@@ -1200,7 +1202,7 @@ html[lang="ar"] #les .why-badge {
   color: var(--les-violet);
 }
 
-/* Propriété, Proposition, Corollaire, Lemme, Conséquence : couronne architecturale Indigo */
+/* Propriété, Proposition, Corollaire, Lemme, Conséquence : couronne Indigo sur boîte arrondie uniforme */
 #les details.blk:is(
   [data-t="property"],
   [data-t="proposition"],
@@ -1209,43 +1211,43 @@ html[lang="ar"] #les .why-badge {
   [data-t="lemma"]
 ) > .bx,
 #les details.blk > .bx.frame {
-  border: 1px solid color-mix(in srgb, var(--les-violet) 26%, var(--les-filet));
-  border-top: 2.5px solid var(--les-violet);
-  border-radius: 0;
+  border: 1px solid color-mix(in srgb, var(--les-violet) 22%, var(--les-edge));
+  border-top: 2px solid var(--les-violet);
+  border-radius: var(--les-rad);
   background: var(--les-surface);
 }
 
-/* Théorème : couronne majestueuse 3 px + lavis supérieur très subtil */
+/* Théorème : couronne 2.5 px + lavis supérieur très subtil */
 #les details.blk[data-t="theorem"] > .bx {
-  border: 1px solid color-mix(in srgb, var(--les-violet) 32%, var(--les-filet));
-  border-top: 3px solid var(--les-violet);
-  border-radius: 0;
+  border: 1px solid color-mix(in srgb, var(--les-violet) 26%, var(--les-edge));
+  border-top: 2.5px solid var(--les-violet);
+  border-radius: var(--les-rad);
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--les-tint) 38%, var(--les-surface)) 0%,
-    var(--les-surface) 78px
+    color-mix(in srgb, var(--les-tint) 32%, var(--les-surface)) 0%,
+    var(--les-surface) 64px
   );
 }
 
-/* Définition, Vocabulaire, Notation, Convention : pilier architectural gauche Indigo */
+/* Définition, Vocabulaire, Notation, Convention : pilier gauche Indigo sur boîte uniforme */
 #les details.blk:is(
   [data-t="definition"],
   [data-t="vocabulaire"],
   [data-t="notation"],
   [data-t="convention"]
 ) > .bx {
-  border: 1px solid color-mix(in srgb, var(--les-violet) 22%, var(--les-filet));
-  border-inline-start: 3.5px solid var(--les-violet);
-  border-radius: 0;
+  border: 1px solid color-mix(in srgb, var(--les-violet) 22%, var(--les-edge));
+  border-inline-start: 3px solid var(--les-violet);
+  border-radius: var(--les-rad);
   background: var(--les-surface);
 }
 
 /* Méthode, Technique, Stratégie, Rappel : pilier Indigo sur papier légèrement en retrait */
 #les details.blk:is([data-t="method"], [data-t="technique"], [data-t="strategy"], [data-t="rappel"], [data-t="recall"], [data-t="tip"]) > .bx,
 #les details.blk > .bx.method-bx {
-  border: 1px solid var(--les-edge);
+  border: 1px solid var(--les-box-edge);
   border-inline-start: 3px solid var(--les-violet);
-  border-radius: 0;
+  border-radius: var(--les-rad);
   background: color-mix(in srgb, var(--les-recessed) 55%, var(--les-surface));
 }
 
@@ -1261,19 +1263,19 @@ html[lang="ar"] #les .why-badge {
   [data-t="method"]
 ) {
   margin-block: var(--les-sp-2);
-  padding: clamp(1.45rem, 1.1rem + 1.3cqi, 2rem) clamp(1.35rem, 0.98rem + 1.9cqi, 2.25rem);
-  border: 1px solid color-mix(in srgb, var(--les-violet) 26%, var(--les-filet));
-  border-top: 2.5px solid var(--les-violet);
-  border-radius: 0;
+  padding: clamp(1rem, 0.85rem + 0.85cqi, 1.35rem) clamp(1.1rem, 0.9rem + 1.15cqi, 1.6rem);
+  border: 1px solid color-mix(in srgb, var(--les-violet) 22%, var(--les-edge));
+  border-top: 2px solid var(--les-violet);
+  border-radius: var(--les-rad);
   background: var(--les-surface);
-  box-shadow: 0 12px 28px -22px light-dark(rgba(25, 27, 64, 0.16), rgba(0, 0, 0, 0.55));
+  box-shadow: none;
 }
 #les .blk:not(details):is(
   [data-t="definition"],
   [data-t="method"]
 ) {
-  border-top: 1px solid color-mix(in srgb, var(--les-violet) 22%, var(--les-filet));
-  border-inline-start: 3.5px solid var(--les-violet);
+  border-top: 1px solid color-mix(in srgb, var(--les-violet) 22%, var(--les-edge));
+  border-inline-start: 3px solid var(--les-violet);
 }
 #les .blk:not(details):is(
   [data-t="property"],
@@ -1285,7 +1287,7 @@ html[lang="ar"] #les .why-badge {
   [data-t="lemma"],
   [data-t="method"]
 ) > .bh {
-  margin: 0 0 0.85rem;
+  margin: 0 0 0.6rem;
 }
 #les .blk:not(details):is(
   [data-t="property"],
@@ -1692,10 +1694,10 @@ body[data-v="les"] #focus-dlg .katex .mfrac .math-blank.revealed {
 }
 
 #les .blk:is([data-t="summary"], [data-t="keypoint"]) {
-  margin: 1.65em 0;
-  padding: 1.1em 1.35em;
-  border: 1px solid var(--les-edge);
-  border-radius: 12px;
+  margin: 1.4em 0;
+  padding: 0.95em 1.2em;
+  border: 1px solid var(--les-box-edge);
+  border-radius: var(--les-rad);
   background: var(--les-surface);
 }
 #les .blk:is([data-t="summary"], [data-t="keypoint"]) .bt {
@@ -1705,10 +1707,10 @@ body[data-v="les"] #focus-dlg .katex .mfrac .math-blank.revealed {
   color: var(--les-violet);
 }
 #les .blk:is([data-t="exploration"], [data-t="counterexample"], [data-t="problem"]) {
-  margin: 1.5em 0;
-  padding: 1.15em 1.35em;
-  border: 1px solid var(--les-edge);
-  border-radius: 14px;
+  margin: 1.4em 0;
+  padding: 0.95em 1.2em;
+  border: 1px solid var(--les-box-edge);
+  border-radius: var(--les-rad);
   background: var(--les-surface);
 }
 #les .blk:is([data-t="exploration"], [data-t="counterexample"], [data-t="problem"]) .bt {
@@ -1751,11 +1753,11 @@ body[data-v="les"] #focus-dlg .katex .mfrac .math-blank.revealed {
 /* ── Liste « Cela permet de : » (Ch. 08 & 12 : puce ronde indigo 0,35em) ── */
 #les .revision-purpose-block {
   width: 100%;
-  margin: 1.5em 0;
-  padding: 1.2em 1.45em;
-  border-radius: 14px;
+  margin: 1.35em 0;
+  padding: 1rem 1.25rem;
+  border-radius: var(--les-rad);
   background: var(--les-surface);
-  border: 1px solid var(--les-edge);
+  border: 1px solid var(--les-box-edge);
   color: var(--les-text);
 }
 #les .revision-purpose-heading {
@@ -1810,15 +1812,15 @@ body[data-v="les"] #focus-dlg .katex .mfrac .math-blank.revealed {
   background: var(--les-violet);
 }
 
-/* ── Cartes d'Application & Exemples (Ch. 09 : surface blanche, angles doux 18 px) ─ */
+/* ── Cartes d'Application & Exemples (serrées, courbure moderne uniforme) ─ */
 #les .blk.app.card,
 #les .blk:is([data-t="application"], [data-t="example"]) {
   inline-size: 100%;
   max-inline-size: 100%;
   margin-block: var(--les-sp-3);
-  padding: clamp(1.45rem, 1.1rem + 1.5cqi, 2.15rem) clamp(1.3rem, 0.95rem + 2cqi, 2.25rem) clamp(1.2rem, 0.95rem + 1.2cqi, 1.75rem);
-  border: 1px solid var(--les-edge);
-  border-radius: 18px;
+  padding: clamp(1.1rem, 0.9rem + 0.9cqi, 1.5rem) clamp(1.15rem, 0.9rem + 1.15cqi, 1.65rem) clamp(0.95rem, 0.8rem + 0.75cqi, 1.3rem);
+  border: 1px solid var(--les-box-edge);
+  border-radius: var(--les-rad);
   background: var(--les-surface);
   box-shadow: none;
   overflow-x: clip;
@@ -1828,7 +1830,7 @@ body[data-v="les"] #focus-dlg .katex .mfrac .math-blank.revealed {
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin-block-end: 0.95rem;
+  margin-block-end: 0.75rem;
   padding: 0;
   border: 0;
 }
