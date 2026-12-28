@@ -64,14 +64,20 @@ export function compile(source) {
   return f;
 }
 
-function analyse(source) {
+/* Pendant l'analyse d'un tracé, l'observateur reçoit les opérations dans
+   l'ordre de calcul. Les expressions ordinaires ne gardent aucun arbre. */
+export function analyse(source, note) {
   const j = source.match(JETONS) || [];
   let i = 0, unite = false;
   const echec = () => { throw new ErreurTikz(`Calcul illisible : « ${source.trim()} »`); };
   if (!j.length) echec();
   const binaire = (suivant, table) => () => {
     let a = suivant();
-    while (Object.prototype.hasOwnProperty.call(table, j[i])) { const op = table[j[i++]], g = a, d = suivant(); a = op(g, d); }
+    while (Object.prototype.hasOwnProperty.call(table, j[i])) {
+      const symbole = j[i++], g = a, d = suivant();
+      a = table[symbole](g, d);
+      note?.(symbole, 2);
+    }
     return a;
   };
   const primaire = () => {
@@ -80,35 +86,39 @@ function analyse(source) {
     if (t === undefined) echec();
     if (t === '{') { const l = [ternaire()]; while (j[i] === ',') { i++; l.push(ternaire()); } if (j[i++] !== '}') echec(); if (l.length > 1 || j[i] === '[') { const k = indices(); if (k.length !== 1) echec(); v = e => { const f = l[rangDe(k[0](e), l.length)]; return f(e); }; } else v = l[0]; }
     else if (t === '(') { v = ternaire(); if (j[i++] !== (t === '(' ? ')' : '}')) echec(); }
-    else if (/^[\d.]/.test(t)) { const n = parseFloat(t); if (isNaN(n)) echec(); v = () => n; }
-    else if (t[0] === '\\') { const n = t.slice(1), k = indices(); v = k.length ? e => element(e, n, k.map(x => x(e))) : e => valeur(e, n); }
-    else if (t === 'pi') v = () => Math.PI;
-    else if (t === 'e' && j[i] !== '(') v = () => Math.E;
-    else if (t === 'true') v = () => 1;
-    else if (t === 'false') v = () => 0;
+    else if (/^[\d.]/.test(t)) { const n = parseFloat(t); if (isNaN(n)) echec(); note?.('nombre', n); v = () => n; }
+    else if (t[0] === '\\') { const n = t.slice(1), k = indices(); note?.('variable', n); v = k.length ? e => element(e, n, k.map(x => x(e))) : e => valeur(e, n); }
+    else if (t === 'pi') { note?.('nombre', Math.PI); v = () => Math.PI; }
+    else if (t === 'e' && j[i] !== '(') { note?.('nombre', Math.E); v = () => Math.E; }
+    else if (t === 'true') { note?.('nombre', 1); v = () => 1; }
+    else if (t === 'false') { note?.('nombre', 0); v = () => 0; }
     else if (ALEA.has(t)) {
+      note?.('autre');
       const a = arguments_();
       if (t === 'rnd') v = e => e.alea();
       else if (t === 'rand') v = e => 2 * e.alea() - 1;
       else v = e => (a.length === 0 ? e.alea() : a.length === 1 ? 1 + Math.floor(e.alea() * a[0](e)) : a[0](e) + Math.floor(e.alea() * (a[1](e) - a[0](e) + 1)));
     } else if (t === 'array' && j[i] === '(') { i++; const n = j[i++]; if (!n || n[0] !== '\\' || j[i++] !== ',') echec(); const k = ternaire(); if (j[i++] !== ')') echec(); v = e => element(e, n.slice(1), [k(e)]);
+      note?.('autre');
     } else if (/^[A-Za-z_]/.test(t)) {
       const g = FONCTIONS[t];
       if (g && Object.prototype.hasOwnProperty.call(FONCTIONS, t)) {
         const a = j[i] === '(' ? arguments_() : [puissance()];
+        note?.(t, a.length);
         const trigo = TRIGO.has(t);
         if (a.length === 1) { const x = a[0]; v = trigo ? e => g(e.radians ? x(e) / DEG : x(e)) : e => g(x(e)); }
         else if (a.length === 2) { const [x, y] = a; v = e => g(x(e), y(e)); }
         else v = e => g(...a.map(x => x(e)));
       } else if (j[i] === '(') {
+        note?.('autre');
         const a = arguments_();
         v = e => { const h = e.fonction(t); if (!h) throw new ErreurTikz(`Fonction inconnue : ${t}`); return h(e, a.map(x => x(e))); };
-      } else v = e => valeur(e, t);
+      } else { note?.('variable', t); v = e => valeur(e, t); }
     } else echec();
     for (;;) {
       const s = j[i], w = v;
       if (s === '!' ) { i++; v = e => factorielle(w(e)); }
-      else if (s === 'r') { i++; v = e => w(e) / DEG; }
+      else if (s === 'r') { i++; note?.('deg', 1); v = e => w(e) / DEG; }
       else if (Object.prototype.hasOwnProperty.call(UNITES, s)) { i++; unite = true; const u = UNITES[s]; v = e => w(e) * u; }
       else return v;
     }
@@ -123,9 +133,9 @@ function analyse(source) {
     if (j[i++] !== ')') echec();
     return a;
   };
-  const puissance = () => { const a = primaire(); if (j[i] === '^') { i++; const b = unaire(); return e => Math.pow(a(e), b(e)); } return a; };
+  const puissance = () => { const a = primaire(); if (j[i] === '^') { i++; const b = unaire(); note?.('^', 2); return e => Math.pow(a(e), b(e)); } return a; };
   const unaire = () => {
-    if (j[i] === '-') { i++; const a = unaire(); return e => -a(e); }
+    if (j[i] === '-') { i++; const a = unaire(); note?.('-', 1); return e => -a(e); }
     if (j[i] === '+') { i++; return unaire(); }
     return puissance();
   };

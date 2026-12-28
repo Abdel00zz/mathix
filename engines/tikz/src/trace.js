@@ -145,9 +145,10 @@ export class Trace {
     if (n.deco && n.decorer && n.deco.type) S = this.decore(S, n.deco, e, trait);
     if (!S.length) return;
     this.etendChemin(S, trait ? w : 0);
+    let surface;
     if (plein && plein !== 'none') {
       if (s.motif && s.fond) this.ajoute('path', { d: this.d(S, s), fill: s.fond, 'fill-opacity': s.of ?? s.op });
-      const surface = this.ajoute('path', { d: this.d(S, s), fill: plein, 'fill-opacity': s.of ?? s.op, 'fill-rule': s.er ? 'evenodd' : null, 'shape-rendering': !s.rc && !s.enRoute && S.length < 40 && carre(S) && this.immobile(S) ? 'crispEdges' : null }); /* une barre, une bande : des bords nets */
+      surface = this.ajoute('path', { d: this.d(S, s), fill: plein, 'fill-opacity': s.of ?? s.op, 'fill-rule': s.er ? 'evenodd' : null, 'shape-rendering': !s.rc && !s.enRoute && S.length < 40 && carre(S) && this.immobile(S) ? 'crispEdges' : null }); /* une barre, une bande : des bords nets */
       if (!trait && !s.motif && !s.g2 && S.every(q => q.pastille) && plein !== this.pal.couleur('white')) {
         surface.a.class = 'mt-pastille';
         surface.a['stroke-opacity'] = s.of ?? s.op;
@@ -173,8 +174,22 @@ export class Trace {
       // Seuls les filets orthogonaux immobiles gagnent à être calés au pixel.
       const droit = fixe && !courbe && !s.tir && !s.cap && w >= 0.9 && w <= 1.1 && carre(S);
       const arrondi = (courbe || S.length === 1 && der.g.length === 1) && !s.tir && !s.fl && !der.ferme;
-      const a = { d: this.d(C, s), fill: 'none', stroke: trait, 'stroke-width': f2(rond ? w * 1.5 : w), 'stroke-dasharray': this.tirets(s, seul ? dist(der.p0, der.g[0].p) * this.k - rac : 0), 'stroke-linecap': rond ? 'round' : s.cap || (arrondi ? 'round' : s.cap), 'stroke-linejoin': s.join || (s.rc || courbe ? 'round' : 'miter'), 'shape-rendering': droit && !s.rc ? 'crispEdges' : null, opacity: op < 1 ? op : null };
-      if (s.dbl) { const d = s.dbl.d * this.px; this.ajoute('path', { ...a, 'stroke-width': f2(2 * w + d) }); this.ajoute('path', { ...a, stroke: s.dbl.c, 'stroke-width': f2(d) }); } else this.ajoute('path', a);
+      // Un fond et un contour de même géométrie utilisent un seul chemin SVG.
+      // Deux opacités indépendantes conservent la composition au bord de la forme.
+      const d = surface && C === S ? surface.a.d : this.d(C, s);
+      const a = { d, fill: 'none', stroke: trait, 'stroke-width': f2(rond ? w * 1.5 : w), 'stroke-dasharray': this.tirets(s, seul ? dist(der.p0, der.g[0].p) * this.k - rac : 0), 'stroke-linecap': rond ? 'round' : s.cap || (arrondi ? 'round' : s.cap), 'stroke-linejoin': s.join || (s.rc || courbe ? 'round' : 'miter'), 'shape-rendering': droit && !s.rc ? 'crispEdges' : null, opacity: op < 1 ? op : null };
+      if (s.dbl) {
+        const marge = s.dbl.d * this.px;
+        this.ajoute('path', { ...a, 'stroke-width': f2(2 * w + marge) });
+        this.ajoute('path', { ...a, stroke: s.dbl.c, 'stroke-width': f2(marge) });
+      } else if (surface && C === S && surface.a['shape-rendering'] === a['shape-rendering']) {
+        a.fill = surface.a.fill;
+        a['fill-opacity'] = surface.a['fill-opacity'];
+        a['fill-rule'] = surface.a['fill-rule'];
+        a['stroke-opacity'] = a.opacity;
+        a.opacity = null;
+        surface.a = a;
+      } else this.ajoute('path', a);
       this.sortie.g.push(...tetes);
     }
     if (n.post) for (const p of n.post) {

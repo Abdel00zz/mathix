@@ -109,14 +109,15 @@
         {
           "type": "idee",
           "body": [
+            "Avec les chiffres $3$, $4$ et $5$, écris tous les nombres de deux chiffres différents. Que représente une branche de l’arbre ?",
             {
               "t": "figure",
               "kind": "tikz",
-              "ref": "menus",
+              "ref": "arbre_chiffres",
               "recit": true,
-              "aspect": 2.1053,
-              "alt": "Un mot de passe à quatre cases où chaque chiffre de 0 à 9 se masque en étoile : chaque case multiplie par 10 le nombre de codes possibles.",
-              "legend": "Combien de mots de passe à $4$ chiffres existe-t-il ?"
+              "aspect": 1.6667,
+              "legend": "L’arbre pousse",
+              "alt": "Chaque chiffre des dizaines ouvre deux branches vers les unités encore disponibles. Les feuilles donnent les nombres à deux chiffres."
             }
           ],
           "rang": 2
@@ -161,16 +162,17 @@
           "title": "Arrangements avec répétition (tirage avec remise)",
           "titleAr": "الترتيبات بتكرار (السحب بإرجاع)",
           "body": [
+            "On choisit trois lettres parmi cinq pour former un code. Compare ce qui reste dans la réserve quand on copie une lettre et quand on la retire.",
             {
               "t": "figure",
               "kind": "tikz",
-              "ref": "avec_remise",
+              "ref": "lettres",
               "recit": true,
-              "aspect": 1.6937,
-              "alt": "La boule 1 sort, retourne dans l’urne et peut être tirée une seconde fois.",
-              "legend": "La même boule peut-elle sortir deux fois ?"
+              "aspect": 1.6667,
+              "legend": "La lettre reste ou part",
+              "alt": "Les lettres sont d’abord copiées dans trois cases. Au second passage, chacune quitte la réserve dès qu’elle est choisie."
             },
-            "Après la remise et le mélange, les quatre boules ont à nouveau la même chance de sortir. Si le premier numéro est $1$, la probabilité de tirer encore le $1$ vaut $\\frac14$."
+            "Recopier une lettre revient à remettre une boule dans une urne. Après mélange, on peut tirer de nouveau cette même boule."
           ],
           "rang": 4
         },
@@ -179,16 +181,17 @@
           "title": "Arrangements sans répétition (tirage sans remise)",
           "titleAr": "الترتيبات بدون تكرار (السحب بدون إرجاع)",
           "body": [
+            "Pour remplir les trois cases sans répétition, on perd un choix après chaque lettre. Que se passe-t-il si on utilise tous les objets ?",
             {
               "t": "figure",
               "kind": "tikz",
-              "ref": "sans_remise",
+              "ref": "chaises",
               "recit": true,
-              "aspect": 1.8148,
-              "alt": "Quatre coureurs A, B, C et D visent les médailles d’or et d’argent : A prend la première place, il reste trois candidats pour la deuxième, soit 12 podiums.",
-              "legend": "Un même coureur peut-il prendre deux médailles ?"
+              "aspect": 1.6667,
+              "legend": "Les chaises",
+              "alt": "Chaque élève occupe une chaise puis les places encore libres restent éclairées."
             },
-            "Une fois la médaille d’or attribuée à $A$, il ne reste que $3$ coureurs pour la médaille d’argent. L’ordre compte et aucune répétition n’est permise : $A_4^2=4\\times3=12$ podiums."
+            "Les cinq élèves s’assoient dans un ordre fixé et choisissent chacun une place libre. Une disposition des cinq élèves est une \\textbf{permutation}."
           ],
           "rang": 5
         },
@@ -198,16 +201,16 @@
           "title": "Combinaisons (tirage simultané)",
           "titleAr": "التأليفات (السحب التآني)",
           "body": [
+            "On choisit deux élèves parmi quatre, puis trois boules parmi neuf boules numérotées. Échanger deux éléments du groupe donne-t-il un autre groupe ?",
             {
               "t": "figure",
               "kind": "tikz",
-              "ref": "tirages",
+              "ref": "ordres",
               "recit": true,
-              "aspect": 1.6937,
-              "alt": "Deux boules sortent ensemble. Les six paires de quatre boules distinctes sont énumérées une seule fois.",
-              "legend": "Tirage simultané, y a-t-il une première boule ?"
-            },
-            "Échanger les deux boules dans la main ne change pas le tirage. Chaque paire correspond à deux ordres possibles, d’où $\\frac{12}{2}=6$ paires."
+              "aspect": 1.6667,
+              "legend": "L’ordre disparaît",
+              "alt": "Deux listes inversées se confondent en un seul duo. Les six ordres de trois boules se réunissent ensuite en une seule poignée."
+            }
           ]
         },
         {
@@ -267,15 +270,6 @@
           "title": "Influence de l’ordre dans un dénombrement",
           "titleAr": "تأثير الترتيب في التعداد",
           "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "inverser",
-              "recit": true,
-              "aspect": 1.7692,
-              "alt": "Les deux cartes 1 et 3 échangent leurs places pour passer de 13 à 31, puis se réunissent pour la somme 1+3=4 qui ne change pas.",
-              "legend": "Inverser deux chiffres change-t-il le résultat ?"
-            },
             "Les couples $(1,3)$ et $(3,1)$ donnent des nombres différents, $13$ et $31$. Si l’on s’intéresse à la somme, les deux donnent $4$."
           ],
           "rang": 8
@@ -285,16 +279,8 @@
           "title": "Distinction des éléments dans un tirage",
           "titleAr": "تمييز العناصر في السحب",
           "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "numero_repete",
-              "recit": true,
-              "aspect": 1.8113,
-              "alt": "Trois cartes de couleurs différentes portent les numéros 1, 1 et 2 : deux paires sur trois donnent la somme 3.",
-              "legend": "Deux cartes portent le $1$. Combien de paires font $3$ ?"
-            },
-            "Même si deux cartes portent le même chiffre $1$, ce sont deux objets distincts. Chacune forme avec le $2$ une paire de somme $3$, d’où une probabilité de $\\dfrac23$."
+            "Trois cartes portent les chiffres $1$, $1$ et $2$. On en tire deux ensemble au hasard. Repère les deux cartes $1$ par des points de couleurs différentes.",
+            "Chaque carte $1$ forme avec le $2$ une paire de somme $3$. Deux des trois paires conviennent, soit une probabilité de $\\frac23$."
           ],
           "rang": 9
         },
@@ -665,15 +651,6 @@
                 ]
               ]
             },
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "frequence",
-              "recit": true,
-              "aspect": 1.92,
-              "alt": "On lance un dé équilibré dix-huit fois. Chaque dé miniature garde le résultat d’un lancer.",
-              "legend": "Combien de fois le 6 apparaît-il ?"
-            },
             "Quand $n$ grandit, la fréquence se \\blank[t31]{stabilise} autour d’une limite théorique : ici $\\blank[t32]{\\dfrac16}$.",
             "La \\textbf{fréquence} se mesure après des essais, tandis que la \\textbf{probabilité} se calcule avant toute expérience."
           ]
@@ -695,16 +672,7 @@
         {
           "type": "idee",
           "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "des",
-              "recit": true,
-              "aspect": 1.7864,
-              "alt": "Deux dés équilibrés de couleurs différentes permettent de distinguer six couples de somme sept.",
-              "legend": "Comment obtenir 7 avec deux dés ?"
-            },
-            "Les deux dés sont équilibrés et indépendants. Parmi les $36$ couples équiprobables, $6$ donnent la somme $7$. Sa probabilité vaut $\\dfrac{6}{36}=\\blank[t34]{\\dfrac16}$."
+            "On lance deux dés équilibrés et indépendants. Chaque face du premier dé a une seule partenaire pour obtenir une somme de $7$. On compte donc $6$ couples sur $36$, soit $\\dfrac{6}{36}=\\blank[t34]{\\dfrac16}$."
           ],
           "rang": 19
         },
@@ -713,16 +681,17 @@
           "title": "Application de l’hypothèse d’équiprobabilité",
           "titleAr": "تطبيق فرضية تساوي الاحتمالات",
           "body": [
+            "Quatre boules vertes et deux rouges sont indiscernables au toucher. On tire deux boules ensemble. Deux couleurs différentes sont-elles plus probables que deux boules de même couleur ?",
             {
               "t": "figure",
               "kind": "tikz",
-              "ref": "messages",
+              "ref": "paires",
               "recit": true,
-              "aspect": 1.8131,
-              "alt": "Six cartes indiscernables : quatre bleues et deux orange. Parmi les 15 paires équiprobables, six sont bleues et une seule est orange.",
-              "legend": "Deux cartes de même couleur ?"
+              "aspect": 1.6667,
+              "legend": "Trier les paires",
+              "alt": "Les quinze paires de boules se répartissent entre deux vertes, deux rouges et une de chaque couleur."
             },
-            "Les six cartes sont indiscernables au toucher. Un tirage simultané de deux cartes donne $C_6^2=15$ paires équiprobables : $C_4^2=6$ paires bleues et $C_2^2=1$ paire orange."
+            "Vérifie autrement. Chaque verte peut accompagner chacune des deux rouges. On retrouve $4\\times2=8$ paires mixtes."
           ],
           "rang": 20
         },
@@ -772,34 +741,30 @@
         {
           "type": "idee",
           "body": [
+            "Les six faces d’un dé truqué ont pour probabilités, dans l’ordre, $0{,}1$, $0{,}2$, $0{,}1$, $0{,}2$, $0{,}1$ et $0{,}3$. Comment lire la chance d’obtenir un nombre pair ?",
             {
               "t": "figure",
               "kind": "tikz",
-              "ref": "evenements",
+              "ref": "ruban",
               "recit": true,
-              "aspect": 1.8148,
-              "alt": "Diagramme de Venn des entiers de 1 à 12 : A regroupe les six pairs, B les quatre multiples de 3, et 6 et 12 sont communs aux deux.",
-              "legend": "Quels nombres compte-t-on deux fois ?"
+              "aspect": 1.6667,
+              "legend": "Le dé truqué",
+              "alt": "Un ruban de longueur un représente les six probabilités. Les morceaux des faces paires se regroupent avant le passage à un dé équilibré."
             },
-            "Parmi les $12$ entiers de la figure, $6$ et $12$ appartiennent aux deux cercles : $P(A\\cup B)=\\dfrac{6+4-2}{12}=\\blank[t37]{\\dfrac23}$."
+            "Et si deux événements ont des issues communes ? Choisis au hasard un entier de $1$ à $12$. Il y a six nombres pairs et quatre multiples de trois. Le $6$ et le $12$ figurent dans les deux listes.",
+            "La probabilité d’obtenir un nombre pair ou un multiple de trois vaut $\\dfrac{6+4-2}{12}=\\blank[t37]{\\dfrac23}$."
           ],
-          "rang": 22
+          "rang": 22,
+          "title": "Additionner des probabilités",
+          "titleAr": "جمع الاحتمالات"
         },
         {
           "type": "idee",
           "title": "Événement contraire : « au moins un » et « exactement un »",
           "titleAr": "الحدث المضاد: «على الأقل» و«بالضبط»",
           "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "au_moins",
-              "recit": true,
-              "aspect": 1.8447,
-              "alt": "Quatre cartes à jouer : deux cœurs rouges et deux piques bleus. Sur les six paires possibles, quatre contiennent exactement un cœur et cinq au moins un cœur.",
-              "legend": "« Au moins un cœur » signifie-t-il « un seul cœur » ?"
-            },
-            "« Au moins un cœur » a pour contraire « aucun cœur ». La paire de deux cœurs convient aussi : $P=1-\\dfrac16=\\dfrac56$."
+            "On choisit deux cartes ensemble parmi deux cœurs et deux piques, au hasard. Parmi les six paires, une seule ne contient aucun cœur.",
+            "« Au moins un cœur » inclut la paire de deux cœurs. Sa probabilité vaut $1-\\frac16=\\frac56$. Pour « exactement un cœur », les quatre paires mixtes donnent $\\frac46$."
           ],
           "rang": 23
         },
@@ -808,16 +773,8 @@
           "title": "Réunion d’événements incompatibles et ordres possibles",
           "titleAr": "اتحاد أحداث غير منسجمة والترتيبات الممكنة",
           "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "deux_ordres",
-              "recit": true,
-              "aspect": 1.8302,
-              "alt": "Quatre cartes dont deux bleues et deux orange tirées sans remise : quatre couples commencent par bleu et quatre autres par orange.",
-              "legend": "« Une de chaque couleur » impose-t-il de commencer par le bleu ?"
-            },
-            "« Puis » impose un ordre précis. Pour obtenir une carte de chaque couleur, on additionne les probabilités des deux ordres car ils sont incompatibles."
+            "On tire successivement deux cartes sans remise parmi deux bleues et deux orange. « Bleue puis orange » donne $2\\times2=4$ couples sur $12$.",
+            "« Une de chaque couleur » admet aussi « orange puis bleue ». Ces deux ordres sont incompatibles. On additionne leurs probabilités, soit $\\frac4{12}+\\frac4{12}=\\frac23$."
           ],
           "rang": 24
         },
@@ -1040,16 +997,17 @@
         {
           "type": "idee",
           "body": [
+            "Dans une classe de $24$ élèves, on choisit un élève au hasard. Parmi les $14$ garçons, $11$ sont nouveaux. Parmi les $10$ filles, $8$ sont nouvelles.",
             {
               "t": "figure",
               "kind": "tikz",
-              "ref": "information",
+              "ref": "classe",
               "recit": true,
-              "aspect": 1.9231,
-              "alt": "La classe compte 14 garçons et 10 filles. Parmi les garçons, 11 sont nouveaux et 3 redoublent.",
-              "legend": "Parmi les garçons, combien sont nouveaux ?"
+              "aspect": 1.6667,
+              "legend": "Le monde rétrécit",
+              "alt": "Dans une classe de vingt-quatre élèves, on garde les garçons puis, après avoir reformé la classe, les nouveaux. Les onze garçons nouveaux restent communs aux deux groupes."
             },
-            "Dans la classe, on note $A$ « choisir un garçon » et $B$ « choisir un nouvel élève ». Parmi les $24$ élèves, $19$ sont nouveaux. Parmi les $14$ garçons, $11$ sont nouveaux. Ainsi $P(B)=\\dfrac{19}{24}$ et $P_A(B)=\\dfrac{11/24}{14/24}=\\dfrac{11}{14}$."
+            "Avant de calculer, termine la phrase « Je choisis parmi… ». Le groupe ainsi précisé donne le dénominateur."
           ],
           "rang": 30
         },
@@ -1085,16 +1043,8 @@
           "title": "Tirage sans remise et dépendance des événements",
           "titleAr": "السحب بدون إرجاع وارتباط الأحداث",
           "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "sachant",
-              "recit": true,
-              "aspect": 1.6529,
-              "alt": "Deux urnes représentent les deux cas possibles du premier tirage sans remise. Il reste une rouge dans un cas et deux dans l’autre.",
-              "legend": "Le premier tirage change-t-il la chance de tirer rouge ensuite ?"
-            },
-            "À chaque fois, il reste trois boules. Selon la couleur déjà tirée, le nombre de rouges restantes change. Les deux tirages sont donc dépendants."
+            "On tire deux boules sans remise parmi deux rouges et deux vertes. Après une rouge, il reste une rouge sur trois. Après une verte, il reste deux rouges sur trois.",
+            "La couleur du premier tirage modifie la probabilité d’une rouge au second. Les tirages sont donc dépendants."
           ],
           "rang": 32
         },
@@ -1105,7 +1055,7 @@
           "titleAr": "الشجرة المرجحة والاحتمالات الكلية",
           "body": [
             "Dans une boîte mail, $20\\,\\%$ des messages sont indésirables ($A$). Un filtre bloque $90\\,\\%$ des indésirables, mais aussi $10\\,\\%$ des messages normaux ($\\overline A$).",
-            "Sur $100$ messages, le filtre en bloque $18+8=\\blank[t55]{26}$ : l’arbre pondéré ci-dessous formalise exactement ce calcul."
+            "Sur $100$ messages répartis selon ces proportions, le filtre en bloque $18+8=\\blank[t55]{26}$. Les deux chemins sont « indésirable et bloqué » et « normal et bloqué »."
           ]
         },
         {
@@ -1153,18 +1103,21 @@
         {
           "type": "idee",
           "body": [
+            "Un gardien arrête le premier penalty avec une probabilité de $\\frac47$. Ses chances d’arrêter le second sont de $\\frac57$ après un arrêt et de $\\frac17$ après un but.",
             {
               "t": "figure",
               "kind": "tikz",
-              "ref": "pondere",
+              "ref": "gardien",
               "recit": true,
-              "aspect": 1.7037,
-              "alt": "Arbre pondéré : 0,2 puis 0,9 donne 0,18 ; 0,8 puis 0,1 donne 0,08 ; total 0,26",
-              "legend": "Le même filtre, avec un arbre"
+              "aspect": 1.6667,
+              "legend": "Le gardien",
+              "alt": "Sur une grille de quarante-neuf cases de même poids, deux zones représentent les arrêts du second tir. On y repère les doubles arrêts."
             },
-            "Près d’un message bloqué sur trois est en réalité un message normal."
+            "Le premier arrêt occupe quatre colonnes et le premier but en occupe trois. Les deux chemins qui aboutissent à un arrêt au second tir correspondent aux deux couleurs de la grille."
           ],
-          "rang": 35
+          "rang": 35,
+          "title": "Deux chemins vers le même événement",
+          "titleAr": "مساران إلى نفس الحدث"
         },
         {
           "rang": 36,
@@ -1172,16 +1125,8 @@
           "title": "Application : problème des partis de Pascal",
           "titleAr": "تطبيق: مسألة باسكال في تقسيم الرهان",
           "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "partage",
-              "recit": true,
-              "aspect": 2.2143,
-              "alt": "Arbre du partage de Pascal : de 2 à 1, Amine gagne avec probabilité un demi puis un quart",
-              "legend": "Les parties qui manquent"
-            },
-            "L’arbre résout en deux lignes le problème de l’accueil : Amine a une probabilité $\\dfrac12+\\dfrac14=\\dfrac34$ de gagner.",
+            "Amine mène deux victoires à une face à Sara. Le premier à trois gagne. Chaque manche est indépendante et chaque joueur a une chance sur deux de la gagner.",
+            "Amine peut gagner dès la manche suivante, ou perdre puis gagner. Ces deux chemins donnent $\\frac12+\\frac14=\\frac34$.",
             "Sur une mise totale de $64$ pièces, Amine reçoit $\\blank[t61]{48}$ pièces et Sara $\\blank[t62]{16}$."
           ]
         },
@@ -1458,14 +1403,15 @@
         {
           "type": "idee",
           "body": [
+            "On lance un dé équilibré et on apprend que le résultat est pair. La face $2$ devient-elle plus probable ? Et si les faces $1$ et $2$ sont toutes les deux gagnantes ?",
             {
               "t": "figure",
               "kind": "tikz",
-              "ref": "independance",
+              "ref": "pairs",
               "recit": true,
-              "aspect": 2.0833,
-              "alt": "On lance indépendamment une pièce et un dé équilibrés. Une ligne pour pile, une pour face, avec les mêmes six résultats.",
-              "legend": "Obtenir pile aide-t-il à faire un 6 ?"
+              "aspect": 1.6667,
+              "legend": "Indépendants ou non ?",
+              "alt": "Deux bandes comparent la part des faces retenues sur tout le dé et parmi les faces paires, pour deux événements successifs."
             }
           ],
           "rang": 42
@@ -1542,16 +1488,7 @@
         {
           "type": "idee",
           "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "chemins",
-              "recit": true,
-              "aspect": 1.5172,
-              "alt": "Arbre de trois épreuves : trois chemins sur huit contiennent exactement deux succès",
-              "legend": "Trois essais, deux succès exactement"
-            },
-            "Sur l’arbre à $3$ essais, les $C_3^2=3$ chemins comportant deux « $S$ » ont chacun pour probabilité $p^2(1-p)$."
+            "En trois essais indépendants de même probabilité de succès $p$, il existe trois façons de placer exactement deux succès. L’unique échec peut arriver au début, au milieu ou à la fin. Chaque suite a pour probabilité $p^2(1-p)$."
           ],
           "rang": 46
         },
@@ -1794,14 +1731,15 @@
         {
           "type": "idee",
           "body": [
+            "On lance trois fois une pièce équilibrée de façon indépendante. Les suites « pile, face, face » et « face, pile, face » donnent-elles le même nombre de piles ?",
             {
               "t": "figure",
               "kind": "tikz",
-              "ref": "variable",
+              "ref": "pieces",
               "recit": true,
-              "aspect": 1.6,
-              "alt": "Trois lancers indépendants d’une pièce équilibrée donnent huit suites. Le nombre de piles va de zéro à trois.",
-              "legend": "Combien de piles en trois lancers ?"
+              "aspect": 1.6667,
+              "legend": "Une issue devient un nombre",
+              "alt": "Huit suites de trois pièces se classent en quatre colonnes selon leur nombre de piles."
             }
           ],
           "rang": 52
@@ -1853,30 +1791,22 @@
         {
           "type": "idee",
           "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "esperance",
-              "recit": true,
-              "aspect": 1.9231,
-              "alt": "Une roue équilibrée à quatre secteurs : deux font perdre 2 DH, un donne 0 DH et un fait gagner 4 DH. L’espérance est nulle.",
-              "legend": "Ce jeu est-il équitable ?"
-            },
-            "Pour la roue de la figure, $-2\\times0{,}5+0\\times0{,}25+4\\times0{,}25=\\blank[t100]{0}$ : le jeu est équitable."
+            "Une roue possède quatre secteurs de même taille. Deux font perdre $2$ DH, un rapporte $0$ DH et un fait gagner $4$ DH. Le gain moyen vaut $-2\\times0{,}5+0\\times0{,}25+4\\times0{,}25=\\blank[t100]{0}$ DH. Le jeu est équitable."
           ],
           "rang": 55
         },
         {
           "type": "idee",
           "body": [
+            "Une autre roue donne $0$, $1$ ou $2$ avec la même probabilité. Si on rapproche les deux valeurs extrêmes du centre, la moyenne change-t-elle ? Et la dispersion ?",
             {
               "t": "figure",
               "kind": "tikz",
-              "ref": "dispersion",
+              "ref": "balance",
               "recit": true,
-              "aspect": 2.2083,
-              "alt": "Avec une pièce équilibrée, pile fait gagner la mise et face la fait perdre. Les mises valent un puis quatre dirhams.",
-              "legend": "Même espérance, même risque ?"
+              "aspect": 1.6667,
+              "legend": "La balance",
+              "alt": "Trois poids identiques tiennent en équilibre sur une règle. Les aires de deux carrés suivent les écarts au centre avant le retour à la position initiale."
             }
           ],
           "rang": 56
@@ -1965,16 +1895,17 @@
         {
           "type": "idee",
           "body": [
+            "On lance cinq fois un dé équilibré de façon indépendante. Un succès consiste à obtenir $3$ ou $6$. Il y a donc deux faces gagnantes sur six. Comment obtenir exactement deux succès ?",
             {
               "t": "figure",
               "kind": "tikz",
-              "ref": "binomiale",
+              "ref": "places",
               "recit": true,
-              "aspect": 1.9231,
-              "alt": "Un QCM de quatre questions Vrai ou Faux répondues au hasard : six schémas comportent exactement deux succès sur seize, soit une probabilité de 3/8.",
-              "legend": "Quatre questions Vrai/Faux, deux succès ?"
+              "aspect": 1.6667,
+              "legend": "Choisir les places",
+              "alt": "Sur cinq lancers, les faces trois et six comptent comme succès. Deux jetons parcourent les dix paires de positions possibles."
             },
-            "Chaque question du QCM est une épreuve de Bernoulli de probabilité $p=\\frac12$. Le nombre $X$ de bonnes réponses suit $\\mathcal B\\big(4\\,;\\frac12\\big)$ et $P(X=2)=C_4^2\\left(\\frac12\\right)^4=\\frac38$."
+            "Une disposition précise comme « succès, succès, échec, échec, échec » a pour probabilité $\\left(\\frac13\\right)^2\\left(\\frac23\\right)^3$. Toutes les autres dispositions de deux succès ont la même probabilité."
           ],
           "rang": 59
         },

@@ -1,0 +1,47 @@
+%! vue 0:10 0:6
+%! etiquettes fixes
+%! description {Quatre boules vertes et deux rouges donnent quinze paires. Les paires se rangent par couleur, puis les paires mixtes se détachent.}
+
+% etape {On tire simultanément deux boules parmi quatre vertes et deux rouges. Les paires sont équiprobables.} : stock=0,liste=0,tri=0,meme=0,mixte=0,q=0,r=0,s=0 | .75s | stock=1 .95s | liste=1 2.25s ~lineaire | .55s
+% etape {Les points distinguent les boules. Parmi les $C_6^2=15$ paires, combien sont unicolores ?} : tri=1 1.35s | meme=1 .48s | q=1 .27s | 1.45s
+% etape {On compte $C_4^2=6$ paires vertes et $C_2^2=1$ paire rouge. Cela donne $7$ paires unicolores.} : q=0 .18s | r=1 .38s | 1.15s
+% etape {Comment compter les paires mixtes sans les énumérer ?} : r=0 .2s | meme=0 .4s | mixte=1 .6s | q=1 .27s | 1.45s
+% bilan {Retirons les $7$ paires unicolores. Les $15-7=8$ paires mixtes donnent une probabilité de $\frac8{15}$.} : q=0 .18s | s=1 .38s | 1.15s
+
+% Une même identité visuelle dans la réserve et dans chacune des quinze paires.
+\newcommand{\bille}[2]{
+  \ifnum#2=1 \shade[even odd rule,top color=#1!78,bottom color=#1!83!black] (0,0) circle (.254) (0,0) circle (.055); \fi
+  \ifnum#2=2 \shade[even odd rule,top color=#1!78,bottom color=#1!83!black] (0,0) circle (.254) (-.073,-.073) circle (.047) (.073,.073) circle (.047); \fi
+  \ifnum#2=3 \shade[even odd rule,top color=#1!78,bottom color=#1!83!black] (0,0) circle (.254) (-.094,-.094) circle (.041) (0,0) circle (.041) (.094,.094) circle (.041); \fi
+  \ifnum#2=4 \shade[even odd rule,top color=#1!78,bottom color=#1!83!black] (0,0) circle (.254) (-.082,-.082) circle (.041) (.082,.082) circle (.041) (-.082,.082) circle (.041) (.082,-.082) circle (.041); \fi
+}
+\foreach \i/\coul/\points in {0/green/1,1/green/2,2/green/3,3/green/4,4/red/1,5/red/2}{
+  \begin{scope}[shift={({5+(\i-2.5)*(1.49-.61*\stock)},{3+2.32*\stock})},scale={2.27-.91*\stock}]
+    \bille{\coul}{\points}
+  \end{scope}
+}
+
+% Trois plateaux, dans l’ordre deux vertes, deux rouges, une de chaque.
+\pgfmathsetmacro{\mono}{1-.82*\mixte}
+\pgfmathsetmacro{\duo}{1-.82*\meme}
+\shadedraw[draw=green!60,top color=green!3,bottom color=green!10,line width=.85pt,rounded corners=7pt,opacity={\tri*\mono}] (.16,1.19) rectangle (3.25,4.53);
+\shadedraw[draw=red!60,top color=red!3,bottom color=red!10,line width=.85pt,rounded corners=7pt,opacity={\tri*\mono}] (3.42,1.19) rectangle (4.99,4.53);
+\shadedraw[draw=blue!60,top color=blue!3,bottom color=blue!10,line width=.85pt,rounded corners=7pt,opacity={\tri*\duo}] (5.16,1.19) rectangle (9.84,4.53);
+
+% Rang dans la grille, abscisse finale, couleurs et identités des deux boules, visibilité.
+\foreach \i/\xf/\ca/\pa/\cb/\pb/\op in {
+  0/.99/green/1/green/2/\mono,1/2.42/green/1/green/3/\mono,2/6.03/green/1/red/1/\duo,3/7.5/green/1/red/2/\duo,4/8.97/green/2/red/1/\duo,
+  5/.99/green/1/green/4/\mono,6/2.42/green/2/green/3/\mono,7/4.205/red/1/red/2/\mono,8/6.765/green/2/red/2/\duo,9/8.235/green/3/red/1/\duo,
+  10/.99/green/2/green/4/\mono,11/2.42/green/3/green/4/\mono,12/6.03/green/3/red/2/\duo,13/7.5/green/4/red/1/\duo,14/8.97/green/4/red/2/\duo}{
+  \pgfmathsetmacro{\a}{etale(\liste,\i,15)}
+  \pgfmathsetmacro{\x}{va(1.2+1.9*mod(\i,5),\xf,\tri)}
+  \pgfmathsetmacro{\y}{3.9-1.04*floor(\i/5)+.4*(1-\a)}
+  \begin{scope}[shift={(\x,\y)},opacity={\op*\a}]
+    \filldraw[draw=gray!24,fill=white,line width=.48pt,rounded corners=5pt] (-.637,-.38) rectangle (.637,.38);
+    \begin{scope}[shift={(-.291,0)}] \bille{\ca}{\pa} \end{scope}
+    \begin{scope}[shift={(.291,0)}] \bille{\cb}{\pb} \end{scope}
+  \end{scope}
+}
+\node[orange,scale=1.55,opacity=\q] at (5,.565) {$?$};
+\node[blue,scale=1.32,opacity=\r] at (5,.565) {$6+1$};
+\node[blue,scale=1.32,opacity=\s] at (5,.565) {$15-7$};

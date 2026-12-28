@@ -40,9 +40,15 @@
     radial-gradient(ellipse 68% 54% at 92% 14%, var(--bg-glow-2), transparent 60%),
     var(--bg);
 }
-/* Une fiche s'ouvre toujours sur son papier clair Indigo (express.css, --papier). */
-.mx-qalam[data-lieu="fiche"] { color-scheme: light; --dark: 0; background: #f6f8fc; }
-html[data-attente] { background: #f6f8fc; } /* la bande de défilement, à côté du voile */
+/* Une fiche s'ouvre sur son papier (express.css, --papier). */
+.mx-qalam[data-lieu="fiche"] { color-scheme: light; --dark: 0; background: #ffffff; }
+html[data-attente] { background: #ffffff; } /* la bande de défilement, à côté du voile */
+:root[data-theme="dark"] .mx-qalam[data-lieu="fiche"] { color-scheme: dark; --dark: 1; background: #15181b; }
+:root[data-theme="dark"][data-attente] { background: #15181b; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .mx-qalam[data-lieu="fiche"] { color-scheme: dark; --dark: 1; background: #15181b; }
+  :root:not([data-theme="light"])[data-attente] { background: #15181b; }
+}
 
 /* Papier : grain fin et deux médaillons de zellige en relief, coupés par les bords. */
 .qm-papier { position: absolute; inset: 0; pointer-events: none; contain: strict; }

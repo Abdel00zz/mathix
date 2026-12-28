@@ -154,7 +154,7 @@ function chargerConsignes(url) {
 }
 
 /* Ouverture d'une fiche : attente maximale des fichiers, puis des dessins (ms). */
-const POLICES = ['16px KaTeX_Main', 'italic 16px KaTeX_Math', '16px KaTeX_Size1', '16px KaTeX_Size2', '16px "Latin Modern"', '16px Fraunces', '700 16px "Cormorant Garamond"'];
+const POLICES = ['16px KaTeX_Main', 'italic 16px KaTeX_Math', '16px KaTeX_Size1', '16px KaTeX_Size2', '17px "Charis SIL"', '600 17px "Source Sans 3"', '700 17px "Source Sans 3"'];
 const IMAGES_MAX = 1500, CHARGE_MAX = 6000, DESSIN_MAX = 900;
 const delai = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 

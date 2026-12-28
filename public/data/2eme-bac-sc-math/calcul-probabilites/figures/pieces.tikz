@@ -1,0 +1,49 @@
+%! vue 0:10 0:6
+%! etiquettes fixes
+%! description {Les huit triplets de pièces tombent dans quatre colonnes selon le nombre de côtés pile.}
+
+% etape {Trois lancers indépendants d’une pièce équilibrée. Pile est en or, face en bleu.} : rang=0,issue=.3 | issue=1 .7s
+% etape {On note $X$ le nombre de piles. Dans quelle colonne tombe chaque triplet ?} : rang=1 1.25s
+% etape {Repère les triplets où pile apparaît une seule fois. À quel lancer ?} : milieu=1 1.05s | bords=1 1.2s
+% etape {Les huit issues sont équiprobables. Quelle probabilité attribuer à chaque valeur de $X$ ?} : q=1 .3s | 1.4s
+% bilan {On divise les effectifs $1$, $3$, $3$, $1$ par huit. La somme des probabilités vaut $1$.} : q=0 .2s | r=1 .55s | 1.15s
+
+% Les emplacements des quatre valeurs et de leurs probabilités.
+\foreach \i in {0,1,2,3} {
+  \pgfmathsetmacro{\x}{1.4+2.4*\i}
+  \fill[blue!6,rounded corners=3pt] ({\x-1.12},1.47) rectangle ({\x+1.12},2.14);
+  \node[blue] at (\x,1.805) {$\i$};
+}
+\foreach \x/\n in {1.4/1,3.8/3,6.2/3,8.6/1} {
+  \node[blue,opacity=\r] at (\x,.75) {$\dfrac{\n}{8}$};
+}
+
+% Pile porte un disque plein. Face porte un anneau.
+\newcommand{\pile}[1]{
+  \shadedraw[top color=yellow!58,bottom color=orange!53,draw=orange,line width=.52pt] (#1,0) circle (.296);
+  \fill[orange] (#1,0) circle (.153);
+}
+\newcommand{\face}[1]{
+  \shade[top color=blue!4,bottom color=blue!18] (#1,0) circle (.296);
+  \draw[blue!80,line width=.68pt] (#1,0) circle (.296) (#1,0) circle (.163);
+}
+\newcommand{\triplet}[5]{
+  \begin{scope}[shift={(#1,#2)},opacity=\issue]
+    \filldraw[fill=white,draw=gray!30,rounded corners=4pt,line width=.6pt] (-1.105,-.44) rectangle (1.105,.44);
+    #3{-.704} #4{0} #5{.704}
+  \end{scope}
+}
+
+% La rangée inférieure descend avant la rangée supérieure.
+\pgfmathsetmacro{\base}{4.26-1.52*\rang}
+\pgfmathsetmacro{\deux}{5.36-1.6*\milieu}
+\pgfmathsetmacro{\trois}{5.36-.58*\bords}
+\triplet{1.4}{\base}{\face}{\face}{\face}
+\triplet{3.8}{\base}{\pile}{\face}{\face}
+\triplet{6.2}{\base}{\pile}{\pile}{\face}
+\triplet{8.6}{\base}{\pile}{\pile}{\pile}
+\triplet{3.8}{\deux}{\face}{\face}{\pile}
+\triplet{6.2}{\deux}{\pile}{\face}{\pile}
+\triplet{{1.4+2.4*\bords}}{\trois}{\face}{\pile}{\face}
+\triplet{{8.6-2.4*\bords}}{\trois}{\face}{\pile}{\pile}
+\node[orange,scale=1.55,opacity=\q] at (5,.75) {$?$};

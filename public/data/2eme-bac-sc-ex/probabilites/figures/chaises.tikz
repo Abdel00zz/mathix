@@ -1,0 +1,37 @@
+%! vue 0:10 -0.55:5.45
+%! etiquettes fixes
+%! description {Cinq élèves distincts s’assoient dans un ordre fixé. Pour chacun, seules les chaises encore libres restent allumées.}
+
+% etape {Cinq élèves choisissent une chaise à tour de rôle. Combien de choix pour le premier ?} : a=0 | .6s | a=1 1.18s
+% etape {Suis les sièges allumés. Combien restent disponibles pour le deuxième élève ? Et le troisième ?} : b=1 1.07s | .3s | c=1 1.07s | .3s | d=1 1.07s
+% etape {Le dernier élève a-t-il encore le choix ? Combien de placements sont possibles ?} : .55s | e=1 1.14s | q=1 .3s | 1.4s
+% bilan {Chaque élève a un choix de moins. Le produit $5\times4\times3\times2\times1$ se note $5!$.} : q=0 .22s | fin=1 .44s
+
+% Chaises. Le témoin et le dossier colorés s’éteignent à l’arrivée de chaque élève.
+\foreach \x/\t in {1.24/\b,3.12/\d,5/\a,6.88/\e,8.76/\c}{
+  \begin{scope}[shift={(\x,1.64)}]
+    \fill[gray!10] (0,-.79) ellipse (.72 and .087);
+    \draw[gray!70,line width=1.55pt] (-.46,0) -- (-.55,-.72) (.46,0) -- (.55,-.72);
+    \filldraw[fill=teal!16,draw=teal!75,rounded corners=4pt,opacity={1-.68*borne(3*\t-2)}] (-.61,.08) rectangle (.61,.91);
+    \fill[teal!80,opacity={1-borne(3*\t-2)}] (0,.54) circle (.108);
+    \filldraw[fill=teal!32,draw=teal,rounded corners=2pt,opacity={1-.68*borne(3*\t-2)}] (-.72,-.15) rectangle (.72,.13);
+  \end{scope}
+}
+
+% Élèves. Les pieds se rapprochent et les bras se replient en s’asseyant.
+\foreach \x/\t/\pull/\peau/\cheveux/\long in {1.24/\b/teal/brown!62/black/.02,3.12/\d/violet/brown!33/brown!75!black/.4,5/\a/blue/brown!46/black/.1,6.88/\e/cyan/brown!77/black/.25,8.76/\c/orange/brown!29/brown!56!black/.04}{
+  \begin{scope}[shift={(\x,{va(3.93,1.84,\t)})}]
+    \draw[black!86,line width=3.45pt] (-.175,0) -- ({-.23+.06*\t},{-.62+.09*\t}) (.175,0) -- ({.23-.06*\t},{-.62+.09*\t});
+    \fill[black] ({-.28+.06*\t},{-.68+.09*\t}) ellipse (.158 and .078) ({.28-.06*\t},{-.68+.09*\t}) ellipse (.158 and .078);
+    \fill[\cheveux,rounded corners=4pt] (-.395,{.86-\long}) rectangle (.395,1.18);
+    \draw[\pull,line width=3.35pt] (-.24,.47) -- (-.425,.24) -- ({-.5+.23*\t},.014) (.24,.47) -- (.425,.24) -- ({.5-.23*\t},.014);
+    \fill[\pull,rounded corners=4pt] (-.335,-.03) rectangle (.335,.59);
+    \fill[\pull!48!white] (-.215,.195) rectangle (.215,.253);
+    \fill[\peau] ({-.5+.23*\t},0) circle (.093) ({.5-.23*\t},0) circle (.093) (0,.61) circle (.15) (0,.92) circle (.363);
+    \fill[\cheveux] (-.37,.91) .. controls (-.49,1.51) and (.43,1.47) .. (.377,.94) -- (.22,1.11) .. controls (.075,.98) and (-.187,1.04) .. (-.28,1.058) -- cycle;
+    \fill[black] (-.133,.902) circle (.036) (.133,.902) circle (.036);
+    \draw[black!78,line width=.49pt] (-.091,.773) .. controls (-.05,.71) and (.05,.71) .. (.091,.773);
+  \end{scope}
+}
+\node[orange,scale=1.38,opacity=\q] at (5,.12) {$?$};
+\node[blue,scale=1.2,opacity=\fin] at (5,.12) {$5!=120$};

@@ -15,6 +15,7 @@ import syncHandler from '../api/sync.js';
 import eventsHandler from '../api/events.js';
 import mediaHandler from '../api/media.js';
 import healthHandler from '../api/health.js';
+import figureHandler from '../api/figure-engine.js';
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -25,6 +26,7 @@ const API_ROUTES = new Map([
   ['/api/events', eventsHandler],
   ['/api/media', mediaHandler],
   ['/api/health', healthHandler],
+  ['/api/figure-engine', figureHandler],
 ]);
 
 // Rejouer localement les anciennes URL de fiches, avec ou sans extension.

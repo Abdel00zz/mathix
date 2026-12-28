@@ -1,0 +1,53 @@
+%! vue 0:10 0:6
+%! etiquettes fixes
+%! description {Cinq lancers donnent deux succès. Deux jetons orange parcourent les dix choix de deux positions parmi cinq.}
+
+% etape {Cinq lancers indépendants d’un dé équilibré. Repère chaque succès, un $3$ ou un $6$.} : choix=1 | lancer=1 .8s | 1.2s | jetons=1 .65s | monte=1 .85s | liste=1 .35s
+% etape {Garde le premier jeton sur la première case. Où peux-tu mettre le deuxième ?} : choix=4 ~lineaire 2.55s
+% etape {On décale le premier succès. Le second doit toujours venir après lui.} : choix=7 ~lineaire 2.73s | choix=9 ~lineaire 1.8s | choix=10 ~lineaire .85s
+% etape {Chaque suite a la probabilité $(1/3)^2(2/3)^3$. Quelle est la probabilité de deux succès exactement ?} : q=1 .3s | 1.4s
+% bilan {Chaque disposition vaut $8/243$. Les dix dispositions sont incompatibles, donc on additionne leurs probabilités.} : q=0 .2s | r=1 .55s | 1.15s
+
+% Chaque pas réserve une courte pause une fois les jetons arrivés.
+% Après les paires 15, 25 et 35, la position de gauche avance d'un rang.
+\pgfmathsetmacro{\k}{floor(\choix)}
+\pgfmathsetmacro{\pas}{adoucit((\choix-\k)/.69)}
+\pgfmathsetmacro{\u}{adoucit((\choix-4)/.69)}
+\pgfmathsetmacro{\v}{adoucit((\choix-7)/.69)}
+\pgfmathsetmacro{\w}{adoucit((\choix-9)/.69)}
+\pgfmathsetmacro{\gauche}{1+\u+\v+\w}
+\pgfmathsetmacro{\droite}{1+\k+\pas-3*\u-2*\v-\w}
+
+% On ne retient que les positions des succès, sans distinguer 3 et 6.
+\begin{scope}[shift={(0,{-1.85*(1-\monte)})}]
+\foreach \i/\n/\c in {1/3/orange,2/6/orange,3/2/blue,4/4/blue,5/1/blue} {
+  \de[taille=1.22,couleur=\c,opacity={1-\jetons}]{({1.8*\i-.4},{5.02+.26*(1-\lancer)})}{\n}
+}
+\begin{scope}[opacity=\jetons]
+  \foreach \i in {1,...,5} {
+    \filldraw[fill=blue!7,draw=blue!53,line width=.8pt] ({1.8*\i-.4},5.02) circle (.538);
+    \draw[blue!77,line width=1.1pt] ({1.8*\i-.4},5.02) circle (.159);
+  }
+  \foreach \position in {\gauche,\droite} {
+    \pgfmathsetmacro{\x}{1.8*\position-.4}
+    \shadedraw[top color=yellow!45,bottom color=orange!72,draw=orange,line width=.85pt] (\x,5.02) circle (.54);
+    \fill[orange] (\x,5.02) circle (.205);
+  }
+\end{scope}
+
+\end{scope}
+
+% Le tableau mémorise un seul exemplaire de chaque paire de positions.
+\foreach \r/\x/\y/\a/\b in {
+  1/1.07/4.04/1/2, 2/1.07/3.44/1/3, 3/1.07/2.84/1/4, 4/1.07/2.24/1/5, 5/1.07/1.64/2/3,
+  6/6.05/4.04/2/4, 7/6.05/3.44/2/5, 8/6.05/2.84/3/4, 9/6.05/2.24/3/5, 10/6.05/1.64/4/5
+} {
+  \begin{scope}[shift={(\x,\y)},opacity={\liste*adoucit((\choix-\r+.31)/.31)}]
+    \fill[gray!6,rounded corners=3pt] (-.43,-.26) rectangle (3.31,.26);
+    \draw[blue!64,line width=.86pt] (0,0) circle (.118) (.72,0) circle (.118)
+      (1.44,0) circle (.118) (2.16,0) circle (.118) (2.88,0) circle (.118);
+    \fill[orange] ({.72*(\a-1)},0) circle (.174) ({.72*(\b-1)},0) circle (.174);
+  \end{scope}
+}
+\node[orange,scale=1.55,opacity=\q] at (5,.72) {$?$};
+\node[blue,scale=1.09,opacity=\r] at (5,.72) {$10\times\dfrac{8}{243}=\dfrac{80}{243}$};

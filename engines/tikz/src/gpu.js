@@ -1,93 +1,136 @@
-/* Une nappe opaque, un appel de dessin. Le SVG reste la référence pour l'arrêt,
-   l'impression et les navigateurs sans WebGL 2. Les étiquettes restent en HTML. */
+/* Maillage opaque WebGL 2 pendant le mouvement. À l'arrêt, à l'impression
+   ou à la perte du contexte, on restitue la scène vectorielle courante. */
+import { sommet, fragment } from './nuanceurs.js';
+
+// La scène SVG garde ses groupes et son ordre. Seuls les groupes neutres
+// peuvent être traversés pour isoler la toute première nappe.
 const nappes = new WeakMap();
-export function noteNappe(premiere, n, sommets, faces, trait, largeur) {
-  nappes.set(premiere, { n, sommets, faces, trait, largeur });
-}
+export function noteNappe(noeud, q) { nappes.set(noeud, q); }
+const neutre = n => n?.t === 'g' && Object.keys(n.a).length === 0;
+
 export function nappeSeule(l) {
-  while (l.length === 1 && l[0].t === 'g' && !Object.keys(l[0].a).length) l = l[0].e;
-  const q = nappes.get(l[0]);
-  return q && q.n === l.length ? q : null;
+  while (l.length === 1 && neutre(l[0])) {
+    const q = nappes.get(l[0]);
+    if (q) return q;
+    l = l[0].e;
+  }
+  return nappes.get(l) || null;
 }
 
-const sommet = `#version 300 es
-layout(location=0) in vec4 ab;
-layout(location=1) in vec4 cd;
-layout(location=2) in vec3 teinte;
-uniform vec4 vue;
-out vec2 uv;
-flat out vec3 fond;
-void main() {
-  vec2 p = gl_VertexID == 0 ? ab.xy : gl_VertexID == 1 ? ab.zw : gl_VertexID == 2 ? cd.zw : cd.xy;
-  uv = vec2(gl_VertexID & 1, gl_VertexID >> 1);
-  fond = teinte;
-  gl_Position = vec4((p - vue.xy) * vue.zw + vec2(-1.,1.), 0., 1.);
-}`;
-const fragment = `#version 300 es
-precision highp float;
-in vec2 uv;
-flat in vec3 fond;
-uniform vec3 trait;
-uniform float rayon;
-out vec4 couleur;
-void main() {
-  vec2 pente = sqrt(dFdx(uv)*dFdx(uv) + dFdy(uv)*dFdy(uv));
-  vec2 distanceBord = min(uv, 1.-uv) / max(pente, vec2(1.e-6));
-  float encre = clamp(rayon + .5 - min(distanceBord.x, distanceBord.y), 0., 1.);
-  couleur = vec4(mix(fond, trait, encre), 1.);
-}`;
-const rgb = c => c.slice(4, -1).split(',').map(x => +x / 255);
+export function nappeFond(l) {
+  const premier = l[0];
+  if (!neutre(premier)) return null;
+  const q = nappes.get(premier);
+  if (q) return { nappe: q, dessus: l.slice(1) };
+  const fond = nappeFond(premier.e);
+  if (fond) for (let i = 1; i < l.length; i++) fond.dessus.push(l[i]);
+  return fond;
+}
 
-export function accelere(boite, force, retour) {
-  const toile = document.createElement('canvas');
-  toile.className = 'mt-gpu'; toile.setAttribute('aria-hidden', 'true');
-  const gl = toile.getContext('webgl2', { antialias: true, alpha: true, depth: false, failIfMajorPerformanceCaveat: !force });
-  if (!gl) return null;
-  const prog = gl.createProgram();
+const rgb = c => c.slice(4, -1).split(',').map(x => +x / 255);
+const composantes = 4 * 3;
+
+function programme(gl) {
+  const p = gl.createProgram();
+  if (!p) return null;
   for (const [type, source] of [[gl.VERTEX_SHADER, sommet], [gl.FRAGMENT_SHADER, fragment]]) {
     const shader = gl.createShader(type);
-    gl.shaderSource(shader, source); gl.compileShader(shader); gl.attachShader(prog, shader); gl.deleteShader(shader);
+    if (!shader) { gl.deleteProgram(p); return null; }
+    gl.shaderSource(shader, source); gl.compileShader(shader);
+    gl.attachShader(p, shader); gl.deleteShader(shader);
   }
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl.deleteProgram(prog); return null; }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { gl.deleteProgram(p); return null; }
+  return p;
+}
+
+function transfert(gl) {
+  // Capacité par puissances de deux. Un angle de révolution animé fait
+  // varier le nombre de facettes à presque chaque image.
+  let donnees = new Float32Array(0), precedente;
+  return q => {
+    if (q === precedente) return;
+    const taille = composantes * q.n;
+    if (donnees.length < taille) {
+      donnees = new Float32Array(composantes * 2 ** Math.ceil(Math.log2(q.n)));
+      gl.bufferData(gl.ARRAY_BUFFER, donnees.byteLength, gl.DYNAMIC_DRAW);
+    }
+    let j = 0;
+    for (const face of q.ordre) {
+      for (const i of face.f.i) {
+        const p = q.V[i];
+        donnees[j++] = p[0]; donnees[j++] = p[1]; donnees[j++] = p[2];
+      }
+    }
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, donnees, 0, taille);
+    precedente = q;
+  };
+}
+
+// La fenêtre rectangulaire de Rendu réserve des marges pour les légendes.
+// Les pixels hors fenêtre restent transparents, même après un recadrage.
+function fenetre(gl, r, W, H) {
+  gl.disable(gl.SCISSOR_TEST);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  if (!r.decoupe) return;
+  const [x,y,w,h] = r.decoupe;
+  const X = t => Math.round((t-r.x0)*W/r.w), Y = t => Math.round((t-r.y0)*H/r.h);
+  const gauche = X(x-1), bas = Y(y+h+1);
+  gl.enable(gl.SCISSOR_TEST);
+  gl.scissor(gauche, H-bas, X(x+w+1)-gauche, bas-Y(y-1));
+}
+
+export function accelere(boite, force, retour, avantImpression) {
+  const toile = document.createElement('canvas');
+  toile.className = 'mt-gpu'; toile.setAttribute('aria-hidden','true');
+  const gl = toile.getContext('webgl2', { antialias: true, alpha: true, depth: false, failIfMajorPerformanceCaveat: !force });
+  if (!gl) return null;
+  const prog = programme(gl), tampon = prog && gl.createBuffer();
+  if (!tampon) {
+    if (prog) gl.deleteProgram(prog);
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return null;
+  }
   gl.useProgram(prog);
-  const vue = gl.getUniformLocation(prog, 'vue'), trait = gl.getUniformLocation(prog, 'trait'), rayon = gl.getUniformLocation(prog, 'rayon');
-  const tampon = gl.createBuffer();
+  const u = {};
+  for (const champ of ['vue','projX','projY','regard','soleil','base','ombrage','trait','rayon']) {
+    u[champ] = gl.getUniformLocation(prog, champ);
+  }
   gl.bindBuffer(gl.ARRAY_BUFFER, tampon);
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     gl.enableVertexAttribArray(i);
-    gl.vertexAttribPointer(i, i === 2 ? 3 : 4, gl.FLOAT, false, 44, 16 * i);
+    gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 48, 12*i);
     gl.vertexAttribDivisor(i, 1);
   }
-  let donnees = new Float32Array(0);
-  const couleurs = new Map();
+  const charge = transfert(gl);
   toile.addEventListener('webglcontextlost', retour, { once: true });
+  globalThis.addEventListener?.('beforeprint', avantImpression);
   boite.insertBefore(toile, boite.querySelector('svg'));
   return {
     toile,
     dessine(q, r) {
-      if (gl.isContextLost()) return false;
-      const d = densite(r.w, r.h), W = Math.round(d * r.w), H = Math.round(d * r.h);
-      if (toile.width !== W || toile.height !== H) { toile.width = W; toile.height = H; gl.viewport(0, 0, W, H); }
-      if (donnees.length !== 11 * q.n) donnees = new Float32Array(11 * q.n);
-      if (couleurs.size > 1024) couleurs.clear();
-      let j = 0;
-      for (const { f, couleur } of q.faces) {
-        for (const i of f.i) { const p = q.sommets[i]; donnees[j++] = p[0]; donnees[j++] = p[1]; }
-        let c = couleurs.get(couleur);
-        if (!c) { c = rgb(couleur); couleurs.set(couleur, c); }
-        donnees.set(c, j); j += 3;
+      if (gl.isContextLost() || !(r.w > 0 && r.h > 0)) return false;
+      const d = densite(r.w,r.h);
+      const W = Math.max(1,Math.round(d*r.w)), H = Math.max(1,Math.round(d*r.h));
+      if (toile.width !== W || toile.height !== H) {
+        toile.width = W; toile.height = H;
+        if (gl.drawingBufferWidth !== W || gl.drawingBufferHeight !== H) return false;
+        gl.viewport(0,0,W,H);
       }
-      gl.bufferData(gl.ARRAY_BUFFER, donnees, gl.DYNAMIC_DRAW);
-      gl.uniform4f(vue, r.x0, r.y0, 2 / r.w, -2 / r.h);
-      gl.uniform3fv(trait, rgb(q.trait));
-      gl.uniform1f(rayon, q.largeur * d / 2);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, q.n);
+      charge(q);
+      gl.uniform4f(u.vue, r.x0, r.y0, 2/r.w, -2/r.h);
+      gl.uniform4fv(u.projX, q.projX); gl.uniform4fv(u.projY, q.projY);
+      gl.uniform3fv(u.regard,q.vue); gl.uniform3fv(u.soleil,q.soleil);
+      gl.uniform3fv(u.base,rgb(q.fond)); gl.uniform3fv(u.trait,rgb(q.trait));
+      gl.uniform1i(u.ombrage, q.ombrage ? 1 : 0);
+      gl.uniform1f(u.rayon, q.largeur*d/2);
+      fenetre(gl,r,W,H);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,q.n);
       return true;
     },
     detruit() {
-      toile.removeEventListener('webglcontextlost', retour);
+      globalThis.removeEventListener?.('beforeprint', avantImpression);
+      toile.removeEventListener('webglcontextlost',retour);
       gl.deleteBuffer(tampon); gl.deleteProgram(prog); toile.remove();
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     },

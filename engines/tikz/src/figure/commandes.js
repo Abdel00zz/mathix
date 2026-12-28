@@ -1,0 +1,164 @@
+import { poignee, orbite } from './gestes.js';
+import { compile } from '../expression.js';
+import { Env } from '../etat.js';
+import { html } from '../texte.js';
+import { h, borne } from './outils.js';
+
+/* ---------- commandes ---------- */
+export function construis(figure) {
+  figure.commandes.innerHTML = '';
+  figure.barre.innerHTML = '';
+  figure.lignes.innerHTML = '';
+  figure.buts.innerHTML = '';
+  figure.maj = [];
+  figure.bLecture = null;
+  const D = figure.D,
+    C = figure.o.commandes;
+  for (const a of D.affiche) {
+    const e = h('p', '', figure.lignes);
+    let der;
+    const env = new Env({ lisVar: (v, n) => figure.lire(n), alea: () => figure.alea() }, {}),
+      si = a.si && compile(a.si);
+    figure.maj.push(() => {
+      const vis = !si || !!si(figure.env);
+      if (e.hidden === vis) e.hidden = !vis;
+      if (!vis) return;
+      const t = figure.it.texte(a.t, env);
+      if (t !== der) {
+        der = t;
+        e.innerHTML = html(t);
+      }
+    });
+  }
+  if (C)
+    for (const c of D.reglages) {
+      if (c.t === 'curseur') {
+        const l = h('label', 'mt-curseur', figure.commandes),
+          min = compile(c.min)(figure.env),
+          max = compile(c.max)(figure.env),
+          pas = c.pas ? compile(c.pas)(figure.env) : (max - min) / 200;
+        h('span', 'mt-nom', l, html(c.nom));
+        const i = h('input', '', l),
+          v = h('output', '', l);
+        i.type = 'range';
+        i.min = 0;
+        i.max = Math.round((max - min) / pas);
+        i.step = 1;
+        i.setAttribute('aria-label', c.nom.replace(/[$\\{}]/g, ''));
+        const dec = Math.min(
+          4,
+          Math.max(
+            0,
+            Math.ceil(-Math.log10(pas) - 1e-9) +
+              (/[1-9]$/.test(String(+(pas * 10 ** Math.ceil(-Math.log10(pas))).toFixed(6))) &&
+              +(pas * 10 ** Math.ceil(-Math.log10(pas) - 1e-9)).toFixed(6) % 1
+                ? 1
+                : 0)
+          )
+        );
+        i.addEventListener('input', () => {
+          figure.arrete();
+          figure.V[c.n] = +(min + +i.value * pas).toFixed(10);
+          figure.manipule();
+          figure.emet('change', figure.variables);
+        });
+        figure.maj.push(() => {
+          const q = Math.round((figure.V[c.n] - min) / pas);
+          if (+i.value !== q) i.value = q;
+          i.style.setProperty('--q', borne((figure.V[c.n] - min) / (max - min || 1), 0, 1));
+          const t = `$${figure.it.nombre(figure.V[c.n], dec)}$`;
+          if (v._t !== t) {
+            v._t = t;
+            v.innerHTML = html(t);
+          }
+        });
+      } else if (c.t === 'bascule') {
+        const l = h('label', 'mt-bascule', figure.commandes),
+          i = h('input', '', l);
+        i.type = 'checkbox';
+        h('span', '', l, html(c.nom));
+        i.addEventListener('change', () => {
+          figure.V[c.n] = i.checked ? 1 : 0;
+          figure.marque();
+          figure.emet('change', figure.variables);
+        });
+        figure.maj.push(() => {
+          const q = !!figure.V[c.n];
+          if (i.checked !== q) i.checked = q;
+        });
+      } else if (c.t === 'choix') {
+        const g = h('div', 'mt-choix', figure.commandes);
+        g.setAttribute('role', 'group');
+        const B = c.noms.map((n, j) => {
+          const b = h('button', '', g, html(n));
+          b.type = 'button';
+          b.addEventListener('click', () => {
+            figure.V[c.n] = j + 1;
+            figure.marque();
+            figure.emet('change', figure.variables);
+          });
+          return b;
+        });
+        figure.maj.push(() => B.forEach((b, j) => b.setAttribute('aria-pressed', figure.V[c.n] === j + 1)));
+      } else {
+        const b = h('button', 'mt-bouton', figure.commandes, html(c.nom)),
+          a = c.a.map(([n, s]) => [n, compile(s)]);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          const L = a.map(([n, f]) => [n, f(figure.env)]);
+          for (const [n, x] of L) figure.V[n] = x;
+          for (const t of figure.traces) t.coupe = true;
+          figure.marque();
+          figure.emet('change', figure.variables);
+        });
+      }
+    }
+  if (C && figure.sim) {
+    const B = (c, t, f) => {
+      const b = h('button', 'mt-bouton ' + c, figure.barre, t);
+      b.type = 'button';
+      b.addEventListener('click', f);
+      return b;
+    };
+    figure.bLecture = B('mt-lecture', 'Lancer', () => {
+      figure.touchee = true;
+      figure.enMarche ? figure.pause() : figure.joue();
+    });
+    B('', 'Pas à pas', () => {
+      figure.pause();
+      figure.avance(0.05 * figure.D.vitesse);
+    });
+    B('', 'Recommencer', () => {
+      const m = figure.enMarche;
+      figure.pause();
+      figure.recommence();
+      if (m) figure.joue();
+    });
+  }
+  figure.missions = D.missions.map((m) => {
+    const l = h('li', '', figure.buts, html(m.t));
+    return { ...m, f: compile(m.c), l, ok: false };
+  });
+  /* poignées */
+  figure.r.mains.innerHTML = '';
+  for (const n in figure.P) poignee(figure, n);
+  figure.r.boite.classList.toggle('mt-orbite', !!D.rotation);
+  orbite(figure, D.rotation);
+}
+export function majBarre(figure) {
+  if (figure.bLecture) {
+    figure.bLecture.textContent = figure.enMarche ? 'Pause' : figure.sim && figure.sim.finie ? 'Relancer' : 'Lancer';
+  }
+}
+export function metsAJour(figure) {
+  if (figure.maj.length)
+    figure.ensemble(() => {
+      for (const f of figure.maj) f();
+    });
+  for (const m of figure.missions)
+    if (!m.ok && figure.touchee && m.f(figure.env)) {
+      m.ok = true;
+      m.l.classList.add('mt-fait');
+      figure.emet('mission', { texte: m.t, reste: figure.missions.filter((x) => !x.ok).length });
+    }
+}

@@ -11,7 +11,9 @@
 pub mod clarte;
 pub mod courbes;
 pub mod etiquettes;
+pub mod experience;
 pub mod geo;
+mod graphe;
 pub mod scene;
 mod tirages;
 
@@ -29,6 +31,8 @@ pub fn traite(q: &[f64]) -> Vec<f64> {
         Some(2) if q.len() >= 5 => courbes::en_nombres(&courbes::lisse(&geo::points(&q[3..]), q[1], q[2])),
         Some(3) => scene::lis(&q[1..]).map(|s| clarte::mesure(&s).en_nombres()).unwrap_or_default(),
         Some(4) => tirages::issues(&q[1..]).unwrap_or_default(),
+        Some(6) => experience::calcule(&q[1..]).unwrap_or_default(),
+        Some(5) => graphe::trace(&q[1..]).unwrap_or_default(),
         _ => Vec::new(),
     }
 }

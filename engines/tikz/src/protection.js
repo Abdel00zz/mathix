@@ -1,7 +1,7 @@
 /* Dernière passe en pixels après projection de la caméra. Le dessin, ses
    points, ses groupes et ses définitions restent strictement inchangés. */
 import { cles, traits } from './coeur.js';
-import { nappeSeule } from './gpu.js';
+import { nappeFond } from './gpu.js';
 
 function boite(e, i) {
   const a = (e.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), z = Math.abs(e.z ?? 1);
@@ -225,7 +225,9 @@ export function protege(s, { cadre, papier, mobile, memoire, fixes, dt = 1000/60
   });
   B.sort((a,b) => Number(!!E[a.i].mv) - Number(!!E[b.i].mv));
   const poses = [], suite = new Map(), noms = memoire && cles(E);
-  const segments = B.length && !nappeSeule(s.svg) ? obstacles(s.svg, papier) : [];
+  // Une nappe est un fond continu. Tester les traits dessinés par-dessus
+  // sans décomposer les facettes ni reconstruire leurs chemins SVG.
+  const segments = B.length ? obstacles(nappeFond(s.svg)?.dessus ?? s.svg, papier) : [];
   for (const b of B) {
     const e = E[b.i], { x, y } = b;
     const q = poses.find(p => !E[p.i].sortie && Math.abs(p.x-x) < 0.5 && Math.abs(p.y-y) < 0.5);

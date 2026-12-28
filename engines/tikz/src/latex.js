@@ -79,7 +79,26 @@ export function versLatex(code, valeurs = {}, points = {}, o = {}) {
   const dejaDefini = n => new RegExp(`\\\\(?:def|pgfmathsetmacro)\\s*\\{?\\\\${n}\\b`).test(c);
   const D = Object.entries(valeurs).filter(([n, v]) => typeof v === 'number' && isFinite(v) && new RegExp(`\\\\${n}(?![A-Za-z])`).test(c)).map(([n, v]) => { const s = String(+v.toFixed(5)); if (dejaDefini(n)) c = c.replace(new RegExp(`\\\\(?:def|pgfmathsetmacro)\\s*\\{?\\\\${n}\\}?\\s*\\{[^{}]*\\}\\s*`), ''); return `\\def\\${n}{${s}}`; });
   const P = Object.entries(points).map(([n, p]) => `\\coordinate (${n}) at (${+p[0].toFixed(4)}@u,${+p[1].toFixed(4)}@u);`);
-  const T = (o.traces || []).filter(t => t.p.length > 3).map(t => { const n = t.p.length / 2, k = Math.max(1, Math.ceil(n / 250)), q = []; for (let i = 0; i < n; i += k) q.push(`(${+t.p[2 * i].toFixed(3)},${+t.p[2 * i + 1].toFixed(3)})`); return t.points ? `\\foreach \\p in {${q.map(z => '{' + z.slice(1, -1) + '}').join(',')}} \\fill[${t.o}] (\\p) circle[radius=${rayon(.7)}pt];` : `\\draw[${t.o}] plot coordinates {${q.join(' ')}};`; }); 
+  const T = (o.traces || []).flatMap(t => {
+    const lignes = [], pas = 2 * Math.max(1, Math.ceil(t.p.length / 500));
+    const segment = [];
+    const termine = () => {
+      if (t.points && segment.length) {
+        const points = segment.map(z => '{' + z.slice(1, -1) + '}').join(',');
+        lignes.push(`\\foreach \\p in {${points}} \\fill[${t.o}] (\\p) circle[radius=${rayon(.7)}pt];`);
+      } else if (segment.length > 1) lignes.push(`\\draw[${t.o}] plot coordinates {${segment.join(' ')}};`);
+      segment.length = 0;
+    };
+    // Lire le tampon dans l’ordre et garder chaque extrémité, même après sous-échantillonnage.
+    const p = t.debut ? t.p.slice(t.debut).concat(t.p.slice(0, t.debut)) : t.p;
+    for (let i = 0; i < p.length; i += 2) {
+      if (!Number.isFinite(p[i] + p[i + 1])) { termine(); continue; }
+      if (i % pas && segment.length && Number.isFinite(p[i + 2])) continue;
+      segment.push(`(${+p[i].toFixed(3)},${+p[i + 1].toFixed(3)})`);
+    }
+    termine();
+    return lignes;
+  });
   const u = /(?:^|,)\s*[xy]\s*=/.test(opts) ? 'cm' : '', mains = Object.keys(points).map(n => `\\fill[blue] (${n}) circle[radius=${rayon(2)}pt];`), cadre = v ? [`\\clip (${v[0]}${u},${v[2]}${u}) rectangle (${v[1]}${u},${v[3]}${u});`] : [], tete = ['\\mathcode`\\.="013B % virgule décimale', ...cadre, ...D, ...P.map(q => q.replace(/@u/g, u)), ...T];
   const corps = seul ? (o.document && xy ? `$${nuCd}$` : nuCd) : `${cols.length ? cols.join('\n') + '\n' : ''}\\begin{tikzpicture}[>=Stealth,help lines/.style={gray!45,very thin},/pgf/number format/use comma${opts}]\n${tete.map(x => '  ' + x).join('\n')}\n${c.split('\n').map(x => '  ' + x).join('\n')}\n${mains.map(x => '  ' + x + '\n').join('')}\\end{tikzpicture}`;
   const gestes = ['trace', 'ecris', 'pousse', 'monte', 'pulse', 'cerne', 'vient', 'passe', 'flash', 'souligne', 'secoue', 'devient', 'suit', 'deforme', 'zoom'].filter(n => new RegExp(`[[,]\\s*${n}\\s*=`).test(c)).map(n => `${n}/.style={${!/^(?:trace|ecris|pousse|monte)$/.test(n) || (n === 'trace' && /trace\s*=\s*\{?[^,\]{}]*:/.test(c)) ? '' : 'opacity={min(1,#1)}'}}`);

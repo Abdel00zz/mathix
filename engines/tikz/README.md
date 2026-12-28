@@ -167,19 +167,87 @@ manquer un aller-retour entre deux échantillons, choisissez un pas plus court q
 la durée du phénomène. Le moteur limite à 16 les reprises d’un même pas en cas
 de rebonds très rapprochés.
 
+### Tirages et calculs reproductibles en 3.7
+
+La scène « Trier les paires » montre un tirage simultané de deux boules parmi six.
+Les quatre premières sont vertes. Pour vérifier les effectifs et simuler des répétitions,
+on peut appeler le même programme Rust depuis la page, le serveur natif ou Node.
+
+```js
+const r = await MT.simulerTirages({
+  n: 6, k: 2, mode: 'simultane', seuil: 4, essais: 10000, graine: 42
+});
+console.log(r.cardinal, r.favorables); // 15, [1, 8, 6]
+console.log(r.lieu, r.moteur, r.observes);
+```
+
+L’indice des colonnes est le nombre de succès. Les objets de numéro 1 à
+`seuil` sont des succès. Ici, la colonne 1 contient les huit paires mixtes.
+`favorables` donne les effectifs exacts sur `cardinal` issues équiprobables.
+`observes` donne les effectifs expérimentaux sur `essais` tirages.
+`etapes` contient au plus 32 relevés cumulés, le dernier étant `observes`.
+
+| Option | Valeurs |
+|---|---|
+| `n`, `k` | 1 à 32 objets, 1 à 8 choix. Sans remise, `k` ne dépasse pas `n`. |
+| `mode` | `remise` par défaut, `successif` pour des choix ordonnés sans remise ou `simultane` pour un groupe |
+| `seuil` | 0 à `n`, par défaut 1 |
+| `essais` | 1 à 250 000, par défaut 1 000 |
+| `graine` | entier non signé sur 32 bits, par défaut 1 |
+
+Le deuxième argument accepte `{ lieu, signal }`. En mode `auto`, sur HTTP(S),
+le lecteur essaie `POST /api/figure-engine` sur la même origine avec ces six
+paramètres JSON. La taille maximale du corps est de 1 024 octets. Le serveur
+natif exécute le calcul hors de la boucle asynchrone. Node utilise le module
+WebAssembly. En cas d’échec ou après trois secondes, le navigateur calcule
+localement. `local` évite l’appel réseau si le cœur est déjà chargé. `serveur`
+propage les erreurs HTTP. Le signal d’annulation interrompt l’attente réseau.
+Le calcul local est synchrone. Préparer les résultats avant la lecture.
+
+### Mise en page
+
+Les paragraphes centrés utilisent une répartition équilibrée des lignes.
+`\mbox{…}` garde un groupe ensemble et `\\[3pt]` ajoute de l’espace après une ligne.
+
+```tikz
+\node[text width=5.6cm,align=center,font={\fontsize{10pt}{14pt}\selectfont}]
+  at (0,0) {\textbf{Même couleur}\\[3pt]Les boules $1$ et $2$ sont vertes.};
+```
+
+Dans une animation de cours, réserver les phrases aux commentaires `% etape` et `% bilan`.
+Le lecteur les dispose sous la figure.
+
 ### Performances
 
 - `figure.temps.rendu` mesure le temps moyen lissé du calcul et de la mise à jour en millisecondes.
   `figure.temps.fps` estime la cadence des rendus en mouvement sur des fenêtres de 250 ms.
   La dernière mesure reste consultable à l'arrêt. Cette valeur ne mesure pas la présentation physique des images par l'écran.
 - `figure.temps.support` indique `svg` ou `webgl2`. Le mode automatique essaie WebGL 2
-  pour une nappe opaque isolée d'au moins 225 facettes à maillage visible, sans motif,
+  pour une nappe opaque dessinée en premier, d'au moins 225 facettes à maillage visible, sans motif,
   dégradé, découpe ni tirets. `gpu: false` impose le SVG. `gpu: true` autorise aussi
   les contextes WebGL 2 signalés lents par le navigateur. En cas d'échec ou de perte
   du contexte, la figure revient au SVG. Les étiquettes restent composées en HTML.
 - Les tracés SVG restent vectoriels. Les toiles des simulations et du GPU suivent la
   densité de l'écran, avec un plafond de 4×, 12 millions de pixels et 8 192 pixels par côté.
   Le moteur recale les lettres à l'arrêt et quand la densité de l'écran change.
+
+La nappe peut être suivie d’axes, de traits et de nœuds. Sa projection et son
+éclairage s’effectuent dans les nuanceurs pendant le mouvement. L’arrêt et
+l’impression utilisent la géométrie vectorielle. La perte du contexte WebGL
+laisse le dessin disponible en SVG.
+
+Une courbe cartésienne compatible est échantillonnée dans Rust en un seul appel.
+Les graphes non pris en charge et les discontinuités conservent le tracé adaptatif.
+Les modules `src/figure/horloge.js` et `lecture.js` partagent un seul appel
+`requestAnimationFrame` par figure pour la caméra, les gestes et la simulation.
+Les traînes de longueur imposée utilisent un tampon circulaire.
+
+Après `npm run build`, lancer `node scripts/bench-tikz.mjs` dans un environnement
+avec Chrome. Le paramètre facultatif est le dossier d’un autre moteur compilé.
+`TIKZ_GPU=1` autorise aussi les pilotes logiciels. Le rapport donne la médiane,
+le 95e centile du temps CPU de mise à jour avec mise en page, la cadence des
+callbacks et le pilote déclaré par Chrome. Il ne chronomètre pas le travail
+asynchrone du GPU.
 
 ## Animer
 

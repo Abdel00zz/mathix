@@ -1,0 +1,55 @@
+%! vue 0:10 -0.55:5.45
+%! etiquettes fixes
+%! description {Les couples de deux lettres différentes prises parmi quatre fusionnent par paires. Avec neuf boules distinctes, les six ordres de trois boules représentent une seule poignée.}
+
+% etape {Choisis deux lettres distinctes parmi $a,b,c,d$. Sans ordre, combien de paires donnent ces douze couples ?} : premiere=1 | bas=1 1.26s | .66s | exemple=1 1.12s | reste=1 1.23s | q=1 .3s | 1.4s
+% etape {Chaque paire apparaît deux fois, comme $(a,b)$ et $(b,a)$. On obtient six paires.} : q=0 .22s | p=1 .44s
+% etape {Trois tirages successifs sans remise donnent $9\times8\times7=504$ listes. Observe celles des trois boules entourées.} : premiere=0,p=0 .42s | boules=1 .6s | choix=1 .65s | listes=1 2.22s ~lineaire
+% etape {Au tirage simultané, ces listes deviennent une seule poignée. Par quel entier diviser $504$ ?} : tri=1 1.25s | fusion=1 1.42s | q=1 .3s | 1.4s
+% bilan {Chaque poignée correspond à $3!=6$ ordres possibles. On obtient donc $84$ poignées distinctes.} : q=0 .22s | fin=1 .44s
+
+% Chaque colonne regroupe deux ordres inverses. La première sert d’exemple.
+\foreach \i/\l/\m/\t in {0/a/b/\exemple,1/a/c/\reste,2/a/d/\reste,3/b/c/\reste,4/b/d/\reste,5/c/d/\reste}{
+  \begin{scope}[shift={({.95+1.62*\i},3)}]
+    \begin{scope}[shift={(0,{1.32*(1-\t)})},opacity={\premiere*(1-borne(4*\t-2))}]
+      \filldraw[fill=blue!6,draw=blue!43,rounded corners=4pt] (-.745,-.46) rectangle (.745,.46);
+      \node[blue,scale=.89] at (0,0) {$(\l,\m)$};
+    \end{scope}
+    \begin{scope}[shift={(0,{-1.32*(1-\t)})},opacity={(.45+.55*borne(3*\bas-.4*\i))*\premiere*(1-borne(4*\t-2))}]
+      \filldraw[fill=teal!6,draw=teal!48,rounded corners=4pt] (-.745,-.46) rectangle (.745,.46);
+      \node[teal,scale=.89] at (0,0) {$(\m,\l)$};
+    \end{scope}
+    \begin{scope}[opacity={borne(4*\t-3)*\premiere}]
+      \filldraw[fill=orange!7,draw=orange!58,rounded corners=4pt] (-.76,-.52) rectangle (.76,.52);
+      \node[orange,scale=.84] at (0,0) {$\{\l,\m\}$};
+    \end{scope}
+  \end{scope}
+}
+
+% Neuf boules distinctes. Les trois choisies restent en évidence.
+\begin{scope}[opacity=\boules]
+  \foreach \x/\couleur in {1/gray!65,2/blue,3/lime,4/brown!70,5/teal,6/violet!55,7/cyan!65,8/orange,9/pink}{
+    \fill[\couleur] (\x,4.67) circle (.317);
+    \fill[white!76!\couleur] ({\x-.105},4.785) circle (.06);
+  }
+\end{scope}
+\foreach \x/\couleur in {2/blue,5/teal,8/orange}{
+  \draw[\couleur,thick,trace=\choix] (\x,4.67) circle (.432);
+}
+% Les indices codent les positions de la boule bleue, de la verte et de l’orange.
+\foreach \i/\x/\y/\b/\v/\o in {0/1.78/3.2/-1/0/1,1/1.78/1.65/-1/1/0,2/5/3.2/0/-1/1,3/5/1.65/1/-1/0,4/8.22/3.2/0/1/-1,5/8.22/1.65/1/0/-1}{
+  \begin{scope}[shift={({va(\x,5,\fusion)},{va(\y,2.425,\fusion)})},opacity={borne(6*\listes-\i)}]
+    \filldraw[fill=gray!5,draw=gray!32,rounded corners=6pt,opacity={borne(6*\listes-\i)*(1-\fusion)}] (-1.32,-.54) rectangle (1.32,.54);
+    \foreach \k/\j/\couleur in {\b/-1/blue,\v/0/teal,\o/1/orange}{
+      \begin{scope}[shift={({.79*va(\k,\j,\tri)},{.35*\j*sin(180*\tri)})}]
+        \fill[\couleur] (0,0) circle (.317);
+        \fill[white!75!\couleur] (-.105,.115) circle (.06);
+      \end{scope}
+    }
+  \end{scope}
+}
+\draw[teal,line width=1pt,rounded corners=9pt,trace={borne(4*\fusion-3)}] (3.58,1.75) rectangle (6.42,3.1);
+
+\node[orange,scale=1.38,opacity=\q] at (5,.12) {$?$};
+\node[blue,scale=1.2,opacity=\p] at (5,.12) {$12\div2$};
+\node[blue,scale=1.2,opacity=\fin] at (5,.12) {$504\div6=84$};

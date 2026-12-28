@@ -689,6 +689,7 @@ pub fn render_express_preview(doc: &Value, path: &str, ctx: &XpStudioCtx, root_p
         stage: "",
         preview: true,
         indices: ctx.indices.clone(),
+        chapter_num: 0,
     };
     render_express_view(doc, &page)
 }

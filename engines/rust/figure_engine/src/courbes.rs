@@ -11,6 +11,7 @@ pub struct Courbe {
     pub arcs: Vec<[P; 3]>,
 }
 
+#[inline(always)]
 fn bez(a: P, s: &[P; 3], t: f64) -> P {
     let u = 1.0 - t;
     let k = [u * u * u, 3.0 * u * u * t, 3.0 * u * t * t, t * t * t];
@@ -74,6 +75,7 @@ fn arc(l: &[P], u: &[f64], t1: P, t2: P) -> [P; 3] {
 }
 
 /// Paramètre plus juste : un pas de Newton vers le point le plus proche de la courbe.
+#[inline(always)]
 fn affine(a: P, s: &[P; 3], p: P, t: f64) -> f64 {
     let d1 = [moins(s[0], a), moins(s[1], s[0]), moins(s[2], s[1])].map(|v| fois(v, 3.0));
     let d2 = [moins(d1[1], d1[0]), moins(d1[2], d1[1])].map(|v| fois(v, 2.0));
@@ -85,7 +87,7 @@ fn affine(a: P, s: &[P; 3], p: P, t: f64) -> f64 {
     if den.abs() < 1e-12 { t } else { (t - scal(e, q1) / den).clamp(0.0, 1.0) }
 }
 
-fn ajuste(l: &[P], t1: P, t2: P, tol: f64, prof: usize, r: &mut Vec<[P; 3]>) {
+fn ajuste(l: &[P], t1: P, t2: P, tol: f64, prof: usize, r: &mut Vec<[P; 3]>, travail: &mut [f64]) {
     let n = l.len();
     let (a, b) = (l[0], l[n - 1]);
     if n == 2 || prof == 0 {
@@ -93,27 +95,32 @@ fn ajuste(l: &[P], t1: P, t2: P, tol: f64, prof: usize, r: &mut Vec<[P; 3]>) {
         r.push([plus(a, fois(t1, d)), plus(b, fois(t2, d)), b]);
         return;
     }
-    let mut u = vec![0.0; n];
+    // Les deux sous-arcs sont calculés successivement. Un seul tableau
+    // de paramètres suffit pour toutes les subdivisions de la courbe.
+    let u = &mut travail[..n];
+    u[0] = 0.;
     for i in 1..n {
         u[i] = u[i - 1] + dist(l[i], l[i - 1]);
     }
     let total = u[n - 1].max(1e-12);
     u.iter_mut().for_each(|x| *x /= total);
     let mut pire = (0.0, n / 2);
+    let tol2 = tol * tol;
     for tour in 0..5 {
-        let s = arc(l, &u, t1, t2);
+        let s = arc(l, u, t1, t2);
         pire = (0.0, n / 2);
         for i in 1..n - 1 {
-            let e = dist(bez(a, &s, u[i]), l[i]);
+            let v = moins(bez(a, &s, u[i]), l[i]);
+            let e = scal(v, v);
             if e > pire.0 {
                 pire = (e, i);
             }
         }
-        if pire.0 <= tol {
+        if pire.0 <= tol2 {
             r.push(s);
             return;
         }
-        if pire.0 > 12.0 * tol || tour == 4 {
+        if pire.0 > 144.0 * tol2 || tour == 4 {
             break;
         }
         for i in 1..n - 1 {
@@ -123,8 +130,8 @@ fn ajuste(l: &[P], t1: P, t2: P, tol: f64, prof: usize, r: &mut Vec<[P; 3]>) {
     let i = pire.1.clamp(1, n - 2);
     let m = unite(moins(l[i + 1], l[i - 1]));
     let m = if m == [0.0, 0.0] { unite(moins(l[i], l[i - 1])) } else { m };
-    ajuste(&l[..=i], t1, fois(m, -1.0), tol, prof - 1, r);
-    ajuste(&l[i..], m, t2, tol, prof - 1, r);
+    ajuste(&l[..=i], t1, fois(m, -1.0), tol, prof - 1, r, travail);
+    ajuste(&l[i..], m, t2, tol, prof - 1, r, travail);
 }
 
 /// `tol` : écart permis, en pixels ; `coin` : angle, en degrés, à partir duquel un point est un coin.
@@ -145,6 +152,7 @@ pub fn lisse(l: &[P], tol: f64, coin: f64) -> Courbe {
     let c = coins(&p, coin.to_radians().cos());
     let tol = tol.max(1e-3);
     let mut arcs = Vec::new();
+    let mut travail = vec![0.; p.len()];
     for w in c.windows(2) {
         let m = &p[w[0]..=w[1]];
         let (mut t1, mut t2) = (tangente(m, 0, 1), tangente(m, m.len() - 1, -1));
@@ -153,7 +161,7 @@ pub fn lisse(l: &[P], tol: f64, coin: f64) -> Courbe {
             let t = unite(moins(p[1], p[p.len() - 2]));
             (t1, t2) = (t, fois(t, -1.0));
         }
-        ajuste(m, t1, t2, tol, 24, &mut arcs);
+        ajuste(m, t1, t2, tol, 24, &mut arcs, &mut travail);
     }
     Courbe { depart: p[0], arcs }
 }

@@ -1,6 +1,17 @@
 export type Theme = 'auto' | 'clair' | 'sombre';
 export const CLAIR: Readonly<Record<string, string>>;
 export type Point = [number, number];
+export interface ParametresTirage {
+  n: number; k: number; mode?: 'remise' | 'successif' | 'simultane';
+  seuil?: number; essais?: number; graine?: number;
+}
+export interface ResultatTirage extends Required<ParametresTirage> {
+  lieu: 'local' | 'serveur'; moteur: 'rust' | 'wasm';
+  cardinal: number; favorables: number[]; etapes: number[][]; observes: number[];
+}
+export function simulerTirages(options: ParametresTirage, execution?: {
+  lieu?: 'auto' | 'serveur' | 'local'; signal?: AbortSignal;
+}): Promise<ResultatTirage>;
 /** Un nombre règle une variable, un couple règle un point. */
 export type Valeurs = Record<string, number | Point>;
 export function denombre(n: number, k: number, options?: {

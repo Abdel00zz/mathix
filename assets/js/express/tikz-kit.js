@@ -114,10 +114,21 @@ function phrase(t, MT) {
   return [...s.childNodes];
 }
 
-/** Le moteur écrit ses formules avec le KaTeX de la page, les commandes du moteur math et les couleurs des figures. */
+const estSombre = () => {
+  if (typeof document === 'undefined') return false;
+  const t = document.documentElement?.dataset?.theme;
+  if (t === 'dark') return true;
+  if (t === 'light') return false;
+  return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
+};
+const teintesCharte = (MT, sombre = estSombre()) => (sombre
+  ? { ...MT.CLAIR, black: '#e8e8e6', white: '#15181b', blue: '#8fb4f0', orange: '#ff8f6c', red: '#f28b94', green: '#5cd19c', teal: '#6cc7bd' }
+  : { ...MT.CLAIR, black: '#222222', white: '#ffffff', blue: '#1c4688', orange: '#bd3a14', red: '#c32f3c', green: '#1f7a54', teal: '#1f706a' });
+
+/** Le moteur écrit ses formules avec le KaTeX de la page, les commandes du moteur math et les couleurs de la charte. */
 export const brancherFormules = (MT, tex) => MT.choisisKatex({
   renderToString(s) { const h = tex(developpe(moderniser(s))); if (h === null || h === undefined) throw new Error('KaTeX absent'); return h; },
-}, MT.CLAIR);
+}, teintesCharte(MT));
 
 /**
  * Monte la figure `code` dans `box` (.fig-box) ; `cible` (.xp-tikz) reçoit le dessin.
@@ -136,7 +147,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
   // Le dessin fixe sa hauteur : le cadre carré d'attente ne reste que si la fiche l'impose.
   if (!/aspect-ratio/.test(stage.getAttribute('style') || '')) stage.classList.add('stage--libre');
   const fig = new MT.Figure(cible, {
-    code, theme: 'clair', couleurs: MT.CLAIR, variables: { ...valeursEtape({ v: C.depart }), ...trouves() }, description: cible.getAttribute('aria-label') || undefined,
+    code, theme: 'auto', variables: { ...valeursEtape({ v: C.depart }), ...trouves() }, description: cible.getAttribute('aria-label') || undefined,
     // une étiquette trouve sa place une fois pour toutes les étapes : elle ne saute jamais
     etats: C.etape.length ? [C.depart, ...C.etape.map((e) => e.v)] : [],
     police: large < 260 ? 14 : innerWidth < 700 ? 15.5 : 17, hauteurMax: 640,
@@ -230,6 +241,14 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
     fig.sur('change', () => { if (cale || enRoute) return; aimanter(); if (bouge()) { touchee = true; box.classList.add('manipulee'); } }),
     fig.sur('rendu', lire),
   ];
+  if (typeof document !== 'undefined') {
+    const syncTheme = () => { brancherFormules(MT, tex); fig.theme('auto'); };
+    const mo = new MutationObserver(syncTheme);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    const mq = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
+    mq?.addEventListener?.('change', syncTheme);
+    finis.push(() => { mo.disconnect(); mq?.removeEventListener?.('change', syncTheme); });
+  }
 
   /* ---------- glisser sur la figure déplace un curseur ---------- */
   const zone = fig.r.boite;

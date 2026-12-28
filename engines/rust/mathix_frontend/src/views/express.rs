@@ -21,7 +21,7 @@ use crate::math_html::{french_spacing, prepare_tex, resolve_media_src, sanitize_
 
 /// Version de vendor/mathix-tikz : dans l'URL, pour qu'un navigateur ne garde jamais une ancienne
 /// réponse (/vendor/ est servi « immutable », y compris une erreur 404).
-pub(crate) const TIKZ_V: &str = "3.6.0";
+pub(crate) const TIKZ_V: &str = "3.7.0";
 
 pub(crate) fn tikz_url(root_prefix: &str) -> String {
     format!("{root_prefix}vendor/mathix-tikz/mathix-tikz.js?v={TIKZ_V}")
@@ -44,6 +44,8 @@ pub struct ExpressPage<'a> {
     pub preview: bool,
     /// Indices ouverts (`ExerciseState::open_hints`).
     pub indices: BTreeSet<String>,
+    /// Numéro du chapitre dans sa classe (0 : pas de numéro, ex. mise à niveau).
+    pub chapter_num: usize,
 }
 
 /// Ajoute `data-sync="{key}"` à la première balise d'un fragment (aperçu Studio).
@@ -1407,7 +1409,7 @@ fn is_express_label(s: &str) -> bool {
         || t == "مراجعة سريعة"
 }
 
-fn accueil_html(doc: &Value, f: &Figs) -> String {
+fn accueil_html(doc: &Value, f: &Figs, num: usize) -> String {
     let c = Ctx::plain();
     let h = &doc["header"];
     let a = &doc["accueil"];
@@ -1421,11 +1423,12 @@ fn accueil_html(doc: &Value, f: &Figs) -> String {
     let sub_ar = if is_express_label(sub_ar) { "" } else { sub_ar };
     let ar_line: Vec<&str> = [text_of(h, "titleAr").trim(), sub_ar].into_iter().filter(|s| !s.is_empty()).collect();
     let mut out = format!(
-        r#"<section class="chap vue" id="xp-accueil" data-k="" data-court="" data-sync="acc"><header class="une"><h1 tabindex="-1">{}</h1>{}{}</header>"#,
+        r#"<section class="chap vue" id="xp-accueil" data-k="" data-court="" data-sync="acc"><header class="une"><div class="une-t"><h1 tabindex="-1">{}</h1>{}{}</div>{}</header>"#,
         // « y a-t-il » reste sur une ligne.
         mk(&title.replace("-t-", "\u{2060}-\u{2060}t\u{2060}-\u{2060}"), &c),
         if sub.trim().is_empty() { String::new() } else { format!(r#"<p class="sous">{}</p>"#, mk(sub, &c)) },
-        ar_badge(&ar_line.join(" · "), "p", &c)
+        ar_badge(&ar_line.join(" · "), "p", &c),
+        if num == 0 { String::new() } else { format!(r#"<span class="une-n" aria-label="Chapitre {num}"><small aria-hidden="true">Chapitre</small><b aria-hidden="true">{num}</b></span>"#) }
     );
     // Introduction et image côte à côte : une photo en couleur (technologie, ciel, sport…)
     // ou, plus rarement, le portrait gris d'un savant (sans `photo`). L'image accompagne
@@ -1536,7 +1539,7 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
     let sections = doc["sections"].as_array().map(Vec::as_slice).unwrap_or_default();
     let title = text_of(&doc["header"], "title");
 
-    let mut body = accueil_html(doc, &f);
+    let mut body = accueil_html(doc, &f, page.chapter_num);
     let mut g = 0usize;
     let (mut app_num, mut applications, mut questions) = (0usize, 0usize, 0usize);
     for (i, s) in sections.iter().enumerate() {
@@ -1650,6 +1653,7 @@ mod tests {
             stage: "",
             preview: false,
             indices: BTreeSet::new(),
+            chapter_num: 0,
         }
     }
 

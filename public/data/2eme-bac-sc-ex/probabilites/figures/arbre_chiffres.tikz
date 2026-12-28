@@ -1,0 +1,44 @@
+%! vue 0:10 -0.55:5.45
+%! etiquettes fixes
+%! description {Les chiffres 3, 4 et 5 forment des nombres de deux chiffres distincts. Chaque dizaine ouvre deux chemins.}
+
+% etape {Forme un nombre de deux chiffres distincts avec $3$, $4$, $5$. Pourquoi exclure $33$ ?} : a=0,b=0 | a=1 .94s | b=1 .94s
+% etape {Fixe $3$ dans la première case. Quels chiffres peux-tu encore écrire dans la seconde ?} : a=0,b=0 .83s | arbre=1 1.3s | u=1 1.18s
+% etape {Change la dizaine. Combien de nombres peux-tu écrire au total ?} : v=1,w=1 ~cascade 1.65s | q=1 .3s | 1.4s
+% bilan {Compte deux branches pour chacune des trois dizaines. Chaque feuille donne un nombre différent.} : q=0 .22s | fin=1 .44s
+
+% Deux emplacements, puis une branche par choix de la dizaine.
+\begin{scope}[shift={(0,{-.83*(1-\arbre)})}]
+  \foreach \x/\couleur/\t in {4.36/blue/\a,5.64/teal/\b}{
+    \filldraw[draw=\couleur!62,fill=\couleur!5,rounded corners=5pt,line width=.85pt,draw opacity={1-borne(10*\t-4)*borne(10-10*\t)}] ({\x-.52},4.09) rectangle ({\x+.52},5.15);
+  }
+  \foreach \x/\t in {1.76/\a,5/\b,8.24/0}{
+    \draw[blue!60,line width=1pt,trace=\arbre] (5,4.02) .. controls (5,3.68) and (\x,3.95) .. (\x,3.36);
+    \filldraw[fill=blue!10,draw=blue!50,line width=.8pt,draw opacity={1-borne(12*\t)*borne(7-12*\t)}] (\x,2.94) circle (.42);
+  }
+  \node[blue,scale=1.08] at ({va(1.76,4.36,\a)},{va(2.94,4.62,\a)}) {$3$};
+  \node[blue,scale=1.08] at (8.24,2.94) {$5$};
+  \node[blue,scale=1.08] at ({va(5,5.64,\b)},{va(2.94,4.62,\b)}) {$4$};
+\end{scope}
+
+% Le premier chiffre conserve la couleur de sa case.
+\foreach \x/\n/\d/\t in {1.76/3/4/\u,5/4/3/\v,8.24/5/3/\w}{
+  \begin{scope}[shift={(\x,0)}]
+    \draw[teal!72,line width=.95pt,trace=\t] (0,2.52) .. controls (0,2.25) and (-.75,2.27) .. (-.75,1.89);
+    \begin{scope}[opacity={borne(4*\t-3)}]
+      \filldraw[fill=teal!5,draw=teal!38,rounded corners=4pt] (-1.35,1.05) rectangle (-.15,1.89);
+      \node at (-.75,1.47) {\textcolor{blue}{$\n$}\textcolor{teal}{$\d$}};
+    \end{scope}
+  \end{scope}
+}
+\foreach \x/\n/\d/\t in {1.76/3/5/\u,5/4/5/\v,8.24/5/4/\w}{
+  \begin{scope}[shift={(\x,0)}]
+    \draw[teal!72,line width=.95pt,trace=\t] (0,2.52) .. controls (0,2.25) and (.75,2.27) .. (.75,1.89);
+    \begin{scope}[opacity={borne(4*\t-3)}]
+      \filldraw[fill=teal!5,draw=teal!38,rounded corners=4pt] (.15,1.05) rectangle (1.35,1.89);
+      \node at (.75,1.47) {\textcolor{blue}{$\n$}\textcolor{teal}{$\d$}};
+    \end{scope}
+  \end{scope}
+}
+\node[orange,scale=1.38,opacity=\q] at (5,.12) {$?$};
+\node[blue,scale=1.2,opacity=\fin] at (5,.12) {$3\times2=6$};

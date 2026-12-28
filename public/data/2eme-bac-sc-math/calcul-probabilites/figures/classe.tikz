@@ -1,0 +1,43 @@
+%! vue 0:10 0:6
+%! etiquettes fixes
+%! description {Vingt-quatre élèves sont rangés par groupe. On conserve les garçons, on rétablit la classe entière puis on conserve les nouveaux.}
+
+% etape {En bleu, $14$ garçons. En vert, $10$ filles. Un point orange repère les nouveaux.} : nouveaux=0,groupe=0,filtre=0,q=0,r=0,s=0 | 1.4s | nouveaux=1 1.2s | .8s
+% etape {On choisit un élève au hasard. Parmi les garçons, quelle est la proportion de nouveaux ?} : groupe=1 1.4s | q=1 .27s | 1.45s
+% etape {Parmi les $14$ garçons, $11$ sont nouveaux. Ainsi $P_G(N)=\frac{11}{14}$.} : q=0 .18s | r=1 .38s | 1.15s
+% etape {Repartons de la classe entière. Parmi les nouveaux, quelle est la proportion de garçons ?} : r=0 .2s | groupe=0 1.2s | .65s | filtre=1 1.3s | q=1 .27s | 1.45s
+% bilan {On rapporte les mêmes $11$ garçons aux $11+8=19$ nouveaux. Ainsi $P_N(G)=\frac{11}{19}$.} : q=0 .18s | s=1 .38s | 1.15s
+
+% La classe reste organisée en deux colonnes. Un groupe isolé se recentre.
+\pgfmathsetmacro{\translation}{1.96*adoucit((\groupe-.35)/.65)}
+\pgfmathsetmacro{\montee}{.61*adoucit((\filtre-.15)/.85)}
+\pgfmathsetmacro{\filles}{1-adoucit(1.9*\groupe)}
+\pgfmathsetmacro{\anciens}{1-adoucit(1.65*\filtre)}
+
+\begin{scope}[shift={(\translation,{-\montee})}]
+  \shadedraw[top color=blue!3,bottom color=blue!8,draw=blue!50,rounded corners=9pt,line width=.82pt] (.27,{1.64+1.22*\filtre}) rectangle (5.81,5.64);
+  \begin{scope}[opacity=\filles]
+    \shadedraw[top color=teal!3,bottom color=teal!8,draw=teal!50,rounded corners=9pt,line width=.82pt] (6.18,{1.64+1.22*\filtre}) rectangle (9.73,5.64);
+    \eleves[couleur=teal,taille=.82]{(6.725,4.91)}{4}
+    \eleves[couleur=teal,taille=.82]{(6.725,3.64)}{4}
+    \foreach \i in {0,...,3}{
+      \filldraw[fill=orange,draw=white,line width=.6pt,opacity={\filles*etale(\nouveaux,\i+6,10)}] ({6.725+.82*\i},4.41) circle (.086) ({6.725+.82*\i},3.14) circle (.086);
+    }
+    \eleves[couleur=teal,taille=.82,opacity={\filles*\anciens}]{(7.545,2.2)}{2}
+    \draw[teal!36,opacity={\anciens*\filles*\nouveaux}] (6.49,2.79) -- (9.42,2.79);
+  \end{scope}
+  \eleves[couleur=blue,taille=.82]{(.99,4.91)}{6}
+  \eleves[couleur=blue,taille=.82]{(1.4,3.64)}{5}
+  \foreach \i in {0,...,5}{
+    \filldraw[fill=orange,draw=white,line width=.6pt,opacity={etale(\nouveaux,\i,10)}] ({.99+.82*\i},4.41) circle (.086);
+  }
+  \foreach \i in {0,...,4}{
+    \filldraw[fill=orange,draw=white,line width=.6pt,opacity={etale(\nouveaux,\i,10)}] ({1.4+.82*\i},3.14) circle (.086);
+  }
+  \eleves[couleur=blue,taille=.82,opacity=\anciens]{(2.22,2.2)}{3}
+  \draw[blue!36,opacity={\anciens*\nouveaux}] (.58,2.79) -- (5.5,2.79);
+  \draw[blue!85,line width=1.35pt,rounded corners=9pt,opacity={\groupe+\filtre}] (.27,{1.64+1.22*\filtre}) rectangle (5.81,5.64);
+\end{scope}
+\node[orange,scale=1.55,opacity=\q] at (5,.8) {$?$};
+\node[blue,scale=1.09,opacity=\r] at (5,.8) {$\dfrac{11}{14}$};
+\node[blue,scale=1.09,opacity=\s] at (5,.8) {$\dfrac{11}{19}$};

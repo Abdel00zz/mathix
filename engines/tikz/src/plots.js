@@ -1,0 +1,111 @@
+/* Tracés de chemins TikZ. Les marques, escaliers et cycles restent
+   attachés aux abscisses choisies par l'auteur. */
+import { ap, inv, metre } from './geometrie.js';
+import { compile } from './expression.js';
+import { coupe, nu, liste as decoupeListe } from './lecture.js';
+import { echantillonne } from './echantillons.js';
+import { coeurPret, lisse } from './coeur.js';
+import { graphe } from './graphe.js';
+
+function discret(n) {
+  return n.en || n.smooth || n['smooth cycle'] || n['sharp cycle'] || n['only marks']
+    || n.ycomb || n.ybar || n['const plot'] || (n.marque && n.marque !== 'none');
+}
+
+function abscisses(a, b, n) {
+  const X = new Array(n);
+  for (let i=0; i<n; i++) X[i] = a + ((b-a)*i)/(n-1);
+  return X;
+}
+
+// Le parcours en longueur n'est utile que pour un nœud positionné sur le tracé.
+function position(points) {
+  let m;
+  return t => {
+    m ??= metre(points());
+    return m.en(t * m.total).p;
+  };
+}
+
+export class Traces {
+  plot(o, env) {
+    const it = this.it, e = this.e, f = it.applique(o.o, e, env), n = f.n;
+    this.tracePlot(o, env, f, n);
+    this.e = { ...e, n: { ...e.n } };
+  }
+  tracePlot(o, env, f, n) {
+    const it = this.it, e = this.e;
+    let L, fine = false;
+    if (o.l) L = o.l.map(c => it.coord(c, e, env).p);
+    else {
+      const v = n.vari || 'x', w = env.enfant();
+      const point = x => {
+        w.v[v] = Math.abs(x) < 1e-12 ? 0 : x;
+        const p = it.coord(o.c, e, w).p;
+        return isFinite(p[0]) && isFinite(p[1]) && Math.abs(p[1]) < 1e5 ? p : null;
+      };
+      let X;
+      if (n.en) {
+        X = it.deplie(decoupeListe(it.subst(n.en, env)).l, env).map(z => typeof z === 'number' ? z : compile(z)(env));
+        it.compte(X.length);
+      } else {
+        const [a, b] = coupe(n.dom || '-5:5', ':').map(z => compile(nu(z))(env));
+        const N = Math.max(2, Math.min(4000, Math.round(n.ech_ || 25)));
+        it.compte(N);
+        // Sous vingt points, une ligne brisée peut être voulue.
+        fine = N >= 20 && !discret(n) && coeurPret();
+        if (fine) {
+          const r = graphe(o.c, e, env, v, N, a, b, it.k);
+          if (r) {
+            this.ajouteArcs(r, o.relie);
+            this.f = position(() => abscisses(a,b,N).map(point));
+            return;
+          }
+        }
+        X = abscisses(a, b, N);
+      }
+      const k = fine ? 1.5*it.k : it.k;
+      L = discret(n) ? X.map(point) : echantillonne(X, point, [k,k]);
+      it.compte(Math.max(0, L.length - X.length));
+    }
+    this.courbePoints(L, n, o.relie, fine);
+    const V = L.filter(Boolean);
+    if (n.marque && n.marque !== 'none') this.marquage = [V, n, f];
+    if (V.length) this.f = position(() => V);
+  }
+  /** Un morceau de courbe sans coupure, en arcs de Bézier. */
+  arcs(L, relie, coin) {
+    const k = this.it.k, r = lisse(L.map(p => [p[0] * k, p[1] * k]), coin);
+    if (!r) return false;
+    this.ajouteArcs(r, relie, L[0], L.at(-1));
+    return true;
+  }
+  ajouteArcs(r, relie, premier, dernier) {
+    const k = this.it.k, v = p => [p[0]/k, p[1]/k], debut = premier || v(r.p0);
+    if (relie && this.sp) this.seg({ p: debut }); else this.nouv(debut);
+    for (const z of r.g) this.seg({ c1: v(z.c1), c2: v(z.c2), p: v(z.p) });
+    if (dernier) this.sp.g.at(-1).p = this.cu = dernier;
+  }
+  courbePoints(L, n, relie, fine) {
+    if (n['only marks']) return;
+    const V = L.filter(Boolean);
+    if (n.ycomb || n.ybar) { V.forEach(p => { const q = ap(inv(this.e.m), p), b = ap(this.e.m, [q[0], 0]); this.nouv(b); this.seg({ p }); }); return; }
+    let deb = !relie;
+    if (n.smooth && !n['smooth cycle'] && V.length >= 12 && V.length === L.length && this.arcs(V, relie, 50)) return;
+    if (fine) {
+      const M = [[]]; for (const p of L) if (p) M.at(-1).push(p); else if (M.at(-1).length) M.push([]);
+      let r = relie; for (const m of M) { if (m.length < 2) continue; if (!this.arcs(m, r)) { if (r && this.sp) this.seg({ p: m[0] }); else this.nouv(m[0]); m.slice(1).forEach(p => this.seg({ p })); } r = false; }
+      return;
+    }
+    if ((n.smooth || n['smooth cycle']) && V.length > 2 && V.length === L.length) {
+      const cy = !!n['smooth cycle'], N = V.length, g = j => (cy ? V[(j + N) % N] : V[Math.max(0, Math.min(N - 1, j))]), u = (n.tension ?? 0.55) * 0.2775;
+      if (relie && this.sp) this.seg({ p: V[0] }); else this.nouv(V[0]);
+      for (let j = 0; j < (cy ? N : N - 1); j++) { const p = g(j - 1), q = g(j), r = g(j + 1), s = g(j + 2); this.seg({ c1: [q[0] + (r[0] - p[0]) * u, q[1] + (r[1] - p[1]) * u], c2: [r[0] - (s[0] - q[0]) * u, r[1] - (s[1] - q[1]) * u], p: r }); }
+      if (cy) this.sp.ferme = 1;
+      return;
+    }
+    let av = null;
+    for (const p of L) { if (!p) { deb = true; av = null; continue; } if (deb) { this.nouv(p); deb = false; } else { if (n['const plot'] && av) this.seg({ p: [p[0], av[1]] }); this.seg({ p }); } av = p; }
+    if (n['sharp cycle'] && this.sp) this.sp.ferme = 1;
+  }
+}

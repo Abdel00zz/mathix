@@ -20,7 +20,16 @@ export function tracesVisibles(svg) {
     for (const x of l || []) {
       const o = op * (x.a?.opacity ?? 1);
       if (o < 0.05) continue;
-      if (x.t === 'g') visite(x.e, o); else if (x.a?.d !== '') n++;
+      if (x.t === 'g') { visite(x.e, o); continue; }
+      const a = x.a || {};
+      if (a.d === '') continue;
+      // Un chemin peut porter fond et contour, avec deux fondus distincts.
+      if (x.t === 'path') {
+        const fond = a.fill !== 'none' ? a['fill-opacity'] ?? 1 : 0;
+        const trait = a.stroke && a.stroke !== 'none' ? a['stroke-opacity'] ?? 1 : 0;
+        if (o * Math.max(fond, trait) < 0.05) continue;
+      }
+      n++;
     }
   };
   visite(svg, 1);

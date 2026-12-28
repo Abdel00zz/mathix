@@ -1,0 +1,45 @@
+%! vue 0:10 0:6
+%! etiquettes fixes
+%! description {Deux bandes de même longueur comparent la part des faces orange sur six faces et parmi les trois faces paires.}
+
+% etape {Chaque face du dé équilibré occupe la même longueur. Repère le $2$ en orange.} : copie=0,monte=0 | haut=1 .7s
+% etape {Le résultat est pair. La part du $2$ change-t-elle ?} : monte=1 .95s | copie=1 .7s | filtre=1 .55s | repart=1,bas=1 ~cascade 1s | q=1 .3s | 1.4s
+% etape {Le $2$ passe de $1/6$ à $1/3$. Les événements sont dépendants.} : q=0 .2s | r=1 .5s | 1.15s
+% etape {Et si l’on cherche le $1$ ou le $2$ ? Compare les longueurs orange.} : r=0 .3s | ajout=1 .75s | q=1 .3s | 1.4s
+% bilan {La proportion reste identique. Les événements $\{1,2\}$ et $\{2,4,6\}$ sont indépendants.} : q=0 .2s | s=1 .5s | 1.15s
+
+% Les six faces et leurs six parts égales.
+\begin{scope}[shift={(0,{-1.535*(1-\monte)})}]
+\foreach \i in {1,3,4,5,6} {
+  \de[taille=1.06,couleur=blue]{({1.5*\i-.25},5.08)}{\i}
+}
+\de[taille=1.06,couleur=orange]{(2.75,5.08)}{2}
+\de[taille=1.06,couleur=orange,opacity=\ajout]{(1.25,5.08)}{1}
+\begin{scope}[opacity=\haut]
+  \fill[blue!20,rounded corners=2pt] (.5,4) rectangle (9.5,4.32);
+  \fill[orange,rounded corners=2pt] ({2-1.5*\ajout},4) rectangle (3.5,4.32);
+  \foreach \i in {1,...,5} {
+    \draw[white,line width=1.1pt] ({.5+1.5*\i},4) -- ({.5+1.5*\i},4.32);
+  }
+\end{scope}
+
+\end{scope}
+
+% La copie laisse partir les impairs puis redistribue l'unité par tiers.
+\pgfmathsetmacro{\niveau}{3.17-.23*\copie}
+\foreach \i in {1,3,5} {
+  \de[taille=1.06,couleur=blue,opacity={\copie*(1-\filtre)}]{({1.5*\i-.25},\niveau)}{\i}
+}
+\foreach \i/\couleur in {2/orange,4/teal,6/teal} {
+  \de[taille=1.06,couleur=\couleur,opacity=\copie]{({1.5*\i-.25-.75*\repart},\niveau)}{\i}
+}
+\begin{scope}[opacity=\bas]
+  \fill[teal!20,rounded corners=2pt] (.5,1.86) rectangle (9.5,2.18);
+  \fill[orange,rounded corners=2pt] (.5,1.86) rectangle (3.5,2.18);
+  \foreach \x in {3.5,6.5} {
+    \draw[white,line width=1.1pt] (\x,1.86) -- (\x,2.18);
+  }
+\end{scope}
+\node[orange,scale=1.55,opacity=\q] at (5,.84) {$?$};
+\node[blue,scale=1.09,opacity=\r] at (5,.84) {$\dfrac16\ne\dfrac13$};
+\node[blue,scale=1.09,opacity=\s] at (5,.84) {$\dfrac13=\dfrac13$};

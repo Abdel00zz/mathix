@@ -837,6 +837,18 @@ impl App {
             .iter()
             .filter_map(|f| Some((f["id"].as_str()?.to_string(), f["path"].as_str()?.to_string())))
             .collect();
+        let chapter_num = self
+            .get_doc(&self.class_manifest_path(&st.class_id))
+            .and_then(|c| {
+                let mut n = 0usize;
+                for ch in c["chapters"].as_array()? {
+                    if ch["pinned"].as_bool() == Some(true) { if ch["id"].as_str() == Some(st.chapter_id.as_str()) { return Some(0); } continue; }
+                    n += 1;
+                    if ch["id"].as_str() == Some(st.chapter_id.as_str()) { return Some(n); }
+                }
+                None
+            })
+            .unwrap_or(0);
         let page = crate::views::express::ExpressPage {
             class_id: &st.class_id,
             chapter_id: &st.chapter_id,
@@ -849,6 +861,7 @@ impl App {
             stage: a.mastery_stage,
             preview: false,
             indices: self.exo_state.open_hints.clone(),
+            chapter_num,
         };
         crate::views::express::render_express_view(doc, &page)
     }

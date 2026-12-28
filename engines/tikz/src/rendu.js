@@ -1,7 +1,9 @@
 /* Affichage SVG incrémental : seuls les éléments et attributs modifiés sont touchés.
    Une branche de scène identique (même objet) est sautée sans être parcourue. */
-import { accelere, densite, nappeSeule } from './gpu.js';
+import { accelere, densite, nappeFond } from './gpu.js';
 import { html, htmlTermes } from './texte.js';
+import { Jauge, format, memeFormat } from './typographie.js';
+export { oublieMesures } from './typographie.js';
 import { borne01 } from './animation.js';
 import { f2 } from './geometrie.js';
 const NS = 'http://www.w3.org/2000/svg';
@@ -32,11 +34,6 @@ function compare(parent, R, L) {
   for (let i = c; i < L.length; i++) { const q = monte(L[i]); R.push(q); parent.appendChild(q.el); }
 }
 
-/* Tailles de texte communes à toutes les figures de la page : une étiquette déjà vue n'est
-   plus jamais remesurée. Elles sont oubliées une fois quand les polices arrivent. */
-const MESURES = new Map(), ROUTES = new Map(), polices = new WeakSet();
-export const oublieMesures = pret => { if (pret && polices.has(pret)) return; if (pret) polices.add(pret); MESURES.clear(); ROUTES.clear(); };
-
 export class Rendu {
   constructor(hote, description) {
     const d = document;
@@ -49,31 +46,10 @@ export class Rendu {
     this.jauge = d.createElement('div'); this.jauge.className = 'mt-jauge'; this.jauge.setAttribute('aria-hidden', 'true');
     this.boite.append(this.svg, this.et, this.jauge); hote.appendChild(this.boite);
     this.R = []; this.D = new Map(); this.L = []; this.x0 = this.y0 = this.fx = this.fy = 0; this.d = 1;
-    this.mesure = this.mesure.bind(this);
+    this.typographie = new Jauge(this.jauge);
+    this.mesure = this.typographie.mesure;
   }
-  /** Taille d'un texte. Deux nombres de même longueur partagent la même mesure. */
-  mesure(tx, f) {
-    const cle = `${f.taille}|${f.gras ? 1 : 0}${f.ital ? 1 : 0}${f.sans ? 1 : 0}|${f.largeur || ''}|${tx.replace(/\d/g, '0')}`;
-    let m = f.sans ? null : MESURES.get(cle);
-    if (m) return m;
-    if (this.attend && !f.sans) { this.attend.set(cle, [tx, f]); return { w: f.taille * 0.5 * Math.min(12, tx.length), h: f.taille * 1.2 }; }
-    const s = document.createElement('span'); format(s, f); s.innerHTML = html(tx); this.jauge.appendChild(s);
-    m = { w: s.offsetWidth, h: s.offsetHeight }; this.jauge.removeChild(s);
-    if (MESURES.size > 4000) MESURES.clear();
-    if (!f.sans && (m.w || m.h)) MESURES.set(cle, m);
-    return m;
-  }
-  /** Mesure en une fois tous les textes que demande `tour`, un dessin à blanc : la page n'est
-      recalculée qu'une fois par figure, et non une fois par étiquette. */
-  prevoit(tour) {
-    const M = this.attend = new Map();
-    try { tour(); } catch (_) { /* le vrai dessin dira l'erreur */ } finally { this.attend = null; }
-    if (!M.size) return;
-    const S = [...M].map(([cle, [tx, f]]) => { const s = document.createElement('span'); format(s, f); s.innerHTML = html(tx); return [cle, s]; });
-    this.jauge.append(...S.map(x => x[1]));
-    for (const [cle, s] of S) { const m = { w: s.offsetWidth, h: s.offsetHeight }; if (m.w || m.h) MESURES.set(cle, m); }
-    this.jauge.replaceChildren();
-  }
+  prevoit(tour) { this.typographie.prevoit(tour); }
   cadre(x, y, w, h) {
     this.boite.style.width = w + 'px'; this.boite.style.height = h + 'px';
     this.svg.setAttribute('width', w); this.svg.setAttribute('height', h);
@@ -88,6 +64,7 @@ export class Rendu {
   }
   /** Le dessin reste dans sa vue ; les marges ajoutées autour ne servent qu'aux étiquettes. */
   fenetre(v) {
+    this.decoupe = v;
     if (!v) { this.fond.removeAttribute('clip-path'); return; }
     if (!this.volet) { const id = `mtv${++volets}`; this.volet = creeSvg('clipPath'); this.volet.id = id; this.volet.append(creeSvg('rect')); this.svg.insertBefore(this.volet, this.fond); }
     const [x, y, w, h] = v, r = this.volet.firstChild; for (const [n, z] of [['x', x - 1], ['y', y - 1], ['width', w + 2], ['height', h + 2]]) r.setAttribute(n, z);
@@ -117,18 +94,36 @@ export class Rendu {
   retourSVG() {
     if (!this.enGPU) return;
     compare(this.fond, this.R, this.enGPU);
+    if (this.dessus) { this.dessus.remove(); this.dessus = null; this.devant = null; }
     this.enGPU = null; this.fond.removeAttribute('visibility'); this.gpu.toile.hidden = true;
   }
+  /** Garder les traits devant la nappe, sous les points manipulables et le texte.
+      Le groupe SVG complet reste en réserve pour la pause et l'impression. */
+  afficheDessus(liste) {
+    if (!this.dessus) {
+      if (!liste.length) return;
+      this.dessus = creeSvg('g'); this.devant = [];
+      this.svg.insertBefore(this.dessus, this.mains);
+    }
+    const clip = this.fond.getAttribute('clip-path');
+    if (clip !== this.dessus.getAttribute('clip-path')) {
+      if (clip) this.dessus.setAttribute('clip-path', clip);
+      else this.dessus.removeAttribute('clip-path');
+    }
+    compare(this.dessus, this.devant, liste);
+  }
   afficheFond(svg) {
-    const nappe = this.enMouvement && this.acceleration !== false && !this.fond.hasAttribute('clip-path') && nappeSeule(svg);
-    if (nappe && this.gpu !== null) {
+    const plan = this.enMouvement && this.acceleration !== false && this.gpu !== null && nappeFond(svg);
+    if (plan) {
       try {
         if (!this.gpu) this.gpu = accelere(this.boite, this.acceleration === true, () => {
           this.retourSVG(); this.gpu?.detruit(); this.gpu = null;
-        });
-        if (this.gpu?.dessine(nappe, this)) {
+        }, () => this.retourSVG());
+        if (this.gpu?.dessine(plan.nappe, this)) {
           if (!this.enGPU) { this.gpu.toile.hidden = false; this.fond.setAttribute('visibility', 'hidden'); }
-          this.enGPU = svg; return;
+          this.enGPU = svg;
+          this.afficheDessus(plan.dessus);
+          return;
         }
       } catch {
         this.retourSVG(); this.gpu?.detruit(); this.gpu = null;
@@ -180,16 +175,9 @@ export class Rendu {
     this.replacer = false;
     while (L.length > E.length) this.et.removeChild(L.pop().el);
   }
-  /** Chemin de chaque terme commun, de l'ancienne formule à la nouvelle : mesuré une fois par paire de formules. */
-  routes(r, f) {
-    const cle = `${f.taille}|${f.gras ? 1 : 0}`; let C = ROUTES.get(r); if (!C) ROUTES.set(r, (C = new Map())); if (C.has(cle)) return C.get(cle);
-    const lit = T => { const s = document.createElement('span'); format(s, f); s.innerHTML = htmlTermes(T); this.jauge.appendChild(s); return s; }, a = lit(r.A), b = lit(r.B);
-    const centre = s => { const q = s.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, place = s => { const [x, y] = centre(s), M = {}; for (const e of s.querySelectorAll('[data-p]')) { const q = e.getBoundingClientRect(); M[e.dataset.p] = [q.left - x, q.top - y]; } return M; };
-    const pa = place(a), pb = place(b), R = r.P.map(([i, j, saute]) => ({ i, j, d: pa[i] && pb[j] ? [pa[i][0] - pb[j][0], pa[i][1] - pb[j][1]] : [0, 0], saute })); this.jauge.replaceChildren(); C.set(cle, R); return R;
-  }
   /* Les termes communs glissent (en passant au-dessus s'ils changent de côté) ; les autres se fondent. */
   glisse(E, { r, c, u }, f) {
-    const R = this.routes(r, f), M = new Map(R.map(q => [c ? q.j : q.i, q])), op = c ? borne01(1.6 * u - 0.6) : borne01(1 - 1.6 * u);
+    const R = this.typographie.routes(r, f), M = new Map(R.map(q => [c ? q.j : q.i, q])), op = c ? borne01(1.6 * u - 0.6) : borne01(1 - 1.6 * u);
     for (const e of E) {
       const q = M.get(+e.dataset.p); if (!q || !c) { e.style.opacity = q ? 0 : op; continue; }
       const h = q.saute ? Math.sin(Math.PI * u) * f.taille * 1.1 : 0; e.style.left = f2(q.d[0] * (1 - u)) + 'px'; e.style.top = f2(q.d[1] * (1 - u) - h) + 'px';
@@ -197,7 +185,7 @@ export class Rendu {
   }
   /** Toile pour les traces et les dessins libres, placée derrière la figure. */
   canevas(w, h) {
-    if (!this.toile) { this.toile = document.createElement('canvas'); this.toile.className = 'mt-toile'; this.boite.insertBefore(this.toile, this.svg); }
+    if (!this.toile) { this.toile = document.createElement('canvas'); this.toile.className = 'mt-toile'; this.boite.insertBefore(this.toile, this.gpu?.toile || this.svg); }
     // Conserver la densité native, avec un plafond mémoire pour les très grands écrans.
     const r = densite(w, h);
     const W = Math.max(1, Math.round(w * r)), H = Math.max(1, Math.round(h * r));
@@ -210,5 +198,3 @@ export class Rendu {
   }
 }
 const ARABE = /[\u0600-\u06ff]/;
-const format = (s, f) => { s.style.fontSize = f.taille + 'px'; s.style.fontWeight = f.gras ? '700' : ''; s.style.fontStyle = f.ital ? 'italic' : ''; s.style.fontFamily = f.sans ? 'inherit' : ''; s.style.width = f.largeur ? f.largeur + 'px' : ''; s.style.whiteSpace = f.largeur ? 'normal' : ''; s.style.textAlign = f.align || ''; };
-const memeFormat = (a, b) => a.taille === b.taille && a.gras === b.gras && a.ital === b.ital && a.sans === b.sans && a.largeur === b.largeur && a.align === b.align;

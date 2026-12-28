@@ -1,6 +1,6 @@
 # Atelier : figures animées, formules et schémas
 
-Ce guide accompagne **TikZ‑Dyna 3.6**. Il mène d’une question de cours à une figure animée lisible sur téléphone. Pour démarrer avec une projection commentée, voir la [partie 7](#7-rendre-une-figure-vivante). Pour tourner autour d’un solide, voir la [partie 10](#10-espace).
+Ce guide accompagne **TikZ‑Dyna 3.7**. Il mène d’une question de cours à une figure animée lisible sur téléphone. Pour démarrer avec une projection commentée, voir la [partie 7](#7-rendre-une-figure-vivante). Pour tourner autour d’un solide, voir la [partie 10](#10-espace).
 
 Mathix a deux écritures, et un seul moteur derrière elles :
 
@@ -346,6 +346,36 @@ tel quel. Une figure de chapitre est un fichier
 - `node[above] {$f$}` écrit une formule au-dessus d'un point ou d'un trait.
 
 ## 7. Rendre une figure vivante
+
+### Faire prévoir le résultat
+
+Dans une fiche, le commentaire `% etape` s’affiche sous la figure. Pour laisser
+chercher l’élève, faire apparaître un seul `?` après le mouvement. Dans le
+scénario, `| 1.4s` maintient la pose pendant 1,4 seconde. L’étape suivante
+efface la question avant de révéler le calcul.
+
+```tikz
+%! vue 0:6 0:3.6
+%! etiquettes fixes
+% etape {Trois rangées de deux boules. Combien de boules en tout ?} : u=0,q=0,r=0 | u=1 1.5s | q=1 .3s | 1.4s
+% bilan {On compte deux boules dans chacune des trois rangées.} : q=0 .2s | r=1 .45s
+\foreach \i in {0,1,2}{
+  \foreach \x in {2.6,3.4}{
+    \fill[teal,opacity={borne(3*\u-\i)}] (\x,{3-.68*\i}) circle (.24);
+  }
+}
+\node[orange,scale=1.4,opacity=\q] at (3,.65) {$?$};
+\node[blue,opacity=\r] at (3,.65) {$3\times 2=6$};
+```
+
+Regarder [le tri des quinze paires](../../public/data/2eme-bac-sc-ex/probabilites/figures/paires.tikz)
+et [les deux penalties](../../public/data/2eme-bac-sc-math/calcul-probabilites/figures/gardien.tikz).
+Dans le premier cas, changer le classement laisse le nombre de paires invariant.
+Dans le second, la nouvelle information réduit les issues possibles.
+L’[API des tirages](../../engines/tikz/README.md#tirages-et-calculs-reproductibles-en-37)
+permet de contrôler le dénombrement et de le comparer à une simulation.
+
+### Relier une figure à un curseur
 
 Les lignes `%!` commandent la figure. LaTeX les ignore : le code reste compilable.
 

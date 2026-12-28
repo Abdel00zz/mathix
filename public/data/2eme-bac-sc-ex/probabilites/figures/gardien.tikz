@@ -1,0 +1,75 @@
+%! vue 0:10 0:6
+%! etiquettes fixes
+%! description {Le gardien fait face à deux penalties. Dans une grille de 49 cases de même poids, 23 indiquent le second arrêt et 20 les deux arrêts.}
+
+% etape {Une colonne représente une chance sur sept. Quatre colonnes indiquent un arrêt au premier tir.} : tir=0,premier=0,second=0,reste=0,selection=0,q=0,r=0,s=0 | tir=1 .85s ~lineaire | premier=1 1.05s | .6s
+% etape {Au second tir, le gardien réussit dans $5$ cases par colonne bleue, une sinon. Quelle proportion ?} : tir=2 .85s ~lineaire | tir=3 .85s ~lineaire | second=1 1.45s ~lineaire | reste=1 .83s | q=1 .27s | 1.45s
+% etape {Les $4\times5$ cases bleues et les $3$ orange représentent les arrêts du second tir.} : q=0 .18s | r=1 .38s | 1.15s
+% etape {Le second tir est arrêté. Quelle est alors la probabilité du premier arrêt ?} : r=0 .2s | selection=1 1.6s | q=1 .27s | 1.45s
+% bilan {Parmi les $23$ arrêts du second tir, $20$ suivent un premier arrêt.} : q=0 .18s | s=1 .38s | 1.15s
+
+% Deux trajectoires de tir successives. Le gardien intercepte la balle dans les gants.
+\pgfmathsetmacro{\gauche}{adoucit(\tir)-adoucit(\tir-1)}
+\pgfmathsetmacro{\droite}{adoucit(\tir-2)}
+\pgfmathsetmacro{\vol}{\gauche+\droite}
+\pgfmathsetmacro{\cote}{\droite-\gauche}
+\pgfmathsetmacro{\ballon}{1-adoucit(5*(\tir-1))+adoucit(5*(\tir-1.8))}
+\pgfmathsetmacro{\main}{.54-.245*\vol}
+\pgfmathsetmacro{\hauteur}{.49+.475*\vol}
+\fill[teal!7,rounded corners=3pt] (.28,2.22) rectangle (4.45,3.01);
+\draw[teal!52,line width=.6pt] (.32,3.01) -- (4.41,3.01);
+\draw[gray!23,line width=.37pt] (.51,3.01) grid[step=.37] (4.21,5.23);
+\draw[gray!90,line width=2.25pt,rounded corners=3pt] (.51,3.01) -- (.51,5.23) -- (4.21,5.23) -- (4.21,3.01);
+\fill[teal!21] ({2.36+.79*\cote},2.93) ellipse ({.59-.23*\vol} and .086);
+\begin{scope}[shift={({2.36+.79*\cote},{3.79+.2*\vol})},rotate={-53*\cote}]
+  \draw[black,line width=3.8pt,line cap=round] (-.34,-.71) -- (-.26,-.39) -- (0,-.11) -- (.26,-.39) -- (.34,-.71);
+  \draw[blue,line width=3.65pt,line cap=round] ({-\main},\hauteur) -- (-.41,.4) -- (-.16,.2) -- (.16,.2) -- (.41,.4) -- (\main,\hauteur);
+  \fill[blue,rounded corners=2pt] (-.215,-.19) rectangle (.215,.29);
+  \fill[black] (0,.515) circle (.166);
+  \fill[orange] ({-\main},\hauteur) circle (.105) (\main,\hauteur) circle (.105);
+\end{scope}
+\begin{scope}[shift={({2.36+1.59*\cote},{2.4+2.19*\vol})},rotate={235*\cote},opacity=\ballon]
+  \shadedraw[top color=white,bottom color=gray!14,draw=black,line width=.8pt] (0,0) circle (.23);
+  \fill[black] (90:.097) -- (162:.097) -- (234:.097) -- (306:.097) -- (18:.097) -- cycle;
+  \foreach \a in {18,90,162,234,306}{
+    \draw[black,thin] (\a:.09) -- (\a:.214);
+    \fill[black] (\a:.172) -- ({\a-16}:.225) -- ({\a+16}:.225) -- cycle;
+  }
+\end{scope}
+
+% Les colonnes déterminent A et les lignes indiquent B dans chaque colonne.
+\pgfmathsetmacro{\fond}{1-adoucit(1.85*\selection)}
+\pgfmathsetmacro{\compact}{adoucit((\selection-.53)/.47)}
+\pgfmathsetmacro{\ligne}{adoucit((\selection-.18)/.47)}
+\newcommand{\colonne}[1]{
+  \filldraw[#1,rounded corners=3pt,line width=.5pt]
+    (-.295,-.295) rectangle (.295,.295)
+    (-.295,.37) rectangle (.295,.96)
+    (-.295,1.035) rectangle (.295,1.625)
+    (-.295,1.7) rectangle (.295,2.29)
+    (-.295,2.365) rectangle (.295,2.955)
+    (-.295,3.03) rectangle (.295,3.62)
+    (-.295,3.695) rectangle (.295,4.285);
+}
+\foreach \i in {0,...,6}{
+  \begin{scope}[shift={({5.42+.665*\i},1.005)}]
+    \colonne{draw=gray!29,fill=gray!5,opacity=\fond}
+    \ifnum\i<4 \colonne{draw=blue!48,fill=blue!13,opacity={\fond*etale(\premier,\i,4)}} \fi
+  \end{scope}
+}
+\foreach \i in {0,...,3}{
+  \foreach \j in {0,...,4}{
+    \pgfmathsetmacro{\x}{5.42+.665*\i+.37*\compact}
+    \pgfmathsetmacro{\y}{4.995-.665*\j-.665*\ligne}
+    \shade[top color=blue!76,bottom color=blue,rounded corners=3pt,opacity={etale(\second,\i+4*\j,20)}] ({\x-.295},{\y-.295}) rectangle ({\x+.295},{\y+.295});
+  }
+}
+\foreach \i in {0,1,2}{
+  \pgfmathsetmacro{\x}{va(8.08+.665*\i,8.81,\compact)}
+  \pgfmathsetmacro{\y}{4.995-.665*(2+\i)*\ligne}
+  \shadedraw[draw=orange!90!black,top color=orange!72,bottom color=orange,rounded corners=3pt,line width=.48pt,opacity={etale(\reste,\i,3)}] ({\x-.295},{\y-.295}) rectangle ({\x+.295},{\y+.295});
+}
+\draw[blue,rounded corners=5pt,line width=1.15pt,opacity=\compact] (5.32,1.2) rectangle (8.25,4.8);
+\node[orange,scale=1.55,opacity=\q] at (2.36,1.16) {$?$};
+\node[blue,scale=1.17,opacity=\r] at (2.36,1.16) {$\dfrac{23}{49}$};
+\node[blue,scale=1.17,opacity=\s] at (2.36,1.16) {$\dfrac{20}{23}$};

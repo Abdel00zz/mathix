@@ -48,6 +48,27 @@ test('HTTP élève, administration, ressources, API et cache', async (t) => {
     }));
     base = `http://127.0.0.1:${server.address().port}`;
   }
+  // Les deux serveurs locaux doivent produire le même tirage que le lecteur hors ligne.
+  if (!process.env.MATHIX_TEST_BASE_URL) {
+    const { brancherCoeur } = await import('../engines/tikz/src/coeur.js');
+    const { calculLocal } = await import('../engines/tikz/src/statistiques.js');
+    const wasm = readFileSync('engines/figure_engine.wasm');
+    brancherCoeur(new WebAssembly.Instance(new WebAssembly.Module(wasm)).exports);
+    const simule = (p) => fetch(base + '/api/figure-engine', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p),
+    });
+    const urne = { n: 6, k: 2, seuil: 4, mode: 'simultane', essais: 10007, graine: 42 };
+    for (const mode of ['simultane', 'remise', 'successif']) {
+      const p = { ...urne, mode };
+      const res = await simule(p);
+      assert.equal(res.status, 200);
+      assert.deepEqual(await res.json(), { ...calculLocal(p), moteur: process.env.MATHIX_TEST_RUST ? 'rust' : 'wasm' });
+    }
+    for (const invalide of [{ k: 7 }, { mode: 'test' }, { essais: 250001 }, { autre: true }]) {
+      assert.equal((await simule({ ...urne, ...invalide })).status, 400);
+    }
+    assert.equal((await simule({ ...urne, mode: 'x'.repeat(1100) })).status, 413);
+  }
   for (const name of ['package.json', '.env.example', 'server/server.mjs', 'api/_auth.js', 'engines/rust/Cargo.toml']) {
     const response = await fetch(`${base}/${name}`, { method: 'HEAD' });
     assert.ok([403, 404].includes(response.status), name);

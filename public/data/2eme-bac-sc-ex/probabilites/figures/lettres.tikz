@@ -1,0 +1,35 @@
+%! vue 0:10 -0.55:5.45
+%! etiquettes fixes
+%! description {Les lettres A à E servent à écrire des codes de trois lettres. On peut copier la même lettre deux fois, mais on ne peut retirer qu’une fois chaque carte.}
+
+% etape {On peut recopier la même carte deux fois. Combien de codes de trois lettres ?} : a=0,b=0,c=0,copie=1 | a=1 .95s | b=1 1.22s | c=1 .95s | q=1 .3s | 1.4s
+% etape {Toujours cinq choix, même après avoir écrit $B$. On obtient $125$ codes.} : q=0 .22s | p=1 .44s
+% etape {Recommence en retirant chaque carte choisie. Pourquoi le code $BBD$ est-il devenu impossible ?} : p=0,copie=0 .38s | d=1 .98s | e=1 .98s | f=1 .98s
+% etape {Combien de cartes restent disponibles juste avant de remplir chaque case ?} : q=1 .3s | 1.4s
+% bilan {Sans remise, le stock diminue. Les $5$, puis $4$, puis $3$ choix donnent $60$ codes.} : q=0 .22s | fin=1 .44s
+
+% Emplacements vides du stock et du code.
+\foreach \x in {1.2,3.1,5,6.9,8.8}{
+  \filldraw[fill=gray!3,draw=gray!38,dashed,rounded corners=5pt] ({\x-.65},3.58) rectangle ({\x+.65},4.99);
+}
+\foreach \x/\t/\u in {3.1/\d/\a,5/\e/\b,6.9/\f/\c}{
+  \filldraw[fill=teal!4,draw=teal!52,rounded corners=5pt,line width=.9pt,opacity={1-\t},draw opacity={1-borne(12*\u)*borne(8-8*\u)}] ({\x-.72},1.1) rectangle ({\x+.72},2.65);
+}
+\foreach \x/\lettre/\t in {1.2/A/0,3.1/B/\d,5/C/\e,6.9/D/\f,8.8/E/0}{
+  \begin{scope}[shift={(\x,{va(4.285,1.875,\t)})}]
+    \filldraw[fill=blue!8,draw=blue!52,rounded corners=5pt,line width=.8pt] (-.65,-.705) rectangle (.65,.705);
+    \fill[blue!52] (-.42,.45) circle (.055);
+    \fill[blue!52] (.42,-.45) circle (.055);
+    \node[blue,scale=1.12] at (0,0) {$\mathrm{\lettre}$};
+  \end{scope}
+}
+% Une copie se détache de l’original. La trajectoire du second B s’incurve avant de descendre.
+\foreach \x/\y/\lettre/\t/\retard in {3.1/3.1/B/\a/0,3.1/5/B/\b/.82,6.9/6.9/D/\c/0}{
+  \begin{scope}[opacity={borne(4*\t)*\copie}]
+    \fill[teal!11,rounded corners=4pt,opacity={borne(3*\t-2)*\copie}] ({\y-.65},1.17) rectangle ({\y+.65},2.58);
+    \node[teal,scale=1.12] at ({va(\x,\y,borne(1.45*\t))},{va(3.16,1.875,borne((1+\retard)*\t-\retard))}) {$\mathrm{\lettre}$};
+  \end{scope}
+}
+\node[orange,scale=1.38,opacity=\q] at (5,.12) {$?$};
+\node[blue,scale=1.2,opacity=\p] at (5,.12) {$5^3$};
+\node[blue,scale=1.2,opacity=\fin] at (5,.12) {$5\times4\times3$};

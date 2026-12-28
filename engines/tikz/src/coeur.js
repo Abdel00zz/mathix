@@ -30,6 +30,7 @@ export function chargerCoeur(source) {
 /** Le cœur renvoie le cardinal puis les k numéros de chaque issue retenue.
     Un ancien cœur sans l'opération 4 laisse le relais au moteur local. */
 export function tiragesRust(parametres) { return demande([4, ...parametres]); }
+export function experienceRust(parametres) { return demande([6, ...parametres]); }
 
 /* ---------- courbes ---------- */
 const TOL = 0.12, COIN = 24; /* pixels ; degrés */
@@ -37,7 +38,16 @@ const TOL = 0.12, COIN = 24; /* pixels ; degrés */
 export function lisse(L, coin = COIN) {
   if (!E || L.length < 4) return null;
   const T = [2, TOL, coin]; for (const p of L) T.push(p[0], p[1]);
-  const r = demande(T); if (!r || r.length < 8) return null;
+  return decodeCourbe(demande(T));
+}
+
+/** Calcul et ajustement des graphes en un seul passage vers le cœur. */
+export function grapheRust(n, a, b, k, matrice, code) {
+  return decodeCourbe(demande([5, n, a, b, k, ...matrice, ...code]));
+}
+
+function decodeCourbe(r) {
+  if (!r || r.length < 8 || r.length % 6 !== 2) return null;
   const G = []; for (let i = 2; i + 5 < r.length; i += 6) G.push({ c1: [r[i], r[i + 1]], c2: [r[i + 2], r[i + 3]], p: [r[i + 4], r[i + 5]] });
   return { p0: [r[0], r[1]], g: G };
 }

@@ -9,6 +9,11 @@
 .mt-toile{position:absolute;left:0;top:0;pointer-events:none}
 .mt-etiquettes{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
 .mt-etiquettes>span,.mt-jauge>span{position:absolute;left:0;top:0;white-space:nowrap;line-height:1.15;font-family:KaTeX_Main,"CMU Serif","Latin Modern Roman",Amiri,serif;unicode-bidi:plaintext;transform-origin:center}
+/* Mêmes règles à la mesure et à l'écran. Un fragment mathématique insécable
+   agrandit la boîte au lieu de dépasser du cadre tracé autour du nœud. */
+.mt-figure .mt-paragraphe{white-space:normal;line-height:1.34;min-width:min-content;overflow-wrap:anywhere;text-wrap:pretty}
+.mt-figure .mt-paragraphe.mt-centre{text-wrap:balance}
+.mt-paragraphe .katex{overflow-wrap:normal;text-wrap-style:auto}
 .mt-nom .katex{-webkit-text-stroke:.012em currentColor}
 .mt-pastille{stroke:var(--mt-lisere,#fff);stroke-width:1.8;paint-order:stroke fill}
 .mt-jauge{position:absolute;visibility:hidden;left:0;top:0;width:4000px;height:0;overflow:visible;contain:layout style size}

@@ -1,0 +1,36 @@
+%! vue 0:10 0:6
+%! etiquettes fixes
+%! description {Six faces de dé occupent des longueurs différentes. Les faces paires se rassemblent. Le ruban se partage ensuite en six parts égales.}
+
+% etape {Le ruban unité se partage en $1$, $2$, $1$, $2$, $1$ et $3$ dixièmes.} : ecart=0,tri=0,mesure=0,egal=0,q=0,r=0,s=0 | mesure=1 .8s | .65s
+% etape {Les faces paires se regroupent sans changer de longueur. Quelle part du ruban occupent-elles ?} : ecart=1 .68s | tri=1 1.2s | ecart=0 .68s | q=1 .27s | 1.45s
+% etape {Les faces $2$, $4$ et $6$ occupent $2+2+3=7$ dixièmes. Donc $P(\text{pair})=0{,}7$.} : q=0 .18s | r=1 .38s | 1.2s
+% etape {Le dé est maintenant équilibré. La probabilité d’obtenir un nombre pair reste-t-elle la même ?} : r=0 .22s | egal=1 1.65s | q=1 .27s | 1.45s
+% bilan {Chaque face occupe un sixième. Les trois faces paires représentent désormais $\frac36=\frac12$ du ruban.} : q=0 .18s | s=1 .38s | 1.15s
+
+% La règle reste immobile pendant la permutation. Son unité ne change jamais.
+\draw[gray!70,line width=.7pt,trace=\mesure] (.5,1.97) -- (9.5,1.97);
+\foreach \i in {0,...,10}{
+  \draw[gray!75,line width=.72pt,opacity={\mesure*(1-\egal)}] ({.5+.9*\i},1.97) -- ++(0,-.17);
+}
+\foreach \i in {0,...,6}{
+  \draw[gray!75,line width=.72pt,opacity=\egal] ({.5+1.5*\i},1.97) -- ++(0,-.17);
+}
+
+% Face, extrémité gauche initiale, largeur, extrémité après tri (en dixièmes),
+% rang après tri, couloir vertical, couleur.
+\foreach \face/\debut/\longueur/\fin/\rang/\voie/\teinte in {
+  1/0/1/7/3/1/gray,2/1/2/0/0/-1/blue,3/3/1/8/4/1/gray,
+  4/4/2/2/1/-1/blue,5/6/1/9/5/1/gray,6/7/3/4/2/-1/blue}{
+  \pgfmathsetmacro{\largeur}{va(.9*\longueur,1.5,\egal)}
+  \pgfmathsetmacro{\x}{.5+va(.9*va(\debut,\fin,\tri),1.5*\rang,\egal)}
+  \begin{scope}[shift={(\x,{3.59+.84*\ecart*\voie})}]
+    \shadedraw[top color=\teinte!9,bottom color=\teinte!22,draw=\teinte!62,line width=.67pt,rounded corners=2pt] (.016,-.6) rectangle ({\largeur-.016},.6);
+    \de[couleur=\teinte,taille={.65+.15*\egal}]{({.5*\largeur},.02)}{\face}
+  \end{scope}
+}
+\pgfmathsetmacro{\bord}{6.8-1.8*\egal}
+\draw[blue,line width=1.55pt,rounded corners=2pt,opacity={\tri*(1-\ecart)}] (.5,2.72) -- (.5,2.48) -- (\bord,2.48) -- (\bord,2.72);
+\node[orange,scale=1.55,opacity=\q] at (5,.91) {$?$};
+\node[blue,scale=1.43,opacity=\r] at (5,.91) {$0{,}7$};
+\node[blue,scale=1.16,opacity=\s] at (5,.91) {$\dfrac36$};

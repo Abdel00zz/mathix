@@ -1,0 +1,48 @@
+%! vue 0:10 0:6
+%! etiquettes fixes
+%! description {Trois poids égaux se rapprochent du pivot puis reprennent leurs positions en 0, 1 et 2. Les aires des deux carrés suivent les écarts au carré.}
+
+% etape {Les valeurs $0$, $1$, $2$ sont équiprobables. Où placer le pivot pour équilibrer les poids ?} : distance=2 | pose=1 1.1s
+% etape {Les poids extérieurs se compensent. Le poids central est juste au-dessus du support.} : appui=1 .97s
+% etape {Chaque carré a pour côté la distance au pivot. Comment évoluent les aires ?} : carres=1 .7s | distance=1.12 1.65s | .55s
+% etape {Retour aux positions initiales. Quelle est la moyenne des trois écarts au carré ?} : distance=2 1.55s | q=1 .3s | 1.4s
+% bilan {Le pivot indique la moyenne. La variance mesure la moyenne des trois aires, dont une nulle.} : q=0 .2s | r=1 .55s | 1.15s
+
+\begin{scope}[shift={(0,{.167+.63*(1-\appui)})}]
+% Chaque unité mesure 2 cm sur la règle. Les carrés gardent cette même échelle.
+\foreach \s in {-1,1} {
+  \pgfmathsetmacro{\x}{5+\s*\distance}
+  \begin{scope}[opacity=\carres]
+    \filldraw[fill=orange!14,draw=orange!74,line width=.7pt] (5,3.7) rectangle (\x,{3.7+\distance});
+    \draw[orange,line width=1.3pt] (5,3.7) -- (\x,3.7);
+    \draw[orange!74,dashed,thin] (\x,3.7) -- (\x,3.39);
+  \end{scope}
+}
+\draw[teal,line width=.9pt,dashed,opacity=\carres] (5,3.4) -- (5,{3.7+\distance});
+\begin{scope}[opacity=\appui]
+\fill[gray!12] (5,1.27) ellipse (1.28 and .11);
+\fill[teal,rounded corners=1pt] (5,2.26) -- (4.24,1.26) -- (5.76,1.26) -- cycle;
+\draw[teal!62!black,line width=1.2pt] (4.24,1.26) -- (5.76,1.26);
+\end{scope}
+\fill[black,rounded corners=2pt] (.58,2.14) rectangle (9.42,2.34);
+\foreach \i in {1,...,9} {
+  \draw[white!75,line width=.65pt] (\i,2.14) -- (\i,2.235);
+}
+\foreach \x/\n in {3/0,7/2} {
+  \draw[black,thick] (\x,2.15) -- (\x,2.02);
+  \node at (\x,1.625) {$\n$};
+}
+\node[white,opacity=\appui] at (5,1.625) {$1$};
+
+% Les trois masses ont exactement la même silhouette.
+\foreach \s/\c in {-1/orange,0/teal,1/orange} {
+  \begin{scope}[shift={({5+\s*\distance},{2.34+.45*(1-\pose)})}]
+    \draw[\c,line width=1.7pt] (0,.753) circle (.183);
+    \shadedraw[top color=\c!72,bottom color=\c,draw=\c,line width=.7pt,rounded corners=2.4pt]
+      (-.456,0) -- (-.32,.701) -- (.32,.701) -- (.456,0) -- cycle;
+    \draw[white,line width=.8pt,opacity=.7] (-.312,.135) -- (-.231,.552);
+  \end{scope}
+}
+\end{scope}
+\node[orange,scale=1.55,opacity=\q] at (5,.745) {$?$};
+\node[blue,scale=1.09,opacity=\r] at (5,.745) {$E=1,\qquad V=\dfrac23$};

@@ -13,6 +13,7 @@
 
 pub mod auth;
 pub mod engine;
+mod figures;
 pub mod http_static;
 pub mod media;
 mod replay;
@@ -86,6 +87,7 @@ pub fn build_router(state: Arc<BackendState>) -> Router {
         .route("/api/engine", post(handle_engine))
         .route("/api/json-engine", post(handle_json_engine))
         .route("/api/math-engine", post(handle_math_engine))
+        .route("/api/figure-engine", post(figures::simule).layer(DefaultBodyLimit::max(1024)))
         .fallback(handle_fallback)
         .layer(DefaultBodyLimit::max(MAX_BODY_BYTES + 64 * 1024))
         .with_state(state)
@@ -170,6 +172,7 @@ async fn handle_health(
             "engines".into(),
             json!({
                 "math": math_engine::VERSION,
+                "figure": figure_engine::VERSION,
                 "json": json_engine::VERSION,
                 "app": "mathix_frontend 1.0.0 (native-rust-backend)",
             }),

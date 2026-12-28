@@ -3,8 +3,8 @@
    cachées, le contour apparent, la section par un plan et le patron s'en déduisent. */
 import { compile, ErreurTikz, DEG } from './expression.js';
 import { options, coupe, nu } from './lecture.js';
-import { ap, a2, f2 } from './geometrie.js';
-import { noteNappe } from './gpu.js';
+import { ap } from './geometrie.js';
+import { peintNappe } from './nappe.js';
 import { STYLE } from './etat.js';
 
 const add = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
@@ -194,36 +194,13 @@ class Solide {
     if (cache.length) this.peint(cache.map(L => this.ligne(L)), { ...s, trait: c, fond: null, tir: [2.4, 2] }); if (vu.length) this.peint(vu.map(L => this.ligne(L)), { ...s, trait: c, fond: null, cap: 'round', join: 'round' });
     const N = this.O['nom coupe']; if (typeof N === 'string') P.forEach((p, i) => this.nomme(N + (i + 1), p));
   }
-  /** Une projection par sommet partagé et un seul chemin SVG par facette.
-      L'export garde les coordonnées en cm et le même ordre de profondeur. */
-  peintNappe(M, traits) {
-    const it = this.it, s = this.f.s, ep = traits ? s.ep : 0.3, w = it.epais({ ep });
-    const P = M.V.map(p => this.P(p)), ecran = P.map(p => it.P(p)), D = ecran.map(a2);
-    const rapide = M.F.length >= 225 && traits && this.trait?.startsWith('rgb(') && this.fond?.startsWith('rgb(') && (s.of ?? s.op) === 1 && (s.od ?? s.op) === 1;
-    const debut = it.sortie.g.length;
-    const faces = M.F.map(f => ({ f, z: pdt(milieu(f.i.map(j => M.V[j])), this.v) }));
-    faces.sort((a, b) => a.z - b.z);
-    for (const face of faces) {
-      const f = face.f, n = normale(M, f), fond = this.nuance(pdt(n, this.v) < 0 ? n.map(x => -x) : n);
-      const trait = traits ? this.trait : fond;
-      if (rapide) face.couleur = fond;
-      if (!fond && !trait) continue;
-      const [a, b, c, d] = f.i;
-      const S = [{ p0: P[a], g: [{ p: P[b] }, { p: P[c] }, { p: P[d] }, { p: P[a] }], ferme: 1 }];
-      this.sorties.push([S, { s: { ...s, fl: null, fond, trait, ep, join: 'round' } }]);
-      it.etendChemin(S, trait ? w : 0);
-      it.ajoute('path', {
-        d: 'M' + D[a] + 'L' + D[b] + 'L' + D[c] + 'L' + D[d] + 'Z',
-        fill: fond || 'none', 'fill-opacity': s.of ?? s.op, 'fill-rule': s.er ? 'evenodd' : null,
-        stroke: trait || 'none', 'stroke-opacity': s.od ?? s.op, 'stroke-width': f2(w), 'stroke-linejoin': 'round',
-      });
-    }
-    if (rapide) noteNappe(it.sortie.g[debut], faces.length, ecran, faces, this.trait, w);
-  }
   /** Maillage quelconque : facettes peintes du fond vers l'avant. */
   peintre(M, traits) {
     const style = this.f.s;
-    if (M.nappe && !style.an && !style.tir && !style.dbl && !style.g2 && !style.motif && !style.rc) return this.peintNappe(M, traits);
+    if (M.nappe && !style.an && !style.tir && !style.dbl && !style.g2 && !style.motif && !style.rc) {
+      this.exportNappe = peintNappe(this, M, traits);
+      return;
+    }
     const v = this.v, s = this.f.s, F = M.F.map(f => { const L = f.i.map(j => M.V[j]); let n = normale(M, f); if (pdt(n, v) < 0) n = n.map(x => -x); return { L, n, l: f.l, bords: f.bords, z: pdt(milieu(L), v) }; }).sort((a, b) => a.z - b.z);
     for (const f of F) { const c = this.nuance(f.n), t = traits && !f.l ? this.trait : c; if (c || t) this.peint([this.face(f.L)], { fond: c, trait: t || 'none', ep: traits && !f.l ? s.ep : 0.3, join: 'round' }); if (traits && f.bords) this.aretes(f.L.map((p, j) => (f.bords[j] ? this.ligne([p, f.L[(j + 1) % f.L.length]]) : null)).filter(Boolean), false); }
   }
@@ -275,5 +252,9 @@ export function solide(it, c, e, env) {
     const { pousse, monte, pulse, vient, suit, secoue, ...reste } = an; S.f.s.an = Object.keys(reste).length ? reste : null;
     if (suit) it.etendSuit(suit, () => S.dessin()); S.sorties.length = 0; it.deplace(it.geste({ pousse, monte, pulse, vient, suit, secoue }, S.P(S.O.centre || S.O.base ? S.point(S.O.centre || S.O.base) : [0, 0, 0])), null, () => S.dessin());
   } else S.dessin();
+  if (S.exportNappe) {
+    const produire = S.exportNappe;
+    Object.defineProperty(c0, 'l', { get: produire, enumerable: true });
+  }
   return c0;
 }

@@ -1,13 +1,8 @@
-import { PT, ap, lin, comp, inv, tr, mel, dist, angle, bez, f2, arcs, metre } from './geometrie.js';
-import { possede, POSITIONS } from './etat.js';
+import { PT, ap, lin, comp, inv, tr, mel, dist, angle, bez, f2, arcs } from './geometrie.js';
+import { possede, POSITIONS, greffe } from './etat.js';
 import { compile, porteUnite, ErreurTikz, DEG } from './expression.js';
-import { programme, chemin, options, coupe, nu, coordonnee, liste as decoupeListe } from './lecture.js';
-import { echantillonne } from './echantillons.js';
-import { contourSvg, lindenmayer } from './complements.js';
-import { coeurPret, lisse } from './coeur.js';
-
-/* Sous vingt points, une ligne brisée est voulue : polygone, pas d'un calcul. */
-const X_ASSEZ = L => L.length >= 20;
+import { programme, chemin, options, coupe, nu, coordonnee } from './lecture.js';
+import { Traces } from './plots.js';
 
 export class Chemin {
   constructor(it, e, env, cmd, depart) {
@@ -176,54 +171,6 @@ export class Chemin {
     if (q.cycle) this.sp.ferme = 1;
     this.places(o.n, env);
   }
-  plot(o, env) {
-    const it = this.it, f = it.applique(o.o, this.e, env), n = f.n;
-    let L = [], fine = false;
-    if (o.l) L = o.l.map(c => it.coord(c, this.e, env).p);
-    else {
-      const v = n.vari || 'x', w = env.enfant();
-      let X;
-      if (n.en) X = it.deplie(decoupeListe(it.subst(n.en, env)).l, env).map(z => (typeof z === 'number' ? z : compile(z)(env)));
-      else { const [a, b] = coupe(n.dom || '-5:5', ':').map(z => compile(nu(z))(env)), N = Math.max(2, Math.min(4000, Math.round(n.ech_ || 25))); X = []; for (let i = 0; i < N; i++) X.push(a + ((b - a) * i) / (N - 1)); }
-      it.compte(X.length);
-      const f1 = x => { w.v[v] = Math.abs(x) < 1e-12 ? 0 : x; const p = it.coord(o.c, this.e, w).p; return isFinite(p[0]) && isFinite(p[1]) && Math.abs(p[1]) < 1e5 ? p : null; };
-      L = n.en || n.smooth || n['smooth cycle'] || n['sharp cycle'] || n['only marks'] || n.ycomb || n.ybar || n['const plot'] || (n.marque && n.marque !== 'none') ? X.map(f1) : (fine = coeurPret(), echantillonne(X, f1, fine ? [1.5 * it.k, 1.5 * it.k] : [it.k, it.k]));
-      it.compte(Math.max(0, L.length - X.length));
-    }
-    this.courbePoints(L, n, o.relie, fine && X_ASSEZ(L));
-    const V = L.filter(Boolean);
-    if (n.marque && n.marque !== 'none') this.marquage = [V, n, f];
-    if (V.length) { const M = metre(V); this.f = t => M.en(t * M.total).p; }
-    this.e = { ...this.e, n: { ...this.e.n } };
-  }
-  /** Un morceau de courbe sans coupure, en arcs de Bézier. Faux si le cœur n'est pas là. */
-  arcs(L, relie, coin) {
-    const k = this.it.k, r = lisse(L.map(p => [p[0] * k, p[1] * k]), coin); if (!r) return false;
-    if (relie && this.sp) this.seg({ p: L[0] }); else this.nouv(L[0]);
-    const v = p => [p[0] / k, p[1] / k], g = r.g.map(z => ({ c1: v(z.c1), c2: v(z.c2), p: v(z.p) })); g.at(-1).p = L.at(-1); g.forEach(z => this.seg(z)); return true;
-  }
-  courbePoints(L, n, relie, fine) {
-    if (n['only marks']) return;
-    const V = L.filter(Boolean);
-    if (n.ycomb || n.ybar) { V.forEach(p => { const q = ap(inv(this.e.m), p), b = ap(this.e.m, [q[0], 0]); this.nouv(b); this.seg({ p }); }); return; }
-    let deb = !relie;
-    if (n.smooth && !n['smooth cycle'] && V.length >= 12 && V.length === L.length && this.arcs(V, relie, 50)) return;
-    if (fine) {
-      const M = [[]]; for (const p of L) if (p) M.at(-1).push(p); else if (M.at(-1).length) M.push([]);
-      let r = relie; for (const m of M) { if (m.length < 2) continue; if (!this.arcs(m, r)) { if (r && this.sp) this.seg({ p: m[0] }); else this.nouv(m[0]); m.slice(1).forEach(p => this.seg({ p })); } r = false; }
-      return;
-    }
-    if ((n.smooth || n['smooth cycle']) && V.length > 2 && V.length === L.length) {
-      const cy = !!n['smooth cycle'], N = V.length, g = j => (cy ? V[(j + N) % N] : V[Math.max(0, Math.min(N - 1, j))]), u = (n.tension ?? 0.55) * 0.2775;
-      if (relie && this.sp) this.seg({ p: V[0] }); else this.nouv(V[0]);
-      for (let j = 0; j < (cy ? N : N - 1); j++) { const p = g(j - 1), q = g(j), r = g(j + 1), s = g(j + 2); this.seg({ c1: [q[0] + (r[0] - p[0]) * u, q[1] + (r[1] - p[1]) * u], c2: [r[0] - (s[0] - q[0]) * u, r[1] - (s[1] - q[1]) * u], p: r }); }
-      if (cy) this.sp.ferme = 1;
-      return;
-    }
-    let av = null;
-    for (const p of L) { if (!p) { deb = true; av = null; continue; } if (deb) { this.nouv(p); deb = false; } else { if (n['const plot'] && av) this.seg({ p: [p[0], av[1]] }); this.seg({ p }); } av = p; }
-    if (n['sharp cycle'] && this.sp) this.sp.ferme = 1;
-  }
   pic(o, env) {
     const it = this.it, f = it.applique(o.o, { ...this.e, n: {}, s: { ...this.e.s, trait: null, fond: null, motif: null, fl: this.e.s.fl } }, env), c = it.subst(o.tx, env).trim(), m = /^(right )?angle\s*=\s*([\s\S]+)$/.exec(c);
     if (m) { this.sousPics = this.sousPics || []; this.sousPics.push(() => it.angle(m, f, env)); return; }
@@ -286,3 +233,5 @@ export class Chemin {
     }
   }
 }
+
+greffe(Chemin, Traces);
