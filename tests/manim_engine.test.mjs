@@ -7,7 +7,7 @@ import { chargerManim, ouvrirManim } from '../engines/tikz/src/manim/moteur.js';
 const racine = new URL('../', import.meta.url);
 const octets = await readFile(new URL('engines/manim_engine.wasm', racine));
 await chargerManim(octets);
-const dossier = new URL('engines/rust/manim_engine/scenes/', racine);
+const dossier = new URL('engines/tikz/scenes/', racine);
 const scenes = await Promise.all((await readdir(dossier)).filter((n) => n.endsWith('.py')).map(async (n) => [n, await readFile(new URL(n, dossier), 'utf8')]));
 const scene = (corps) => `from manim import *\nclass Essai(Scene):\n    def construct(self):\n${corps.split('\n').map((l) => `        ${l}`).join('\n')}\n`;
 

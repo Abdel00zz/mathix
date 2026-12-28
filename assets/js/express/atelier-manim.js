@@ -8,11 +8,11 @@ import { chargerManim, ouvrirManim } from '../../../engines/tikz/src/manim/moteu
 import { monterManim } from '../../../engines/tikz/src/manim/lecteur.js';
 import { sceneAEnregistrer } from './atelier-modeles.js';
 import { TYPES, choixDeType } from './types.js';
-import paires from '../../../engines/rust/manim_engine/scenes/paires.py';
-import sphere from '../../../engines/rust/manim_engine/scenes/sphere.py';
-import gardien from '../../../engines/rust/manim_engine/scenes/gardien.py';
-import tangente from '../../../engines/rust/manim_engine/scenes/tangente.py';
-import riemann from '../../../engines/rust/manim_engine/scenes/riemann.py';
+import paires from '../../../engines/tikz/scenes/paires.py';
+import sphere from '../../../engines/tikz/scenes/sphere.py';
+import gardien from '../../../engines/tikz/scenes/gardien.py';
+import tangente from '../../../engines/tikz/scenes/tangente.py';
+import riemann from '../../../engines/tikz/scenes/riemann.py';
 
 const NEUVE = `from manim import *
 

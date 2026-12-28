@@ -192,6 +192,26 @@ function chargerScenes() {
   return lecteurScenes;
 }
 const estScene = (box) => box.dataset.kind === 'manim';
+/**
+ * Un navigateur peut avoir gardé un moteur d'une visite passée, qui ne lit pas les scènes d'aujourd'hui : on l'oublie et on
+ * redemande le bon, une seule fois par page. Si le réseau manque, la copie gardée reprend sa place.
+ */
+let moteurRelu = null;
+function relireMoteurScenes() {
+  moteurRelu ??= (async () => {
+    const gardes = [];
+    for (const nom of (await globalThis.caches?.keys()) ?? []) {
+      const boite = await caches.open(nom);
+      for (const cle of await boite.keys(__MANIM_WASM__, { ignoreSearch: true })) { gardes.push([boite, cle, await boite.match(cle)]); await boite.delete(cle); }
+    }
+    const M = await chargerScenes();
+    try { await M.chargerManim(fetch(__MANIM_WASM__, { cache: 'reload' }), true); } catch (e) { for (const [boite, cle, r] of gardes) await boite.put(cle, r); throw e; }
+    return M;
+  })();
+  return moteurRelu;
+}
+const poserScene = (box, cible, code, M) => monterScene(box, cible, code, { M, formule: putTex })
+  .catch((e) => relireMoteurScenes().then((neuf) => monterScene(box, cible, code, { M: neuf, formule: putTex }), () => { throw e; }));
 /** Un moment où le navigateur n'a rien d'autre à faire. */
 const momentLibre = () => new Promise((ok) => { if (window.requestIdleCallback) requestIdleCallback(ok, { timeout: 500 }); else setTimeout(ok, 40); });
 /** Rend la main au navigateur entre deux dessins, sans attendre l'image suivante. */
@@ -934,7 +954,7 @@ function monter(root) {
         if (P.destroyed || !box.isConnected) return;
         await (voile ? souffle() : momentLibre()); // page ouverte : le dessin attend un moment libre, le défilement reste fluide
         if (P.destroyed || !box.isConnected) return;
-        if (estScene(box)) await monterScene(box, cible, code, { M: MT, formule: putTex });
+        if (estScene(box)) await poserScene(box, cible, code, MT);
         else monterFigure(box, cible, code, { MT, tex: texHTML, fait });
         note.remove();
         if (figVisIO) figVisIO.observe(box);
@@ -1316,7 +1336,7 @@ async function poserFigure(box, tex, papier) {
     const [MT, code] = await Promise.all([scene ? chargerScenes() : chargerTikz(src), codeFigure(box).then((c) => (scene ? c : preparerMaths(c, src).then(() => c)))]);
     if (!box.isConnected) return;
     if (!papier) await momentLibre();
-    if (scene) await monterScene(box, cible, code, { M: MT, formule: putTex });
+    if (scene) await poserScene(box, cible, code, MT);
     else monterFigure(box, cible, code, { MT, tex });
     if (!box._fig) return;
     posees.add(box);

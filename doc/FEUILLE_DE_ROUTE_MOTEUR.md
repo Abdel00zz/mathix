@@ -86,7 +86,7 @@ La [spécification technique](TIKZ_DYNA_ULTIMATE.md) détaille les tests du prem
 | Jalon | Action prioritaire | Démonstration attendue |
 |---|---|---|
 | **3.8 · fait** | Lire directement les deux sources et lier un point dans le cœur Rust | `Dot` déplace `M`, le segment TikZ suit et le glissement reste contraint. Le test passe en natif et en WASM. |
-| **Moteur Manim · fait dans l’Atelier** | Groupes, pistes, temps, formules en tracés, espace et caméra | [Quinze paires triées](../engines/rust/manim_engine/scenes/paires.py), [cases du gardien](../engines/rust/manim_engine/scenes/gardien.py) et [sphère coupée par un plan](../engines/rust/manim_engine/scenes/sphere.py), à l’identique dans les deux sens. |
+| **Moteur Manim · fait dans l’Atelier** | Groupes, pistes, temps, formules en tracés, espace et caméra | [Quinze paires triées](../engines/tikz/scenes/paires.py), [cases du gardien](../engines/tikz/scenes/gardien.py) et [sphère coupée par un plan](../engines/tikz/scenes/sphere.py), à l’identique dans les deux sens. |
 | **3.9 · dans les fiches : fait, reste l’essai sur téléphone** | Un bloc de fiche, son contrôle, le module dans les packs hors ligne | Une scène Manim lue hors connexion par un élève, sur un vrai téléphone. Vu à 390 px dans un navigateur d’ordinateur. |
 | **4.0 alpha** | Gestes de l’élève et contraintes pendant une scène | Tirer un point au doigt, puis reprendre la scène sans saut de cadrage ou d’étiquette. |
 | **4.0 bêta** | Mesurer les rendus accélérés, l’édition et la lecture hors connexion | Tester chaque filière sur ses douze animations et dix-neuf pauses, puis la nappe 3D et la perte du GPU. |

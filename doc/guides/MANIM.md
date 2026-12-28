@@ -74,8 +74,17 @@ Le moteur calcule aussi le type, d'après la scène. S'il diffère de la ligne �
 
 ```python
 #! type dynamique
-#! curseur a [0:3:0.1] {rayon}
+#! curseur a [0.5:2:0.1] {rayon}
 #! point M dans -3:3 -2:2 pas 0.5
+from manim import *
+
+
+class Reglages(Scene):
+    def construct(self):
+        a = ValueTracker(1)
+        M = Dot(RIGHT, color=YELLOW)
+        cercle = always_redraw(lambda: Circle(radius=a.get_value()).move_to(M))
+        self.add(cercle, M)
 ```
 
 `a` est un `ValueTracker` de `construct` ; `M`, un objet que l'on tire. `#! point M sur courbe` le garde sur un tracé.
@@ -95,7 +104,7 @@ Dans la phrase, trois commandes donnent l'habit du texte. Les formules s'écrive
 
 Le calcul et la justification vont dans la phrase, pas dans l'image. L'image montre l'expérience.
 
-La scène [paires.py](../../engines/rust/manim_engine/scenes/paires.py) est un bon modèle : les quinze paires se forment, se
+La scène [paires.py](../../engines/tikz/scenes/paires.py) est un bon modèle : les quinze paires se forment, se
 rangent par couleur, puis le calcul se lit sur les objets eux-mêmes.
 
 ## Un rendu soigné

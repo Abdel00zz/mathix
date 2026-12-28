@@ -70,10 +70,10 @@ la vidéo de haute définition et l'ouverture à tout Python.
 | [lecteur](../engines/tikz/src/manim/lecteur.js) | canevas, barre de lecture, étapes, clavier, vidéo |
 | [fenêtre de l'Atelier](../assets/js/express/atelier-manim.js) | éditeur, cinq scènes d'exemple, exports |
 
-Trois scènes témoins de la feuille de route sont jouées : [les quinze paires](../engines/rust/manim_engine/scenes/paires.py),
-[la sphère et le plan](../engines/rust/manim_engine/scenes/sphere.py), [le gardien](../engines/rust/manim_engine/scenes/gardien.py).
-S'y ajoutent [la tangente](../engines/rust/manim_engine/scenes/tangente.py) et
-[les sommes de Riemann](../engines/rust/manim_engine/scenes/riemann.py).
+Trois scènes témoins de la feuille de route sont jouées : [les quinze paires](../engines/tikz/scenes/paires.py),
+[la sphère et le plan](../engines/tikz/scenes/sphere.py), [le gardien](../engines/tikz/scenes/gardien.py).
+S'y ajoutent [la tangente](../engines/tikz/scenes/tangente.py) et
+[les sommes de Riemann](../engines/tikz/scenes/riemann.py).
 
 ## 4. Mesures
 

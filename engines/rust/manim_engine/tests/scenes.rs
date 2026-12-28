@@ -4,7 +4,7 @@ use manim_engine::{Film, couleurs::Theme, rendu::svg::svg};
 use manim_engine::reglages::Type;
 
 fn toutes() -> Vec<(String, String)> {
-    let mut l: Vec<_> = ["scenes", "essais"].iter().flat_map(|d| std::fs::read_dir(format!("{}/{d}", env!("CARGO_MANIFEST_DIR"))).unwrap()).map(|f| f.unwrap().path()).filter(|p| p.extension().is_some_and(|x| x == "py")).map(|p| (p.file_stem().unwrap().to_string_lossy().into_owned(), std::fs::read_to_string(&p).unwrap())).collect();
+    let mut l: Vec<_> = ["../../tikz/scenes", "essais"].iter().flat_map(|d| std::fs::read_dir(format!("{}/{d}", env!("CARGO_MANIFEST_DIR"))).unwrap()).map(|f| f.unwrap().path()).filter(|p| p.extension().is_some_and(|x| x == "py")).map(|p| (p.file_stem().unwrap().to_string_lossy().into_owned(), std::fs::read_to_string(&p).unwrap())).collect();
     l.sort();
     l
 }

@@ -13,10 +13,14 @@ const empreinte = (t) => crypto.createHash('sha256').update(t).digest('hex').sli
 function monde(site) {
   const boites = new Map(), demandes = [], ecoute = {};
   const cle = (r) => new URL(typeof r === 'string' ? r : r.url, ORIGINE).pathname;
-  const boite = () => { const m = new Map(); return { m, match: async (r) => m.get(cle(r))?.clone(), put: async (r, x) => { m.set(cle(r), x); } }; };
+  const pleine = (r) => new URL(typeof r === 'string' ? r : r.url, ORIGINE).href;
+  const boite = () => {
+    const m = new Map(), cles = (r, o) => (o?.ignoreSearch ? [...m.keys()].filter((k) => cle(k) === cle(r)) : m.has(pleine(r)) ? [pleine(r)] : []);
+    return { m, match: async (r, o) => m.get(cles(r, o)[0])?.clone(), put: async (r, x) => { m.set(pleine(r), x); }, keys: async (r, o) => cles(r, o).map((url) => ({ url })), delete: async (r) => m.delete(pleine(r)) };
+  };
   const caches = {
     open: async (n) => boites.get(n) ?? boites.set(n, boite()).get(n),
-    match: async (r) => { for (const b of boites.values()) { const x = await b.match(r); if (x) return x; } return undefined; },
+    match: async (r, o) => { for (const b of boites.values()) { const x = await b.match(r, o); if (x) return x; } return undefined; },
   };
   const etat = { enLigne: true };
   const fetch = async (r) => {
@@ -40,7 +44,8 @@ function monde(site) {
     return t;
   };
   const compte = async (f) => { demandes.length = 0; await f(); return [...demandes]; };
-  return { ctx, etat, lire, compte, neuve: () => vm.runInContext('empreintes.clear()', ctx) };
+  const gardes = (p) => [...boites.values()].flatMap((b) => [...b.m.keys()]).filter((k) => cle(k) === p).map((k) => k.slice(ORIGINE.length));
+  return { ctx, etat, lire, compte, gardes, neuve: () => vm.runInContext('empreintes.clear()', ctx) };
 }
 
 test('un fichier inchangé vient du téléphone, un fichier modifié du réseau', async () => {
@@ -55,6 +60,26 @@ test('un fichier inchangé vient du téléphone, un fichier modifié du réseau'
   m.etat.enLigne = false;
   await m.neuve();
   assert.equal(await m.lire('/public/data/c/a.json'), '{"n":2}', 'hors ligne : la dernière copie');
+});
+
+test('un moteur demandé avec sa version ne vient jamais d’une version précédente', async () => {
+  const W = '/vendor/mathix-tikz/manim_engine.wasm', site = { [W]: 'moteur 1' }, m = monde(site), v = () => `${W}?v=${empreinte(site[W])}`;
+  assert.equal(await m.lire(v()), 'moteur 1');
+  assert.deepEqual(await m.compte(() => m.lire(v())), [], 'la bonne version est gardée');
+  const ancienne = v();
+  site[W] = 'moteur 2';
+  assert.equal(await m.lire(v()), 'moteur 2', 'en ligne : la nouvelle');
+  assert.deepEqual(m.gardes(W), [v()], 'et l’ancienne ne prend plus de place');
+  m.etat.enLigne = false;
+  assert.equal(await m.lire(ancienne), 'moteur 2', 'hors ligne : ce que l’on a');
+});
+
+test('un moteur venu dans le pack de la classe sert sans réseau et sans second téléchargement', async () => {
+  const W = '/vendor/mathix-tikz/manim_engine.wasm', site = { [W]: 'moteur 1' }, m = monde(site);
+  await m.ctx.garde(await m.ctx.caches.open('mathix-packs-v2'), W, new TextEncoder().encode('moteur 1'), 'application/wasm');
+  assert.deepEqual(await m.compte(async () => assert.equal(await m.lire(`${W}?v=${empreinte('moteur 1')}`), 'moteur 1')), []);
+  site[W] = 'moteur 2';
+  assert.equal(await m.lire(`${W}?v=${empreinte('moteur 2')}`), 'moteur 2', 'le pack n’a pas encore suivi : le réseau');
 });
 
 test('mettre à jour une classe ne recharge que ce qui a changé, figures comprises', async () => {

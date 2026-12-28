@@ -1,5 +1,5 @@
 // Mathix Service Worker — App Shell hors ligne, packs par classe et rappels natifs.
-const SW_VERSION = 'aeb2a383bd';
+const SW_VERSION = '89e830ad05';
 const SHELL_CACHE = 'mathix-shell-v5';
 const ASSET_CACHE = 'mathix-assets-v5';
 const PACK_CACHE = 'mathix-packs-v2';
@@ -7,9 +7,9 @@ const NUDGE_CACHE = 'mx-nudge-v1';
 const META_KEY = '/__mx_pack_meta__';
 
 const VERSIONED_SHELL_ASSETS = /* @versioned-assets */ [
-  "engines/mathix_app.wasm?v=05351e6c50",
-  "assets/min/host.min.js?v=fa7b95b476",
-  "assets/min/app.min.css?v=9d0fc16f96"
+  "engines/mathix_app.wasm?v=91e738c515",
+  "assets/min/host.min.js?v=48222ab826",
+  "assets/min/app.min.css?v=e7a43d41e0"
 ] /* @end-versioned-assets */;
 
 const SHELL_URLS = /* @build-assets */ [
@@ -23,11 +23,11 @@ const SHELL_URLS = /* @build-assets */ [
   "/assets/fonts/qalam-maghribi.woff2",
   "/assets/fonts/qalam-romain.woff2",
   "/assets/fonts/qalam-source-2.woff2",
-  "/assets/min/app.min.css?v=9d0fc16f96",
+  "/assets/min/app.min.css?v=e7a43d41e0",
   "/assets/min/fleck-worklet.js?v=c97d7e2f3c",
-  "/assets/min/host.min.js?v=fa7b95b476",
+  "/assets/min/host.min.js?v=48222ab826",
   "/assets/min/qalam.min.js?v=0082869f26",
-  "/engines/mathix_app.wasm?v=05351e6c50",
+  "/engines/mathix_app.wasm?v=91e738c515",
   "/index.html",
   "/manifest.webmanifest?v=20261219b",
   "/public/apple-touch-icon.png",
@@ -93,6 +93,27 @@ async function matchAnyCache(req) {
   const exact = await caches.match(req);
   if (exact) return exact;
   return caches.match(req, { ignoreSearch: true });
+}
+
+/**
+ * Une adresse qui porte sa version (`?v=…`) ne reçoit que cette version : un moteur d'hier ne sait pas lire les figures
+ * d'aujourd'hui. Le fichier d'un pack voyage sans version ; son empreinte la dit.
+ */
+async function memeVersion(req) {
+  const exact = await caches.match(req);
+  if (exact) return exact;
+  const url = new URL(req.url), v = url.searchParams.get('v');
+  if (!v) return caches.match(req, { ignoreSearch: true });
+  const pack = await (await caches.open(PACK_CACHE)).match(url.pathname);
+  return pack?.headers.get(ENTETE) === v ? pack : undefined;
+}
+
+/** Garde une ressource, et oublie ses versions précédentes. */
+async function range(req, resp) {
+  const cache = await caches.open(ASSET_CACHE);
+  await cache.put(req, resp);
+  if (!new URL(req.url).searchParams.has('v')) return;
+  for (const k of await cache.keys(req, { ignoreSearch: true })) if (k.url !== req.url) await cache.delete(k);
 }
 
 function toPublicDataUrl(raw) {
@@ -742,17 +763,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Ressources immuables (WASM, polices, icônes, SVG) : cache d'abord puis réseau.
+  // Ressources immuables (WASM, polices, icônes, SVG) : la bonne version gardée, puis le réseau ; sans réseau, ce qu'on a.
   if (/\.(wasm|woff2?|ttf|png|webp|ico|svg)$/i.test(url.pathname)) {
     event.respondWith(
-      matchAnyCache(req).then((hit) => {
+      memeVersion(req).then((hit) => {
         if (hit) return hit;
         return fetch(req).then((resp) => {
-          if (resp.ok) {
-            const copy = resp.clone();
-            caches.open(ASSET_CACHE).then((c) => c.put(req, copy)).catch(() => {});
-          }
+          if (resp.ok) event.waitUntil(range(req, resp.clone()).catch(() => {}));
           return resp;
+        }).catch(async (e) => {
+          const ancien = await matchAnyCache(req);
+          if (ancien) return ancien;
+          throw e;
         });
       }),
     );
@@ -786,10 +808,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(req)
       .then((resp) => {
-        if (resp.ok) {
-          const copy = resp.clone();
-          caches.open(ASSET_CACHE).then((c) => c.put(req, copy)).catch(() => {});
-        }
+        if (resp.ok) event.waitUntil(range(req, resp.clone()).catch(() => {}));
         return resp;
       })
       .catch(() => matchAnyCache(req)),

@@ -13,8 +13,8 @@ async function compiler(origine) {
   }
   return WebAssembly.compile(source);
 }
-/** Charge le module une seule fois ; un échec laisse la tentative suivante libre. `source` : adresse, réponse déjà demandée, octets ou module. */
-export function chargerManim(source) { return partage ??= compiler(source).catch((e) => { partage = null; throw e; }); }
+/** Charge le module une seule fois ; un échec laisse la tentative suivante libre. `source` : adresse, réponse déjà demandée, octets ou module. `neuf` : remplace le module chargé. */
+export function chargerManim(source, neuf = false) { if (neuf) partage = null; return partage ??= compiler(source).catch((e) => { partage = null; throw e; }); }
 
 const TETE = 11; // épaisseur, trait RVBA, fond RVBA, bouts ronds, taille de la suite
 const css = (n) => `#${n.toString(16).padStart(6, '0')}`;

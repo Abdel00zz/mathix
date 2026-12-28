@@ -769,22 +769,60 @@ fn majuscule(s: &str) -> String {
     }
 }
 
+/// Compteurs de numérotation continue sur toute la fiche (Définition 1, Propriété 1, Théorème 1…).
+#[derive(Default)]
+struct Compteurs {
+    def: usize,
+    prop: usize,
+    thm: usize,
+    propo: usize,
+    coro: usize,
+}
+
+impl Compteurs {
+    fn suivant(&mut self, famille: &str, mot: &str) -> Option<usize> {
+        let cle: String = mot.chars().map(sans_accent).collect();
+        let c = match (famille, cle.as_str()) {
+            ("def", "definition" | "definitions") => &mut self.def,
+            ("prop", "propriete" | "proprietes") => &mut self.prop,
+            ("prop", "theoreme") => &mut self.thm,
+            ("prop", "proposition") => &mut self.propo,
+            ("prop", "corollaire") => &mut self.coro,
+            _ => return None,
+        };
+        *c += 1;
+        Some(*c)
+    }
+}
+
 /// En-tête d'un bloc et classe de sa section : un genre devient un badge, tout autre titre reste un titre.
 /// `rang` place un titre dans la page : `(2, "1.")` sous le paragraphe A., `(3, "a.")` sous le 1.
-fn entete(titre: &str, ar: &str, c: &Ctx, (niveau, rang): (u8, &str), autre: impl Fn(&str) -> (bool, String)) -> (String, String) {
+fn entete(titre: &str, ar: &str, c: &Ctx, (niveau, rang): (u8, &str), compteurs: &mut Compteurs, autre: impl Fn(&str) -> (bool, String)) -> (String, String) {
     if titre.trim().is_empty() && ar.trim().is_empty() {
         return (String::new(), String::new());
     }
     let badge = ar_badge(ar, "p", c);
     match genre(titre) {
-        Some((famille, mot, "")) => (
-            format!(" note {famille}"),
-            format!(r#"<header class="titre"><h3 class="et {famille}">{}</h3>{badge}</header>"#, esc(&majuscule(mot))),
-        ),
-        Some((famille, mot, reste)) => (
-            String::new(),
-            format!(r#"<header class="titre n3"><h3><span class="et {famille}">{}</span> {}</h3>{badge}</header>"#, esc(&majuscule(mot)), mk(&majuscule(reste), c)),
-        ),
+        Some((famille, mot, "")) => {
+            let label = match compteurs.suivant(famille, mot) {
+                Some(n) => format!(r#"{} <span class="nb">{n}</span>"#, esc(&majuscule(mot))),
+                None => esc(&majuscule(mot)),
+            };
+            (
+                format!(" note {famille}"),
+                format!(r#"<header class="titre"><h3 class="et {famille}">{label}</h3>{badge}</header>"#),
+            )
+        }
+        Some((famille, mot, reste)) => {
+            let label = match compteurs.suivant(famille, mot) {
+                Some(n) => format!(r#"{} <span class="nb">{n}</span>"#, esc(&majuscule(mot))),
+                None => esc(&majuscule(mot)),
+            };
+            (
+                String::new(),
+                format!(r#"<header class="titre n3"><h3><span class="et {famille}">{label}</span> {}</h3>{badge}</header>"#, mk(&majuscule(reste), c)),
+            )
+        }
         None => {
             let (question, h3) = autre(titre);
             let qst = if question { " est-qst" } else { "" };
@@ -1286,14 +1324,14 @@ fn rangs(blocs: &[Value]) -> Vec<(u8, String)> {
         .collect()
 }
 
-fn idee_html(blk: &Value, c: &Ctx, f: &Figs, place: (u8, &str)) -> String {
-    let (cls, head) = entete(text_of(blk, "title"), text_of(blk, "titleAr"), c, place, |t| qst_h3_inner(t, c));
+fn idee_html(blk: &Value, c: &Ctx, f: &Figs, place: (u8, &str), compteurs: &mut Compteurs) -> String {
+    let (cls, head) = entete(text_of(blk, "title"), text_of(blk, "titleAr"), c, place, compteurs, |t| qst_h3_inner(t, c));
     let cls = if head.is_empty() { " idee--intro" } else { &cls };
     format!(r#"<section class="idee{cls}">{head}{}</section>"#, elements(&blk["body"], c, f))
 }
 
-fn cadre_html(blk: &Value, c: &Ctx, f: &Figs) -> String {
-    let (cls, head) = entete(text_of(blk, "title"), text_of(blk, "titleAr"), c, (3, ""), |t| (false, mk(t, c)));
+fn cadre_html(blk: &Value, c: &Ctx, f: &Figs, compteurs: &mut Compteurs) -> String {
+    let (cls, head) = entete(text_of(blk, "title"), text_of(blk, "titleAr"), c, (3, ""), compteurs, |t| (false, mk(t, c)));
     format!(r#"<section class="cadre{cls}">{head}{}</section>"#, elements(&blk["body"], c, f))
 }
 
@@ -1553,6 +1591,7 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
     let mut body = accueil_html(doc, &f, page.chapter_num);
     let mut g = 0usize;
     let (mut app_num, mut applications, mut questions) = (0usize, 0usize, 0usize);
+    let mut compteurs = Compteurs::default();
     for (i, s) in sections.iter().enumerate() {
         let k = sec_key(s, i);
         let c0 = Ctx::plain();
@@ -1589,8 +1628,8 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
                 in_apps = false;
             }
             match ty {
-                "idee" => body.push_str(&sync(idee_html(blk, &c, &f, (rangs[bi].0, &rangs[bi].1)))),
-                "cadre" => body.push_str(&sync(cadre_html(blk, &c, &f))),
+                "idee" => body.push_str(&sync(idee_html(blk, &c, &f, (rangs[bi].0, &rangs[bi].1), &mut compteurs))),
+                "cadre" => body.push_str(&sync(cadre_html(blk, &c, &f, &mut compteurs))),
                 _ if travail => {
                     app_num += 1;
                     let rang = if ty == "questions" { &mut questions } else { &mut applications };
@@ -1833,9 +1872,16 @@ mod tests {
         assert!(paragraphe(r"\textbf{Hérédité.} Supposons", &c).contains("<b>Hérédité.</b>"));
         let p = page();
         let f = Figs::new(&p);
-        let h = cadre_html(&json!({ "title": "Attention", "body": ["Ne pas diviser."] }), &c, &f);
+        let mut cpt = Compteurs::default();
+        let h = cadre_html(&json!({ "title": "Attention", "body": ["Ne pas diviser."] }), &c, &f, &mut cpt);
         assert!(h.starts_with(r#"<section class="cadre note att"><header class="titre"><h3 class="et att">Attention</h3>"#), "{h}");
-        assert!(idee_html(&json!({ "body": ["x"] }), &c, &f, (2, "")).starts_with(r#"<section class="idee idee--intro"><p>"#));
+        let d1 = idee_html(&json!({ "title": "Définition", "body": ["a"] }), &c, &f, (2, ""), &mut cpt);
+        let d2 = idee_html(&json!({ "title": "Définition", "body": ["b"] }), &c, &f, (2, ""), &mut cpt);
+        let p1 = cadre_html(&json!({ "title": "Propriété", "body": ["c"] }), &c, &f, &mut cpt);
+        assert!(d1.contains(r#"<h3 class="et def">Définition <span class="nb">1</span></h3>"#), "{d1}");
+        assert!(d2.contains(r#"<h3 class="et def">Définition <span class="nb">2</span></h3>"#), "{d2}");
+        assert!(p1.contains(r#"<h3 class="et prop">Propriété <span class="nb">1</span></h3>"#), "{p1}");
+        assert!(idee_html(&json!({ "body": ["x"] }), &c, &f, (2, ""), &mut cpt).starts_with(r#"<section class="idee idee--intro"><p>"#));
     }
 
     #[test]
