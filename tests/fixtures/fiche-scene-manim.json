@@ -1,0 +1,131 @@
+{
+ "format": "express",
+ "version": 1,
+ "header": {
+  "title": "Fiche d’essai : scène Manim",
+  "titleAr": "بطاقة تجريبية",
+  "subtitle": "Révision express",
+  "subtitleAr": "مراجعة سريعة",
+  "context": "Essai"
+ },
+ "accueil": {
+  "intro": [
+   "Cette fiche sert aux essais du moteur. Elle n’est dans aucune classe."
+  ]
+ },
+ "lexique": [],
+ "consignes": {},
+ "sections": [
+  {
+   "id": "a",
+   "court": "Carré d’une somme",
+   "title": "Carré d’une somme",
+   "titleAr": "مربع مجموع",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "Développement",
+     "titleAr": "النشر",
+     "body": [
+      "Un carré de côté $a+b$ se coupe en quatre morceaux.",
+      {
+       "t": "figure",
+       "kind": "manim",
+       "recit": true,
+       "aspect": 1.3333,
+       "instant": 10.5,
+       "legend": "Pourquoi le double produit ?",
+       "alt": "Un carré de côté a + b coupé en un carré a², un carré b² et deux rectangles ab.",
+       "code": "from manim import *\n\nconfig.frame_width = 8\nconfig.frame_height = 6\n\n\nclass Carre(Scene):\n    def construct(self):\n        a, b = 2.4, 1.2\n        coin = np.array([-1.8, 2.1, 0])\n\n        def bloc(x, y, l, h, couleur):\n            r = Rectangle(width=l, height=h, color=couleur, fill_opacity=0.25)\n            return r.move_to(coin + np.array([x + l / 2, -y - h / 2, 0]))\n\n        self.next_section(\"Un carré de côté $a+b$.\")\n        carre = Square(side_length=a + b, color=WHITE).move_to(coin + np.array([(a + b) / 2, -(a + b) / 2, 0]))\n        haut = Brace(carre, UP, buff=0.08)\n        cote = MathTex(\"a+b\", font_size=44).next_to(haut, UP, buff=0.08)\n        self.play(Create(carre), run_time=1.2)\n        self.play(GrowFromCenter(haut), Write(cote))\n\n        self.next_section(\"On le coupe en quatre morceaux.\")\n        aa, bb = bloc(0, 0, a, a, BLUE), bloc(a, a, b, b, ORANGE)\n        ab, ba = bloc(a, 0, b, a, GREEN), bloc(0, a, a, b, GREEN)\n        noms = VGroup(*[MathTex(t, font_size=46).move_to(m) for t, m in [(\"a^2\", aa), (\"b^2\", bb), (\"ab\", ab), (\"ab\", ba)]])\n        self.play(LaggedStart(FadeIn(aa), FadeIn(ab), FadeIn(ba), FadeIn(bb), lag_ratio=0.35), run_time=2)\n        self.play(LaggedStart(*[Write(n) for n in noms], lag_ratio=0.25))\n\n        self.next_section(\"Les deux rectangles verts ont la même aire.\")\n        self.play(Indicate(ab), Indicate(noms[2]))\n        self.play(Indicate(ba), Indicate(noms[3]))\n\n        self.next_section(\"Donc $(a+b)^2=a^2+2ab+b^2$.\")\n        egal = MathTex(\"(a+b)^2\", \"=\", \"a^2\", \"+\", \"2ab\", \"+\", \"b^2\", font_size=50).to_edge(DOWN, buff=0.45)\n        egal[2].set_color(BLUE)\n        egal[4].set_color(GREEN)\n        egal[6].set_color(ORANGE)\n        self.play(Write(egal), run_time=1.6)\n        self.wait()\n"
+      },
+      {
+       "t": "eq",
+       "text": "$(a+b)^2=a^2+2ab+b^2$",
+       "encadre": true
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "Développer $(x+3)^2$."
+     ],
+     "but": "نشر تعبير",
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Reconnaître",
+       "body": [
+        "On prend $a=x$ et $b=3$."
+       ]
+      },
+      {
+       "q": 0,
+       "titre": "Développer",
+       "body": [
+        {
+         "t": "calc",
+         "rows": [
+          [
+           "",
+           "(x+3)^2",
+           "=",
+           "x^2+\\blank[m1]{6x}+9"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "court": "Milieu",
+   "title": "Milieu d’un segment",
+   "titleAr": "منتصف قطعة",
+   "blocks": [
+    {
+     "type": "idee",
+     "title": "Milieu",
+     "titleAr": "المنتصف",
+     "body": [
+      "Le milieu d’un segment est à égale distance de ses extrémités.",
+      {
+       "t": "figure",
+       "kind": "tikz",
+       "recit": true,
+       "aspect": 1.5294,
+       "legend": "Où est le milieu ?",
+       "alt": "Un segment AB et son milieu I.",
+       "code": "%! vue -0.6:4.6 -0.7:2.7\n% etape {Un segment $[AB]$.} : u=1\n% etape {Son milieu $I$.} : v=1\n% bilan {Donc $AI=IB$.} : k=1\n\\begin{tikzpicture}\n  \\draw[blue,very thick,trace=\\u] (0,1) -- (4,1);\n  \\fill (0,1) circle (2.4pt) node[above] {$A$};\n  \\fill (4,1) circle (2.4pt) node[above] {$B$};\n  \\fill[orange,pousse=\\v] (2,1) circle (3pt);\n  \\node[below,orange,monte=\\v] at (2,.9) {$I$};\n\\end{tikzpicture}"
+      }
+     ]
+    },
+    {
+     "type": "application",
+     "enonce": [
+      "$AB=8$ et $I$ est le milieu de $[AB]$. Calculer $AI$."
+     ],
+     "but": "حساب طول",
+     "etapes": [
+      {
+       "q": 0,
+       "titre": "Calculer",
+       "body": [
+        "$AI$ vaut la moitié de $AB$, donc $AI=\\blank[m2]{4}$."
+       ]
+      }
+     ]
+    }
+   ],
+   "bilan": [
+    "Je sais développer $(a+b)^2$. \\voir{a}",
+    "Je sais reconnaître un double produit. \\voir{a}",
+    "Je sais placer un milieu. \\voir{b}",
+    "Je sais calculer une demi-longueur. \\voir{b}"
+   ]
+  }
+ ]
+}

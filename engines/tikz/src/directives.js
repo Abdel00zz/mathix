@@ -8,7 +8,7 @@ const accolades = s => { const i = s.indexOf('{'); if (i < 0) return [null, s]; 
 const deuxPoints = s => { const i = coupe(s, ':'); if (i.length < 2) throw new ErreurTikz(`« : » attendu dans « ${s.trim()} »`); return [i[0].trim(), i.slice(1).join(':').trim()]; };
 
 export function directives(code) {
-  const D = { vue: null, curseurs: [], bascules: [], choix: [], points: [], calculs: [], affiche: [], etat: [], derive: [], evenements: [], chaque: [], traces: [], boutons: [], missions: [], fin: null, boucle: null, vitesse: 1, depart: false, pas: null, rotation: null, graine: 1, description: null, reglages: [], sansBarre: false };
+  const D = { vue: null, curseurs: [], bascules: [], choix: [], points: [], calculs: [], affiche: [], etat: [], derive: [], evenements: [], chaque: [], traces: [], boutons: [], missions: [], fin: null, boucle: null, vitesse: 1, depart: false, pas: null, rotation: null, graine: 1, description: null, type: null, reglages: [], sansBarre: false };
   const lis = brut => {
     const m = /^\s*%!\s*([A-Za-zéè]+)\s*(.*)$/.exec(brut);
     if (!m) return;
@@ -70,6 +70,7 @@ export function directives(code) {
       }
       case 'rotation': { const q = s.trim().split(/\s+/); D.rotation = { az: q[0].replace('\\', ''), el: (q[1] || '').replace('\\', '') }; break; }
       case 'graine': D.graine = parseInt(s, 10) || 1; break;
+      case 'type': D.type = s.trim(); if (!/^(?:figure|animation|dynamique)$/.test(D.type)) throw new ErreurTikz(`Type « ${D.type} » inconnu. Écrivez figure, animation ou dynamique.`); break;
       case 'description': D.description = accolades(s)[0] ?? s.trim(); break;
       default: throw new ErreurTikz(`Directive inconnue : ${mot}`);
     }

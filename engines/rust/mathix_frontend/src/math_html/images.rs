@@ -233,9 +233,10 @@ pub(super) fn is_standalone_content(content_html: &str) -> bool {
     trimmed.is_empty() || trimmed == "<span></span>"
 }
 
-/// Figure du moteur TikZ (`src` en `.tikz`) dans un exercice ou un quiz : fixe, ou racontée
-/// (`recit`), avec sa question au-dessus. Le dessin est posé par `montrerFigures` (runtime.js).
-fn tikz_figure_html(item: &Value, src: &str, alt: &str, root_prefix: &str) -> String {
+/// Figure dessinée par un moteur, dans un exercice ou un quiz : TikZ (`src` en `.tikz`) ou scène Manim (`.py`) ; fixe, ou
+/// racontée (`recit`), avec sa question au-dessus. Le dessin est posé par `montrerFigures` (runtime.js).
+fn figure_dessinee(item: &Value, src: &str, alt: &str, root_prefix: &str) -> String {
+    let scene = src.ends_with(".py");
     let recit = item["recit"].as_bool() == Some(true);
     let aspect = item["aspect"].as_f64().filter(|a| (0.2..=5.0).contains(a)).map(|a| format!(r#" style="aspect-ratio:{a}""#)).unwrap_or_default();
     let cap = item
@@ -245,10 +246,12 @@ fn tikz_figure_html(item: &Value, src: &str, alt: &str, root_prefix: &str) -> St
         .map(|c| format!(r#"<figcaption class="media-fig__cap">{}</figcaption>"#, render_math_inline(c)))
         .unwrap_or_default();
     let (avant, apres) = if recit { (cap.as_str(), "") } else { ("", cap.as_str()) };
+    let nom = src.rsplit('/').next().unwrap_or("");
     format!(
-        r#"<figure class="media-fig media-fig--tikz{}">{avant}<div class="fig-box" data-kind="tikz" data-fig="{}" data-src="{}" data-moteur="{}"><div class="stage"{aspect}><div class="xp-tikz" role="img" aria-label="{}"></div></div><div class="pied"></div></div>{apres}</figure>"#,
+        r#"<figure class="media-fig media-fig--tikz{}">{avant}<div class="fig-box" data-kind="{}" data-fig="{}" data-src="{}" data-moteur="{}"><div class="stage"{aspect}><div class="xp-tikz" role="img" aria-label="{}"></div></div><div class="pied"></div></div>{apres}</figure>"#,
         if recit { " is-recit" } else { "" },
-        esc_attr(src.rsplit('/').next().unwrap_or("").trim_end_matches(".tikz")),
+        if scene { "manim" } else { "tikz" },
+        esc_attr(nom.rsplit_once('.').map_or(nom, |x| x.0)),
         esc_attr(src),
         esc_attr(&crate::views::express::tikz_url(root_prefix)),
         esc_attr(alt)
@@ -274,8 +277,8 @@ pub(super) fn render_figure_html(item: &Value, surface: &str, base_dir: &str, ro
         .unwrap_or_else(|| "Illustration".to_string());
     let alt = alt_owned.as_str();
     let src_path = src_raw.trim().split(['?', '#']).next().unwrap_or("").to_ascii_lowercase();
-    if src_path.ends_with(".tikz") {
-        return tikz_figure_html(item, &src, alt, root_prefix);
+    if [".tikz", ".py"].iter().any(|e| src_path.ends_with(e)) {
+        return figure_dessinee(item, &src, alt, root_prefix);
     }
     let zoomable = item.get("zoomable").and_then(Value::as_bool).unwrap_or(true);
     let border_opt = item["style"]["border"].as_bool().or_else(|| item["border"].as_bool());
@@ -618,6 +621,8 @@ mod media_tests {
         assert!(html.find("fig-box") < html.find("figcaption"), "légende dessous : {html}");
         let r = wrap_with_media(&json!({ "src": "figures/a.tikz", "recit": true, "caption": "Que voit-on ?" }), "", "quiz", "default", "", "");
         assert!(r.contains("is-recit") && r.find("figcaption") < r.find("fig-box"), "la question est au-dessus : {r}");
+        let s = wrap_with_media(&json!({ "src": "figures/a.py", "caption": "Lire le signe" }), "", "quiz", "default", "", "");
+        assert!(s.contains(r#"data-kind="manim" data-fig="a""#) && s.contains("figures/a.py"), "{s}");
     }
 
     #[test]

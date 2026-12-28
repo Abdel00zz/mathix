@@ -685,6 +685,11 @@ export const AIDE = [
  * Ce que la fiche garde : une figure du chapitre non modifiée reste une référence à son
  * fichier ; sinon le code est écrit dans la fiche. `null` retire le champ.
  */
+/** Une scène Manim : son texte, ou le nom de son fichier s'il n'a pas changé ; le cadre et le récit viennent de la scène lue. */
+export function sceneAEnregistrer(source, code, alt, film) {
+  const chapitre = source?.type === 'chapitre' && code === source.code;
+  return { kind: 'manim', ref: chapitre ? source.id : null, code: chapitre ? null : code, alt, aspect: Math.round((film.cadre[0] / film.cadre[1]) * 1e4) / 1e4, recit: film.type === 'figure' ? null : true };
+}
 export function aEnregistrer(source, code, alt) {
   const chapitre = source?.type === 'chapitre';
   return { kind: 'tikz', ref: chapitre ? source.id : null, code: chapitre && code === source.code ? null : code, alt };

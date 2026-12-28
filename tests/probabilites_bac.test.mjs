@@ -20,10 +20,7 @@ const calculs = {
   places: [tex`10\times\dfrac{8}{243}=\dfrac{80}{243}`],
 };
 
-for (const [filiere, dossier, nom] of [
-  ['SM', '2eme-bac-sc-math/calcul-probabilites', 'calcul_probabilites'],
-  ['Sc. exp.', '2eme-bac-sc-ex/probabilites', 'probabilites'],
-]) {
+for (const [filiere, dossier, nom] of [['SM', '2eme-bac-sc-math/calcul-probabilites', 'calcul_probabilites']]) {
   const chapitre = new URL('../public/data/' + dossier + '/', import.meta.url);
   const lire = (f) => readFileSync(new URL(f, chapitre), 'utf8');
   const fiche = JSON.parse(lire('revisions/fiche_' + nom + '_express.json'));

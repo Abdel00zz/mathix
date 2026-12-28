@@ -21,7 +21,7 @@ use crate::math_html::{french_spacing, prepare_tex, resolve_media_src, sanitize_
 
 /// Version de vendor/mathix-tikz : dans l'URL, pour qu'un navigateur ne garde jamais une ancienne
 /// réponse (/vendor/ est servi « immutable », y compris une erreur 404).
-pub(crate) const TIKZ_V: &str = "3.7.0";
+pub(crate) const TIKZ_V: &str = "3.8.0";
 
 pub(crate) fn tikz_url(root_prefix: &str) -> String {
     format!("{root_prefix}vendor/mathix-tikz/mathix-tikz.js?v={TIKZ_V}")
@@ -35,7 +35,7 @@ pub struct ExpressPage<'a> {
     pub root_prefix: &'a str,
     /// Identifiants de progression (`b:<hash>:<bloc>:<nom>`) déjà révélés.
     pub revealed: Vec<String>,
-    /// Figures déclarées dans le manifeste du chapitre : id → chemin du fichier `.tikz`.
+    /// Figures déclarées dans le manifeste du chapitre : id → chemin du fichier `.tikz` ou `.py`.
     pub figures: BTreeMap<String, String>,
     pub pct: u64,
     pub pct_tip: &'a str,
@@ -46,7 +46,12 @@ pub struct ExpressPage<'a> {
     pub indices: BTreeSet<String>,
     /// Numéro du chapitre dans sa classe (0 : pas de numéro, ex. mise à niveau).
     pub chapter_num: usize,
+    /// Image SVG d'une scène Manim, pour une page statique ; l'application n'en a pas besoin.
+    pub planche: Option<Planche<'a>>,
 }
+/// Dessine un instant (en secondes) d'une scène Manim, donnée par son code ou, s'il est vide, par l'adresse de
+/// son fichier ; sans instant, la dernière image.
+pub type Planche<'a> = &'a dyn Fn(&str, &str, Option<f64>) -> Option<String>;
 
 /// Ajoute `data-sync="{key}"` à la première balise d'un fragment (aperçu Studio).
 fn with_sync(html: String, key: &str) -> String {
@@ -606,15 +611,15 @@ impl<'a> Figs<'a> {
     fn chapter_dir(&self) -> String {
         format!("data/{}/{}", self.page.class_id, self.page.chapter_id)
     }
-    /// Fichier TikZ d'une figure : chemin du manifeste, sinon `figures/<ref>.tikz`.
-    /// Un manifeste publié avant le passage à TikZ donne encore un chemin en `.js`.
-    fn tikz_url(&self, r: &str, explicit: &str) -> String {
-        let rel = if !explicit.trim().is_empty() {
-            explicit.to_string()
-        } else {
-            self.page.figures.get(r).cloned().unwrap_or_else(|| format!("figures/{r}.tikz"))
+    /// Fichier d'une figure : `src`, sinon le chemin du manifeste, sinon `figures/<ref>`. Il finit par `ext` (`.tikz`
+    /// ou `.py`), car un même nom peut désigner un dessin et une scène. Un manifeste publié avant le passage à TikZ
+    /// donne encore un chemin en `.js`.
+    fn fichier_url(&self, r: &str, src: &str, ext: &str) -> String {
+        let juste = |p: &str| match p.strip_suffix(".js") {
+            Some(b) if ext == ".tikz" => Some(format!("{b}{ext}")),
+            _ => p.ends_with(ext).then(|| p.to_string()),
         };
-        let rel = rel.strip_suffix(".js").map(|b| format!("{b}.tikz")).unwrap_or(rel);
+        let rel = juste(src.trim()).or_else(|| juste(self.page.figures.get(r)?)).unwrap_or_else(|| format!("figures/{r}{ext}"));
         resolve_media_src(&rel, &self.chapter_dir(), self.page.root_prefix)
     }
 }
@@ -642,22 +647,28 @@ fn fig_box(it: &Value, f: &Figs, extra_cls: &str) -> String {
     let framed = it["frame"].as_bool();
     let legend = f.legende("p", text_of(it, "legend"));
     let style_attr = |s: &str| if s.is_empty() { String::new() } else { format!(r#" style="{s}""#) };
-    if kind == "tikz" {
+    if kind == "tikz" || kind == "manim" {
         if framed == Some(false) {
             stage_style.push_str("border:0;");
         }
-        // Le code écrit dans la fiche passe avant le fichier du chapitre.
         let code = text_of(it, "code");
-        let source = if code.trim().is_empty() {
-            let src = f.tikz_url(r, if text_of(it, "src").ends_with(".tikz") { text_of(it, "src") } else { "" });
-            format!(r#"data-src="{}""#, esc_attr(&src))
-        } else {
-            format!(r#"data-code="{}""#, esc_attr(code).replace('\n', "&#10;"))
-        };
+        // Le code écrit dans la fiche passe avant le fichier du chapitre.
+        let src = if code.trim().is_empty() { f.fichier_url(r, text_of(it, "src"), if kind == "manim" { ".py" } else { ".tikz" }) } else { String::new() };
+        // Une scène Manim a le cadre de Manim, sauf indication contraire ; une page statique en porte déjà une image.
+        let (mut instant, mut planche) = (String::new(), String::new());
+        if kind == "manim" {
+            if !stage_style.contains("aspect-ratio") {
+                stage_style.push_str("aspect-ratio:16/9;");
+            }
+            let t = it["instant"].as_f64().or_else(|| text_of(it, "instant").trim().replace(',', ".").parse().ok()).filter(|t| *t >= 0.0);
+            instant = t.map(|t| format!(r#" data-instant="{t}""#)).unwrap_or_default();
+            planche = f.page.planche.and_then(|p| p(code, &src, t)).map(|svg| format!(r#"<div class="xp-planche">{svg}</div>"#)).unwrap_or_default();
+        }
+        let source = if src.is_empty() { format!(r#"data-code="{}""#, esc_attr(code).replace('\n', "&#10;")) } else { format!(r#"data-src="{}""#, esc_attr(&src)) };
         // Figure racontée : la page connaît d'avance sa carte et ses proportions, rien ne bouge quand elle arrive.
         let recit = if it["recit"].as_bool() == Some(true) { " recit" } else { "" };
         format!(
-            r#"<div class="fig-box{extra_cls}{recit}" data-kind="tikz" data-fig="{}" {source}{}><div class="stage"{}><div class="xp-tikz" role="img" aria-label="{}"></div></div><div class="pied"></div>{legend}</div>"#,
+            r#"<div class="fig-box{extra_cls}{recit}" data-kind="{kind}" data-fig="{}" {source}{instant}{}><div class="stage"{}><div class="xp-tikz" role="img" aria-label="{}">{planche}</div></div><div class="pied"></div>{legend}</div>"#,
             esc_attr(r),
             style_attr(&box_style),
             style_attr(&stage_style),
@@ -1604,14 +1615,12 @@ pub fn render_express_view(doc: &Value, page: &ExpressPage) -> String {
     let pct = page.pct;
     let plan = plan_html(sections);
     // Une fiche à figures s'ouvre quand elles sont prêtes : le voile couvre la préparation (runtime.js).
-    let voile = if page.preview || !body.contains(r#"data-kind="tikz""#) {
+    let tikz = body.contains(r#"data-kind="tikz""#);
+    let voile = if page.preview || !(tikz || body.contains(r#"data-kind="manim""#)) {
         String::new()
     } else {
-        format!(
-            r#"<div class="mx-voile" role="status" aria-live="polite"><link rel="modulepreload" href="{}">{}</div>"#,
-            esc_attr(&tikz_url(page.root_prefix)),
-            attente(Lieu::Fiche, "Chargement de la fiche…")
-        )
+        let moteur = if tikz { format!(r#"<link rel="modulepreload" href="{}">"#, esc_attr(&tikz_url(page.root_prefix))) } else { String::new() };
+        format!(r#"<div class="mx-voile" role="status" aria-live="polite">{moteur}{}</div>"#, attente(Lieu::Fiche, "Chargement de la fiche…"))
     };
     format!(
         r##"{voile}<main class="xp{pv_cls}" id="xp" data-sheet="{sh}" data-stage="{stage}" style="--rev-pct:{pct}">
@@ -1654,6 +1663,7 @@ mod tests {
             preview: false,
             indices: BTreeSet::new(),
             chapter_num: 0,
+            planche: None,
         }
     }
 
@@ -1857,6 +1867,27 @@ mod tests {
         assert!(d.contains(r#"data-kind="tikz""#) && d.contains("figures/vieux.tikz"), "{d}");
         let m = figure_html(&json!({ "kind": "media", "src": "img/a.png", "align": "right" }), &f);
         assert!(m.contains("fig--right") && m.contains("<img src=\"public/data/2eme-bac-sc-ex/complexes/img/a.png\""), "{m}");
+    }
+
+    /// Une scène Manim prend la place d'une figure : même boîte, son code, et une image déjà prête dans une page statique.
+    #[test]
+    fn scene_manim_dans_la_boite_d_une_figure() {
+        let mut p = page();
+        let v = json!({ "t": "figure", "kind": "manim", "code": "from manim import *\nclass S(Scene):\n    pass", "alt": "Un cercle", "recit": true, "instant": 2.5, "legend": "Un cercle" });
+        let a = figure_html(&v, &Figs::new(&p));
+        assert!(a.contains(r#"class="fig-box recit" data-kind="manim""#) && a.contains(r#"data-instant="2.5""#), "{a}");
+        assert!(a.contains("import *&#10;class S(Scene):") && a.contains("aspect-ratio:16/9") && !a.contains("data-src"), "{a}");
+        assert!(a.contains(r#"role="img" aria-label="Un cercle"></div>"#), "{a}");
+        p.planche = Some(&|code, src, t| (code.contains("class S") || src.ends_with("figures/s.py")).then(|| format!("<svg data-t=\"{}\"></svg>", t.unwrap_or(-1.0))));
+        let b = figure_html(&v, &Figs::new(&p));
+        assert!(b.contains(r#"<div class="xp-planche"><svg data-t="2.5"></svg></div>"#), "{b}");
+        // Par son nom, la scène vient du fichier `.py` du chapitre, même si le manifeste connaît un dessin de ce nom.
+        p.figures.insert("s".into(), "figures/s.tikz".into());
+        let c = figure_html(&json!({ "kind": "manim", "ref": "s" }), &Figs::new(&p));
+        assert!(c.contains("figures/s.py\"") && !c.contains("data-code") && c.contains(r#"data-t="-1""#), "{c}");
+        // Sans figure TikZ, la page garde son voile mais ne demande pas le moteur TikZ.
+        let h = render_express_view(&json!({ "format": "express", "header": { "title": "T" }, "sections": [{ "id": "a", "title": "A", "blocks": [{ "type": "idee", "body": [v] }] }] }), &p);
+        assert!(h.contains("mx-voile") && !h.contains("modulepreload"), "{h}");
     }
 
     /// Un diagramme écrit comme une formule est dessiné, sans cadre ; une vraie formule reste une formule.

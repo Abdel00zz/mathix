@@ -1,0 +1,331 @@
+//! Les animations que l'auteur nomme, traduites en gestes. Durées, allures et décalages par défaut sont ceux de Manim.
+use super::formes::{DEVANT, HAUT};
+use super::methodes::applique3;
+use crate::langage::interprete::{Args, Machine, Res};
+use crate::langage::valeurs::{Animateur, Valeur, vecteur};
+use crate::scene::allures::{self, Allure};
+use crate::scene::anime::{Anim, Geste, Paliers, allure_ecriture, cadence_ecriture};
+use crate::scene::geometrie::{self as geo, O, P3, fois, moins, plus, unitaire};
+use crate::scene::objet::Id;
+use std::f64::consts::{PI, TAU};
+use std::rc::Rc;
+
+/// Plus longue suite commune : les termes appariés gardent leur ordre, rien ne se croise.
+fn communs(a: &[(Id, Rc<str>)], b: &[(Id, Rc<str>)]) -> Vec<(Id, Id)> {
+    let (n, m) = (a.len(), b.len());
+    if n * m > 250_000 { return Vec::new(); }
+    let mut t = vec![0u32; (n + 1) * (m + 1)];
+    let w = m + 1;
+    for i in (0..n).rev() { for j in (0..m).rev() { t[i * w + j] = if a[i].1 == b[j].1 { t[(i + 1) * w + j + 1] + 1 } else { t[(i + 1) * w + j].max(t[i * w + j + 1]) }; } }
+    let (mut i, mut j, mut r) = (0, 0, Vec::new());
+    while i < n && j < m { if a[i].1 == b[j].1 { r.push((a[i].0, b[j].0)); i += 1; j += 1; } else if t[(i + 1) * w + j] >= t[i * w + j + 1] { i += 1; } else { j += 1; } }
+    r
+}
+
+impl Machine {
+    fn lin() -> Allure { Allure::F(allures::lineaire) }
+    fn retour() -> Allure { Allure::F(allures::aller_retour) }
+    /// Une seule cible : l'objet donné, ou un groupe s'il y en a plusieurs.
+    fn cible_de(&mut self, a: &mut Args) -> Res<Id> { let l = self.objets(a)?; match l.len() { 0 => self.faute("Cette animation attend un objet."), 1 => Ok(l[0]), _ => Ok(self.groupe(l)) } }
+    pub fn anime_de(&mut self, v: &Valeur) -> Res<Rc<Anim>> {
+        match v {
+            Valeur::Anim(a) => Ok(a.clone()),
+            Valeur::Animateur(x) => self.anime_methode(x),
+            Valeur::Objet(_) => self.faute("self.play attend une animation : écrivez par exemple Create(objet) ou objet.animate…"),
+            Valeur::Interne(n) => self.faute(format!("Il manque les parenthèses de {n}(…).")),
+            _ => self.faute(format!("Une animation est attendue, pas {}.", v.genre())),
+        }
+    }
+    fn anime_methode(&mut self, x: &Animateur) -> Res<Rc<Anim>> {
+        let mut a = Args { p: Vec::new(), n: x.options.clone() };
+        let arc = self.arg_nombre(&mut a, "path_arc", 0.0)?;
+        let g = Anim::new(Geste::Transforme { cible: x.cible, remplace: false, arc, axe: DEVANT }, Some(x.objet));
+        let g = self.regle_anim(g, &mut a)?;
+        for (n, _) in &a.n { self.avise(format!("Le réglage « {n} » de .animate n'a pas d'effet ici.")); }
+        Ok(Rc::new(g))
+    }
+    /// Réglages communs à toutes les animations.
+    pub fn regle_anim(&mut self, mut g: Anim, a: &mut Args) -> Res<Anim> {
+        if let Some(v) = a.nomme("run_time") && !matches!(v, Valeur::Rien) { let x = self.nombre(&v)?; if !(0.0..=600.0).contains(&x) { return self.faute("Une durée entre 0 et 600 secondes est attendue."); } g.duree = x; }
+        if let Some(v) = a.nomme("rate_func") && !matches!(v, Valeur::Rien) { g.allure = self.allure(&v)?; }
+        if let Some(v) = a.nomme("lag_ratio") && !matches!(v, Valeur::Rien) { let x = self.nombre(&v)?; g.lag = if g.lag < 0.0 { -x } else { x }; }
+        if let Some(v) = a.nomme("remover") { g.retire = v.vrai(); }
+        if let Some(v) = a.nomme("introducer") { g.introduit = v.vrai(); }
+        if a.nomme("reverse_rate_function").is_some_and(|v| v.vrai()) { g.inverse = !g.inverse; }
+        for k in ["name", "replace_mobject_with_target_in_scene", "group", "path_func"] { a.nomme(k); }
+        Ok(g)
+    }
+    /// Transformation vers une copie modifiée de l'objet.
+    fn vers_copie(&mut self, o: Id, f: impl FnOnce(&mut Machine, Id) -> Res<()>) -> Res<Anim> { let c = self.monde.copie(o); f(self, c)?; Ok(Anim::new(Geste::Transforme { cible: c, remplace: false, arc: 0.0, axe: DEVANT }, Some(o))) }
+    /// Groupe d'animations : durée calculée, puis étirée si l'auteur en donne une.
+    fn ensemble(&mut self, anims: Vec<Rc<Anim>>, lag: f64, succession: bool, a: &mut Args) -> Res<Anim> {
+        if anims.is_empty() { return self.faute("Ce groupe d'animations est vide."); }
+        let mut g = Anim::new(Geste::Groupe { anims: anims.clone(), succession }, None);
+        g.allure = Self::lin();
+        g.lag = lag;
+        g.duree = -1.0;
+        let mut g = self.regle_anim(g, a)?;
+        if g.duree < 0.0 { let (mut d, mut fin) = (0.0, 0.0f64); for x in &anims { fin = fin.max(d + x.duree); d += x.duree * g.lag; } g.duree = fin; }
+        Ok(g)
+    }
+    /// Éclair dont les bouts s'affinent : des morceaux de plus en plus courts et épais, de même milieu.
+    fn eclair_effile(&mut self, o: Id, long: f64, n: usize, a: &mut Args) -> Res<Anim> {
+        let n = n.clamp(2, 40);
+        let l = (0..n).map(|k| {
+            let c = self.monde.copie(o);
+            let part = (k + 1) as f64 / n as f64;
+            self.monde.styles(c, |s| { s.epaisseur *= part; if k + 1 < n { s.lueur = [0.0; 2]; } });
+            let mut g = Anim::new(Geste::Eclair(long * (1.0 - k as f64 / n as f64), long), Some(c));
+            (g.introduit, g.retire, g.allure) = (true, true, Self::lin());
+            Rc::new(g)
+        }).collect();
+        let nomme = a.n.iter().any(|x| &*x.0 == "rate_func");
+        let mut g = self.ensemble(l, 0.0, false, a)?;
+        if !nomme { g.allure = Allure::F(crate::scene::allures::douce); }
+        Ok(g)
+    }
+    fn anims_de(&mut self, l: Vec<Valeur>) -> Res<Vec<Rc<Anim>>> { let mut r = Vec::new(); for v in l { match &v { Valeur::Liste(_) | Valeur::Tuple(_) => { let e = self.elements(&v)?; r.extend(self.anims_de(e)?); } v => r.push(self.anime_de(v)?) } } Ok(r) }
+    /// Signes d'une formule, repérés par leur dessin.
+    fn signes(&self, i: Id) -> Vec<(Id, Rc<str>)> {
+        self.monde.traces(i).into_iter().map(|j| {
+            let o = self.monde.o(j);
+            let cle = o.tex.clone().unwrap_or_else(|| {
+                // Une forme quelconque est reconnue à ses points, ramenés à sa boîte.
+                let (c, t) = (self.monde.centre(j), self.monde.taille(j));
+                let k = t[0].max(t[1]).max(1e-9);
+                o.points.iter().flat_map(|p| [((p[0] - c[0]) / k * 200.0).round() as i32, ((p[1] - c[1]) / k * 200.0).round() as i32]).map(|x| x.to_string()).collect::<Vec<_>>().join(",").into()
+            });
+            (j, cle)
+        }).collect()
+    }
+    fn accorde_termes(&mut self, x: Id, y: Id, a: &mut Args, par_tex: bool) -> Res<Anim> {
+        let mut paires = Vec::new();
+        let (mut pris, mut vus): (Vec<Id>, Vec<Id>) = (Vec::new(), Vec::new());
+        let parts = |m: &Machine, i: Id| -> Vec<Id> { let mut r = Vec::new(); let mut pile = vec![i]; while let Some(i) = pile.pop() { if m.monde.o(i).classe == "SingleStringMathTex" { r.push(i); } else { pile.extend(m.monde.o(i).enfants.iter().rev()); } } r };
+        let (px, py) = (parts(self, x), parts(self, y));
+        let cartes: Vec<(Rc<str>, Rc<str>)> = match a.nomme("key_map") { Some(Valeur::Dict(d)) => d.borrow().iter().map(|(k, v)| Ok((self.chaine(k)?, self.chaine(v)?))).collect::<Res<_>>()?, _ => Vec::new() };
+        if par_tex {
+            let cle = |m: &Machine, i: Id| m.monde.o(i).tex.clone().unwrap_or_default().split_whitespace().collect::<String>();
+            for i in &px {
+                let k = cle(self, *i);
+                let k = cartes.iter().find(|c| c.0.split_whitespace().collect::<String>() == k).map_or(k, |c| c.1.split_whitespace().collect());
+                if let Some(j) = py.iter().find(|j| !vus.contains(j) && cle(self, **j) == k) { paires.push((*i, *j)); vus.push(*j); pris.push(*i); }
+            }
+        }
+        // Une formule que l'auteur n'a pas découpée s'accorde signe à signe.
+        if !par_tex || (px.len() <= 1 && py.len() <= 1) || paires.is_empty() {
+            let libres = |m: &Machine, i: Id, l: &[Id]| { let hors: Vec<Id> = l.iter().flat_map(|j| m.monde.famille(*j)).collect(); m.signes(i).into_iter().filter(|(j, _)| !hors.contains(j)).collect::<Vec<_>>() };
+            let (u, mut v) = (libres(self, x, &pris), libres(self, y, &vus));
+            if par_tex { paires.extend(communs(&u, &v)); } else { for (i, k) in u { if let Some(p) = v.iter().position(|w| w.1 == k) { paires.push((i, v.remove(p).0)); } } }
+        }
+        a.nomme("transform_mismatches");
+        a.nomme("fade_transform_mismatches");
+        let arc = self.arg_nombre(a, "path_arc", 0.0)?;
+        Ok(Anim::new(Geste::Termes { cible: y, paires, arc }, Some(x)))
+    }
+
+    pub fn animation(&mut self, n: &str, a: &mut Args) -> Res<Option<Valeur>> {
+        let g = match n {
+            "Wait" => { let d = self.place_nombre(a, "run_time", 1.0)?; for k in ["stop_condition", "frozen_frame"] { a.nomme(k); } let mut g = Anim::new(Geste::Attend, None); g.duree = d; g }
+            "Animation" => { let o = self.arg_objet(a, "mobject")?; Anim::new(Geste::Attend, Some(o)) }
+            "Add" => { let o = self.cible_de(a)?; let mut g = Anim::new(Geste::Attend, Some(o)); g.duree = 0.0; g.introduit = true; g }
+            "Create" | "ShowCreation" | "ShowPartial" => { let o = self.cible_de(a)?; let mut g = Anim::new(Geste::Trace, Some(o)); g.lag = 1.0; g.introduit = true; g }
+            "Uncreate" => { let o = self.cible_de(a)?; let mut g = Anim::new(Geste::Trace, Some(o)); g.lag = 1.0; g.inverse = true; g.retire = true; g }
+            "DrawBorderThenFill" | "Write" | "Unwrite" => {
+                let inverse = self.arg_vrai(a, "reverse", n == "Unwrite");
+                for k in ["stroke_width", "stroke_color", "draw_border_animation_config", "fill_animation_config"] { a.nomme(k); }
+                let o = self.cible_de(a)?;
+                let mut g = Anim::new(Geste::Ecrit, Some(o));
+                g.introduit = n != "Unwrite";
+                if n == "DrawBorderThenFill" { (g.duree, g.allure) = (2.0, allure_ecriture(false)); } else { let k = self.monde.traces(o).len(); (g.duree, g.lag) = cadence_ecriture(k); g.allure = allure_ecriture(true); }
+                if n == "Unwrite" { g.inverse = true; g.retire = true; }
+                if inverse { g.lag = -g.lag; }
+                g
+            }
+            "AddTextLetterByLetter" | "RemoveTextLetterByLetter" | "AddTextWordByWord" => {
+                let t = self.arg_nombre(a, "time_per_char", 0.1)?;
+                let o = self.cible_de(a)?;
+                let mut g = Anim::new(Geste::Paliers(Paliers::Cumule), Some(o));
+                g.duree = t * self.monde.traces(o).len().max(1) as f64;
+                g.allure = Self::lin();
+                if n.starts_with('R') { g.inverse = true; g.retire = true; } else { g.introduit = true; }
+                g
+            }
+            "ShowIncreasingSubsets" | "ShowSubmobjectsOneByOne" => { let o = self.cible_de(a)?; a.nomme("int_func"); let mut g = Anim::new(Geste::Paliers(if n == "ShowIncreasingSubsets" { Paliers::Cumule } else { Paliers::UnParUn }), Some(o)); g.introduit = true; g.allure = Self::lin(); g }
+            "FadeIn" | "FadeOut" => {
+                let entre = n == "FadeIn";
+                let decale = self.arg_point(a, "shift", O)?;
+                let vers = match a.nomme("target_position") { Some(v) if !matches!(v, Valeur::Rien) => Some(self.point(&v)?), _ => None };
+                let echelle = self.arg_nombre(a, "scale", 1.0)?;
+                let o = self.cible_de(a)?;
+                let mut g = Anim::new(Geste::Fondu { entre, decale, echelle, vers }, Some(o));
+                g.introduit = entre;
+                g.retire = !entre;
+                g
+            }
+            "GrowFromCenter" | "GrowFromPoint" | "GrowFromEdge" | "GrowArrow" | "SpinInFromNothing" => {
+                let o = self.arg_objet(a, "mobject")?;
+                let point = match n { "GrowFromPoint" => { let v = a.prend("point").unwrap_or(Valeur::Rien); self.point(&v)? } "GrowFromEdge" => { let d = self.place_point(a, "edge", O)?; self.monde.critique(o, d) } "GrowArrow" => self.extremites(o).0, _ => self.monde.centre(o) };
+                let angle = if n == "SpinInFromNothing" { self.arg_nombre(a, "angle", PI / 2.0)? } else { 0.0 };
+                let couleur = match a.nomme("point_color") { Some(v) if !matches!(v, Valeur::Rien) => Some(self.couleur(&v)?), _ => None };
+                let mut g = Anim::new(Geste::Grandit { point, angle, couleur }, Some(o));
+                g.introduit = true;
+                g
+            }
+            "SpiralIn" => {
+                let o = self.arg_objet(a, "shapes")?;
+                let k = self.arg_nombre(a, "scale_factor", 8.0)?;
+                a.nomme("fade_in_fraction");
+                let c = self.monde.centre(o);
+                let mut l = Vec::new();
+                for j in self.monde.o(o).enfants.clone() { let d = self.monde.centre(j); let mut x = Anim::new(Geste::Grandit { point: c, angle: TAU, couleur: None }, Some(j)); x.introduit = true; let _ = (k, d); l.push(Rc::new(x)); }
+                self.ensemble(l, 0.0, false, a)?
+            }
+            "Transform" | "ReplacementTransform" | "TransformFromCopy" | "ClockwiseTransform" | "CounterclockwiseTransform" => {
+                let o = self.arg_objet(a, "mobject")?;
+                let c = self.arg_objet(a, "target_mobject")?;
+                let arc = self.arg_nombre(a, "path_arc", match n { "ClockwiseTransform" => -PI, "CounterclockwiseTransform" => PI, _ => 0.0 })?;
+                let axe = self.arg_point(a, "path_arc_axis", DEVANT)?;
+                a.nomme("path_arc_centers");
+                // L'original reste en place : c'est un double qui part vers la cible.
+                let o = if n == "TransformFromCopy" { let d = self.monde.copie(o); for j in self.monde.famille(d) { self.monde.m(j).suiveurs.clear(); } d } else { o };
+                Anim::new(Geste::Transforme { cible: c, remplace: matches!(n, "ReplacementTransform" | "TransformFromCopy"), arc, axe }, Some(o))
+            }
+            "MoveToTarget" => { let o = self.arg_objet(a, "mobject")?; let arc = self.arg_nombre(a, "path_arc", 0.0)?; let Some(c) = self.monde.o(o).cible else { return self.faute("Cet objet n'a pas de cible : appelez d'abord generate_target.") }; let c = self.monde.copie(c); Anim::new(Geste::Transforme { cible: c, remplace: false, arc, axe: DEVANT }, Some(o)) }
+            "Restore" => { let o = self.arg_objet(a, "mobject")?; let Some(c) = self.monde.o(o).sauvegarde else { return self.faute("Rien à rétablir : appelez d'abord save_state.") }; let c = self.monde.copie(c); Anim::new(Geste::Transforme { cible: c, remplace: false, arc: 0.0, axe: DEVANT }, Some(o)) }
+            "ApplyMethod" => {
+                let Some(Valeur::Methode(m)) = a.prend("method") else { return self.faute("ApplyMethod attend une méthode, par exemple objet.shift.") };
+                let Valeur::Objet(o) = m.0 else { return self.faute("ApplyMethod attend la méthode d'un objet.") };
+                let p = std::mem::take(&mut a.p);
+                self.vers_copie(o, |x, c| x.methode(c, &m.1, Args::place(p)).map(|_| ()))?
+            }
+            "ApplyFunction" => { let f = a.prend("function").unwrap_or(Valeur::Rien); let o = self.arg_objet(a, "mobject")?; let c = self.monde.copie(o); let v = self.rappelle(&f, vec![Valeur::Objet(c)])?; let c = self.objet(&v)?; Anim::new(Geste::Transforme { cible: c, remplace: false, arc: 0.0, axe: DEVANT }, Some(o)) }
+            "ApplyPointwiseFunction" | "ApplyComplexFunction" | "ApplyPointwiseFunctionToCenter" => { let f = a.prend("function").unwrap_or(Valeur::Rien); let o = self.arg_objet(a, "mobject")?; let m = match n { "ApplyPointwiseFunction" => "apply_function", "ApplyComplexFunction" => "apply_complex_function", _ => "apply_function_to_position" }; let mut g = self.vers_copie(o, |x, c| x.methode(c, m, Args::place(vec![f])).map(|_| ()))?; if n == "ApplyPointwiseFunction" { g.duree = 3.0; } g }
+            "ApplyMatrix" => { let v = a.prend("matrix").unwrap_or(Valeur::Rien); let m = self.matrice3(&v)?; let o = self.arg_objet(a, "mobject")?; let c = self.arg_point(a, "about_point", O)?; let mut g = self.vers_copie(o, |x, k| { x.monde.applique(k, |p| applique3(&m, p, c)); Ok(()) })?; g.duree = 3.0; g }
+            "FadeToColor" => { let o = self.arg_objet(a, "mobject")?; let v = a.prend("color").unwrap_or(Valeur::Rien); let c = self.couleurs(&v)?; self.vers_copie(o, |x, k| { x.colorie(k, &c, true, true); Ok(()) })? }
+            "ScaleInPlace" | "ShrinkToCenter" => { let o = self.arg_objet(a, "mobject")?; let k = if n == "ScaleInPlace" { self.place_nombre(a, "scale_factor", 1.0)? } else { 0.0 }; let c = self.monde.centre(o); self.vers_copie(o, |x, j| { x.monde.echelle(j, [k; 3], c); Ok(()) })? }
+            "CyclicReplace" | "Swap" => {
+                let arc = self.arg_nombre(a, "path_arc", PI / 2.0)?;
+                let l = self.objets(a)?;
+                if l.len() < 2 { return self.faute("Il faut au moins deux objets à échanger."); }
+                let places: Vec<P3> = l.iter().map(|i| self.monde.centre(*i)).collect();
+                let mut r = Vec::new();
+                for (k, i) in l.iter().enumerate() { let c = self.monde.copie(*i); self.monde.va(c, places[(k + 1) % l.len()]); r.push(Rc::new(Anim::new(Geste::Transforme { cible: c, remplace: false, arc, axe: DEVANT }, Some(*i)))); }
+                self.ensemble(r, 0.0, false, a)?
+            }
+            "FadeTransform" | "FadeTransformPieces" => { let o = self.arg_objet(a, "mobject")?; let c = self.arg_objet(a, "target_mobject")?; let etire = self.arg_vrai(a, "stretch", true); a.nomme("dim_to_match"); Anim::new(Geste::FonduVers { cible: c, etire }, Some(o)) }
+            "TransformMatchingTex" | "TransformMatchingShapes" => { let o = self.arg_objet(a, "mobject")?; let c = self.arg_objet(a, "target_mobject")?; self.accorde_termes(o, c, a, n == "TransformMatchingTex")? }
+            "Indicate" => { let o = self.arg_objet(a, "mobject")?; let k = self.place_nombre(a, "scale_factor", 1.2)?; let c = match a.prend("color") { Some(v) => self.couleur(&v)?, None => self.teinte("YELLOW") }; let mut g = Anim::new(Geste::Indique { echelle: k, couleur: Some(c) }, Some(o)); g.allure = Self::retour(); g }
+            "Wiggle" => { let o = self.arg_objet(a, "mobject")?; let (k, t, f) = (self.arg_nombre(a, "scale_value", 1.1)?, self.arg_nombre(a, "rotation_angle", 0.01 * TAU)?, self.arg_nombre(a, "n_wiggles", 6.0)?); for k in ["scale_about_point", "rotate_about_point"] { a.nomme(k); } let mut g = Anim::new(Geste::Secoue { echelle: k, angle: t, fois: f }, Some(o)); g.duree = 2.0; g }
+            "ApplyWave" => { let o = self.arg_objet(a, "mobject")?; let d = self.place_point(a, "direction", HAUT)?; let (k, w) = (self.arg_nombre(a, "amplitude", 0.2)?, self.arg_nombre(a, "time_width", 1.0)?); a.nomme("ripples"); let (p, q) = self.monde.boite(o).unwrap_or((O, O)); let mut g = Anim::new(Geste::Onde { pousse: fois(unitaire(d), k), largeur: w.max(0.05), x0: p[0], x1: q[0] }, Some(o)); g.duree = 2.0; g }
+            "Blink" => { let o = self.arg_objet(a, "mobject")?; let (x, y, k) = (self.arg_nombre(a, "time_on", 0.5)?, self.arg_nombre(a, "time_off", 0.5)?, self.arg_nombre(a, "blinks", 1.0)?); let cache = self.arg_vrai(a, "hide_at_end", false); let mut g = Anim::new(Geste::Clignote(k), Some(o)); g.duree = k * (x + y); g.allure = Self::lin(); g.retire = cache; g }
+            "ShowPassingFlash" => { let o = self.arg_objet(a, "mobject")?; let w = self.arg_nombre(a, "time_width", 0.1)?; let mut g = Anim::new(Geste::Eclair(w, w), Some(o)); g.introduit = true; g.retire = true; g }
+            "ShowPassingFlashWithThinningStrokeWidth" | "VShowPassingFlash" => { let o = self.arg_objet(a, "vmobject")?; let w = self.arg_nombre(a, "time_width", if n == "VShowPassingFlash" { 0.3 } else { 0.1 })?; let k = self.arg_nombre(a, "n_segments", 10.0)?; a.nomme("taper_width"); self.eclair_effile(o, w, k as usize, a)? }
+            "Flash" => {
+                let v = a.prend("point").unwrap_or(Valeur::Rien);
+                let p = self.point(&v)?;
+                let (l, k, r, w, t) = (self.arg_nombre(a, "line_length", 0.2)?, self.arg_nombre(a, "num_lines", 12.0)?, self.arg_nombre(a, "flash_radius", 0.1)?, self.arg_nombre(a, "line_stroke_width", 3.0)?, self.arg_nombre(a, "time_width", 1.0)?);
+                let c = match a.nomme("color") { Some(v) => self.couleur(&v)?, None => self.teinte("YELLOW") };
+                let k = k.clamp(1.0, 200.0) as usize;
+                let mut e = Vec::new();
+                for i in 0..k { let t = TAU * i as f64 / k as f64; let u = [t.cos(), t.sin(), 0.0]; let mut o = self.vierge("Line", geo::segment(plus(p, fois(u, r)), plus(p, fois(u, r + l))).to_vec()); o.style.trait_ = c; o.style.epaisseur = w; e.push(self.monde.ajoute(o)); }
+                let o = self.groupe(e);
+                let mut g = Anim::new(Geste::Eclair(t, t), Some(o));
+                (g.introduit, g.retire) = (true, true);
+                g
+            }
+            "FocusOn" => {
+                let v = a.prend("focus_point").unwrap_or(Valeur::Rien);
+                let p = self.point(&v)?;
+                let (op, r) = (self.arg_nombre(a, "opacity", 0.2)?, self.cadre[0].hypot(self.cadre[1]) / 2.0);
+                let c = match a.nomme("color") { Some(v) => self.couleur(&v)?, None => self.teinte("GRAY") };
+                let mut disque = |r: f64, x: f64, q: P3| { let mut o = self.vierge("Dot", geo::arc(q, r, 0.0, TAU)); (o.style.fond, o.style.opacite_fond, o.style.epaisseur) = (c, x, 0.0); self.monde.ajoute(o) };
+                let (o, f) = (disque(r, 0.0, O), disque(1e-3, op, p));
+                let mut g = Anim::new(Geste::Transforme { cible: f, remplace: false, arc: 0.0, axe: DEVANT }, Some(o));
+                (g.introduit, g.retire, g.duree) = (true, true, 2.0);
+                g
+            }
+            "Circumscribe" | "FlashAround" => {
+                let o = self.arg_objet(a, "mobject")?;
+                let rond = a.prend("shape").is_some_and(|v| matches!(&v, Valeur::Interne(n) if &**n == "Circle"));
+                let (entre, sort, t, m, w) = (self.arg_vrai(a, "fade_in", false), self.arg_vrai(a, "fade_out", false), self.arg_nombre(a, "time_width", if n == "FlashAround" { 1.0 } else { 0.3 })?, self.arg_nombre(a, "buff", 0.1)?, self.arg_nombre(a, "stroke_width", 4.0)?);
+                let c = match a.nomme("color") { Some(v) => self.couleur(&v)?, None => self.teinte("YELLOW") };
+                let s = self.monde.taille(o);
+                let l = if rond { geo::arc(O, s[0].hypot(s[1]) / 2.0 + m, 0.0, TAU) } else { super::formes::rectangle(s[0] + 2.0 * m, s[1] + 2.0 * m) };
+                let p = self.monde.centre(o);
+                let mut f = self.vierge("SurroundingRectangle", l.into_iter().map(|q| plus(q, p)).collect());
+                (f.style.trait_, f.style.epaisseur) = (c, w);
+                let f = self.monde.ajoute(f);
+                if entre || sort {
+                    let fondu = |vient: bool| { let mut g = Anim::new(Geste::Fondu { entre: vient, decale: O, echelle: 1.0, vers: None }, Some(f)); (g.introduit, g.retire) = (vient, !vient); Rc::new(g) };
+                    let trace = |inverse: bool| { let mut g = Anim::new(Geste::Trace, Some(f)); (g.introduit, g.inverse, g.retire) = (!inverse, inverse, inverse); Rc::new(g) };
+                    let l = vec![if entre { fondu(true) } else { trace(false) }, if sort { fondu(false) } else { trace(true) }];
+                    self.ensemble(l, 1.0, true, a)?
+                } else if n == "FlashAround" { self.eclair_effile(f, t, 10, a)? } else { let mut g = Anim::new(Geste::Eclair(t, t), Some(f)); (g.introduit, g.retire) = (true, true); g }
+            }
+            "Rotate" | "Rotating" => {
+                let o = self.arg_objet(a, "mobject")?;
+                let continu = n == "Rotating";
+                let radians = a.nomme("radians");
+                let angle = match radians { Some(v) => self.nombre(&v)?, None => self.place_nombre(a, "angle", if continu { TAU } else { PI })? };
+                let axe = self.arg_point(a, "axis", DEVANT)?;
+                let point = match (a.nomme("about_point"), a.nomme("about_edge")) { (Some(v), _) if !matches!(v, Valeur::Rien) => Some(self.point(&v)?), (_, Some(v)) if !matches!(v, Valeur::Rien) => { let d = self.point(&v)?; Some(self.monde.critique(o, d)) } _ => None };
+                let mut g = Anim::new(Geste::Tourne { angle, axe, point }, Some(o));
+                if continu { (g.duree, g.allure) = (5.0, Self::lin()); }
+                g
+            }
+            "MoveAlongPath" => { let o = self.arg_objet(a, "mobject")?; let c = self.arg_objet(a, "path")?; a.nomme("suspend_mobject_updating"); if self.monde.o(c).points.is_empty() { return self.faute("Ce chemin est vide."); } Anim::new(Geste::Chemin(c), Some(o)) }
+            "Homotopy" | "ComplexHomotopy" => { let f = a.prend("homotopy").or_else(|| a.nomme("complex_homotopy")).unwrap_or(Valeur::Rien); let o = self.arg_objet(a, "mobject")?; let f = if n == "ComplexHomotopy" { Valeur::Methode(Rc::new((f, "__complexe".into()))) } else { f }; let mut g = Anim::new(Geste::Homotopie(f), Some(o)); g.duree = 3.0; g }
+            "UpdateFromFunc" | "UpdateFromAlphaFunc" => { let o = self.arg_objet(a, "mobject")?; let f = a.prend("update_function").unwrap_or(Valeur::Rien); a.nomme("suspend_mobject_updating"); Anim::new(Geste::Rappel(f, n == "UpdateFromAlphaFunc"), Some(o)) }
+            "MaintainPositionRelativeTo" => { let o = self.arg_objet(a, "mobject")?; let c = self.arg_objet(a, "tracked_mobject")?; let d = moins(self.monde.centre(o), self.monde.centre(c)); let f = Valeur::Methode(Rc::new((Valeur::Tuple(Rc::new(vec![Valeur::Objet(c), vecteur(d)])), "__suit".into()))); Anim::new(Geste::Rappel(f, false), Some(o)) }
+            "ChangeDecimalToValue" => { let o = self.arg_objet(a, "decimal_mob")?; let x = self.place_nombre(a, "target_number", 0.0)?; Anim::new(Geste::Compte(x), Some(o)) }
+            "ChangingDecimal" => { let o = self.arg_objet(a, "decimal_mob")?; let f = a.prend("number_update_func").unwrap_or(Valeur::Rien); Anim::new(Geste::Rappel(Valeur::Methode(Rc::new((f, "__decimal".into()))), true), Some(o)) }
+            "Broadcast" => {
+                let o = self.arg_objet(a, "mobject")?;
+                let p = self.arg_point(a, "focal_point", self.monde.centre(o))?;
+                let (k, x, y, w) = (self.arg_nombre(a, "n_mobs", 5.0)?, self.arg_nombre(a, "initial_opacity", 1.0)?, self.arg_nombre(a, "final_opacity", 0.0)?, self.arg_nombre(a, "initial_width", 0.0)?);
+                let large = self.monde.taille(o)[0].max(1e-9);
+                let mut l = Vec::new();
+                for _ in 0..k.clamp(1.0, 60.0) as usize {
+                    let (d, f) = (self.monde.copie(o), self.monde.copie(o));
+                    for (i, z) in [(d, x), (f, y)] { self.monde.styles(i, |s| { s.opacite *= z; s.opacite_fond *= z; }); self.monde.va(i, p); }
+                    self.monde.echelle(d, [(w / large).max(1e-4); 3], p);
+                    let mut g = Anim::new(Geste::Transforme { cible: f, remplace: false, arc: 0.0, axe: DEVANT }, Some(d));
+                    (g.introduit, g.retire) = (true, true);
+                    l.push(Rc::new(g));
+                }
+                if !a.n.iter().any(|x| &*x.0 == "run_time") { a.n.push(("run_time".into(), Valeur::Ent(3))); }
+                self.ensemble(l, 0.2, false, a)?
+            }
+            "AnimationGroup" | "LaggedStart" | "Succession" => { let p = std::mem::take(&mut a.p); let l = self.anims_de(p)?; self.ensemble(l, match n { "LaggedStart" => 0.05, "Succession" => 1.0, _ => 0.0 }, n == "Succession", a)? }
+            "LaggedStartMap" => {
+                let f = a.prend("animation_class").unwrap_or(Valeur::Rien);
+                let v = a.prend("mobject").unwrap_or(Valeur::Rien);
+                let arg = a.prend("arg_creator");
+                let mut commun = Args::default();
+                // Durée et décalage règlent l'ensemble, le reste règle chaque animation.
+                std::mem::swap(&mut commun, a);
+                for k in ["run_time", "lag_ratio"] { if let Some(v) = commun.nomme(k) { a.n.push((k.into(), v)); } }
+                if !a.n.iter().any(|x| &*x.0 == "run_time") { a.n.push(("run_time".into(), Valeur::Ent(2))); }
+                let mut l = Vec::new();
+                for x in self.elements(&v)? { let p = match &arg { Some(g) if !matches!(g, Valeur::Rien) => { let r = self.rappelle(g, vec![x])?; match r { Valeur::Tuple(t) => (*t).clone(), v => vec![v] } } _ => vec![x] }; let r = self.appelle(&f, Args { p, n: commun.n.clone() })?; l.push(self.anime_de(&r)?); }
+                self.ensemble(l, 0.05, false, a)?
+            }
+            _ => return Ok(None),
+        };
+        let g = if matches!(g.geste, Geste::Groupe { .. }) { g } else { self.regle_anim(g, a)? };
+        Ok(Some(Valeur::Anim(Rc::new(g))))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn les_termes_communs_gardent_leur_ordre() {
+        let l = |s: &str, d: usize| s.chars().enumerate().map(|(i, c)| (d + i, Rc::from(c.to_string()))).collect::<Vec<(Id, Rc<str>)>>();
+        let p = communs(&l("a+b=c", 0), &l("a=c-b", 10));
+        assert_eq!(p, [(0, 10), (3, 11), (4, 12)]);
+    }
+}

@@ -2545,7 +2545,7 @@ async function ouvreAtelierTikz(btn) {
   if (btn.getAttribute('aria-busy') === 'true') return;
   btn.setAttribute('aria-busy', 'true');
   try {
-    const { atelier: mode, ptr, tpl, ref, code, alt } = btn.dataset;
+    const { atelier: mode, ptr, tpl, ref, code, alt, sorte } = btn.dataset;
     const commun = JSON.parse(document.getElementById('st-tikz')?.textContent || '{}');
     const { ouvreAtelier } = await import(__ATELIER_TIKZ__);
     await ouvreAtelier({
@@ -2557,6 +2557,7 @@ async function ouvreAtelierTikz(btn) {
       ref,
       code,
       alt,
+      sorte,
       tex: EXPRESS_HOST.tex,
       envoie: (action, data) => send({ op: 'event', action, data, value: '' }),
     });

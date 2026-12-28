@@ -19,6 +19,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, texErrors } from './lib/tex.mjs';
+import { relireScene } from './check-revision.mjs';
 
 const DATA = path.join(ROOT, 'public', 'data');
 const LEVELS = ['facile', 'moyen', 'difficile'];
@@ -58,6 +59,12 @@ function checkMedia(media, where, file, r) {
       const a = vue && (vue[1] - vue[0]) / (vue[3] - vue[2]);
       if (!vue) r.warnings.push(`${where} : « ${m.src} » n'a pas de « %! vue »`);
       else if (!(Math.abs(m.aspect - a) < 0.02)) r.warnings.push(`${where} : « aspect » attendu ${a.toFixed(3)} pour « ${m.src} »`);
+    }
+    // Une scène Manim se joue d'un bout à l'autre, comme pour une fiche.
+    else if (local?.endsWith('.py')) {
+      const s = relireScene({ ...m, code: fs.readFileSync(local, 'utf8') });
+      r.errors.push(...s.erreurs.map((e) => `${where} : « ${m.src} », ${e}`));
+      r.warnings.push(...s.avis.map((a) => `${where} : « ${m.src} », ${a}`));
     }
     if (m.position && !POSITIONS.includes(m.position)) {
       r.warnings.push(`${where} : position de figure « ${m.position} » (attendu : ${POSITIONS.join(', ')})`);

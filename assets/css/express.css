@@ -738,6 +738,8 @@
 #xp .recit .xp-charge{animation:xp-fondu .4s ease .9s both}
 #xp .recit-t button{display:block;width:100%;font:inherit;line-height:inherit;text-wrap:balance}
 #xp .recit-t .fin{font-weight:700}
+#xp [data-kind="manim"] .recit-t,#xp [data-kind="manim"] .recit-t .fin{font-weight:400}
+#xp .recit-t b{font-weight:700}
 #xp .recit-t .katex{white-space:nowrap}
 #xp .recit-t .plie .katex{white-space:normal}
 /* Couleurs de texte dans les récits : orange lisible (#BD3A14 / #FF8F6C), bleu (#1C4688 / #8FB4F0), vert (#1F7A54 / #5CD19C) */
@@ -745,7 +747,13 @@
 #xp .t-orange{color:var(--titre-sec)}
 #xp .t-viol{color:var(--lien)}
 #xp .t-vrai{color:var(--vert)}
-#xp .fig-box[data-kind="tikz"]{color:var(--texte)}
+#xp .fig-box[data-kind]{color:var(--texte)}
+/* Scène Manim : un écran noir, dans les deux thèmes ; l'image choisie (.xp-planche), sur fond blanc, sert au papier et sans script */
+#xp [data-kind="manim"] .stage{background:#000}
+#xp [data-kind="manim"] .xp-charge{color:#a9b0ba}
+#xp .xp-planche{display:none}
+#xp .xp-planche svg{display:block;width:100%;height:auto}
+@media (scripting:none){#xp .xp-planche{display:block;width:100%}}
 #xp .recit-p{display:flex;align-items:center;justify-content:center;max-width:100%;flex-wrap:wrap;margin-top:6px;font-family:var(--sans);font-weight:600}
 #xp .recit-p button{display:grid;place-items:center;width:34px;height:36px}
 #xp .recit-p button:where(:not(.jouer))::before{content:"";width:24px;height:2.5px;border-radius:0;background:var(--bord);transition:background-color .3s}
@@ -1170,7 +1178,7 @@
 
 /* ── Impression : document A4 fidèle à la charte ────────────────────────── */
 @media screen{
-  #xp.xp-planches .n1 .fig-box[data-kind="tikz"]:not(.recit){width:380px}
+  #xp.xp-planches .n1 .fig-box[data-kind]:not(.recit){width:380px}
 }
 @media print{
   html,body.static-xp{background:#fff!important}
@@ -1226,12 +1234,16 @@
 
   #xp :is(.fig,.heros){margin-top:4mm;break-inside:avoid}
   #xp .rang{flex-wrap:nowrap;gap:0 5mm!important}
-  #xp .chap .fig-box[data-kind="tikz"]{flex:none!important;width:var(--fig-w,420px)!important;max-width:none;zoom:var(--fig-k,.6)}
-  #xp .chap .heros[data-kind="tikz"]{margin-inline:auto}
-  #xp .fig:not(:has(.prete,.fig-box--media)),#xp .heros[data-kind="tikz"]:not(.prete){display:none}
+  #xp .chap .fig-box[data-kind]{flex:none!important;width:var(--fig-w,420px)!important;max-width:none;zoom:var(--fig-k,.6)}
+  #xp .chap .heros[data-kind]{margin-inline:auto}
+  #xp .fig:not(:has(.prete,.fig-box--media)),#xp .heros[data-kind]:not(.prete){display:none}
+  #xp .xp-planche{display:block;width:100%}
+  #xp [data-kind="manim"] .stage{background:none}
+  #xp .anime canvas{display:none!important}
   #xp .stage--media img{max-height:75mm;width:auto;max-width:100%}
   #xp .fig-box.recit{border:0;padding:0;background:none}
   #xp .fig-box .recit-t{display:block;min-height:0;margin-top:10px}
+  #xp .recit-t{--dit-rouge:#b02a37;--dit-bleu:#163970}
   #xp .recit-t li{opacity:1!important;visibility:visible!important;transform:none!important}
   #xp .recit-t .fin{margin-top:6px}
   #xp .recit-p{display:none!important}

@@ -23,13 +23,19 @@ fn pose(o: &mut Value, k: &str, v: Value) {
     }
 }
 
-/// Figures citées par un document, dans l'ordre : identifiant → légende.
+/// Fichier d'une figure selon sa sorte : un dessin TikZ ou une scène Manim.
+const SORTES: [(&str, &str); 2] = [("tikz", ".tikz"), ("manim", ".py")];
+
+/// Figures citées par un document, dans l'ordre : nom du fichier → légende.
 fn cite(v: &Value, out: &mut Vec<(String, String)>) {
     match v {
         Value::Array(l) => l.iter().for_each(|x| cite(x, out)),
         Value::Object(o) => {
-            if txt(v, "kind") == "tikz" && !txt(v, "ref").is_empty() && !out.iter().any(|(r, _)| r == txt(v, "ref")) {
-                out.push((txt(v, "ref").into(), txt(v, "legend").into()));
+            if let Some((_, ext)) = SORTES.iter().find(|(k, _)| txt(v, "kind") == *k && !txt(v, "ref").is_empty()) {
+                let nom = format!("{}{ext}", txt(v, "ref"));
+                if !out.iter().any(|(r, _)| *r == nom) {
+                    out.push((nom, txt(v, "legend").into()));
+                }
             }
             o.values().for_each(|x| cite(x, out));
         }
@@ -44,11 +50,12 @@ fn figures(actuelles: &Value, dossier: &str, fichiers: &BTreeSet<&str>, docs: &[
     let mut citees = Vec::new();
     docs.iter().for_each(|d| cite(d, &mut citees));
     let debut = format!("{dossier}/figures/");
-    let seules = fichiers.iter().filter_map(|p| p.strip_prefix(debut.as_str())?.strip_suffix(".tikz")).map(|id| (id.to_string(), String::new()));
-    for (id, legende) in citees.into_iter().chain(seules) {
-        let p = format!("{debut}{id}.tikz");
+    let seules = fichiers.iter().filter_map(|p| p.strip_prefix(debut.as_str())).map(|n| (n.to_string(), String::new()));
+    for (nom, legende) in citees.into_iter().chain(seules) {
+        let Some(id) = SORTES.iter().find_map(|(_, ext)| nom.strip_suffix(ext)) else { continue };
+        let p = format!("{debut}{nom}");
         if fichiers.contains(p.as_str()) && !l.iter().any(|f| txt(f, "path") == p) {
-            l.push(json!({ "id": id, "path": p, "title": if legende.is_empty() { &id } else { &legende } }));
+            l.push(json!({ "id": id, "path": p, "title": if legende.is_empty() { id } else { &legende } }));
         }
     }
     l
@@ -175,14 +182,14 @@ mod tests {
             "docs": {
                 "data/classes/c.json": { "id": "c", "chapters": [{ "id": "s", "manifestPath": "data/c/s/manifest.json", "exerciseCount": 9, "hasExercises": false, "quizCount": 1, "quizzes": [{ "id": "q", "path": "data/c/s/quiz/q.json", "questionsCount": 7 }] }] },
                 "data/c/s/manifest.json": { "id": "s", "exercises": [{ "path": "data/c/s/exercises/e.json" }], "quizzes": [{ "id": "q", "path": "data/c/s/quiz/q.json" }], "figures": [{ "id": "partie", "path": "data/c/s/figures/partie.tikz", "title": "Partie" }] },
-                "data/c/s/exercises/e.json": { "blocks": [{ "kind": "tikz", "ref": "neuve", "legend": "Une figure neuve" }] },
+                "data/c/s/exercises/e.json": { "blocks": [{ "kind": "tikz", "ref": "neuve", "legend": "Une figure neuve" }, { "kind": "manim", "ref": "film", "legend": "Un film" }] },
                 "data/c/s/quiz/q.json": { "questions": [1, 2, 3] },
                 "data/c/problemes/index.json": { "themes": [{ "id": "t", "name": "T" }], "problemes": [
                     { "id": "p", "title": "Ancien titre", "theme": "t", "difficulty": "facile", "path": "data/c/problemes/p.json" },
                     { "id": "x", "title": "Perdu", "theme": "t", "difficulty": "facile", "path": "data/c/problemes/x.json" }] },
                 "data/c/problemes/p.json": { "header": { "title": "Titre du problème" } }
             },
-            "fichiers": ["data/c/s/figures/neuve.tikz", "data/c/problemes/index.json", "data/c/problemes/p.json", "data/c/problemes/oublie.json"]
+            "fichiers": ["data/c/s/figures/neuve.tikz", "data/c/s/figures/film.py", "data/c/problemes/index.json", "data/c/problemes/p.json", "data/c/problemes/oublie.json"]
         })
     }
 
@@ -193,7 +200,8 @@ mod tests {
         assert_eq!((&ch["exerciseCount"], &ch["hasExercises"], &ch["quizCount"]), (&json!(1), &json!(true), &json!(3)));
         assert_eq!(ch["quizzes"][0]["questionsCount"], 3);
         let f = r["docs"]["data/c/s/manifest.json"]["figures"].as_array().unwrap();
-        assert_eq!((f.len(), &f[0]["title"]), (1, &json!("Une figure neuve")), "la figure sans fichier part, la neuve entre");
+        assert_eq!((f.len(), &f[0]["title"]), (2, &json!("Une figure neuve")), "la figure sans fichier part, la neuve entre");
+        assert_eq!(f[1], json!({ "id": "film", "path": "data/c/s/figures/film.py", "title": "Un film" }));
         let i = &r["docs"]["data/c/problemes/index.json"];
         assert_eq!(i["problemes"][0]["title"], "Titre du problème");
         assert!(i.get("figures").is_none());

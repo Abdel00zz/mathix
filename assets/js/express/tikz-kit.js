@@ -24,6 +24,7 @@
      \cx{\num{a}}{\num{b}}        a + bi bien écrit ; \cxp ajoute les parenthèses utiles
      \radian{\num{60}}            π/3 (angle entier, en degrés)
    ========================================================================== */
+import { creerFilm, el, estSombre, monterRecit, releve, surTheme, tempsDeLire } from './figure-commune.js';
 import { moderniser } from './maths.js';
 
 /* ---------- commandes de texte ---------- */
@@ -81,21 +82,6 @@ export function commentaires(code) {
   return C;
 }
 
-const el = (t, c) => Object.assign(document.createElement(t), { className: c || '' });
-const ICON_PAUSE = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.500v11M15 6.500v11"/></svg>';
-const ICON_JOUER = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 6v12l9.500-6z"/></svg>';
-/* Une seule figure s'anime à la fois : la première visible qui n'a pas encore été vue. */
-const films = new Set();
-let actif = null;
-/** Tant que la page se prépare sous son voile, aucune figure ne joue. */
-let rideau = false;
-export function baisserRideau(oui) { rideau = oui; if (!oui) releve(); }
-function releve() {
-  if (rideau || actif || document.hidden) return;
-  const f = [...films].find((x) => x.voulu && !x.joue);
-  if (f) { actif = f; f.lancer(); }
-}
-if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) actif?.arreter(); else releve(); });
 const ICON_RAZ = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.6-5.7M4.5 4.5V9H9"/></svg>';
 
 /** Valeurs simples d'une étape (les points se placent à part). */
@@ -114,13 +100,6 @@ function phrase(t, MT) {
   return [...s.childNodes];
 }
 
-const estSombre = () => {
-  if (typeof document === 'undefined') return false;
-  const t = document.documentElement?.dataset?.theme;
-  if (t === 'dark') return true;
-  if (t === 'light') return false;
-  return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
-};
 const teintesCharte = (MT, sombre = estSombre()) => (sombre
   ? { ...MT.CLAIR, black: '#e8e8e6', white: '#15181b', blue: '#8fb4f0', orange: '#ff8f6c', red: '#f28b94', green: '#5cd19c', teal: '#6cc7bd' }
   : { ...MT.CLAIR, black: '#222222', white: '#ffffff', blue: '#1c4688', orange: '#bd3a14', red: '#c32f3c', green: '#1f7a54', teal: '#1f706a' });
@@ -241,14 +220,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
     fig.sur('change', () => { if (cale || enRoute) return; aimanter(); if (bouge()) { touchee = true; box.classList.add('manipulee'); } }),
     fig.sur('rendu', lire),
   ];
-  if (typeof document !== 'undefined') {
-    const syncTheme = () => { brancherFormules(MT, tex); fig.theme('auto'); };
-    const mo = new MutationObserver(syncTheme);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    const mq = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
-    mq?.addEventListener?.('change', syncTheme);
-    finis.push(() => { mo.disconnect(); mq?.removeEventListener?.('change', syncTheme); });
-  }
+  finis.push(surTheme(() => { brancherFormules(MT, tex); fig.theme('auto'); }));
 
   /* ---------- glisser sur la figure déplace un curseur ---------- */
   const zone = fig.r.boite;
@@ -314,7 +286,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
 
   /* ---------- étapes : la figure se construit seule, une phrase à la fois ---------- */
   const E = C.etape;
-  let ici = 0, pas = null, film = null, largeurs = null, faite = -1, quitter = () => {}; // faite : dernière étape achevée
+  let ici = 0, film = null, recitT = null, faite = -1, quitter = () => {}; // faite : dernière étape achevée
   const poser = (n) => { // sans mouvement : impression
     for (const [k, x] of Object.entries(n < 0 ? C.depart : E[n].v)) { if (!Array.isArray(x)) fig.V[k] = x; else if (fig.P[k]) fig.contraint(k, x); }
     fig.dessine(true);
@@ -322,12 +294,8 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
   if (recit) {
     raz.remove(); // un seul bouton sur la figure : rejouer remet tout en place
     // Sous le dessin, une phrase à la fois ; des petits traits disent où l'on en est.
-    pas = el('ol', 'recit-t');
-    const pts = el('div', 'recit-p');
     const mesures = new Map();
-    const T = E.map((e, i) => {
-      const li = el('li', e.bilan ? 'fin' : ''), b = el('button');
-      b.type = 'button';
+    const phrases = E.map((e, i) => (b) => {
       if (/\\num\b/.test(e.t)) {
         // Pour l'impression, chaque phrase garde les valeurs de la fin de sa propre étape.
         const V = fig.V;
@@ -351,49 +319,22 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
         mesures.set(i, actualiser);
         actualiser(false);
       } else b.append(...phrase(e.t, MT));
-      li.append(b);
-      pas.append(li);
-      const q = el('button');
-      q.type = 'button';
-      q.setAttribute('aria-label', `Revoir l’étape ${i + 1} sur ${E.length}`);
-      pts.append(q);
-      return li;
     });
+    recitT = monterRecit(stage, phrases, { bilan: (i) => E[i].bilan, surEtape: (i) => { film.laisser(); quitter(); derouler(i, true); } });
     // Une seule mesure active. Aucun travail supplémentaire pour les récits ordinaires.
     if (mesures.size) finis.push(fig.sur('rendu', () => {
       if (film?.papier) mesures.forEach((actualiser) => actualiser(false));
       else mesures.get(ici)?.(true);
     }));
-    const Q = [...pts.children];
-    // Le temps de lire une phrase, sans se presser ; une partie s'est déjà écoulée pendant le mouvement. Une formule se lit plus lentement qu'un mot.
-    const lecture = (n, vu) => { const t = E[n].t, f = (t.match(/\$[^$]*\$/g) || []).length; return Math.max(1900, Math.min(8500, 1700 + 52 * t.replace(/\\[a-z]+|[{}$]/gi, '').length + 350 * f) - 0.5 * vu); };
-    // Une formule plus large que la carte rapetisse un peu, puis passe à la ligne après un signe.
-    const tenir = () => {
-      const l = pas.clientWidth;
-      if (!l) return;
-      for (const li of T) {
-        li.classList.remove('plie');
-        li.style.fontSize = '';
-        const w = Math.max(0, ...[...li.querySelectorAll('.katex')].map((k) => k.getBoundingClientRect().width));
-        const g = li.classList.contains('fin') ? 1.14 : 1, z = Math.max(0.84, (0.99 * g * l) / w);
-        if (w > l) { li.style.fontSize = `${z.toFixed(3)}em`; if ((z / g) * w > l) li.classList.add('plie'); }
-      }
-    };
+    // Une partie du temps de lecture s'est déjà écoulée pendant le mouvement.
+    const lecture = (n, vu) => tempsDeLire(E[n].t) - 0.5 * vu;
     const p0 = Object.entries(C.depart).filter(([, x]) => Array.isArray(x));
     if (p0.length) fig.regle(Object.fromEntries(p0));
     s0 = depart();
     avant = fig.points;
     const origine = { ...s0, ...C.depart };
-    const bouton = el('button', 'jouer');
-    bouton.type = 'button';
     let tour = null; // la lecture en cours
-    const montrer = () => T.forEach((p, i) => {
-      mesures.get(i)?.(i === ici);
-      p.classList.toggle('vu', i < ici);
-      p.classList.toggle('ici', i === ici);
-      Q[i].className = i < ici ? 'vu' : i === ici ? 'ici' : '';
-      if (i === ici) Q[i].setAttribute('aria-current', 'step'); else Q[i].removeAttribute('aria-current');
-    });
+    const montrer = () => { mesures.forEach((actualiser, i) => actualiser(i === ici)); recitT.montrer(ici); };
     /* Joue l'étape n à partir de la fin de la précédente. Renvoie la durée du mouvement, ou -1 si on l'a quittée. */
     const etape = async (n, moi) => {
       const tient = () => tour === moi;
@@ -427,58 +368,27 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
         if (tour !== moi) return;
       }
       tour = null;
-      if (!seule) { film.voulu = false; film.arreter(); }
+      if (!seule) film.laisser();
     };
     quitter = () => { tour = null; enRoute = false; fig.arrete(); };
-    T.forEach((li, i) => { for (const b of [li.firstChild, Q[i]]) b.addEventListener('click', () => { film.voulu = false; film.arreter(); quitter(); derouler(i, true); }); });
-    film = {
-      vue: false, joue: false, voulu: !matchMedia('(prefers-reduced-motion: reduce)').matches,
-      peindre() {
-        const b = film.joue;
-        bouton.innerHTML = b ? ICON_PAUSE : ICON_JOUER;
-        bouton.setAttribute('aria-label', b ? 'Mettre l’animation en pause' : 'Lancer l’animation');
-      },
-      lancer() {
-        film.joue = true;
-        film.peindre();
+    film = creerFilm(stage, recitT.bouton, {
+      jouer() {
         if (tour && fig.reprend()) return; // elle repart de l'instant où elle s'était arrêtée
         derouler(faite === ici ? (ici + 1) % E.length : ici);
       },
-      arreter() {
-        fig.suspend();
-        film.joue = false;
-        film.peindre();
-        if (actif === film) actif = null;
-        releve();
-      },
-    };
-    bouton.addEventListener('click', () => {
-      if (film.joue) { film.voulu = false; film.arreter(); return; }
-      film.voulu = true;
-      if (actif && actif !== film) { actif.voulu = false; actif.arreter(); } // l'élève choisit cette figure
-      if (!film.joue) { actif = film; film.lancer(); }
+      suspendre: () => fig.suspend(),
     });
     // L'élève prend un point ou un curseur en main : la figure est à lui.
-    const saisir = (e) => { if (e.target.closest('.mt-main,.mt-curseur') && (film.voulu || film.joue) && e.key !== 'Tab') { film.voulu = false; film.arreter(); quitter(); } };
+    const saisir = (e) => { if (e.target.closest('.mt-main,.mt-curseur') && (film.voulu || film.joue) && e.key !== 'Tab') { film.laisser(); quitter(); } };
     box.addEventListener('pointerdown', saisir, true);
     box.addEventListener('keydown', saisir, true);
-    if (reg) zone.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && film.joue) { film.voulu = false; film.arreter(); quitter(); } }, true);
-    // Le bouton et les étapes restent hors du dessin, même sur les petits écrans.
-    pts.prepend(bouton);
+    if (reg) zone.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && film.joue) { film.laisser(); quitter(); } }, true);
     pied.hidden = !(fig.lignes.childElementCount || fig.buts.childElementCount || C.guide.length);
-    stage.after(pas, pts);
-    tenir();
-    largeurs = new ResizeObserver(tenir);
-    largeurs.observe(pas);
+    recitT.poser();
     if (film.voulu) montrer();
     else { faite = ici = E.length - 1; poser(ici); s0 = depart(); avant = fig.points; montrer(); box.classList.add('etapes-finies'); } // sans animation : la figure achevée
     film.peindre();
-    film.io = new IntersectionObserver(([e]) => {
-      film.vue = e.isIntersecting;
-      if (film.vue) films.add(film); else { films.delete(film); if (film.joue) film.arreter(); }
-      releve();
-    }, { threshold: 0.6 });
-    film.io.observe(stage);
+    film.observer();
   } else box.classList.add('etapes-finies');
 
   lire();
@@ -494,7 +404,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
     },
     /** Un trou vient d'être trouvé : la figure peut en montrer davantage. */
     maj() { const t = trouves(); if (C.trou.some((x) => fig.V[x.n] !== t[x.n])) { Object.assign(fig.V, t); fig.marque(); } },
-    destroy() { for (const f of finis) f(); fig.detruit(); largeurs?.disconnect(); if (film) { film.io.disconnect(); films.delete(film); film.voulu = false; film.arreter(); quitter(); } cmd.remove(); pas?.remove(); box.querySelector('.recit-p')?.remove(); box.querySelector('.jouer')?.remove(); raz.remove(); delete box._fig; },
+    destroy() { for (const f of finis) f(); fig.detruit(); if (film) { film.detruis(); quitter(); } cmd.remove(); recitT?.detruis(); raz.remove(); delete box._fig; },
   };
   return box._fig;
 }

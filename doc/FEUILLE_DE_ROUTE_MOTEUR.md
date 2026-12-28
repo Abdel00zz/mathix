@@ -1,9 +1,12 @@
 # Feuille de route du moteur de figures
 
-Où va le moteur (TikZ dynamique, langage Rasm, cœur Rust), dans quel ordre, et comment il profite des
-progrès des modèles d'IA sans en dépendre.
+**Cap retenu pour Ultimate 4.0** — Un moteur interne Manim–TikZ, écrit en Rust et distribué en WebAssembly dans le navigateur. Les constructions TikZ et les commandes Manim prises en charge agissent directement sur une scène interactive commune. Rasm reste une porte d’entrée pour les auteurs.
 
-Mise à jour : décembre 2026, moteur 3.1. À relire **tous les trois mois** ([§ 9](#9-la-revue-trimestrielle)).
+**Moteur Manim disponible dans l’Atelier.** Le bouton « Scènes Manim » ouvre un éditeur qui lit de vraies scènes Python et les joue aussitôt. Le cœur est la caisse Rust [manim_engine](../engines/rust/manim_engine/src/lib.rs). Elle reconnaît 190 des 215 classes de la documentation officielle. [Guide et référence](guides/MANIM.md) · [Audit et comparaison avec Manim](AUDIT_MOTEUR_2026-12-28.md)
+
+**Dans les fiches.** Une fiche express joue une scène Manim, en ligne, hors ligne et sur le papier ([mode d’emploi](guides/MANIM.md#dans-une-fiche)). Les chapitres Calcul intégral et Probabilités de 2e bac sciences expérimentales sont refaits ainsi : 33 scènes, dans des fichiers `.py`. **Prochaine étape :** les lire sur un vrai téléphone. Le premier prototype, « Essayer TikZ + Manim », garde le [point lié](contrats/scene-mixte-v1.json) que l’on tire au doigt. [Architecture, jalons et critères de validation](TIKZ_DYNA_ULTIMATE.md)
+
+**Base de travail** — TikZ-Dyna 3.8.0. Les sections 1, 2 et 5 donnent les priorités de développement. Les recherches et le banc d’essai IA servent à la préparation des contenus. Revue [trimestrielle](#9-la-revue-trimestrielle).
 
 - [1. L'idée en une page](#1-lidée-en-une-page)
 - [2. Où nous en sommes](#2-où-nous-en-sommes)
@@ -19,38 +22,26 @@ Mise à jour : décembre 2026, moteur 3.1. À relire **tous les trois mois** ([�
 
 ## 1. L'idée en une page
 
-**Le but.** Qu'un professeur, seul ou aidé d'un modèle d'IA, obtienne en quelques minutes une figure
-animée juste, belle et lisible sur un téléphone modeste, sans connexion.
+Un auteur construit un segment en TikZ, indique le déplacement de son extrémité en syntaxe Manim et vérifie le résultat dans l’Atelier. L’élève peut déplacer le point au doigt pendant une orbite. L’étiquette, les longueurs, les courbes et les contraintes dépendent tous du même état.
 
-**Trois paris.**
-
-1. **Un langage qui dit l'intention.** `place milieu(A, B)` se relit, se vérifie et se corrige ; une liste de
-   coordonnées, non. Cela vaut pour une personne comme pour un modèle.
-2. **Un compilateur qui sait ce qui est raté.** Une erreur a une place, un code, une correction. Un défaut visuel
-   aussi : hors cadre, textes superposés, étape trop chargée.
-3. **L'IA propose, le compilateur vérifie, le professeur décide.** Quand un meilleur modèle paraît, on le
-   branche ; rien d'autre ne change.
-
-**La limite.** « Meilleur moteur du monde » n'est pas une mesure. Cette feuille de route remplace la formule par des
-critères : chaque étape a une condition de sortie que l'on peut vérifier.
+1. **Un objet conserve son identité.** Le code, le geste, le calcul Rust et le dessin ciblent le même point.
+2. **Une horloge pilote plusieurs pistes.** Un zoom, un déplacement et une transformation de formule peuvent se dérouler ensemble. Le même journal de gestes redonne la même scène après un saut temporel.
+3. **La lecture est autonome.** Le moteur est construit à la distribution. Une fois la fiche et ses ressources locales disponibles, on peut modifier la figure sans compilation standard, téléchargement ou rendu distant.
+4. **L’auteur garde le contrôle.** Chaque syntaxe prise en charge a ses tests. Les commandes inconnues sont localisées. Les éventuels outils d’IA assistent le professeur, qui valide le résultat mathématique et visuel.
 
 ## 2. Où nous en sommes
 
-| Sujet | État (moteur 3.1) | Manque |
+| Sujet | Disponible en 3.8.0 | À construire |
 |---|---|---|
-| Figures en service | 933 fichiers `.tikz`, tous dessinés par les tests | — |
-| Langage | Rasm : 73 fonctions, 40 schémas, étapes, réglages, missions, outils à soi | espace, données, modules partagés |
-| Vitesse de compilation | environ 2 ms pour une figure courante, 38 ms pour 450 lignes (poste de développement) | mesure sur téléphone d'entrée de gamme |
-| Poids pour l'élève | moteur 115 Ko et cœur Rust 36 Ko, compressés ; Rasm (161 Ko) réservé à l'atelier | un budget vérifié à chaque publication |
-| Messages | 6 erreurs, 5 conseils, correction en un clic | messages en arabe |
-| Aide à l'IA | vocabulaire, grammaire GBNF, erreurs en JSON | boucle automatique, banc d'essai |
-| Finition | pointes, accolades, bandes, étiquettes qui s'écartent | comparaison d'images à chaque changement |
-| Accessibilité | texte alternatif, points mobiles au clavier, mouvement réduit respecté | description de chaque étape, audit complet |
-| Export | LaTeX, `.tikz` | recompilation par un vrai LaTeX ; vidéo ; image |
-| Tests | langage, moteur, guides, fiches ; 6 000 programmes au hasard | lancement automatique sur GitHub (aucun aujourd'hui) |
+| Catalogue | 1 202 fichiers `.tikz` sous `public/data` lors du relevé | Inventaire par commande et tests de parité par famille |
+| Langages | Rasm produit du TikZ. `manim_engine` lit le Python des scènes Manim et le TikZ de base (`TikZ(r"…")`), avec des erreurs situées. Sa [couverture](guides/MANIM.md#référence) est calculée et testée. Le lecteur classique reste en JavaScript. | Classes Manim absentes, commandes interactives de TikZ-Dyna |
+| Calcul | `figure_engine` assure étiquettes, courbes, lisibilité et tirages. `manim_engine` porte les objets, les groupes, les suiveurs et le temps. | Contraintes entre objets. Les curseurs et les points à tirer sont faits (`#! type dynamique`) |
+| Animation | Scènes Manim : pistes simultanées, métamorphoses de formules, orbite pendant les mouvements, retour en arrière à l’identique. Point lié : gestes et reprise. | Gestes de l’élève pendant une scène Manim |
+| Rendu | Figures classiques : SVG, KaTeX, WebGL 2 pour une nappe. Scènes Manim : tout en tracés, formules comprises, sur canevas ou en SVG. | Surfaces qui se traversent, essai sur GPU si une scène dépasse le budget |
+| Qualité | Scènes jouées dans l’ordre et dans le désordre, natif et WASM. Tests de figures, contrôles des deux cours de probabilités, mesures CPU et cadence des rappels du navigateur | Rendre l’audit des trajectoires reproductible, mesurer la présentation sur appareils physiques |
+| Édition et diffusion | Atelier rangé par type (figure, animation, figure dynamique). Une scène s’insère et se modifie d’un bouton. Exports SVG, `.py` et MP4 jusqu’en 4K, image par image. Fiches et packs hors connexion, avec contrôle avant publication. | Champs pour changer une scène sans toucher au code |
 
-Une grande partie du dessin est encore en JavaScript ; le cœur Rust place les étiquettes, lisse les courbes et mesure
-la lisibilité. Ce partage est mesuré, pas dogmatique : voir l'étape 3.4.
+Le [plan Ultimate](TIKZ_DYNA_ULTIMATE.md) consigne les mesures, les limites connues et les fichiers concernés. Les jalons ci-dessous remplacent l’ancien calendrier 3.1–4.1.
 
 ## 3. Ce que disent les recherches
 
@@ -80,64 +71,34 @@ des directions, pas comme des preuves.
 
 | Outil | Son point fort | Ce que nous visons |
 |---|---|---|
-| Manim | l'animation mathématique de référence, en vidéo | la même clarté, mais l'élève agit ; export vidéo à l'étape 4.1 |
-| Motion Canvas, Remotion | l'animation par le code, avec aperçu | l'aperçu immédiat : fait |
-| JSXGraph | géométrie dynamique très active : 3D, cartes, versions régulières en 2026 [10] | la même richesse d'interaction, en moins de lignes |
-| GeoGebra | la prise en main sans code | déplacer un objet dans l'aperçu et voir le code changer : étape 3.3 |
-| Typst et CeTZ | compilation rapide, dessin proche de TikZ [11] | des messages d'erreur aussi bons |
-| Penrose | on énonce des contraintes, le système place [12] | placement par contraintes, mais reproductible : étape 4.0 |
-| Asymptote | l'espace, avec précision | l'espace dans Rasm : étape 3.4 |
-
-Rasm s'inspire de leurs idées ; il ne reprend pas leur code.
+| Manim | Objets mathématiques et composition d’animations | Lire directement les commandes retenues dans le moteur interne |
+| Motion Canvas, Remotion | Aperçu du mouvement | Aperçu immédiat et contrôle du temps |
+| JSXGraph | Géométrie dynamique [10] | Construction et interaction en 2D et 3D |
+| GeoGebra | Prise en main visuelle | Modifier un objet et retrouver sa source |
+| Typst et CeTZ | Composition et dessin [11] | Diagnostics localisés et mise en page prévisible |
+| Penrose | Placement par contraintes [12] | Placement reproductible des étiquettes pendant les mouvements |
+| Asymptote | Géométrie spatiale | Visibilité et sections calculées dans l’espace |
 
 ## 5. Les étapes
 
-Un ordre et des conditions, pas des dates : une étape finit quand sa condition est remplie.
+La [spécification technique](TIKZ_DYNA_ULTIMATE.md) détaille les tests du premier prototype et les prochains lots.
 
-### 3.1 — Le langage et la finition · fait
+| Jalon | Action prioritaire | Démonstration attendue |
+|---|---|---|
+| **3.8 · fait** | Lire directement les deux sources et lier un point dans le cœur Rust | `Dot` déplace `M`, le segment TikZ suit et le glissement reste contraint. Le test passe en natif et en WASM. |
+| **Moteur Manim · fait dans l’Atelier** | Groupes, pistes, temps, formules en tracés, espace et caméra | [Quinze paires triées](../engines/rust/manim_engine/scenes/paires.py), [cases du gardien](../engines/rust/manim_engine/scenes/gardien.py) et [sphère coupée par un plan](../engines/rust/manim_engine/scenes/sphere.py), à l’identique dans les deux sens. |
+| **3.9 · dans les fiches : fait, reste l’essai sur téléphone** | Un bloc de fiche, son contrôle, le module dans les packs hors ligne | Une scène Manim lue hors connexion par un élève, sur un vrai téléphone. Vu à 390 px dans un navigateur d’ordinateur. |
+| **4.0 alpha** | Gestes de l’élève et contraintes pendant une scène | Tirer un point au doigt, puis reprendre la scène sans saut de cadrage ou d’étiquette. |
+| **4.0 bêta** | Mesurer les rendus accélérés, l’édition et la lecture hors connexion | Tester chaque filière sur ses douze animations et dix-neuf pauses, puis la nappe 3D et la perte du GPU. |
+| **4.0 Ultimate** | Migrer famille par famille avec diagnostics et retour arrière | Publier la couverture TikZ et Manim vérifiée. Les figures historiques non migrées restent lisibles. |
 
-Rasm, ses conseils, l'atelier à deux langages, la nouvelle finition des traits, les guides vérifiés.
+### Tâches transversales
 
-### 3.2 — La confiance
-
-| Travail | Condition de sortie |
-|---|---|
-| Lancer les tests à chaque envoi sur GitHub | un envoi fautif est signalé avant la publication |
-| Comparer 60 figures témoins image par image | un changement de rendu non voulu fait échouer le test |
-| Budget de poids et de vitesse dans les tests | moteur de figures sous 160 Ko compressés ; dessin en moins de 16 ms sur un téléphone d'entrée de gamme |
-| Recompiler l'export avec un vrai LaTeX | les figures témoins se compilent |
-| **Banc d'essai IA** ([§ 7](#7-le-banc-dessai)) | trois modèles notés par le même script |
-
-### 3.3 — L'atelier à deux mains
-
-| Travail | Condition de sortie |
-|---|---|
-| Déplacer un point dans l'aperçu change sa ligne de code | vrai pour points, textes et curseurs |
-| **Demander à un modèle** depuis l'atelier : demande, programme, erreurs renvoyées, au plus trois tours | huit demandes sur dix du banc sans erreur ni conseil |
-| Le modèle reçoit aussi l'image de chaque étape et relève les écarts avec la phrase | les défauts semés exprès dans vingt figures sont trouvés |
-| Messages et aide en arabe | relus par un professeur |
-
-L'appel au modèle passe par le serveur : la clé n'est jamais dans la page, et **aucune donnée d'élève** n'est envoyée.
-
-### 3.4 — L'espace et la vitesse
-
-| Travail | Condition de sortie |
-|---|---|
-| Points, droites, plans, solides et sections dans Rasm | le chapitre de géométrie dans l'espace s'écrit sans TikZ |
-| Porter en Rust ce que les mesures désignent, et cela seulement | gain d'au moins un tiers sur les figures les plus lentes |
-| Description parlée de chaque étape | parcours complet au lecteur d'écran |
-
-### 4.0 — L'intention
-
-| Travail | Condition de sortie |
-|---|---|
-| Contraintes : `AB = AC`, `d parallèle à (BC)`, « triangle quelconque » | même programme, même image, toujours |
-| Vérifier une propriété sur mille positions, et chercher un contre-exemple | une propriété fausse est signalée à l'auteur |
-| Figures en modules, partagées entre fiches | une correction profite à toutes les fiches |
-
-### 4.1 — Au-delà de l'écran
-
-Export en vidéo et en image, impression soignée, petit modèle spécialisé si le banc d'essai le justifie.
+- **Qualité.** Automatiser les tests à chaque intégration. Comparer un corpus de 60 figures par images, positions et valeurs. Mesurer poids, cadence, mémoire et latence tactile.
+- **Atelier.** Proposer la modification directe des points, textes et curseurs, des modules partagés, des diagnostics en arabe et une description accessible de chaque étape.
+- **Mathématiques.** Vérifier les propriétés sur des positions variées, signaler un contre-exemple et intégrer progressivement les contraintes spatiales dans Rasm.
+- **Sorties.** Imprimer les dessins vectoriels et produire des images ou une vidéo facultative à partir des mêmes poses. L’export texte LaTeX reste indépendant de la lecture.
+- **Aide à l’auteur.** Conserver le [banc d’essai](#7-le-banc-dessai). Une éventuelle assistance à la création protège les données des élèves et reste indépendante de l’exécution du moteur.
 
 ## 6. Suivre les modèles d'IA
 
@@ -186,11 +147,11 @@ l'outil sur l'examen.
 | Accessibilité | WCAG 2.2, niveau AA ; ce qui bouge seul plus de cinq secondes peut s'arrêter (2.2.2) [13] | bouton de pause, mouvement réduit ; audit à faire |
 | Sécurité | le code d'une figure est un texte lu, jamais exécuté ; boucles et profondeur bornées | fait ; essais au hasard à chaque test |
 | Vie privée | aucune donnée d'élève vers un service d'IA | aucun appel d'IA aujourd'hui |
-| Vitesse | budgets de poids et de temps qui font échouer les tests | à l'étape 3.2 |
+| Vitesse | budgets de poids et de temps qui font échouer les tests | à mesurer dès la 3.8 |
 | Hors connexion | tout ce que voit l'élève marche sans réseau | fait |
 | Qualité du code | un fichier, un sujet ; zéro avertissement ; chaque défaut corrigé a son test | suivi |
 | Documentation | chaque exemple des guides est exécuté | fait |
-| Licences | n'utiliser que des dépendances libres, notées avec leur version | à inventorier à l'étape 3.2 |
+| Licences | n'utiliser que des dépendances libres, notées avec leur version | à inventorier dès la 3.8 |
 
 ## 9. La revue trimestrielle
 
@@ -206,14 +167,16 @@ Une demi-journée, quatre fois par an :
 
 | Revue | Moteur | Banc d'essai | Décision |
 |---|---|---|---|
-| décembre 2026 | 3.1 | pas encore construit | commencer par l'étape 3.2 |
+| décembre 2026 | 3.1 | pas encore construit | amorcer les contrôles de qualité |
+| Réorientation Ultimate | 3.7.0 | indépendant de la lecture | créer le moteur interne Manim–TikZ et vérifier la scène mixte |
+| Premier prototype | 3.8.0 | indépendant de la lecture | conserver les tests du point M pour chaque extension du profil |
 
 ## 10. Ce que nous ne ferons pas
 
 - **Publier une figure d'IA sans relecture.** Une figure fausse et belle fait plus de mal qu'une absence de figure.
 - **Animer pour animer.** L'avantage de l'animation est modeste ; un mouvement inutile le perd.
-- **Tout réécrire en Rust par principe.** On porte ce que les mesures désignent.
-- **Imiter un autre outil jusqu'au bout.** Rasm vise les mathématiques du collège au bac, pas tout le dessin technique.
+- **Externaliser le calcul d’une image.** Les langages, les objets et le temps de la scène Ultimate sont gérés par Rust. Le navigateur fournit les entrées, l’affichage et l’accessibilité.
+- **Exécuter des scripts arbitraires.** La compatibilité Manim est explicite, testée et étendue par étapes. Une construction non reconnue reçoit une erreur localisée.
 - **Casser les figures existantes.** Le TikZ écrit aujourd'hui doit encore se dessiner dans dix ans.
 
 ## Sources

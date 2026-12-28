@@ -12,6 +12,8 @@ Ils décrivent le projet tel qu'il est. Un changement qui les contredit les met 
 | [guides/](guides/README.md) | créer les contenus : fiches, exercices, quiz, figures |
 | [programme/](programme/2eme-bac.json) | le programme officiel, attendu par attendu, et le paragraphe qui traite chacun : [2e bac](programme/2eme-bac.json), [1re bac Sc. Math](programme/1ere-bac-sc-math.json) |
 | [CONFIGURATION_VERCEL_FIREBASE.md](CONFIGURATION_VERCEL_FIREBASE.md) | hébergement, base de données, comptes, règles de sécurité |
+| [TIKZ_DYNA_ULTIMATE.md](TIKZ_DYNA_ULTIMATE.md) | architecture cible du moteur interne Manim–TikZ en Rust et WASM, scène mixte et critères de migration |
+| [guides/MANIM.md](guides/MANIM.md) | écrire une scène Manim, la mettre dans une fiche, et la liste exacte de ce que le moteur reconnaît |
 | [FEUILLE_DE_ROUTE_MOTEUR.md](FEUILLE_DE_ROUTE_MOTEUR.md) | la suite prévue pour le moteur de figures |
 | [engines/tikz/README.md](../engines/tikz/README.md) | la liste complète des commandes du moteur de figures |
 
@@ -23,6 +25,7 @@ Ces documents racontent une étape passée. Leurs chiffres et leurs listes sont 
 | Document | Sujet |
 |---|---|
 | [AUDIT_2026-12-16.md](AUDIT_2026-12-16.md), [AUDIT_ARCHITECTURE.md](AUDIT_ARCHITECTURE.md), [AUDIT_UI_MARKETING.md](AUDIT_UI_MARKETING.md) | audits du code, de l'architecture et de l'apparence |
+| [AUDIT_MOTEUR_2026-12-28.md](AUDIT_MOTEUR_2026-12-28.md) | audit du moteur de figures, comparaison avec Manim, mesures |
 | [PLAN_AMELIORATION_ET_RECTIFICATION.md](PLAN_AMELIORATION_ET_RECTIFICATION.md) | plan d'amélioration générale |
 | [PLAN_NETTOYAGE_ET_MIGRATION_RUST_v2.md](PLAN_NETTOYAGE_ET_MIGRATION_RUST_v2.md) | passage de la logique en Rust, suivi par les lots ci-dessous |
 | [LOT_0_1_NETTOYAGE_LOCAL.md](LOT_0_1_NETTOYAGE_LOCAL.md), [LOT_2_PARITE_NODE_RUST.md](LOT_2_PARITE_NODE_RUST.md), [LOT_3_RUST_DANS_NODE.md](LOT_3_RUST_DANS_NODE.md), [LOT_4_PREPRODUCTION_LOCALE.md](LOT_4_PREPRODUCTION_LOCALE.md) | comptes rendus des quatre lots |

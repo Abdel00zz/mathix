@@ -1,17 +1,27 @@
 # Atelier : figures animées, formules et schémas
 
-Ce guide accompagne **TikZ‑Dyna 3.7**. Il mène d’une question de cours à une figure animée lisible sur téléphone. Pour démarrer avec une projection commentée, voir la [partie 7](#7-rendre-une-figure-vivante). Pour tourner autour d’un solide, voir la [partie 10](#10-espace).
+Ce guide accompagne **TikZ‑Dyna 3.8**. Il mène d’une question de cours à une figure animée lisible sur téléphone. Pour démarrer avec une projection commentée, voir la [partie 7](#7-rendre-une-figure-vivante). Pour tourner autour d’un solide, voir la [partie 10](#10-espace).
 
-Mathix a deux écritures, et un seul moteur derrière elles :
+**D'abord, dire quel type de figure on veut.** Trois mots suffisent, les mêmes partout :
 
-| | **Rasm** | **TikZ** |
+| Type | Ce que voit l'élève | Où l'employer |
 |---|---|---|
-| Pour | géométrie, fonctions, animations, réglages : la plupart des figures | tableaux de variations, diagrammes, espace, reprise d'un cours LaTeX |
-| On écrit | ce que l'on veut : `place milieu(A, B)` | où et comment : `\fill (2,1) circle (2pt);` |
-| Le placement, les étapes, les calculs | faits par le compilateur | faits à la main, avec l'aide du moteur |
-| Le guide | **[RASM.md](RASM.md)** | parties 6 à 14 ci-dessous |
+| `figure` | une image fixe | fiche, exercice, quiz, papier |
+| `animation` | un film en deux à quatre étapes et un bilan ; il le lit, l'arrête, y revient | fiche, exercice, quiz |
+| `dynamique` | une figure qu'il règle : curseur, point à déplacer, choix | l'Atelier et le tableau de la classe, **jamais une fiche** |
 
-**Dans le doute, commencez par Rasm.** On peut y glisser du TikZ (`tikz :`), et tout s'exporte en LaTeX.
+**Ensuite, choisir l'écriture.**
+
+| | **Manim** | **Rasm** | **TikZ** |
+|---|---|---|---|
+| Pour | raconter une expérience : objets qui bougent, se rangent, se transforment | géométrie, fonctions, réglages | tableaux de variations, diagrammes, espace, reprise d'un cours LaTeX |
+| On écrit | du Python : `self.play(Create(cercle))` | ce que l'on veut : `place milieu(A, B)` | où et comment : `\fill (2,1) circle (2pt);` |
+| Placement, étapes, calculs | à la main, avec `next_to`, `arrange`, `next_section` | faits par le compilateur | à la main, avec l'aide du moteur |
+| Écran | noir | papier blanc | papier blanc |
+| Le guide | **[MANIM.md](MANIM.md)** | **[RASM.md](RASM.md)** | parties 6 à 14 ci-dessous |
+
+**Dans le doute :** Manim pour une animation, Rasm pour une figure de géométrie. On peut glisser du TikZ dans Rasm (`tikz :`)
+et dans une scène (`TikZ(r"…")`). Rasm et TikZ s'exportent en LaTeX.
 
 **S'orienter**
 
@@ -46,6 +56,7 @@ Tous les exemples `rasm` et `tikz` de ce guide sont dessinés par les tests du p
 | Vous voulez | Lisez | Comptez |
 |---|---|---|
 | modifier une figure d'une fiche | partie 2 | 5 minutes |
+| animer une expérience, sur fond noir | [MANIM.md](MANIM.md#première-scène) | 15 minutes |
 | écrire votre première figure | [RASM.md, § 1](RASM.md#1-première-figure-en-cinq-minutes) | 5 minutes |
 | raconter une idée en étapes | partie 3, puis [RASM.md, § 3](RASM.md#3-raconter-en-étapes) | 20 minutes |
 | trouver la bonne figure pour une notion | partie 4 | 5 minutes |
@@ -62,7 +73,7 @@ Dans le Studio, ouvrez la fiche, puis l'atelier de la figure. Trois colonnes :
 
 | Colonne | Ce qu'on y trouve |
 |---|---|
-| **Figures** | les figures du chapitre, puis les modèles prêts à modifier ; un champ de recherche |
+| **Figures** | les figures du chapitre, puis les modèles prêts à modifier ; un champ de recherche et un choix par type |
 | **Code** | le bouton **Rasm / TikZ**, la liste **Ajouter un élément**, l'éditeur, les propositions, l'état |
 | **Aperçu, LaTeX, Commandes** | la figure telle que l'élève la verra, l'export, l'aide |
 
@@ -93,6 +104,63 @@ Dans le Studio, ouvrez la fiche, puis l'atelier de la figure. Trois colonnes :
 - Un brouillon est gardé tant que l'onglet est ouvert ; **Rétablir** revient au code de départ.
 - Une figure Rasm est enregistrée compilée, avec son programme en commentaires : l'atelier rouvre
   votre texte, l'élève ne charge que le dessin.
+
+### Les trois types
+
+Chaque vignette porte son type sous son titre. La liste **Tous les types** ne garde que les figures, les animations ou les figures
+dynamiques. L'Atelier trouve le type tout seul :
+
+- un curseur, un point à déplacer, un choix ou un bouton : `dynamique` ;
+- des étapes ou un mouvement : `animation` ;
+- rien de tout cela : `figure`.
+
+On peut l'écrire en tête du code. L'Atelier prévient alors si la figure fait autre chose que ce qui était prévu.
+
+| Écriture | Ligne à mettre en tête |
+|---|---|
+| TikZ | `%! type animation` |
+| Manim | `#! type animation` |
+| Rasm | rien : le type vient du programme |
+
+```tikz
+%! type figure
+%! description {Un disque et son rayon}
+\filldraw[fill=blue!10,draw=blue,thick] (0,0) circle (1.6);
+\draw[thick] (0,0) -- (1.6,0) node[midway,above] {$r$};
+\fill (0,0) circle (2pt) node[left] {$O$};
+```
+
+### Scènes Manim
+
+Une scène Manim a son propre éditeur. On y arrive de deux façons :
+
+- le bouton **Scènes Manim** de l'Atelier, pour en choisir ou en écrire une ;
+- le bouton **Aperçu et code** d'une figure « Manim » de la fiche, pour la modifier.
+
+La colonne de gauche montre les scènes du chapitre, puis des modèles. La scène se rejoue à chaque frappe, sur fond noir comme chez
+l'élève. **Insérer dans la fiche**, ou **Mettre à jour la fiche**, enregistre la scène, son cadre et son texte alternatif.
+Une scène du chapitre que l'on n'a pas changée garde le nom de son fichier `.py`.
+
+Une scène `dynamique` se joue ici, mais le bouton d'insertion reste éteint : une fiche se raconte sans réglage.
+
+| Bouton | Ce qu'on obtient |
+|---|---|
+| **Image SVG** | l'instant affiché, en dessin vectoriel : net à toute taille |
+| **Vidéo HD**, **Vidéo 4K** | la scène entière en MP4, 60 images par seconde |
+| **Fichier .py** | le texte, à garder ou à passer à Manim |
+
+Le mode d'emploi du langage est dans [MANIM.md](MANIM.md).
+
+### Essayer TikZ + Manim
+
+Cliquez sur **Essayer TikZ + Manim**. Dans cette première scène, TikZ fixe un point M sur un segment. Manim fait passer son abscisse de 1 à 3 en deux secondes. L’ordonnée reste égale à 1.
+
+1. Avant la lecture, demandez à l’élève où se trouvera M au bout d’une seconde. Placez le curseur à 1,00 s pour vérifier.
+2. Tirez M au-delà du bord droit. Son abscisse s’arrête à 4. Avec le clavier, sélectionnez le point avec Tab, puis utilisez les flèches, Début ou Fin.
+3. Reprenez la lecture. M rejoint la cible sur le temps restant. Revenez en arrière pour revoir le geste ou réinitialisez pour l’effacer.
+4. Ouvrez **Sources**. Dans Manim, remplacez `run_time=2` par `run_time=4`, puis cliquez sur **Appliquer**. À une seconde, l’abscisse vaut maintenant 1,5. Dans TikZ, essayez `teal` à la place de `blue`.
+
+Les deux textes partagent la [liaison de M avec le centre de p](../contrats/scene-mixte-v1.json). Gardez ces deux noms dans l’exemple. Si une instruction est refusée, l’aperçu valide reste visible. Les essais sont locaux et disparaissent à la fermeture du laboratoire. Ce laboratoire ne s’insère pas dans une fiche.
 
 ## 3. De l'idée à la figure
 
@@ -368,9 +436,9 @@ efface la question avant de révéler le calcul.
 \node[blue,opacity=\r] at (3,.65) {$3\times 2=6$};
 ```
 
-Regarder [le tri des quinze paires](../../public/data/2eme-bac-sc-ex/probabilites/figures/paires.tikz)
+Regarder [l’une après l’autre, ou ensemble](../../public/data/2eme-bac-sc-ex/probabilites/figures/poignee.py)
 et [les deux penalties](../../public/data/2eme-bac-sc-math/calcul-probabilites/figures/gardien.tikz).
-Dans le premier cas, changer le classement laisse le nombre de paires invariant.
+Dans le premier cas, six tirages ordonnés deviennent une seule poignée.
 Dans le second, la nouvelle information réduit les issues possibles.
 L’[API des tirages](../../engines/tikz/README.md#tirages-et-calculs-reproductibles-en-37)
 permet de contrôler le dénombrement et de le comparer à une simulation.
@@ -401,6 +469,7 @@ Les lignes `%!` commandent la figure. LaTeX les ignore : le code reste compilabl
 | `%! affiche {$d=\num{\d}$ \\ distance}` | une lecture sous la figure |
 | `%! etat x=0, v=3` puis `%! derive x=\v, v=-\x` | un mouvement donné par une équation différentielle |
 | `%! vue -5:5 -3:3` | un cadre fixe, à mettre dès que quelque chose bouge |
+| `%! type dynamique` | le type voulu : `figure`, `animation` ou `dynamique` |
 
 ### Animer
 
@@ -447,8 +516,8 @@ Pour qu'un élève suive sans effort :
 L’allure par défaut démarre et finit en douceur. `~pose` commence à pleine vitesse puis freine, `~cascade` fait partir les objets l'un après
 l'autre ; évitez `~rebond` et `~elastique`, qui attirent l'œil sans rien expliquer.
 
-Dans les fiches, une figure animée démarre seule quand elle apparaît à l'écran. Une petite icône
-en haut à droite la met en pause. Le format des étapes est décrit dans
+Dans les fiches, une figure animée démarre seule quand elle apparaît à l'écran. Sous la phrase, un bouton
+la met en pause et un trait par étape permet d'y revenir. Le format des étapes est décrit dans
 [FORMAT_EXPRESS.md](FORMAT_EXPRESS.md).
 
 ### Faire lire une projection
@@ -643,6 +712,11 @@ relier plusieurs vues sans arrêt intermédiaire.
 ## 11. Schémas
 
 ### Probabilités et expériences aléatoires
+
+Pour raconter une expérience entière, partez d’une scène du chapitre
+[Probabilités de 2e bac sciences expérimentales](../../public/data/2eme-bac-sc-ex/probabilites/figures/) :
+`remise.py` (avec ou sans remise), `poignee.py` (successif ou simultané), `ordres.py` (trois couleurs), `galton.py` (loi binomiale).
+Les commandes TikZ ci-dessous conviennent à une figure plus courte.
 
 Commencez par montrer le matériel de l’expérience. Indiquez ce que l’on relève,
 si l’ordre compte et si l’objet tiré retourne dans l’urne. Faites ensuite apparaître
@@ -1165,11 +1239,12 @@ corrige dans cet ordre :
 
 **Avant d'enregistrer**, dix secondes :
 
+- [ ] le type annoncé est le bon : `figure` ou `animation` dans une fiche ;
 - [ ] une seule idée, et le bilan la dit ;
 - [ ] quatre étapes et un bilan au plus, une dizaine de mots par phrase ;
-- [ ] les couleurs gardent le même sens durant toute l’animation
-- [ ] les étiquettes restent du bon côté pendant le zoom, la pause et la reprise
-- [ ] les formules du raisonnement apparaissent sous le dessin à l’étape correspondante
+- [ ] les couleurs gardent le même sens durant toute l’animation ;
+- [ ] les étiquettes restent du bon côté pendant le zoom, la pause et la reprise ;
+- [ ] les formules du raisonnement apparaissent sous le dessin à l’étape correspondante ;
 - [ ] « Largeur téléphone » cochée : tout se lit ;
 - [ ] « Tester tous les réglages » : aucun échec ;
 - [ ] aucun conseil sous l'éditeur ;
@@ -1181,6 +1256,7 @@ Les messages de Rasm portent un code, expliqué dans [RASM.md, § 10](RASM.md#10
 | Message ou défaut | Que faire |
 |---|---|
 | une erreur avec un numéro de ligne | corriger cette ligne ; la dernière figure correcte reste affichée |
+| « Le type écrit est… » | la figure fait autre chose que ce que dit sa ligne `type` : corriger l'une ou l'autre |
 | « option ignorée » | l'option n'est pas connue : vérifier l'orthographe, ou s'en passer |
 | une étiquette s'affiche en code | la commande n'est pas connue des formules : voir la partie 5 |
 | la figure saute quand elle bouge | ajouter `%! vue …` |
@@ -1213,8 +1289,9 @@ Un modèle d'IA écrit vite et se trompe avec assurance. Deux erreurs sont fréq
 compile : l'image ne dit pas la même chose que la phrase, et les objets se recouvrent. D'où cette méthode :
 
 1. **Décidez vous-même** les réponses aux cinq questions de la partie 3. Le modèle écrit ; il ne choisit pas l'idée.
-2. **Demandez du Rasm**, pas du TikZ : peu de lignes, aucune coordonnée à calculer, donc moins d'erreurs.
-   Joignez le vocabulaire (`node scripts/rasm.mjs --vocabulaire`).
+2. **Demandez du Rasm** pour une figure de géométrie : peu de lignes, aucune coordonnée à calculer. Joignez le vocabulaire
+   (`node scripts/rasm.mjs --vocabulaire`). **Demandez du Manim** pour raconter une expérience : les modèles le connaissent bien.
+   Joignez la [référence](MANIM.md#référence), et précisez « Manim Community, `config.frame_width = 8`, `self.next_section` ».
 3. **Collez le programme dans l'atelier.** S'il y a un message, rendez-le au modèle tel quel : il contient la
    ligne, la faute et la correction. Deux tours suffisent d'habitude ; au troisième, simplifiez la demande.
 4. **Rejouez la figure étape par étape**, phrase contre image.

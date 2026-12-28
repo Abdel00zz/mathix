@@ -30,6 +30,8 @@ pub struct XpStudioCtx {
     pub chapter_id: String,
     /// Figures déclarées au manifeste du chapitre : id → (titre, chemin du fichier TikZ).
     pub figures: BTreeMap<String, (String, String)>,
+    /// Scènes déclarées au même endroit : id → (titre, chemin du fichier `.py`). Un dessin peut porter le même nom.
+    pub scenes: BTreeMap<String, (String, String)>,
     /// Manifeste du chapitre reçu (sinon on ne signale pas les références inconnues).
     pub manifest_loaded: bool,
     /// Dictionnaire partagé des mots de consigne (`data/consignes.json`).
@@ -53,27 +55,29 @@ impl XpStudioCtx {
 
     pub fn read_manifest(&mut self, man: Option<&Value>) {
         self.manifest_loaded = man.is_some();
-        self.figures = man
+        (self.scenes, self.figures) = man
             .and_then(|m| m["figures"].as_array())
-            .map(|a| {
-                a.iter()
-                    .filter_map(|f| {
-                        let id = f["id"].as_str()?.to_string();
-                        let path = f["path"].as_str().unwrap_or("").to_string();
-                        Some((id, (f["title"].as_str().unwrap_or("").to_string(), path)))
-                    })
-                    .collect()
+            .into_iter()
+            .flatten()
+            .filter_map(|f| {
+                let path = f["path"].as_str().unwrap_or("").to_string();
+                Some((f["id"].as_str()?.to_string(), (f["title"].as_str().unwrap_or("").to_string(), path)))
             })
-            .unwrap_or_default();
+            .partition(|(_, (_, path))| path.ends_with(".py"));
     }
 
-    /// Lint du format + figures TikZ absentes du manifeste.
+    /// Figures du chapitre d'une sorte : les dessins (`tikz`) ou les scènes (`manim`).
+    fn du_chapitre(&self, sorte: &str) -> &BTreeMap<String, (String, String)> {
+        if sorte == "manim" { &self.scenes } else { &self.figures }
+    }
+
+    /// Lint du format + figures absentes du manifeste.
     pub fn lint(&self, doc: &Value) -> Vec<String> {
         let mut msgs = express::lint(doc, self.consignes.as_ref());
         if self.manifest_loaded {
             let mut seen = BTreeSet::new();
             for s in express_edit::figures(doc) {
-                if s.kind == "tikz" && !s.target.is_empty() && !self.figures.contains_key(&s.target) && seen.insert(s.target.clone()) {
+                if s.kind != "media" && !s.target.is_empty() && !self.du_chapitre(&s.kind).contains_key(&s.target) && seen.insert((s.kind.clone(), s.target.clone())) {
                     msgs.push(format!("Figure « {} » absente du manifeste du chapitre.", s.target));
                 }
             }
@@ -113,7 +117,9 @@ fn atelier_data(st: &StudioState, ctx: &XpStudioCtx, root_prefix: &str) -> Strin
             serde_json::json!({ "id": id, "titre": title, "url": resolve_media_src(&rel, &dir, root_prefix) })
         })
         .collect();
+    let scenes: Vec<Value> = ctx.scenes.iter().map(|(id, (title, path))| serde_json::json!({ "id": id, "titre": title, "url": resolve_media_src(path, &dir, root_prefix) })).collect();
     let data = serde_json::json!({
+        "scenes": scenes,
         "moteur": format!("{root_prefix}vendor/mathix-tikz/mathix-tikz.js?v={TIKZ_V}"),
         "fiche": st.current_path.as_deref().unwrap_or(""),
         "figures": figures,
@@ -268,6 +274,7 @@ fn fig_card(site: &FigureSite, doc: &Value, ctx: &XpStudioCtx, root_prefix: &str
     let row_ptr = if in_row { site.ptr.rsplit_once("/items/").map(|x| x.0).unwrap_or(&site.ptr) } else { &site.ptr };
     let row = doc.pointer(row_ptr).unwrap_or(&Value::Null);
     let is_tikz = site.kind == "tikz";
+    let is_scene = site.kind == "manim";
     // La figure d'ouverture est toujours centrée sous le titre, sans légende.
     let hero = site.ptr == "/accueil/figure";
 
@@ -291,16 +298,29 @@ fn fig_card(site: &FigureSite, doc: &Value, ctx: &XpStudioCtx, root_prefix: &str
         String::new()
     };
 
-    let source = if is_tikz {
-        let cur = txt(f, "ref");
+    // Fichiers du chapitre : les dessins pour une figure TikZ, les scènes pour Manim.
+    let cur = txt(f, "ref");
+    let du_chapitre = |label: &str| {
         let mut opts: Vec<(String, String)> = vec![(String::new(), "— choisir une figure du chapitre —".into())];
-        for (id, (title, _)) in &ctx.figures {
+        for (id, (title, _)) in ctx.du_chapitre(&site.kind) {
             opts.push((id.clone(), if title.is_empty() { id.clone() } else { format!("{id} — {title}") }));
         }
-        if !cur.is_empty() && !ctx.figures.contains_key(cur) {
+        if !cur.is_empty() && !ctx.du_chapitre(&site.kind).contains_key(cur) {
             opts.push((cur.to_string(), format!("{cur} (absent du manifeste)")));
         }
         let o: Vec<(&str, &str)> = opts.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+        select(label, &p("ref"), cur, "opt", &o)
+    };
+    let atelier = format!(
+        r#"<button type="button" class="btn sm st-xp-atl" data-atelier="modifie" aria-haspopup="dialog" data-ptr="{}" data-ref="{}" data-code="{}" data-alt="{}" data-sorte="{}">{} Aperçu et code</button>"#,
+        esc_attr(&site.ptr),
+        esc_attr(cur),
+        esc_attr(txt(f, "code")).replace('\n', "&#10;"),
+        esc_attr(txt(f, "alt")),
+        esc_attr(&site.kind),
+        icon("eye", 13, "")
+    );
+    let source = if is_tikz {
         let path = ctx.figures.get(cur).map(|x| x.1.clone()).filter(|s| !s.is_empty()).unwrap_or_else(|| format!("data/{}/{}/figures/{cur}.tikz", ctx.class_id, ctx.chapter_id));
         let code = txt(f, "code");
         let hint = if !code.trim().is_empty() {
@@ -310,18 +330,17 @@ fn fig_card(site: &FigureSite, doc: &Value, ctx: &XpStudioCtx, root_prefix: &str
         } else {
             format!(r#"<p class="st-xp-hint">Fichier : <code>public/{}</code></p>"#, esc(&path))
         };
-        let atelier = format!(
-            r#"<button type="button" class="btn sm st-xp-atl" data-atelier="modifie" aria-haspopup="dialog" data-ptr="{}" data-ref="{}" data-code="{}" data-alt="{}">{} Aperçu et code</button>"#,
-            esc_attr(&site.ptr),
-            esc_attr(cur),
-            esc_attr(code).replace('\n', "&#10;"),
-            esc_attr(txt(f, "alt")),
-            icon("eye", 13, "")
-        );
         format!(
             "{atelier}{}{hint}{}",
-            select("Figure TikZ du chapitre", &p("ref"), cur, "opt", &o),
+            du_chapitre("Figure TikZ du chapitre"),
             area("Code TikZ (facultatif)", &p("code"), code, "opt", if code.is_empty() { 3 } else { 12 }, "%! curseur a = 1 [0:3:0.1] {$a$}\n\\draw[blue] (0,0) circle (\\a);")
+        )
+    } else if is_scene {
+        format!(
+            "{atelier}{}{}{}",
+            du_chapitre("Scène du chapitre (fichier .py)"),
+            area("Scène Manim (Python)", &p("code"), txt(f, "code"), "opt", if txt(f, "code").is_empty() { 3 } else { 12 }, "from manim import *"),
+            input("Image pour le papier (secondes)", &p("instant"), &len_str(&f["instant"]), "opt", false, "12,5 ; vide : la dernière image")
         )
     } else {
         let src = txt(f, "src");
@@ -355,7 +374,7 @@ fn fig_card(site: &FigureSite, doc: &Value, ctx: &XpStudioCtx, root_prefix: &str
             select("Habillage", &p("float"), txt(f, "float"), "opt", FLOAT)
         )
     };
-    let media_fields = if is_tikz {
+    let media_fields = if is_tikz || is_scene {
         String::new()
     } else {
         format!(
@@ -366,7 +385,7 @@ fn fig_card(site: &FigureSite, doc: &Value, ctx: &XpStudioCtx, root_prefix: &str
     };
     format!(
         r#"<div class="st-xp-fig" data-kind="{kind}">
-  <div class="st-xp-fig__hd"><span class="st-xp-fig__t">{ico} {title}</span><div class="st-seg" role="group" aria-label="Sorte de figure">{b1}{b2}</div>{del}</div>
+  <div class="st-xp-fig__hd"><span class="st-xp-fig__t">{ico} {title}</span><div class="st-seg" role="group" aria-label="Sorte de figure">{b1}{b2}{b3}</div>{del}</div>
   <div class="st-xp-fig__body">
     <div class="st-xp-fig__src">{source}{alt}{cap}</div>
     <div class="st-xp-fig__place">
@@ -377,14 +396,15 @@ fn fig_card(site: &FigureSite, doc: &Value, ctx: &XpStudioCtx, root_prefix: &str
   </div>
 </div>"#,
         kind = esc_attr(&site.kind),
-        ico = icon(if is_tikz { "chart" } else { "image" }, 14, ""),
-        title = if is_tikz { "Figure interactive (TikZ)" } else { "Image" },
+        ico = icon(if is_tikz || is_scene { "chart" } else { "image" }, 14, ""),
+        title = if is_tikz { "Figure interactive (TikZ)" } else if is_scene { "Scène Manim" } else { "Image" },
         b1 = kind_btn("tikz", "TikZ"),
-        b2 = kind_btn("media", "Image"),
+        b2 = kind_btn("manim", "Manim"),
+        b3 = kind_btn("media", "Image"),
         alt = input("Texte alternatif (lecteurs d'écran)", &p("alt"), txt(f, "alt"), "opt", false, "Ce que montre la figure"),
         sketch = placement_sketch(if in_row { row } else { f }, f),
         width = input("Largeur", &p("width"), &len_str(&f["width"]), "len", false, "520 (px) ou 80%"),
-        aspect = input("Proportions", &p("aspect"), &len_str(&f["aspect"]), "aspect", false, if is_tikz { "1, 4/3, 16:9" } else { "auto, 4/3…" }),
+        aspect = input("Proportions", &p("aspect"), &len_str(&f["aspect"]), "aspect", false, if is_tikz || is_scene { "1, 4/3, 16:9" } else { "auto, 4/3…" }),
         frame = select("Cadre", &p("frame"), &len_str(&f["frame"]), "tri", TRI),
         e_w = err_slot(&p("width")),
         e_a = err_slot(&p("aspect")),
@@ -563,18 +583,18 @@ pub fn lint_html(msgs: &[String]) -> String {
 }
 
 fn chapter_figures(doc: &Value, ctx: &XpStudioCtx) -> String {
-    let used: BTreeSet<String> = express_edit::figures(doc).into_iter().filter(|s| s.kind == "tikz").map(|s| s.target).collect();
+    let used: BTreeSet<(String, String)> = express_edit::figures(doc).into_iter().map(|s| (s.kind, s.target)).collect();
     let dir = format!("public/data/{}/{}/figures/", ctx.class_id, ctx.chapter_id);
-    let rows: String = ctx
-        .figures
+    let rows: String = ["tikz", "manim"]
         .iter()
-        .map(|(id, (title, path))| {
+        .flat_map(|k| ctx.du_chapitre(k).iter().map(move |x| (*k, x)))
+        .map(|(sorte, (id, (title, path)))| {
             format!(
-                r#"<tr><td><code>{}</code></td><td>{}</td><td><code>{}</code></td><td>{}</td><td><button type="button" class="btn sm" data-atelier="voir" aria-haspopup="dialog" data-ref="{}" aria-label="Aperçu et code de {}">Voir</button></td></tr>"#,
+                r#"<tr><td><code>{}</code></td><td>{}</td><td><code>{}</code></td><td>{}</td><td><button type="button" class="btn sm" data-atelier="voir" aria-haspopup="dialog" data-ref="{}" data-sorte="{sorte}" aria-label="Aperçu et code de {}">Voir</button></td></tr>"#,
                 esc(id),
                 esc(title),
                 esc(path),
-                if used.contains(id) { r#"<span class="st-xp-used">utilisée</span>"# } else { r#"<span class="st-xp-unused">libre</span>"# },
+                if used.contains(&(sorte.to_string(), id.clone())) { r#"<span class="st-xp-used">utilisée</span>"# } else { r#"<span class="st-xp-unused">libre</span>"# },
                 esc_attr(id),
                 esc_attr(id)
             )
@@ -590,7 +610,7 @@ fn chapter_figures(doc: &Value, ctx: &XpStudioCtx) -> String {
         format!(r#"<table class="st-xp-table"><thead><tr><th>id</th><th>Titre</th><th>Fichier</th><th></th><th></th></tr></thead><tbody>{rows}</tbody></table>"#)
     };
     format!(
-        r#"{table}<p class="st-xp-hint">Le code d'une figure interactive est écrit en TikZ : dans la fiche (champ « Code TikZ ») ou dans un fichier <code>{}&lt;id&gt;.tikz</code> (voir <code>doc/guides/FORMAT_EXPRESS.md</code>, § 4.1), déclaré dans <code>figures[]</code> du manifeste du chapitre.</p>"#,
+        r#"{table}<p class="st-xp-hint">Un dessin TikZ ou une scène Manim s'écrit dans la fiche, ou dans un fichier <code>{0}&lt;id&gt;.tikz</code> ou <code>{0}&lt;id&gt;.py</code> (voir <code>doc/guides/FORMAT_EXPRESS.md</code>, § 4). Le manifeste du chapitre le déclare dans <code>figures[]</code>.</p>"#,
         esc(&dir)
     )
 }
@@ -666,7 +686,7 @@ pub fn render_express_fields(doc: &Value, st: &StudioState, ctx: &XpStudioCtx, r
         sub = input("Sous-titre", "/header/subtitle", txt(h, "subtitle"), "opt", false, ""),
         subar = input("Sous-titre arabe", "/header/subtitleAr", txt(h, "subtitleAr"), "opt", true, ""),
         intro = lines_field("Introduction (un paragraphe par ligne)", "/accueil/intro", &a["intro"], 4, "Pourquoi ce chapitre compte…"),
-        nfig = ctx.figures.len(),
+        nfig = ctx.figures.len() + ctx.scenes.len(),
         chfig = chapter_figures(doc, ctx),
         lex = json_field("Lexique (JSON : key, term, arabic, definition, definitionAr)", "/lexique", &doc["lexique"], "json", 24),
         mots = json_field("Mots de consigne (JSON)", "/consignes", &doc["consignes"], "json", 16),
@@ -683,13 +703,14 @@ pub fn render_express_preview(doc: &Value, path: &str, ctx: &XpStudioCtx, root_p
         path,
         root_prefix,
         revealed: Vec::new(),
-        figures: ctx.figures.iter().filter(|(_, (_, p))| !p.is_empty()).map(|(id, (_, p))| (id.clone(), p.clone())).collect(),
+        figures: ctx.scenes.iter().chain(&ctx.figures).filter(|(_, (_, p))| !p.is_empty()).map(|(id, (_, p))| (id.clone(), p.clone())).collect(),
         pct: 0,
         pct_tip: "Aperçu",
         stage: "",
         preview: true,
         indices: ctx.indices.clone(),
         chapter_num: 0,
+        planche: None,
     };
     render_express_view(doc, &page)
 }
@@ -760,6 +781,26 @@ mod tests {
         let html = render_express_fields(&d, &st, &ctx(), "");
         assert!(html.contains(r#"data-atelier="insere" aria-haspopup="dialog" data-ptr="/accueil/figure""#));
         assert!(html.contains("&#10;\\draw (0,0);"), "les retours à la ligne du code restent dans l'attribut");
+    }
+
+    /// Une scène et un dessin peuvent porter le même nom : chacun garde son fichier, son choix et son atelier.
+    #[test]
+    fn scene_et_dessin_de_meme_nom() {
+        let mut c = ctx();
+        let f = |ext: &str| json!({ "id": "hero", "path": format!("data/2eme-bac-sc-ex/complexes/figures/hero.{ext}"), "title": ext });
+        c.read_manifest(Some(&json!({ "figures": [f("tikz"), f("py")] })));
+        let mut d = doc();
+        d["sections"][0]["blocks"][0]["body"][1] = json!({ "t": "figure", "kind": "manim", "ref": "hero" });
+        assert!(!c.lint(&d).iter().any(|m| m.contains("absente du manifeste")));
+        let html = render_express_fields(&d, &StudioState::default(), &c, "");
+        assert!(html.contains(r#"data-ptr="/sections/0/blocks/0/body/1" data-ref="hero" data-code="" data-alt="" data-sorte="manim""#));
+        assert!(html.contains(r#"data-atelier="voir" aria-haspopup="dialog" data-ref="hero" data-sorte="manim""#));
+        let brut = html.split(r#"id="st-tikz">"#).nth(1).and_then(|s| s.split("</script>").next()).unwrap();
+        let v: Value = serde_json::from_str(brut).unwrap();
+        let url = |k: &str| v[k][0]["url"].as_str().unwrap().rsplit('/').next().unwrap().to_string();
+        assert_eq!((url("figures"), url("scenes")), ("hero.tikz".into(), "hero.py".into()));
+        c.read_manifest(Some(&json!({ "figures": [f("tikz")] })));
+        assert!(c.lint(&d).iter().any(|m| m.contains("« hero » absente du manifeste")));
     }
 
     /// Une suite de questions se remplit ligne par ligne : question, indice, étapes ; son numéro se calcule.

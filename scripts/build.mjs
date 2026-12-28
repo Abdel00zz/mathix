@@ -43,11 +43,28 @@ fs.writeFileSync('assets/min/app.min.css', cssMin.code, 'utf8');
   await esbuild.build({ ...commun, entryPoints: ['engines/tikz/exemples.js'], outfile: 'vendor/mathix-tikz/exemples.js' });
   fs.copyFileSync('engines/tikz/src/style.css', 'vendor/mathix-tikz/mathix-tikz.css');
   fs.copyFileSync('engines/figure_engine.wasm', 'vendor/mathix-tikz/figure_engine.wasm'); // le cœur Rust voyage avec le moteur
+  fs.copyFileSync('engines/scene_mixte.wasm', 'vendor/mathix-tikz/scene_mixte.wasm'); // chargé à la première scène Manim–TikZ
   fs.copyFileSync('engines/rasm.wasm', 'vendor/mathix-tikz/rasm.wasm'); // le compilateur du langage Rasm, pour l'atelier du Studio seulement
 }
 
 // Le moteur math des figures est chargé à la demande : son empreinte suit son contenu (/engines/ est « immutable »).
 const __MATHS_V__ = JSON.stringify(crypto.createHash('sha256').update(fs.readFileSync('engines/math_engine.wasm')).digest('hex').slice(0, 10));
+
+// Scènes Manim : la fenêtre du Studio, le lecteur des fiches et leur moteur Rust, chargés seulement quand on en a besoin.
+fs.copyFileSync('engines/manim_engine.wasm', 'vendor/mathix-tikz/manim_engine.wasm');
+await esbuild.build({ entryPoints: ['engines/tikz/src/manim/index.js'], bundle: true, format: 'esm', minify: true, target: 'es2020', outfile: 'vendor/mathix-tikz/manim.js' });
+await esbuild.build({
+  entryPoints: ['assets/js/express/atelier-manim.js'],
+  bundle: true,
+  format: 'esm',
+  minify: true,
+  loader: { '.py': 'text' },
+  outfile: 'assets/min/atelier-manim.min.js',
+});
+const empreinteDe = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
+const __ATELIER_MANIM__ = JSON.stringify(`/assets/min/atelier-manim.min.js?v=${empreinteDe('assets/min/atelier-manim.min.js')}`);
+const __MANIM__ = JSON.stringify(`/vendor/mathix-tikz/manim.js?v=${empreinteDe('vendor/mathix-tikz/manim.js')}`);
+const __MANIM_WASM__ = JSON.stringify(`/vendor/mathix-tikz/manim_engine.wasm?v=${empreinteDe('vendor/mathix-tikz/manim_engine.wasm')}`);
 
 // Atelier TikZ du Studio : chargé seulement quand on l'ouvre.
 await esbuild.build({
@@ -55,7 +72,7 @@ await esbuild.build({
   bundle: true,
   format: 'esm',
   minify: true,
-  define: { __MATHS_V__ },
+  define: { __MATHS_V__, __ATELIER_MANIM__, __MANIM_WASM__ },
   outfile: 'assets/min/atelier-tikz.min.js',
 });
 const atelierV = crypto.createHash('sha256').update(fs.readFileSync('assets/min/atelier-tikz.min.js')).digest('hex').slice(0, 10);
@@ -87,10 +104,12 @@ await esbuild.build({
   bundle: true,
   format: 'esm',
   minify: true,
-  external: ['/assets/min/*'],
+  external: ['/assets/min/*', '/vendor/*'],
   define: {
     __MATHS_V__,
     __QALAM__,
+    __MANIM__,
+    __MANIM_WASM__,
     __ATELIER_TIKZ__: JSON.stringify(`/assets/min/atelier-tikz.min.js?v=${atelierV}`),
     __ENTREE_G__: JSON.stringify(`/assets/min/entree-g.min.js?v=${entreeV}`),
   },
@@ -103,8 +122,8 @@ await esbuild.build({
   bundle: true,
   format: 'esm',
   minify: true,
-  external: ['/assets/min/*'],
-  define: { __MATHS_V__, __QALAM__ },
+  external: ['/assets/min/*', '/vendor/*'],
+  define: { __MATHS_V__, __QALAM__, __MANIM__, __MANIM_WASM__ },
   outfile: 'assets/min/express-static.min.js',
 });
 
@@ -114,7 +133,7 @@ await esbuild.build({
   outfile: 'assets/min/fleck-worklet.js',
 });
 
-for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min/express-static.min.js', 'assets/min/atelier-tikz.min.js', 'assets/min/entree-g.min.js', 'assets/min/qalam.min.js', 'vendor/mathix-tikz/mathix-tikz.js', 'assets/min/fleck-worklet.js']) {
+for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min/express-static.min.js', 'assets/min/atelier-tikz.min.js', 'assets/min/atelier-manim.min.js', 'assets/min/entree-g.min.js', 'assets/min/qalam.min.js', 'vendor/mathix-tikz/mathix-tikz.js', 'vendor/mathix-tikz/manim.js', 'assets/min/fleck-worklet.js']) {
   const kb = (fs.statSync(f).size / 1024).toFixed(1);
   console.log(`  ✓ ${f} (${kb} KB)`);
 }

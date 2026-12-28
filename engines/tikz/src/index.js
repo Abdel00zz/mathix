@@ -13,4 +13,6 @@ export { objectif, parcoursCamera } from './camera.js';
 export { versLatex } from './latex.js';
 export { scenario, chronologie, ALLURES } from './animation.js';
 export { brancherCoeur, chargerCoeur, coeurPret } from './coeur.js';
-export const version = '3.7.0';
+export const version = '3.8.0';
+export { ouvrirSceneMixte } from './mixte/moteur.js';
+export { monterSceneMixte } from './mixte/lecteur.js';

@@ -14,6 +14,8 @@ import { MODELES, BLOCS, AIDE, aEnregistrer } from './atelier-modeles.js';
 import { chargerRasm, compile, correction, emballe, programmeDe, tikzDe, vocabulaire } from './rasm.js';
 import { AIDE_RASM, BLOCS_RASM, NEUF, assistant, coloreRasm } from './atelier-rasm.js';
 import { MODELES_RASM } from './rasm-modeles.js';
+import { ouvrirLaboratoire } from './atelier-mixte.js';
+import { TYPES, choixDeType, typeTikz } from './types.js';
 
 const ech = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const absolu = (u) => new URL(u, document.baseURI).href;
@@ -74,7 +76,10 @@ const HTML = `
   <button type="button" class="ib close-x" data-a="ferme" aria-label="Fermer">${CROIX}</button></header>
 <div class="atl-corps">
   <nav class="atl-biblio" aria-label="Figures">
+    <button type="button" class="btn sm" data-a="manim">Scènes Manim</button>
+    <button type="button" class="btn sm" data-a="mixte">Essayer TikZ + Manim</button>
     <input type="search" class="atl-cherche" placeholder="Chercher une figure…" aria-label="Chercher une figure" />
+    ${choixDeType()}
     <div class="atl-liste"></div>
   </nav>
   <section class="atl-code" aria-label="Code de la figure">
@@ -101,11 +106,16 @@ const HTML = `
 </div>
 <footer class="modal__footer"><label class="atl-alt">Texte alternatif<input type="text" placeholder="Ce que montre la figure" /></label><span class="atl-note"></span><button type="button" class="btn" data-a="ferme">Fermer</button><button type="button" class="btn primary" data-a="valider"></button></footer>`;
 
+/* global __ATELIER_MANIM__, __MANIM_WASM__ */
+const EDITEUR = __ATELIER_MANIM__; // une variable : esbuild ne cherche pas à inclure ce fichier
+const ouvreScenes = async (o) => (await import(/* @vite-ignore */ EDITEUR)).ouvreManim(__MANIM_WASM__, o);
+
 /**
- * o : { mode: 'insere' | 'modifie' | 'voir', ptr, tpl, ref, code, alt,
- *       figures: [{ id, titre, url }], moteur: url, tex(s) → HTML, envoie(action, data) }
+ * o : { mode: 'insere' | 'modifie' | 'voir', sorte: 'tikz' | 'manim', ptr, tpl, ref, code, alt,
+ *       figures: [{ id, titre, url }], scenes: [{ id, titre, url }], moteur: url, tex(s) → HTML, envoie(action, data) }
  */
 export async function ouvreAtelier(o) {
+  if (o.sorte === 'manim') return ouvreScenes(o); // une scène a son propre éditeur
   document.getElementById('atelier-tikz')?.close();
   const retour = document.activeElement;
   const dlg = Object.assign(document.createElement('dialog'), { id: 'atelier-tikz', className: 'modal atl', innerHTML: HTML });
@@ -163,13 +173,21 @@ export async function ouvreAtelier(o) {
   try { V = vocabulaire(); } catch { q('.atl-langue').hidden = true; } // compilateur non chargé
   const groupes = [
     ['Figures du chapitre', o.figures.map((f) => ({ type: 'chapitre', id: f.id, titre: f.titre || f.id, url: f.url }))],
-    ['Animations en Rasm', V ? MODELES_RASM.map((m) => ({ type: 'rasm', ...m })) : []],
+    ['Modèles Rasm', V ? MODELES_RASM.map((m) => ({ type: 'rasm', ...m })) : []],
     ['Modèles TikZ', MODELES.map((m) => ({ type: 'modele', ...m }))],
     ...[...new Set(EXEMPLES.map((e) => e.groupe))].map((g) => [`Galerie · ${g}`, EXEMPLES.filter((e) => e.groupe === g).map((e) => ({ type: 'galerie', id: e.id, titre: e.titre, code: e.code }))]),
   ].filter(([, l]) => l.length);
   const tout = groupes.flatMap(([, l]) => l);
   const codeDe = async (f) => (f.code ??= f.programme ? emballe(f.programme, compile(f.programme).tikz) : await lisFichier(f.url));
-  q('.atl-liste').innerHTML = groupes.map(([g, l]) => `<h3>${ech(g)}</h3><div class="atl-cartes">${l.map((f) => `<button type="button" class="atl-carte" data-n="${tout.indexOf(f)}" title="${ech(f.titre)}"><span class="atl-mini" inert></span><span>${ech(f.titre)}</span></button>`).join('')}</div>`).join('');
+  q('.atl-liste').innerHTML = groupes.map(([g, l]) => `<h3>${ech(g)}</h3><div class="atl-cartes">${l.map((f) => `<button type="button" class="atl-carte" data-n="${tout.indexOf(f)}" title="${ech(f.titre)}"><span class="atl-mini" inert></span><span class="atl-nom">${ech(f.titre)}</span><small class="atl-type"></small></button>`).join('')}</div>`).join('');
+
+  /** Le type d'une figure se lit dans son code : connu tout de suite pour un modèle, à la première lecture pour un fichier. */
+  function classe(f) {
+    if (!f.genre && f.code !== undefined) try { f.genre = typeTikz(MT.directives(f.code), commentaires(f.code)); } catch { f.genre = 'figure'; }
+    if (f.genre) q(`.atl-carte[data-n="${tout.indexOf(f)}"] .atl-type`).textContent = TYPES[f.genre].nom;
+    return f.genre;
+  }
+  for (const f of tout) { if (f.programme) try { f.code = emballe(f.programme, compile(f.programme).tikz); } catch { /* la vignette le dira */ } classe(f); }
 
   /* Vignettes : dessinées une à une quand elles arrivent à l'écran, puis figées. */
   const file = [];
@@ -181,6 +199,7 @@ export async function ouvreAtelier(o) {
       const b = file.shift(), mini = b.querySelector('.atl-mini');
       try {
         const code = await codeDe(tout[b.dataset.n]);
+        classe(tout[b.dataset.n]);
         prepare();
         const grand = document.createElement('div');
         grand.className = 'atl-grand';
@@ -233,7 +252,7 @@ export async function ouvreAtelier(o) {
     const conseil = barrees ? `${nb(barrees, 'étiquette')} encore sur un trait` : lourd;
     if (conseil) return dis(`Figure correcte · conseil : ${conseil}`);
     const n = D.reglages.length + D.points.length + (D.rotation ? 1 : 0);
-    return dis(`Figure correcte · ${[R.C.etape?.length && nb(R.C.etape.length, 'étape'), n && nb(n, 'réglage')].filter(Boolean).join(', ') || 'fixe'}${R.C.trou.length ? ` · ${nb(R.C.trou.length, 'trou')} de la fiche` : ''}`);
+    return dis(`${TYPES[R.type].nom} · ${[R.C.etape?.length && nb(R.C.etape.length, 'étape'), n && nb(n, 'réglage')].filter(Boolean).join(', ') || TYPES[R.type].dit}${R.C.trou.length ? ` · ${nb(R.C.trou.length, 'trou')} de la fiche` : ''}`);
   }
 
   /** Remonte la figure ; les réglages déjà bougés gardent leur valeur si leur ligne n'a pas changé. */
@@ -395,13 +414,19 @@ export async function ouvreAtelier(o) {
   let largeur = 0;
   taille = new ResizeObserver(([e]) => { if (e.contentRect.width !== largeur) { largeur = e.contentRect.width; peins(); } });
   taille.observe(q('.atl-zone'));
-  q('.atl-cherche').addEventListener('input', (e) => {
-    const net = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), m = net(e.target.value.trim());
+  function trie() {
+    const net = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), m = net(q('.atl-cherche').value.trim()), type = q('.atl-type-choix').value;
     dlg.querySelectorAll('.atl-cartes').forEach((g) => {
       let n = 0;
-      for (const b of g.children) { const f = tout[b.dataset.n]; b.hidden = !!m && !net(`${f.titre} ${f.id}`).includes(m); n += !b.hidden; }
+      for (const b of g.children) { const f = tout[b.dataset.n]; b.hidden = (!!m && !net(`${f.titre} ${f.id}`).includes(m)) || (!!type && f.genre !== type); n += !b.hidden; }
       g.hidden = g.previousElementSibling.hidden = !n;
     });
+  }
+  q('.atl-cherche').addEventListener('input', trie);
+  q('.atl-type-choix').addEventListener('change', async () => {
+    trie();
+    await Promise.all(tout.filter((f) => !f.genre).map((f) => codeDe(f).then(() => classe(f), () => {}))); // les fichiers du chapitre pas encore lus
+    if (dlg.isConnected) trie();
   });
   const onglets = q('[role="tablist"]');
   onglets.addEventListener('keydown', (e) => {
@@ -426,6 +451,8 @@ export async function ouvreAtelier(o) {
     if (!b) return;
     const nom = (source?.id || 'figure').replace(/[^\w-]/g, '-');
     if (b.dataset.a === 'ferme') dlg.close();
+    else if (b.dataset.a === 'manim') ouvreScenes({ ...o, sorte: 'manim', ref: undefined, code: undefined, surEnvoi: () => { garder = false; dlg.close(); } }).catch((x) => { console.warn('[manim]', x); dis('Les scènes Manim n’ont pas pu être chargées. Vérifiez la connexion.', true); });
+    else if (b.dataset.a === 'mixte') ouvrirLaboratoire(MT, dlg);
     else if (b.dataset.a === 'valider') enregistre();
     else if (b.dataset.a === 'copier') copie(b, zone.value);
     else if (b.dataset.a === 'copier-tex') copie(b, q('.atl-tex').textContent);

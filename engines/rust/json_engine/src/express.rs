@@ -422,11 +422,13 @@ pub fn lint(doc: &Value, shared_consignes: Option<&Value>) -> Vec<String> {
     msgs
 }
 
-/// Sorte d'une figure : `tikz` (dessinée par le moteur) ou `media` (image). Une figure qui donne
-/// une référence ou du code est dessinée par le moteur, quel que soit le nom écrit dans `kind`.
+/// Sorte d'une figure : `tikz` (dessinée par le moteur), `manim` (scène Python jouée par `manim_engine`)
+/// ou `media` (image). Une autre figure qui donne une référence ou du code est en TikZ, quel que soit
+/// le nom écrit dans `kind`.
 pub fn figure_kind(f: &Value) -> &str {
     match f["kind"].as_str() {
         Some("tikz") => "tikz",
+        Some("manim") => "manim",
         Some("media") => "media",
         _ if ["ref", "code"].iter().any(|k| f[*k].as_str().is_some_and(|s| !s.is_empty())) => "tikz",
         Some(k) => k,
@@ -448,6 +450,9 @@ fn check_figures(v: &Value, at: &str, msgs: &mut Vec<String>) {
                     match figure_kind(f) {
                         "tikz" if vide(f, "ref") && vide(f, "code") => {
                             msgs.push(format!("{at} : figure TikZ sans référence (ref) ni code."));
+                        }
+                        "manim" if vide(f, "ref") && vide(f, "code") => {
+                            msgs.push(format!("{at} : scène Manim sans référence (ref) ni code."));
                         }
                         "media" if vide(f, "src") => {
                             msgs.push(format!("{at} : figure sans image (src)."));

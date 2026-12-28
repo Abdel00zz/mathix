@@ -3,6 +3,7 @@
 Format JSON des fiches de révision express, rendu par `views/express.rs` (élève, fiches statiques)
 et animé par `assets/js/express/runtime.js`. Les figures sont écrites en TikZ et
 dessinées par `vendor/mathix-tikz` (compilé depuis `engines/tikz/src` par `npm run build`), monté dans la page par `assets/js/express/tikz-kit.js`.
+Une figure peut aussi être une scène Manim, montée par `assets/js/express/manim-kit.js` (§ 4.2).
 
 Une fiche se lit comme un chapitre de livre : une page continue, un **sommaire** (replié derrière une icône
 de la barre, sur tous les écrans) et des **sections**. Une section contient des
@@ -189,12 +190,14 @@ Le plancher est 70 % de la taille normale. Après une mise à jour de KaTeX, ré
 
 ## 4. Figures
 
-Deux sortes de figures, avec les mêmes réglages de position et de taille :
+Trois sortes de figures, avec les mêmes réglages de position et de taille :
 
 ```jsonc
 { "kind": "media",    "src": "figures/plan.png", "alt": "…", "caption": "…" }
 { "kind": "tikz",     "ref": "conjugue",         "alt": "…", "caption": "…" }
 { "kind": "tikz",     "code": "\\draw (0,0) circle (1);", "alt": "…" }
+{ "kind": "manim",    "ref": "poignee",          "alt": "…", "recit": true, "aspect": 1.3793 }
+{ "kind": "manim",    "code": "from manim import *\n…", "alt": "…", "recit": true, "aspect": 1.3333, "instant": 10.5 }
 ```
 
 Réglages communs (Studio) :
@@ -208,6 +211,7 @@ Réglages communs (Studio) :
 | `frame` | `true` / `false` (cadre fin) | `true` |
 | `zoomable` | média seulement | `true` |
 | `recit` | `true` pour une figure à étapes : sa carte et sa place sont réservées avant l'arrivée du dessin | `false` |
+| `instant` | scène Manim seulement : l'image du papier et de la page statique, en secondes | la dernière image |
 
 Une figure racontée donne toujours `recit: true` et `aspect` (largeur ÷ hauteur de sa ligne `%! vue`) :
 la page ne bouge pas pendant qu'on lit.
@@ -376,12 +380,30 @@ Couleurs : `blue`, `violet`, `green`, `red`, `gray`, `darkgray` (axes), `lightgr
 fiche. Dans l'espace, `\solide` met seul ses arêtes cachées en pointillés ; celles d'une figure tracée à la main
 se tracent en `dashed` (voir `geometrie-analytique-espace/figures/coupe.tikz`).
 
-Une figure qui donne `ref` ou `code` est toujours dessinée en TikZ, même si une ancienne fiche
-publiée porte un autre nom dans `kind`.
+Une figure qui donne `ref` ou `code` est dessinée en TikZ, même si une ancienne fiche
+publiée porte un autre nom dans `kind`. Seule exception : `"kind": "manim"`.
 
 **Figures d'aire.** Repère orthonormé, quadrillage de pas 1 tracé par-dessus les aires
 (`\draw[gray,opacity=.38] (…) grid (…);`), carreau témoin « 1 u.a. » et fonction choisie pour
 une aire exacte : l'élève peut compter les carreaux (voir `calcul-integral/figures/`).
+
+### 4.2 Scènes Manim
+
+`"kind": "manim"` joue une scène Python avec le moteur Rust de Mathix. La scène vient du fichier `figures/<ref>.py` du chapitre, ou de `code` ;
+`code` l'emporte. Un dessin `.tikz` et une scène `.py` peuvent porter le même nom : `kind` choisit. Les étapes viennent de `self.next_section("…")` ; `recit: true` est obligatoire, sauf pour une figure fixe. `aspect` vaut 16/9 par défaut.
+La carte, les phrases, les traits et la lecture sont ceux d'une figure TikZ racontée. Écrire, contrôler et choisir l'image du papier :
+[MANIM.md](MANIM.md#dans-une-fiche).
+
+### 4.3 Figure, animation, figure dynamique
+
+`kind` dit quel moteur dessine ; le **type** dit ce que voit l'élève. Il s'écrit en tête du code, `%! type …` en TikZ, `#! type …` en
+Manim, et le moteur le vérifie.
+
+| Type | L'élève | Dans une fiche |
+|---|---|---|
+| `figure` | regarde une image fixe | oui, sans `recit` |
+| `animation` | suit deux à quatre étapes et un bilan | oui, avec `recit: true` |
+| `dynamique` | règle un curseur, déplace un point | non : Atelier et tableau seulement |
 
 ## 5. Studio
 
@@ -394,8 +416,8 @@ page express elle-même, sans progression enregistrée, qui suit la section édi
   texte, liste, formule, tableau, énoncé, indice, étapes. « Ajouter » propose les éléments déclarés ;
   « Code JSON du bloc » reste disponible, replié. Les trous du bloc sont listés (nom et réponse ; en pointillé,
   ceux de la correction, qui ne comptent pas dans la progression).
-- **Figures** : pour chaque figure, sa sorte (TikZ ou image), la figure du chapitre
-  (choisie parmi `figures[]` du manifeste) ou son code TikZ, ou l'image (chemin, URL ou médiathèque), le texte alternatif, la
+- **Figures** : pour chaque figure, sa sorte (TikZ, Manim ou image), la figure du chapitre
+  (choisie parmi `figures[]` du manifeste) ou son code TikZ, le code Python de la scène et l'instant du papier, ou l'image (chemin, URL ou médiathèque), le texte alternatif, la
   légende, et la mise en page (§ 4) avec un schéma de placement. Boutons pour ajouter une
   figure à un bloc, à une rangée ou à l'accueil.
 - **Atelier TikZ** (`assets/js/express/atelier-tikz.js`, chargé au premier clic) : le bouton
@@ -407,6 +429,8 @@ page express elle-même, sans progression enregistrée, qui suit la section édi
   (`code`) et le fichier ne bouge pas. L'atelier situe les erreurs, signale les options inconnues et
   les étiquettes coupées, teste tous les réglages, et exporte en LaTeX (`.tex`) ou en `.tikz`.
   Fermer sans insérer garde un brouillon jusqu'à la fermeture de l'onglet.
+- **Atelier des scènes** (`assets/js/express/atelier-manim.js`) : « Aperçu et code » d'une figure Manim, « Voir » d'une scène du
+  chapitre, ou « Scènes Manim » dans l'atelier TikZ. Il insère la scène ou la met à jour comme pour un dessin.
 - **Vérification** : le lint du format (trous sans réponse ou en double, mots de consigne et
   termes sans définition, applications sans correction, figures sans source ou absentes du
   manifeste), mis à jour à chaque frappe.
@@ -415,8 +439,8 @@ page express elle-même, sans progression enregistrée, qui suit la section édi
 - **Nouvelle fiche** : « Nouvelle révision » dans les ressources d'un chapitre crée une fiche
   express.
 
-Le Studio publie le JSON de la fiche, code TikZ compris : c'est un texte lu par le moteur, jamais
-exécuté comme un script. Les fichiers `figures/<id>.tikz`, eux, sont déployés avec le site.
+Le Studio publie le JSON de la fiche, code TikZ et Python compris : c'est un texte lu par le moteur, jamais
+exécuté comme un script. Les fichiers `figures/<id>.tikz` et `figures/<id>.py`, eux, sont déployés avec le site.
 
 ## 6. Conversion d'une fiche de l'ancien format
 

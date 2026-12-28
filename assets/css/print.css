@@ -420,6 +420,11 @@
 .print-surface .media-fig--tikz :is(.jouer, .recit-p, .xp-cmd) { display: none !important; }
 .print-surface .media-fig--tikz .recit-t { display: block; min-height: 0; margin-top: 1.5mm; font: inherit; font-size: calc(var(--fs) * 0.92); }
 .print-surface .media-fig--tikz .recit-t li { opacity: 1; visibility: visible; }
+/* Scène Manim : son image sur fond blanc prend la place de l'écran noir. */
+.print-surface .media-fig--tikz [data-kind="manim"] .stage { background: none; }
+.print-surface .recit-t { --dit-rouge: #b02a37; --dit-bleu: #163970; }
+.print-surface .media-fig--tikz .xp-planche { display: block; width: 100%; }
+.print-surface .media-fig--tikz [data-kind="manim"] canvas { display: none !important; }
 .print-surface figcaption { margin: 1mm 0 0; padding: 0; background: none; font: italic 400 calc(var(--fs) * 0.86)/1.3 var(--print-font-family, Georgia, serif); color: var(--e2); text-align: center; }
 .print-surface .math-renderer .bt { display: inline !important; margin: 0 0.4em 0 0 !important; padding: 0; border: 0; background: none; box-shadow: none; font: italic 600 1em/1.4 var(--print-font-family, Georgia, serif); letter-spacing: 0; text-transform: none; color: var(--acc); }
 

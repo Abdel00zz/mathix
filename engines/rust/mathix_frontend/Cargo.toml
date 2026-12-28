@@ -10,7 +10,7 @@ crate-type = ["cdylib", "rlib"]
 [features]
 default = []
 admin = []
-prerender = []
+prerender = ["dep:manim_engine"]
 
 [[bin]]
 name = "prerender_fiches"
@@ -23,6 +23,8 @@ serde_json = { workspace = true }
 maud = { workspace = true }
 math_engine = { path = "../math_engine", default-features = false }
 json_engine = { path = "../json_engine", default-features = false }
+# Seulement pour écrire les pages statiques : l'application joue les scènes avec le module à part.
+manim_engine = { path = "../manim_engine", optional = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm_abi = { path = "../shared/wasm_abi" }

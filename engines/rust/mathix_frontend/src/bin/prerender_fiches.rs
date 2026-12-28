@@ -34,6 +34,24 @@ struct GeneratedFiche {
     minutes: u64,
 }
 
+/// L'image d'une scène Manim inscrite dans la page : lisible avant le film, sans script, et sur le papier.
+/// `src` : adresse de la scène quand son code n'est pas dans la fiche (`/public/data/…/figures/x.py`).
+fn planche_manim(public_dir: &Path, code: &str, src: &str, instant: Option<f64>) -> Option<String> {
+    let lu;
+    let code = if code.trim().is_empty() {
+        lu = fs::read_to_string(public_dir.join(src.strip_prefix("/public/")?)).map_err(|e| eprintln!("  ! {src} : {e}")).ok()?;
+        &lu
+    } else {
+        code
+    };
+    let image = || {
+        let mut film = manim_engine::Film::ouvre(code, manim_engine::couleurs::Theme::Clair)?;
+        let t = instant.unwrap_or(film.duree);
+        Ok::<_, manim_engine::Erreur>(manim_engine::rendu::svg::svg(film.pose(t, 1280.0)?))
+    };
+    image().map_err(|e| eprintln!("  ! scène Manim sans image : {e}")).ok()
+}
+
 fn find_repo_root() -> PathBuf {
     if let Ok(root) = env::var("MATHIX_ROOT") {
         let p = PathBuf::from(root);
@@ -799,6 +817,7 @@ fn main() {
                         preview: false,
                         indices: BTreeSet::new(),
                         chapter_num: this_num,
+                        planche: Some(&|code, src, t| planche_manim(&public_dir, code, src, t)),
                     };
                     render_express_html_page(&fiche, &render_express_view(&rev_doc, &page))
                 } else {

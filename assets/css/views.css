@@ -425,9 +425,21 @@
 }
 .media-fig--tikz.is-recit .media-fig__cap { margin: 0 0 12px; font: 400 18px/1.4 var(--serif); color: var(--ink); }
 .media-fig--tikz .fig-box:not([data-monte]) .xp-tikz, .media-fig--tikz .mt-figure { background: none; }
-:root[data-theme="dark"] .media-fig--tikz .fig-box { filter: invert(1) hue-rotate(180deg) saturate(0.88) brightness(0.94); }
+/* Scène Manim : un écran noir dans les deux thèmes, comme dans une fiche ; le papier reçoit son image sur fond blanc. */
+.media-fig--tikz .fig-box[data-kind="manim"] { color: var(--ink); }
+.media-fig--tikz [data-kind="manim"] .stage { background: #000; }
+.media-fig--tikz [data-kind="manim"] .recit-p :is(.jouer, .ici) { color: var(--accent); }
+.media-fig--tikz .xp-planche { display: none; }
+.media-fig--tikz .xp-planche svg { display: block; width: 100%; height: auto; }
+/* La phrase sous une scène : une mise en garde en rouge, une réflexion en bleu foncé (engines/tikz/src/manim/phrase.js). */
+.recit-t { --dit-rouge: #c32f3c; --dit-bleu: #1c4688; }
+.recit-t .dit-rouge { color: var(--dit-rouge); }
+.recit-t .dit-bleu { color: var(--dit-bleu); }
+:root[data-theme="dark"] .recit-t { --dit-rouge: #f28b94; --dit-bleu: #8fb4f0; }
+:root[data-theme="dark"] .media-fig--tikz .fig-box:not([data-kind="manim"]) { filter: invert(1) hue-rotate(180deg) saturate(0.88) brightness(0.94); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .media-fig--tikz .fig-box { filter: invert(1) hue-rotate(180deg) saturate(0.88) brightness(0.94); }
+  :root:not([data-theme="light"]) .recit-t { --dit-rouge: #f28b94; --dit-bleu: #8fb4f0; }
+  :root:not([data-theme="light"]) .media-fig--tikz .fig-box:not([data-kind="manim"]) { filter: invert(1) hue-rotate(180deg) saturate(0.88) brightness(0.94); }
 }
 
 .media-stack { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; }

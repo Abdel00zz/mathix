@@ -862,6 +862,7 @@ impl App {
             preview: false,
             indices: self.exo_state.open_hints.clone(),
             chapter_num,
+            planche: None,
         };
         crate::views::express::render_express_view(doc, &page)
     }

@@ -425,7 +425,7 @@ fn walk_figures(v: &Value, ptr: &str, at: Option<(usize, usize)>, out: &mut Vec<
 
 fn site(ptr: String, at: Option<(usize, usize)>, f: &Value) -> FigureSite {
     let kind = crate::express::figure_kind(f).to_string();
-    let target = f[if kind == "tikz" { "ref" } else { "src" }].as_str().unwrap_or("").to_string();
+    let target = f[if kind == "media" { "src" } else { "ref" }].as_str().unwrap_or("").to_string();
     FigureSite { ptr, at, kind, target }
 }
 

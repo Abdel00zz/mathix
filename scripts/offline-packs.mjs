@@ -75,7 +75,8 @@ export function buildOfflinePacks(options = {}) {
 
   const commonCandidates = ['/public/data/manifest.json', '/public/data/consignes.json'];
   // Le moteur de figures voyage avec les leçons : sans lui, une figure jamais vue resterait vide hors ligne.
-  const moteurFigures = ['/vendor/mathix-tikz/mathix-tikz.js', '/vendor/mathix-tikz/mathix-tikz.css', '/vendor/mathix-tikz/figure_engine.wasm'];
+  const moteurFigures = ['mathix-tikz.js', 'mathix-tikz.css', 'figure_engine.wasm', 'scene_mixte.wasm']
+    .map(nom => `/vendor/mathix-tikz/${nom}`);
   const commonFiles = [];
   for (const u of commonCandidates) {
     const meta = inspectFile(u);
@@ -86,6 +87,10 @@ export function buildOfflinePacks(options = {}) {
     const meta = inspectFile(u);
     if (meta) commonFiles.push(meta);
   }
+
+  // Le moteur des scènes Manim (1,3 Mo) ne part qu'avec les classes dont une fiche ou un exercice en joue une.
+  const moteurScenes = ['manim.js', 'manim_engine.wasm'].map(nom => `/vendor/mathix-tikz/${nom}`);
+  const joueUneScene = (url) => url.endsWith('.json') && /"kind"\s*:\s*"manim"|"src"\s*:\s*"[^"]+\.py"/.test(fs.readFileSync(urlToDiskPath(root, url), 'utf8'));
 
   const classes = {};
   const missingRefs = [];
@@ -169,7 +174,7 @@ export function buildOfflinePacks(options = {}) {
         for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
           const full = path.join(dir, d.name);
           if (d.isDirectory()) walk(full);
-          else if (d.isFile() && /\.(?:json|tikz)$/.test(d.name)) {
+          else if (d.isFile() && /\.(?:json|tikz|py)$/.test(d.name)) {
             const rel = path.relative(root, full).replace(/\\/g, '/');
             requiredSet.add(`/${rel}`);
           }
@@ -177,6 +182,8 @@ export function buildOfflinePacks(options = {}) {
       };
       walk(classDir);
     }
+
+    if ([...requiredSet].some((u) => inspectFile(u) && joueUneScene(u))) for (const u of moteurScenes) requiredSet.add(u);
 
     const requiredFiles = [];
     let totalBytes = 0;

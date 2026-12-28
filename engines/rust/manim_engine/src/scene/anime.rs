@@ -1,0 +1,418 @@
+//! Les animations. Chacune se prépare une fois, sur le monde du début, puis donne l'image de n'importe quelle
+//! part `t` de son temps sans rien garder de l'image d'avant : sauter, reculer et lire donnent le même dessin.
+use super::allures::{Allure, double, lineaire};
+use super::geometrie::{self as geo, O, P3, fois, moins, plus};
+use super::objet::{Arbre, Id, Monde, Objet};
+use crate::couleurs::{Couleur, melange};
+use crate::langage::interprete::{Machine, Res};
+use crate::langage::valeurs::Valeur;
+use std::rc::Rc;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Paliers { Cumule, UnParUn }
+
+#[derive(Clone)]
+pub enum Geste {
+    Attend,
+    /// Create : le crayon suit le tracé.
+    Trace,
+    /// DrawBorderThenFill et Write : le contour, puis l'encre.
+    Ecrit,
+    Paliers(Paliers),
+    Fondu { entre: bool, decale: P3, echelle: f64, vers: Option<P3> },
+    Grandit { point: P3, angle: f64, couleur: Option<Couleur> },
+    Transforme { cible: Id, remplace: bool, arc: f64, axe: P3 },
+    /// Passage d'une formule à une autre, terme à terme.
+    Termes { cible: Id, paires: Vec<(Id, Id)>, arc: f64 },
+    /// FadeTransform : l'un s'efface dans l'autre, tous deux portés de la première place à la seconde.
+    FonduVers { cible: Id, etire: bool },
+    Tourne { angle: f64, axe: P3, point: Option<P3> },
+    Chemin(Id),
+    /// Morceau de tracé qui passe : sa longueur, et celle du plus long quand plusieurs passent ensemble.
+    Eclair(f64, f64),
+    Indique { echelle: f64, couleur: Option<Couleur> },
+    Secoue { echelle: f64, angle: f64, fois: f64 },
+    Onde { pousse: P3, largeur: f64, x0: f64, x1: f64 },
+    Clignote(f64),
+    Homotopie(Valeur),
+    /// UpdateFromAlphaFunc, UpdateFromFunc : la fonction reçoit l'objet, et la part du temps si `true`.
+    Rappel(Valeur, bool),
+    Compte(f64),
+    Groupe { anims: Vec<Rc<Anim>>, succession: bool },
+}
+
+#[derive(Clone)]
+pub struct Anim {
+    pub geste: Geste,
+    pub objet: Option<Id>,
+    pub duree: f64,
+    pub allure: Allure,
+    /// Décalage entre un sous-objet et le suivant, en part de leur durée.
+    pub lag: f64,
+    pub inverse: bool,
+    pub retire: bool,
+    pub introduit: bool,
+}
+
+/// Deux objets mis en correspondance ; `id` manque pour un figurant créé le temps du passage.
+pub struct Noeud { id: Option<Id>, a: Rc<Objet>, b: Rc<Objet>, enfants: Vec<Noeud> }
+
+enum Etat {
+    Rien,
+    Famille(Vec<(Id, Rc<Objet>)>, P3),
+    Passage(Noeud, usize),
+    Termes(Vec<(Noeud, usize)>, Vec<(Id, Rc<Objet>)>, Vec<Rc<Objet>>),
+    /// Départ, arrivée, et l'encombrement de chacun.
+    Fondu(Vec<(Id, Rc<Objet>)>, Vec<Rc<Objet>>, [(P3, P3); 2]),
+    /// Tracés, avec le rang de l'élément auquel ils appartiennent, et le nombre d'éléments.
+    Paliers(Vec<(Id, Rc<Objet>, usize)>, usize),
+    Groupe(Vec<(Preparee, f64, f64)>, f64),
+}
+pub struct Preparee { pub anim: Rc<Anim>, etat: Etat }
+
+/// Copie sans enfants ; `vide` : réduite à un point, `cache` : transparente.
+fn figurant(o: &Rc<Objet>, point: Option<P3>, cache: bool) -> Rc<Objet> {
+    let mut x = (**o).clone();
+    x.enfants.clear();
+    x.suiveurs.clear();
+    if let Some(p) = point { x.points = Rc::new(vec![p; 4]); }
+    if cache { x.style.opacite = 0.0; x.style.opacite_fond = 0.0; }
+    Rc::new(x)
+}
+fn milieu(a: &Arbre) -> P3 {
+    let (mut s, mut n) = (O, 0.0);
+    fn va(a: &Arbre, s: &mut P3, n: &mut f64) { for p in a.o.points.iter() { *s = plus(*s, *p); *n += 1.0; } for e in &a.enfants { va(e, s, n); } }
+    va(a, &mut s, &mut n);
+    fois(s, 1.0 / f64::max(n, 1.0))
+}
+
+/// Accorde deux arbres : un tracé seul face à un groupe se dédouble, un enfant sans vis-à-vis naît du plus proche.
+fn accorde(mut a: Arbre, mut b: Arbre) -> Noeud {
+    for inverse in [false, true] {
+        let (x, y) = if inverse { (&mut b, &mut a) } else { (&mut a, &mut b) };
+        if x.o.points.is_empty() && !y.o.points.is_empty() && !x.enfants.is_empty() {
+            y.enfants.insert(0, Arbre { id: None, o: figurant(&y.o, None, false), enfants: Vec::new() });
+            let mut o = (*y.o).clone();
+            o.points = Rc::default();
+            y.o = Rc::new(o);
+        }
+    }
+    let n = a.enfants.len().max(b.enfants.len());
+    let (ca, cb) = (milieu(&a), milieu(&b));
+    let etend = |x: &mut Arbre, autre: &Arbre, centre: P3| {
+        let k = x.enfants.len();
+        if k == n { return; }
+        if k == 0 {
+            x.enfants = autre.enfants.iter().map(|e| fantome(e, centre)).collect();
+            return;
+        }
+        let mut l: Vec<Arbre> = Vec::with_capacity(n);
+        for (i, e) in std::mem::take(&mut x.enfants).into_iter().enumerate() {
+            let copies = (0..n).filter(|j| j * k / n == i).count();
+            let doubles: Vec<Arbre> = (1..copies).map(|_| double_de(&e)).collect();
+            l.push(e);
+            l.extend(doubles);
+        }
+        x.enfants = l;
+    };
+    etend(&mut a, &b, ca);
+    etend(&mut b, &a, cb);
+    let (mut oa, mut ob) = (a.o, b.o);
+    if !oa.points.is_empty() || !ob.points.is_empty() {
+        let (pa, pb) = geo::aligne(&oa.points, &ob.points, true);
+        // Un tracé qui naît de rien ou qui disparaît le fait en transparence.
+        let (va, vb) = (oa.points.is_empty(), ob.points.is_empty());
+        let pose = |o: &mut Rc<Objet>, p: Vec<P3>, cache: bool| { let o = Rc::make_mut(o); o.points = Rc::new(p); if cache { o.style.opacite = 0.0; o.style.opacite_fond = 0.0; } };
+        pose(&mut oa, pa, va);
+        pose(&mut ob, pb, vb);
+    }
+    Noeud { id: a.id, a: oa, b: ob, enfants: a.enfants.into_iter().zip(b.enfants).map(|(x, y)| accorde(x, y)).collect() }
+}
+fn fantome(e: &Arbre, c: P3) -> Arbre {
+    Arbre { id: None, o: figurant(&e.o, if e.o.points.is_empty() { None } else { Some(c) }, true), enfants: e.enfants.iter().map(|x| fantome(x, c)).collect() }
+}
+fn double_de(e: &Arbre) -> Arbre {
+    let cache = e.o.style.opacite_fond < 1.0;
+    Arbre { id: None, o: figurant(&e.o, None, cache), enfants: e.enfants.iter().map(double_de).collect() }
+}
+fn compte(n: &Noeud) -> usize { 1 + n.enfants.iter().map(compte).sum::<usize>() }
+
+fn teinte(a: Couleur, b: Couleur, t: f64) -> Couleur { melange(a, b, t as f32) }
+fn mele(a: &Objet, b: &Objet, t: f64, arc: f64, axe: P3, o: &mut Objet) {
+    let (x, y) = (&a.style, &b.style);
+    o.style.epaisseur = geo::mele(x.epaisseur, y.epaisseur, t);
+    o.style.opacite = geo::mele(x.opacite, y.opacite, t);
+    o.style.opacite_fond = geo::mele(x.opacite_fond, y.opacite_fond, t);
+    o.style.trait_ = teinte(x.trait_, y.trait_, t);
+    // Une couleur invisible ne teinte pas le passage.
+    let fond = |p: Couleur, q: Couleur| if x.opacite_fond <= 0.0 { q } else if y.opacite_fond <= 0.0 { p } else { teinte(p, q, t) };
+    o.style.fond = fond(x.fond, y.fond);
+    o.style.degrade = match (x.degrade, y.degrade) {
+        (None, None) => None,
+        (dx, dy) => {
+            // Un objet d'une seule teinte devient un dégradé de même sens que l'autre.
+            let sens = |d: Option<super::objet::Degrade>, e: Option<super::objet::Degrade>| d.or(e).map_or([0.0; 2], |d| d.sens);
+            let bouts = |mut s: super::objet::Style| *s.nuance();
+            let (p, q, sp, sq) = (bouts(*x), bouts(*y), sens(dx, dy), sens(dy, dx));
+            Some(super::objet::Degrade { trait2: teinte(p.trait2, q.trait2, t), fond2: fond(p.fond2, q.fond2), sens: [0, 1].map(|k| geo::mele(sp[k], sq[k], t)), part: [0, 1].map(|k| geo::mele(p.part[k], q.part[k], t)) })
+        }
+    };
+    o.style.lueur = [0, 1].map(|k| geo::mele(x.lueur[k], y.lueur[k], t));
+    o.style.lisere = match (x.lisere, y.lisere) {
+        (Some(p), Some(q)) => Some(super::objet::Lisere { teinte: teinte(p.teinte, q.teinte, t), epaisseur: geo::mele(p.epaisseur, q.epaisseur, t), opacite: geo::mele(p.opacite, q.opacite, t) }),
+        (Some(p), None) => Some(super::objet::Lisere { opacite: p.opacite * (1.0 - t), ..p }),
+        (None, Some(q)) => Some(super::objet::Lisere { opacite: q.opacite * t, ..q }),
+        _ => None,
+    };
+    o.valeur = geo::mele(a.valeur, b.valeur, t);
+    o.points = if t <= 0.0 { a.points.clone() } else { Rc::new(a.points.iter().zip(b.points.iter()).map(|(p, q)| geo::sur_arc(*p, *q, t, arc, axe)).collect()) };
+}
+/// Écrit l'image d'un passage dans le monde et rend le numéro de l'objet.
+fn pose(m: &mut Monde, n: &Noeud, rang: &mut usize, alpha: &dyn Fn(usize) -> f64, arc: f64, axe: P3) -> Id {
+    let t = alpha(*rang);
+    *rang += 1;
+    let mut o = match n.id { Some(i) => m.o(i).clone(), None => (*n.a).clone() };
+    mele(&n.a, &n.b, t, arc, axe, &mut o);
+    o.enfants = n.enfants.iter().map(|e| pose(m, e, rang, alpha, arc, axe)).collect();
+    match n.id { Some(i) => { *m.m(i) = o; i } None => m.ajoute(o) }
+}
+
+impl Anim {
+    pub fn new(geste: Geste, objet: Option<Id>) -> Anim {
+        Anim { geste, objet, duree: 1.0, allure: Allure::F(super::allures::douce), lag: 0.0, inverse: false, retire: false, introduit: false }
+    }
+    fn part(&self, t: f64, i: usize, n: usize) -> f64 {
+        // Un décalage négatif commence par le dernier.
+        let (i, lag) = if self.lag < 0.0 { (n - 1 - i.min(n - 1), -self.lag) } else { (i, self.lag) };
+        let v = t * (n.saturating_sub(1) as f64 * lag + 1.0) - i as f64 * lag;
+        let x = self.allure.a(v);
+        if self.inverse { 1.0 - x } else { x }
+    }
+    /// Objets que l'animation touche : ils entrent en scène avec elle.
+    pub fn concernes(&self, l: &mut Vec<(Id, bool)>) {
+        if let Geste::Groupe { anims, .. } = &self.geste { for a in anims { a.concernes(l); } }
+        if let Some(o) = self.objet { l.push((o, self.introduit)); }
+    }
+}
+
+impl Machine {
+    pub fn prepare(&mut self, a: &Rc<Anim>) -> Res<Preparee> {
+        let famille = |m: &Monde, i: Id, tous: bool| if tous { m.famille(i) } else { m.traces(i) }.into_iter().map(|i| (i, m.objets[i].clone())).collect::<Vec<_>>();
+        let m = &mut self.monde;
+        let etat = match (&a.geste, a.objet) {
+            (Geste::Groupe { anims, succession }, _) => {
+                let (mut l, mut debut, mut fin) = (Vec::new(), 0.0, 0.0f64);
+                let monde = m.clone();
+                for x in anims {
+                    if *succession { self.fait_entrer(x); }
+                    let p = self.prepare(x)?;
+                    if *succession { self.joue(&p, 1.0)?; self.acheve(&p); self.suiveurs(None)?; }
+                    l.push((p, debut, x.duree));
+                    fin = fin.max(debut + x.duree);
+                    debut += x.duree * a.lag;
+                }
+                // Les objets créés en cours de route gardent leur numéro ; tout le reste revient au départ.
+                if *succession { let n = monde.objets.len(); let ajouts = self.monde.objets.split_off(n); self.monde = monde; self.monde.objets.extend(ajouts); }
+                Etat::Groupe(l, fin.max(1e-9))
+            }
+            (Geste::Transforme { cible, .. }, Some(o)) => { let n = accorde(m.arbre(o), m.arbre(*cible)); let k = compte(&n); Etat::Passage(n, k) }
+            (Geste::Termes { cible, paires, .. }, Some(o)) => {
+                let noeuds: Vec<_> = paires.iter().map(|(x, y)| { let n = accorde(m.arbre(*x), m.arbre(*y)); let k = compte(&n); (n, k) }).collect();
+                let pris: Vec<Id> = paires.iter().flat_map(|(x, _)| m.famille(*x)).collect();
+                let vus: Vec<Id> = paires.iter().flat_map(|(_, y)| m.famille(*y)).collect();
+                let restent = famille(m, o, false).into_iter().filter(|(i, _)| !pris.contains(i)).collect();
+                let viennent = m.traces(*cible).into_iter().filter(|i| !vus.contains(i)).map(|i| m.objets[i].clone()).collect();
+                Etat::Termes(noeuds, restent, viennent)
+            }
+            (Geste::FonduVers { cible, .. }, Some(o)) => { let v = m.traces(*cible).into_iter().map(|i| m.objets[i].clone()).collect(); let b = [m.boite(o).unwrap_or((O, O)), m.boite(*cible).unwrap_or((O, O))]; Etat::Fondu(famille(m, o, false), v, b) }
+            (Geste::Paliers(_), Some(o)) => {
+                // Les éléments d'un groupe, ou les lettres d'un texte.
+                let mut g = o;
+                while m.o(g).points.is_empty() && m.o(g).enfants.len() == 1 { g = m.o(g).enfants[0]; }
+                let parts: Vec<Vec<Id>> = if matches!(m.o(o).classe, "MathTex" | "Text") { m.traces(o).into_iter().map(|i| vec![i]).collect() } else { m.o(g).enfants.iter().map(|e| m.traces(*e)).collect() };
+                let n = parts.len();
+                Etat::Paliers(parts.into_iter().enumerate().flat_map(|(k, l)| l.into_iter().map(move |i| (i, k))).map(|(i, k)| (i, m.objets[i].clone(), k)).collect(), n)
+            }
+            (Geste::Ecrit | Geste::Trace | Geste::Eclair(..), Some(o)) => Etat::Famille(famille(m, o, false), O),
+            (Geste::Compte(_), Some(o)) => Etat::Famille(vec![(o, m.objets[o].clone())], O),
+            (Geste::Attend | Geste::Rappel(..), _) | (_, None) => Etat::Rien,
+            (_, Some(o)) => { let c = m.centre(o); Etat::Famille(famille(m, o, true), c) }
+        };
+        Ok(Preparee { anim: a.clone(), etat })
+    }
+
+    /// Les objets animés qui ne sont pas encore en scène y entrent.
+    pub fn fait_entrer(&mut self, a: &Anim) {
+        let mut l = Vec::new();
+        a.concernes(&mut l);
+        for (o, introduit) in l { if o > super::objet::FOCALE && (introduit || !self.monde.present(o)) { self.monde.entre_en_scene(o); } }
+    }
+
+    /// Image de l'animation à la part `t` de sa durée.
+    pub fn joue(&mut self, p: &Preparee, t: f64) -> Res<()> {
+        let a = &*p.anim;
+        let m = &mut self.monde;
+        match (&a.geste, &p.etat) {
+            (Geste::Groupe { succession, .. }, Etat::Groupe(l, fin)) => {
+                let ici = if t >= 1.0 { *fin } else { a.allure.a(t) * fin };
+                for (x, debut, duree) in l {
+                    if *succession && ici < *debut && *debut > 0.0 { break; }
+                    let u = if *duree > 0.0 { ((ici - debut) / duree).clamp(0.0, 1.0) } else { 1.0 };
+                    if *succession { self.fait_entrer(&x.anim); }
+                    self.joue(x, u)?;
+                    if *succession && ici >= debut + duree { self.acheve(x); }
+                }
+            }
+            (Geste::Transforme { arc, axe, .. }, Etat::Passage(n, k)) => { pose(m, n, &mut 0, &|i| a.part(t, i, *k), *arc, *axe); }
+            (Geste::Termes { arc, .. }, Etat::Termes(l, restent, viennent)) => {
+                let u = a.part(t, 0, 1);
+                for (n, _) in l { pose(m, n, &mut 0, &|_| u, *arc, [0.0, 0.0, 1.0]); }
+                // Ce qui part s'efface d'abord, ce qui arrive paraît ensuite : rien ne se chevauche.
+                croise(m, a.objet, restent, viennent, (1.0 - geo_borne(u / 0.45), geo_borne((u - 0.55) / 0.45)), &|p| p, &|p| p);
+            }
+            (Geste::FonduVers { etire, .. }, Etat::Fondu(restent, viennent, b)) => {
+                let u = a.part(t, 0, 1);
+                let ici = (geo::entre(b[0].0, b[1].0, u), geo::entre(b[0].1, b[1].1, u));
+                let vers = |d: (P3, P3)| move |p: P3| {
+                    let k = [0, 1, 2].map(|k| if d.1[k] - d.0[k] > 1e-9 { (ici.1[k] - ici.0[k]) / (d.1[k] - d.0[k]) } else { 1.0 });
+                    let k = if *etire { k } else { [k[1]; 3] };
+                    [0, 1, 2].map(|j| (ici.0[j] + ici.1[j]) / 2.0 + (p[j] - (d.0[j] + d.1[j]) / 2.0) * k[j])
+                };
+                croise(m, a.objet, restent, viennent, (1.0 - u, u), &vers(b[0]), &vers(b[1]));
+            }
+            (Geste::Paliers(p), Etat::Paliers(l, n)) => {
+                let r = (a.part(t, 0, 1) * *n as f64 + 1e-9).ceil() as usize;
+                for (i, o, k) in l { let e = m.o(*i).enfants.clone(); let mut x = (**o).clone(); x.enfants = e; m.objets[*i] = Rc::new(x); if !match p { Paliers::Cumule => *k < r, Paliers::UnParUn => k + 1 == r.max(1) } { m.attenue(*i, 0.0); } }
+            }
+            (Geste::Compte(fin), Etat::Famille(l, _)) => { let (i, o) = &l[0]; let v = geo::mele(o.valeur, *fin, a.part(t, 0, 1)); let i = *i; self.ecrit_nombre(i, v)?; }
+            (Geste::Rappel(f, avec), _) => {
+                let mut args = vec![Valeur::Objet(a.objet.unwrap_or(0))];
+                if *avec { args.push(Valeur::Reel(a.part(t, 0, 1))); }
+                self.rappelle(f, args)?;
+            }
+            (Geste::Homotopie(f), Etat::Famille(l, _)) => {
+                let n = l.len();
+                for (k, (i, o)) in l.iter().enumerate() {
+                    let u = a.part(t, k, n);
+                    let mut q = Vec::with_capacity(o.points.len());
+                    for p in o.points.iter() { let r = self.rappelle(f, [p[0], p[1], p[2], u].map(Valeur::Reel).to_vec())?; q.push(self.point(&r)?); }
+                    self.monde.m(*i).points = Rc::new(q);
+                }
+            }
+            (g, Etat::Famille(l, c)) => { let n = l.len(); for (k, (i, o)) in l.iter().enumerate() { if g.par_objet() { image(m, g, *i, o, *c, a.part(t, k, n)); } } if let Geste::Chemin(ch) = g && let Some(o) = a.objet && let Some((p, _)) = geo::point_a(&m.o(*ch).points.clone(), a.part(t, 0, 1)) { m.va(o, p); } }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    /// Fin d'une animation : ce qui devait partir part, ce qui remplace prend la place.
+    pub fn acheve(&mut self, p: &Preparee) {
+        let a = &*p.anim;
+        if let Etat::Groupe(l, _) = &p.etat { for (x, ..) in l { self.acheve(x); } }
+        let m = &mut self.monde;
+        let Some(o) = a.objet else { return };
+        match &a.geste {
+            Geste::Transforme { cible, remplace: true, .. } | Geste::Termes { cible, .. } | Geste::FonduVers { cible, .. } => {
+                let ou = m.racines.iter().position(|r| *r == o);
+                let deja = m.present(*cible);
+                m.sort_de_scene(o);
+                if !deja { match ou { Some(k) if k <= m.racines.len() => m.racines.insert(k, *cible), _ => m.racines.push(*cible) } }
+            }
+            // Un aller-retour finit où il a commencé : la dernière image est déjà la bonne.
+            Geste::Transforme { .. } if (a.part(1.0, 0, 1) - 1.0).abs() > 1e-6 => {}
+            // L'objet a exactement la structure de sa cible, sans figurants.
+            Geste::Transforme { cible, .. } => { let c = *cible; m.devient(o, c); }
+            _ => {}
+        }
+        if a.retire { m.sort_de_scene(o); }
+        if a.retire && let Etat::Famille(l, _) = &p.etat { for (i, x) in l { let e = self.monde.o(*i).enfants.clone(); let mut x = (**x).clone(); x.enfants = e; self.monde.objets[*i] = Rc::new(x); } }
+    }
+}
+fn geo_borne(x: f64) -> f64 { x.clamp(0.0, 1.0) }
+
+fn croise(m: &mut Monde, o: Option<Id>, restent: &[(Id, Rc<Objet>)], viennent: &[Rc<Objet>], (part, vient): (f64, f64), fa: &dyn Fn(P3) -> P3, fb: &dyn Fn(P3) -> P3) {
+    let porte = |x: &mut Objet, f: &dyn Fn(P3) -> P3| x.points = Rc::new(x.points.iter().map(|p| f(*p)).collect());
+    for (i, x) in restent { let mut x = (**x).clone(); porte(&mut x, fa); m.objets[*i] = Rc::new(x); m.attenue(*i, part); }
+    let Some(o) = o else { return };
+    for v in viennent {
+        let mut x = (**v).clone();
+        x.enfants.clear();
+        porte(&mut x, fb);
+        let i = m.ajoute(x);
+        m.attenue(i, vient);
+        m.m(o).enfants.push(i);
+    }
+}
+
+impl Geste { fn par_objet(&self) -> bool { !matches!(self, Geste::Chemin(_)) } }
+
+/// Image d'un seul tracé, à partir de ce qu'il était au départ.
+fn image(m: &mut Monde, g: &Geste, i: Id, o: &Rc<Objet>, c: P3, u: f64) {
+    let enfants = m.o(i).enfants.clone();
+    let mut x = (**o).clone();
+    x.enfants = enfants;
+    let points = |x: &mut Objet, f: &dyn Fn(P3) -> P3| x.points = Rc::new(o.points.iter().map(|p| f(*p)).collect());
+    let voile = |x: &mut Objet, v: f64| { x.style.opacite *= v; x.style.opacite_fond *= v; };
+    match g {
+        Geste::Trace => {
+            x.points = Rc::new(geo::portion(&o.points, 0.0, u));
+            // La surface paraît quand son contour se ferme : pas de remplissage à moitié tracé.
+            x.style.opacite_fond *= if geo::sous_chemins(&o.points).len() == 1 { u * u } else { u };
+            if x.style.opacite * x.style.epaisseur <= 0.0 { x.points = o.points.clone(); }
+        }
+        Geste::Ecrit => {
+            let bord = Rc::new((**o).clone());
+            let fin = &bord.style;
+            let encre = if fin.opacite > 0.0 && fin.epaisseur > 0.0 { fin.trait_ } else { fin.fond };
+            if u < 0.5 {
+                x.points = Rc::new(geo::portion(&o.points, 0.0, 2.0 * u));
+                x.style = super::objet::Style { trait_: encre, epaisseur: if u > 0.0 { 2.0 } else { 0.0 }, opacite: 1.0, fond: fin.fond, opacite_fond: 0.0, ..*fin };
+            } else {
+                let v = 2.0 * u - 1.0;
+                let plein = fin.opacite * fin.epaisseur > 0.0;
+                x.style.trait_ = encre;
+                x.style.epaisseur = geo::mele(2.0, if plein { fin.epaisseur } else { 0.0 }, v);
+                x.style.opacite = geo::mele(1.0, if plein { fin.opacite } else { 1.0 }, v);
+                x.style.opacite_fond = fin.opacite_fond * v;
+                if v >= 1.0 { x.style = o.style; }
+            }
+        }
+        Geste::Fondu { entre: vient, decale, echelle, vers } => {
+            // Part de présence : 0 absent, 1 en place.
+            let v = if *vient { u } else { 1.0 - u };
+            let s = 1.0 + (echelle - 1.0) * (1.0 - v);
+            let d = fois(match vers { Some(p) => moins(*p, c), None if *vient => fois(*decale, -1.0), None => *decale }, 1.0 - v);
+            points(&mut x, &|p| plus(plus(c, fois(moins(p, c), s)), d));
+            voile(&mut x, v);
+        }
+        Geste::Grandit { point, angle, couleur } => {
+            points(&mut x, &|p| { let q = moins(p, *point); plus(*point, fois(if *angle == 0.0 { q } else { geo::tourne(q, angle * (u - 1.0), [0.0, 0.0, 1.0]) }, u)) });
+            if let Some(c) = couleur { x.style.recolore(|y| teinte(*c, y, u)); }
+        }
+        Geste::Tourne { angle, axe, point } => { let c = point.unwrap_or(c); points(&mut x, &|p| plus(c, geo::tourne(moins(p, c), angle * u, *axe))); }
+        Geste::Eclair(l, long) => { let b = u * (1.0 + long) - (long - l) / 2.0; x.points = Rc::new(geo::portion(&o.points, b - l, b)); x.style.opacite_fond = 0.0; }
+        Geste::Indique { echelle, couleur } => {
+            points(&mut x, &|p| plus(c, fois(moins(p, c), 1.0 + (echelle - 1.0) * u)));
+            if let Some(k) = couleur { x.style.recolore(|y| teinte(y, *k, u)); }
+        }
+        Geste::Secoue { echelle, angle, fois: f } => {
+            let (s, w) = (super::allures::aller_retour(u), super::allures::aller_retour(u) * (f * std::f64::consts::PI * u).sin());
+            points(&mut x, &|p| plus(c, fois(geo::tourne(moins(p, c), angle * w, [0.0, 0.0, 1.0]), 1.0 + (echelle - 1.0) * s)));
+        }
+        Geste::Onde { pousse, largeur, x0, x1 } => {
+            // Une bosse traverse l'objet de gauche à droite.
+            let bas = u * (1.0 + largeur) - largeur;
+            points(&mut x, &|p| {
+                let v = ((p[0] - x0) / (x1 - x0).max(1e-9) - bas) / largeur;
+                plus(p, fois(*pousse, if (0.0..1.0).contains(&v) { super::allures::aller_retour(v) } else { 0.0 }))
+            });
+        }
+        Geste::Clignote(f) => if (u * f * 2.0).floor() as i64 % 2 == 1 { voile(&mut x, 0.0); },
+        _ => {}
+    }
+    m.objets[i] = Rc::new(x);
+}
+
+/// Réglages par défaut de Write : plus la formule est longue, plus les lettres se suivent de près.
+pub fn cadence_ecriture(n: usize) -> (f64, f64) { (if n < 15 { 1.0 } else { 2.0 }, (4.0 / n.max(1) as f64).min(0.2)) }
+pub fn allure_ecriture(rang: bool) -> Allure { Allure::F(if rang { lineaire } else { double }) }

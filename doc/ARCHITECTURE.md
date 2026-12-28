@@ -41,6 +41,39 @@ public/data/manifest.json              les classes proposées à l'élève
 - Chaque fiche existe aussi en **page fixe**, sous `public/fiches/`, pour les moteurs de recherche. C'est la même mise en
   page, produite par le même code Rust (`npm run build:fiches`).
 
+## Moteur de figures
+
+**Figures classiques.** Les fiches lient leurs explications aux étapes dans [tikz-kit.js](../assets/js/express/tikz-kit.js).
+Le [lecteur TikZ-Dyna](../engines/tikz/src/figure.js) gère les interactions et dessine la figure.
+Il appelle le [cœur Rust](../engines/rust/figure_engine/src/lib.rs) en WASM pour les calculs spécialisés.
+L’Atelier peut aussi produire du TikZ à partir de Rasm.
+
+**Scènes mixtes en 3.8.0.** Le bouton « Essayer TikZ + Manim » de l’Atelier charge
+[`scene_mixte.wasm`](../engines/rust/scene_mixte/src/lib.rs) quand l’auteur ouvre l’exemple.
+Le cœur Rust résout la liaison du point, le temps et les gestes. Le [lecteur](../engines/tikz/src/mixte/lecteur.js)
+projette la pose dans un SVG et pilote la caméra plane. Chaque ouverture crée une instance isolée.
+Le [guide](guides/Atelier.md) décrit la portée de cette expérience locale.
+
+**Scènes Manim.** Le bouton « Scènes Manim » charge [la fenêtre](../assets/js/express/atelier-manim.js), puis
+`manim_engine.wasm`. Le [cœur Rust](../engines/rust/manim_engine/src/lib.rs) lit la scène Python et calcule chaque image comme une
+fonction du temps. La [passerelle](../engines/tikz/src/manim/moteur.js) lit la liste des tracés dans la mémoire du module, sans
+copie ; le [lecteur](../engines/tikz/src/manim/lecteur.js) la dessine sur un canevas. Écrire une scène : [MANIM.md](guides/MANIM.md).
+[video.js](../engines/tikz/src/manim/video.js) l'enregistre en MP4, image par image. [types.js](../assets/js/express/types.js) nomme les
+trois types de figures (`figure`, `animation`, `dynamique`) pour les deux ateliers ; le Rust les nomme de même dans `reglages.rs`.
+
+**Une scène dans une fiche.** Une figure `"kind": "manim"` passe par [manim-kit.js](../assets/js/express/manim-kit.js). Il partage avec
+`tikz-kit.js` les phrases, les traits, la lecture et la file d'attente ([figure-commune.js](../assets/js/express/figure-commune.js)).
+`vendor/mathix-tikz/manim.js` et `manim_engine.wasm` se chargent seulement si la page contient une scène. Ils ne sont pas dans la
+coque : `offline-packs.mjs` les ajoute au paquet des classes dont un fichier de `public/data` contient une scène. L'image du papier est un
+SVG : `prerender_fiches` l'écrit dans la page statique, `film.planche(t)` la dessine dans l'application au moment d'imprimer.
+
+**Décision pour Ultimate.** Le nouveau moteur interne doit lire directement les constructions TikZ et la syntaxe
+Manim prise en charge, les lier aux mêmes objets et évaluer leurs mouvements dans un cœur Rust commun au natif et
+au WASM. Aucune chaîne Python, TeX ou vidéo externe ne doit être requise pour ouvrir, modifier ou lire une scène.
+L’API de la fiche et les paquets hors ligne sont conservés pendant la transition. Voir la
+[feuille de route](FEUILLE_DE_ROUTE_MOTEUR.md), le [contrat de scène mixte](contrats/scene-mixte-v1.json)
+et le [plan de migration](TIKZ_DYNA_ULTIMATE.md).
+
 ## Construire
 
 | Commande | Ce qu'elle refait |

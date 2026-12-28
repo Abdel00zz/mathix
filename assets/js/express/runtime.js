@@ -4,7 +4,9 @@
    solutions entières dont les trous restent à compléter, bulles avec panneau bas,
    reprise isolée par profil. Rien n'est mesuré ni écrit pendant le défilement.
    ========================================================================== */
-import { baisserRideau, monterFigure } from './tikz-kit.js';
+import { baisserRideau } from './figure-commune.js';
+import { monterFigure } from './tikz-kit.js';
+import { monterScene } from './manim-kit.js';
 import { acheveQalam, ATTENTE_MS, attenteDepuis, avanceQalam, monteQalam, retireQalam } from '../qalam.js';
 import { imagePrete } from '../stage.js';
 import { preparerMaths } from './maths.js';
@@ -176,6 +178,20 @@ function chargerTikz(url) {
     .catch((e) => { moteur = null; throw e; });
   return moteur;
 }
+/* Lecteur des scènes Manim et son moteur Rust, chargés à la première scène de la page (scripts/build.mjs donne leurs adresses). */
+/* global __MANIM__, __MANIM_WASM__ */
+let lecteurScenes = null;
+function chargerScenes() {
+  lecteurScenes ??= (async () => {
+    const wasm = fetch(__MANIM_WASM__);
+    wasm.catch(() => {}); // une panne se dit une seule fois, plus bas
+    const M = await import(/* @vite-ignore */ __MANIM__);
+    await M.chargerManim(wasm);
+    return M;
+  })().catch((e) => { lecteurScenes = null; throw e; });
+  return lecteurScenes;
+}
+const estScene = (box) => box.dataset.kind === 'manim';
 /** Un moment où le navigateur n'a rien d'autre à faire. */
 const momentLibre = () => new Promise((ok) => { if (window.requestIdleCallback) requestIdleCallback(ok, { timeout: 500 }); else setTimeout(ok, 40); });
 /** Rend la main au navigateur entre deux dessins, sans attendre l'image suivante. */
@@ -899,6 +915,8 @@ function monter(root) {
     }), { threshold: 0.25 })
     : null;
 
+  /** Le code de la figure, avec ce qu'il faut pour écrire ses formules. */
+  const codePret = (box) => (estScene(box) ? codeFigure(box) : codeFigure(box).then((code) => preparerMaths(code, D.tikz).then(() => code)));
   function figure(box) {
     if (P.figs.has(box) || P.destroyed) return box._pret;
     P.figs.add(box);
@@ -911,13 +929,14 @@ function monter(root) {
     note.append(msg);
     stage.append(note);
 
-    box._pret = Promise.all([chargerTikz(D.tikz), codeFigure(box).then((code) => preparerMaths(code, D.tikz).then(() => code))])
+    box._pret = Promise.all([estScene(box) ? chargerScenes() : chargerTikz(D.tikz), codePret(box)])
       .then(async ([MT, code]) => {
         if (P.destroyed || !box.isConnected) return;
         await (voile ? souffle() : momentLibre()); // page ouverte : le dessin attend un moment libre, le défilement reste fluide
         if (P.destroyed || !box.isConnected) return;
+        if (estScene(box)) await monterScene(box, cible, code, { M: MT, formule: putTex });
+        else monterFigure(box, cible, code, { MT, tex: texHTML, fait });
         note.remove();
-        monterFigure(box, cible, code, { MT, tex: texHTML, fait });
         if (figVisIO) figVisIO.observe(box);
         else box.classList.add('fig-vue');
       })
@@ -934,11 +953,12 @@ function monter(root) {
   // Un téléphone lent n'attend pas tout : au-delà de DESSIN_MAX, les figures du passage à
   // lire suffisent ; les autres se dessinent ensuite, dans les moments libres.
   async function preparer() {
-    const boites = $$('.fig-box[data-kind="tikz"]', root);
+    const boites = $$('.fig-box[data-kind]', root);
     // Toute la page est mise en place une fois : mesurer une étiquette ne recalcule plus sa section.
     root.classList.add('xp-prepare');
     const images = Promise.race([Promise.all($$('img', root).map(imagePrete)), delai(IMAGES_MAX)]);
-    const charge = [chargerTikz(D.tikz), ...POLICES.map((f) => document.fonts?.load(f)), images, ...boites.map((b) => codeFigure(b).then((c) => preparerMaths(c, D.tikz)))];
+    const moteurs = [...(boites.some(estScene) ? [chargerScenes()] : []), ...(boites.every(estScene) ? [] : [chargerTikz(D.tikz)])];
+    const charge = [...moteurs, ...POLICES.map((f) => document.fonts?.load(f)), images, ...boites.map(codePret)];
     let arrives = 0;
     for (const c of charge) c.finally(() => { if (voile) avanceQalam(voile, 0.12 + (0.55 * ++arrives) / charge.length); }).catch(() => {});
     await Promise.race([Promise.allSettled(charge), delai(CHARGE_MAX)]);
@@ -993,7 +1013,7 @@ function monter(root) {
       document.head.append(s);
     }
     // Une figure garde ses pixels d'écran : la feuille la réduit d'un bloc, étiquettes comprises.
-    for (const b of $$('.fig-box[data-kind="tikz"]', root)) {
+    for (const b of $$('.fig-box[data-kind]', root)) {
       const w = b._fig ? b.offsetWidth : 0;
       b.classList.toggle('prete', w > 0);
       if (!w) continue;
@@ -1028,7 +1048,7 @@ function monter(root) {
     try {
       root.classList.add('xp-papier', 'xp-planches');
       const images = $$('.chap img', root).map((i) => { i.loading = 'eager'; return i.decode?.(); });
-      const figures = $$('.fig-box[data-kind="tikz"]', root).map((b) => figure(b));
+      const figures = $$('.fig-box[data-kind]', root).map((b) => figure(b));
       await Promise.race([
         Promise.allSettled([document.fonts?.ready, ...images, ...figures]),
         new Promise((r) => setTimeout(r, 7000)),
@@ -1068,7 +1088,7 @@ function monter(root) {
     for (const c of chaps) lu.observe(c);
     cleanups.push(() => lu.disconnect());
   }
-  for (const b of $$('.fig-box[data-kind="tikz"]', root)) {
+  for (const b of $$('.fig-box[data-kind]', root)) {
     if (voile) break; // tout se dessine avant l'ouverture (fn preparer)
     if (figIO) figIO.observe(b);
     else figure(b);
@@ -1286,16 +1306,19 @@ export function showExpressSection(i) {
   if (cur?.root.isConnected && cur.apercu) cur.montrer(i);
 }
 
-/* ---------- figures TikZ d'un exercice ou d'un quiz (math_html/images.rs) ---------- */
+/* ---------- figures d'un exercice ou d'un quiz, TikZ ou Manim (math_html/images.rs) ---------- */
 const posees = new Set(); // boîtes montées hors d'une fiche express
 let arrivee = null;
 async function poserFigure(box, tex, papier) {
   const stage = box.querySelector('.stage'), cible = box.querySelector('.xp-tikz'), src = box.dataset.moteur;
   try {
-    const [MT, code] = await Promise.all([chargerTikz(src), codeFigure(box).then((c) => preparerMaths(c, src).then(() => c))]);
+    const scene = estScene(box);
+    const [MT, code] = await Promise.all([scene ? chargerScenes() : chargerTikz(src), codeFigure(box).then((c) => (scene ? c : preparerMaths(c, src).then(() => c)))]);
     if (!box.isConnected) return;
     if (!papier) await momentLibre();
-    monterFigure(box, cible, code, { MT, tex });
+    if (scene) await monterScene(box, cible, code, { M: MT, formule: putTex });
+    else monterFigure(box, cible, code, { MT, tex });
+    if (!box._fig) return;
     posees.add(box);
     if (papier) box._fig.papier(true);
   } catch (e) {

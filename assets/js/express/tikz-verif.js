@@ -5,10 +5,11 @@
    ========================================================================== */
 import { chiffreEtape, commentaires, valeursEtape } from './tikz-kit.js';
 import { tracesVisibles } from './tikz-clarte.js';
+import { contredit, typeTikz } from './types.js';
 
 /**
  * MT : la bibliothèque mathix-tikz. `complet` parcourt curseurs, choix, points et rotations.
- * Renvoie { D, C, erreurs: [{ etat, message, ligne }], ignores: [options inconnues], essais,
+ * Renvoie { D, C, type: 'figure' | 'animation' | 'dynamique', erreurs: [{ etat, message, ligne }], ignores: [options inconnues], essais,
  * charge: { traits, etiquettes } de l'image la plus chargée }.
  * Un même défaut n'est signalé qu'une fois, dans le premier état où il apparaît.
  */
@@ -63,6 +64,9 @@ export function verifie(MT, code, { complet = false, max = Infinity } = {}) {
   const D = garde('départ', () => directives(code));
   if (!D) return R;
   R.D = D;
+  R.type = typeTikz(D, R.C);
+  const ecart = contredit(D.type, R.type);
+  if (ecart) defaut('type', ecart, code.split('\n').findIndex((l) => /^\s*%!\s*type\b/.test(l)) + 1);
   const pret = garde('départ', () => {
     for (const t of R.C.trou) V[t.n] = 0;
     Object.assign(V, valeursEtape({ v: R.C.depart }));

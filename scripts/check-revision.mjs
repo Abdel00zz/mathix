@@ -7,13 +7,15 @@
  *
  * Erreurs (code de sortie 1) : ce qui casse l'affichage ou la progression — JSON ou formule
  * invalide, trou ou rang en double, formule d'un titre hors de $…$, mot de consigne sans traduction, renvoi qui ne mène nulle part,
- * figure sans dessin ou sans description, et, avec `--avant`, réponse d'élève perdue.
+ * figure sans dessin ou sans description, scène Manim qui ne s'ouvre pas sans erreur ni avis, et, avec `--avant`,
+ * réponse d'élève perdue.
  * Avertissements : ce qui se relit à la main — phrase longue, réponse d'un trou visible à côté,
  * correction d'un seul bloc, vocabulaire, paragraphe sans image ou sans exercice.
  * Le tableau de bord donne les mesures ; il ne juge pas la qualité du cours.
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { lireManim } from '../engines/tikz/src/manim/moteur.js';
 import { ROOT, formuleNue, texErrors } from './lib/tex.mjs';
 
 const lis = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -95,7 +97,53 @@ function trous(doc) {
   return T;
 }
 
-export function relire(doc, avant) {
+/* ---------- scènes Manim ---------- */
+let moteurManim;
+const nb = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
+/** Code d'une scène : écrit dans la fiche, sinon lu dans `figures/<ref>.py`, à côté du dossier de la fiche. */
+function codeDeScene(f, dossier) {
+  if (f.code?.trim() || !f.ref || !dossier) return f.code ?? '';
+  const p = path.join(dossier, '..', 'figures', `${f.ref}.py`);
+  return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
+}
+/** Ouvre la scène d'une figure comme le fera la fiche, et la joue d'un bout à l'autre. `dossier` : celui de la fiche. */
+export function relireScene(f, dossier) {
+  const erreurs = [], avis = [], code = codeDeScene(f, dossier);
+  if (!code.trim()) return { erreurs: [f.ref ? `scène « figures/${f.ref}.py » introuvable` : 'scène Manim sans code'], avis };
+  moteurManim ??= new WebAssembly.Module(fs.readFileSync(path.join(ROOT, 'engines/manim_engine.wasm')));
+  let film;
+  try {
+    film = lireManim(new WebAssembly.Instance(moteurManim, {}).exports, code);
+    const { duree, etapes, cadre } = film, dit = (t) => film.image(t, 390).length;
+    const instant = f.instant === undefined ? duree : Number(String(f.instant).replace(',', '.'));
+    for (const a of film.avis) erreurs.push(`scène Manim, ligne ${a.ligne} : ${a.message}`);
+    for (let k = 0; k <= 40; k++) dit((duree * k) / 40);
+    for (const e of etapes) dit(e.t);
+    if (!(instant >= 0 && instant <= duree)) erreurs.push(`« instant » vaut ${f.instant}, hors de la scène (0 à ${nb(duree)} s)`);
+    else if (!dit(instant)) erreurs.push(`l’image du papier est vide à ${nb(instant)} s : choisir « instant »`);
+    // Une figure fixe n'a rien à raconter ; une figure que l'élève règle reste dans l'Atelier.
+    const fixe = film.type === 'figure';
+    if (film.type === 'dynamique') erreurs.push('scène Manim à régler (curseur ou point) : une fiche s’anime par étapes, sans réglage');
+    if (fixe && f.recit) erreurs.push('scène Manim fixe avec « recit » : la place des phrases resterait vide');
+    if (!fixe && (etapes.length < 2 || etapes.length > 5)) erreurs.push(`scène Manim en ${etapes.length} étape(s) : 2 à 5, avec self.next_section("…")`);
+    if (!fixe && !f.recit) erreurs.push('scène Manim sans « recit »');
+    if (!fixe && etapes[0]?.t > 0.05) avis.push('la première phrase arrive après le début de la scène');
+    for (const { texte } of fixe ? [] : etapes) {
+      erreurs.push(...texErrors('phrase de la scène', texte));
+      const n = texte.replace(/\$[^$]*\$/g, 'x').split(/[\s’']+/).filter((m) => /[\p{L}\d]/u.test(m)).length;
+      if (n > 16) avis.push(`phrase de la scène de ${n} mots (16 au plus), « ${texte.slice(0, 50)}… »`);
+    }
+    const [a, b] = String(f.aspect ?? '16/9').split(/[/:]/).map(Number), forme = a / (b || 1);
+    if (Math.abs(forme / (cadre[0] / cadre[1]) - 1) > 0.01) avis.push(`« aspect » vaut ${nb(forme)}, le cadre de la scène ${nb(cadre[0] / cadre[1])} : la page bougera`);
+    if (cadre[0] > 10) avis.push(`cadre large de ${nb(cadre[0])} unités : textes petits sur un téléphone, écrire config.frame_width = 8`);
+    if (duree > 60) avis.push(`scène de ${nb(duree)} s : une minute au plus`);
+  } catch (e) {
+    erreurs.push(`scène Manim, ${e.ligne ? `ligne ${e.ligne} : ` : ''}${e.message}`);
+  } finally { film?.ferme(); }
+  return { erreurs, avis };
+}
+
+export function relire(doc, avant, dossier) {
   const erreurs = [], avis = [], S = doc.sections ?? [];
   if (doc.format !== 'express') return { erreurs: ['« format » doit valoir « express »'], avis, mesures: {} };
   if (!doc.header?.title) erreurs.push('En-tête : titre manquant');
@@ -131,6 +179,14 @@ export function relire(doc, avant) {
     });
   };
 
+  const scene = (ou, f) => {
+    if (f?.kind !== 'manim') return;
+    const r = relireScene(f, dossier);
+    erreurs.push(...r.erreurs.map((e) => `${ou} : ${e}`));
+    avis.push(...r.avis.map((a) => `${ou} : ${a}`));
+  };
+  scene('Accueil', doc.accueil?.figure);
+
   // Un titre s'affiche en LaTeX : une formule y est toujours écrite entre dollars.
   const titreLatex = (ou, o) => { for (const k of ['title', 'titleAr', 'court', 'titre']) if (o?.[k] && formuleNue(o[k])) erreurs.push(`${ou} : la formule du titre « ${o[k]} » doit être écrite en LaTeX, entre $…$`); };
   titreLatex('En-tête', doc.header);
@@ -158,9 +214,10 @@ export function relire(doc, avant) {
         return '';
       });
       for (const f of figures(contenu(b))) {
-        if (!f.ref && !f.code && !f.src) erreurs.push(`${ou} : figure sans dessin`);
+        if (!f.ref && !f.code && !f.src && f.kind !== 'manim') erreurs.push(`${ou} : figure sans dessin`);
         if (!f.alt) erreurs.push(`${ou} : figure sans « alt »`);
-        if (f.recit && !f.aspect) avis.push(`${ou} : figure racontée sans « aspect », la page bougera`);
+        if (f.recit && !f.aspect && f.kind !== 'manim') avis.push(`${ou} : figure racontée sans « aspect », la page bougera`);
+        scene(ou, f);
       }
       if (b.type === 'idee') idees++;
       if (b.type === 'idee' && b.title && /^(?:Ces|Cette|Cela|Elles?|Ils?(?! (?:y a|existe|suffit|faut)))\s/.test(L[1]?.s ?? '')) avis.push(`${ou} : la première phrase renvoie au titre`);
@@ -207,7 +264,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.join(ROOT, 'script
   if (!args.length) { console.error('Usage : node scripts/check-revision.mjs <fiche.json> [--avant <ancienne.json>]'); process.exit(2); }
   for (const f of args) {
     let r;
-    try { r = relire(lis(f), avant); } catch (e) { r = { erreurs: [`JSON invalide : ${e.message}`], avis: [], mesures: {} }; }
+    try { r = relire(lis(f), avant, path.dirname(path.resolve(f))); } catch (e) { r = { erreurs: [`JSON invalide : ${e.message}`], avis: [], mesures: {} }; }
     console.log(`\n${f}\n  ${Object.entries(r.mesures).map(([c, v]) => `${c} : ${v}`).join(' · ')}`);
     for (const e of r.erreurs) console.log(`  ✗ ${e}`);
     for (const a of r.avis) console.log(`  ! ${a}`);

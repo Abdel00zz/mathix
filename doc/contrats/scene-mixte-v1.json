@@ -1,0 +1,51 @@
+{
+  "schema": "mathix.scene-mixte.exemple.v1",
+  "statut": "prototype-3.8",
+  "id": "point-lie",
+  "repere": { "unite": 1, "axeY": "haut", "planZ": 0 },
+  "sources": [
+    {
+      "id": "construction",
+      "langage": "tikz-dyna",
+      "lignes": [
+        "%! point M = (1,1) sur segment (0,1) (4,1)",
+        "\\draw[blue] (0,0) -- (M);",
+        "\\node[above] at (M) {$M$};"
+      ]
+    },
+    {
+      "id": "mouvement",
+      "langage": "manim",
+      "lignes": [
+        "p = Dot([1, 1, 0])",
+        "self.add(p)",
+        "self.play(p.animate.move_to([3, 1, 0]), run_time=2, rate_func=linear)",
+        "self.wait(1.4)"
+      ]
+    }
+  ],
+  "liaisons": [
+    { "id": "sommet", "pointTikz": "construction.M", "centreManim": "mouvement.p" }
+  ],
+  "verification": {
+    "posesSansGeste": [
+      { "ms": 0, "sommet": [1, 1, 0] },
+      { "ms": 500, "sommet": [1.5, 1, 0] },
+      { "ms": 1000, "sommet": [2, 1, 0] },
+      { "ms": 2000, "sommet": [3, 1, 0] },
+      { "ms": 3400, "sommet": [3, 1, 0] },
+      { "ms": 1000, "sommet": [2, 1, 0] }
+    ],
+    "geste": {
+      "ms": 1000,
+      "cible": "sommet",
+      "glisserVers": [5, 2, 0],
+      "positionContrainte": [4, 1, 0],
+      "lecture": "pause"
+    },
+    "nombreDePointsVisibles": 1,
+    "etiquette": "M",
+    "cote": "au-dessus",
+    "toleranceAncrePxCss": 0.5
+  }
+}

@@ -13,11 +13,54 @@ Des figures TikZ qui bougent, dans le navigateur. Le même code se compile dans 
 
 ## Dans ce projet
 
-La plupart des figures nouvelles s'écrivent en **Rasm**, un langage plus court compilé vers ce TikZ (`engines/rust/rasm`, guide : [RASM.md](../../doc/guides/RASM.md)). Le mode d'emploi pour auteurs est [Atelier.md](../../doc/guides/Atelier.md) ; la suite prévue, la [feuille de route](../../doc/FEUILLE_DE_ROUTE_MOTEUR.md).
+La plupart des figures nouvelles s'écrivent en **Rasm**, un langage plus court compilé vers ce TikZ (`engines/rust/rasm`, guide : [RASM.md](../../doc/guides/RASM.md)). Le mode d'emploi pour auteurs est [Atelier.md](../../doc/guides/Atelier.md) ; les priorités sont dans la [feuille de route du moteur](../../doc/FEUILLE_DE_ROUTE_MOTEUR.md).
+
+**Nouveauté 3.8.0.** La [première scène mixte](../../doc/contrats/scene-mixte-v1.json) utilise les deux lecteurs Rust et le même objet pour le point TikZ et le `Dot` Manim. L’Atelier propose **Essayer TikZ + Manim** pour la manipuler. Le [plan Ultimate](../../doc/TIKZ_DYNA_ULTIMATE.md) précise la suite de la migration.
 
 `npm run build` compile `src/` et `exemples.js` vers `vendor/mathix-tikz/`, chargé par `assets/js/express/` (fiches) et par l'atelier du Studio. Ne modifiez pas `vendor/mathix-tikz/` à la main.
 
-### Le cœur Rust
+### Une scène Manim
+
+```js
+import { chargerManim } from './src/manim/moteur.js';
+import { monterManim } from './src/manim/lecteur.js';
+
+await chargerManim('/vendor/mathix-tikz/manim_engine.wasm');
+const vue = await monterManim(hote, sourcePython, { sombre: false });
+vue.va(3.5);        // secondes ; aussi lis(), pause(), video(), ferme()
+```
+
+`ouvrirManim(source)` rend le film seul : `duree`, `etapes`, `avis`, `image(t, largeur)`, `dessine(ctx, t)`, `svg(t)`. Une faute porte `ligne` et `message`. `planche(t)` donne la même image pour le papier, sur fond blanc. Ces deux modules ne sont pas dans `mathix-tikz.js` : l’Atelier les livre avec sa fenêtre, et une fiche charge `manim.js`, qui n’a que l’image et son horloge (`monterImage`). Mode d’emploi et référence : [MANIM.md](../../doc/guides/MANIM.md).
+
+### Une scène mixte en 3.8
+
+```js
+import { monterSceneMixte } from './mathix-tikz.js';
+
+// documentMixte est un objet conforme à doc/contrats/scene-mixte-v1.json.
+const vue = await monterSceneMixte(hote, documentMixte);
+vue.aller(1000);                 // temps en millisecondes
+vue.lire();
+vue.camera(1.25);               // la lecture continue pendant le zoom
+// Au démontage du composant, appeler vue.detruit().
+```
+
+Le lecteur expose aussi `pause()`, `reinitialise()` et `etat`. Les options du troisième argument sont `lecture`, `change(etat)`, `signal` et `wasm`. Pour les calculs seuls, `await ouvrirSceneMixte(documentMixte, wasm)` fournit `pose(ms)`, `glisse(ms, [x, y])`, `reprend(ms)`, `reinitialise()` et `ferme()`. Par défaut, le WASM est chargé une fois à côté du module avec le même paramètre de version. On peut fournir une URL, des octets ou un module compilé.
+
+Le [cœur Rust](../rust/scene_mixte/src/lib.rs) lit les deux textes et leur liaison à l’ouverture. Une instance possède une chronologie et un journal. L’hôte reçoit la construction une fois, puis quatre nombres par pose (deux coordonnées, repos en millisecondes, indicateur de suspension). Une erreur de syntaxe porte `source`, `ligne` et `message`. Une édition refusée laisse la vue précédente en place.
+
+Le profil actuel accepte un point contraint sur un segment, un trait, une étiquette, un `Dot`, `self.add`, une ou plusieurs instructions `self.play` avec `.animate.move_to` et `rate_func=linear`, et `self.wait`. Le temps Manim s’exprime en secondes. Le plan est `z = 0`. Une instruction par ligne, 512 lignes par source, 256 actions et une heure par scène au plus. Les autres commandes reçoivent un diagnostic. Les figures TikZ et Rasm classiques restent sur leur chemin habituel.
+
+Après `npm run build:rust` et `npm run build`, produire et vérifier une page autonome sans serveur.
+
+```sh
+node scripts/demo-scene-mixte.mjs
+node scripts/verifie-scene-mixte.mjs
+```
+
+Le premier script crée `dist/scene-mixte.html`. Le second exerce le fichier hors ligne et l’Atelier distribué dans Chrome. Les deux acceptent un autre chemin de fichier en premier argument.
+
+### Le cœur Rust des figures classiques
 
 `figure_engine.wasm`, posé à côté du module, est écrit en Rust (`engines/rust/figure_engine`). Il assure notamment les calculs suivants.
 
@@ -87,6 +130,7 @@ Toute couleur de TikZ se redéfinit ainsi (`--mt-red`, `--mt-gray`…). Le nom d
 | `%! rotation az el` | glisser sur la figure change deux angles |
 | `%! vue -5:5 -3:3` | fenêtre fixe, conseillée pour ce qui bouge |
 | `%! graine 7`, `%! description {…}` | hasard reproductible, texte pour lecteur d'écran |
+| `%! type animation` | ce que voit l'élève : `figure`, `animation` ou `dynamique` ; contrôlé par l'Atelier et les tests |
 | `%! etiquettes fixes` | garde chaque étiquette exactement où le code la pose |
 
 ## Caméra et haute définition
