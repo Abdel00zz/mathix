@@ -15,7 +15,9 @@ Des figures TikZ qui bougent, dans le navigateur. Le même code se compile dans 
 
 La plupart des figures nouvelles s'écrivent en **Rasm**, un langage plus court compilé vers ce TikZ (`engines/rust/rasm`, guide : [RASM.md](../../doc/guides/RASM.md)). Le mode d'emploi pour auteurs est [Atelier.md](../../doc/guides/Atelier.md) ; les priorités sont dans la [feuille de route du moteur](../../doc/FEUILLE_DE_ROUTE_MOTEUR.md).
 
-**Nouveauté 3.8.0.** La [première scène mixte](../../doc/contrats/scene-mixte-v1.json) utilise les deux lecteurs Rust et le même objet pour le point TikZ et le `Dot` Manim. L’Atelier propose **Essayer TikZ + Manim** pour la manipuler. Le [plan Ultimate](../../doc/TIKZ_DYNA_ULTIMATE.md) précise la suite de la migration.
+**Nouveauté 3.9.0.** La finition des figures est automatique. Une surface pâle passe sous les axes de `\repere`, et un rond vide passe sur le trait qu’il arrête. Les nombres d’un axe sont centrés sur leur graduation : le quadrillage s’interrompt derrière eux. Un trait en tirets est plein à ses bouts et à ses coins.
+
+**Depuis la 3.8.0.** La [première scène mixte](../../doc/contrats/scene-mixte-v1.json) utilise les deux lecteurs Rust et le même objet pour le point TikZ et le `Dot` Manim. L’Atelier propose **Essayer TikZ + Manim** pour la manipuler. Le [plan Ultimate](../../doc/TIKZ_DYNA_ULTIMATE.md) précise la suite de la migration.
 
 `npm run build` compile `src/` et `exemples.js` vers `vendor/mathix-tikz/`, chargé par `assets/js/express/` (fiches) et par l'atelier du Studio. Ne modifiez pas `vendor/mathix-tikz/` à la main.
 
@@ -441,7 +443,7 @@ Une courbe `plot` ou `\addplot` reçoit des points en plus là où elle tourne e
 ## Modifier la bibliothèque
 
 Un fichier, un sujet. La pièce centrale est `src/interprete.js`, qui réunit : `etat.js` (variables, mémoire), `textes.js` (étiquettes),
-`styles.js` (options), `points.js` (coordonnées), `chemin.js` (un chemin), `trace.js` (son tracé), `finition.js` (pointes, bouts de trait, accolades), `noeuds.js` et `geometrie.js`.
+`styles.js` (options), `points.js` (coordonnées), `chemin.js` (un chemin), `trace.js` (son tracé), `finition.js` (pointes, bouts de trait, accolades), `ordre.js` (ordre de peinture), `noeuds.js` et `geometrie.js`.
 `coeur.js` est la porte du cœur Rust. Les schémas sont dans `schemas.js`, `algebre.js`, `etudes.js`, `scenes.js` et `pedagogie.js` ; ce qu'ils partagent, dans `outils-schemas.js`.
 
 1. Modifiez `src/` ou la galerie `exemples.js`.

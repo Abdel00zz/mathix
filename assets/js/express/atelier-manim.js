@@ -69,7 +69,7 @@ const HTML = `
     <div class="atl-etat" id="atm-etat" role="status">Chargement du moteur…</div>
   </section>
   <section class="atl-vue" aria-label="Aperçu">
-    <div class="atl-outils"><label class="atl-reglages"><input type="checkbox" data-a="sombre" checked /> Fond noir</label><button type="button" class="btn sm" data-a="svg">Image SVG</button><button type="button" class="btn sm" data-a="video" data-l="1920">Vidéo HD</button><button type="button" class="btn sm" data-a="video" data-l="3840">Vidéo 4K</button></div>
+    <div class="atl-outils"><label class="atl-reglages"><input type="checkbox" data-a="sombre" /> Thème sombre</label><button type="button" class="btn sm" data-a="svg">Image SVG</button><button type="button" class="btn sm" data-a="video" data-l="1920">Vidéo HD</button><button type="button" class="btn sm" data-a="video" data-l="3840">Vidéo 4K</button></div>
     <div class="atl-panneau"><div class="atm-scene"></div><p class="st-xp-hint atm-avis"></p></div>
   </section>
 </div>
@@ -95,7 +95,7 @@ export async function ouvreManim(wasm, o = {}) {
   ].filter(([, l]) => l.length), tout = groupes.flatMap(([, l]) => l);
   q('.atl-liste').innerHTML = groupes.map(([g, l]) => `<h3>${ech(g)}</h3><div class="atl-cartes">${l.map((x) => `<button type="button" class="atl-carte" data-n="${tout.indexOf(x)}" title="${ech(x.titre || x.id)}"><span class="atl-mini"></span><span class="atl-nom">${ech(x.titre || x.id)}</span><small class="atl-type"></small></button>`).join('')}</div>`).join('');
   const codeDe = async (x) => (x.code ??= await lisFichier(x.url));
-  let choix = tout.find((x) => x.id === 'nouvelle'), lecteur = null, delai = 0, jeton = 0, faute = 0, sombre = true;
+  let choix = tout.find((x) => x.id === 'nouvelle'), lecteur = null, delai = 0, jeton = 0, faute = 0, sombre = false;
   valider.textContent = o.mode === 'modifie' ? 'Mettre à jour la fiche' : 'Insérer dans la fiche';
   valider.hidden = q('.atl-alt').hidden = !dansFiche;
   alt.value = o.alt || '';
@@ -214,7 +214,7 @@ export async function ouvreManim(wasm, o = {}) {
   for (const b of dlg.querySelectorAll('.atl-carte')) {
     const x = tout[b.dataset.n], mini = b.querySelector('.atl-mini');
     try {
-      const f = await ouvrirManim(await codeDe(x), { sombre: true });
+      const f = await ouvrirManim(await codeDe(x));
       x.genre = f.type;
       b.querySelector('.atl-type').textContent = TYPES[f.type].nom;
       mini.innerHTML = f.svg(x.vue ?? f.duree, 240).replace('<svg ', '<svg style="width:100%;height:auto" ');

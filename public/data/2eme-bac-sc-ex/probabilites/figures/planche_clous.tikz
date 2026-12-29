@@ -1,0 +1,19 @@
+%! type animation
+%! vue -5.3:5.3 -7.55:.95
+%! description {Une planche à six rangées de clous et sept cases. Cent billes y sont tombées : une trentaine dans la case du milieu, deux seulement dans chaque case du bord.}
+% etape {À chaque clou, la bille part à \textbf{gauche} ou à \textbf{droite}.} : u=0,b=0 | u=.32 1.1s
+% etape {Chaque clou est une nouvelle épreuve, \textbf{sans mémoire}.} : u=1 1.9s ~lineaire
+% etape {On en lâche beaucoup d’autres.} : b=1 1.2s
+% bilan {\bleu{Beaucoup de chemins mènent \textbf{au milieu}, très peu mènent \textbf{aux bords}.}}
+\fill[gray] \foreach \r in {0,...,5} { \foreach \c in {0,...,\r} { ({1.4*(\c-\r/2)},{-.64*\r}) circle (.075) } };
+\draw[gray,semithick] (-4.9,-4.05) -- (-4.9,-7.3) -- (4.9,-7.3) -- (4.9,-4.05) \foreach \x in {-3.5,-2.1,-.7,.7,2.1,3.5} { (\x,-4.05) -- (\x,-7.3) };
+\filldraw[fill=blue!58,draw=blue,thin,opacity=\b] \foreach \n in {0,...,1} { ({-4.695+.33*mod(\n,4)},{-7.13+.33*floor(\n/4)}) circle (.15) };
+\filldraw[fill=blue!58,draw=blue,thin,opacity=\b] \foreach \n in {0,...,8} { ({-3.295+.33*mod(\n,4)},{-7.13+.33*floor(\n/4)}) circle (.15) };
+\filldraw[fill=blue!58,draw=blue,thin,opacity=\b] \foreach \n in {0,...,22} { ({-1.895+.33*mod(\n,4)},{-7.13+.33*floor(\n/4)}) circle (.15) };
+\filldraw[fill=blue!58,draw=blue,thin,opacity=\b] \foreach \n in {0,...,31} { ({-0.495+.33*mod(\n,4)},{-7.13+.33*floor(\n/4)}) circle (.15) };
+\filldraw[fill=blue!58,draw=blue,thin,opacity=\b] \foreach \n in {0,...,22} { ({0.905+.33*mod(\n,4)},{-7.13+.33*floor(\n/4)}) circle (.15) };
+\filldraw[fill=blue!58,draw=blue,thin,opacity=\b] \foreach \n in {0,...,8} { ({2.305+.33*mod(\n,4)},{-7.13+.33*floor(\n/4)}) circle (.15) };
+\filldraw[fill=blue!58,draw=blue,thin,opacity=\b] \foreach \n in {0,...,1} { ({3.705+.33*mod(\n,4)},{-7.13+.33*floor(\n/4)}) circle (.15) };
+% une bille tombe : à chaque clou, un pas à gauche ou à droite
+\draw[orange,thick,rounded corners=2pt,trace=\u] (0,.62) -- (0,.2) -- (.7,-.44) -- (0,-1.08) -- (-.7,-1.72) -- (0,-2.36) -- (.7,-3) -- (0,-3.64) -- (0,-4.4);
+\boule[taille=.36,couleur=orange]{(0,.72)}

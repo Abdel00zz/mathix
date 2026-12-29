@@ -137,7 +137,7 @@ export class Styles {
       case 'left color': case 'top color': case 'inner color': s.g1 = this.couleur(x, env); s.gd = k[0]; s.g2 = s.g2 || this.pal.couleur('white'); return;
       case 'right color': case 'bottom color': case 'outer color': s.g2 = this.couleur(x, env); s.g1 = s.g1 || this.pal.couleur('white'); s.gd = k[0] === 'r' ? 'l' : k[0] === 'b' ? 't' : s.gd === 'b!' ? 'b!' : 'i'; return;
       case 'middle color': s.gm = this.couleur(x, env); return;
-      case 'ball color': { const c = this.subst(x, env); s.g1 = this.pal.couleur(this.pal.theme === 'sombre' ? c + '!60!black' : c + '!25'); s.gm = this.pal.couleur(c); s.g2 = this.pal.couleur(this.pal.theme === 'sombre' ? c + '!55!white' : c + '!60!black') || s.gm; s.gd = 'b!'; return; }
+      case 'ball color': { const b = this.subst(x, env), m = b.split('!'), c = m.length % 2 ? b : b + '!white', plein = m.length < 2 || +m[1] >= 50; s.g1 = this.pal.couleur(this.pal.theme === 'sombre' ? c + (plein ? '!60!black' : '!88!black') : c + '!25'); s.gm = this.pal.couleur(c); s.g2 = this.pal.couleur(this.pal.theme === 'sombre' ? c + '!55!white' : c + '!60!black') || s.gm; s.gd = 'b!'; return; }
       case 'shading': if (x === 'ball') this.option('ball color', 'blue', r, env, noeud, prof); return;
       case 'shading angle': s.ga = V(); return;
       case 'double': s.dbl = { c: x === true ? this.pal.couleur('white') : this.couleur(x, env), d: s.dbl ? s.dbl.d : 0.6 }; return;

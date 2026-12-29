@@ -1,0 +1,26 @@
+%! type animation
+%! vue 0:12 0:8.1
+%! etiquettes fixes
+%! description {Trois djellabas ; sous chacune, deux paires de babouches. Six chemins numérotés, six tenues.}
+% etape {Trois djellabas : \textbf{trois chemins} au départ.} : a=0,n=0 | .5s
+% etape {Chaque djellaba s’accorde avec \textbf{deux paires} de babouches.} : a=1 .9s
+% etape {On suit un chemin : il donne \textbf{une tenue}.} : n=1 .7s
+% bilan {\bleu{Trois choix, \textbf{puis} deux choix : six tenues, sans oubli ni doublon.}} : n=6 1.8s ~lineaire
+\newcommand{\djellaba}[2]{\begin{scope}[shift={(#1,6.5)}]
+  \filldraw[fill=#2!24,draw=#2,semithick,rounded corners=1.5pt] (-.34,.95) .. controls (-.7,.8) and (-.92,.2) .. (-1.12,-.55) -- (-.72,-.7) -- (-.5,.02) -- (-.74,-1.6) -- (.74,-1.6) -- (.5,.02) -- (.72,-.7) -- (1.12,-.55) .. controls (.92,.2) and (.7,.8) .. (.34,.95) -- cycle;
+  \filldraw[fill=#2!48,draw=#2,semithick,rounded corners=1pt] (-.4,.86) .. controls (-.42,1.3) and (-.16,1.4) .. (0,1.52) .. controls (.16,1.4) and (.42,1.3) .. (.4,.86) .. controls (.2,.62) and (-.2,.62) .. (-.4,.86);
+  \draw[#2,semithick] (0,.7) -- (0,-1.6);
+  \draw[#2,semithick,dotted] (-.09,.62) -- (-.09,-.5) (.09,.62) -- (.09,-.5);
+\end{scope}}
+\newcommand{\babouches}[2]{\begin{scope}[shift={(#1,1.95)}]
+  \foreach \s in {-.32,.32} {
+    \filldraw[fill=#2!62,draw=#2!78!black,semithick] (\s,1.3) .. controls (\s-.03,1.12) and (\s-.27,1.08) .. (\s-.27,.6) .. controls (\s-.27,.34) and (\s-.2,.3) .. (\s-.2,.08) .. controls (\s-.2,-.16) and (\s+.2,-.16) .. (\s+.2,.08) .. controls (\s+.2,.3) and (\s+.27,.34) .. (\s+.27,.6) .. controls (\s+.27,1.08) and (\s+.03,1.12) .. (\s,1.3);
+    \filldraw[fill=#2!16,draw=#2!78!black,thin] (\s-.17,.56) .. controls (\s-.15,.34) and (\s-.12,.3) .. (\s-.12,.1) .. controls (\s-.12,-.04) and (\s+.12,-.04) .. (\s+.12,.1) .. controls (\s+.12,.3) and (\s+.15,.34) .. (\s+.17,.56) .. controls (\s+.08,.68) and (\s-.08,.68) .. (\s-.17,.56);
+  }
+\end{scope}}
+\foreach \x in {2,6,10} \foreach \d in {-1,1} \draw[gray,semithick,opacity=\a] (\x,4.72) -- (\x+\d,3.5);
+\djellaba{2}{blue} \djellaba{6}{green} \djellaba{10}{gray}
+\begin{scope}[opacity=\a]
+\foreach \x in {1,5,9} { \babouches{\x}{yellow} \babouches{\x+2}{red} }
+\end{scope}
+\foreach \x/\i in {1/1,3/2,5/3,7/4,9/5,11/6} { \draw[blue,semithick,opacity={borne(\n-\i+1)}] (\x,.95) circle (.42); \node[blue,opacity={borne(\n-\i+1)}] at (\x,.95) {$\i$}; }

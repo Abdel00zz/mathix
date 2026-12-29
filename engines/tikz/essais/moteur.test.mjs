@@ -160,7 +160,7 @@ const solide = (o, t, vue = '32}{22') => rend(S`\begin{scope}[3d view={${vue}}]\
 const segments = s => JSON.stringify(s.svg).split('"stroke-dasharray":"').length - 1;
 test('espace : les trois arêtes cachées d’un cube, et elles seules', () => {
   const chemins = []; const va = L => L.forEach(n => (n.e ? va(n.e) : chemins.push(n.a))); va(solide('arete=2,fill=none', 'cube').svg);
-  const nb = a => a.d.split('M').length - 1; assert.deepEqual([chemins.filter(a => a['stroke-dasharray']).map(nb), chemins.filter(a => !a['stroke-dasharray']).map(nb)], [[3], [9]]);
+  const nb = a => a.d.split('M').length - 1; const total = f => chemins.filter(f).reduce((t, a) => t + nb(a), 0); assert.deepEqual([total(a => a['stroke-dasharray']), total(a => !a['stroke-dasharray'])], [3, 9]);
   assert.equal(segments(solide('arete=2,cachees=none', 'cube')), 0);
 });
 test('espace : section d’un cube par un plan', () => {

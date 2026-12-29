@@ -68,10 +68,12 @@ function de(x,y,t,n,c,mini=false) {
   ].join('\n');
 }
 
+// Une couleur fixe et opaque : le reflet est clair dans les deux thèmes et s'efface avec sa boule.
+const REFLET='{rgb,255:red,244;green,246;blue,250}';
 function boule(x,y,t,c,nom='',mini=false) {
   const r=t/2;
   return `\\shadedraw[ball color=${c}!${nom?25:76},outer color=${c}!${nom?45:94},draw=${c},line width=.55pt] ${disque(x,y,r)};
-${mini?'':`\\fill[white,fill opacity=.52] ${disque(x-.31*r,y+.42*r,.13*r)};`}
+${mini||nom?'':`\\fill[fill=${REFLET}] ${disque(x-.31*r,y+.42*r,.13*r)};`}
 ${nom?`\\node[black] at ${point(x,y)} {${nom}};`:''}`;
 }
 

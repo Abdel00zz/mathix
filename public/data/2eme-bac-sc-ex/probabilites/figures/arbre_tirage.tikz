@@ -1,0 +1,16 @@
+%! type animation
+%! vue 0:11.6 0:8.8
+%! description {Arbre de deux tirages sans remise. L’urne a trois rouges et deux vertes. Après une rouge, il reste deux rouges et deux vertes. Après une verte, il reste trois rouges et une verte.}
+% etape {Trois rouges et deux vertes. Une boule sort et \textbf{reste dehors}.} : a=0,b=0 | .5s
+% etape {Rouge sortie : il manque une \textbf{rouge}. Verte sortie : il manque une \textbf{verte}.} : a=1 1s
+% etape {Au second tirage, chaque urne donne \textbf{ses propres chances}.} : b=1 1s
+% bilan {\bleu{Une branche se lit dans l’urne \textbf{d’où elle part}.}}
+\urne[taille=2.3]{(1.25,4.4)}
+\foreach \x/\y/\c in {.67/3.72/red,1.25/3.72/red,1.83/3.72/red,.96/4.23/green,1.54/4.23/green} \boule[taille=.58,couleur=\c]{(\x,\y)}
+\begin{scope}[opacity=\a]
+\foreach \y in {6.6,2.2} { \urne[taille=2.3]{(6.95,\y)} \draw[->,gray,semithick] (5.2,\y) -- (5.7,\y); }
+\foreach \x/\y/\c in {6.37/5.92/red,6.95/5.92/red,6.66/6.43/green,7.53/5.92/green,6.37/1.52/red,6.95/1.52/red,7.53/1.52/red,6.66/2.03/green} \boule[taille=.58,couleur=\c]{(\x,\y)}
+\end{scope}
+\draw[gray,semithick] (2.55,4.65) -- (4.28,6.28) (2.55,4.15) -- (4.28,2.52);
+\boule[taille=.86,couleur=red]{(4.7,6.6)} \boule[taille=.86,couleur=green]{(4.7,2.2)}
+\foreach \y in {6.6,2.2} { \begin{scope}[opacity=\b] \draw[gray,semithick] (8.25,\y+.15) -- (10.45,\y+.98) (8.25,\y-.15) -- (10.45,\y-.98); \boule[taille=.86,couleur=red]{(10.95,\y+1.12)} \boule[taille=.86,couleur=green]{(10.95,\y-1.12)} \end{scope} }

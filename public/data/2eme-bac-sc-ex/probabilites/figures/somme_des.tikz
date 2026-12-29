@@ -1,0 +1,12 @@
+%! type animation
+%! vue -2.2:9.4 -.1:7.35
+%! description {Tableau des trente-six couples de deux dés, avec leur somme. Les six cases de somme sept forment une diagonale colorée.}
+% etape {Un dé bleu, un dé orange : chaque case est un \textbf{couple}.} : h=0,s=0,m=0 | .5s
+% etape {Le bleu et l’orange échangés : ce sont \textbf{deux couples}, pas un seul.} : h=1 .7s
+% etape {Dans chaque case, on écrit \textbf{la somme} des deux dés.} : h=0 .4s | s=1 .9s
+% bilan {\bleu{Les couples ont \textbf{la même chance}. Les sommes, non.}} : m=1 .8s
+\foreach \i in {1,...,6} { \de[taille=.72,couleur=orange]{(\i+.6,6.75)}{\i} \de[taille=.72,couleur=blue]{(.55,6.55-\i)}{\i} }
+\foreach \i/\j in {3/6,6/3} \fill[orange!34,opacity=\h] (\i+.1,6.05-\j) rectangle (\i+1.1,7.05-\j);
+\foreach \i in {1,...,6} \fill[blue!22,opacity=\m] (\i+.1,\i-.95) rectangle (\i+1.1,\i+.05);
+\foreach \t in {0,...,6} { \draw[gray!55] (1.1,.05+\t) -- (7.1,.05+\t); \draw[gray!55] (1.1+\t,.05) -- (1.1+\t,6.05); }
+\foreach \i in {1,...,6} \foreach \j in {1,...,6} { \pgfmathtruncatemacro{\n}{\i+\j} \ifnum\n=7 \node[blue,opacity=\s] at (\i+.6,6.55-\j) {$\boldsymbol{\n}$}; \else \node[gray,opacity=\s] at (\i+.6,6.55-\j) {$\n$}; \fi }

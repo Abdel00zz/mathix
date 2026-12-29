@@ -1,0 +1,16 @@
+%! type animation
+%! vue 0:12 0:6.7
+%! description {À gauche, seize boules dont six rouges ; six boules portent une étoile. À droite, seules les six étoilées restent en couleur : quatre rouges et deux vertes.}
+% etape {On tire une boule. Les vertes sont \textbf{plus nombreuses}.} : e=0,r=0 | .5s
+% etape {On apprend une chose : la boule tirée \textbf{porte une étoile}.} : e=1 .8s
+% etape {Les autres boules ne comptent plus. L’univers \textbf{rétrécit}.} : r=1 1s
+% bilan {\bleu{Dans ce petit univers, les rouges dominent : \textbf{savoir} change la chance.}}
+\newcommand{\etoile}[2]{\fill[white] (#1,#2+.27) -- (#1+.079,#2+.108) -- (#1+.257,#2+.083) -- (#1+.128,#2-.042) -- (#1+.159,#2-.218) -- (#1,#2-.135) -- (#1-.159,#2-.218) -- (#1-.128,#2-.042) -- (#1-.257,#2+.083) -- (#1-.079,#2+.108) -- cycle;}
+\node at (2.6,6.3) {\textbf{Toutes les boules}};
+\node[opacity=\r] at (9.4,6.3) {\textbf{Les étoilées}};
+\foreach \x/\v in {2.6/1,9.4/\r} \filldraw[fill=gray!7,draw=gray!45,rounded corners=5pt,opacity=\v] (\x-2.45,.25) rectangle (\x+2.45,5.75);
+\draw[->,gray,thick,opacity=\r] (5.45,3) -- (6.55,3);
+\foreach \x/\y/\c/\b in {0/0/green/0,1/0/red/1,2/0/green/0,3/0/green/0,0/1/red/1,1/1/green/0,2/1/green/1,3/1/red/0,0/2/green/0,1/2/red/1,2/2/green/0,3/2/green/0,0/3/red/0,1/3/green/1,2/3/green/0,3/3/red/1} {
+  \boule[taille=1,couleur=\c]{(.95+1.1*\x,1.2+1.2*\y)}
+  \ifnum\b=1 \begin{scope}[opacity=\e] \etoile{.95+1.1*\x}{1.2+1.2*\y} \end{scope} \begin{scope}[opacity=\r] \boule[taille=1,couleur=\c]{(7.75+1.1*\x,1.2+1.2*\y)} \etoile{7.75+1.1*\x}{1.2+1.2*\y} \end{scope} \else \draw[gray!50,thin,dashed,opacity=\r] (7.75+1.1*\x,1.2+1.2*\y) circle (.5); \fi
+}

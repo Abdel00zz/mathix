@@ -1,0 +1,25 @@
+%! type animation
+%! vue 0:12.6 0:5.6
+%! description {Trois tableaux de couples. Avec remise, vingt-cinq cases dont neuf colorées. Sans remise, la diagonale disparaît. En tirage simultané, il ne reste que la moitié des cases.}
+% etape {\textbf{Avec remise} : toutes les cases existent. En couleur, deux boules rouges.} : g=1 | .5s
+% etape {\textbf{Sans remise} : une boule ne sort pas deux fois. La diagonale tombe.} : g=2 1s
+% etape {\textbf{En même temps} : l’ordre disparaît. Il reste la moitié des cases.} : g=3 1s
+% bilan {\bleu{De la deuxième grille à la troisième, la \textbf{part colorée} ne change pas.}}
+\begin{scope}[shift={(0,0)},opacity={borne(\g-0)}]
+  \node at (2.35,5.25) {avec remise};
+  \foreach \i/\c in {1/red,2/red,3/red,4/green,5/green} { \boule[taille=.5,couleur=\c]{(.4+.67*\i,4.45)} \boule[taille=.5,couleur=\c]{(.38,4.4-.67*\i)} }
+  \filldraw[fill=gray!12,draw=gray!45,thin] (0.78,1.43) rectangle (1.36,2.01) (0.78,0.76) rectangle (1.36,1.34) (1.45,1.43) rectangle (2.03,2.01) (1.45,0.76) rectangle (2.03,1.34) (2.12,1.43) rectangle (2.70,2.01) (2.12,0.76) rectangle (2.70,1.34) (2.79,3.44) rectangle (3.37,4.02) (2.79,2.77) rectangle (3.37,3.35) (2.79,2.10) rectangle (3.37,2.68) (2.79,1.43) rectangle (3.37,2.01) (2.79,0.76) rectangle (3.37,1.34) (3.46,3.44) rectangle (4.04,4.02) (3.46,2.77) rectangle (4.04,3.35) (3.46,2.10) rectangle (4.04,2.68) (3.46,1.43) rectangle (4.04,2.01) (3.46,0.76) rectangle (4.04,1.34);
+  \filldraw[fill=red!42,draw=red!70,thin] (0.78,3.44) rectangle (1.36,4.02) (0.78,2.77) rectangle (1.36,3.35) (0.78,2.10) rectangle (1.36,2.68) (1.45,3.44) rectangle (2.03,4.02) (1.45,2.77) rectangle (2.03,3.35) (1.45,2.10) rectangle (2.03,2.68) (2.12,3.44) rectangle (2.70,4.02) (2.12,2.77) rectangle (2.70,3.35) (2.12,2.10) rectangle (2.70,2.68);
+\end{scope}
+\begin{scope}[shift={(4.25,0)},opacity={borne(\g-1)}]
+  \node at (2.35,5.25) {sans remise};
+  \foreach \i/\c in {1/red,2/red,3/red,4/green,5/green} { \boule[taille=.5,couleur=\c]{(.4+.67*\i,4.45)} \boule[taille=.5,couleur=\c]{(.38,4.4-.67*\i)} }
+  \filldraw[fill=gray!12,draw=gray!45,thin] (0.78,1.43) rectangle (1.36,2.01) (0.78,0.76) rectangle (1.36,1.34) (1.45,1.43) rectangle (2.03,2.01) (1.45,0.76) rectangle (2.03,1.34) (2.12,1.43) rectangle (2.70,2.01) (2.12,0.76) rectangle (2.70,1.34) (2.79,3.44) rectangle (3.37,4.02) (2.79,2.77) rectangle (3.37,3.35) (2.79,2.10) rectangle (3.37,2.68) (2.79,0.76) rectangle (3.37,1.34) (3.46,3.44) rectangle (4.04,4.02) (3.46,2.77) rectangle (4.04,3.35) (3.46,2.10) rectangle (4.04,2.68) (3.46,1.43) rectangle (4.04,2.01);
+  \filldraw[fill=red!42,draw=red!70,thin] (0.78,2.77) rectangle (1.36,3.35) (0.78,2.10) rectangle (1.36,2.68) (1.45,3.44) rectangle (2.03,4.02) (1.45,2.10) rectangle (2.03,2.68) (2.12,3.44) rectangle (2.70,4.02) (2.12,2.77) rectangle (2.70,3.35);
+\end{scope}
+\begin{scope}[shift={(8.5,0)},opacity={borne(\g-2)}]
+  \node at (2.35,5.25) {simultané};
+  \foreach \i/\c in {1/red,2/red,3/red,4/green,5/green} { \boule[taille=.5,couleur=\c]{(.4+.67*\i,4.45)} \boule[taille=.5,couleur=\c]{(.38,4.4-.67*\i)} }
+  \filldraw[fill=gray!12,draw=gray!45,thin] (2.79,3.44) rectangle (3.37,4.02) (2.79,2.77) rectangle (3.37,3.35) (2.79,2.10) rectangle (3.37,2.68) (3.46,3.44) rectangle (4.04,4.02) (3.46,2.77) rectangle (4.04,3.35) (3.46,2.10) rectangle (4.04,2.68) (3.46,1.43) rectangle (4.04,2.01);
+  \filldraw[fill=red!42,draw=red!70,thin] (1.45,3.44) rectangle (2.03,4.02) (2.12,3.44) rectangle (2.70,4.02) (2.12,2.77) rectangle (2.70,3.35);
+\end{scope}

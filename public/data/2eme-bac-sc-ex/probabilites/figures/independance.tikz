@@ -1,0 +1,15 @@
+%! type animation
+%! vue 0:12 -.75:5.9
+%! description {Deux carrés partagés en deux colonnes, A et son contraire. À gauche, la part de B n’a pas la même hauteur dans les deux colonnes. À droite, elle a la même hauteur.}
+% etape {Une colonne pour $A$, une pour son contraire. En bleu, \textbf{la part de $B$}.} : p=0,q=0 | .5s
+% etape {Niveaux différents : savoir $A$ \textbf{change} la chance de $B$.} : p=1 .8s
+% etape {Niveaux égaux : savoir $A$ \textbf{ne change rien}.} : q=1 1s
+% bilan {\bleu{Même niveau des deux côtés : $A$ et $B$ sont \textbf{indépendants}.}}
+\foreach \x/\u/\v/\t/\o/\n in {.35/3.6/1.35/$A$ influe sur $B$/1/\p,6.95/2.45/2.45/$A$ n’influe pas sur $B$/\q/\q} {
+  \fill[blue!24,opacity=\o] (\x,0) rectangle (\x+2,\u) (\x+2,0) rectangle (\x+4.7,\v);
+  \draw[blue,very thick,opacity=\n] (\x,\u) -- (\x+2,\u) (\x+2,\v) -- (\x+4.7,\v);
+  \draw[semithick,opacity=\o] (\x,0) rectangle (\x+4.7,4.7) (\x+2,0) -- (\x+2,4.7);
+  \node[blue,opacity=\o] at (\x+1,\u/2) {$B$}; \node[blue,opacity=\o] at (\x+3.35,\v/2) {$B$};
+  \node[below=2pt,opacity=\o] at (\x+1,0) {$A$}; \node[below=2pt,opacity=\o] at (\x+3.35,0) {$\overline A$};
+  \node[opacity=\n] at (\x+2.35,5.4) {\small \t};
+}

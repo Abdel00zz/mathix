@@ -1,0 +1,21 @@
+%! type animation
+%! vue -.65:12.9 -2.1:5.1
+%! description {Deux fois le même domaine entre deux courbes, avec les mêmes segments verticaux. À gauche, il est au-dessus de l’axe. À droite, l’axe le traverse.}
+% etape {Entre les deux courbes, on dresse des \textbf{bâtons}.} : b=0,d=0 | b=1 .9s
+% etape {On déplace l’axe : chaque bâton \textbf{garde sa longueur}.} : d=1 1s
+% bilan {La surface est la même. \bleu{Seul \textbf{l’écart} compte.}}
+\tikzset{declare function={w(\x)=0.3*sin(deg(1.4*(\x-1)));f(\x)=1.4-0.2*(\x-3)^2+w(\x);g(\x)=-1.4+0.2*(\x-3)^2+w(\x);}}
+\foreach \X/\h/\o in {0/2.75/1,6.85/.35/\d} { \begin{scope}[opacity=\o]
+  \begin{scope}[shift={(\X,\h)}]
+    \fill[blue!18] plot[domain=.9:4.9,samples=60] (\x,{f(\x)}) -- plot[domain=4.9:.9,samples=60] (\x,{g(\x)}) -- cycle;
+    \foreach \u in {1.4,1.95,...,4.5} \draw[orange,thick,opacity={\b*\o}] (\u,{g(\u)}) -- (\u,{f(\u)});
+  \end{scope}
+  \draw[->,darkgray!88,semithick] (\X-.4,0) -- (\X+5.8,0); \draw[->,darkgray!88,semithick] (\X,-1.8) -- (\X,4.95);
+  \begin{scope}[shift={(\X,\h)}]
+    \draw[semithick] (.9,{g(.9)}) -- (.9,{f(.9)}) (4.9,{g(4.9)}) -- (4.9,{f(4.9)});
+    \draw[blue,very thick,domain=.9:4.9,samples=70] plot (\x,{f(\x)}); \draw[very thick,domain=.9:4.9,samples=70] plot (\x,{g(\x)});
+    \node[blue,above] at (3.9,{f(3.9)+.05}) {$\mathcal C_f$}; \node[below] at (3.9,{g(3.9)-.05}) {$\mathcal C_g$};
+  \end{scope}
+  \node[darkgray,above=2pt] at (\X+5.6,0) {\small $x$}; \node[darkgray,right=2pt] at (\X,4.75) {\small $y$};
+\end{scope}
+}

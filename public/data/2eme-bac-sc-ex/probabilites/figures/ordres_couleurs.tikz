@@ -1,0 +1,14 @@
+%! type animation
+%! vue 0:12 0:7.5
+%! description {Trois colonnes. Trois couleurs différentes : six ordres. Deux rouges et une verte : trois ordres. Trois rouges : un seul ordre.}
+% etape {Trois couleurs différentes : voici \textbf{tous les ordres}.} : k=1 | .5s
+% etape {Deux rouges et une verte : seule \textbf{la place de la verte} compte.} : k=2 1s
+% etape {Trois rouges : échanger deux rouges \textbf{ne se voit pas}. Un seul ordre.} : k=3 1s
+% bilan {\bleu{Plus les boules \textbf{se ressemblent}, moins il y a d’ordres.}}
+\newcommand{\suite}[5]{\begin{scope}[opacity={borne(\k-(#1-2)/4)}] \boule[taille=.74,couleur=#3]{(#1-.88,#2)} \boule[taille=.74,couleur=#4]{(#1,#2)} \boule[taille=.74,couleur=#5]{(#1+.88,#2)} \end{scope}}
+\foreach \x/\a/\b/\c in {2/red/green/blue,6/red/red/green,10/red/red/red} { \begin{scope}[opacity={borne(\k-(\x-2)/4)}] \boule[taille=.86,couleur=\a]{(\x-.5,6.27)} \boule[taille=.86,couleur=\b]{(\x+.5,6.27)} \boule[taille=.86,couleur=\c]{(\x,6.9)} \end{scope} }
+\suite{2}{5}{red}{green}{blue} \suite{2}{4.1}{red}{blue}{green} \suite{2}{3.2}{green}{red}{blue}
+\suite{2}{2.3}{green}{blue}{red} \suite{2}{1.4}{blue}{red}{green} \suite{2}{.5}{blue}{green}{red}
+\suite{6}{5}{red}{red}{green} \suite{6}{4.1}{red}{green}{red} \suite{6}{3.2}{green}{red}{red}
+\suite{10}{5}{red}{red}{red}
+\draw[gray!45] (4,.2) -- (4,7.3) (8,.2) -- (8,7.3) (.3,5.62) -- (3.7,5.62) (4.3,5.62) -- (7.7,5.62) (8.3,5.62) -- (11.7,5.62);

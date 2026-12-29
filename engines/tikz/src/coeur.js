@@ -73,7 +73,7 @@ function matrice(t) {
   return m;
 }
 /* Lignes brisées d'un élément SVG, dans son propre repère. */
-function lignes(n) {
+export function lignes(n) {
   let R = MEMO.get(n); if (R) return R;
   R = []; const a = n.a || {}, rond = (cx, cy, rx, ry) => R.push(Array.from({ length: 21 }, (_, i) => [cx + rx * Math.cos((i * Math.PI) / 10), cy + ry * Math.sin((i * Math.PI) / 10)]));
   if (n.t === 'circle') rond(+a.cx, +a.cy, +a.r, +a.r); else if (n.t === 'ellipse') rond(+a.cx, +a.cy, +a.rx, +a.ry);
@@ -91,7 +91,7 @@ function lignes(n) {
   }
   MEMO.set(n, R); return R;
 }
-const lumi = c => { const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(c || ''); return m ? (0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3]) / 255 : null; };
+export const lumi = c => { const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(c || ''); return m ? (0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3]) / 255 : null; };
 /** Traits et surfaces visibles : { poids, plein, L }. `papier` : clarté du fond, de 0 à 1. */
 export function traits(svg, papier = 1, detail = false) {
   const R = [], force = c => { const l = lumi(c); return l === null ? (c === '#000' ? papier : 0) : Math.min(1, Math.abs(papier - l) * 1.25); };

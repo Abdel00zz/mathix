@@ -7,6 +7,7 @@
      textes.js    texte des étiquettes        styles.js   options et styles
      points.js    coordonnées et ancres       chemin.js   un chemin en construction
      trace.js     du chemin à l'image         finition.js pointes, accolades
+     ordre.js     ordre de peinture
      noeuds.js    nœuds, matrices, angles */
 import { ID, f2, a2, unionBoite } from './geometrie.js';
 import { possede, FOURNIS, STYLE, vide, Env, Suivi, greffe } from './etat.js';
@@ -14,6 +15,7 @@ import { Chemin } from './chemin.js';
 import { compile, ErreurTikz, enClair, DEG } from './expression.js';
 import { programme, analyse, options, coupe, nu, liste as decoupeListe } from './lecture.js';
 import { repere, reperes, courbe, legende } from './repere.js';
+import { ordonne } from './ordre.js';
 import { tkzFonctions } from './complements.js';
 import { tableau } from './tableau.js';
 import { euclide } from './euclide.js';
@@ -65,7 +67,7 @@ export class Interprete {
     try { this.bloc(programme(source), this.e0, env); } catch (e) { const x = enClair(e); if (!x.ligne) x.ligne = this.ligne; throw x; }
     const s = this.sortie, b = s.cadre || s.b;
     if (b) this.derniereBoite = b;
-    return { svg: s.fond.concat(s.g), etiquettes: s.et, defs: s.defs, boite: b, points: this.pts, ignores: [...this.ignores], stats: { ...this.stats } };
+    return { svg: ordonne(s.fond.concat(s.g), this.pal.couleur('white')), etiquettes: s.et, defs: s.defs, boite: b, points: this.pts, ignores: [...this.ignores], stats: { ...this.stats } };
   }
 
   /* ---------- lecture suivie ---------- */

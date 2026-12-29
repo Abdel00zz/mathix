@@ -1,0 +1,20 @@
+%! type animation
+%! vue .3:11.7 -.15:10
+%! etiquettes fixes
+%! description {Trois tirages dans une urne de quatre boules. Avec remise, l’urne garde quatre boules. Sans remise, elle en contient quatre, puis trois, puis deux.}
+% etape {Premier tirage : quatre boules au choix, en haut comme en bas.} : t=1 | .5s
+% etape {En haut, \textbf{on remet} la boule. En bas, elle \textbf{reste dehors}.} : t=2 1s
+% etape {En haut, la même boule \textbf{peut ressortir}. En bas, c’est \textbf{impossible}.} : t=3 1s
+% bilan {\bleu{\textbf{Avec remise}, l’urne reste pleine. \textbf{Sans remise}, elle se vide.}}
+\newcommand{\bocaux}[1]{\filldraw[fill=blue!7,draw=blue!75,semithick] (#1-.98,7.7+1.12) .. controls (#1-1.32,7.7+.75) and (#1-1.3,7.7-.5) .. (#1-1.16,7.7-.98) .. controls (#1-1.1,7.7-1.16) and (#1-1,7.7-1.2) .. (#1-.8,7.7-1.2) -- (#1+.8,7.7-1.2) .. controls (#1+1,7.7-1.2) and (#1+1.1,7.7-1.16) .. (#1+1.16,7.7-.98) .. controls (#1+1.3,7.7-.5) and (#1+1.32,7.7+.75) .. (#1+.98,7.7+1.12) -- cycle (#1-.98,2.7+1.12) .. controls (#1-1.32,2.7+.75) and (#1-1.3,2.7-.5) .. (#1-1.16,2.7-.98) .. controls (#1-1.1,2.7-1.16) and (#1-1,2.7-1.2) .. (#1-.8,2.7-1.2) -- (#1+.8,2.7-1.2) .. controls (#1+1,2.7-1.2) and (#1+1.1,2.7-1.16) .. (#1+1.16,2.7-.98) .. controls (#1+1.3,2.7-.5) and (#1+1.32,2.7+.75) .. (#1+.98,2.7+1.12) -- cycle; \filldraw[fill=blue!16,draw=blue!75,semithick,rounded corners=1.5pt] (#1-1.1,7.7+1.1) rectangle (#1+1.1,7.7+1.28) (#1-1.1,2.7+1.1) rectangle (#1+1.1,2.7+1.28);}
+\newcommand{\bille}[3]{\boule[taille=.86,couleur=orange,nom=$#3$]{(#1,#2)}}
+\node[right] at (.45,9.55) {\textbf{Avec remise}};
+\node[right] at (.45,4.55) {\textbf{Sans remise}};
+\foreach \x/\i in {2/1,6/2,10/3} { \begin{scope}[opacity={borne(\t-\i+1)}]
+  \bocaux{\x}
+  \foreach \y in {7.7,2.7} { \draw[->,gray,semithick] (\x,\y-1.32) -- (\x,\y-1.74); }
+  \bille{\x-.47}{6.98}{1} \bille{\x+.47}{6.98}{2} \bille{\x-.47}{7.9}{3} \bille{\x+.47}{7.9}{4}
+\end{scope} }
+\foreach \x/\n/\m/\i in {2/2/2/1,6/4/4/2,10/2/1/3} { \begin{scope}[opacity={borne(\t-\i+1)}] \bille{\x}{5.46}{\n} \bille{\x}{.46}{\m} \end{scope} }
+\foreach \x/\i in {2/2,6/3} \draw[->,blue,thick,opacity={borne(\t-\i+1)}] (\x+.55,5.46) .. controls (\x+1.7,5.46) and (\x+1.5,6.9) .. (\x+2.6,7.1);
+\foreach \x/\y/\n/\i in {1.53/1.98/1/1,2.47/1.98/2/1,1.53/2.9/3/1,2.47/2.9/4/1,5.53/1.98/1/2,6.47/1.98/4/2,6/2.79/3/2,9.53/1.98/1/3,10.47/1.98/3/3} { \begin{scope}[opacity={borne(\t-\i+1)}] \bille{\x}{\y}{\n} \end{scope} }

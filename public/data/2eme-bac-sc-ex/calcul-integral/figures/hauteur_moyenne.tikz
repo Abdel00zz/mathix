@@ -1,0 +1,19 @@
+%! type animation
+%! vue -.95:7.5 -.95:6.2
+%! description {Une courbe en cloche entre a et b, et le rectangle de même base dont la hauteur est mu. Ce qui dépasse au-dessus du rectangle remplit les deux coins vides.}
+% etape {Voici la surface sous la courbe, de $a$ à $b$.} : r=0,k=0,c=0 | .5s
+% etape {On cherche un rectangle \textbf{de même base} et \textbf{de même aire}.} : r=1 .9s
+% etape {Ce qui dépasse remplit \textbf{exactement} les creux.} : k=1 .9s
+% bilan {\bleu{La courbe passe \textbf{forcément} par cette hauteur : ici, en $c$.}} : c=1 .8s
+\tikzset{declare function={f(\x)=5-(\x-4)^2*3/7;}}
+\fill[blue!18] (1,0) -- plot[domain=1:6,samples=70] (\x,{f(\x)}) -- (6,0) -- cycle;
+\begin{scope}[opacity=\k]\clip (1,4) rectangle (6,6); \fill[blue!42] (1,0) -- plot[domain=1:6,samples=70] (\x,{f(\x)}) -- (6,0) -- cycle;\end{scope}
+\begin{scope}[opacity=\k]\clip (1,0) rectangle (6,4); \fill[orange!30] (1,6) -- plot[domain=1:6,samples=70] (\x,{f(\x)}) -- (6,6) -- cycle;\end{scope}
+\draw[->,darkgray!88,semithick] (-.6,0) -- (7.35,0); \draw[->,darkgray!88,semithick] (0,-.6) -- (0,6.05);
+\draw[blue,semithick] (1,0) -- (1,{f(1)}) (6,0) -- (6,{f(6)}); \draw[orange,thick,opacity=\r] (1,0) rectangle (6,4); \draw[orange,semithick,dashed,opacity=\r] (0,4) -- (1,4);
+\draw[gray,semithick,dashed,opacity=\c] (2.4725,4) -- (2.4725,0);
+\draw[blue,very thick,domain=.72:6.4,samples=80] plot (\x,{f(\x)});
+\fill[opacity=\c] (2.4725,4) circle (2pt);
+\node[orange,left=2pt,opacity=\r] at (0,4) {$\mu$}; \node[below=2pt] at (1,0) {$a$}; \node[below=2pt,opacity=\c] at (2.4725,0) {$c$}; \node[below=2pt] at (6,0) {$b$};
+\node[darkgray,above=2pt] at (7.15,0) {\small $x$}; \node[darkgray,right=2pt] at (0,5.85) {\small $y$}; \node[darkgray,below left=1pt] at (0,0) {\small $O$};
+\node[blue,above right] at (4.9,4.65) {$\mathcal C_f$};

@@ -1,4 +1,4 @@
-// Le chapitre Probabilités de 2e bac sciences expérimentales : une expérience animée par idée, et des réponses justes.
+// Le chapitre Probabilités de 2e bac sciences expérimentales : une expérience racontée par idée, et des réponses justes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -13,14 +13,24 @@ const figures = fiche.sections.flatMap((s) => s.blocks.flatMap((b) => (b.body ??
 
 test('chaque notion a son expérience, dans l’ordre du cours', () => {
   assert.deepEqual(figures.map(([s, f]) => `${s}:${f.ref}`), [
-    'a:tenues', 'b:remise', 'b:poignee', 'c:ordres', 'd:frequence', 'd:des', 'd:grille',
-    'e:monde', 'e:urnes', 'f:niveaux', 'f:places', 'g:pieces', 'g:balance', 'h:galton',
+    'a:tenues_choix', 'b:remise_ou_non', 'b:ordres_poignee', 'c:ordres_couleurs', 'd:frequence_six', 'd:somme_des', 'd:trois_tirages',
+    'e:information_etoile', 'e:arbre_tirage', 'f:independance', 'f:dispositions', 'g:trois_pieces', 'g:equilibre', 'h:planche_clous',
   ]);
-  for (const [, f] of figures) assert.ok(f.kind === 'manim' && f.recit && f.legend && f.alt, f.ref);
+  for (const [, f] of figures) assert.ok(f.kind === 'tikz' && f.recit && f.legend && f.alt, f.ref);
 });
 
-const scenes = [...new Set([...figures.map(([, f]) => f.ref), ...['depistage', 'galton', 'anniversaires', 'meteo', 'polya', 'urnes'].map((n) => `ex_${n}`)])];
-test('les scènes se jouent, sans calcul écrit dans l’image', async () => {
+test('les figures du cours se racontent, sans calcul écrit dans l’image', () => {
+  for (const [, f] of figures) {
+    const code = lire(`figures/${f.ref}.tikz`), etapes = code.match(/^% etape \{/gm) ?? [];
+    assert.ok(etapes.length >= 2 && etapes.length <= 4, `${f.ref} : ${etapes.length} étapes`);
+    // La réflexion finale est en bleu, comme dans tout le chapitre.
+    assert.match(code, /^% bilan \{\\bleu\{/m, f.ref);
+    assert.doesNotMatch(code.replace(/^\s*%.*$/gm, ''), /\\d?frac|\\times|\\binom|\{\$[^$]*=/, `${f.ref} : un calcul dans l’image`);
+  }
+});
+
+const scenes = ['depistage', 'galton', 'anniversaires', 'meteo', 'polya', 'urnes'].map((n) => `ex_${n}`);
+test('les scènes des exercices se jouent, sans calcul écrit dans l’image', async () => {
   for (const nom of scenes) {
     const code = lire(`figures/${nom}.py`);
     const film = lireManim(moteur, code);

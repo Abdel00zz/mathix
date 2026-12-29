@@ -1,0 +1,17 @@
+%! type animation
+%! vue -.75:8.1 -.95:6.6
+%! description {La surface sous une courbe, entre a et b. Un segment vertical en c la partage en deux morceaux de couleurs différentes.}
+% etape {La surface de $a$ à $b$ : son aire est \textbf{l’intégrale} de $f$.} : p=0,q=0 | .5s
+% etape {On s’arrête en $c$ : \textbf{le premier morceau}.} : p=1 .9s
+% etape {On repart de $c$ : \textbf{le second morceau}.} : q=1 .9s
+% bilan {\bleu{Où que l’on coupe, l’aire totale est \textbf{la même}.}}
+\tikzset{declare function={f(\x)=3+(\x-1)*(\x-5.5)^2*4/27;}}
+\fill[gray!12] (1,0) -- plot[domain=1:7,samples=90] (\x,{f(\x)}) -- (7,0) -- cycle;
+\fill[blue!20,opacity=\p] (1,0) -- plot[domain=1:4,samples=60] (\x,{f(\x)}) -- (4,0) -- cycle;
+\fill[orange!24,opacity=\q] (4,0) -- plot[domain=4:7,samples=60] (\x,{f(\x)}) -- (7,0) -- cycle;
+\draw[->,darkgray!88,semithick] (-.6,0) -- (7.95,0); \draw[->,darkgray!88,semithick] (0,-.6) -- (0,6.45);
+\draw[semithick] (1,0) -- (1,{f(1)}) (7,0) -- (7,{f(7)}); \draw[very thick,opacity=\p] (4,0) -- (4,{f(4)});
+\draw[very thick,domain=.7:7.3,samples=90] plot (\x,{f(\x)});
+\node[below=2pt] at (1,0) {$a$}; \node[below=2pt,opacity=\p] at (4,0) {$c$}; \node[below=2pt] at (7,0) {$b$};
+\node[darkgray,above=2pt] at (7.75,0) {\small $x$}; \node[darkgray,right=2pt] at (0,6.25) {\small $y$}; \node[darkgray,below left=1pt] at (0,0) {\small $O$};
+\node[above right] at (3.15,5.05) {$\mathcal C_f$};

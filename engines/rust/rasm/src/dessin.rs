@@ -208,7 +208,7 @@ impl Dessin {
             }
             Obj::Angle(a, o, b, droit) => {
                 if *droit {
-                    let r = c(0.24 * self.u.max(0.3));
+                    let r = c(0.34 * self.u.max(0.3));
                     let (x, y) = (etire(&r, &unitaire(o, a)), etire(&r, &unitaire(o, b)));
                     let (p, q) = (self.s.pose_p(somme(o, &x)), self.s.pose_p(somme(o, &y)));
                     let m = self.s.pose_p(somme(&p, &y));

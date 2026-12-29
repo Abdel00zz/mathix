@@ -1,0 +1,18 @@
+%! type animation
+%! vue 0:11.6 0:5.3
+%! description {Dix lignes de cinq lancers. Chaque ligne a deux disques pleins, les réussites, et trois cercles vides, les échecs. Toutes les places possibles y sont.}
+% etape {Cinq lancers francs : deux \textbf{réussis}, en bleu, et trois \textbf{manqués}.} : n=1 | .5s
+% etape {Les deux réussites \textbf{changent de place}.} : n=10 3s ~lineaire
+% etape {Chaque ligne a deux réussites et trois échecs : \textbf{même chance}.}
+% bilan {\bleu{La chance d’une ligne, \textbf{fois} le nombre de lignes.}}
+\foreach \l/\a/\b in {0/1/2,1/1/3,2/1/4,3/1/5,4/2/3,5/2/4,6/2/5,7/3/4,8/3/5,9/4/5} {
+  \pgfmathsetmacro{\x}{.95+6*floor(\l/5)} \pgfmathsetmacro{\y}{4.65-mod(\l,5)}
+  \begin{scope}[opacity={borne(\n-\l)}]
+  \draw[gray!55,semithick] (\x,\y) -- (\x+3.7,\y);
+  \foreach \i in {1,...,5} {
+    \pgfmathtruncatemacro{\r}{\i==\a || \i==\b}
+    \ifnum\r=1 \filldraw[fill=blue,draw=blue,semithick] (\x+.925*\i-.925,\y) circle (.33); \else \filldraw[fill=white,draw=gray,semithick] (\x+.925*\i-.925,\y) circle (.33); \fi
+  }
+  \end{scope}
+}
+\draw[gray!40,opacity={borne(\n-5)}] (5.8,.3) -- (5.8,5);

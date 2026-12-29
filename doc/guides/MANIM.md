@@ -48,7 +48,7 @@ proche ; la dernière image correcte reste à l'écran.
 
 | Bouton | Effet |
 |---|---|
-| **Fond noir** | coché d'office : c'est ce que voit l'élève. Décoché, on voit la version du papier, sur fond blanc |
+| **Thème sombre** | décoché d'office : la scène est sur fond clair, comme dans l'application. Coché, on la voit comme un élève qui a choisi le thème sombre |
 | **Image SVG** | l'instant affiché, en dessin vectoriel |
 | **Vidéo HD**, **Vidéo 4K** | la scène entière en MP4, 60 images par seconde, en 1920 ou jusqu'à 3840 points de large |
 | **Insérer dans la fiche** | pose la scène dans la fiche ouverte, avec son cadre et son texte alternatif |
@@ -109,7 +109,7 @@ rangent par couleur, puis le calcul se lit sur les objets eux-mêmes.
 
 ## Un rendu soigné
 
-Le fond est noir, et chaque point de l'écran est dessiné, jusqu'à la 4K. Quelques gestes donnent de la profondeur :
+La scène n'a pas de fond à elle : elle prend celui de l'application, clair ou sombre. Chaque point de l'écran est dessiné, jusqu'à la 4K. Quelques gestes donnent de la profondeur :
 
 | On écrit | On obtient |
 |---|---|
@@ -194,7 +194,7 @@ classe.
 
 | Sujet | Dans Mathix |
 |---|---|
-| Couleurs | À l'écran, le fond est noir et les couleurs sont celles de Manim. Sur le papier, `WHITE` devient l'encre, `BLACK` le papier, et les teintes sont assombries. |
+| Couleurs | Le fond est celui de l'application. En thème clair et sur le papier, `WHITE` devient l'encre, `BLACK` le papier, et les teintes sont assombries. En thème sombre, les couleurs sont celles de Manim. |
 | Nombres | `DecimalNumber` et les graduations s'écrivent avec une virgule. |
 | Polices | Celles des formules de Mathix. `font=` est accepté, sans effet. |
 | Formules | Les commandes courantes de LaTeX, sans paquet supplémentaire. Une commande inconnue est signalée. |
@@ -250,7 +250,7 @@ cargo run --release --manifest-path engines/rust/Cargo.toml -p manim_engine --bi
 | `--images dossier 12` | douze images SVG réparties sur la durée |
 | `--a 1.5,3 dossier` | les images à ces instants |
 | `--mesure` | le temps de calcul de chaque image |
-| `--sombre` | fond noir |
+| `--sombre` | comme en thème sombre |
 | `--reference doc/guides/MANIM.md` | remet à jour la liste ci-dessous (seule, sans scène) |
 
 ## Référence

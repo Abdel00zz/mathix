@@ -1,0 +1,14 @@
+%! type animation
+%! vue 0:12.4 0:6
+%! description {Les huit résultats de trois pièces, rangés en quatre colonnes selon leur nombre de piles. Chaque colonne mène à un nombre d’une droite graduée : 0, 1, 2 ou 3.}
+% etape {On lance trois pièces : \textbf{huit résultats}, tous aussi probables.} : x=0,f=0 | .5s
+% etape {À chaque résultat, on associe \textbf{un nombre} : combien de piles ?} : x=1 .8s
+% etape {Chaque résultat rejoint \textbf{son nombre}.} : f=1 .9s
+% bilan {\bleu{Cette règle est une \textbf{variable aléatoire}. Les colonnes montrent sa loi.}}
+\newcommand{\lancer}[5]{\foreach \d/\n in {-.86/#3,0/#4,.86/#5} \piece[taille=.78]{(#1+\d,#2)}{\n}}
+\lancer{1.5}{2.9}{2}{2}{2}
+\lancer{4.6}{2.9}{1}{2}{2} \lancer{4.6}{3.95}{2}{1}{2} \lancer{4.6}{5}{2}{2}{1}
+\lancer{7.7}{2.9}{1}{1}{2} \lancer{7.7}{3.95}{1}{2}{1} \lancer{7.7}{5}{2}{1}{1}
+\lancer{10.8}{2.9}{1}{1}{1}
+\draw[->,darkgray!88,semithick,opacity=\x] (.2,1) -- (12.3,1);
+\foreach \c/\n in {1.5/0,4.6/1,7.7/2,10.8/3} { \draw[->,blue,thick,trace=\f] (\c,2.3) -- (\c,1.25); \draw[gray,opacity=\x] (\c,1.08) -- (\c,.92); \node[blue,below=2pt,opacity=\x] at (\c,.95) {$\n$}; }

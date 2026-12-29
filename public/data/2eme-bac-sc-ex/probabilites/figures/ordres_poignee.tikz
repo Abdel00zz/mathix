@@ -1,0 +1,19 @@
+%! type animation
+%! vue 0:12.9 0:5.7
+%! description {À gauche, les ordres de sortie des boules rouge, verte et bleue. À droite, ces trois boules réunies en une seule poignée.}
+% etape {On tire trois boules \textbf{l’une après l’autre} : rouge, verte, bleue.} : s=1,e=0 | .5s
+% etape {Mêmes boules, \textbf{autre ordre} : c’est un autre tirage.} : s=6 2s ~lineaire
+% etape {On les prend \textbf{ensemble} : plus de première, ni de dernière.} : e=1 .9s
+% bilan {\bleu{\textbf{Six} tirages successifs, \textbf{une seule} poignée.}}
+\node at (3.6,5.25) {\textbf{L’une après l’autre}};
+\node[opacity=\e] at (10.7,5.25) {\textbf{Ensemble}};
+\filldraw[fill=gray!7,draw=gray!45,rounded corners=5pt] (.15,.3) rectangle (7.05,4.65);
+\newcommand{\suite}[6]{\begin{scope}[opacity={borne(\s-#6+1)}] \boule[taille=.84,couleur=#3,nom=]{(#1,#2)} \boule[taille=.84,couleur=#4,nom=]{(#1+.98,#2)} \boule[taille=.84,couleur=#5,nom=]{(#1+1.96,#2)} \end{scope}}
+\suite{.95}{3.85}{red}{green}{blue}{1} \suite{4.3}{3.85}{red}{blue}{green}{2}
+\suite{.95}{2.48}{green}{red}{blue}{3} \suite{4.3}{2.48}{green}{blue}{red}{4}
+\suite{.95}{1.1}{blue}{red}{green}{5} \suite{4.3}{1.1}{blue}{green}{red}{6}
+\begin{scope}[opacity=\e]
+\draw[->,gray,thick] (7.6,2.48) -- (8.6,2.48);
+\filldraw[fill=gray!7,draw=gray!70,semithick] (10.7,2.48) circle (1.5);
+\boule[taille=1.02,couleur=red]{(10.15,2.12)} \boule[taille=1.02,couleur=green]{(11.25,2.12)} \boule[taille=1.02,couleur=blue]{(10.7,3.05)}
+\end{scope}

@@ -1,0 +1,18 @@
+%! type animation
+%! vue -.75:8.2 -3.6:4.7
+%! description {Une courbe au-dessus de l’axe, puis au-dessous, puis au-dessus. Les parties hautes portent un plus, la partie basse un moins. En pointillé, la partie basse relevée au-dessus de l’axe.}
+% etape {Au-dessus de l’axe, l’intégrale \textbf{ajoute} l’aire.} : m=0,h=0 | .5s
+% etape {Au-dessous, elle la \textbf{retranche} : l’intégrale diminue.} : m=1 .9s
+% etape {Pour l’aire du domaine, on \textbf{relève} la partie basse.} : h=1 .9s
+% bilan {\bleu{\textbf{L’intégrale} retranche le bas. \textbf{L’aire} ajoute tout.}}
+\tikzset{declare function={f(\x)=0.75*(\x-2)*(\x-6);}}
+\fill[blue!24] (1,0) -- plot[domain=1:2,samples=30] (\x,{f(\x)}) -- cycle; \fill[blue!24] (6,0) -- plot[domain=6:7,samples=30] (\x,{f(\x)}) -- (7,0) -- cycle;
+\fill[orange!28,opacity=\m] (2,0) -- plot[domain=2:6,samples=60] (\x,{f(\x)}) -- cycle; \fill[orange!9,opacity=\h] (2,0) -- plot[domain=2:6,samples=60] (\x,{-f(\x)}) -- cycle;
+\draw[->,darkgray!88,semithick] (-.6,0) -- (8.05,0); \draw[->,darkgray!88,semithick] (0,-3.4) -- (0,4.55);
+\draw[semithick] (1,0) -- (1,{f(1)}) (7,0) -- (7,{f(7)});
+\draw[orange,thick,dashed,opacity=\h,domain=2:6,samples=60] plot (\x,{-f(\x)});
+\draw[very thick,domain=.88:7.12,samples=90] plot (\x,{f(\x)});
+\node[blue] at (1.36,.78) {\large $+$}; \node[orange,opacity=\m] at (4,-1.5) {\large $-$}; \node[blue] at (6.64,.78) {\large $+$}; \node[orange,opacity=\h] at (4,1.5) {\large $+$};
+\node[below=2pt] at (1,0) {$a$}; \node[below=2pt] at (7,0) {$b$};
+\node[darkgray,above=2pt] at (7.85,0) {\small $x$}; \node[darkgray,right=2pt] at (0,4.35) {\small $y$}; \node[darkgray,below left=1pt] at (0,0) {\small $O$};
+\node[right=2pt] at (7,4.1) {$\mathcal C_f$};

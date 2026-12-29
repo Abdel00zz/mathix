@@ -90,53 +90,68 @@
       "arabic": "القانون الحداني",
       "definition": "La loi du nombre de succès obtenus lors de $n$ épreuves indépendantes de même probabilité de succès $p$.",
       "definitionAr": "قانون عدد النجاحات عند تكرار نفس الاختبار $n$ مرة بكيفية مستقلة باحتمال نجاح $p$."
+    },
+    {
+      "key": "partition",
+      "term": "Partition de $\\Omega$",
+      "arabic": "تجزئة كون الإمكانيات",
+      "definition": "Famille d’événements non vides, deux à deux incompatibles, dont la réunion vaut $\\Omega$.",
+      "definitionAr": "مجموعة أحداث غير فارغة ومنفصلة مثنى مثنى، اتحادها يساوي $\\Omega$."
+    },
+    {
+      "key": "partition",
+      "term": "Partition de $\\Omega$",
+      "arabic": "تجزئة كون الإمكانيات",
+      "definition": "Famille d’événements non vides, deux à deux incompatibles, dont la réunion vaut $\\Omega$.",
+      "definitionAr": "مجموعة أحداث غير فارغة ومنفصلة مثنى مثنى، اتحادها يساوي $\\Omega$."
     }
   ],
   "sections": [
     {
       "id": "a",
       "court": "Principe du dénombrement",
-      "title": "Principe du dénombrement",
-      "titleAr": "مبدأ التعداد",
+      "title": "Principe général du dénombrement",
+      "titleAr": "المبدأ العام للتعداد",
       "blocks": [
         {
           "rang": 101,
           "type": "idee",
           "body": [
-            "On choisit une djellaba, puis une paire de babouches. Combien de tenues différentes peut-on porter ?",
+            "On choisit une djellaba, puis une paire de babouches. Combien de \\textbf{tenues} différentes peut-on composer sans tout dessiner ?",
             {
               "t": "figure",
-              "kind": "manim",
-              "ref": "tenues",
+              "kind": "tikz",
+              "ref": "tenues_choix",
               "recit": true,
-              "aspect": 1.2903,
+              "aspect": 1.4815,
               "legend": "Combien de tenues ?",
-              "alt": "Trois djellabas mènent chacune à deux paires de babouches. Les six chemins donnent six tenues."
+              "alt": "Trois djellabas. Sous chacune, deux paires de babouches. Les six chemins sont numérotés de 1 à 6."
             }
           ]
         },
         {
           "rang": 3,
-          "type": "idee",
+          "type": "cadre",
           "title": "Propriété",
           "titleAr": "خاصية",
           "body": [
-            "Lorsqu’un choix se fait en $p$ étapes successives offrant respectivement $n_1,n_2,\\dots,n_p$ possibilités, on \\blank[t1]{multiplie} ces nombres :",
+            "Considérons une expérience comportant $p$ choix successifs $C_1,C_2,\\dots,C_p$ offrant respectivement $n_1,n_2,\\dots,n_p$ possibilités.",
+            "Le nombre total de possibilités s’obtient en \\blank[t1]{multipliant} ces nombres :",
             {
               "t": "eq",
               "text": "$n_1\\times n_2\\times\\cdots\\times n_p$",
               "encadre": true
             },
-            "En présence d’une condition particulière, on traite en premier l’étape la plus \\blank[t2]{contrainte}."
+            "En présence d’une condition particulière, on traite en premier le choix le plus \\blank[t2]{contraint}."
           ],
           "trous": {
             "t1": {
               "mode": "choix",
               "choix": [
-                "additionne"
+                "additionnant"
               ],
               "erreurs": {
-                "additionne": "On additionne pour des cas exclusifs (« ou bien »). Ici, on enchaîne chaque étape."
+                "additionnant": "On additionne pour des cas exclusifs (« ou bien »). Ici, on enchaîne chaque étape."
               }
             },
             "t2": {
@@ -152,11 +167,11 @@
         },
         {
           "rang": 102,
-          "type": "idee",
-          "title": "Multiplier ou additionner",
-          "titleAr": "الضرب أو الجمع",
+          "type": "cadre",
+          "title": "Remarque",
+          "titleAr": "ملاحظة",
           "body": [
-            "Un petit mot de l’énoncé décide de l’opération :",
+            "Un mot-clé de l’énoncé distingue le \\textbf{produit} de la \\textbf{somme} :",
             {
               "t": "table",
               "head": [
@@ -238,23 +253,23 @@
     },
     {
       "id": "b",
-      "court": "Trois modes de tirage",
-      "title": "Les trois modes de tirage",
-      "titleAr": "أنواع السحب الثلاثة",
+      "court": "Arrangements, permutations, combinaisons",
+      "title": "Arrangements, permutations et combinaisons",
+      "titleAr": "الترتيبات، التبديلات والتأليفات",
       "blocks": [
         {
           "rang": 104,
           "type": "idee",
           "body": [
-            "Une \\mot{urne}{urne} contient quatre boules numérotées. On tire trois boules, l’une après l’autre. Que devient chaque boule tirée ?",
+            "Une \\mot{urne}{urne} contient quatre boules numérotées. On en tire trois, l’une après l’autre : la boule tirée revient-elle ou reste-t-elle dehors ?",
             {
               "t": "figure",
-              "kind": "manim",
-              "ref": "remise",
+              "kind": "tikz",
+              "ref": "remise_ou_non",
               "recit": true,
-              "aspect": 1.3793,
+              "aspect": 1.1232,
               "legend": "La boule revient ou reste dehors",
-              "alt": "À gauche, la boule tirée retourne dans l’urne et peut ressortir. À droite, elle reste dehors et l’urne se vide."
+              "alt": "Trois tirages dans une urne de quatre boules. Avec remise, elle en contient toujours quatre. Sans remise, quatre, puis trois, puis deux."
             }
           ]
         },
@@ -262,55 +277,57 @@
           "rang": 105,
           "type": "idee",
           "body": [
-            "On prend maintenant trois boules d’un seul geste. Que devient l’ordre ?",
+            "On saisit maintenant trois boules d’un seul geste. Comment passe-t-on des \\textbf{tirages ordonnés} à une \\textbf{poignée sans ordre} ?",
             {
               "t": "figure",
-              "kind": "manim",
-              "ref": "poignee",
+              "kind": "tikz",
+              "ref": "ordres_poignee",
               "recit": true,
-              "aspect": 1.3793,
+              "aspect": 2.2632,
               "legend": "L’une après l’autre, ou ensemble ?",
-              "alt": "Trois boules, rouge, verte et bleue, donnent six ordres successifs. Prises ensemble, elles donnent une seule poignée."
+              "alt": "À gauche, les ordres de sortie d’une boule rouge, d’une verte et d’une bleue. À droite, les trois boules réunies."
             },
-            "Une poignée de trois boules correspond donc à $3\\times2\\times1=\\blank[p5]{6}$ tirages successifs."
+            "Une poignée de trois boules correspond ainsi à $3\\times2\\times1=\\blank[p5]{6}$ tirages successifs."
           ]
         },
         {
-          "type": "idee",
-          "title": "Modèles de dénombrement : synthèse",
-          "titleAr": "ملخص نماذج التعداد",
+          "rang": 7,
+          "type": "cadre",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
-            "Pour tirer $p$ objets parmi $n$ ($0\\le p\\le n$), le nombre d’issues dépend de l’\\textbf{ordre} et de la \\textbf{répétition} :",
+            "Soient $E$ un ensemble fini de $n$ éléments et $p\\in\\mathbb N$ ($0\\le p\\le n$).",
+            "Selon l’\\textbf{ordre} et la \\textbf{répétition}, on distingue trois modèles de tirage de $p$ éléments parmi $n$ :",
             {
               "t": "table",
               "head": [
-                "Mode de tirage",
+                "Modèle et tirage",
                 "Ordre",
                 "Répétition",
-                "Nombre d’issues"
+                "Nombre"
               ],
               "rows": [
                 [
-                  "successif, avec remise",
+                  "\\textbf{Arrangement avec répétition} (successif, avec remise)",
                   "oui",
                   "oui",
                   "$\\blank[t3]{n^p}$"
                 ],
                 [
-                  "successif, sans remise",
+                  "\\textbf{Arrangement sans répétition} (successif, sans remise)",
                   "oui",
                   "non",
                   "$\\blank[t4]{A_n^p}$"
                 ],
                 [
-                  "simultané",
+                  "\\textbf{Combinaison} (partie de $p$ éléments, tirage simultané)",
                   "non",
                   "non",
                   "$\\blank[t5]{C_n^p}$"
                 ]
               ]
             },
-            "Pour deux choix parmi quatre objets, on obtient $4^2=16$ couples avec remise et $A_4^2=12$ sans remise. Le tirage simultané donne $C_4^2=6$ paires."
+            "Lorsque $p=n$, un arrangement sans répétition de $n$ éléments est une \\textbf{permutation}, au nombre de $A_n^n=n!$."
           ],
           "trous": {
             "t5": {
@@ -324,45 +341,39 @@
                 "n^p": "En tirage simultané, on ne peut pas choisir deux fois le même objet."
               }
             }
-          },
-          "rang": 7
+          }
         },
         {
           "rang": 10,
-          "type": "idee",
+          "type": "cadre",
           "title": "Propriété",
           "titleAr": "خاصية",
           "body": [
-            "Pour $n\\in\\mathbb{N}^*$, on note $n!=1\\times2\\times\\cdots\\times n$ (avec $0!=1$), nombre de \\textbf{permutations} de $n$ objets.",
+            "Pour $n\\in\\mathbb N^*$, on pose $n!=n(n-1)\\cdots2\\times1$ avec $0!=1$ et $(n+1)!=(n+1)\\,n!$.",
             {
               "t": "lignes",
               "items": [
                 {
                   "label": "Arrangements",
-                  "text": "$A_n^p=\\dfrac{n!}{(n-p)!}$",
+                  "text": "$A_n^p=n(n-1)\\cdots(n-p+1)=\\dfrac{n!}{(n-p)!}$",
                   "encadre": true
                 },
                 {
                   "label": "Combinaisons",
                   "text": "$C_n^p=\\dfrac{A_n^p}{\\blank[t6]{p!}}=\\dfrac{n!}{p!\\,(n-p)!}$",
                   "encadre": true
-                }
-              ]
-            },
-            "On divise par $p!$ car les mêmes $p$ objets peuvent être rangés dans $p!$ ordres différents.",
-            {
-              "t": "lignes",
-              "items": [
+                },
                 {
                   "label": "Valeurs usuelles",
-                  "text": "$C_n^0=1,\\quad C_n^1=\\blank[t7]{n},\\quad C_n^n=1$"
+                  "text": "$A_n^0=1,\\quad A_n^1=n,\\quad C_n^0=C_n^n=1,\\quad C_n^1=C_n^{n-1}=\\blank[t7]{n}$"
                 },
                 {
                   "label": "Symétrie",
                   "text": "$C_n^p=C_n^{\\blank[t8]{n-p}}$"
                 }
               ]
-            }
+            },
+            "On divise $A_n^p$ par $p!$ car $p$ éléments distincts admettent exactement $p!$ ordres différents."
           ],
           "trous": {
             "t6": {
@@ -379,17 +390,17 @@
         },
         {
           "rang": 106,
-          "type": "idee",
-          "title": "Reconnaître le tirage",
-          "titleAr": "التعرف على نوع السحب",
+          "type": "cadre",
+          "title": "Remarque",
+          "titleAr": "ملاحظة",
           "body": [
-            "Avant tout calcul, on cherche dans l’énoncé comment les objets sont pris :",
+            "Les mots de l’énoncé indiquent directement le \\textbf{modèle de tirage} :",
             {
               "t": "table",
               "head": [
                 "L’énoncé dit",
                 "Ordre",
-                "Calcul"
+                "Formule"
               ],
               "rows": [
                 [
@@ -537,38 +548,38 @@
     {
       "id": "c",
       "court": "Couleurs et ordre",
-      "title": "Boules de couleurs et nombre d’ordres",
-      "titleAr": "الكرات الملونة وعدد الترتيبات",
+      "title": "Boules de couleurs et coefficients d’ordre",
+      "titleAr": "الكرات الملونة ومعاملات الترتيب",
       "blocks": [
         {
           "rang": 109,
           "type": "idee",
           "body": [
-            "On tire trois boules, l’une après l’autre. On connaît les couleurs obtenues. Combien d’ordres étaient possibles ?",
+            "Lors d’un tirage \\textbf{successif}, des boules de couleurs données peuvent sortir dans plusieurs ordres. Par quel \\textbf{coefficient} faut-il multiplier ?",
             {
               "t": "figure",
-              "kind": "manim",
-              "ref": "ordres",
+              "kind": "tikz",
+              "ref": "ordres_couleurs",
               "recit": true,
-              "aspect": 1.1765,
+              "aspect": 1.6,
               "legend": "Combien d’ordres pour les mêmes couleurs ?",
-              "alt": "Trois couleurs différentes donnent six ordres. Deux rouges et une verte en donnent trois. Trois rouges n’en donnent qu’un."
+              "alt": "Trois colonnes de tirages : trois couleurs différentes, deux rouges et une verte, trois rouges. Les colonnes sont de plus en plus courtes."
             }
           ]
         },
         {
           "rang": 110,
-          "type": "idee",
-          "title": "Nombre d’ordres",
-          "titleAr": "عدد الترتيبات",
+          "type": "cadre",
+          "title": "Propriété",
+          "titleAr": "خاصية",
           "body": [
-            "Dans un tirage \\textbf{successif}, on compte les tirages d’un ordre fixé, puis on multiplie par le \\textbf{nombre d’ordres} :",
+            "En tirage \\textbf{successif}, on compte les tirages d’un ordre fixé, puis on multiplie par le \\textbf{coefficient d’ordre} :",
             {
               "t": "table",
               "head": [
                 "Trois boules tirées",
                 "Exemple",
-                "Nombre d’ordres"
+                "Coefficient d’ordre"
               ],
               "rows": [
                 [
@@ -588,7 +599,7 @@
                 ]
               ]
             },
-            "\\rouge{Attention} : dans un tirage simultané, il n’y a pas d’ordre. On ne multiplie donc par rien."
+            "\\rouge{En tirage simultané, l’ordre n’intervient pas : on ne multiplie par aucun coefficient d’ordre.}"
           ],
           "trous": {
             "p13": {
@@ -604,11 +615,11 @@
         },
         {
           "rang": 111,
-          "type": "idee",
-          "title": "Ordre imposé ou libre",
-          "titleAr": "ترتيب مفروض أو حر",
+          "type": "cadre",
+          "title": "Remarque",
+          "titleAr": "ملاحظة",
           "body": [
-            "Deux phrases se ressemblent, mais ne disent pas la même chose :",
+            "La formulation précise si l’ordre est \\textbf{imposé} ou \\textbf{libre} :",
             {
               "t": "table",
               "head": [
@@ -633,18 +644,8 @@
                   "$1$"
                 ]
               ]
-            }
-          ]
-        },
-        {
-          "rang": 112,
-          "type": "idee",
-          "title": "Boules de même couleur",
-          "titleAr": "كرات من نفس اللون",
-          "body": [
-            "Une urne contient deux boules rouges et une verte. On en tire deux ensemble. On numérote les rouges : $R_1$ et $R_2$.",
-            "Les paires sont $\\{R_1,R_2\\}$, $\\{R_1,V\\}$ et $\\{R_2,V\\}$. Deux paires sur trois contiennent la verte.",
-            "\\rouge{Attention} : deux boules de même couleur restent deux objets différents. On les numérote toujours en pensée."
+            },
+            "\\rouge{Deux boules de même couleur restent toujours deux objets distincts : on les numérote en pensée ($R_1, R_2$).}"
           ]
         },
         {
@@ -829,38 +830,46 @@
     {
       "id": "d",
       "court": "Probabilité d’un événement",
-      "title": "Probabilité d’un événement",
-      "titleAr": "احتمال حدث",
+      "title": "Vocabulaire et probabilité d’un événement",
+      "titleAr": "مصطلحات واحتمال حدث",
       "blocks": [
         {
-          "rang": 16,
+          "rang": 201,
           "type": "idee",
+          "body": [
+            "Le \\textbf{dénombrement} permet de compter les résultats possibles d’une \\textbf{expérience aléatoire}.",
+            "Comment passer du comptage des issues à la \\textbf{probabilité} qu’un événement se réalise ?"
+          ]
+        },
+        {
+          "rang": 16,
+          "type": "cadre",
           "title": "Définition",
           "titleAr": "تعريف",
           "body": [
-            "L’ensemble des résultats possibles est l’\\textbf{\\terme{univers}{univers}} $\\Omega$. Une partie de $\\Omega$ est un \\textbf{\\terme{evenement}{événement}}.",
+            "L’ensemble des issues d’une expérience aléatoire est l’\\textbf{\\terme{univers}{univers}} $\\Omega$. Toute partie $A\\subset\\Omega$ est un \\textbf{\\terme{evenement}{événement}}.",
             {
               "t": "lignes",
               "items": [
                 {
-                  "label": "Exemple (un dé)",
-                  "text": "$\\Omega=\\{1\\,;2\\,;3\\,;4\\,;5\\,;6\\},\\quad A=\\{2\\,;4\\,;6\\}$"
+                  "label": "Certain / impossible",
+                  "text": "$\\Omega$ est certain ; $\\varnothing$ est impossible ; $\\{\\omega\\}$ est élémentaire"
                 },
                 {
                   "label": "Contraire de $A$",
-                  "text": "$\\overline A=\\blank[t29]{\\{1\\,;3\\,;5\\}}$"
+                  "text": "$\\overline A$ vérifie $A\\cup\\overline A=\\Omega$ et $A\\cap\\overline A=\\varnothing$"
                 },
                 {
-                  "label": "$A$ et $B$",
-                  "text": "$A\\cap B$"
+                  "label": "Exemple (un dé)",
+                  "text": "Si $A=\\{2\\,;4\\,;6\\}$, alors $\\overline A=\\blank[t29]{\\{1\\,;3\\,;5\\}}$"
                 },
                 {
-                  "label": "$A$ ou $B$",
-                  "text": "$A\\cup B$"
+                  "label": "Intersection / réunion",
+                  "text": "« $A$ et $B$ » : $A\\cap B$ ; « $A$ ou $B$ » : $A\\cup B$"
                 }
               ]
             },
-            "Deux événements $A$ et $B$ sont \\blank[t30]{incompatibles} lorsqu’ils ne peuvent pas se réaliser ensemble : $A\\cap B=\\varnothing$."
+            "Deux événements $A$ et $B$ sont \\blank[t30]{incompatibles} s’ils ne peuvent se réaliser en même temps : $A\\cap B=\\varnothing$."
           ],
           "trous": {
             "t30": {
@@ -879,73 +888,34 @@
         {
           "rang": 17,
           "type": "idee",
-          "title": "Stabilité de la fréquence d’un événement aléatoire",
-          "titleAr": "استقرار تردد حدث عشوائي",
           "body": [
-            "On lance un \\mot{de}{dé} \\mot{equilibre}{équilibré} des centaines de fois. On note la proportion de $6$.",
+            "On lance un \\mot{de}{dé} \\mot{equilibre}{équilibré} des centaines de fois et on observe la \\textbf{fréquence} du $6$.",
             {
               "t": "figure",
-              "kind": "manim",
-              "ref": "frequence",
+              "kind": "tikz",
+              "ref": "frequence_six",
               "recit": true,
-              "aspect": 1.4815,
+              "aspect": 1.8153,
               "legend": "Où va la fréquence du six ?",
-              "alt": "Trois courbes de fréquence partent très différentes, puis se rapprochent de la même hauteur."
+              "alt": "Trois courbes de fréquence partent de hauteurs très différentes, puis se resserrent autour d’une même droite horizontale."
             },
-            "Quand le nombre de lancers grandit, la fréquence se \\blank[t31]{stabilise} autour de $\\blank[t32]{\\dfrac16}$.",
-            "La \\textbf{fréquence} se mesure après les essais. La \\textbf{probabilité} se calcule avant."
-          ]
-        },
-        {
-          "rang": 18,
-          "type": "idee",
-          "title": "Définition",
-          "titleAr": "تعريف",
-          "body": [
-            "Lorsque toutes les issues élémentaires ont la \\textbf{même chance} de sortir, on parle d’\\textbf{\\terme{equiprobabilite}{équiprobabilité}} :",
-            {
-              "t": "eq",
-              "text": "$P(A)=\\dfrac{\\operatorname{Card}(A)}{\\blank[t33]{\\operatorname{Card}(\\Omega)}}$",
-              "encadre": true
-            }
-          ]
-        },
-        {
-          "rang": 116,
-          "type": "idee",
-          "title": "Choix d’un univers équiprobable",
-          "titleAr": "اختيار كون إمكانيات متساوي الاحتمال",
-          "body": [
-            "On lance deux dés et on ajoute les deux résultats. La somme $7$ sort-elle aussi souvent que la somme $2$ ?",
-            {
-              "t": "figure",
-              "kind": "manim",
-              "ref": "des",
-              "recit": true,
-              "aspect": 1.25,
-              "legend": "Toutes les sommes ont-elles la même chance ?",
-              "alt": "Les trente-six couples de deux dés tombent dans onze colonnes selon leur somme. La colonne du sept est la plus haute."
-            },
-            "On compte donc les couples, jamais les sommes. Six couples sur $36$ donnent la somme $7$ :",
-            {
-              "t": "eq",
-              "text": "$P(\\text{somme }7)=\\dfrac{6}{36}=\\blank[p30]{\\dfrac16}$"
-            }
+            "Quand le nombre d’essais grandit, la fréquence se \\blank[t31]{stabilise} autour de la \\textbf{probabilité} $\\blank[t32]{\\dfrac16}$."
           ]
         },
         {
           "rang": 21,
-          "type": "idee",
+          "type": "cadre",
           "title": "Propriété",
           "titleAr": "خاصية",
           "body": [
+            "La probabilité d’un événement $A$ est la somme des probabilités des événements élémentaires qui le composent.",
             "Pour tous événements $A$ et $B$ de $\\Omega$ :",
             {
               "t": "lignes",
               "items": [
                 {
-                  "label": "Encadrement",
-                  "text": "$0\\le P(A)\\le1,\\quad P(\\varnothing)=0,\\quad P(\\Omega)=1$"
+                  "label": "Bornes et ordre",
+                  "text": "$0\\le P(A)\\le1,\\quad P(\\varnothing)=0,\\quad P(\\Omega)=1,\\quad A\\subset B\\implies P(A)\\le P(B)$"
                 },
                 {
                   "label": "Réunion",
@@ -953,7 +923,7 @@
                   "encadre": true
                 },
                 {
-                  "label": "Cas incompatible",
+                  "label": "Si $A\\cap B=\\varnothing$",
                   "text": "$P(A\\cup B)=P(A)+P(B)$"
                 },
                 {
@@ -977,20 +947,54 @@
           }
         },
         {
-          "rang": 117,
-          "type": "idee",
-          "title": "Comparaison des trois tirages",
-          "titleAr": "مقارنة أنواع السحب الثلاثة",
+          "rang": 18,
+          "type": "cadre",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
-            "Une urne contient trois boules rouges et deux vertes. On en tire deux. Le mode de tirage change-t-il la chance d’avoir deux rouges ?",
+            "Il y a \\textbf{\\terme{equiprobabilite}{équiprobabilité}} lorsque tous les événements élémentaires ont exactement la \\textbf{même probabilité}.",
+            "Pour tout événement $A\\subset\\Omega$ (dé ou pièce équilibré, boules indiscernables au toucher) :",
+            {
+              "t": "eq",
+              "text": "$P(A)=\\dfrac{\\operatorname{Card}(A)}{\\blank[t33]{\\operatorname{Card}(\\Omega)}}$",
+              "encadre": true
+            }
+          ]
+        },
+        {
+          "rang": 116,
+          "type": "idee",
+          "body": [
+            "On lance deux dés et on additionne les faces. Toutes les sommes ont-elles la même chance de sortir ?",
             {
               "t": "figure",
-              "kind": "manim",
-              "ref": "grille",
+              "kind": "tikz",
+              "ref": "somme_des",
               "recit": true,
-              "aspect": 1.25,
+              "aspect": 1.557,
+              "legend": "Toutes les sommes ont-elles la même chance ?",
+              "alt": "Tableau des trente-six couples de deux dés avec leur somme. Les cases de somme sept forment une diagonale colorée."
+            },
+            "On choisit l’univers équiprobable des $36$ couples, jamais celui des sommes :",
+            {
+              "t": "eq",
+              "text": "$P(\\text{somme }7)=\\dfrac{6}{36}=\\blank[p30]{\\dfrac16}$"
+            }
+          ]
+        },
+        {
+          "rang": 117,
+          "type": "idee",
+          "body": [
+            "Une urne contient trois boules rouges et deux vertes. Le \\textbf{mode de tirage} change-t-il la probabilité d’avoir deux rouges ?",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "trois_tirages",
+              "recit": true,
+              "aspect": 2.25,
               "legend": "Le mode de tirage change-t-il la chance ?",
-              "alt": "Une grille de vingt-cinq cases perd sa diagonale sans remise, puis se replie en dix cases pour un tirage simultané."
+              "alt": "Trois tableaux de couples de boules. Le premier est complet, le deuxième a perdu sa diagonale, le troisième n’a plus que la moitié des cases."
             },
             {
               "t": "table",
@@ -1021,41 +1025,7 @@
                 ]
               ]
             },
-            "\\bleu{\\textbf{Réflexion} : si l’énoncé ne parle pas d’ordre, « sans remise » et « simultané » donnent la même probabilité.}"
-          ]
-        },
-        {
-          "rang": 118,
-          "type": "idee",
-          "title": "Traduire l’énoncé",
-          "titleAr": "ترجمة نص التمرين",
-          "body": [
-            "Certains mots se traduisent toujours de la même façon :",
-            {
-              "t": "table",
-              "head": [
-                "L’énoncé dit",
-                "On calcule"
-              ],
-              "rows": [
-                [
-                  "« au moins une rouge »",
-                  "$1-P(\\text{aucune rouge})$"
-                ],
-                [
-                  "« au plus une rouge »",
-                  "$P(\\text{aucune})+P(\\text{une seule})$"
-                ],
-                [
-                  "« \\textbf{exactement} une rouge »",
-                  "une rouge, et toutes les autres non rouges"
-                ],
-                [
-                  "« de même couleur »",
-                  "toutes rouges, ou bien toutes vertes, ou bien…"
-                ]
-              ]
-            }
+            "\\bleu{Sans contrainte d’ordre, les tirages « sans remise » et « simultané » donnent la même probabilité.}"
           ]
         },
         {
@@ -1109,6 +1079,40 @@
                     "$\\dfrac{144}{729}=\\blank[p37]{\\dfrac{16}{81}}$"
                   ]
                 }
+              ]
+            }
+          ]
+        },
+        {
+          "rang": 118,
+          "type": "cadre",
+          "title": "Remarque",
+          "titleAr": "ملاحظة",
+          "body": [
+            "Quelques tournures clés se traduisent directement en \\textbf{événement contraire} ou en \\textbf{réunion disjointe} :",
+            {
+              "t": "table",
+              "head": [
+                "L’énoncé dit",
+                "On calcule"
+              ],
+              "rows": [
+                [
+                  "« au moins une rouge »",
+                  "$1-P(\\text{aucune rouge})$"
+                ],
+                [
+                  "« au plus une rouge »",
+                  "$P(\\text{aucune})+P(\\text{une seule})$"
+                ],
+                [
+                  "« \\textbf{exactement} une rouge »",
+                  "une rouge, et toutes les autres non rouges"
+                ],
+                [
+                  "« de même couleur »",
+                  "toutes rouges, ou bien toutes vertes, ou bien…"
+                ]
               ]
             }
           ]
@@ -1243,38 +1247,40 @@
     {
       "id": "e",
       "court": "Probabilité conditionnelle",
-      "title": "Probabilité conditionnelle et arbres",
-      "titleAr": "الاحتمال الشرطي وشجرة الاحتمالات",
+      "title": "Probabilité conditionnelle et probabilités totales",
+      "titleAr": "الاحتمال الشرطي والاحتمالات الكلية",
       "blocks": [
         {
           "rang": 122,
           "type": "idee",
           "body": [
-            "Une urne contient $16$ boules, rouges ou bleues. Certaines portent une étoile. On apprend que la boule tirée est étoilée. Cela change-t-il la chance du rouge ?",
+            "Une urne contient $16$ boules, dont certaines portent une étoile. Comment une \\textbf{information nouvelle} modifie-t-elle la probabilité ?",
             {
               "t": "figure",
-              "kind": "manim",
-              "ref": "monde",
+              "kind": "tikz",
+              "ref": "information_etoile",
               "recit": true,
-              "aspect": 1.3793,
+              "aspect": 1.791,
               "legend": "Que change une information ?",
-              "alt": "Parmi seize boules, on ne garde que les six étoilées. Les rouges, d’abord minoritaires, deviennent majoritaires."
+              "alt": "À gauche, seize boules rouges ou vertes, dont certaines portent une étoile. À droite, seules les étoilées restent en couleur."
             },
             "Au départ, $6$ boules sur $16$ sont rouges. Parmi les étoilées, il y en a $4$ sur $\\blank[p49]{6}$."
           ]
         },
         {
           "rang": 31,
-          "type": "idee",
+          "type": "cadre",
           "title": "Définition",
           "titleAr": "تعريف",
           "body": [
-            "Soit $A$ un événement tel que $P(A)\\ne0$. La \\textbf{\\terme{conditionnelle}{probabilité conditionnelle}} de $B$ \\blank[t53]{sachant} $A$ est :",
+            "Soient $A$ et $B$ deux événements tels que $P(A)\\ne0$.",
+            "La \\textbf{\\terme{conditionnelle}{probabilité conditionnelle}} de $B$ \\blank[t53]{sachant} que $A$ est réalisé est :",
             {
               "t": "eq",
               "text": "$P_A(B)=\\dfrac{P(A\\cap B)}{\\blank[t54]{P(A)}}$",
               "encadre": true
-            }
+            },
+            "On a $P_A(A)=1$, et $P_A(B)=0$ lorsque $A$ et $B$ sont incompatibles."
           ],
           "trous": {
             "t54": {
@@ -1291,59 +1297,170 @@
           }
         },
         {
+          "rang": 127,
+          "type": "application",
+          "enonce": [
+            "Dans un lycée, on interroge $60$ élèves sur la pratique d’un sport.",
+            {
+              "t": "table",
+              "head": [
+                "",
+                "Sport",
+                "Pas de sport",
+                "Total"
+              ],
+              "rows": [
+                [
+                  "Filles",
+                  "$20$",
+                  "$12$",
+                  "$32$"
+                ],
+                [
+                  "Garçons",
+                  "$22$",
+                  "$6$",
+                  "$28$"
+                ],
+                [
+                  "Total",
+                  "$42$",
+                  "$18$",
+                  "$60$"
+                ]
+              ],
+              "rowHead": true
+            },
+            "On choisit un élève au hasard. On note $F$ : « c’est une fille » et $S$ : « il pratique un sport ».",
+            {
+              "t": "ol",
+              "items": [
+                "Calculer $P(S)$.",
+                "Calculer $P_F(S)$, puis $P_S(F)$."
+              ]
+            }
+          ],
+          "but": "نحدد أولا المجموعة التي نختار منها: هي التي تعطي المقام.",
+          "etapes": [
+            {
+              "q": 1,
+              "body": [
+                "On choisit \\mot{parmi}{parmi} les $60$ élèves.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P(S)=\\dfrac{42}{60}=\\blank[p57]{\\dfrac{7}{10}}$"
+                  ]
+                }
+              ]
+            },
+            {
+              "q": 2,
+              "body": [
+                "\\rouge{Attention} : le dénominateur est le groupe connu. Pour $P_F(S)$, on choisit parmi les $32$ filles.",
+                {
+                  "t": "resultat",
+                  "parts": [
+                    "$P_F(S)=\\dfrac{20}{32}=\\blank[p58]{\\dfrac58}$",
+                    "$P_S(F)=\\dfrac{20}{42}=\\blank[p59]{\\dfrac{10}{21}}$"
+                  ]
+                }
+              ]
+            }
+          ],
+          "trous": {
+            "p58": {
+              "mode": "choix",
+              "choix": [
+                "\\dfrac13"
+              ],
+              "erreurs": {
+                "\\dfrac13": "$\\dfrac{20}{60}$ est $P(F\\cap S)$ : on n’a pas utilisé l’information « c’est une fille »."
+              }
+            }
+          }
+        },
+        {
           "rang": 123,
           "type": "idee",
           "body": [
-            "On tire deux boules, l’une après l’autre et sans remise. Que contient l’urne avant chaque tirage ?",
+            "On tire deux boules sans remise. Comment suivre ce qui reste dans l’urne à chaque \\textbf{nœud d’un arbre} ?",
             {
               "t": "figure",
-              "kind": "manim",
-              "ref": "urnes",
+              "kind": "tikz",
+              "ref": "arbre_tirage",
               "recit": true,
-              "aspect": 1.25,
+              "aspect": 1.3182,
               "legend": "Que reste-t-il dans l’urne ?",
-              "alt": "Un arbre montre l’urne à chaque nœud. Après une rouge ou une verte, il ne reste pas les mêmes boules."
+              "alt": "Un arbre montre l’urne avant chaque tirage. Après une rouge ou après une verte, il ne reste pas les mêmes boules."
             }
           ]
         },
         {
-          "rang": 34,
-          "type": "idee",
-          "title": "Propriété",
-          "titleAr": "خاصية",
+          "rang": 202,
+          "type": "cadre",
+          "title": "Définition",
+          "titleAr": "تعريف",
           "body": [
-            "Sur un \\textbf{arbre pondéré}, la somme des branches d’un nœud vaut $\\blank[t56]{1}$. On \\textbf{multiplie} le long d’un chemin et on \\textbf{additionne} entre chemins :",
+            "Une famille d’événements non vides $A_1,A_2,\\dots,A_n$ forme une \\textbf{\\terme{partition}{partition de $\\Omega$}} lorsque :",
             {
               "t": "lignes",
               "items": [
                 {
-                  "label": "Un chemin",
+                  "label": "Disjoints deux à deux",
+                  "text": "$A_i\\cap A_j=\\varnothing\\quad(i\\ne j)$"
+                },
+                {
+                  "label": "Recouvrent tout $\\Omega$",
+                  "text": "$A_1\\cup A_2\\cup\\cdots\\cup A_n=\\Omega$"
+                }
+              ]
+            },
+            "En particulier, si $0<P(A)<1$, les événements $A$ et $\\overline A$ forment une partition de $\\Omega$."
+          ]
+        },
+        {
+          "rang": 34,
+          "type": "cadre",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "Sur un \\textbf{arbre pondéré}, la somme des probabilités issues d’un même nœud vaut $\\blank[t56]{1}$.",
+            "Pour une partition $A_1,\\dots,A_n$ de $\\Omega$, on multiplie le long d’un chemin et on additionne les chemins vers $B$ :",
+            {
+              "t": "lignes",
+              "items": [
+                {
+                  "label": "Probabilité d’un chemin",
                   "text": "$P(A\\cap B)=P(A)\\times P_A(B)$",
                   "encadre": true
                 },
                 {
                   "label": "Probabilités totales",
+                  "text": "$P(B)=P(A_1)\\,P_{A_1}(B)+\\cdots+P(A_n)\\,P_{A_n}(B)$"
+                },
+                {
+                  "label": "Cas de $A$ et $\\overline A$",
                   "text": "$P(B)=P(A)\\,P_A(B)+\\blank[t57]{P(\\overline A)\\,P_{\\overline A}(B)}$",
+                  "encadre": true
+                },
+                {
+                  "label": "Remonter l’arbre",
+                  "text": "$P_B(A)=\\dfrac{P(A\\cap B)}{\\blank[t58]{P(B)}}$",
                   "encadre": true
                 }
               ]
-            },
-            "Pour \\textbf{remonter} l’arbre, on connaît la fin $B$ et on cherche le début $A$ :",
-            {
-              "t": "eq",
-              "text": "$P_B(A)=\\dfrac{P(A\\cap B)}{\\blank[t58]{P(B)}}$",
-              "encadre": true
             }
           ]
         },
         {
           "rang": 124,
-          "type": "idee",
-          "title": "Distinguer « et » et « sachant »",
-          "titleAr": "التمييز بين «و» و«علما أن»",
+          "type": "cadre",
+          "title": "Remarque",
+          "titleAr": "ملاحظة",
           "body": [
-            "« La boule est rouge \\textbf{et} vient de $U_1$ » se lit sur un \\textbf{chemin} : c’est $P(U_1\\cap R)$.",
-            "« La boule est rouge \\textbf{sachant qu’}elle vient de $U_1$ » se lit sur une \\textbf{branche} : c’est $P_{U_1}(R)$."
+            "« Rouge \\textbf{et} issue de $U_1$ » se lit sur un \\textbf{chemin} : c’est $P(U_1\\cap R)$.",
+            "« Rouge \\textbf{sachant qu’}elle vient de $U_1$ » se lit sur une \\textbf{branche} : c’est $P_{U_1}(R)$."
           ]
         },
         {
@@ -1470,90 +1587,6 @@
               ]
             }
           ]
-        },
-        {
-          "rang": 127,
-          "type": "application",
-          "enonce": [
-            "Dans un lycée, on interroge $60$ élèves sur la pratique d’un sport.",
-            {
-              "t": "table",
-              "head": [
-                "",
-                "Sport",
-                "Pas de sport",
-                "Total"
-              ],
-              "rows": [
-                [
-                  "Filles",
-                  "$20$",
-                  "$12$",
-                  "$32$"
-                ],
-                [
-                  "Garçons",
-                  "$22$",
-                  "$6$",
-                  "$28$"
-                ],
-                [
-                  "Total",
-                  "$42$",
-                  "$18$",
-                  "$60$"
-                ]
-              ],
-              "rowHead": true
-            },
-            "On choisit un élève au hasard. On note $F$ : « c’est une fille » et $S$ : « il pratique un sport ».",
-            {
-              "t": "ol",
-              "items": [
-                "Calculer $P(S)$.",
-                "Calculer $P_F(S)$, puis $P_S(F)$."
-              ]
-            }
-          ],
-          "but": "نحدد أولا المجموعة التي نختار منها: هي التي تعطي المقام.",
-          "etapes": [
-            {
-              "q": 1,
-              "body": [
-                "On choisit \\mot{parmi}{parmi} les $60$ élèves.",
-                {
-                  "t": "resultat",
-                  "parts": [
-                    "$P(S)=\\dfrac{42}{60}=\\blank[p57]{\\dfrac{7}{10}}$"
-                  ]
-                }
-              ]
-            },
-            {
-              "q": 2,
-              "body": [
-                "\\rouge{Attention} : le dénominateur est le groupe connu. Pour $P_F(S)$, on choisit parmi les $32$ filles.",
-                {
-                  "t": "resultat",
-                  "parts": [
-                    "$P_F(S)=\\dfrac{20}{32}=\\blank[p58]{\\dfrac58}$",
-                    "$P_S(F)=\\dfrac{20}{42}=\\blank[p59]{\\dfrac{10}{21}}$"
-                  ]
-                }
-              ]
-            }
-          ],
-          "trous": {
-            "p58": {
-              "mode": "choix",
-              "choix": [
-                "\\dfrac13"
-              ],
-              "erreurs": {
-                "\\dfrac13": "$\\dfrac{20}{60}$ est $P(F\\cap S)$ : on n’a pas utilisé l’information « c’est une fille »."
-              }
-            }
-          }
         }
       ]
     },
@@ -1567,21 +1600,21 @@
           "rang": 128,
           "type": "idee",
           "body": [
-            "Savoir que $A$ est réalisé change souvent la chance de $B$. Quand n’apprend-on rien ?",
+            "Savoir que $A$ est réalisé modifie souvent la probabilité de $B$. Quand cette information ne change-t-elle \\textbf{rien} ?",
             {
               "t": "figure",
-              "kind": "manim",
-              "ref": "niveaux",
+              "kind": "tikz",
+              "ref": "independance",
               "recit": true,
-              "aspect": 1.4286,
+              "aspect": 1.8045,
               "legend": "Savoir $A$ change-t-il la chance de $B$ ?",
-              "alt": "Deux cuves montrent la part de B quand A est réalisé, puis quand il ne l’est pas. À niveaux égaux, retirer la paroi ne change rien."
+              "alt": "Deux carrés partagés en A et son contraire. À gauche, la part de B change d’une colonne à l’autre. À droite, elle est la même."
             }
           ]
         },
         {
           "rang": 43,
-          "type": "idee",
+          "type": "cadre",
           "title": "Définition",
           "titleAr": "تعريف",
           "body": [
@@ -1591,7 +1624,7 @@
               "text": "$P(A\\cap B)=\\blank[t77]{P(A)\\times P(B)}$",
               "encadre": true
             },
-            "Si $P(A)\\ne0$, cette égalité équivaut à $P_A(B)=\\blank[t78]{P(B)}$ : savoir que $A$ a eu lieu ne modifie pas les chances de $B$."
+            "Si $P(A)\\ne0$, cela équivaut à $P_A(B)=\\blank[t78]{P(B)}$ : la réalisation de $A$ n’influe pas sur celle de $B$."
           ],
           "trous": {
             "t77": {
@@ -1609,7 +1642,7 @@
         },
         {
           "rang": 44,
-          "type": "idee",
+          "type": "cadre",
           "title": "Propriété",
           "titleAr": "خاصية",
           "body": [
@@ -1618,62 +1651,10 @@
               "t": "eq",
               "text": "$P(A\\cap\\overline B)=P(A)\\times\\blank[t79]{\\big(1-P(B)\\big)}$",
               "encadre": true
-            }
+            },
+            "Ne pas confondre : deux événements \\textbf{\\terme{incompatibles}{incompatibles}} vérifient $P(A\\cap B)=\\blank[p60]{0}$.",
+            "\\rouge{L’indépendance se vérifie toujours par le calcul de $P(A\\cap B)$ et $P(A)\\times P(B)$, jamais à l’intuition.}"
           ]
-        },
-        {
-          "rang": 129,
-          "type": "idee",
-          "title": "Incompatibles ou indépendants",
-          "titleAr": "غير منسجمين أو مستقلان",
-          "body": [
-            "\\textbf{\\terme{incompatibles}{Incompatibles}} : $A$ et $B$ ne peuvent pas arriver ensemble. Alors $P(A\\cap B)=\\blank[p60]{0}$.",
-            "\\textbf{Indépendants} : l’un ne change pas la chance de l’autre. Alors $P(A\\cap B)=P(A)\\times P(B)$.",
-            "\\rouge{Attention} : l’indépendance se vérifie toujours par le calcul, jamais à l’intuition."
-          ]
-        },
-        {
-          "rang": 130,
-          "type": "idee",
-          "body": [
-            "Une joueuse tire cinq lancers francs. Combien de façons a-t-elle de réussir exactement deux fois ?",
-            {
-              "t": "figure",
-              "kind": "manim",
-              "ref": "places",
-              "recit": true,
-              "aspect": 1.3333,
-              "legend": "Où placer les deux réussites ?",
-              "alt": "Deux réussites se déplacent parmi cinq lancers. On obtient dix lignes, toutes avec deux réussites et trois échecs."
-            }
-          ]
-        },
-        {
-          "rang": 45,
-          "type": "idee",
-          "title": "Propriété",
-          "titleAr": "خاصية",
-          "body": [
-            "On répète $n$ fois de manière \\textbf{indépendante} une épreuve de probabilité $p$. La probabilité d’obtenir \\textbf{exactement} $k$ réalisations ($0\\le k\\le n$) est :",
-            {
-              "t": "eq",
-              "text": "$\\blank[t80]{C_n^k}\\;p^k\\,(1-p)^{\\blank[t81]{n-k}}$",
-              "encadre": true
-            }
-          ],
-          "trous": {
-            "t80": {
-              "mode": "choix",
-              "choix": [
-                "A_n^k",
-                "k"
-              ],
-              "erreurs": {
-                "A_n^k": "On choisit simplement les $k$ positions des réussites parmi $n$, sans ordre.",
-                "k": "Pour $n=3$ et $k=2$, l’arbre montre $3$ chemins, pas $2$."
-              }
-            }
-          }
         },
         {
           "rang": 131,
@@ -1717,6 +1698,60 @@
               ]
             }
           ]
+        },
+        {
+          "rang": 130,
+          "type": "idee",
+          "body": [
+            "Une joueuse tire cinq lancers francs indépendants. De combien de façons peut-elle placer \\textbf{exactement deux réussites} ?",
+            {
+              "t": "figure",
+              "kind": "tikz",
+              "ref": "dispositions",
+              "recit": true,
+              "aspect": 2.1887,
+              "legend": "Où placer les deux réussites ?",
+              "alt": "Des lignes de cinq lancers, avec chacune deux disques pleins et trois cercles vides, dans toutes les dispositions possibles."
+            }
+          ]
+        },
+        {
+          "rang": 203,
+          "type": "cadre",
+          "title": "Définition",
+          "titleAr": "تعريف",
+          "body": [
+            "Une expérience est formée d’\\textbf{épreuves indépendantes} lorsque le résultat de chaque épreuve n’affecte pas les épreuves suivantes.",
+            "C’est le cas des tirages successifs \\textbf{avec remise}, ou des lancers successifs d’un dé ou d’une pièce."
+          ]
+        },
+        {
+          "rang": 45,
+          "type": "cadre",
+          "title": "Propriété",
+          "titleAr": "خاصية",
+          "body": [
+            "Soit $p$ la probabilité d’un événement $A$ dans une épreuve aléatoire répétée $n$ fois de manière \\textbf{indépendante}.",
+            "La probabilité de réaliser $A$ \\textbf{exactement} $k$ fois ($0\\le k\\le n$) est :",
+            {
+              "t": "eq",
+              "text": "$\\blank[t80]{C_n^k}\\;p^k\\,(1-p)^{\\blank[t81]{n-k}}$",
+              "encadre": true
+            }
+          ],
+          "trous": {
+            "t80": {
+              "mode": "choix",
+              "choix": [
+                "A_n^k",
+                "k"
+              ],
+              "erreurs": {
+                "A_n^k": "On choisit simplement les $k$ positions des réussites parmi $n$, sans ordre.",
+                "k": "Pour $n=3$ et $k=2$, l’arbre montre $3$ chemins, pas $2$."
+              }
+            }
+          }
         },
         {
           "rang": 132,
@@ -1855,25 +1890,26 @@
           "rang": 134,
           "type": "idee",
           "body": [
-            "On lance trois pièces équilibrées et on compte les piles. Combien de résultats donnent le même nombre ?",
+            "On lance trois pièces équilibrées et on compte le nombre de piles. Comment traduire chaque issue en \\textbf{nombre réel} ?",
             {
               "t": "figure",
-              "kind": "manim",
-              "ref": "pieces",
+              "kind": "tikz",
+              "ref": "trois_pieces",
               "recit": true,
-              "aspect": 1.3333,
+              "aspect": 2.0667,
               "legend": "D’un résultat à un nombre",
-              "alt": "Les huit résultats de trois pièces se rangent dans quatre colonnes selon leur nombre de piles."
+              "alt": "Les huit résultats de trois pièces sont rangés en quatre colonnes selon leur nombre de piles. Chaque colonne mène à un nombre d’une droite."
             }
           ]
         },
         {
           "rang": 53,
-          "type": "idee",
+          "type": "cadre",
           "title": "Définition",
           "titleAr": "تعريف",
           "body": [
-            "Une \\textbf{\\terme{variable}{variable aléatoire}} $X$ associe un \\blank[t96]{nombre} réel à chaque issue. Sa \\textbf{loi} donne $P(X=x_i)$ pour chaque $x_i\\in X(\\Omega)$ :",
+            "Une \\textbf{\\terme{variable}{variable aléatoire}} $X$ est une application de $\\Omega$ vers $\\mathbb R$ qui associe un \\blank[t96]{nombre} réel à chaque issue.",
+            "Sa \\textbf{loi de probabilité} donne $p_i=P(X=x_i)$ pour chaque valeur $x_i\\in X(\\Omega)$ :",
             {
               "t": "table",
               "head": [
@@ -1894,27 +1930,26 @@
               ],
               "rowHead": true
             },
-            "La somme des probabilités de toutes les valeurs de $X$ vaut toujours $\\blank[t99]{1}$."
+            "La somme des probabilités de toutes les valeurs de $X(\\Omega)$ vaut toujours $\\blank[t99]{1}$."
           ]
         },
         {
           "rang": 135,
-          "type": "idee",
-          "title": "Déterminer une loi",
-          "titleAr": "تحديد قانون احتمال",
+          "type": "cadre",
+          "title": "Remarque",
+          "titleAr": "ملاحظة",
           "body": [
-            "\\textbf{1.} On liste les valeurs possibles de $X$.",
-            "\\textbf{2.} On calcule la probabilité de chaque valeur.",
-            "\\textbf{3.} On vérifie que la somme des probabilités vaut $\\blank[p72]{1}$."
+            "Pour établir la \\textbf{loi de $X$} : on détermine $X(\\Omega)$, on calcule chaque $P(X=x_i)$, puis on vérifie que leur somme vaut $\\blank[p72]{1}$."
           ]
         },
         {
           "rang": 54,
-          "type": "idee",
+          "type": "cadre",
           "title": "Définition",
           "titleAr": "تعريف",
           "body": [
-            "L’\\textbf{\\terme{esperance}{espérance mathématique}} de $X$ est la \\textbf{moyenne} des valeurs $x_i$ pondérées par leurs probabilités $p_i=P(X=x_i)$ :",
+            "Soit $X$ une variable aléatoire prenant les valeurs $x_1,x_2,\\dots,x_r$ avec les probabilités $p_i=P(X=x_i)$.",
+            "L’\\textbf{\\terme{esperance}{espérance mathématique}} de $X$ est le nombre réel :",
             {
               "t": "eq",
               "text": "$E(X)=x_1p_1+x_2p_2+\\cdots+x_rp_r$",
@@ -1926,25 +1961,25 @@
           "rang": 136,
           "type": "idee",
           "body": [
-            "On pose un poids sur chaque valeur de $X$, égal à sa probabilité. Où placer le pivot ?",
+            "On place sur chaque valeur $x_i$ un poids égal à $P(X=x_i)$. Où se situe le \\textbf{point d’équilibre}, et comment mesurer l’\\textbf{écartement} ?",
             {
               "t": "figure",
-              "kind": "manim",
-              "ref": "balance",
+              "kind": "tikz",
+              "ref": "equilibre",
               "recit": true,
-              "aspect": 1.6,
+              "aspect": 1.6438,
               "legend": "Où se trouve l’équilibre ?",
-              "alt": "Des poids sont posés sur une règle. Le pivot glisse jusqu’au point d’équilibre. Les poids s’écartent ensuite sans le déplacer."
+              "alt": "Deux règles posées sur un pivot au même endroit. En haut, les poids sont serrés autour du pivot. En bas, ils en sont loin."
             }
           ]
         },
         {
           "rang": 57,
-          "type": "idee",
+          "type": "cadre",
           "title": "Définition",
           "titleAr": "تعريف",
           "body": [
-            "Deux jeux de même espérance peuvent avoir des risques différents. La \\textbf{variance} et l’\\textbf{\\terme{ecart_type}{écart-type}} mesurent cette \\textbf{dispersion} :",
+            "Deux jeux de même espérance peuvent présenter des risques différents. La \\textbf{variance} et l’\\textbf{\\terme{ecart_type}{écart-type}} mesurent cette \\textbf{dispersion} :",
             {
               "t": "lignes",
               "items": [
@@ -2116,25 +2151,35 @@
           "rang": 139,
           "type": "idee",
           "body": [
-            "Cent billes descendent une planche à clous. Pourquoi se rangent-elles surtout au milieu ?",
+            "Cent billes descendent une planche à clous. Pourquoi le \\textbf{nombre de succès} se concentre-t-il autour du milieu ?",
             {
               "t": "figure",
-              "kind": "manim",
-              "ref": "galton",
+              "kind": "tikz",
+              "ref": "planche_clous",
               "recit": true,
-              "aspect": 1.1429,
+              "aspect": 1.2471,
               "legend": "Pourquoi le milieu ?",
-              "alt": "Des billes partent à gauche ou à droite à chaque clou. Elles s’entassent surtout dans les cases du milieu."
+              "alt": "Une planche à clous et cent billes tombées dans sept cases. La case du milieu est la plus remplie, celles des bords sont presque vides."
             }
           ]
         },
         {
+          "rang": 204,
+          "type": "cadre",
+          "title": "Définition",
+          "titleAr": "تعريف",
+          "body": [
+            "On répète $n$ fois de manière \\textbf{indépendante} une épreuve où un événement $A$ a pour probabilité $p$.",
+            "La variable aléatoire $X$ comptant les réalisations de $A$ suit la \\textbf{\\terme{binomiale}{loi binomiale}} $\\mathcal{B}(n\\,;p)$."
+          ]
+        },
+        {
           "rang": 58,
-          "type": "idee",
+          "type": "cadre",
           "title": "Propriété",
           "titleAr": "خاصية",
           "body": [
-            "Lors de $n$ épreuves \\textbf{indépendantes} de \\textbf{même probabilité} $p$, le nombre $X$ de succès suit la \\textbf{\\terme{binomiale}{loi binomiale}} $\\mathcal{B}(n\\,;p)$ :",
+            "Si $X$ suit la loi binomiale $\\mathcal{B}(n\\,;p)$, alors $X(\\Omega)=\\{0\\,;1\\,;\\dots\\,;n\\}$ et :",
             {
               "t": "lignes",
               "items": [
@@ -2152,6 +2197,10 @@
                   "label": "Variance",
                   "text": "$V(X)=\\blank[t104]{np(1-p)}$",
                   "encadre": true
+                },
+                {
+                  "label": "Écart-type",
+                  "text": "$\\sigma(X)=\\sqrt{V(X)}$"
                 }
               ]
             }
@@ -2172,21 +2221,12 @@
         },
         {
           "rang": 140,
-          "type": "idee",
-          "title": "Reconnaître une loi binomiale",
-          "titleAr": "التعرف على القانون الحداني",
+          "type": "cadre",
+          "title": "Remarque",
+          "titleAr": "ملاحظة",
           "body": [
-            "Une variable $X$ suit une loi binomiale si l’on répond « oui » à ces quatre questions :",
-            {
-              "t": "ol",
-              "items": [
-                "Chaque épreuve a-t-elle deux issues : \\mot{succes}{succès} ou échec ?",
-                "La probabilité $p$ du succès reste-t-elle \\textbf{la même} ?",
-                "Les épreuves sont-elles \\textbf{indépendantes} ?",
-                "$X$ compte-t-elle les succès ?"
-              ]
-            },
-            "\\rouge{Attention} : sans remise, l’urne change. Le nombre de rouges ne suit alors pas une loi binomiale."
+            "Pour reconnaître une \\textbf{loi binomiale}, on vérifie quatre points : deux issues (\\mot{succes}{succès}/échec), même probabilité $p$, épreuves \\textbf{indépendantes}, et $X$ compte les succès.",
+            "\\rouge{Dans un tirage sans remise, la probabilité varie à chaque étape : la loi n’est alors pas binomiale.}"
           ]
         },
         {
@@ -2260,17 +2300,25 @@
     },
     {
       "id": "i",
-      "court": "Choisir une méthode",
-      "title": "Choisir une méthode",
-      "titleAr": "اختيار الطريقة",
+      "court": "Synthèse du chapitre",
+      "title": "Synthèse et choix du modèle",
+      "titleAr": "خلاصة واختيار النموذج",
       "blocks": [
         {
-          "rang": 142,
+          "rang": 205,
           "type": "idee",
-          "title": "Des mots aux méthodes",
-          "titleAr": "من الكلمات إلى الطرائق",
           "body": [
-            "Devant un problème, on repère d’abord les mots de l’énoncé :",
+            "Au baccalauréat, un même exercice combine souvent \\textbf{dénombrement}, \\textbf{probabilité conditionnelle}, \\textbf{variable aléatoire} et \\textbf{loi binomiale}.",
+            "Quels mots-clés de l’énoncé permettent d’identifier immédiatement le bon \\textbf{modèle} ?"
+          ]
+        },
+        {
+          "rang": 142,
+          "type": "cadre",
+          "title": "Remarque",
+          "titleAr": "ملاحظة",
+          "body": [
+            "Tableau récapitulatif des \\textbf{indices de l’énoncé} :",
             {
               "t": "table",
               "head": [

@@ -17,7 +17,7 @@ Ce guide accompagne **TikZ‑Dyna 3.8**. Il mène d’une question de cours à u
 | Pour | raconter une expérience : objets qui bougent, se rangent, se transforment | géométrie, fonctions, réglages | tableaux de variations, diagrammes, espace, reprise d'un cours LaTeX |
 | On écrit | du Python : `self.play(Create(cercle))` | ce que l'on veut : `place milieu(A, B)` | où et comment : `\fill (2,1) circle (2pt);` |
 | Placement, étapes, calculs | à la main, avec `next_to`, `arrange`, `next_section` | faits par le compilateur | à la main, avec l'aide du moteur |
-| Écran | noir | papier blanc | papier blanc |
+| Fond | celui de l'application | celui de l'application | celui de l'application |
 | Le guide | **[MANIM.md](MANIM.md)** | **[RASM.md](RASM.md)** | parties 6 à 14 ci-dessous |
 
 **Dans le doute :** Manim pour une animation, Rasm pour une figure de géométrie. On peut glisser du TikZ dans Rasm (`tikz :`)
@@ -56,7 +56,7 @@ Tous les exemples `rasm` et `tikz` de ce guide sont dessinés par les tests du p
 | Vous voulez | Lisez | Comptez |
 |---|---|---|
 | modifier une figure d'une fiche | partie 2 | 5 minutes |
-| animer une expérience, sur fond noir | [MANIM.md](MANIM.md#première-scène) | 15 minutes |
+| animer une expérience | [MANIM.md](MANIM.md#première-scène) | 15 minutes |
 | écrire votre première figure | [RASM.md, § 1](RASM.md#1-première-figure-en-cinq-minutes) | 5 minutes |
 | raconter une idée en étapes | partie 3, puis [RASM.md, § 3](RASM.md#3-raconter-en-étapes) | 20 minutes |
 | trouver la bonne figure pour une notion | partie 4 | 5 minutes |
@@ -137,7 +137,7 @@ Une scène Manim a son propre éditeur. On y arrive de deux façons :
 - le bouton **Scènes Manim** de l'Atelier, pour en choisir ou en écrire une ;
 - le bouton **Aperçu et code** d'une figure « Manim » de la fiche, pour la modifier.
 
-La colonne de gauche montre les scènes du chapitre, puis des modèles. La scène se rejoue à chaque frappe, sur fond noir comme chez
+La colonne de gauche montre les scènes du chapitre, puis des modèles. La scène se rejoue à chaque frappe, sur fond clair comme chez
 l'élève. **Insérer dans la fiche**, ou **Mettre à jour la fiche**, enregistre la scène, son cadre et son texte alternatif.
 Une scène du chapitre que l'on n'a pas changée garde le nom de son fichier `.py`.
 
