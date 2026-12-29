@@ -203,6 +203,8 @@ impl Machine {
         if let Some(v) = self.formes(n, a)? { return Ok(v); }
         if let Some(v) = self.textes(n, a)? { return Ok(v); }
         if let Some(v) = self.graphes(n, a)? { return Ok(v); }
+        if let Some(v) = self.champs(n, a)? { return Ok(v); }
+        if let Some(v) = self.annexes(n, a)? { return Ok(v); }
         if let Some(v) = self.solides(n, a)? { return Ok(v); }
         if let Some(v) = self.animation(n, a)? { return Ok(v); }
         let reel = |x: f64| Ok(Valeur::Reel(x));
@@ -292,6 +294,7 @@ impl Machine {
             (Valeur::Liste(_), "T") if matrice(o).is_some() => self.mathematiques("np", "transpose", &mut Args::place(vec![o.clone()])),
             (Valeur::Liste(_) | Valeur::Texte(_) | Valeur::Dict(_) | Valeur::Tuple(_) | Valeur::Vecteur(_) | Valeur::Couleur(_) | Valeur::Complexe(..), _) => methode(),
             (Valeur::Fonction(_) | Valeur::Methode(_), "__name__") => Ok(texte("fonction")),
+            (Valeur::Interne(c), "__init__" | "setup") if super::catalogue::SCENES.contains(&&**c) => methode(),
             (Valeur::Interne(c), "set_default") => { let c = c.clone(); self.faute(format!("{c}.set_default n'est pas pris en charge : passez les réglages à chaque appel.")) }
             (Valeur::Rien, _) => self.faute(format!("« {n} » est demandé à une valeur vide (None).")),
             _ => self.faute(format!("« {n} » n'existe pas pour {}.", o.genre())),
@@ -321,6 +324,8 @@ impl Machine {
         let a = &mut a;
         match o {
             Valeur::Module(m) => return self.mathematiques(m, n, a),
+            // « ZoomedScene.__init__(self, zoom_factor=0.3) », l'ancienne écriture de super().
+            Valeur::Interne(_) => { for (k, v) in std::mem::take(&mut a.n) { self.retient(&k, v); } return Ok(Valeur::Rien); }
             Valeur::Camera => {
                 let k = match n { "get_phi" | "set_phi" => PHI, "get_theta" | "set_theta" => THETA, "get_gamma" => GAMMA, "auto_zoom" => { let mut b = Args::default(); std::mem::swap(&mut b, a); return self.methode(CADRE, "auto_zoom", b); } _ => ZOOM };
                 if n.starts_with("set") { let v = self.place_nombre(a, "value", 0.0)?; self.monde.m(k).valeur = v; return Ok(Valeur::Rien); }
@@ -336,6 +341,9 @@ impl Machine {
             "__redessine" => { let i = self.objet(&a.p[0])?; let v = self.rappelle(o, Vec::new())?; let j = self.objet(&v)?; self.monde.devient(i, j); return Ok(Valeur::Rien); }
             "__glisse" => { let (i, dt) = (self.objet(&a.p[0])?, self.nombre(&a.p[1])?); let d = self.point(o)?; self.monde.deplace(i, fois(d, dt)); return Ok(Valeur::Rien); }
             "__tourne" => { let (i, dt) = (self.objet(&a.p[0])?, self.nombre(&a.p[1])?); let l = self.elements(o)?; let c = if matches!(l[1], Valeur::Rien) { self.monde.centre(i) } else { self.point(&l[1])? }; let v = self.nombre(&l[0])?; self.monde.tourne(i, v * dt, [0.0, 0.0, 1.0], c); return Ok(Valeur::Rien); }
+            "__pousse" => { let l = self.elements(o)?; let (i, dt) = (self.objet(&a.p[0])?, self.nombre(&a.p[1])?); let v = self.nombre(&l[1])?; self.pousse(&l[0], i, v * dt, 1, l[2].vrai())?; return Ok(Valeur::Rien); }
+            "__coule" => { let (i, dt) = (self.objet(&a.p[0])?, self.nombre(&a.p[1])?); self.coule(i, o, dt)?; return Ok(Valeur::Rien); }
+            "__borde" => { let (i, dt) = (self.objet(&a.p[0])?, self.nombre(&a.p[1])?); self.borde(i, o, dt)?; return Ok(Valeur::Rien); }
             "__suit" => { let l = self.elements(o)?; let (i, c) = (self.objet(&a.p[0])?, self.objet(&l[0])?); let p = plus(self.monde.centre(c), self.point(&l[1])?); self.monde.va(i, p); return Ok(Valeur::Rien); }
             "__decimal" => { let (i, t) = (self.objet(&a.p[0])?, a.p[1].clone()); let v = self.rappelle(o, vec![t])?; let x = self.nombre(&v)?; self.ecrit_nombre(i, x)?; return Ok(Valeur::Rien); }
             "__trace" => {

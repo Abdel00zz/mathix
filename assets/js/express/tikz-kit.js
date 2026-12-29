@@ -3,7 +3,7 @@
    de la page et la relie à la fiche (lectures, trous trouvés, remise à zéro).
 
    Le code d'une figure est un texte TikZ (`figures/<id>.tikz`, ou le champ `code`
-   de la figure). Les commandes `%!` sont celles de la bibliothèque. Cinq
+   de la figure). Les commandes `%!` sont celles de la bibliothèque. Six
    commentaires de plus, propres aux fiches, que LaTeX et la bibliothèque ignorent :
 
      % suivre b = x/1.22-2        glisser sur la figure règle le curseur b
@@ -11,6 +11,8 @@
      % aimant M : \p \q si \n     le point M saute en (\p,\q) quand \n est vrai
      % trou f : z_B-z_A           \f vaut 1 quand l'élève a trouvé ce trou, sinon 0
      % etape {On tourne.} : a=90  une étape : sa phrase, et les valeurs où la figure va en douceur
+     % largeur 440              la figure ne dépasse jamais cette largeur, en pixels : ses traits et ses
+                                lettres gardent leur rapport au dessin, comme dans un manuel
 
    Étapes : la figure s'ouvre sur la première ; l'élève avance quand il le veut. Une variable
    qui n'est pas un curseur naît à la première étape. Les valeurs s'ajoutent d'étape en étape,
@@ -58,13 +60,14 @@ export function developpe(s) {
 /* ---------- commentaires propres aux fiches ---------- */
 const valeurs = (t) => Object.fromEntries([...(t || '').matchAll(/\\?([A-Za-z]\w*)\s*=\s*(?:\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)|(-?[\d.]+))/g)].map((a) => [a[1], a[4] === undefined ? [+a[2], +a[3]] : +a[4]]));
 export function commentaires(code) {
-  const C = { suivre: [], guide: [], aimant: [], trou: [], etape: [], depart: {} };
+  const C = { suivre: [], guide: [], aimant: [], trou: [], etape: [], depart: {}, largeur: 0 };
   for (const l of String(code).split('\n')) {
     let m;
     if ((m = /^\s*%\s*suivre\s+\\?([A-Za-z]+)\s*=\s*([xy])\s*(?:\/\s*([\d.]+))?\s*([+-]\s*[\d.]+)?\s*$/.exec(l))) {
       C.suivre.push({ n: m[1], axe: m[2], k: +(m[3] || 1), d: +(m[4] || '0').replace(/\s/g, '') });
     } else if ((m = /^\s*%\s*guide\s+([^:]+?)\s*:\s*(.+)$/.exec(l))) C.guide.push({ noms: m[1].split(/\s+/), t: m[2].trim() });
     else if ((m = /^\s*%\s*aimant\s+([A-Za-z]\w*)\s*:\s*\\([A-Za-z]+)\s+\\([A-Za-z]+)\s+si\s+\\([A-Za-z]+)\s*$/.exec(l))) C.aimant.push({ p: m[1], x: m[2], y: m[3], si: m[4] });
+    else if ((m = /^\s*%\s*largeur\s+(\d+)\s*$/.exec(l))) C.largeur = +m[1];
     else if ((m = /^\s*%\s*trou\s+\\?([A-Za-z]+)\s*:\s*(.+)$/.exec(l))) C.trou.push({ n: m[1], rep: m[2].trim() });
     else if ((m = /^\s*%\s*(etape|bilan)\s+\{(.*)\}\s*(?::\s*([^{}]*))?$/.exec(l))) {
       // Le premier temps de la première étape est l'état de départ ; tout le reste est joué.
@@ -101,8 +104,8 @@ function phrase(t, MT) {
 }
 
 const teintesCharte = (MT, sombre = estSombre()) => (sombre
-  ? { ...MT.CLAIR, black: '#e8e8e6', white: '#15181b', blue: '#8fb4f0', orange: '#ff8f6c', red: '#f28b94', green: '#5cd19c', teal: '#6cc7bd' }
-  : { ...MT.CLAIR, black: '#222222', white: '#ffffff', blue: '#1c4688', orange: '#bd3a14', red: '#c32f3c', green: '#1f7a54', teal: '#1f706a' });
+  ? { ...MT.CLAIR, black: '#eef1fb', white: '#0e1322', blue: '#9ab9ff', orange: '#efac1a', red: '#e4604a', green: '#1fa27f', teal: '#63d6b3' }
+  : { ...MT.CLAIR, black: '#142044', white: '#ffffff', blue: '#2456c8', orange: '#e9a100', red: '#d2452f', green: '#0e8f6e', teal: '#0a7458' });
 
 /** Le moteur écrit ses formules avec le KaTeX de la page, les commandes du moteur math et les couleurs de la charte. */
 export const brancherFormules = (MT, tex) => MT.choisisKatex({
@@ -121,10 +124,13 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
 
   const trouves = () => Object.fromEntries(C.trou.map((t) => [t.n, fait(t.rep) ? 1 : 0]));
   const recit = C.etape.length > 1;
-  if (recit) box.classList.add('recit'); // la carte a sa largeur définitive avant le dessin
+  box.classList.toggle('recit', recit); // la carte a sa largeur définitive avant le dessin
+  if (C.largeur) stage.style.maxWidth = `${C.largeur}px`;
+  stage.classList.toggle('stage--grille', /\\repere\[[^\]]*\bfine\b/.test(code)); // sa grille ne se mêle pas à celle du cahier
   const large = box.clientWidth || cible.clientWidth || 500;
-  // Le dessin fixe sa hauteur : le cadre carré d'attente ne reste que si la fiche l'impose.
-  if (!/aspect-ratio/.test(stage.getAttribute('style') || '')) stage.classList.add('stage--libre');
+  // Le dessin fixe sa hauteur : les proportions écrites dans la fiche ne servent que d'attente. Une figure
+  // racontée les garde, pour que ses étapes ne déplacent pas la page.
+  if (!recit || !/aspect-ratio/.test(stage.getAttribute('style') || '')) stage.classList.add('stage--libre');
   const fig = new MT.Figure(cible, {
     code, theme: 'auto', variables: { ...valeursEtape({ v: C.depart }), ...trouves() }, description: cible.getAttribute('aria-label') || undefined,
     // une étiquette trouve sa place une fois pour toutes les étapes : elle ne saute jamais
@@ -394,6 +400,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
   lire();
   box._fig = {
     figure: fig,
+    largeur: C.largeur,
     /** Sur le papier, la figure est complète ; à l'écran elle revient à l'étape de l'élève. */
     papier(oui) {
       if (E.length < 2) return;

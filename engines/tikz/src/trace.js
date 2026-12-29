@@ -1,10 +1,10 @@
 /* Du chemin à l'image : traits, fonds, pointes, décorations, marques.
    Méthodes de l'interprète (voir interprete.js), `this` est l'interprète. */
-import { ap, comp, rot, tr, mel, dist, bez, f2, a2, unionBoite, metre } from './geometrie.js';
+import { PT, ap, comp, rot, tr, mel, dist, bez, f2, a2, unionBoite, metre } from './geometrie.js';
 import { lisse01, tailleTete, longueurTete, hache, TIRETS } from './etat.js';
 import { allerRetour, borne01, metamorphose, portion } from './animation.js';
 import { compile, porteUnite, DEG } from './expression.js';
-import { suite, nu } from './lecture.js';
+import { suite, nu, options } from './lecture.js';
 
 /* Tous les côtés sont horizontaux ou verticaux. */
 const orthogonal = (p, q) => Math.abs(p[0] - q[0]) < 1e-6 || Math.abs(p[1] - q[1]) < 1e-6;
@@ -13,7 +13,7 @@ const carre = (S, fond = false) => S.every(q => (!(fond || q.ferme) || orthogona
   q.g.every((z, i) => !z.c1 && orthogonal(i ? q.g[i - 1].p : q.p0, z.p)));
 
 const pointilles = new Set([TIRETS.dotted, TIRETS['densely dotted'], TIRETS['loosely dotted']]);
-const mixte = t => t === TIRETS.dashdotted || t === TIRETS['dash dot'] || t === TIRETS['dash dot dot'];
+const MIXTES = new Set(Object.keys(TIRETS).filter(k => /^(?:densely |loosely )?dash ?dot/.test(k)).map(k => TIRETS[k])), mixte = t => MIXTES.has(t);
 
 // Les extrema d'une coordonnée d'une cubique sont les racines de sa
 // dérivée. Les tronçons à contrôles monotones n'en ont pas à l'intérieur.
@@ -64,10 +64,17 @@ export class Trace {
         ? [[0,s.g1],[0.06,s.g1],[0.6,s.gm],[0.92,s.g2],[1,s.gm]]
         : [[0,s.g1 || blanc], ...(s.gm ? [[0.5,s.gm]] : []), [1,s.g2 || blanc]];
       const st = tons.map(([o,c]) => ({ t: 'stop', a: { offset: o, 'stop-color': c } }));
-      if (s.gd === 'i' || s.gd === 'b!') return { t: 'radialGradient', a: s.gd === 'i' ? { id, cx: 0.5, cy: 0.5, r: 0.7 } : { id, cx: 0.5, cy: 0.5, r: 0.51, fx: 0.31, fy: 0.25 }, e: st };
+      if (s.gd === 'i' || s.gd === 'b!') return { t: 'radialGradient', a: s.gd === 'i' ? { id, cx: 0.5, cy: 0.5, r: 0.5 } : { id, cx: 0.5, cy: 0.5, r: 0.51, fx: 0.31, fy: 0.25 }, e: st };
       const h = s.gd === 'l';
       return { t: 'linearGradient', a: { id, x1: 0, y1: 0, x2: h ? 1 : 0, y2: h ? 0 : 1, ...(s.ga ? { gradientTransform: `rotate(${-s.ga} .5 .5)` } : {}) }, e: st };
     });
+  }
+  /** Une ombre portée, nette ou floue : la même forme, en noir pâle, un peu décalée. */
+  ombre(brut, o, dessin, env) {
+    const u = this.px, O = Object.fromEntries(options(brut === true ? '' : brut)), d = (j, v) => (O[j] ? this.lon(O[j], env, PT) * this.k : v), flou = 'flou' in O, q = O['shadow opacity'] ? this.num(O['shadow opacity'], env) / 100 : O.opacity ? this.num(O.opacity, env) : flou ? 0.3 : 0.16, r = this.isole(() => dessin({ fill: '#000', 'fill-opacity': f2(q * o), stroke: null }));
+    const x = d('shadow xshift', (flou ? 1.4 : 1.8) * u), y = -d('shadow yshift', (flou ? -1.4 : -1.8) * u), a = { transform: `translate(${f2(x)} ${f2(y)})` };
+    if (flou) { const s = f2(Math.max(0.6, (O['shadow blur radius'] ? this.lon(O['shadow blur radius'], env, PT) * this.k : 2.2 * u) * 0.6)); a.filter = this.def('flou' + s, id => ({ t: 'filter', a: { id, x: '-30%', y: '-30%', width: '160%', height: '160%' }, e: [{ t: 'feGaussianBlur', a: { stdDeviation: s } }] })); }
+    this.ajoute('g', a, r.g); if (r.b) this.etend(r.b[0] + x, r.b[1] + y, r.b[2] + x, r.b[3] + y);
   }
   remplissage(s) { return s.g2 ? this.degrade(s) : s.motif ? this.motif(s.motif, s.mcol || (s.trait && s.trait !== 'none' ? s.trait : s.col)) : s.fond; }
   /** Motif des tirets. Pour un tracé immobile, `S` : un tiret plein à chaque bout et à chaque coin, un tour fermé sans reprise. */
@@ -187,6 +194,7 @@ export class Trace {
     S = S.filter(q => q.g.length);
     if (!S.length) return;
     const s = e.s, n = e.n || {};
+    if (s.fad?.nom) { this.avecFondu(s.fad, this.envC, () => this.traceNet(S, { ...e, s: { ...s, fad: null } }, cmd), () => this.etendChemin(S, 0)); return; }
     let trait = s.trait, fond = s.fond;
     if (cmd === 'draw' || cmd === 'filldraw' || cmd === 'shadedraw') trait = trait || s.col;
     if (cmd === 'fill' || cmd === 'filldraw') fond = fond || s.col;
@@ -200,6 +208,7 @@ export class Trace {
     const rond = s.tir?.[0] === 0, epaisseur = rond ? w * 1.5 : w;
     this.etendChemin(S, trait ? (s.dbl ? 2 * w + s.dbl.d * this.px : epaisseur) : 0);
     let surface;
+    if (n.ombre) this.ombre(n.ombre, s.of ?? s.op, a => this.ajoute('path', { ...a, d: this.d(S, s), 'fill-rule': s.er ? 'evenodd' : null }), this.envC);
     if (plein && plein !== 'none') {
       if (s.motif && s.fond) this.ajoute('path', { d: this.d(S, s), fill: s.fond, 'fill-opacity': s.of ?? s.op });
       surface = this.ajoute('path', { d: this.d(S, s), fill: plein, 'fill-opacity': s.of ?? s.op, 'fill-rule': s.er ? 'evenodd' : null, 'shape-rendering': !s.rc && !s.enRoute && S.length < 40 && carre(S, true) && this.immobile(S) ? 'crispEdges' : null }); /* une barre, une bande : des bords nets */
@@ -305,6 +314,12 @@ export class Trace {
       return R;
     }
     if (o.type === 'markings') return S;
+    if (o.type === 'show path construction') { /* chaque morceau du chemin est confié au code de l'auteur */
+      const pose = (n, p) => { this.ecrisPoint('mt' + n, { p, b: null }); return 'mt' + n; }, w = env.enfant(), e1 = { ...e, m: [1, 0, 0, 1, 0, 0], x: [1, 0], y: [0, 1], n: {}, s: { ...e.s, fond: null, trait: null, fl: null } };
+      const fait = (cle, a, b, z) => { const c = o[cle]; if (!c || c === true) return; for (const [k, p] of [['first', a], ['last', b], ...(z?.c1 ? [['supporta', z.c1], ['supportb', z.c2]] : [])]) this.ecrisVar(w, 'tikzinputsegment' + k, pose('segment' + k, p)); this.bloc(suite(c), e1, w.enfant()); };
+      for (const q of S) { fait('moveto code', q.p0, q.p0); let a = q.p0; for (const z of q.g) { fait(z.c1 ? 'curveto code' : 'lineto code', a, z.p, z); a = z.p; } if (q.ferme) fait('closepath code', a, q.p0); }
+      return [];
+    }
     if (o.type === 'texte') { this.leLong(S, o, e, lev); return []; }
     for (const L of this.aplatit(S)) {
       const M = metre(L), T = M.total, N = Math.max(1, Math.round((T - av - apr) / seg)), P = (t, h) => { const { p, u } = M.en(t); return [p[0] - u[1] * h * sens, p[1] + u[0] * h * sens]; };
@@ -319,19 +334,19 @@ export class Trace {
   /** Texte posé lettre à lettre le long du chemin. */
   leLong(S, o, e, lev) {
     const env = this.envC, L = this.aplatit(S)[0]; if (!L) return; const M = metre(L), T = this.texte(nu(o.text || ''), env).replace(/\|[^|]*\|/g, '').replace(/~/g, ' '), al = /center|right/.exec(String(o['text align'] || '')), fmt = { taille: this.police };
-    const J = T.match(/\$[^$]*\$|\\[A-Za-z]+|[\s\S]/g) || [], W = J.map(c => (c === ' ' ? this.police * 0.28 : this.mesure(c, fmt).w) / this.k), tot = W.reduce((a, b) => a + b, 0); let t = !al ? 0 : al[0] === 'center' ? (M.total - tot) / 2 : M.total - tot;
+    const J = (T.match(/\$[^$]*\$|\\[A-Za-z]+|\{[^{}]*\}|[^{}]/g) || []).flatMap(c => (c[0] === '{' ? [...c.slice(1, -1)] : [c])), W = J.map(c => (c === ' ' ? this.police * 0.28 : this.mesure(c, fmt).w) / this.k), tot = W.reduce((a, b) => a + b, 0); let t = !al ? 0 : al[0] === 'center' ? (M.total - tot) / 2 : M.total - tot;
     J.forEach((c, i) => { const m = t + W[i] / 2; t += W[i]; if (c === ' ' || m < 0 || m > M.total) return; const { p, u } = M.en(m), h = lev + (this.police * 0.42) / this.k; this.noeud({ tx: c, p: [p[0] - u[1] * h, p[1] + u[0] * h], f: this.etatNoeud({ ...e, n: {} }, `inner sep=0pt,rotate=${f2(Math.atan2(u[1], u[0]) / DEG)}`, env) }, env); });
   }
   marques(S, o, e) {
     const env = this.envC;
     for (const L of this.aplatit(S)) {
-      const M = metre(L);
+      const M = metre(L); let rang = 0; /* le numéro d'une marque compte toutes celles du chemin */
       for (const brut of o.marques || []) {
         const m = /^(?:at position\s+([\s\S]+?)|between positions\s+([\s\S]+?)\s+and\s+([\s\S]+?)\s+step\s+([\s\S]+?))\s+with\s*\{([\s\S]*)\}$/.exec(brut.trim());
         if (!m) { this.ignores.add('mark'); continue; }
         const v = x => { const y = compile(nu(x))(env); return porteUnite(x, env) ? (y < 0 ? M.total + y : y) : y * M.total; }, T = [];
         if (m[1]) T.push(v(m[1])); else { const a = v(m[2]), b = v(m[3]), p = v(m[4]); for (let t = a; p > 0 && t <= b + 1e-9 && T.length < 2000; t += p) T.push(t); }
-        let rang = 0; for (const t of T) {
+        for (const t of T) {
           this.compte(); rang++;
           const { p, u } = M.en(t), an = Math.atan2(u[1], u[0]) / DEG, code = m[5].trim(), fl = /^\\arrow(?:reversed)?\s*(?:\[([^\]]*)\])?\s*\{([\s\S]*)\}\s*;?$/.exec(code), inverse = /^\\arrowreversed/.test(code);
           if (fl) {

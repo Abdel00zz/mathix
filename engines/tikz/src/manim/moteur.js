@@ -34,11 +34,12 @@ function halo(ctx, couleur, epais, large, force) {
   for (let j = 0; j < HALOS; j++) { ctx.globalAlpha = 0.3 * force * ((j + 1) / HALOS) ** 2; ctx.lineWidth = epais + large * (1 - j / HALOS); ctx.stroke(); }
   ctx.globalAlpha = 1;
 }
-/** Trace la suite `f`, de `i` à `fin`. */
+/** Trace la suite `f`, de `i` à `fin`. Une épaisseur de -1 ouvre une découpe (l'écran d'une loupe), -2 la ferme. */
 function trace(ctx, f, i, fin) {
   ctx.lineJoin = 'round';
   while (i < fin) {
     const suite = i + TETE + f[i + 10], epais = f[i];
+    if (epais === -2) { ctx.restore(); i = suite; continue; }
     let k = i + TETE, g = 0, lueur = 0;
     if (f[k] === 5) { g = k; k += 13; }
     if (f[k] === 6) { lueur = k; k += 3; }
@@ -51,6 +52,7 @@ function trace(ctx, f, i, fin) {
         default: ctx.closePath(); k += 1;
       }
     }
+    if (epais === -1) { ctx.save(); ctx.clip(); i = suite; continue; }
     const trait = epais > 0 ? encre(ctx, f, g, i + 1, f[i + 4], 5, false) : null, fond = f[i + 8] > 0 ? encre(ctx, f, g, i + 5, f[i + 8], 8, true) : null;
     if (lueur) halo(ctx, trait ?? fond, epais, f[lueur + 1], f[lueur + 2]);
     if (fond) { ctx.fillStyle = fond; ctx.fill(); }
@@ -69,7 +71,7 @@ export async function ouvrirManim(scene, { sombre = false, module = partage } = 
 /** La même lecture dans une instance déjà prête, sans attente (contrôle d'une fiche). Une instance ne tient qu'un film. */
 export function lireManim(exports, scene, { sombre = false } = {}) {
   let e = exports;
-  if (e.manim_version?.() !== 3) throw new Error('Version du moteur Manim incompatible.');
+  if (e.manim_version?.() !== 4) throw new Error('Version du moteur Manim incompatible.');
   const texte = () => { const t = new TextDecoder().decode(new Uint8Array(e.memory.buffer, e.out_ptr(), e.out_len())); e.out_free(); return t; };
   const octets = new TextEncoder().encode(scene);
   const ouvre = (nuit) => {

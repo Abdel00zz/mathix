@@ -1,31 +1,40 @@
-%! vue -0.55:8.75 -5.35:3.1
+%! vue -0.55:8.8 -5.75:3.1
 %! etiquettes fixes
-%! description {Quatre courbes. En a, la courbe a un trou en x zéro. En b, le point de x zéro est placé au-dessus du trou. En c, la courbe saute en x zéro. En d, elle monte sans limite près de x zéro.}
+% largeur 560
+%! description {Quatre courbes sur des grilles. En a, la courbe a un trou en x zéro. En b, le point de x zéro est placé au-dessus du trou. En c, la courbe saute en x zéro. En d, elle monte sans limite près de x zéro.}
+% etape {(a) Les deux côtés se rejoignent, mais $f(x_0)$ n’existe pas.} : | a=1 2s
+% etape {(b) Le point plein est ailleurs : $f(x_0)$ n’est pas la limite.} : b=1 2s
+% etape {(c) Les deux côtés arrivent à deux hauteurs différentes : un saut.} : c=1 2s
+% etape {(d) Près de $x_0$, la courbe monte sans limite.} : d=1 2s
+% bilan {\bleu{Continue en $x_0$ : la limite existe, et elle vaut $f(x_0)$.}}
 \tikzset{declare function={h(\x)=.55+.17*\x*\x;}}
-\newcommand{\axes}[1]{\draw[->] (-.3,0) -- (3.75,0) node[below] {$x$}; \draw[->] (0,-.3) -- (0,2.85) node[left] {$y$};
-  \draw[gray,densely dashed] (1.8,0) -- (1.8,#1); \node[below] at (1.8,0) {$x_0$};}
+\newcommand{\axes}[2]{\repere[fine=1,sans valeurs]{-.35:3.75}{-.35:2.85}
+  \draw[gray,densely dashed,opacity=#2] (1.8,0) -- (1.8,#1); \node[below=2pt] at (1.8,0) {$x_0$};}
 \begin{scope}
-\axes{1.1}
-\draw[blue,very thick] plot[domain=.25:3.3,samples=60] (\x,{h(\x)});
-\filldraw[draw=blue,fill=white,thick] (1.8,{h(1.8)}) circle (2.4pt);
+\axes{1.1}{\a}
+\draw[blue,line width=1.6pt,opacity={\a>0}] plot[domain=.25:{.26+1.54*\a},samples=40] (\x,{h(\x)}) plot[domain=3.3:{3.29-1.49*\a},samples=40] (\x,{h(\x)});
+\filldraw[draw=orange,fill=white,very thick,opacity={borne(6*\a-5,0,1)}] (1.8,{h(1.8)}) circle (2.6pt);
 \node at (1.8,-1.05) {(a)};
 \end{scope}
-\begin{scope}[xshift=4.75cm]
-\axes{2.15}
-\draw[blue,very thick] plot[domain=.25:3.3,samples=60] (\x,{h(\x)});
-\filldraw[draw=blue,fill=white,thick] (1.8,{h(1.8)}) circle (2.4pt);
-\fill[blue] (1.8,2.15) circle (2.4pt);
+\begin{scope}[xshift=4.8cm]
+\axes{2.15}{\b}
+\draw[blue,line width=1.6pt,opacity={\b>0}] plot[domain=.25:{.26+1.54*\b},samples=40] (\x,{h(\x)}) plot[domain=3.3:{3.29-1.49*\b},samples=40] (\x,{h(\x)});
+\filldraw[draw=blue,fill=white,thick,opacity={borne(6*\b-5,0,1)}] (1.8,{h(1.8)}) circle (2.4pt);
+\fill[orange,opacity={borne(6*\b-5,0,1)}] (1.8,2.15) circle (2.8pt);
 \node at (1.8,-1.05) {(b)};
 \end{scope}
-\begin{scope}[yshift=-4.05cm]
-\axes{1.9}
-\draw[blue,very thick] plot[domain=.25:1.8,samples=40] (\x,{.45+.17*\x*\x}) plot[domain=1.8:3.4,samples=40] (\x,{1.9+.42*sin(70*(\x-1.8))});
-\filldraw[draw=blue,fill=white,thick] (1.8,1.0008) circle (2.4pt);
-\fill[blue] (1.8,1.9) circle (2.4pt);
+\begin{scope}[yshift=-4.4cm]
+\axes{1.9}{\c}
+\draw[blue,line width=1.6pt,opacity={\c>0}] plot[domain=.25:{.26+1.54*\c},samples=40] (\x,{.45+.17*\x*\x}) plot[domain=3.4:{3.39-1.59*\c},samples=40] (\x,{1.9+.42*sin(70*(\x-1.8))});
+\draw[orange,<->,thick,opacity={borne(6*\c-5,0,1)}] (1.8,1.1) -- (1.8,1.8);
+\filldraw[draw=blue,fill=white,thick,opacity={borne(6*\c-5,0,1)}] (1.8,1.0008) circle (2.4pt);
+\fill[blue,opacity={borne(6*\c-5,0,1)}] (1.8,1.9) circle (2.6pt);
 \node at (1.8,-1.05) {(c)};
 \end{scope}
-\begin{scope}[xshift=4.75cm,yshift=-4.05cm]
-\axes{2.75}
-\draw[blue,very thick] plot[domain=.25:1.48,samples=60] (\x,{.35+.24/(\x-1.8)^2}) plot[domain=2.12:3.4,samples=60] (\x,{.35+.24/(\x-1.8)^2});
+\begin{scope}[xshift=4.8cm,yshift=-4.4cm]
+\axes{2.75}{\d}
+\draw[blue,line width=1.6pt,opacity={\d>0}] plot[domain=.25:{.26+1.23*\d},samples=60] (\x,{.35+.24/(\x-1.8)^2}) plot[domain=3.12:{3.11-1*\d},samples=60] (\x,{.35+.24/(\x-1.8)^2});
+\draw[orange,->,thick,opacity={borne(6*\d-5,0,1)}] (1.64,2.05) -- (1.64,2.7);
+\draw[orange,->,thick,opacity={borne(6*\d-5,0,1)}] (1.96,2.05) -- (1.96,2.7);
 \node at (1.8,-1.05) {(d)};
 \end{scope}

@@ -1,11 +1,12 @@
 /* Tracés de chemins TikZ. Les marques, escaliers et cycles restent
    attachés aux abscisses choisies par l'auteur. */
 import { ap, inv, metre } from './geometrie.js';
-import { compile } from './expression.js';
+import { compile, ErreurTikz } from './expression.js';
 import { coupe, nu, liste as decoupeListe } from './lecture.js';
 import { echantillonne } from './echantillons.js';
 import { coeurPret, lisse } from './coeur.js';
 import { graphe } from './graphe.js';
+import { lisGnuplot, niveauxExacts, niveauxGrille } from './niveaux.js';
 
 function discret(n) {
   return n.en || n.smooth || n['smooth cycle'] || n['sharp cycle'] || n['only marks']
@@ -58,6 +59,7 @@ export class Traces {
   tracePlot(o, env, f, n) {
     const it = this.it, e = this.e;
     let L, fine = false;
+    if (o.niveaux) { this.niveaux(o.niveaux, env); return; }
     if (o.l) L = o.l.map(c => it.coord(c, e, env).p);
     else {
       const v = n.vari || 'x', w = env.enfant();
@@ -94,6 +96,16 @@ export class Traces {
     const V = L.filter(Boolean);
     if (n.marque && n.marque !== 'none') this.marquage = [V, n, f];
     if (V.length) this.f = position(() => L);
+  }
+  /** Lignes de niveau d'un petit programme gnuplot : « set cntrparam levels discrete … ; splot f(x,y) ». */
+  niveaux(brut, env) {
+    const it = this.it, G = lisGnuplot(it.subst(brut, env), env); if (!G) throw new ErreurTikz('plot[raw gnuplot] : « splot f(x,y) » attendu');
+    const { m, x, y } = this.e, vue = (a, b) => ap(m, [a * x[0] + b * y[0], a * x[1] + b * y[1]]), d = [...G.x, ...G.y];
+    let P = null; const N = 97, grille = () => { if (P) return P; const f = compile(G.f), w = env.enfant(); P = []; it.compte(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { w.v.x = d[0] + ((d[1] - d[0]) * i) / (N - 1); w.v.y = d[2] + ((d[3] - d[2]) * j) / (N - 1); const z = f(w); P.push(isFinite(z) ? [w.v.x, w.v.y, z] : null); } return P; };
+    const V = G.L || (() => { const Z = grille().filter(Boolean).map(p => p[2]), a = Math.min(...Z), b = Math.max(...Z); return Array.from({ length: G.n }, (_, i) => a + ((i + 1) * (b - a)) / (G.n + 1)); })();
+    const S = niveauxExacts(G.f, ['x', 'y'], d, V, vue, it.k, env, 160) || V.flatMap(z => niveauxGrille(grille(), N, N, z).map(l => ({ p0: vue(...l[0]), g: l.slice(1).map(p => ({ p: vue(...p) })) })));
+    for (const q of S) { this.nouv(q.p0); q.g.forEach(z => this.seg(z)); if (q.ferme) this.sp.ferme = 1; }
+    this.sp = null;
   }
   /** Un morceau de courbe sans coupure, en arcs de Bézier. */
   arcs(L, relie, coin) {

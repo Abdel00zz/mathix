@@ -1,9 +1,10 @@
 //! Liste de dessin. Chaque tracé : `TETE` nombres (épaisseur, trait RVBA, fond RVBA, bouts ronds, taille de la
 //! suite), puis des commandes : 1 x y (aller), 2 x y (ligne), 3 six nombres (courbe), 4 (fermer). Avant elles, s'il y a lieu :
+//! Une épaisseur de -1 ouvre une découpe : la suite en est le contour ; -2 la ferme. Elles encadrent l'écran d'une loupe.
 //! 5 x0 y0 x1 y1, trait RVB, fond RVB, deux parts (dégradé vers ces teintes) et 6 largeur force (halo).
 use crate::couleurs::{Couleur, melange};
 use crate::scene::geometrie::{self as geo, O, P3, distance, entre, moins, plus};
-use crate::scene::objet::{CADRE, Degrade, FOCALE, Fixe, GAMMA, Id, Monde, PHI, Style, THETA, ZOOM};
+use crate::scene::objet::{CADRE, Degrade, Donnees, FOCALE, Fixe, GAMMA, Id, Monde, PHI, Style, THETA, ZOOM};
 
 pub const TETE: usize = 11;
 
@@ -12,10 +13,15 @@ pub struct Liste { pub l: f64, pub h: f64, pub fond: Couleur, pub traces: usize,
     /// Début de `flux` identique à l'image précédente, à un tracé près : l'écran n'a pas à le redessiner.
     pub fige: usize,
     precedent: Vec<f32>,
+    /// Partie visible, en pixels : l'image entière, ou l'écran d'une loupe.
+    bornes: [f32; 4],
 }
 
 /// Caméra : de l'espace vers le cadre, puis vers les pixels.
-struct Vue { m: [P3; 3], focale: f64, zoom: f64, centre: P3, cadre: [f64; 2], px: f64, plat: bool }
+#[derive(Clone)]
+struct Vue { m: [P3; 3], focale: f64, zoom: f64, centre: P3, cadre: [f64; 2], px: f64, plat: bool,
+    /// Déplacement de l'image dans le cadre ; pour une loupe, la place de son écran.
+    decale: [f64; 2], loupe: bool }
 impl Vue {
     fn new(monde: &Monde, cadre: [f64; 2], l: f64) -> Vue {
         let v = |i: Id| monde.o(i).valeur;
@@ -25,11 +31,11 @@ impl Vue {
         let (x, y, z) = (tourne([1.0, 0.0, 0.0]), tourne([0.0, 1.0, 0.0]), tourne([0.0, 0.0, 1.0]));
         // Un cadre agrandi montre plus de scène.
         let large = monde.taille(CADRE)[0].max(1e-6);
-        Vue { m: [[x[0], y[0], z[0]], [x[1], y[1], z[1]], [x[2], y[2], z[2]]], focale: v(FOCALE).max(0.1), zoom: v(ZOOM) * cadre[0] / large, centre: monde.centre(CADRE), cadre, px: l / cadre[0], plat }
+        Vue { m: [[x[0], y[0], z[0]], [x[1], y[1], z[1]], [x[2], y[2], z[2]]], focale: v(FOCALE).max(0.1), zoom: v(ZOOM) * cadre[0] / large, centre: monde.centre(CADRE), cadre, px: l / cadre[0], plat, decale: [0.0; 2], loupe: false }
     }
     fn tourne(&self, p: P3) -> P3 { let p = moins(p, self.centre); self.m.map(|l| geo::scalaire(l, p)) }
     fn projette(&self, q: P3) -> [f64; 2] { let d = self.focale - q[2]; let k = self.zoom * if d > 0.05 * self.focale { self.focale / d } else { 20.0 }; [q[0] * k, q[1] * k] }
-    fn pixel(&self, p: [f64; 2]) -> [f32; 2] { [((p[0] + self.cadre[0] / 2.0) * self.px) as f32, ((self.cadre[1] / 2.0 - p[1]) * self.px) as f32] }
+    fn pixel(&self, p: [f64; 2]) -> [f32; 2] { [((p[0] + self.decale[0] + self.cadre[0] / 2.0) * self.px) as f32, ((self.cadre[1] / 2.0 - p[1] - self.decale[1]) * self.px) as f32] }
     fn point(&self, p: P3, fixe: Fixe, c: ([f64; 2], P3)) -> [f32; 2] {
         self.pixel(match fixe {
             Fixe::Cadre => [p[0], p[1]],
@@ -51,7 +57,7 @@ fn droite(c: &[P3]) -> bool {
 }
 
 #[derive(Clone, Copy)]
-struct Piece<'a> { z: f64, profondeur: f64, points: &'a [P3], coupe: Option<[P3; 4]>, style: Style, fixe: Fixe, centre: ([f64; 2], P3), rond: bool }
+struct Piece<'a> { z: f64, profondeur: f64, points: &'a [P3], coupe: Option<[P3; 4]>, style: Style, fixe: Fixe, centre: ([f64; 2], P3), rond: bool, loupe: Option<(Id, Id)> }
 /// Longueur d'un dégradé dans la suite, commande comprise.
 const PENTE: usize = 13;
 
@@ -64,8 +70,19 @@ impl Liste {
         self.traces = 0;
         std::mem::swap(&mut self.flux, &mut self.precedent);
         self.flux.clear();
-        let vue = Vue::new(monde, cadre, l);
-        let ids: Vec<Id> = monde.racines.iter().flat_map(|r| monde.famille(*r)).filter(|i| { let o = monde.o(*i); !o.points.is_empty() && (o.style.opacite_fond > 0.002 || o.style.opacite * o.style.epaisseur > 0.004) }).collect();
+        self.bornes = [0.0, 0.0, l as f32, self.h as f32];
+        self.couche(monde, &Vue::new(monde, cadre, l), &[]);
+        self.fige = 0;
+        while pareil && self.fige < self.flux.len() && self.flux[self.fige] >= 0.0 {
+            let fin = self.fige + TETE + self.flux[self.fige + TETE - 1] as usize;
+            if self.precedent.get(self.fige..fin) != Some(&self.flux[self.fige..fin]) { break; }
+            self.fige = fin;
+        }
+    }
+
+    /// Dessine la scène vue par `vue`, sans les objets de `sauf`.
+    fn couche(&mut self, monde: &Monde, vue: &Vue, sauf: &[Id]) {
+        let ids: Vec<Id> = monde.racines.iter().flat_map(|r| monde.famille(*r)).filter(|i| { let o = monde.o(*i); !sauf.contains(i) && !o.points.is_empty() && (o.style.opacite_fond > 0.002 || o.style.opacite * o.style.epaisseur > 0.004) }).collect();
         let volumes = !vue.plat && ids.iter().any(|i| monde.o(*i).facette);
         let mut pieces: Vec<Piece> = Vec::with_capacity(ids.len());
         // Une étiquette tournée vers le lecteur garde ses lettres en place : le groupe entier a un seul centre.
@@ -77,24 +94,26 @@ impl Liste {
             let o = monde.o(i);
             if o.style.lisere.is_none() { pieces.append(&mut attente); }
             let mut style = o.style;
+            if vue.loupe && (o.fixe == Fixe::Cadre || matches!(o.donnees, Donnees::Loupe(_))) { continue; }
+            let loupe = if let Donnees::Loupe(c) = o.donnees { Some((c, i)) } else { None };
             let pose = |p: P3| if vue.plat { 0.0 } else { vue.tourne(p)[2] };
             let c3 = if vue.plat || (o.fixe != Fixe::Orientation && !o.facette && !volumes) { O } else { centres.get(&i).copied().unwrap_or_else(|| milieu(&o.points)) };
             let centre = if o.fixe == Fixe::Orientation && !vue.plat { (vue.projette(vue.tourne(c3)), c3) } else { ([0.0; 2], O) };
             let devant = match o.fixe { Fixe::Cadre => 1e6, Fixe::Orientation if o.tex.is_some() => 1e5, _ => 0.0 };
             let mut profondeur = devant;
             if volumes && devant == 0.0 { profondeur = pose(milieu(&o.points)); }
-            if o.facette && !vue.plat { style = ombre(&vue, &o.points, style); }
+            if o.facette && !vue.plat { style = ombre(vue, &o.points, style); }
             let fin = style.opacite_fond <= 0.002 && style.opacite >= 0.99;
             if volumes && fin && o.fixe == Fixe::Monde {
                 // Un trait est coupé en petits morceaux : chacun passe devant ou derrière les surfaces. Leurs halos se superposeraient.
                 style.lueur = [0.0; 2];
                 for c in o.points.chunks_exact(4) {
                     let n = (distance(c[0], c[3]) / 0.2).ceil().clamp(1.0, 60.0) as usize;
-                    for k in 0..n { let m = geo::morceau(c, k as f64 / n as f64, (k + 1) as f64 / n as f64); pieces.push(Piece { z: o.z, profondeur: pose(entre(m[0], m[3], 0.5)) + 0.02, points: &[], coupe: Some(m), style, fixe: o.fixe, centre, rond: true }); }
+                    for k in 0..n { let m = geo::morceau(c, k as f64 / n as f64, (k + 1) as f64 / n as f64); pieces.push(Piece { z: o.z, profondeur: pose(entre(m[0], m[3], 0.5)) + 0.02, points: &[], coupe: Some(m), style, fixe: o.fixe, centre, rond: true, loupe: None }); }
                 }
                 continue;
             }
-            let piece = Piece { z: o.z, profondeur, points: &o.points, coupe: None, style, fixe: o.fixe, centre, rond: false };
+            let piece = Piece { z: o.z, profondeur, points: &o.points, coupe: None, style, fixe: o.fixe, centre, rond: false, loupe };
             if let Some(l) = style.lisere {
                 pieces.push(Piece { style: Style { trait_: l.teinte, epaisseur: l.epaisseur + style.epaisseur, opacite: l.opacite * style.presence(), ..Style::default() }, ..piece });
                 attente.push(piece);
@@ -102,13 +121,30 @@ impl Liste {
         }
         pieces.append(&mut attente);
         pieces.sort_by(|a, b| a.z.total_cmp(&b.z).then(if volumes { a.profondeur.total_cmp(&b.profondeur) } else { (a.profondeur >= 1e5).cmp(&(b.profondeur >= 1e5)) }));
-        for p in &pieces { self.trace(&vue, p); }
-        self.fige = 0;
-        while pareil && self.fige < self.flux.len() {
-            let fin = self.fige + TETE + self.flux[self.fige + TETE - 1] as usize;
-            if self.precedent.get(self.fige..fin) != Some(&self.flux[self.fige..fin]) { break; }
-            self.fige = fin;
-        }
+        for p in &pieces { if let Some((vu, ecran)) = p.loupe { self.loupe(monde, vue, p, vu, ecran); } self.trace(vue, p); }
+    }
+
+    /// Écran d'une loupe : le fond, puis la scène agrandie, découpée à ses bords. Les traits gardent leur épaisseur.
+    fn loupe(&mut self, monde: &Monde, vue: &Vue, p: &Piece, vu: Id, ecran: Id) {
+        let (a, b) = (monde.taille(vu), monde.taille(ecran));
+        if a[0] < 1e-6 || b[0] < 1e-6 || p.style.presence() < 0.02 { return; }
+        let debut = self.flux.len();
+        self.trace(vue, &Piece { style: Style { fond: self.fond, opacite_fond: 1.0, ..Style::default() }, loupe: None, ..*p });
+        if self.flux.len() == debut { return; }
+        let coupe = self.flux.len();
+        self.flux.extend_from_within(debut..);
+        self.flux[coupe] = -1.0;
+        let c = monde.centre(ecran);
+        let k = vue.zoom;
+        let place = [vue.decale[0] + (c[0] - vue.centre[0]) * k, vue.decale[1] + (c[1] - vue.centre[1]) * k];
+        let agrandie = Vue { zoom: k * b[0] / a[0], centre: monde.centre(vu), decale: place, loupe: true, ..vue.clone() };
+        let (l, h) = ((b[0] * k * vue.px / 2.0) as f32, (b[1] * k * vue.px / 2.0) as f32);
+        let [x, y] = agrandie.pixel([0.0; 2]);
+        let avant = std::mem::replace(&mut self.bornes, [x - l, y - h, x + l, y + h]);
+        self.couche(monde, &agrandie, &[vu]);
+        self.bornes = avant;
+        self.flux.push(-2.0);
+        self.flux.extend([0.0; TETE - 1]);
     }
 
     fn trace(&mut self, vue: &Vue, p: &Piece) {
@@ -139,7 +175,7 @@ impl Liste {
         if let (Some(q), Some(d)) = (plume, depart) && distance(q, d) < 1e-6 && points.len() > 4 { self.flux.push(4.0); }
         // Hors du cadre : rien à dessiner.
         let m = epais + halo + 1.0;
-        if self.flux.len() == tete || !(bas[0].is_finite() && haut[0].is_finite() && bas[1].is_finite() && haut[1].is_finite()) || haut[0] < -m || haut[1] < -m || f64::from(bas[0] - m) > self.l || f64::from(bas[1] - m) > self.h { self.flux.truncate(debut); return; }
+        if self.flux.len() == tete || !(bas[0].is_finite() && haut[0].is_finite() && bas[1].is_finite() && haut[1].is_finite()) || haut[0] < self.bornes[0] - m || haut[1] < self.bornes[1] - m || bas[0] - m > self.bornes[2] || bas[1] - m > self.bornes[3] { self.flux.truncate(debut); return; }
         if let Some(Degrade { trait2, fond2, sens, part }) = s.degrade {
             // Comme Manim : la droite passe par le centre de l'objet et joint les bords de son encombrement.
             let (c, d) = ([0, 1].map(|k| (bas[k] + haut[k]) / 2.0), [0, 1].map(|k| (haut[k] - bas[k]) / 2.0 * sens[k] as f32));

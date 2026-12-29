@@ -1,6 +1,6 @@
 // Après npm run build, node scripts/planche-sphere.mjs <dossier de sortie>.
 // Les ressources proviennent exclusivement du moteur et des polices du dépôt.
-import { chromium } from 'playwright-core';
+import { avecPage } from './figure-navigateur.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
@@ -46,29 +46,14 @@ footer p{margin:6px 0 10px}
 <div class="calcul"></div>
 </footer></html>`;
 
-const navigateur = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome', headless: true });
-try {
-  const page = await navigateur.newPage({ viewport: { width: 794, height: 1122 }, deviceScaleFactor: 3 });
-  page.on('pageerror', e => { throw e; });
-  await page.route('**/*', route => {
-    const chemin = new URL(route.request().url()).pathname;
-    if (chemin === '/') return route.fulfill({ contentType: 'text/html', body: pageHTML });
-    if (/^\/(mathix-tikz|katex)(\/fonts)?\/[\w.-]+\.(js|css|woff2?|wasm)$/.test(chemin)) {
-      return route.fulfill({ path: resolve('vendor' + chemin) });
-    }
-    return route.abort();
-  });
-  await page.goto('https://mathix.invalid/');
+await avecPage(pageHTML, async page => {
   await page.evaluate(async modeles => {
-    const MT = await import('/mathix-tikz/mathix-tikz.js');
-    if (!await MT.chargerCoeur()) throw Error('Calcul Rust indisponible');
-    MT.choisisKatex(katex, MT.CLAIR);
     const r = String.raw;
     const textes = [
       [r`d = 2{,}65 > R`, 'Le plan et la sphère n’ont aucun point commun.'],
       [r`d = R = 2`, 'Le plan touche la sphère en un seul point, H.'],
-      [r`0 < d = 1{,}2 < R`, 'La section est un cercle de centre H et de rayon 1,6.'],
-      [r`d = 0`, 'H et Ω coïncident. La section est un grand cercle de rayon 2.'],
+      [r`d = 1{,}2 < R`, 'La section est un cercle de centre H et de rayon 1,6.'],
+      [r`d = 0`, 'H et Ω coïncident. Le grand cercle a pour rayon 2.'],
     ];
     const figures = modeles.map(({ code, titre }, i) => {
       const section = document.createElement('section');
@@ -109,6 +94,4 @@ try {
   for (const f of SECTIONS) await writeFile(cible(f.id + '.tikz'), f.code + '\n');
   console.table(rapports.flat());
   for (const r of rapports.flat()) assert.deepEqual(r, { erreurs: '', superposees: 0, barrees: 0, coupees: 0 });
-} finally {
-  await navigateur.close();
-}
+}, 3);

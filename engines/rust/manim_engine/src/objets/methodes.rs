@@ -19,12 +19,13 @@ pub const METHODES: &[&str] = &["shift", "move_to", "next_to", "to_edge", "to_co
     "get_entries", "get_rows", "get_columns", "get_brackets", "get_mob_matrix", "set_column_colors", "set_row_colors", "get_cell", "get_highlighted_cell", "add_highlighted_cell", "get_horizontal_lines", "get_vertical_lines", "get_entries_without_labels", "get_row_labels", "get_col_labels", "get_labels",
     "coords_to_point", "c2p", "point_to_coords", "p2c", "number_to_point", "n2p", "point_to_number", "p2n", "polar_to_point", "pr2pt", "get_origin", "get_axes", "get_axis", "get_x_axis", "get_y_axis", "get_unit_size", "get_x_unit_size", "get_y_unit_size", "add_numbers", "add_labels", "add_coordinates", "get_number_mobject", "plot", "get_graph", "plot_parametric_curve", "plot_polar_graph", "plot_implicit_curve", "plot_derivative_graph", "plot_antiderivative_graph", "plot_line_graph",
     "input_to_graph_point", "i2gp", "input_to_graph_coords", "i2gc", "slope_of_tangent", "angle_of_tangent", "get_axis_labels", "get_x_axis_label", "get_y_axis_label", "get_z_axis_label", "get_graph_label", "get_area", "get_riemann_rectangles", "get_vertical_line", "get_horizontal_line", "get_lines_to_point", "get_line_from_axis_to_point", "get_T_label", "get_secant_slope_group", "prepare_for_nonlinear_transform", "change_bar_values", "get_bar_labels", "divide_vertically", "divide_horizontally",
-    "set_fill_by_checkerboard", "set_fill_by_value", "auto_zoom", "append", "index", "underlying_function", "get_num_points"];
+    "set_fill_by_checkerboard", "set_fill_by_value", "auto_zoom", "append", "index", "underlying_function", "get_num_points",
+    "nudge", "get_nudge_updater", "start_submobject_movement", "stop_submobject_movement", "start_animation", "end_animation", "add_points", "thin_out", "filter_out"];
 
 fn signe(x: f64) -> f64 { if x.abs() < 1e-9 { 0.0 } else { x.signum() } }
 
 impl Machine {
-    fn attr(&self, i: Id, n: &str) -> Option<Valeur> { self.monde.o(i).attributs.iter().find(|x| &*x.0 == n).map(|x| x.1.clone()) }
+    pub fn attr(&self, i: Id, n: &str) -> Option<Valeur> { self.monde.o(i).attributs.iter().find(|x| &*x.0 == n).map(|x| x.1.clone()) }
     /// Point fixe d'une transformation : `about_point`, `about_edge`, sinon le centre.
     fn ancre(&self, i: Id, a: &mut Args) -> Res<P3> {
         if let Some(v) = a.nomme("about_point") && !matches!(v, Valeur::Rien) { return self.point(&v); }
@@ -126,6 +127,8 @@ impl Machine {
         let point = |p: P3| Ok(vecteur(p));
         if matches!(self.monde.o(i).donnees, Donnees::Reperes(_) | Donnees::Graduee(_)) { if let Some(v) = self.methode_repere(i, n, a)? { return Ok(v); } }
         if self.monde.o(i).classe == "BarChart" { if let Some(v) = self.methode_barres(i, n, a)? { return Ok(v); } }
+        if let Some(v) = self.methode_champ(i, n, a)? { return Ok(v); }
+        if let Some(v) = self.methode_nuage(i, n, a)? { return Ok(v); }
         if matches!(self.monde.o(i).donnees, Donnees::Tableau { .. }) { if let Some(v) = self.methode_tableau(i, n, a)? { return Ok(v); } }
         match n {
             /* ---------- placer ---------- */
@@ -337,7 +340,7 @@ impl Machine {
             /* ---------- suiveurs et valeurs ---------- */
             "add_updater" => {
                 let f = a.prend("update_function").unwrap_or(Valeur::Rien);
-                let dt = match &f { Valeur::Fonction(c) => c.f.params.len() > 1 && (c.f.params.iter().any(|p| &*p.0 == "dt") || c.defauts[1].is_none()), Valeur::Methode(_) | Valeur::Interne(_) => false, _ => return self.faute("add_updater attend une fonction.") };
+                let dt = match &f { Valeur::Fonction(c) => c.f.params.len() > 1 && (c.f.params.iter().any(|p| &*p.0 == "dt") || c.defauts[1].is_none()), Valeur::Methode(m) => matches!(&*m.1, "__pousse" | "__coule" | "__borde"), Valeur::Interne(_) => false, _ => return self.faute("add_updater attend une fonction.") };
                 a.prend("index");
                 let vite = self.arg_vrai(a, "call_updater", false);
                 self.monde.m(i).suiveurs.push((f.clone(), dt));

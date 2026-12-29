@@ -19,6 +19,8 @@ impl Machine {
             if let Some(v) = c.valeur(n) { return Ok(v); }
         }
         if METHODES.contains(&&**n) { return Ok(Valeur::Methode(Rc::new((Valeur::Scene, n.clone())))); }
+        if self.methode_decor(n) { return Ok(Valeur::Methode(Rc::new((Valeur::Scene, n.clone())))); }
+        if let Some(v) = self.attribut_decor(n)? { return Ok(v); }
         match &**n {
             "camera" => Ok(Valeur::Camera),
             "camera_frame" => Ok(Valeur::Objet(CADRE)),
@@ -89,7 +91,7 @@ impl Machine {
                 for i in self.objets(a)? { for j in self.monde.famille(i) { self.monde.m(j).fixe = f; } if f != Fixe::Monde && !self.monde.present(i) { self.monde.entre_en_scene(i); } }
             }
             "interactive_embed" | "setup" | "tear_down" => {}
-            _ => return self.faute(format!("self.{n} n'est pas pris en charge.")),
+            _ => return self.scene_decor(n, a),
         }
         Ok(Valeur::Rien)
     }
@@ -101,7 +103,7 @@ impl Machine {
     }
 
     /// Ajoute un moment à la scène, puis passe à l'état de sa fin.
-    fn joue_plan(&mut self, l: Vec<Rc<Anim>>, attente: Option<f64>) -> Res<()> {
+    pub fn joue_plan(&mut self, l: Vec<Rc<Anim>>, attente: Option<f64>) -> Res<()> {
         self.occupes.clear();
         for x in &l { self.fait_entrer(x); }
         self.suiveurs(None)?;
@@ -138,6 +140,7 @@ impl Machine {
     fn pose_anims(&mut self, anims: &[Preparee], t: f64) -> Res<()> { for p in anims { let d = p.anim.duree; self.joue(p, if d > 0.0 { (t / d).min(1.0) } else { 1.0 })?; } Ok(()) }
     /// État de la scène `t` secondes après le début d'un plan. `cours` garde le dernier pas d'une simulation.
     pub fn image(&mut self, plan: &Plan, t: f64, cours: &mut Option<(u64, Monde)>) -> Res<()> {
+        self.brouillon = false;
         self.occupes = { let mut l = Vec::new(); for p in &plan.anims { p.anim.concernes(&mut l); } l.into_iter().filter(|(i, _)| *i > FOCALE).flat_map(|(i, _)| plan.avant.famille(i)).collect() };
         let libres: Vec<Id> = plan.anims.iter().filter(|p| matches!(p.anim.geste, Geste::Attend | Geste::Rappel(..) | Geste::Chemin(_))).filter_map(|p| p.anim.objet).collect();
         self.occupes.retain(|i| !libres.contains(i));
@@ -152,14 +155,16 @@ impl Machine {
         let (mut k, m) = match cours.take() { Some((k, m)) if k <= but => (k, m), _ => (0, plan.avant.clone()) };
         self.monde = m;
         let n0 = plan.avant.objets.len();
+        let reste = t - but as f64 * PAS;
         while k < but {
             k += 1;
+            self.brouillon = k < but || reste > 1e-9;
             self.pose_anims(&plan.anims, k as f64 * PAS)?;
             self.suiveurs(Some(PAS))?;
             if self.monde.objets.len() > n0 + 8000 { self.monde.nettoie(n0); }
         }
+        self.brouillon = false;
         *cours = Some((k, self.monde.clone()));
-        let reste = t - k as f64 * PAS;
         if reste > 1e-9 { self.pose_anims(&plan.anims, t)?; self.suiveurs(Some(reste))?; }
         Ok(())
     }

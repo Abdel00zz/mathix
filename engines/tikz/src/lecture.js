@@ -100,11 +100,11 @@ class Lecteur {
 }
 
 const TRACES = new Set(['draw', 'fill', 'filldraw', 'path', 'clip', 'shade', 'shadedraw', 'pattern', 'useasboundingbox']);
-const IGNOREES = new Set(['centering', 'message', 'typeout', 'clearpage', 'newpage', 'usetikzlibrary', 'usepgfplotslibrary', 'pgfplotsset', 'small', 'footnotesize', 'normalsize', 'large', 'noindent', 'protect', 'relax', 'leavevmode', 'pgfresetboundingbox', 'hfill', 'quad', 'qquad', 'usepackage', 'documentclass', 'caption', 'label', 'par', 'pgfdeclarelayer', 'pgfsetlayers', 'bigskip', 'medskip', 'smallskip', 'vspace', 'hspace', 'indent', 'usetkzobj', 'usetkztool', 'pagestyle', 'thispagestyle', 'maketitle', 'usepgflibrary', 'usepgfmodule', 'usegdlibrary', 'makeatletter', 'makeatother', 'contourlength', 'contournumber', 'normalfont', 'bfseries', 'mdseries', 'itshape', 'upshape', 'sffamily', 'rmfamily', 'ttfamily', 'tiny', 'scriptsize', 'Large', 'LARGE', 'huge', 'Huge', 'selectfont', 'sisetup', 'hypersetup', 'geometry', 'setmainfont', 'setsansfont', 'raggedright', 'boldmath', 'nopagecolor', 'pagecolor', 'pgfkeyssetvalue', 'breakforeach', 'pgftransformreset', 'ignorespaces', 'unskip', 'null', 'strut', 'newline', 'linebreak', 'break', 'begingroup', 'endgroup', 'bgroup', 'egroup', 'pgfinterruptpicture', 'endpgfinterruptpicture', 'color', 'setstretch', 'phantom', 'input', 'includegraphics', 'graphicspath', 'tdplotresetpolarplotrange', 'pgfmathsetseedglobal']);
+const IGNOREES = new Set(['centering', 'message', 'typeout', 'clearpage', 'newpage', 'usetikzlibrary', 'usepgfplotslibrary', 'pgfplotsset', 'small', 'footnotesize', 'normalsize', 'large', 'noindent', 'protect', 'relax', 'leavevmode', 'pgfresetboundingbox', 'hfill', 'quad', 'qquad', 'usepackage', 'documentclass', 'caption', 'label', 'par', 'pgfdeclarelayer', 'pgfsetlayers', 'bigskip', 'medskip', 'smallskip', 'vspace', 'hspace', 'indent', 'usetkzobj', 'usetkztool', 'pagestyle', 'thispagestyle', 'maketitle', 'usepgflibrary', 'usepgfmodule', 'usegdlibrary', 'makeatletter', 'makeatother', 'contourlength', 'contournumber', 'normalfont', 'bfseries', 'mdseries', 'itshape', 'upshape', 'sffamily', 'rmfamily', 'ttfamily', 'tiny', 'scriptsize', 'Large', 'LARGE', 'huge', 'Huge', 'selectfont', 'sisetup', 'hypersetup', 'geometry', 'setmainfont', 'setsansfont', 'raggedright', 'boldmath', 'nopagecolor', 'pagecolor', 'pgfkeyssetvalue', 'breakforeach', 'pgftransformreset', 'ignorespaces', 'unskip', 'null', 'strut', 'newline', 'linebreak', 'break', 'begingroup', 'endgroup', 'bgroup', 'egroup', 'pgfinterruptpicture', 'endpgfinterruptpicture', 'color', 'setstretch', 'phantom', 'input', 'includegraphics', 'graphicspath', 'tdplotresetpolarplotrange', 'pgfmathsetseedglobal', 'pgfplots@draw@axis']);
 /* une dimension suit la commande, sans accolades */
 const ESPACES = new Set(['hskip', 'vskip', 'kern', 'hsize', 'vsize', 'baselineskip', 'parindent', 'parskip', 'advance', 'fboxsep', 'fboxrule', 'tabcolsep', 'arraystretch']);
 /* ce que ces environnements contiennent ne se dessine pas */
-const MUETS = new Set(['tikzfadingfrompicture', 'comment', 'lstlisting', 'verbatim', 'abstract', 'filecontents', 'filecontents*']);
+const MUETS = new Set(['comment', 'lstlisting', 'verbatim', 'abstract', 'filecontents', 'filecontents*']);
 /* enveloppes d'un document LaTeX : on lit ce qu'elles contiennent */
 const ENVELOPPES = new Set(['tikzpicture', 'center', 'document', 'figure', 'figure*', 'minipage', 'wrapfigure']);
 const REPERES = { axis: '', semilogxaxis: 'xmode=log', semilogyaxis: 'ymode=log', loglogaxis: 'xmode=log,ymode=log', polaraxis: '' };
@@ -217,6 +217,7 @@ function lisBloc(L, fermeture, P) {
       const m = /^(?:\\.|[^\\{;$])[^\\{;$]*/.exec(L.s.slice(L.i)), t = m[0]; L.i += t.length; if (/[^\s\])}\-.,%~]/.test(t)) P.push({ c: 'ignore', n: `texte « ${t.trim().slice(0, 30)} »`, ...(L.principal ? { ou: ligne(L.s, ou) } : {}) }); continue;
     }
     if (c === 'begin') { const d = L.i, n = L.argument().trim(); if (MUETS.has(n)) { const f = L.s.indexOf(`\\end{${n}}`, L.i); if (f < 0) throw new ErreurTikz(`\\end{${n}} manquant`); L.i = f + n.length + 6; continue; } L.i = d; }
+    if (c === 'begin' && /^\s*\{tikzfadingfrompicture\}/.test(L.s.slice(L.i))) { L.argument(); const a = preambule; preambule = false; try { P.push({ c: 'fondu', o: L.option(), corps: bloc(L, 'tikzfadingfrompicture') }); } finally { preambule = a; } continue; }
     if (preambule && !DEFINITIONS.test(c)) { for (L.blancs(); L.c === '*' || L.c === '[' || L.c === '{'; L.blancs()) if (L.c === '*') L.i++; else L.groupe(); continue; }
     if (c === 'tikzmath') { P.push(...tikzmath(L.argument())); continue; }
     if (c === 'end') {
@@ -227,10 +228,11 @@ function lisBloc(L, fermeture, P) {
     }
     if (c === 'begin') {
       const n = L.argument().trim(), o = L.option();
-      if (planche && n === 'tikzpicture') { P.push({ c: 'image', o, corps: bloc(L, n) }); continue; }
+      if (planche && n === 'tikzpicture') { const avant = new Map(table.L); P.push({ c: 'image', o, corps: bloc(L, n) }); for (const [k, m] of avant) { const q = table.L.get(k); if (q !== m && (q.l.length !== m.l.length || q.ouvert !== m.ouvert)) table.L.set(k, m); } continue; } /* une commande refaite dans une image y reste */
       if (ENVELOPPES.has(n)) { if (o && n === 'tikzpicture') P.push({ c: 'reglages', o }); while (n !== 'tikzpicture' && L.blancs().c === '{') L.groupe(); continue; }
       if (n === 'tikzcd') { const f = L.s.indexOf('\\end{tikzcd}', L.i); if (f < 0) throw new ErreurTikz('\\end{tikzcd} manquant'); P.push(...sousProgramme(commutatif(o, L.s.slice(L.i, f)))); L.i = f + 12; continue; }
       if (n === 'scope') { P.push({ c: 'scope', o, corps: bloc(L, 'scope') }); continue; }
+      if (n === 'pgfinterruptboundingbox') { P.push({ c: 'scope', o: '', horsCadre: true, corps: bloc(L, n) }); continue; }
       if (n === 'pgfonlayer') { const calque = L.argument().trim(); P.push({ c: 'scope', o: '', calque, corps: bloc(L, 'pgfonlayer') }); continue; }
       if (Object.hasOwn(REPERES, n)) { P.push({ c: 'repere', o: [REPERES[n], o].filter(Boolean).join(','), polaire: n === 'polaraxis', corps: bloc(L, n) }); continue; }
       if (n === 'groupplot') { const G = []; for (const x of bloc(L, n)) if (x.c === 'suivant') G.push({ c: 'repere', o: x.o, corps: [] }); else if (G.length) G.at(-1).corps.push(x); else P.push(x); P.push({ c: 'reperes', o, l: G }); continue; }
@@ -286,8 +288,10 @@ function lisInstruction(L, c, debut) {
     const n = 'the' + L.argument().trim(); if (c === 'newcounter') L.option();
     return { c: 'calcul', n, g: true, entier: true, v: c === 'newcounter' ? '0' : c === 'setcounter' ? L.argument() : `\\${n}+(${c === 'addtocounter' ? L.argument() : 1})` };
   }
-  if (c === 'pgfmathdeclarefunction') { if (L.blancs().c === '*') L.i++; const n = nu(L.argument()), k = +L.argument(), v = L.argument(), m = /\\pgfmathparse\s*\{/.exec(v), i = m ? m.index + m[0].length - 1 : -1, f = (i < 0 ? v : v.slice(i + 1, groupe(v, i))).replace(/#(\d)/g, (_, j) => `(mt${'abcdefghi'[j - 1]})`); return { c: 'styles', v: `declare function={${n}(${[...'abcdefghi'].slice(0, k).map(z => 'mt' + z).join(',')})=${f};}` }; }
+  if (c === 'pgfmathdeclarefunction') { if (L.blancs().c === '*') L.i++; const n = nu(L.argument()), k = +L.argument(), v = L.argument(), m = /\\pgfmathparse\s*\{/.exec(v); if ((v.match(/\\(?:pgfmath(?:parse|setmacro|truncatemacro)|if[a-z]+|let|[ex]?def)(?![A-Za-z])/g) || []).length > 1) return { c: 'fonction', n, k, v: v.replace(/#(\d)/g, (_, j) => `\\mt${'abcdefghi'[j - 1]} `) }; const i = m ? m.index + m[0].length - 1 : -1, f = (i < 0 ? v : v.slice(i + 1, groupe(v, i))).replace(/#(\d)/g, (_, j) => `(mt${'abcdefghi'[j - 1]})`); return { c: 'styles', v: `declare function={${n}(${[...'abcdefghi'].slice(0, k).map(z => 'mt' + z).join(',')})=${f};}` }; }
   if (c === 'pgfplotsset') { const [a, b] = [[], []]; for (const [k, x] of options(L.argument())) if (/\/\./.test(k)) a.push(`${k}={${x === true ? '' : x}}`); else if (k !== 'compat') b.push(x === true ? k : `${k}={${x}}`); if (b.length) a.push(`every axis/.append style={${b.join(',')}}`); return a.length ? { c: 'styles', v: a.join(',') } : null; }
+  if (c === 'tikzfading') return { c: 'fondu', o: L.option() };
+  if (c === 'pgfdeclarefading') { const n = L.argument(), v = L.argument(); return { c: 'fondu', n, v, corps: /\\pgfuseshading/.test(v) ? null : sousProgramme(v.replace(/\\(?:end)?tikzpicture(?![A-Za-z])(?:\s*\[[^\]]*\])?/g, '')) }; }
   if (c === 'tdplotsetmaincoords') return { c: 'vue', a: L.argument(), b: L.argument() };
   if (c === 'nextgroupplot') return { c: 'suivant', o: L.option() };
   if (c === 'graph') { const s = L.jusquePointVirgule('\\graph'), G = new Lecteur(s), o = G.option(); return { c: 'scope', o: '', corps: sousProgramme(graphe(o, G.argument())) }; }
@@ -302,6 +306,7 @@ function lisInstruction(L, c, debut) {
     const f = L.s.indexOf('\\repeat', L.i), t = L.s.slice(L.i, f), i = Math.max(t.lastIndexOf('\\ifnum'), t.lastIndexOf('\\ifdim')); if (f < 0 || i < 0) throw new ErreurTikz('\\loop attend \\ifnum … \\repeat');
     L.i = f + 7; const q = compare(t.slice(i + 6)); return { c: 'boucle', avant: sousProgramme(t.slice(0, i)), test: q.test, apres: sousProgramme(t.slice(i + 6 + q.fin)) };
   }
+  if (c === 'tikz@scan@one@point') { const m = /^\s*(?:\\[A-Za-z@]+)?\s*/.exec(L.s.slice(L.i)); if (L.s[L.i + m[0].length] === '(') L.i += m[0].length; else L.blancs(); if (L.c === '\\') { const f = L.s.indexOf('\\relax', L.i), t = L.s.slice(L.i, f < 0 ? L.s.length : f).replace(/^\\pgfutil@firstofone/, '').trim(); L.i = f < 0 ? L.s.length : f; return { c: 'scrute', v: t }; } return { c: 'scrute', v: `(${L.groupe()})` }; } /* le point en \pgf@x, \pgf@y */
   if (c === 'pgfmathparse') return { c: 'calcul', n: 'pgfmathresult', v: L.argument() };
   if (c === 'pgfmathsetseed') return { c: 'graine', v: L.argument() };
   if (c === 'definecolor') return { c: 'couleur', n: L.argument().trim(), m: L.argument().trim(), v: L.argument() };
@@ -313,7 +318,7 @@ function lisInstruction(L, c, debut) {
     if (c === 'tikzset') return { c: 'styles', v: L.argument() };
     const n = L.argument().trim(); L.prend('='); return { c: 'styles', v: `${n}/.style={${L.option()}}` };
   }
-  if (c === 'pgfplotsinvokeforeach') { const l = L.argument(), v = L.argument(); return { c: 'pour', v: ['mtelement'], liste: liste(l), evalue: [], avant: [], retient: [], corps: sousProgramme(v.replace(/#1/g, '\\mtelement ')) }; }
+  if (c === 'pgfplotsinvokeforeach') { const l = L.argument(), v = L.argument(); return { c: 'pour', v: ['mtelement'], liste: liste(l), evalue: [], avant: [], retient: [], corps: sousProgramme(v.replace(/#?#1/g, '\\mtelement ')) }; }
   if (c === 'foreachitem') { L.blancs(); const n = L.macro(); L.blancs(); if (L.commande() !== 'in') throw new ErreurTikz('« \\in » attendu dans \\foreachitem'); L.blancs(); const l = L.macro(); L.option(); return { c: 'pour', v: [n], elements: l, compte: n + 'cnt', evalue: [], avant: [], retient: [], corps: L.blancs().c === '{' ? sousProgramme(L.groupe()) : [instruction(L)] }; }
   if (c === 'foreach' || c === 'pgfplotsforeachungrouped') return pour(L, s => sousProgramme(s), () => [instruction(L)]);
   if (SI.test(c) || table.si.has(c)) { const q = siFi(L, c); return { ...q, oui: sousProgramme(q.oui), non: q.non === null ? [] : sousProgramme(q.non) }; }
@@ -378,7 +383,7 @@ function compare(t) {
 /** Test du paquet ifthen : \isodd{…}, \equal{a}{b}, \and, \or, \not. */
 function condition(s, c = 'si') {
   const m = /^\s*\\equal\s*\{([\s\S]*?)\}\s*\{([\s\S]*?)\}\s*$/.exec(s); if (m) return { c, egal: [m[1], m[2]] };
-  const egaux = []; s = s.replace(/\\equal\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (_, a, b) => { egaux.push([a, b]); return ` \\mtegal${'abcdefghij'[egaux.length - 1]} `; }).replace(/\\boolean\s*\{([^{}]*)\}/g, (_, b) => ` \\bool${nomCle(b)} `);
+  const egaux = []; s = s.replace(/\\equal\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (_, a, b) => { egaux.push([a, b]); return ` \\mtegal${'abcdefghij'[egaux.length - 1]} `; }).replace(/\\lengthtest\s*\{([^{}]*)\}/g, ' ($1) ').replace(/\\boolean\s*\{([^{}]*)\}/g, (_, b) => ` \\bool${nomCle(b)} `);
   return { c, egaux, test: s.replace(/\\isodd\s*\{([^{}]*)\}/g, ' isodd($1) ').replace(/\\not(?![A-Za-z])/g, ' ! ').replace(/\\and(?![A-Za-z])|\\AND/g, '§&&§').replace(/\\or(?![A-Za-z])|\\OR/g, '§||§').replace(/\\\(/g, '(').replace(/\\\)/g, ')').split('§').map(x => (x === '&&' || x === '||' ? x : `(${x.replace(/(^|[^<>=!])=(?!=)/g, '$1==')})`)).join('') };
 }
 
@@ -389,7 +394,7 @@ function evalue(s) {
 }
 function boucle(o, E) {
   const lire = n => { const e = o.find(x => x[0] === n); return e && e[1]; }, k = lire('count') && /^\s*\\([A-Za-z@]+)(?:\s+from\s+([\s\S]+))?/.exec(lire('count'));
-  return { compte: k && k[1], depuis: k && k[2], evalue: E.flatMap(x => x.evalue), avant: E.flatMap(x => x.avant), retient: o.filter(x => x[0] === 'remember').flatMap(x => coupe(nu(x[1]).replace(/;\s*$/, ''), ',')).map(x => /^\s*\\([A-Za-z@]+)\s+as\s+\\([A-Za-z@]+)(?:\s*\(initially\s+([\s\S]+)\))?\s*$/.exec(x)).filter(Boolean).map(m => ({ a: m[1], b: m[2], i: m[3] === undefined ? undefined : nu(m[3]) })) };
+  return { compte: k && k[1], depuis: k && k[2], calcule: !!o.find(x => x[0] === 'parse' && x[1] !== 'false'), evalue: E.flatMap(x => x.evalue), avant: E.flatMap(x => x.avant), retient: o.filter(x => x[0] === 'remember').flatMap(x => coupe(nu(x[1]).replace(/;\s*$/, ''), ',')).map(x => /^\s*\\([A-Za-z@]+)\s+as\s+\\([A-Za-z@]+)(?:\s*\(initially\s+([\s\S]+)\))?\s*$/.exec(x)).filter(Boolean).map(m => ({ a: m[1], b: m[2], i: m[3] === undefined ? undefined : nu(m[3]) })) };
 }
 function pour(L, lisBloc, lisUne) {
   const v = [], avant = L.option(); /* les options se lisent avant ou après les variables */
@@ -472,7 +477,7 @@ export function coordonnee(brut) {
 function lisCoordonnee(s) {
   if (/\\if(?:num|odd|dim)(?![A-Za-z])/.test(s)) return { t: 'cond', s };
   if (s[0] === '$') { const f = coupe(s.slice(1), '$')[0]; return { t: 'calc', l: termes(f) }; } /* ce qui suit le second $ ne compte pas */
-  if (s[0] === '(' && groupe(s, 0) === s.length - 1 && coupe(s.slice(1, -1), ',').length > 1) return coordonnee(s.slice(1, -1)); /* at ((0,0)) */
+  if (s[0] === '(' && groupe(s, 0) === s.length - 1) return coordonnee(s.slice(1, -1)); /* at ((0,0)) */
   if (s[0] === '[') { const f = groupe(s, 0); return { t: 'opt', o: s.slice(1, f), c: coordonnee(s.slice(f + 1)) }; }
   let m = /^(axis cs|canvas cs|xyz cs|canvas polar cs|xy polar cs|barycentric cs|axis description cs|rel axis cs|perpendicular cs|xyz spherical cs|xyz cylindrical cs|tpp cs)\s*:\s*([\s\S]*)$/.exec(s);
   if (m) {
@@ -481,7 +486,7 @@ function lisCoordonnee(s) {
     if (m[1].includes('polar')) { const o = Object.fromEntries(coupe(m[2], ',').map(x => x.split('=').map(y => y.trim()))); return { t: 'pol', a: o.angle || '0', r: o.radius || '1' }; }
     if (/=/.test(m[2])) { const o = Object.fromEntries(coupe(m[2], ',').map(x => x.split('=').map(y => nu(y)))); return { t: 'xy', x: o.x || '0', y: o.y || '0', z: o.z || null }; }
     if (m[1].includes('axis') && m[1] !== 'axis cs') { const q = coupe(m[2], ','); return { t: 'relaxe', x: nu(q[0]), y: nu(q[1]) }; }
-    return coordonnee(m[2]);
+    return coordonnee(nu(m[2]));
   }
   if (/\|-|-\|/.test(s) && (m = /^([\s\S]+?)\s*(\|-|-\|)\s*([\s\S]+)$/.exec(s))) return { t: 'perp', s: m[2], a: coordonnee(sansPar(m[1])), b: coordonnee(sansPar(m[3])) };
   const v = coupe(s, ',');
@@ -493,7 +498,7 @@ function lisCoordonnee(s) {
   if ((m = /^intersection of\s+([\s\S]+?)--([\s\S]+?)\s+and\s+([\s\S]+?)--([\s\S]+)$/.exec(s))) return { t: 'inter', l: m.slice(1).map(x => coordonnee(sansPar(x.trim()))) };
   return { t: 'nom', n: s };
 }
-const CAPS = { up: '90', down: '-90', left: '180', right: '0', north: '90', south: '-90', west: '180', east: '0', 'north east': '45', 'north west': '135', 'south west': '-135', 'south east': '-45' };
+export const CAPS = { up: '90', down: '-90', left: '180', right: '0', north: '90', south: '-90', west: '180', east: '0', 'north east': '45', 'north west': '135', 'south west': '-135', 'south east': '-45' };
 const sansPar = s => { s = s.trim(); if (s[0] === '{') return nu(s); return s[0] === '(' && groupe(s, 0) === s.length - 1 ? s.slice(1, -1) : s; };
 
 /* calc : 2*(A) + ($(B)!.5!(C)$) - (1,2) … */
@@ -603,6 +608,7 @@ function operations(L) {
     if (c === '\\') {
       const m = L.macro();
       if (m === 'foreach') { R.push({ op: 'pour', ...pour(L, s => chemin(s), () => { throw new ErreurTikz('Accolades attendues après \\foreach dans un chemin'); }) }); continue; }
+      if (m === 'pgfextra') { R.push({ op: 'code', corps: sousProgramme(L.argument()) }); continue; }
       if (SI.test(m) || table.si.has(m)) { const s = siFi(L, m); R.push({ ...s, op: 'si', oui: chemin(s.oui), non: s.non === null ? [] : chemin(s.non) }); continue; }
       const q = table.L.get(m); R.push({ op: 'macro', n: m, a: q && q.l.length ? arguments_(L, q, m) : null }); continue;
     }
@@ -630,8 +636,8 @@ function operations(L) {
       const q = L.i + L.s.slice(L.i).search(/\sin\s/), d = L.s.slice(L.i, q);
       if (q < L.i) throw new ErreurTikz('« in » attendu après let');
       /* \p1 → \letpb : les chiffres ne font pas partie d'un nom de macro */
-      const ren = s => s.replace(/\\([pxyn])(\d)/g, (_, a, b) => '\\let' + a + 'abcdefghij'[+b]);
-      const def = coupe(d, ',').map(x => x.trim()).filter(Boolean).map(x => { const e = x.indexOf('='); return { n: ren(x.slice(0, e).trim()).slice(1), v: nu(ren(x.slice(e + 1))), pt: /^\\p/.test(x) }; });
+      const ren = s => s.replace(/\\([pxyn])(\d)/g, (_, a, b) => '\\let' + a + 'abcdefghij'[+b]).replace(/\\([pxyn])\s*\{([^{}]+)\}/g, (_, a, b) => `\\let${a}z${[...b].map(z => String.fromCharCode(97 + (z.charCodeAt(0) >> 4), 97 + (z.charCodeAt(0) & 15))).join('')} `); /* \p{nom} aussi */
+      const def = coupe(d, ',').map(x => x.trim()).filter(Boolean).map(x => { const e = x.indexOf('='); return { n: ren(x.slice(0, e).trim()).slice(1), v: /^\\p/.test(x) ? nu(ren(x.slice(e + 1))) : nu(ren(x.slice(e + 1)).replace(/\\letp([a-z]+)/g, '\\letx$1,\\lety$1')), pt: /^\\p/.test(x) }; });
       def.forEach(x => { if (x.pt) x.c = coordonnee(sansPar(x.v)); });
       const reste = new Lecteur(ren(L.s.slice(q + 4))); L.i = L.s.length;
       R.push({ op: 'soit', def }, ...operations(reste)); continue;
@@ -647,7 +653,7 @@ function operations(L) {
 function trace(L) {
   const o = L.option();
   if (L.mot('coordinates')) { L.blancs(); return { op: 'plot', o, l: listeCoord(L.argument()) }; }
-  if (L.mot('function')) return { op: 'plot', o: o + ',variable=\\mtx', c: coordonnee(`\\mtx,{${gnuplot(L.argument())}}`) };
+  if (L.mot('function')) { const f = L.argument(); if (/\bsplot\b/.test(f)) return { op: 'plot', o, niveaux: f }; return { op: 'plot', o: o + ',variable=\\mtx', c: coordonnee(`\\mtx,{${gnuplot(f)}}`) }; }
   L.blancs();
   return { op: 'plot', o, c: coordonnee(L.groupe()) };
 }

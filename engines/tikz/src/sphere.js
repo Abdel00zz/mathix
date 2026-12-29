@@ -87,7 +87,8 @@ function coupeSphere(s, r, [normal, constante]) {
   const norme = Math.hypot(...normal);
   if (!(norme > 0) || !Number.isFinite(norme + constante)) throw new ErreurTikz('Coupe de sphère : plan invalide.');
   const n = unite(normal);
-  const h = constante / norme - pdt(n, s.o);
+  // Soustraire avant de normaliser préserve le contact des plans translatés.
+  const h = (constante - pdt(normal, s.o)) / norme;
   const pied = add(s.o, n, h);
   const nom = s.O['nom coupe'], point = s.O['point coupe'];
   if (typeof s.O['nom pied'] === 'string') s.nomme(s.O['nom pied'].trim(), pied);

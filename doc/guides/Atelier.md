@@ -1,6 +1,6 @@
 # Atelier : figures animées, formules et schémas
 
-Ce guide accompagne **TikZ‑Dyna 3.8**. Il mène d’une question de cours à une figure animée lisible sur téléphone. Pour démarrer avec une projection commentée, voir la [partie 7](#7-rendre-une-figure-vivante). Pour tourner autour d’un solide, voir la [partie 10](#10-espace).
+Ce guide accompagne **TikZ‑Dyna 3.11**. Il présente les figures fixes pour les fiches et les animations pour la classe. Pour démarrer avec une projection commentée, voir la [partie 7](#7-rendre-une-figure-vivante). Pour tourner autour d’un solide, voir la [partie 10](#10-espace).
 
 **D'abord, dire quel type de figure on veut.** Trois mots suffisent, les mêmes partout :
 
@@ -697,6 +697,49 @@ Donnez un nom à une surface (`nom=S`) pour y tracer ensuite. Ce qui passe derri
 Les autres commandes (`\geodesique`, `\lignesniveau`, `\courbenappe`, `\frenet`…) sont dans la
 [référence du moteur](../../engines/tikz/README.md#surfaces-et-courbes). La galerie de l'atelier en donne des exemples
 dans « Plusieurs variables » et « Géométrie différentielle ».
+
+### Une sphère et un plan sur papier
+
+Dans **Galerie · Espace**, choisissez **Plan extérieur**, **Plan tangent**,
+**Plan sécant** ou **Plan passant par le centre**. Le rayon vaut 2 dans les
+quatre dessins. Le plan a pour équation `z = d`. Pour une classe, masquez
+d’abord les résultats et faites prévoir la forme de l'intersection avant
+de comparer la distance au rayon.
+
+```tikz
+%! description {Le plan coupe la sphère suivant un cercle de centre H.}
+%! vue -3.3:3.3 -2.25:2.55
+\begin{scope}[3d view={25}{21}]
+\solide[rayon=2,sommets=O,fill=blue!7,draw=black,paralleles=0,
+  coupe={(0,0,1):1.2},nom pied=H,point coupe=M,angle coupe=-10,
+  style coupe={draw=orange,fill=orange!16,line width=1pt}]{sphere}
+\end{scope}
+\draw[blue,thick] (O) -- (H);
+\draw[orange,thick] (H) -- (M);
+\draw[dashed] (O) -- (M);
+\fill (O) circle (1.6pt) node[below left] {$\Omega$};
+\fill (H) circle (1.6pt) node[above left] {$H$};
+\fill (M) circle (1.6pt) node[right] {$M$};
+```
+
+Ici, `H` est le projeté orthogonal de Ω sur le plan et `M` appartient au cercle.
+Dans le triangle rectangle en H, le théorème de Pythagore donne
+`HM = √(2² − 1,2²) = 1,6`. Si vous changez la distance, adaptez aussi la
+construction. À la tangence, H et M coïncident. Au-delà de 2, seul H existe.
+
+### Huit autres modèles de figures fixes
+
+| Galerie | Premier dessin | Second dessin |
+|---|---|---|
+| Groupes de Galois | Trois racines de X³ − 2 | Corps fixes et sous-groupes |
+| Groupes quotients | Classes sur un cadran | Diagonales du réseau entier |
+| Plusieurs variables | Deux coupes de la selle | Niveaux de la même fonction |
+| Géométrie différentielle | Cercle osculateur | Triangle sphérique à trois angles droits |
+
+Pour aligner des centres de tailles différentes, activez `on grid` avec
+`node distance=1cm and 2cm`. La première distance est verticale et la seconde
+horizontale. Avec une seule distance, elle est mesurée suivant la direction
+du déplacement, y compris en diagonale.
 
 ### Guider le regard avec la caméra
 

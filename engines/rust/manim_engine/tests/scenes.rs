@@ -150,3 +150,45 @@ fn un_aller_retour_revient_a_son_depart() {
     assert_eq!(film("        self.play(LaggedStart(c.animate(rate_func=there_and_back).shift(UP), c.animate.shift(0 * UP)))\n"), seul);
     assert_ne!(film("        self.play(c.animate.scale(2))\n"), seul);
 }
+
+/// L'écran d'une loupe redessine la scène, découpée à ses bords ; chaque découpe ouverte est refermée.
+#[test]
+fn la_loupe_agrandit_la_scene_sans_deborder() {
+    let mut f = Film::ouvre(include_str!("../essais/loupe.py"), Theme::Clair).unwrap();
+    assert!(f.avis().is_empty(), "{:?}", f.avis());
+    let bornes = |l: &[f32]| { let (mut i, mut ouvertes, mut n) = (0, 0i32, 0); while i < l.len() { if l[i] == -1.0 { ouvertes += 1; n += 1; } if l[i] == -2.0 { ouvertes -= 1; } assert!((0..=1).contains(&ouvertes)); i += 11 + l[i + 10] as usize; } (ouvertes, n) };
+    assert_eq!(bornes(&f.pose(0.5, 800.0).unwrap().flux), (0, 0));
+    let l = f.pose(3.0, 800.0).unwrap();
+    assert_eq!(bornes(&l.flux), (0, 1));
+    // Le décor recopié d'une image à l'autre s'arrête toujours avant une découpe.
+    f.pose(3.0, 800.0).unwrap();
+    assert!(f.image.fige < f.image.flux.len() && f.image.flux[f.image.fige] == -1.0);
+    let x = svg(&f.image);
+    assert_eq!((x.matches("<clipPath").count(), x.matches("<g ").count(), x.matches("</g>").count()), (1, 1, 1), "{x}");
+}
+
+/// Un point suit la rotation d'un champ : sa distance au centre ne change pas, et l'angle est celui du temps passé.
+#[test]
+fn un_objet_suit_exactement_le_champ() {
+    let s = "from manim import *\nclass S(Scene):\n    def construct(self):\n        p = Dot(2 * RIGHT, radius=0.01)\n        self.play(PhaseFlow(lambda q: np.array([-q[1], q[0], 0]), p, virtual_time=PI / 2), run_time=1)\n        x = p.get_center()\n        print(f'{x[0]:.4f} {x[1]:.4f}')\n        champ = VectorField(lambda q: np.array([-q[1], q[0], 0]))\n        p.move_to(2 * RIGHT)\n        champ.nudge(p, dt=PI, substeps=40)\n        x = p.get_center()\n        print(f'{x[0]:.4f} {x[1]:.4f}')\n";
+    let f = Film::ouvre(s, Theme::Clair).unwrap();
+    let l: Vec<&str> = f.avis().iter().map(|x| x.1.as_str()).collect();
+    assert!(l.len() == 2 && ["print : 0.0000 2.0000", "print : -0.0000 2.0000"].contains(&l[0]) && ["print : -2.0000 0.0000", "print : -2.0000 -0.0000"].contains(&l[1]), "{l:?}");
+}
+
+/// Axe logarithmique : la valeur lue et la place se répondent.
+#[test]
+fn un_axe_logarithmique_place_les_puissances_a_egale_distance() {
+    let s = "from manim import *\nclass S(Scene):\n    def construct(self):\n        ax = Axes(x_range=[0, 4], y_range=[-2, 6], y_axis_config={'scaling': LogBase(10)})\n        l = [ax.c2p(1, 10**k)[1] for k in range(-2, 7)]\n        d = [l[i + 1] - l[i] for i in range(8)]\n        x = ax.p2c(ax.c2p(3, 250))\n        print(f'{max(d) - min(d):.6f} {x[0]:.4f} {x[1]:.3f}')\n        self.add(ax)\n        self.wait()\n";
+    let f = Film::ouvre(s, Theme::Clair).unwrap();
+    assert_eq!(f.avis()[0].1, "print : 0.000000 3.0000 250.000");
+}
+
+/// Ce que le moteur ne lit pas est dit en clair, jamais dessiné de travers.
+#[test]
+fn les_fichiers_sont_refuses_avec_une_phrase_utile() {
+    for (c, mot) in [("SVGMobject('logo.svg')", "aucun fichier"), ("ImageMobject('photo.png')", "aucun fichier"), ("Code(file_name='a.py')", "texte du programme"), ("StreamLines(lambda p: 0 * p)", "nul partout"), ("ChangeSpeed(Create(Dot()), {2: 1})", "entre 0 et 1")] {
+        let e = Film::ouvre(&format!("from manim import *\nclass S(Scene):\n    def construct(self):\n        {c}\n"), Theme::Clair).err().unwrap_or_else(|| panic!("{c} accepté"));
+        assert!(e.ligne == 4 && e.message.contains(mot), "{c} : {e}");
+    }
+}

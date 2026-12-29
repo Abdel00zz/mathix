@@ -207,7 +207,7 @@ export async function ouvreAtelier(o) {
         const grand = document.createElement('div');
         grand.className = 'atl-grand';
         mini.replaceChildren(grand);
-        const f = new MT.Figure(grand, { code, theme: 'clair', couleurs: MT.CLAIR, commandes: false, variables: Object.fromEntries(commentaires(code).trou.map((t) => [t.n, 0]).concat(Object.entries(valeursEtape(commentaires(code).etape.at(-1))))), police: 15, hauteurMax: 170, pauseHorsEcran: false });
+        const f = new MT.Figure(grand, { code, theme: 'clair', couleurs: MT.CLAIR, fixe: true, variables: Object.fromEntries(commentaires(code).trou.map((t) => [t.n, 0]).concat(Object.entries(valeursEtape(commentaires(code).etape.at(-1))))), police: 15, hauteurMax: 170 });
         await new Promise((ok) => setTimeout(ok, 30));
         const dessin = grand.querySelector('.mt-figure')?.cloneNode(true);
         const rate = !f.message.hidden;

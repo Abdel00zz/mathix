@@ -5,7 +5,7 @@ import { possede, EPAISSEURS, TIRETS, POSITIONS, SUR, FORMES, MUETTES, TRACES, S
 import { Chemin } from './chemin.js';
 import { borne01 } from './animation.js';
 import { compile, porteUnite, ErreurTikz } from './expression.js';
-import { chemin, options, coupe, nu, groupe, coordonnee, nomCle } from './lecture.js';
+import { chemin, options, coupe, nu, groupe, coordonnee, nomCle, suite, CAPS } from './lecture.js';
 import { arguments_, developpe, motif, simple } from './macros.js';
 import { SYMBOLES, regleCircuit } from './circuits.js';
 
@@ -46,7 +46,8 @@ export class Styles {
       if (m[2] === 'pic') { this.ecrisVar(env, nom + '§pic', x); this.ecrisVar(env, nom + '§pic§m', undefined); continue; }
       /* .code : seuls les réglages qu'il transmet concernent le dessin */
       const v = quoi === 'code' ? [...corps.matchAll(/\\(?:pgfkeysalso|tikzset|pgfkeys)\s*\{/g)].map(q => { const d = q.index + q[0].length - 1; return corps.slice(d + 1, groupe(corps, d)); }).join(',') : corps, avant = env.lire(nom) || '';
-      if (quoi === 'code' && !v && corps.trim()) { this.ignores.add(k); continue; }
+      if (quoi === 'code') this.ecrisVar(env, '§code' + nom, !v && corps.trim() ? { corps, M } : undefined); /* un .code qui dessine s'exécute là où la clé est posée */
+      if (quoi === 'code' && !v && corps.trim()) continue;
       this.ecrisVar(env, nom, m[3][0] === 'a' && avant ? `${avant},${v}` : m[3][0] === 'p' && avant ? `${v},${avant}` : v);
       if (M || env.lire(nom + '§m')) this.ecrisVar(env, nom + '§m', M || undefined);
     }
@@ -88,6 +89,7 @@ export class Styles {
     if (k.startsWith('/tikz/')) k = k.slice(6);
     const st = env.lire('/' + k);
     if (typeof st === 'string' && st.startsWith('§si ')) { this.ecrisVar(env, st.slice(4), x === true || String(x).trim() === 'true' ? 1 : 0); return; }
+    const cd = env.lire('§code/' + k); if (cd) { const v = x === true ? env.lire('/' + k + '§d') || '' : x, t = suite(this.rempli(cd.corps, cd.M, String(v), k)), q = this.isole(() => this.bloc(t, { ...r, n: {} }, env)); if (this.enTete) this.enTete.push(q); return; }
     if (st !== undefined) { const v = x === true ? env.lire('/' + k + '§d') || '' : x; this.pose_(this.rempli(st, env.lire('/' + k + '§m'), String(v), k), r, env, noeud, prof + 1); return; }
     if (x === true) {
       if (k === 'tdplot_screen_coords') { r.x = [1, 0]; r.y = [0, 1]; r.z = [0, 0]; r.m = ID; return; }
@@ -101,7 +103,7 @@ export class Styles {
       const c = this.couleur(k, env);
       if (c) { if (s.trait && s.trait !== 'none') s.trait = c; if (s.fond) s.fond = c; s.col = c; s.txt = c; return; }
     }
-    if (possede(POSITIONS, k)) { n.pos = k; n.anc = null; n.de = null; if (x === true) n.dist = 0; else { const m = /^([\s\S]*?)\s*of\s+([\s\S]+)$/.exec(x); if (m) { n.de = this.subst(m[2].replace(/^\(|\)$/g, ''), env).trim(); const q = m[1].trim().split(/\s+and\s+/); n.dist = q[0] ? this.lpx(q[0], env) : (r.nd ?? this.k); n.dist2 = q[1] ? this.lpx(q[1], env) : null; } else n.dist = this.lpx(x, env); } return; }
+    if (possede(POSITIONS, k)) { n.pos = k; n.anc = null; n.de = null; if (x === true) n.dist = 0; else { const m = /^([\s\S]*?)\s*of\s+([\s\S]+)$/.exec(x); if (m) { n.de = this.subst(m[2].replace(/^\(|\)$/g, ''), env).trim(); const q = m[1].trim().split(/\s+and\s+/); n.dist = q[0] ? this.lpx(q[0], env) : (r.nd ?? this.k); n.dist2 = q[1] ? this.lpx(q[1], env) : q[0] ? null : r.ndX; } else { const q = x.split(/\s+and\s+/); n.dist = this.lpx(q[0], env); n.dist2 = q[1] ? this.lpx(q[1], env) : null; } } return; }
     if (FORMES.has(k) && x === true) { n.forme = k; return; }
     if (noeud && (x === true ? possede(SYMBOLES, k) : k === 'shape' && possede(SYMBOLES, x) && !FORMES.has(x))) { n.symbole = x === true ? k : x; return; }
     if (/^(?:american|european|cute|RP|EF|straight)/.test(k) && (regleCircuit(this, env, k, x) || /(?:voltage|current)s?$/.test(k))) return;
@@ -140,7 +142,7 @@ export class Styles {
       case 'initial': case 'initial above': case 'initial below': case 'initial left': case 'initial right': n.initial = k.slice(8) || (x === true ? 'left' : x); return;
       case 'initial text': n.initTexte = x === true ? '' : x; return;
       case 'initial where': case 'initial distance': if (k === 'initial where') n.initial = x; return;
-      case 'drop shadow': case 'circular drop shadow': case 'blur shadow': case 'copy shadow': case 'general shadow': n.ombre = x; return;
+      case 'drop shadow': case 'circular drop shadow': case 'blur shadow': case 'copy shadow': case 'general shadow': n.ombre = (k[0] === 'b' ? 'flou,' : '') + (x === true ? '' : x); return;
       case 'rectangle callout': case 'ellipse callout': case 'cloud callout': n.forme = k[0] === 'r' ? 'rectangle' : 'ellipse'; n.bulle = n.bulle || { r: [1, 0.6] }; return;
       case 'callout absolute pointer': n.bulle = { a: this.coord(coordonnee(nu(x).replace(/^\(|\)$/g, '')), { ...r, n: {} }, env).p }; return;
       case 'callout relative pointer': n.bulle = { r: this.coord(coordonnee(nu(x).replace(/^\(|\)$/g, '')), { ...r, m: ID, n: {} }, env).p }; return;
@@ -175,6 +177,12 @@ export class Styles {
       case 'ball color': { const b = this.subst(x, env), m = b.split('!'), c = m.length % 2 ? b : b + '!white', plein = m.length < 2 || +m[1] >= 50; s.g1 = this.pal.couleur(this.pal.theme === 'sombre' ? c + (plein ? '!60!black' : '!88!black') : c + '!25'); s.gm = this.pal.couleur(c); s.g2 = this.pal.couleur(this.pal.theme === 'sombre' ? c + '!55!white' : c + '!60!black') || s.gm; s.gd = 'b!'; return; }
       case 'shading': { if (x === 'ball') { this.option('ball color', 'blue', r, env, noeud, prof); return; } const q = env.lire('§nuance ' + x); if (q && q.l.length) { const a = q.l[0][0], b = q.l.at(-1)[0] - a || 1, T = q.l.map(([t, c]) => [(t - a) / b, this.couleur(c, env) || this.pal.couleur('gray')]); s.gs = q.genre === 'v' ? T.map(([t, c]) => [1 - t, c]).reverse() : T; s.gd = q.genre === 'h' ? 'l' : q.genre === 'v' ? 't' : 'i'; s.g1 = s.gs[0][1]; s.g2 = s.gs.at(-1)[1]; } return; }
       case 'shading angle': s.ga = V(); return;
+      /* bibliothèque fadings (voir fondus.js) */
+      case 'path fading': s.fad = x === 'none' ? null : { ...s.fad, nom: x === true ? s.fad?.nom : this.subst(x, env).trim() }; return;
+      case 'scope fading': r.fads = x === 'none' ? null : { ...s.fad, nom: this.subst(x, env).trim() }; return;
+      case 'fit fading': s.fad = { ...s.fad, libre: x === 'false' }; if (r.fads) r.fads = { ...r.fads, libre: x === 'false' }; return;
+      case 'fading angle': case 'fading transform': { const m = this.applique(k === 'fading angle' ? `rotate=${x}` : x, { ...r, m: ID, x: [1, 0], y: [0, 1], n: {} }, env).m; s.fad = { ...s.fad, m }; if (r.fads) r.fads = { ...r.fads, m }; return; }
+      case 'transform canvas': if (!noeud) this.pose_(x, r, env, noeud, prof + 1); return;
       case 'double': s.dbl = { c: x === true ? this.pal.couleur('white') : this.couleur(x, env), d: s.dbl ? s.dbl.d : 0.6 }; return;
       case 'double distance': s.dbl = { c: s.dbl ? s.dbl.c : this.pal.couleur('white'), d: this.lon(x, env, PT) / PT }; return;
       case 'even odd rule': s.er = 1; return;
@@ -215,6 +223,17 @@ export class Styles {
       case 'pos': n.t = V(); return;
       case 'sloped': n.inc = true; return;
       case 'shape': n.forme = x; return;
+      case 'aspect': n.aspect = V(); return;
+      case 'shape border rotate': n.rotForme = V(); return;
+      case 'isosceles triangle apex angle': n.sommet = V(); return;
+      case 'trapezium left angle': n.gauche = V(); return;
+      case 'trapezium right angle': n.droite = V(); return;
+      case 'trapezium stretches': n.etire = x !== 'false'; return;
+      case 'cloud puffs': n.ondes = V(); return;
+      case 'cloud puff arc': n.arcNuage = V(); return;
+      case 'cylinder uses custom fill': n.cylPerso = x !== 'false'; return;
+      case 'cylinder body fill': n.cylCorps = this.couleur(x, env); return;
+      case 'cylinder end fill': n.cylBase = this.couleur(x, env); return;
       case 'regular polygon sides': case 'star points': n.cotes = V(); return;
       case 'inner sep': n.sx = n.sy = this.lpx(x, env); return;
       case 'inner xsep': n.sx = this.lpx(x, env); return;
@@ -232,7 +251,16 @@ export class Styles {
       case 'at': n.at = x; return;
       case 'name': n.nom = this.subst(x, env); return;
       case 'alias': n.alias = this.subst(x, env); return;
-      case 'node distance': r.nd = this.lpx(x.split(/\s+and\s+/)[0], env); return;
+      case 'on grid': r.surGrille = x !== 'false'; return;
+      case 'node distance': {
+        const [y, x2] = x.split(/\s+and\s+/);
+        r.nd = this.lpx(y, env);
+        r.ndX = x2 ? this.lpx(x2, env) : null;
+        return;
+      }
+      case 'growth parent anchor': r.origineArbre = x; return;
+      case 'parent anchor': r.ancreParent = x; return;
+      case 'child anchor': r.ancreEnfant = x; return;
       case 'node contents': n.contenu = x; return;
       case 'circle through': n.par = x; n.forme = 'circle'; return;
       case 'nodes': r.nds = x; return;
@@ -265,8 +293,21 @@ export class Styles {
       case 'end angle': n.a1 = V(); return;
       case 'delta angle': n.da = V(); return;
       /* décorations */
+      case 'snake': n.deco = { ...n.deco, type: x === true ? 'snake' : x }; n.decorer = x !== 'none'; return; /* l'ancienne bibliothèque snakes */
+      case 'segment amplitude': case 'segment length': case 'segment aspect': n.deco = { ...n.deco, [k === 'segment length' ? k : k.slice(8)]: x }; return;
+      case 'line before snake': case 'line after snake': n.deco = { ...n.deco, [k === 'line before snake' ? 'pre length' : 'post length']: x }; return;
+      case 'to path': n.trajet = x; return;
+      case 'insert path': n.insere = [...(n.insere || []), x]; return;
+      case 'distance': n.ecart = this.lon(x, env, PT); return;
+      case 'star point ratio': n.etoile = { q: V() }; return;
+      case 'star point height': n.etoile = { h: this.lpx(x, env) }; return;
+      case 'execute at begin node': n.avant = x === true ? '' : x.replace(/\\strut(?![A-Za-z])/g, ''); return;
+      case 'execute at end node': n.apres = x === true ? '' : x.replace(/\\strut(?![A-Za-z])/g, ''); return;
+      case 'pic text options': n.libo2 = x; return;
+      case 'pic actions': { const a = env.lire('§actions'); if (a) this.pose_(a, r, env, noeud, prof + 1); return; }
+      case 'shadow opacity': case 'shadow xshift': case 'shadow yshift': case 'shadow scale': case 'shadow blur steps': case 'shadow blur radius': n.ombre = `${n.ombre === undefined || n.ombre === true ? '' : n.ombre + ','}${k}={${x}}`; return;
       case 'decorate': n.deco = n.deco || {}; n.decorer = true; return;
-      case 'decoration': { n.deco = { ...(n.deco || {}) }; for (const [a, b] of options(x)) { if (a === 'mark') (n.deco.marques = (n.deco.marques || []).slice()).push(b); else if (b === true && a === 'text along path') n.deco.type = 'texte'; else if (b === true && !['mirror', 'raise'].includes(a)) n.deco.type = a; else n.deco[a] = b; } return; }
+      case 'decoration': { n.deco = { ...(n.deco || {}) }; for (const [a, b] of options(x)) { if (a === 'mark') (n.deco.marques = (n.deco.marques || []).slice()).push(b); else if (b === true && a === 'text along path') n.deco.type = 'texte'; else if (b === true && !['mirror', 'raise'].includes(a)) n.deco.type = a === 'complete sines' ? 'snake' : a; else n.deco[a] = b; } return; }
       case 'postaction': (n.post = (n.post || []).slice()).push(x); return;
       case 'preaction': (n.pre = (n.pre || []).slice()).push(x); return;
       /* angles */
@@ -275,7 +316,7 @@ export class Styles {
       /* arbres */
       case 'level distance': r.ld = this.lon(x, env, PT); return;
       case 'sibling distance': r.sd = this.lon(x, env, PT); return;
-      case 'grow': case "grow'": r.dir = { down: -90, up: 90, left: 180, right: 0, south: -90, north: 90, east: 0, west: 180 }[x] ?? this.num(x, env); r.dirInv = k !== 'grow'; return;
+      case 'grow': case "grow'": r.dir = possede(CAPS, x) ? +CAPS[x] : this.num(x, env); r.dirInv = k !== 'grow'; return;
       /* intersections */
       case 'name path': case 'name path global': n.np = this.subst(x, env); return;
       case 'name intersections': this.intersections(x, env); return;

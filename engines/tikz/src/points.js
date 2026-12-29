@@ -39,7 +39,16 @@ export class Points {
     s = s.trim();
     let q = this.lisPoint(s);
     if (q) return { p: q.p, q: q.b ? q : null };
-    const i = s.lastIndexOf('.');
+    const g = /^([^{}]*)\.\s*\{([\s\S]*)\}$/.exec(s); if (g) s = `${g[1]}.${g[2]}`;
+    let i = g ? g[1].length : s.lastIndexOf('.');
+    if (/\.\s*-?\d*\.\d+$/.test(s)) { const j = s.lastIndexOf('.', i - 1); if (!this.lisPoint(s.slice(0, i).trim())) i = j; } /* (N1-1.17.65) : l'angle a sa virgule */
+    if (s === 'current page' || s.startsWith('current page.')) {
+      const a = s === 'current page' ? 'center' : s.slice(13).trim();
+      if (possede(ANCRES, a)) {
+        const [x, y] = ANCRES[a];
+        return { p: [(1 + x) * this.num('\\paperwidth', env) / 2, (1 + y) * this.num('\\paperheight', env) / 2] };
+      }
+    }
     if (i > 0) {
       const n = s.slice(0, i).trim(), a = s.slice(i + 1).trim();
       if (n === 'current bounding box') { const b = this.derniereBoite, u = ANCRES[a] || [0, 0]; return { p: [((b[0] + b[2]) / 2 + (u[0] * (b[2] - b[0])) / 2) / this.k, -((b[1] + b[3]) / 2 - (u[1] * (b[3] - b[1])) / 2) / this.k] }; }
@@ -108,7 +117,7 @@ export class Points {
     const R = [];
     A.l.forEach(a => { for (let i = 1; i < a.length; i++) { const p = a[i - 1], q = a[i], x0 = Math.min(p[0], q[0]) - 1e-9, x1 = Math.max(p[0], q[0]) + 1e-9, y0 = Math.min(p[1], q[1]) - 1e-9, y1 = Math.max(p[1], q[1]) + 1e-9; B.l.forEach(b => { for (let j = 1; j < b.length; j++) { const r = b[j - 1], s = b[j]; if ((r[0] < x0 && s[0] < x0) || (r[0] > x1 && s[0] > x1) || (r[1] < y0 && s[1] < y0) || (r[1] > y1 && s[1] > y1)) continue; const z = segments(p, q, r, s); if (z && !R.some(w => dist(w, z) < 1e-3)) R.push(z); } }); } });
     this.compte(A.l.length * B.l.length);
-    const noms = o.by ? coupe(nu(o.by), ',').map(x => x.trim().replace(/^\[[^\]]*\]/, '')).filter(x => x && x !== '...') : [], base = o.name || 'intersection';
+    const noms = o.by ? coupe(this.subst(nu(o.by), env), ',').map(x => x.trim().replace(/^\[[^\]]*\]/, '')).filter(x => x && x !== '...') : [], base = o.name ? this.subst(o.name, env).trim() : 'intersection';
     R.forEach((p, i) => { this.ecrisPoint(`${base}-${i + 1}`, { p, b: null }); if (noms[i]) this.ecrisPoint(noms[i], { p, b: null }); });
     noms.slice(R.length).forEach(n => this.ecrisPoint(n, undefined));
     if (o.total) this.ecrisVar(env, o.total.replace('\\', '').trim(), R.length);

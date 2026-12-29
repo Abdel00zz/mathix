@@ -1,3 +1,6 @@
+import { ALGEBRE } from './exemples-algebre.js';
+import { ANALYSE } from './exemples-analyse.js';
+import { DIFFERENTIELLE } from './exemples-differentielle.js';
 import { SECTIONS } from './exemples-espace.js';
 import { AVANCES } from './exemples-avances.js';
 import { LOGO } from './exemples-logo.js';
@@ -461,6 +464,9 @@ export const EXEMPLES = [
 \draw[->,thick] (0,0,0) -- (0,0,2.2) node[above] {$z$};
 \end{scope}` },
 ...SECTIONS,
+...ALGEBRE,
+...ANALYSE,
+...DIFFERENTIELLE,
 ...AVANCES,
 ...LATEX,
 ...LOGO,

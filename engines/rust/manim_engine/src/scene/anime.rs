@@ -34,7 +34,14 @@ pub enum Geste {
     Secoue { echelle: f64, angle: f64, fois: f64 },
     Onde { pousse: P3, largeur: f64, x0: f64, x1: f64 },
     Clignote(f64),
-    Homotopie(Valeur),
+    /// Homotopie ; `true` : seuls les sommets la suivent, puis le tracé est lissé.
+    Homotopie(Valeur, bool),
+    /// PhaseFlow : chaque point est porté par un champ pendant cette durée.
+    Flot(Valeur, f64),
+    /// TransformAnimations : d'une animation à une autre, toutes deux en train de se jouer.
+    Passe(Rc<Anim>, Rc<Anim>),
+    /// Places occupées l'une après l'autre : un curseur suit les lettres.
+    Places(Rc<Vec<P3>>),
     /// UpdateFromAlphaFunc, UpdateFromFunc : la fonction reçoit l'objet, et la part du temps si `true`.
     Rappel(Valeur, bool),
     Compte(f64),
@@ -67,6 +74,9 @@ enum Etat {
     /// Tracés, avec le rang de l'élément auquel ils appartiennent, et le nombre d'éléments.
     Paliers(Vec<(Id, Rc<Objet>, usize)>, usize),
     Groupe(Vec<(Preparee, f64, f64)>, f64),
+    /// Trajet de chaque point, relevé à intervalles réguliers.
+    Trajets(Vec<(Id, Rc<Objet>, Vec<Vec<P3>>)>),
+    Deux(Box<[Preparee; 2]>),
 }
 pub struct Preparee { pub anim: Rc<Anim>, etat: Etat }
 
@@ -215,6 +225,17 @@ impl Machine {
                 if *succession { let n = monde.objets.len(); let ajouts = self.monde.objets.split_off(n); self.monde = monde; self.monde.objets.extend(ajouts); }
                 Etat::Groupe(l, fin.max(1e-9))
             }
+            (Geste::Flot(f, duree), Some(o)) => {
+                let n = (duree / 0.05).ceil().clamp(8.0, 80.0) as usize;
+                let mut l = Vec::new();
+                for (i, x) in famille(m, o, false) {
+                    let mut releves = vec![(*x.points).clone()];
+                    for _ in 0..n { let mut q = Vec::with_capacity(x.points.len()); for p in releves.last().unwrap().clone() { q.push(self.avance(f, p, duree / n as f64)?); } releves.push(q); }
+                    l.push((i, x, releves));
+                }
+                Etat::Trajets(l)
+            }
+            (Geste::Passe(x, y), _) => Etat::Deux(Box::new([self.prepare(x)?, self.prepare(y)?])),
             (Geste::Transforme { cible, .. }, Some(o)) => { let n = accorde(m.arbre(o), m.arbre(*cible)); let k = compte(&n); Etat::Passage(n, k) }
             (Geste::Termes { cible, paires, .. }, Some(o)) => {
                 let noeuds: Vec<_> = paires.iter().map(|(x, y)| { let n = accorde(m.arbre(*x), m.arbre(*y)); let k = compte(&n); (n, k) }).collect();
@@ -290,12 +311,43 @@ impl Machine {
                 if *avec { args.push(Valeur::Reel(a.part(t, 0, 1))); }
                 self.rappelle(f, args)?;
             }
-            (Geste::Homotopie(f), Etat::Famille(l, _)) => {
+            (Geste::Flot(..), Etat::Trajets(l)) => {
+                let u = a.part(t, 0, 1);
+                for (i, _, r) in l {
+                    let n = r.len() - 1;
+                    let s = (u * n as f64).clamp(0.0, n as f64);
+                    let k = (s as usize).min(n - 1);
+                    let v = s - k as f64;
+                    // Courbe lisse entre deux relevés, passant exactement par eux.
+                    let q = (0..r[0].len()).map(|j| { let (p0, p1, p2, p3) = (r[k.saturating_sub(1)][j], r[k][j], r[k + 1][j], r[(k + 2).min(n)][j]); [0, 1, 2].map(|c| p1[c] + 0.5 * v * (p2[c] - p0[c] + v * (2.0 * p0[c] - 5.0 * p1[c] + 4.0 * p2[c] - p3[c] + v * (3.0 * (p1[c] - p2[c]) + p3[c] - p0[c])))) }).collect();
+                    m.m(*i).points = Rc::new(q);
+                }
+            }
+            (Geste::Passe(..), Etat::Deux(d)) => {
+                let [x, y] = &**d;
+                self.joue(x, t)?;
+                self.joue(y, t)?;
+                let m = &mut self.monde;
+                if let (Some(p), Some(q)) = (x.anim.objet, y.anim.objet) { let u = a.part(t, 0, 1); let n = accorde(m.arbre(p), m.arbre(q)); pose(m, &n, &mut 0, &|_| u, 0.0, [0.0, 0.0, 1.0]); }
+            }
+            (Geste::Places(l), Etat::Famille(f, c)) => {
+                let k = (a.part(t, 0, 1) * (l.len() - 1) as f64 + 1e-9).ceil() as usize;
+                let d = moins(l[k.min(l.len() - 1)], *c);
+                for (i, o) in f { m.m(*i).points = Rc::new(o.points.iter().map(|p| plus(*p, d)).collect()); }
+            }
+            (Geste::Homotopie(f, lisse), Etat::Famille(l, _)) => {
                 let n = l.len();
                 for (k, (i, o)) in l.iter().enumerate() {
                     let u = a.part(t, k, n);
                     let mut q = Vec::with_capacity(o.points.len());
-                    for p in o.points.iter() { let r = self.rappelle(f, [p[0], p[1], p[2], u].map(Valeur::Reel).to_vec())?; q.push(self.point(&r)?); }
+                    let va = |m: &mut Machine, p: P3| { let r = m.rappelle(f, [p[0], p[1], p[2], u].map(Valeur::Reel).to_vec())?; m.point(&r) };
+                    if *lisse {
+                        for r in geo::sous_chemins(&o.points) {
+                            let mut s = Vec::new();
+                            for (j, c) in o.points[r].chunks_exact(4).enumerate() { if j == 0 { s.push(va(self, c[0])?); } s.push(va(self, c[3])?); }
+                            q.extend(geo::lisse(&s));
+                        }
+                    } else { for p in o.points.iter() { q.push(va(self, *p)?); } }
                     self.monde.m(*i).points = Rc::new(q);
                 }
             }
@@ -319,7 +371,8 @@ impl Machine {
                 if !deja { match ou { Some(k) if k <= m.racines.len() => m.racines.insert(k, *cible), _ => m.racines.push(*cible) } }
             }
             // Un aller-retour finit où il a commencé : la dernière image est déjà la bonne.
-            Geste::Transforme { .. } if (a.part(1.0, 0, 1) - 1.0).abs() > 1e-6 => {}
+            Geste::Transforme { .. } | Geste::Passe(..) if (a.part(1.0, 0, 1) - 1.0).abs() > 1e-6 => {}
+            Geste::Passe(_, y) => if let Some(c) = y.objet { m.devient(o, c); },
             // L'objet a exactement la structure de sa cible, sans figurants.
             Geste::Transforme { cible, .. } => { let c = *cible; m.devient(o, c); }
             _ => {}

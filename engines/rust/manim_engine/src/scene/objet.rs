@@ -41,7 +41,14 @@ impl Style {
 pub enum Fixe { #[default] Monde, Cadre, Orientation }
 
 #[derive(Clone, Debug)]
-pub struct Graduee { pub min: f64, pub max: f64, pub pas: f64 }
+pub struct Graduee { pub min: f64, pub max: f64, pub pas: f64,
+    /// Base d'une échelle logarithmique ; 0 pour une échelle ordinaire. `min`, `max` et `pas` sont alors des exposants.
+    pub base: f64 }
+impl Graduee {
+    /// Du rang sur l'axe à la valeur qu'on y lit, et l'inverse.
+    pub fn valeur(&self, r: f64) -> f64 { if self.base > 0.0 { self.base.powf(r) } else { r } }
+    pub fn rang(&self, x: f64) -> f64 { if self.base > 0.0 { x.ln() / self.base.ln() } else { x } }
+}
 #[derive(Clone, Debug)]
 pub struct Reperes { pub x: Id, pub y: Id, pub z: Option<Id>, pub polaire: bool }
 #[derive(Clone)]
@@ -51,7 +58,9 @@ pub struct Nombre { pub decimales: usize, pub signe: bool, pub unite: Rc<str>, p
 
 /// Ce que l'objet sait de lui-même, en plus de son dessin.
 #[derive(Clone, Default)]
-pub enum Donnees { #[default] Rien, Graduee(Rc<Graduee>), Reperes(Rc<Reperes>), Courbe(Rc<Courbe>), Nombre(Rc<Nombre>), Segment { tampon: f64 }, Tableau { lignes: usize, colonnes: usize }, Barres(Rc<Vec<f64>>, f64) }
+pub enum Donnees { #[default] Rien, Graduee(Rc<Graduee>), Reperes(Rc<Reperes>), Courbe(Rc<Courbe>), Nombre(Rc<Nombre>), Segment { tampon: f64 }, Tableau { lignes: usize, colonnes: usize }, Barres(Rc<Vec<f64>>, f64),
+    /// Écran de loupe : il montre, agrandi, ce que couvre le cadre désigné.
+    Loupe(Id) }
 
 #[derive(Clone)]
 pub struct Objet {
@@ -153,6 +162,7 @@ impl Monde {
         let vers = |x: Id| paires.iter().find(|p| p.0 == x).map_or(x, |p| p.1);
         for (_, n) in &paires {
             let o = self.m(*n);
+            if let Donnees::Loupe(c) = o.donnees { o.donnees = Donnees::Loupe(vers(c)); }
             if let Donnees::Reperes(r) = &o.donnees { o.donnees = Donnees::Reperes(Rc::new(Reperes { x: vers(r.x), y: vers(r.y), z: r.z.map(vers), polaire: r.polaire })); }
             for (_, v) in &mut o.attributs { *v = redirige(v, &vers); }
         }
@@ -227,15 +237,15 @@ impl Monde {
     pub fn n2p(&self, axe: Id, x: f64) -> P3 {
         let o = self.o(axe);
         let (Donnees::Graduee(g), Some(a), Some(b)) = (&o.donnees, o.points.first(), o.points.last()) else { return O };
-        geo::entre(*a, *b, (x - g.min) / (g.max - g.min))
+        geo::entre(*a, *b, (g.rang(x) - g.min) / (g.max - g.min))
     }
     pub fn p2n(&self, axe: Id, p: P3) -> f64 {
         let o = self.o(axe);
         let (Donnees::Graduee(g), Some(a), Some(b)) = (&o.donnees, o.points.first(), o.points.last()) else { return 0.0 };
         let u = moins(*b, *a);
-        g.min + (g.max - g.min) * geo::scalaire(moins(p, *a), u) / geo::scalaire(u, u).max(1e-18)
+        g.valeur(g.min + (g.max - g.min) * geo::scalaire(moins(p, *a), u) / geo::scalaire(u, u).max(1e-18))
     }
-    pub fn origine_axe(&self, axe: Id) -> f64 { if let Donnees::Graduee(g) = &self.o(axe).donnees { 0f64.clamp(g.min.min(g.max), g.max.max(g.min)) } else { 0.0 } }
+    pub fn origine_axe(&self, axe: Id) -> f64 { if let Donnees::Graduee(g) = &self.o(axe).donnees { g.valeur(0f64.clamp(g.min.min(g.max), g.max.max(g.min))) } else { 0.0 } }
     pub fn c2p(&self, axes: Id, c: P3) -> P3 {
         match &self.o(axes).donnees {
             Donnees::Reperes(r) => {

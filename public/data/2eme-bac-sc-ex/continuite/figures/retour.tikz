@@ -1,24 +1,21 @@
-%! vue -2.35:7.45 -1.5:4.2
+%! vue -3.2:3.75 -0.9:5.9
 %! etiquettes fixes
-%! description {En a, la parabole entière : la droite de hauteur 4 la coupe en deux points, d’abscisses moins 2 et 2. En b, seule la moitié droite est tracée : la droite de hauteur 4 la coupe en un point, d’abscisse 2.}
-\newcommand{\cadre}[1]{\draw[->] (#1,0) -- (2.75,0) node[below] {$x$}; \draw[->] (0,-.35) -- (0,5.6) node[left] {$y$};}
-\begin{scope}[x=.85cm,y=.7cm]
-\cadre{-2.6}
-\draw[orange,thick] (-2.5,4) -- (2.55,4);
-\draw[gray,densely dashed] (-2,4) -- (-2,0) (2,4) -- (2,0);
-\draw[blue,very thick] plot[domain=-2.3:2.3,samples=80] (\x,{\x*\x});
-\fill[orange] (-2,4) circle (2.6pt) (2,4) circle (2.6pt);
-\node[below] at (-2,0) {$-2$}; \node[below] at (2,0) {$2$}; \node[above left] at (.05,3.95) {$4$};
-\node[blue,right=2pt] at (2.2,4.95) {$y=x^2$};
-\node at (0,-1.55) {(a)};
-\end{scope}
-\begin{scope}[xshift=4cm,x=.85cm,y=.7cm]
-\cadre{-.5}
-\draw[orange,thick] (0,4) -- (2.55,4);
-\draw[gray,densely dashed] (2,4) -- (2,0);
-\draw[blue,very thick] plot[domain=0:2.3,samples=60] (\x,{\x*\x});
-\fill[blue] (0,0) circle (2.4pt); \fill[orange] (2,4) circle (2.6pt);
-\node[below] at (2,0) {$2$}; \node[left] at (0,4) {$4$};
-\node[blue,right=2pt] at (2.2,4.95) {$y=x^2$};
-\node at (1.1,-1.55) {(b)};
+% largeur 440
+%! description {La parabole y égale x au carré sur une grille graduée. La droite de hauteur 4 la coupe en deux points, d’abscisses moins 2 et 2. Quand on ne garde que la moitié droite, il reste un seul point.}
+% etape {Qui a pour carré $4$ ? On trace la hauteur $4$.} : h=4,g=1 | l=1 1.2s
+% etape {Deux réponses, $-2$ et $2$ : le retour est impossible.} : r=1 1.2s
+% etape {On ne garde que $x\geq0$ : la courbe est strictement croissante.} : g=0 1.4s
+% bilan {\bleu{Chaque hauteur redescend alors vers un seul $x$.}} : h=1 2s | h=5 2s | h=4 1s
+\begin{scope}[y=1cm]
+\repere[fine,valeurs y={1,2,3,5}]{-2.95:3.5}{-.35:5.7}
+\draw[orange,thick,opacity={\l>0}] ({-2.75*\l*\g},\h) -- ({3*\l},\h);
+\draw[orange,densely dashed,thick,opacity={(\r>0)*\g}] (-2,4) -- (-2,{4-4*\r});
+\draw[orange,densely dashed,thick,opacity={\r>0}] ({sqrt(\h)},\h) -- ({sqrt(\h)},{\h*(1-\r)});
+\draw[blue,line width=1.6pt,opacity={.14+.86*\g}] plot[domain=-2.33:0,samples=50] (\x,{\x*\x});
+\draw[blue,line width=1.6pt] plot[domain=0:2.33,samples=50] (\x,{\x*\x});
+\fill[orange,opacity={borne(3*\l-2,0,1)*\g}] (-2,4) circle (3pt); \fill[orange,opacity={borne(3*\l-2,0,1)}] ({sqrt(\h)},\h) circle (3pt);
+\fill[orange,opacity={borne(3*\r-2,0,1)*\g}] (-2,0) circle (2.5pt); \fill[orange,opacity={borne(3*\r-2,0,1)}] ({sqrt(\h)},0) circle (2.5pt);
+\fill[blue,opacity={1-\g}] (0,0) circle (2.7pt);
+\node[orange,above left=1pt] at (0,4) {$4$};
+\node[blue,right=3pt] at (2.3,5.3) {$y=x^2$};
 \end{scope}

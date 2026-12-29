@@ -19,6 +19,42 @@ export const NATIVES = Object.freeze({
 });
 export const NOMS_COULEURS = Object.keys(CLAIR);
 
+// Même approximation sans profil ICC pour les encres nommées et \definecolor.
+// Garder les fractions jusqu'au dernier mélange évite les arrondis successifs.
+function cmjn(c, m, j, n) {
+  return [c, m, j].map(x => (255 - 255 * x) * (1 - n));
+}
+
+// Les noms dvips sont sensibles à la casse. Cette table commune ne fait pas
+// partie des variables CSS du thème, ni de la signature de chaque figure.
+// Valeurs CMJN de https://github.com/latex3/latex2e/blob/main/required/graphics/drivers.dtx
+const DVIPS = Object.assign(Object.create(null), {
+  Apricot: cmjn(0, .32, .52, 0), Aquamarine: cmjn(.82, 0, .3, 0), Bittersweet: cmjn(0, .75, 1, .24),
+  Black: cmjn(0, 0, 0, 1), Blue: cmjn(1, 1, 0, 0), BlueGreen: cmjn(.85, 0, .33, 0),
+  BlueViolet: cmjn(.86, .91, 0, .04), BrickRed: cmjn(0, .89, .94, .28), Brown: cmjn(0, .81, 1, .6),
+  BurntOrange: cmjn(0, .51, 1, 0), CadetBlue: cmjn(.62, .57, .23, 0), CarnationPink: cmjn(0, .63, 0, 0),
+  Cerulean: cmjn(.94, .11, 0, 0), CornflowerBlue: cmjn(.65, .13, 0, 0), Cyan: cmjn(1, 0, 0, 0),
+  Dandelion: cmjn(0, .29, .84, 0), DarkOrchid: cmjn(.4, .8, .2, 0), Emerald: cmjn(1, 0, .5, 0),
+  ForestGreen: cmjn(.91, 0, .88, .12), Fuchsia: cmjn(.47, .91, 0, .08), Goldenrod: cmjn(0, .1, .84, 0),
+  Gray: cmjn(0, 0, 0, .5), Green: cmjn(1, 0, 1, 0), GreenYellow: cmjn(.15, 0, .69, 0),
+  JungleGreen: cmjn(.99, 0, .52, 0), Lavender: cmjn(0, .48, 0, 0), LimeGreen: cmjn(.5, 0, 1, 0),
+  Magenta: cmjn(0, 1, 0, 0), Mahogany: cmjn(0, .85, .87, .35), Maroon: cmjn(0, .87, .68, .32),
+  Melon: cmjn(0, .46, .5, 0), MidnightBlue: cmjn(.98, .13, 0, .43), Mulberry: cmjn(.34, .9, 0, .02),
+  NavyBlue: cmjn(.94, .54, 0, 0), OliveGreen: cmjn(.64, 0, .95, .4), Orange: cmjn(0, .61, .87, 0),
+  OrangeRed: cmjn(0, 1, .5, 0), Orchid: cmjn(.32, .64, 0, 0), Peach: cmjn(0, .5, .7, 0),
+  Periwinkle: cmjn(.57, .55, 0, 0), PineGreen: cmjn(.92, 0, .59, .25), Plum: cmjn(.5, 1, 0, 0),
+  ProcessBlue: cmjn(.96, 0, 0, 0), Purple: cmjn(.45, .86, 0, 0), RawSienna: cmjn(0, .72, 1, .45),
+  Red: cmjn(0, 1, 1, 0), RedOrange: cmjn(0, .77, .87, 0), RedViolet: cmjn(.07, .9, 0, .34),
+  Rhodamine: cmjn(0, .82, 0, 0), RoyalBlue: cmjn(1, .5, 0, 0), RoyalPurple: cmjn(.75, .9, 0, 0),
+  RubineRed: cmjn(0, 1, .13, 0), Salmon: cmjn(0, .53, .38, 0), SeaGreen: cmjn(.69, 0, .5, 0),
+  Sepia: cmjn(0, .83, 1, .7), SkyBlue: cmjn(.62, 0, .12, 0), SpringGreen: cmjn(.26, 0, .76, 0),
+  Tan: cmjn(.14, .42, .56, 0), TealBlue: cmjn(.86, 0, .34, .02), Thistle: cmjn(.12, .59, 0, 0),
+  Turquoise: cmjn(.85, 0, .2, 0), Violet: cmjn(.79, .88, 0, 0), VioletRed: cmjn(0, .81, 0, 0),
+  White: cmjn(0, 0, 0, 0), WildStrawberry: cmjn(0, .96, .39, 0), Yellow: cmjn(0, 0, 1, 0),
+  YellowGreen: cmjn(.44, 0, .74, 0), YellowOrange: cmjn(0, .42, 1, 0),
+});
+export const NOMS_DVIPS = Object.keys(DVIPS);
+
 const enRVB = s => {
   s = s.trim();
   let m = /^#([0-9a-f]{3})$/i.exec(s);
@@ -38,18 +74,22 @@ function onde(l) {
 
 /** Construit une palette : theme 'clair' ou 'sombre', puis remplacements éventuels. */
 export function palette(theme = 'clair', remplace = {}) {
-  const noms = {}, base = theme === 'sombre' ? SOMBRE : CLAIR;
+  const noms = Object.create(DVIPS), base = theme === 'sombre' ? SOMBRE : CLAIR;
   for (const n in base) noms[n] = enRVB(base[n]);
   for (const n in remplace) { const c = remplace[n] && enRVB(remplace[n]); if (c) noms[n] = c; }
+  if (theme === 'sombre') {
+    if (!Object.hasOwn(noms, 'Black')) noms.Black = noms.black;
+    if (!Object.hasOwn(noms, 'White')) noms.White = noms.white;
+  }
   const memo = new Map();
   const lis = brut => {
     const s = brut.trim();
-    if (s === 'none') return 'none';
+    if (s === 'none' || /^rgb\(/.test(s)) return s;
     const xc = /^\{?rgb\s*,\s*([\d.]+)\s*:\s*red\s*,\s*([\d.]+)\s*;\s*green\s*,\s*([\d.]+)\s*;\s*blue\s*,\s*([\d.]+)\}?$/.exec(s); if (xc) return `rgb(${[2, 3, 4].map(i => Math.round((255 * xc[i]) / xc[1])).join()})`; /* xcolor : rgb,255:red,92;green,92;blue,214 */
     if (s[0] === '#') { const c = enRVB(s); return c && `rgb(${c.join()})`; }
     if (s === '.') return undefined;
     const p = s.replace(/!+$/, '').split('!'), nom = p[0].trim();
-    let c = Object.prototype.hasOwnProperty.call(noms, nom) ? noms[nom] : null;
+    let c = noms[nom];
     if (!c) return null;
     for (let i = 1; i < p.length; i += 2) {
       const t = parseFloat(p[i]) / 100, d = noms[(p[i + 1] || 'white').trim()];
@@ -64,7 +104,7 @@ export function palette(theme = 'clair', remplace = {}) {
     couleur(s) { let c = memo.get(s); if (c === undefined) { c = lis(s); memo.set(s, c ?? null); } return c ?? null; },
     definis(nom, modele, valeur) {
       if (modele === 'wave') { noms[nom] = onde(parseFloat(valeur)); memo.clear(); return; }
-      if (modele === 'cmyk') { const [c, m, y, k] = valeur.split(',').map(Number); noms[nom] = [c, m, y].map(x => 255 * (1 - x) * (1 - k)); memo.clear(); return; }
+      if (modele === 'cmyk') { noms[nom] = cmjn(...valeur.split(',', 4).map(Number)); memo.clear(); return; }
       if (modele === 'hsb' || modele === 'Hsb') { const [h, s, b] = valeur.split(',').map(Number), H = (modele === 'Hsb' ? h / 60 : h * 6); noms[nom] = [5, 3, 1].map(n => { const k = (n + H) % 6; return 255 * (b - b * s * Math.max(0, Math.min(k, 4 - k, 1))); }); memo.clear(); return; }
       const v = valeur.split(',').map(Number);
       noms[nom] = modele === 'HTML' ? enRVB('#' + valeur.trim()) : modele === 'RGB' ? v : modele === 'rgb' ? v.map(x => x * 255) : modele === 'gray' ? [v[0] * 255, v[0] * 255, v[0] * 255] : noms[nom];

@@ -7,20 +7,21 @@ use std::f64::consts::{PI, TAU};
 
 pub const FORMES: &[&str] = &["Dot", "SmallDot", "GlowDot", "AnnotationDot", "LabeledDot", "Circle", "Ellipse", "Arc", "ArcBetweenPoints", "TangentialArc", "CurvedArrow", "CurvedDoubleArrow", "Annulus", "AnnularSector", "Sector", "CubicBezier",
     "Line", "DashedLine", "TangentLine", "Arrow", "DoubleArrow", "Vector", "Elbow", "RightAngle", "Angle", "LabeledLine", "LabeledArrow",
-    "Square", "Rectangle", "RoundedRectangle", "Triangle", "RegularPolygon", "RegularPolygram", "Polygon", "Polygram", "Star", "ConvexHull", "ArcPolygon", "Cutout", "Union", "Intersection", "Difference", "Exclusion", "ScreenRectangle", "FullScreenRectangle",
+    "Square", "Rectangle", "RoundedRectangle", "Triangle", "RegularPolygon", "RegularPolygram", "Polygon", "Polygram", "Star", "ConvexHull", "ArcPolygon", "ArcPolygonFromArcs", "LabeledPolygram", "Cutout", "Union", "Intersection", "Difference", "Exclusion", "ScreenRectangle", "FullScreenRectangle",
+    "Label", "AnimatedBoundary", "SVGMobject", "VMobjectFromSVGPath", "ImageMobject", "PMobject", "PGroup", "PointCloudDot",
     "Cross", "SurroundingRectangle", "BackgroundRectangle", "Underline", "Brace", "BraceBetweenPoints", "BraceLabel", "BraceText", "ArcBrace",
     "VMobject", "Mobject", "VGroup", "Group", "VDict", "DashedVMobject", "VectorizedPoint", "Point", "CurvesAsSubmobjects", "TracedPath", "ValueTracker", "ComplexValueTracker"];
 pub const TEXTES: &[&str] = &["MathTex", "Tex", "SingleStringMathTex", "Text", "MarkupText", "Paragraph", "Title", "BulletedList", "DecimalNumber", "Integer", "Variable",
-    "Matrix", "IntegerMatrix", "DecimalMatrix", "MobjectMatrix", "Table", "MathTable", "IntegerTable", "DecimalTable", "MobjectTable"];
-pub const GRAPHES: &[&str] = &["NumberLine", "UnitInterval", "Axes", "NumberPlane", "ComplexPlane", "PolarPlane", "FunctionGraph", "ParametricFunction", "ImplicitFunction", "BarChart", "SampleSpace", "Graph", "DiGraph", "ArrowVectorField"];
-pub const ESPACE: &[&str] = &["ThreeDAxes", "Surface", "Sphere", "Cube", "Prism", "Cone", "Cylinder", "Torus", "Dot3D", "Line3D", "Arrow3D", "Polyhedron", "Tetrahedron", "Octahedron", "Icosahedron", "Dodecahedron", "ThreeDVMobject"];
-pub const ANIMATIONS: &[&str] = &["Animation", "Add", "Wait", "Create", "ShowCreation", "Uncreate", "DrawBorderThenFill", "Write", "Unwrite", "AddTextLetterByLetter", "RemoveTextLetterByLetter", "AddTextWordByWord", "ShowIncreasingSubsets", "ShowSubmobjectsOneByOne", "ShowPartial", "SpiralIn",
+    "Matrix", "IntegerMatrix", "DecimalMatrix", "MobjectMatrix", "Table", "MathTable", "IntegerTable", "DecimalTable", "MobjectTable", "Code"];
+pub const GRAPHES: &[&str] = &["NumberLine", "UnitInterval", "Axes", "NumberPlane", "ComplexPlane", "PolarPlane", "FunctionGraph", "ParametricFunction", "ImplicitFunction", "BarChart", "SampleSpace", "Graph", "DiGraph", "VectorField", "ArrowVectorField", "StreamLines", "LogBase"];
+pub const ESPACE: &[&str] = &["ThreeDAxes", "Surface", "Sphere", "Cube", "Prism", "Cone", "Cylinder", "Torus", "Dot3D", "Line3D", "Arrow3D", "Polyhedron", "Tetrahedron", "Octahedron", "Icosahedron", "Dodecahedron", "ConvexHull3D", "ThreeDVMobject"];
+pub const ANIMATIONS: &[&str] = &["Animation", "Add", "Wait", "Create", "ShowCreation", "Uncreate", "DrawBorderThenFill", "Write", "Unwrite", "AddTextLetterByLetter", "RemoveTextLetterByLetter", "AddTextWordByWord", "TypeWithCursor", "UntypeWithCursor", "ShowIncreasingSubsets", "ShowSubmobjectsOneByOne", "ShowPartial", "SpiralIn",
     "FadeIn", "FadeOut", "GrowFromCenter", "GrowFromPoint", "GrowFromEdge", "GrowArrow", "SpinInFromNothing",
     "Transform", "ReplacementTransform", "TransformFromCopy", "ClockwiseTransform", "CounterclockwiseTransform", "MoveToTarget", "ApplyMethod", "ApplyFunction", "ApplyPointwiseFunction", "ApplyPointwiseFunctionToCenter", "ApplyMatrix", "ApplyComplexFunction",
-    "FadeToColor", "ScaleInPlace", "ShrinkToCenter", "Restore", "CyclicReplace", "Swap", "FadeTransform", "FadeTransformPieces", "TransformMatchingTex", "TransformMatchingShapes",
-    "Indicate", "FocusOn", "Flash", "Circumscribe", "FlashAround", "ShowPassingFlash", "ShowPassingFlashWithThinningStrokeWidth", "VShowPassingFlash", "Wiggle", "ApplyWave", "Blink", "Rotate", "Rotating", "MoveAlongPath", "Homotopy", "ComplexHomotopy",
-    "AnimationGroup", "LaggedStart", "LaggedStartMap", "Succession", "UpdateFromFunc", "UpdateFromAlphaFunc", "MaintainPositionRelativeTo", "ChangeDecimalToValue", "ChangingDecimal", "Broadcast"];
-pub const SCENES: &[&str] = &["Scene", "MovingCameraScene", "ThreeDScene"];
+    "FadeToColor", "ScaleInPlace", "ShrinkToCenter", "Restore", "CyclicReplace", "Swap", "FadeTransform", "FadeTransformPieces", "TransformMatchingTex", "TransformMatchingShapes", "TransformAnimations",
+    "Indicate", "FocusOn", "Flash", "Circumscribe", "FlashAround", "ShowPassingFlash", "ShowPassingFlashWithThinningStrokeWidth", "VShowPassingFlash", "Wiggle", "ApplyWave", "Blink", "Rotate", "Rotating", "MoveAlongPath", "Homotopy", "ComplexHomotopy", "SmoothedVectorizedHomotopy", "PhaseFlow",
+    "ChangeSpeed", "AnimationGroup", "LaggedStart", "LaggedStartMap", "Succession", "UpdateFromFunc", "UpdateFromAlphaFunc", "MaintainPositionRelativeTo", "ChangeDecimalToValue", "ChangingDecimal", "Broadcast"];
+pub const SCENES: &[&str] = &["Scene", "MovingCameraScene", "ZoomedScene", "VectorScene", "LinearTransformationScene", "ThreeDScene", "SpecialThreeDScene"];
 /// Formes de pointe, à donner à « tip_shape ».
 pub const POINTES: &[&str] = &["ArrowTriangleFilledTip", "ArrowTriangleTip", "ArrowCircleFilledTip", "ArrowCircleTip", "ArrowSquareFilledTip", "ArrowSquareTip", "StealthTip"];
 pub const FONCTIONS: &[&str] = &["range", "len", "enumerate", "zip", "list", "tuple", "dict", "int", "float", "str", "bool", "abs", "min", "max", "sum", "round", "sorted", "reversed", "map", "filter", "any", "all", "print", "isinstance", "complex", "divmod", "pow",

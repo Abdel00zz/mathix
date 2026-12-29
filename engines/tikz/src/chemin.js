@@ -4,6 +4,7 @@ import { compile, porteUnite, ErreurTikz, DEG } from './expression.js';
 import { suite, chemin, options, coupe, nu, coordonnee } from './lecture.js';
 import { developpe } from './macros.js';
 import { Traces } from './plots.js';
+import { contourSvg, lindenmayer } from './complements.js';
 import { dipole, demiDipole, dessineDipole, nommeDipole } from './circuits.js';
 
 export class Chemin {
@@ -64,7 +65,7 @@ export class Chemin {
       it.compte();
       if (this.fils.length && o.op !== 'enfant' && o.op !== 'opt') this.enfants();
       switch (o.op) {
-        case 'opt': { const e = this.e, r = it.applique(o.o, e, env); this.e = r; if (r.n.np && !e.n.np) this.nomChemin = r.n.np; break; }
+        case 'opt': { const e = this.e, r = it.applique(o.o, e, env); if (r.n.insere) { const I = r.n.insere; this.e = { ...r, n: { ...r.n, insere: null } }; for (const x of I) this.execute(chemin(x), env); break; } this.e = r; if (r.n.np && !e.n.np) this.nomChemin = r.n.np; break; }
         case 'groupe': { const e = this.e; this.execute(o.ops, env); this.e = e; break; } // { [xscale=-1] … } : des options pour une partie du chemin
         case 'va': { const q = this.cible(o, env); this.nouv(q.p, q.q); if (q.garde) this.sp.relatif = true; this.f = null; break; }
         case 'ligne': { const g = this.cu, gn = this.cuN, q = this.cible(o.a, env); this.droite(q); if (q.cycle) { this.sp.ferme = 1; } this.places(o.n, env); if (q.garde) { this.cu = g; this.cuN = gn; } break; }
@@ -136,6 +137,7 @@ export class Chemin {
         }
         case 'pic': this.pic(o, env); break;
         case 'pour': it.boucle++; try { it.pour(o, env, w => this.execute(o.corps, w)); } finally { it.boucle--; } break;
+        case 'code': { const r = it.isole(() => it.bloc(o.corps, { ...this.e, n: {} }, env)); (this.sousPics = this.sousPics || []).push(() => it.verse(r)); break; } /* \pgfextra : du code au milieu d'un chemin */
         case 'si': this.execute(it.vrai(o, env) ? o.oui : o.non, env); break;
         case 'macro': { const q = o.a && env.lire('\\' + o.n); if (q) { this.execute(chemin(developpe(q.v, o.a)), env); break; } const v = env.lire(o.n); if (v === undefined) throw new ErreurTikz(`Commande inconnue dans un chemin : \\${o.n}`); this.execute(chemin(String(v)), env); break; }
         case 'soit': {
@@ -163,6 +165,10 @@ export class Chemin {
     const D = o.o && dipole(o.o, env, this.it); if (D) return this.dipole(D, this.cu, this.cible(o.a, env), o, env);
     const T = this.it.applique(o.o, { ...this.e, n: {} }, env).n.libs; if (T) o = { ...o, n: [...o.n, ...T.map(([tx, q]) => ({ o: `auto,inner sep=2.6pt,${nu(q || ' ').replace(/^'\s*/, 'swap,')}`, nom: null, at: null, tx }))] };
     const it = this.it, f = it.applique(o.o, { ...this.e, n: {} }, env).n, A = this.cuN, a = this.cu;
+    if (f.trajet) { /* « to path={…} » : l'auteur écrit lui-même la liaison */
+      const w = env.enfant(), q = this.cible(o.a, env); it.ecrisPoint('mtdepart', { p: a, b: A?.b || null }); it.ecrisPoint('mtarrivee', { p: q.p, b: q.q?.b || null }); it.ecrisVar(w, 'tikztostart', 'mtdepart'); it.ecrisVar(w, 'tikztotarget', 'mtarrivee');
+      this.execute(chemin(f.trajet.replace(/\\tikztonodes(?![A-Za-z])/g, '')), w); this.places(o.n, env); return;
+    }
     if (f.boucle) {
       const d = { above: 90, below: -90, left: 180, right: 0 }[f.boucle] ?? 90, N = A || { p: a, b: { w: 1, h: 1, f: 'circle' } }, p = it.bord(N, [a[0] + Math.cos((d - 15) * DEG), a[1] + Math.sin((d - 15) * DEG)]), q = it.bord(N, [a[0] + Math.cos((d + 15) * DEG), a[1] + Math.sin((d + 15) * DEG)]), L = 0.95 * (f.mou || 1), v = (t, z) => [z[0] + L * Math.cos(t * DEG), z[1] + L * Math.sin(t * DEG)];
       this.nouv(p); this.courbe(v(d - 15, p), v(d + 15, q), q); this.places(o.n.map(x => ({ ...x, o: `${possede(POSITIONS, f.boucle) ? f.boucle : 'above'},${x.o}` })), env); return;
@@ -172,7 +178,7 @@ export class Chemin {
     const L = dist(a, b), dir = angle(a, b), rel = f.relatif ? dir : 0, m = this.e.m, droit = Math.abs(m[1]) + Math.abs(m[2]) < 1e-9 && m[0] > 0 && m[3] > 0;
     // out et in se mesurent dans le repère du chemin : une rotation ou un miroir les entraîne.
     const sens = t => (droit || f.relatif ? t + rel : angle([0, 0], lin(m, [Math.cos(t * DEG), Math.sin(t * DEG)]))), ou = f.sort !== undefined ? sens(f.sort) : dir + (f.pli || 0), en = f.entre !== undefined ? sens(f.entre) : dir + 180 - (f.pli || 0);
-    const pa = A ? it.bord(A, [a[0] + 99 * Math.cos(ou * DEG), a[1] + 99 * Math.sin(ou * DEG)]) : a, pb = q.q ? it.bord(q.q, [b[0] + 99 * Math.cos(en * DEG), b[1] + 99 * Math.sin(en * DEG)]) : b, k = 0.3915 * (A || q.q ? dist(pa, pb) : L) * (f.mou || 1);
+    const pa = A ? it.bord(A, [a[0] + 99 * Math.cos(ou * DEG), a[1] + 99 * Math.sin(ou * DEG)]) : a, pb = q.q ? it.bord(q.q, [b[0] + 99 * Math.cos(en * DEG), b[1] + 99 * Math.sin(en * DEG)]) : b, k = f.ecart ?? 0.3915 * (A || q.q ? dist(pa, pb) : L) * (f.mou || 1);
     if (A) { if (this.sp && !this.sp.g.length) this.sp.p0 = pa; else this.nouv(pa); this.cu = pa; }
     this.courbe([pa[0] + k * Math.cos(ou * DEG), pa[1] + k * Math.sin(ou * DEG)], [pb[0] + k * Math.cos(en * DEG), pb[1] + k * Math.sin(en * DEG)], pb, q.q);
     if (q.cycle) this.sp.ferme = 1;
@@ -192,7 +198,7 @@ export class Chemin {
     const e = /^([^=]+?)(?:\s*=\s*([\s\S]+))?$/.exec(c), code = e && env.lire('/' + e[1].trim() + '§pic');
     if (!code) throw new ErreurTikz(`Dessin inconnu : ${c}`);
     const p = o.at ? it.coord(o.at, this.e, env).p : this.cu, g = { ...f, n: {}, s: { ...f.s, trait: null, fond: null }, m: comp(tr(p[0], p[1]), [f.m[0], f.m[1], f.m[2], f.m[3], 0, 0]) };
-    this.sousPics = this.sousPics || []; this.sousPics.push(() => { const n = '/' + e[1].trim() + '§pic', M = env.lire(n + '§m'), a = e[2] || env.lire(n + '§d') || '', avant = it.nomPic; it.nomPic = avant + (o.nom ? it.texte(o.nom, env) : ''); try { it.bloc(suite(it.rempli(code, M, M && M.l.length > 1 && /^\{[^]*\}\s*\{/.test(a) ? a : nu(String(a)), e[1])), g, env.enfant()); } finally { it.nomPic = avant; } });
+    this.sousPics = this.sousPics || []; this.sousPics.push(() => { const S = this.e.s, w = env.enfant(); it.ecrisVar(w, '§actions', [S.trait || this.cmd === 'draw' || this.cmd === 'filldraw' ? 'draw' : '', S.fond || /^fill/.test(this.cmd) ? `fill${S.fond ? `={${S.fond}}` : ''}` : ''].filter(Boolean).join(',') + (o.o ? ',' + o.o : '')); const n = '/' + e[1].trim() + '§pic', M = env.lire(n + '§m'), a = e[2] || env.lire(n + '§d') || '', avant = it.nomPic; it.nomPic = avant + (o.nom ? it.texte(o.nom, env) : ''); try { it.bloc(suite(it.rempli(code, M, M && M.l.length > 1 && /^\{[^]*\}\s*\{/.test(a) ? a : nu(String(a)), e[1])), g, w); } finally { it.nomPic = avant; } });
   }
   /* arbres : \node {A} child {…} child {…} */
   enfants() {
@@ -205,8 +211,9 @@ export class Chemin {
     const ld = e.ld ?? 1.5, sd = e.sd ?? 1.5, dir = e.dir ?? -90, u = [Math.cos(dir * DEG), Math.sin(dir * DEG)], v = e.dirInv ? [u[1], -u[0]] : [-u[1], u[0]], N = F.length;
     F.forEach((c, i) => {
       const f = c.o ? it.applique(c.o, e, env) : e; if (/\bmissing\b/.test(c.o)) return;
-      const ga = /\bgrow\s*=/.test(c.o || '') && e.carte ? f.dir : cy ? cy.a + cy.p * i * (cy.s ?? 360 / N) : e.carte ? (niv === 1 ? 90 - (360 * i) / N : dir + (i - (N - 1) / 2) * 55) : null; if (ga !== null) { const L = lin(this.e.m, [ld * Math.cos(ga * DEG), ld * Math.sin(ga * DEG)]); this.branche(c, { ...f, dir: ga, cy: null }, P, [P.p[0] + L[0], P.p[1] + L[1]], env); return; }
-      const d = (i - (N - 1) / 2) * sd, l = lin(this.e.m, [u[0] * ld + v[0] * d, u[1] * ld + v[1] * d]), p = [P.p[0] + l[0], P.p[1] + l[1]];
+      const origine = f.origineArbre && P.b ? it.ancre(P, f.origineArbre, env) : P.p;
+      const ga = /\bgrow\s*=/.test(c.o || '') && e.carte ? f.dir : cy ? cy.a + cy.p * i * (cy.s ?? 360 / N) : e.carte ? (niv === 1 ? 90 - (360 * i) / N : dir + (i - (N - 1) / 2) * 55) : null; if (ga !== null) { const L = lin(this.e.m, [ld * Math.cos(ga * DEG), ld * Math.sin(ga * DEG)]); this.branche(c, { ...f, dir: ga, cy: null }, P, [origine[0] + L[0], origine[1] + L[1]], env); return; }
+      const d = (i - (N - 1) / 2) * sd, l = lin(this.e.m, [u[0] * ld + v[0] * d, u[1] * ld + v[1] * d]), p = [origine[0] + l[0], origine[1] + l[1]];
       this.branche(c, f, P, p, env);
     });
   }
@@ -216,7 +223,11 @@ export class Chemin {
     {
       const C = new Chemin(it, f, env, 'path', p); C.execute(c.corps, env);
       const q = C.parent || C.dernier || { p, b: null }, o = C.lien, g = it.applique(o ? o.o : '', { ...f, n: {}, s: { ...f.s, trait: f.s.trait || f.s.col } }, env), ep = env.lire('/edge from parent'), h = ep ? it.applique(ep + (o && o.o ? ',' + o.o : ''), { ...f, n: {}, s: { ...f.s, trait: f.s.col } }, env) : g;
-      const L = new Chemin(it, h, env, 'draw'); L.nouv(P.p, P.b ? P : null); L.droite({ p: q.p, q: q.b ? q : null }); if (o) L.places(o.n, env);
+      const extremite = (n, cle) => n.b && cle && cle !== 'border' ? { p: it.ancre(n, cle, env) } : { p: n.p, q: n.b ? n : null };
+      const L = new Chemin(it, h, env, 'draw'), depart = extremite(P, f.ancreParent);
+      L.nouv(depart.p, depart.q);
+      L.droite(extremite(q, f.ancreEnfant));
+      if (o) L.places(o.n, env);
       if (f.carte) { L.e = { ...L.e, s: { ...L.e.s, trait: f.cc, ep: f.carte === 2 ? 5 : 3, op: 0.55, fl: null } }; }
       C.enfants(); this.aretes.push(L); this.aretes.push(C);
     }

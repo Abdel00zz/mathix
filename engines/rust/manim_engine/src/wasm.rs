@@ -9,7 +9,7 @@ use wasm_abi::{input_bytes, write_output};
 thread_local! { static FILM: RefCell<Option<Film>> = const { RefCell::new(None) }; }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn manim_version() -> u32 { 3 }
+pub extern "C" fn manim_version() -> u32 { 4 }
 
 /// Ouvre une scène ; la réponse JSON décrit le film, ou la faute et sa ligne si le retour est 0.
 ///

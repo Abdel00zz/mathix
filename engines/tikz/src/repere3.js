@@ -5,6 +5,7 @@ import { options, coupe, nu, liste } from './lecture.js';
 import { ap, comp } from './geometrie.js';
 import { Chemin } from './chemin.js';
 import { pasRond } from './repere.js';
+import { bandeGrille, niveauxExacts, niveauxGrille, placeNom } from './niveaux.js';
 
 const f2 = x => Math.round(x * 100) / 100, PT = 0.0351460;
 const rgb = c => (/(\d+),\s*(\d+),\s*(\d+)/.exec(c) || [0, 0, 0, 0]).slice(1, 4).map(Number), css = q => `rgb(${q.map(Math.round).join(',')})`;
@@ -25,8 +26,9 @@ export function donnees3(it, c, env, ax, f) {
   const X = g.t === 'param' ? compile(g.x) : null, Y = g.t === 'param' ? compile(g.y) : null, Z = compile(g.t === 'param' ? g.z ?? '0' : g.y), t3 = g.t === 'param' ? [g.x, g.y, g.z || ''].join(' ') : 'y', sy = n['samples y'] === undefined ? null : Math.round(it.num(n['samples y'], env)), courbe = sy !== null ? sy <= 1 : !new RegExp(`(^|[^A-Za-z])\\\\?${vy}(?![A-Za-z(])`).test(t3);
   const T = (d, m) => { const [a, b] = coupe(d, ':').map(z => compile(nu(z))(env)); return Array.from({ length: m }, (_, i) => a + ((b - a) * i) / (m - 1)); }, U = T(dx, courbe ? Math.max(N, n.ech_ || 100) : N), V = courbe ? [0] : T(dy, Math.max(2, Math.min(120, sy || N))), P = [], RZ = ['restrict z to domain'].map(k => n[k] ?? O[k]).filter(z => z && z !== true).map(z => coupe(z, ':').map(q => compile(nu(q))(env)))[0];
   it.compte(U.length * V.length);
-  for (const v of V) for (const u of U) { w.v[vx] = u; w.v[vy] = v; const p = [X ? X(w) : u, Y ? Y(w) : v, Z(w)]; P.push(isFinite(p[0] + p[1] + p[2]) && !(RZ && (p[2] < RZ[0] || p[2] > RZ[1])) ? p : null); }
-  return { P, nu: U.length, nv: V.length };
+  /* « variable=\\u, variable y=\\v » : x et y restent les coordonnées déjà calculées du point */
+  for (const v of V) for (const u of U) { w.v[vx] = u; w.v[vy] = v; const a = X ? X(w) : u; if (vx !== 'x' && vy !== 'x') w.v.x = a; const b = Y ? Y(w) : v; if (vx !== 'y' && vy !== 'y') w.v.y = b; const p = [a, b, Z(w)]; P.push(isFinite(p[0] + p[1] + p[2]) && !(RZ && (p[2] < RZ[0] || p[2] > RZ[1])) ? p : null); }
+  return { P, nu: U.length, nv: V.length, ...(g.t === 'expr' && V.length > 1 && !RZ ? { f: { s: g.y, noms: [vx, vy], d: [U[0], U.at(-1), V[0], V.at(-1)] } } : {}) };
 }
 const contourDe = n => ['contour gnuplot', 'contour filled', 'contour lua', 'contour'].find(k => n[k] !== undefined);
 
@@ -51,28 +53,17 @@ export function dessine3(it, l, c, f, env, ax, T, prof) {
   H.courbePoints(V, n, false); if (n.marque && n.marque !== 'none') H.marquage = [ok, n, f];
   H.termine();
 }
-/** Lignes de niveau par carrés marchants, une couleur par niveau. */
-function niveaux(it, { P, nu: m, nv }, f, env, ax, T, C, o, genre) {
-  const O = Object.fromEntries(options(o === true ? '' : o)), N = O.number ? Math.round(it.num(O.number, env)) : 9, dz = ax.z1 - ax.z0 || 1, L = O.levels ? it.deplie(liste(it.subst(O.levels, env)).l, env).map(z => (typeof z === 'number' ? z : compile(z)(env))) : Array.from({ length: N }, (_, i) => ax.z0 + ((i + 0.5) * dz) / N), q = (i, j) => P[j * m + i], plat = ax.plat, V = (p, z) => T([p[0], p[1], z]);
+/** Lignes de niveau, une couleur par niveau ; « contour filled » colore les bandes entre elles. */
+function niveaux(it, l, f, env, ax, T, C, o, genre) {
+  const { P, nu: m, nv } = l, O = Object.fromEntries(options(o === true ? '' : o)), N = O.number ? Math.round(it.num(O.number, env)) : 9, dz = ax.z1 - ax.z0 || 1, L = O.levels ? it.deplie(liste(it.subst(O.levels, env)).l, env).map(z => (typeof z === 'number' ? z : compile(z)(env))) : Array.from({ length: N }, (_, i) => ax.z0 + ((i + 0.5) * dz) / N), plat = ax.plat, V = (p, z) => T([p[0], p[1], z]), plein = genre === 'contour filled';
   it.compte(m * nv);
-  if (genre === 'contour filled') for (let j = 0; j < nv - 1; j++) for (let i = 0; i < m - 1; i++) { const a = [q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1)]; if (!a.every(Boolean)) continue; const z = a.reduce((s, p) => s + p[2], 0) / 4, col = css(C((L.filter(x => x < z).length) / L.length)), s = [{ p0: V(a[0], plat ? 0 : ax.z0), g: [1, 2, 3, 0].map(k => ({ p: V(a[k], plat ? 0 : ax.z0) })), ferme: 1 }]; it.ajoute('path', { d: it.d(s, {}), fill: col, stroke: col, 'stroke-width': 0.6 }); }
-  for (const z of L) {
-    const S = [];
-    for (let j = 0; j < nv - 1; j++) for (let i = 0; i < m - 1; i++) {
-      const a = [q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1)]; if (!a.every(Boolean)) continue; const X = [];
-      for (let k = 0; k < 4; k++) { const p = a[k], r = a[(k + 1) % 4]; if ((p[2] < z) !== (r[2] < z)) { const t = (z - p[2]) / (r[2] - p[2]); X.push([p[0] + (r[0] - p[0]) * t, p[1] + (r[1] - p[1]) * t]); } }
-      for (let k = 0; k + 1 < X.length; k += 2) S.push([X[k], X[k + 1]]);
-    }
-    const s = joint(S).map(l => ({ p0: V(l[0], z), g: l.slice(1).map(p => ({ p: V(p, z) })) })); if (!s.length) continue;
-    it.trace(s, { ...f, n: {}, s: { ...f.s, trait: O['draw color'] ? it.couleur(O['draw color'], env) : genre === 'contour filled' ? it.pal.couleur('white') : css(C(0.25 + 0.75 * (z - ax.z0) / dz)), fond: null, join: 'round' } }, 'draw');
-    if (genre !== 'contour filled' && O.labels !== 'false' && s[0].g.length > 6) { const g = s.reduce((a, b) => (b.g.length > a.g.length ? b : a)).g, p = g[Math.floor(g.length * 0.3)].p; it.noeud({ tx: `$${it.nombre(z, 2)}$`, p, f: it.etatNoeud({ ...f, n: {} }, 'fill=white,inner sep=1pt,font=\\scriptsize', env) }, env); }
-  }
-}
-/* Les petits segments se suivent : on les recolle en longues lignes. */
-function joint(S) {
-  const cle = p => `${Math.round(p[0] * 1e6)},${Math.round(p[1] * 1e6)}`, M = new Map(), R = [], pris = new Set(); S.forEach((s, i) => s.forEach(p => { const k = cle(p); if (!M.has(k)) M.set(k, []); M.get(k).push(i); }));
-  for (let i = 0; i < S.length; i++) { if (pris.has(i)) continue; pris.add(i); const l = [...S[i]]; for (const bout of [1, 0]) for (;;) { const p = bout ? l.at(-1) : l[0], j = (M.get(cle(p)) || []).find(x => !pris.has(x)); if (j === undefined) break; pris.add(j); const o = cle(S[j][0]) === cle(p) ? S[j][1] : S[j][0]; if (bout) l.push(o); else l.unshift(o); } R.push(l); }
-  return R;
+  if (plein) { const B = [-Infinity, ...[...L].sort((a, b) => a - b), Infinity]; for (let i = 0; i + 1 < B.length; i++) { const col = css(C(i / (B.length - 2 || 1))), S = bandeGrille(P, m, nv, B[i], B[i + 1]).map(q => { const R = q.map(p => V(p, plat ? 0 : ax.z0)); return { p0: R[0], g: [...R.slice(1), R[0]].map(p => ({ p })), ferme: 1 }; }); if (S.length) it.ajoute('path', { d: it.d(S, {}), fill: col, stroke: col, 'stroke-width': 0.5, 'stroke-linejoin': 'round' }); } }
+  const exact = l.f && !ax.nl && niveauxExacts(l.f.s, l.f.noms, l.f.d, L, (x, y, z) => T([x, y, z]), it.k, env);
+  L.forEach((z, i) => {
+    const s = exact ? exact.filter(q => q.i === i) : niveauxGrille(P, m, nv, z).map(l => ({ p0: V(l[0], z), g: l.slice(1).map(p => ({ p: V(p, z) })) })); if (!s.length) return;
+    it.trace(s, { ...f, n: {}, s: { ...f.s, trait: O['draw color'] ? it.couleur(O['draw color'], env) : plein ? it.pal.couleur('white') : css(C(0.25 + 0.75 * (z - ax.z0) / dz)), fond: null, join: 'round' } }, 'draw');
+    const p = !plein && O.labels !== 'false' && placeNom(s); if (p) it.noeud({ tx: `$${it.nombre(z, 2)}$`, p, f: it.etatNoeud({ ...f, n: {} }, 'fill=white,inner sep=1pt,font=\\scriptsize', env) }, env);
+  });
 }
 /** quiver={u=…, v=…, scale arrows=…} : une flèche par point. */
 export function champ(it, { P }, f, env, T) {

@@ -47,6 +47,8 @@ pub struct Machine {
     pub budget: u64,
     /// Scène jouée : la dernière du fichier.
     pub jouee: Option<Rc<Classe>>,
+    /// Pas intermédiaire d'une simulation : l'image ne sera pas montrée, un tracé coûteux peut attendre.
+    pub brouillon: bool,
     pub globaux: Rc<Portee>,
     /// Objets en cours d'animation : leurs suiveurs attendent.
     pub occupes: Vec<Id>,
@@ -63,7 +65,7 @@ impl Machine {
     pub fn new(theme: Theme) -> Machine {
         let mut m = Machine {
             monde: Monde::default(), ligne: 1, theme, cadre: [128.0 / 9.0, 8.0], fond: couleurs::nommee("BLACK", theme).unwrap_or_default(), plans: Vec::new(), temps: 0.0, etapes: Vec::new(), avis: Vec::new(),
-            budget: PAS_MAX, jouee: None, globaux: Portee::new(None), occupes: Vec::new(), en_suivi: false, decor: None, contexte: Vec::new(), profondeur: 0,
+            budget: PAS_MAX, jouee: None, globaux: Portee::new(None), occupes: Vec::new(), en_suivi: false, decor: None, contexte: Vec::new(), profondeur: 0, brouillon: false,
         };
         m.monde.graine = 0x9E37_79B9_7F4A_7C15;
         m.reserves();
@@ -142,7 +144,7 @@ impl Machine {
         for i in l { match self.instruction(i, &g)? { Suite::Va => {} _ => return self.faute("Instruction inattendue hors d'une fonction ou d'une boucle.") } }
         let Some(c) = self.jouee.clone() else { return Ok(()) };
         self.monde.espace = c.racine().is_some_and(|n| n.contains("ThreeD"));
-        for f in ["__init__", "setup", "construct", "tear_down"] { if let Some((d, m)) = c.cherche(f) { self.dans(d, &m, Valeur::Scene, Args::default())?; } }
+        for f in ["__init__", "setup", "construct", "tear_down"] { if f == "setup" { self.monte_decor()?; } if let Some((d, m)) = c.cherche(f) { self.dans(d, &m, Valeur::Scene, Args::default())?; } }
         Ok(())
     }
 
@@ -194,7 +196,8 @@ impl Machine {
         let Some((moi, c)) = self.contexte.last().cloned() else { return self.faute("super() ne s'emploie que dans une méthode.") };
         if let Some((d, m)) = c.herite(n) { return self.dans(d, &m, moi, a); }
         match moi {
-            Valeur::Scene if matches!(&**n, "__init__" | "setup" | "construct" | "tear_down") => Ok(Valeur::Rien),
+            // Les réglages donnés à la scène d'origine restent lisibles par son décor.
+            Valeur::Scene if matches!(&**n, "__init__" | "setup" | "construct" | "tear_down") => { for (k, v) in std::mem::take(&mut a.n) { self.retient(&k, v); } Ok(Valeur::Rien) }
             Valeur::Scene => { let r = self.scene(n, &mut a)?; self.reste(n, &a); Ok(r) }
             Valeur::Objet(i) if &**n == "__init__" => { self.fonde(i, c.racine(), a)?; Ok(Valeur::Rien) }
             Valeur::Objet(i) => self.methode_moteur(i, n, a),
@@ -288,7 +291,7 @@ impl Machine {
     fn lit(&mut self, n: &Rc<str>, p: &Rc<Portee>) -> Res<Valeur> {
         match p.lit(n) { Some(Valeur::Case(k)) => return Ok(self.monde.cases.get(k).cloned().unwrap_or(Valeur::Rien)), Some(v) => return Ok(v), None => {} }
         if let Some(v) = catalogue::constante(n, self.theme, self.cadre) { return Ok(v); }
-        if catalogue::est_connu(n) { return Ok(Valeur::Interne(n.clone())); }
+        if catalogue::est_connu(n) || catalogue::SCENES.contains(&&**n) { return Ok(Valeur::Interne(n.clone())); }
         if catalogue::OFFICIELS.contains(&&**n) { return self.faute(format!("« {n} » existe dans Manim, mais pas encore dans ce moteur.")); }
         let proche = catalogue::proche(n);
         self.faute(match proche { Some(x) => format!("« {n} » est inconnu. Vouliez-vous dire « {x} » ?"), None => format!("« {n} » est inconnu.") })

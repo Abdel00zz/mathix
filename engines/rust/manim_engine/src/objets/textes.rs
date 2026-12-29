@@ -76,6 +76,12 @@ impl Machine {
         self.monde.va(i, O);
         Ok(i)
     }
+    /// Un seul signe posé sur la ligne de base, à partir de x = 0, et sa largeur.
+    pub fn lettre(&mut self, c: char, em: f64) -> Res<(Vec<Id>, f64)> {
+        let b = compose::prose_simple(&c.to_string(), false, false).or_else(|m| self.faute(format!("Texte : {m}.")))?;
+        let l = self.glyphes(&b, em, &["".into()])?;
+        Ok((self.monde.o(l[0]).enfants.clone(), b.w * em))
+    }
     fn chiffres(&mut self, v: f64, f: &Nombre) -> Res<Id> {
         let v = if f.decimales == 0 { v.round() } else { v };
         let mut s = format!("{v:.*}", f.decimales);

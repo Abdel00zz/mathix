@@ -40,6 +40,8 @@ export function taille(figure, force) {
   }
   figure.dessine(true);
 }
+/** La plus petite lettre d'une image LaTeX réduite, en pixels. */
+const PLANCHER = 6;
 /* Vue automatique : l'échelle de LaTeX, réduite si la figure est trop large. Répond faux quand il faut
    recommencer avec un texte plus petit. */
 function ajuste(figure, L, Hm) {
@@ -57,9 +59,10 @@ function ajuste(figure, L, Hm) {
     });
   };
   figure.it.largeur = L;
+  const image = figure.D.proportions; // le texte suit l'échelle, comme dans l'image imprimée par LaTeX
   prevoit(figure, k);
   const premier = mes(k), page = premier.planche; // plusieurs images : elles vont à la ligne, la hauteur est libre
-  if (page) figure.D.etiquettes = 'fixes';
+  if (page || image) figure.D.etiquettes = 'fixes';
   let b = premier.boite || [0, 0, 60, 40];
   for (const n in figure.P) {
     const p = figure.P[n].p;
@@ -75,7 +78,14 @@ function ajuste(figure, L, Hm) {
       q = b[3] - b[1] + 2 * m,
       r = Math.min((L - 1) / w, page ? Infinity : Hm / q);
     if (r >= 1 && (i || page || r < 1.02 || figure.o.agrandir === false)) break;
-    const z = r >= 1 ? Math.min(r, 1.25) : r * 0.985;
+    let z = r >= 1 ? Math.min(r, 1.25) : r * 0.985;
+    if (image) {
+      if (r >= 1 && i) break;
+      const p = Math.max(PLANCHER, figure.it.police * (r >= 1 ? Math.min(r, 1.2) : r > 0.985 ? r * 0.995 : r));
+      figure.it.police = p;
+      figure.it.oublie();
+      if (p > PLANCHER) z = (p * 2.845 * (figure.o.echelle || 1)) / k;
+    }
     k *= z;
     b = mes(k).boite || b;
     if (r >= 1) {
@@ -86,7 +96,7 @@ function ajuste(figure, L, Hm) {
   /* Les étiquettes gardent leur taille : si elles remplissent seules la largeur, réduire l'échelle écrase la
      figure sans la faire entrer. On reprend alors avec un texte un peu plus petit. */
   const trop = (b[2] - b[0] + 2 * m) / L;
-  if (trop > 1.01 && !page && figure.it.police > 10.5) {
+  if (trop > 1.01 && !page && !image && figure.it.police > 10.5) {
     figure.it.police = Math.max(10.5, (figure.it.police / trop) * 0.99);
     figure.it.oublie();
     return false;

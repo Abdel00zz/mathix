@@ -1,18 +1,19 @@
 %! vue -0.75:7.35 -0.8:4.15
 %! etiquettes fixes
+% largeur 480
 %! description {Deux courbes entre 8 heures et 14 heures. Celle de m monte de 0 à L, celle de d descend de L à 0. Elles se coupent à l’heure t zéro.}
 \tikzset{declare function={mo(\x)=3.3*(\x/6-.08*sin(90*\x));de(\x)=3.3*(1-\x/6+.06*sin(90*\x));}}
-\draw[->] (-.3,0) -- (7.05,0) node[below] {$t$};
-\draw[->] (0,-.3) -- (0,3.95) node[left] {$y$};
+\draw[->] (0,0) -- (7.05,0) node[below] {$t$};
+\draw[->] (0,0) -- (0,3.95) node[left] {$y$};
 \draw[gray,densely dashed] (0,3.3) -- (6,3.3) -- (6,0);
 \draw[orange,densely dashed,thick] (2.6440,1.6780) -- (2.6440,0);
-\draw[blue,very thick] plot[domain=0:6,samples=120] (\x,{mo(\x)});
-\draw[teal,very thick] plot[domain=0:6,samples=120] (\x,{de(\x)});
-\fill[orange] (2.6440,1.6780) circle (2.6pt);
-\fill[blue] (0,0) circle (2.4pt) (6,3.3) circle (2.4pt);
-\fill[teal] (0,3.3) circle (2.4pt) (6,0) circle (2.4pt);
+\draw[blue,line width=1.5pt] plot[domain=0:6,samples=120] (\x,{mo(\x)});
+\draw[teal,line width=1.5pt] plot[domain=0:6,samples=120] (\x,{de(\x)});
+\filldraw[orange] (2.6440,1.6780) circle (2.6pt);
+\filldraw[blue] (0,0) circle (2.4pt) (6,3.3) circle (2.4pt);
+\filldraw[teal] (0,3.3) circle (2.4pt) (6,0) circle (2.4pt);
 \node[blue] at (3.75,2.75) {$y=m(t)$};
 \node[teal] at (3.65,.55) {$y=d(t)$};
 \node[left=2pt] at (0,3.3) {$L$};
-\node[below=1pt] at (0,0) {$8$}; \node[below=1pt] at (6,0) {$14$};
-\node[orange,below=1pt] at (2.6440,0) {$t_0$};
+\node[below=2pt] at (0,0) {$8$}; \node[below=2pt] at (6,0) {$14$};
+\node[orange,below=2pt] at (2.6440,0) {$t_0$};

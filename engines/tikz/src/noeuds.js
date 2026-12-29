@@ -4,10 +4,22 @@ import { PT, ID, ap, lin, rot, dist, angle, f2, a2, unionBoite, arcs } from './g
 import { possede, POSITIONS, POLICES, lisse01, redresse } from './etat.js';
 import { borne01 } from './animation.js';
 import { DEG } from './expression.js';
-import { analyse, options, coupe, nu, groupe, coordonnee } from './lecture.js';
+import { analyse, options, coupe, nu, groupe, coordonnee, CAPS } from './lecture.js';
 import { delimiteur } from './complements.js';
 import { symbole, formeSymbole } from './circuits.js';
+import { cylindreNoeud } from './cylindre-noeud.js';
+import { contourNuage, dimensionsForme } from './formes-noeuds.js';
 import { passage } from './termes.js';
+
+// « on grid » mesure les distances entre centres. Avec une seule longueur,
+// la diagonale garde cette longueur. Avec deux, TikZ donne d'abord la verticale.
+function ecartNoeuds(n, f, reference, w, h) {
+  const [x, y] = POSITIONS[n.pos];
+  const d = x && y && n.dist2 == null ? n.dist * Math.SQRT1_2 : n.dist;
+  const dx = f.surGrille ? 0 : ((reference?.w || 0) + w) / 2;
+  const dy = f.surGrille ? 0 : ((reference?.h || 0) + h) / 2;
+  return [x * (dx + (n.dist2 ?? d)), y * (dy + d)];
+}
 
 // Agrandir le nom seul avant la mesure, pour que les ancrages et les tests de
 // collision utilisent la boîte réellement affichée. Une formule garde son corps.
@@ -29,6 +41,7 @@ export class Noeuds {
       const nom = N.nom || n.nom || `${z.nom}-${ch.n}`; N = { ...N, nom }; ch.av = nom;
     }
     let parts = null; if (n.parts && N.tx) parts = N.tx.split(/\\nodepart\s*(?:\[[^\]]*\])?\s*\{[^{}]*\}/).map(z => z.trim());
+    if (N.tx && (n.avant || n.apres)) N = { ...N, tx: this.texte((n.avant || '') + N.tx + (n.apres || ''), env) }; /* execute at begin node=$ */
     let p = N.p, tx = N.tx, forme = n.forme || (s.trait && s.trait !== 'none' ? 'rectangle' : s.fond || s.motif || s.g2 ? 'rectangle' : null);
     if (forme === 'coordinate' || N.coord) { this.nomme(N, n, { p, b: null }); return; }
     if (n.dec) p = [p[0] + n.dec[0], p[1] + n.dec[1]];
@@ -52,18 +65,23 @@ export class Noeuds {
     if (n.fit) { let b = null; const re = /\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g; let m; while ((m = re.exec(n.fit))) { const q = this.coord(coordonnee(m[1]), f, env), z = this.P(q.p), d = q.q ? [q.q.b.w / 2, q.q.b.h / 2] : [0, 0]; b = unionBoite(b, [z[0] - d[0], z[1] - d[1], z[0] + d[0], z[1] + d[1]]); } if (b) { p = [(b[0] + b[2]) / 2 / k, -(b[1] + b[3]) / 2 / k]; bw = b[2] - b[0] + 2 * sx; bh = b[3] - b[1] + 2 * sy; n.pos = n.anc = null; } }
     if (forme === 'circle') {
       if (n.par) { const q = this.coord(coordonnee(n.par.trim().replace(/^\(|\)$/g, '')), f, env).p; bw = bh = 2 * dist(p, q) * k; } else if (n.fit) bw = bh = Math.hypot(bw, bh); else bw = bh = Math.max(Math.hypot(w + 2 * sx * ech, (tx ? h * 0.72 : 0) + 2 * sy * ech), Math.max(n.minw || 0, n.minh || 0) * ech);
-    } else if (forme === 'ellipse') { bw = Math.max(w * 1.41 + 2 * sx, n.minw || 0); bh = Math.max(h * 1.3 + 2 * sy, n.minh || 0); } else if (forme === 'diamond') { bw = Math.max((w + h) * 1.05 + 2 * sx, n.minw || 0); bh = Math.max(w * 0.55 + h + 2 * sy, n.minh || 0); if (n.minw && n.minw === n.minh) bw = bh = Math.max(bw, bh); pg = [[0, bh / 2], [-bw / 2, 0], [0, -bh / 2], [bw / 2, 0]]; } else if (forme === 'regular polygon' || forme === 'star' || forme === 'isosceles triangle') {
-      const c = forme === 'isosceles triangle' ? 3 : Math.min(200, Math.max(3, Math.round(n.cotes || 5))), R = Math.max(Math.hypot(w, h) / 2 + sx * 1.3, (n.minw || 0) / 2 / (forme === 'star' ? 1 : 1)), a0 = c % 2 ? 90 : 90 + 180 / c; pg = [];
-      for (let i = 0; i < c; i++) { const a = (a0 + (i * 360) / c) * DEG; pg.push([R * Math.cos(a), R * Math.sin(a)]); if (forme === 'star') { const b = a + (180 / c) * DEG; pg.push([R * 0.45 * Math.cos(b), R * 0.45 * Math.sin(b)]); } }
+    } else if (forme === 'ellipse') { bw = Math.max(w * 1.41 + 2 * sx, n.minw || 0); bh = Math.max(h * 1.3 + 2 * sy, n.minh || 0);
+    } else if (forme === 'regular polygon' || forme === 'star') {
+      const c = Math.min(200, Math.max(3, Math.round(n.cotes || 5))), E = forme === 'star' && n.etoile, r0 = Math.hypot(w, h) / 2 + sx, R = E ? Math.max(E.q ? r0 * E.q : r0 + E.h * ech, (n.minw || 0) * ech / 2) : Math.max(Math.hypot(w, h) / 2 + sx * 1.3, (n.minw || 0) / 2), creux = E ? (E.q ? 1 / E.q : Math.max(0.05, 1 - (E.h * ech) / R)) : 0.45, a0 = c % 2 ? 90 : 90 + 180 / c; pg = [];
+      for (let i = 0; i < c; i++) { const a = (a0 + (i * 360) / c) * DEG; pg.push([R * Math.cos(a), R * Math.sin(a)]); if (forme === 'star') { const b = a + (180 / c) * DEG; pg.push([R * creux * Math.cos(b), R * creux * Math.sin(b)]); } }
       bw = bh = 2 * R;
-    } else if (forme === 'trapezium') { bw += bh * 0.7; pg = [[bw / 2 - bh * 0.35, bh / 2], [-bw / 2 + bh * 0.35, bh / 2], [-bw / 2, -bh / 2], [bw / 2, -bh / 2]]; }
+    } else if (['trapezium', 'isosceles triangle', 'diamond', 'cloud', 'cylinder'].includes(forme)) {
+      [bw, bh, pg] = dimensionsForme(forme, n, w + 2 * sx * ech, h + 2 * sy * ech, (n.minw || 0) * ech, (n.minh || 0) * ech);
+    }
+    const angleBord = rotation + (n.rotForme || 0);
     /* placement : le point d'ancrage du nœud vient en p */
     let c = this.P(p), dx = 0, dy = 0;
     if (n.deCentre) { const [d, A] = n.deCentre, u = POSITIONS[d], q = this.pointNomme(A, f, env), o = this.P(q.p), L = f.nd ?? 28.45 * u1, z = u[0] && u[1] ? 0.7071 : 1; c = [o[0] + u[0] * L * z, o[1] - u[1] * L * z]; } else if (n.de) {
-      const q = this.pointNomme(n.de, f, env), u = POSITIONS[n.pos], d1 = n.dist, d2 = n.dist2 ?? d1, b = q.q ? q.q.b : { w: 0, h: 0 };
-      const o = this.P(q.p); c = [o[0] + u[0] * ((b.w + bw) / 2 + (u[1] && u[0] ? d2 : d1)), o[1] - u[1] * ((b.h + bh) / 2 + d1)];
+      const q = this.pointNomme(n.de, f, env), o = this.P(q.p);
+      const [ax, ay] = ecartNoeuds(n, f, q.q?.b, bw, bh);
+      c = [o[0] + ax, o[1] - ay];
     } else {
-      if (n.pos) { const u = POSITIONS[n.pos], d = (n.dist || 0) * (u[0] && u[1] ? 0.7071 : 1); dx = u[0] * (bw / 2 + d); dy = u[1] * (bh / 2 + d); if (u[0] && u[1] && (forme === 'circle' || forme === 'ellipse')) { dx *= 0.7071; dy *= 0.7071; } } else if (n.anc) { const q = { p: [0, 0], b: { w: bw, h: bh, f: forme, pg } }, a = this.ancre(q, n.anc, env); dx = -a[0] * k; dy = -a[1] * k; } else if (n.vers) { const u = n.vers, t = Math.abs(u[0]) * bw / 2 + Math.abs(u[1]) * bh / 2; dx = u[0] * t; dy = u[1] * t; }
+      if (n.pos) { const u = POSITIONS[n.pos], d = (n.dist || 0) * (u[0] && u[1] ? 0.7071 : 1); dx = u[0] * (bw / 2 + d); dy = u[1] * (bh / 2 + d); if (n.dist2 != null) { dx = u[0] * (bw / 2 + n.dist2); dy = u[1] * (bh / 2 + n.dist); } /* « above right=1pt and 2pt » */ if (u[0] && u[1] && (forme === 'circle' || forme === 'ellipse')) { dx *= 0.7071; dy *= 0.7071; } } else if (n.anc) { const m = /^(outer|inner) point (\d+)$/.exec(n.anc), v = m && pg && pg[(2 * m[2] - (m[1] === 'outer' ? 2 : 1)) % pg.length], q = { p: [0, 0], b: { w: bw, h: bh, f: forme, pg } }, a = v ? [v[0] / k, v[1] / k] : this.ancre(q, n.anc, env); dx = -a[0] * k; dy = -a[1] * k; } else if (n.vers) { const u = n.vers, t = Math.abs(u[0]) * bw / 2 + Math.abs(u[1]) * bh / 2; dx = u[0] * t; dy = u[1] * t; }
       const d = rotation ? lin(rot(rotation), [dx, dy]) : [dx, dy];
       c = [c[0] + d[0], c[1] - d[1]];
     }
@@ -71,17 +89,20 @@ export class Noeuds {
     const an = s.an; if (an && an.def) { const z = this.deforme([{ p0: [c[0] / k, -c[1] / k], g: [{ p: [c[0] / k + 1e-3, -c[1] / k] }] }], an.def)[0]; if (z) c = this.P(z.p0); }
     const q = an ? this.geste(an, [c[0] / k, -c[1] / k]) : null, mo = q ? q.op * (an.tr ? borne01((an.tr[1] - 0.6) / 0.4) : 1) * (an.ecris !== undefined ? borne01(an.ecris * 3) : 1) : 1;
     const o = (s.of ?? s.op) * mo, od = (s.od ?? s.op) * mo;
-    if (mo > 0 && forme && ((s.trait && s.trait !== 'none') || s.fond || s.motif || s.g2)) {
-      const tour = rotation ? `rotate(${f2(-rotation)} ${a2(c)})` : null, ew = this.epais(s);
+    if (mo > 0 && forme && ((s.trait && s.trait !== 'none') || s.fond || s.motif || s.g2 || (forme === 'cylinder' && n.cylPerso))) {
+      const tour = angleBord ? `rotate(${f2(-angleBord)} ${a2(c)})` : null, ew = this.epais(s);
       const a = { fill: this.remplissage(s) || 'none', 'fill-opacity': o < 1 ? o : null, stroke: s.trait && s.trait !== 'none' ? s.trait : null, 'stroke-width': f2(ew), 'stroke-dasharray': this.tirets(s), 'stroke-opacity': od < 1 ? od : null, transform: tour };
-      const forme1 = q => (forme === 'circle' ? this.ajoute('circle', { cx: f2(c[0]), cy: f2(c[1]), r: f2(bw / 2), ...q }) : forme === 'ellipse' ? this.ajoute('ellipse', { cx: f2(c[0]), cy: f2(c[1]), rx: f2(bw / 2), ry: f2(bh / 2), ...q }) : forme === 'cross out' ? this.ajoute('path', { d: `M${a2([c[0] - bw / 2, c[1] - bh / 2])}L${a2([c[0] + bw / 2, c[1] + bh / 2])}M${a2([c[0] - bw / 2, c[1] + bh / 2])}L${a2([c[0] + bw / 2, c[1] - bh / 2])}`, ...q, fill: 'none' }) : pg ? this.ajoute('path', { d: 'M' + pg.map(v => a2([c[0] + v[0], c[1] - v[1]])).join('L') + 'Z', ...q }) : this.ajoute('rect', { x: f2(c[0] - bw / 2), y: f2(c[1] - bh / 2), width: f2(bw), height: f2(bh), rx: forme === 'rounded rectangle' ? f2(bh / 2) : s.rc ? f2(s.rc) : null, ...q }));
-      const contour = () => { if (s.dbl && a.stroke) { const d = s.dbl.d * u1; forme1({ ...a, 'stroke-width': f2(2 * ew + d) }); forme1({ ...a, fill: 'none', stroke: s.dbl.c, 'stroke-width': f2(d) }); } else forme1(a); };
-      if (n.ombre) { const O = Object.fromEntries(options(n.ombre === true ? '' : n.ombre)), d = (j, v) => (O[j] ? this.lon(O[j], env, PT) * k : v), r = this.isole(() => forme1({ fill: '#000', 'fill-opacity': f2((O.opacity ? this.num(O.opacity, env) : 0.16) * o), stroke: null, transform: tour })); this.ajoute('g', { transform: `translate(${f2(d('shadow xshift', 1.8 * u1))} ${f2(-d('shadow yshift', -1.8 * u1))})` }, r.g); }
+      const forme1 = (q, interieur = false) => (
+        forme === 'cylinder' ? cylindreNoeud(this, c, bw, bh, interieur ? { ...n, cylPerso: false } : n, q) :
+        forme === 'cloud' ? this.ajoute('path', { d: contourNuage(c, bw, bh, n), ...q }) :
+        forme === 'circle' ? this.ajoute('circle', { cx: f2(c[0]), cy: f2(c[1]), r: f2(bw / 2), ...q }) : forme === 'ellipse' ? this.ajoute('ellipse', { cx: f2(c[0]), cy: f2(c[1]), rx: f2(bw / 2), ry: f2(bh / 2), ...q }) : forme === 'cross out' ? this.ajoute('path', { d: `M${a2([c[0] - bw / 2, c[1] - bh / 2])}L${a2([c[0] + bw / 2, c[1] + bh / 2])}M${a2([c[0] - bw / 2, c[1] + bh / 2])}L${a2([c[0] + bw / 2, c[1] - bh / 2])}`, ...q, fill: 'none' }) : pg ? this.ajoute('path', { d: 'M' + pg.map(v => a2([c[0] + v[0], c[1] - v[1]])).join('L') + 'Z', ...q }) : this.ajoute('rect', { x: f2(c[0] - bw / 2), y: f2(c[1] - bh / 2), width: f2(bw), height: f2(bh), rx: forme === 'rounded rectangle' ? f2(bh / 2) : s.rc ? f2(s.rc) : null, ...q }));
+      const contour = () => { if (s.dbl && a.stroke) { const d = s.dbl.d * u1; forme1({ ...a, 'stroke-width': f2(2 * ew + d) }); forme1({ ...a, fill: 'none', stroke: s.dbl.c, 'stroke-width': f2(d) }, true); } else forme1(a); };
+      if (n.ombre) this.ombre(n.ombre, o, a => forme1({ ...a, transform: tour }), env);
       const bulle = n.bulle && (() => { const b = n.bulle, v = b.a ? this.P(b.a) : [c[0] + Math.sign(b.r[0]) * bw / 2 + b.r[0] * k, c[1] - Math.sign(b.r[1]) * bh / 2 - b.r[1] * k], z = Math.hypot(v[0] - c[0], v[1] - c[1]) || 1, u = [-(v[1] - c[1]) / z, (v[0] - c[0]) / z], e = Math.min(bw, bh) * 0.24, X = m => `M${a2([c[0] + u[0] * e * m, c[1] + u[1] * e * m])}L${a2(v)}L${a2([c[0] - u[0] * e * m, c[1] - u[1] * e * m])}Z`; this.etend(v[0], v[1], v[0], v[1]); return [X(1), X(0.9)]; })();
       if (bulle) this.ajoute('path', { ...a, d: bulle[0], 'stroke-linejoin': 'round' });
       if (q) this.deplace(q, c, contour); else contour();
       if (bulle && a.stroke) { const r = this.isole(() => forme1({ fill: '#000' })), id = this.def('b' + c + bw, id => ({ t: 'clipPath', a: { id }, e: r.g })); this.ajoute('g', { 'clip-path': id }, [{ t: 'path', a: { d: bulle[1], fill: a.fill, stroke: a.fill, 'stroke-width': f2(ew) } }]); this.ajoute('path', { d: bulle[1], fill: a.fill, 'fill-opacity': a['fill-opacity'] }); }
-      if (n.post) for (const z of n.post) this.ignores.add('postaction sur un nœud');
+      if (n.post) for (const z of n.post) { const f1 = this.applique(z, { ...f, n: {}, s: { ...s, trait: null, fond: null, motif: null, g1: null, g2: null, fl: null } }, env), t = f1.s; if (f1.n.deco) { this.ignores.add('postaction sur un nœud'); continue; } const v = t.of ?? t.op, w = t.od ?? t.op; if (t.fond || t.motif || t.g2 || (t.trait && t.trait !== 'none')) forme1({ fill: this.remplissage(t) || 'none', 'fill-opacity': v < 1 ? v : null, stroke: t.trait && t.trait !== 'none' ? t.trait : null, 'stroke-width': f2(this.epais(t)), 'stroke-opacity': w < 1 ? w : null, transform: tour }); }
     }
     if (parts) {
       const col = s.txt || s.col, ew = f2(this.epais(s)), tr_ = s.trait && s.trait !== 'none' ? s.trait : null; let x = c[0] - bw / 2, y = c[1] - bh / 2; const plus = n.parts.h ? (bw - (w + 2 * sx)) / parts.length : (bh - (h + 2 * sy)) / parts.length;
@@ -110,8 +131,9 @@ export class Noeuds {
       const u = lisse01(borne01(an.cerne * 2)), v = lisse01(borne01(an.cerne * 2 - 1)), x = (forme ? bw : w) / 2 + 4 * u1, y = (forme ? bh : h) / 2 + 2.5 * u1;
       this.ajoute('rect', { x: f2(c[0] - x), y: f2(c[1] - y), width: f2(2 * x), height: f2(2 * y), rx: f2(4 * u1), fill: 'none', stroke: s.col, 'stroke-width': f2(1.1 * u1), pathLength: 1, 'stroke-dasharray': `${+(u - v).toFixed(4)} 2`, 'stroke-dashoffset': +(-v).toFixed(4), 'stroke-linecap': 'round' });
     }
-    if (tx || forme) { const R = rotation ? Math.abs(Math.cos(rotation * DEG)) : 1, Q = rotation ? Math.abs(Math.sin(rotation * DEG)) : 0, W = forme ? bw : w, H = forme ? bh : h, x = (W * R + H * Q) / 2, y = (W * Q + H * R) / 2; this.etend(c[0] - x, c[1] - y, c[0] + x, c[1] + y); }
-    const pose = { p: [c[0] / k, -c[1] / k], b: { w: bw, h: bh, f: forme, pg, rot: rotation, o: n.out ?? (s.trait && s.trait !== 'none' ? (s.ep * u1) / 2 : 0) } };
+    if (tx || forme) { const R = Math.abs(Math.cos(angleBord * DEG)), Q = Math.abs(Math.sin(angleBord * DEG)), W = forme ? bw : w, H = forme ? bh : h, m = forme === 'cloud' ? Math.max(bw, bh) * Math.sin(Math.PI / Math.max(3, n.ondes ?? 10)) * Math.tan(Math.min(270, n.arcNuage ?? 135) * DEG / 4) / 2 : 0, x = (W * R + H * Q) / 2 + m, y = (W * Q + H * R) / 2 + m; this.etend(c[0] - x, c[1] - y, c[0] + x, c[1] + y); }
+    const sommets = pg && (forme === 'star' || forme === 'regular polygon') ? Object.fromEntries(pg.map((v, i) => [forme === 'star' ? `${i % 2 ? 'inner' : 'outer'} point ${(i >> 1) + 1}` : `corner ${i + 1}`, [v[0] / k, v[1] / k]])) : null;
+    const pose = { p: [c[0] / k, -c[1] / k], b: { ...(sommets ? { ancres: sommets } : {}), w: bw, h: bh, f: forme, pg, rot: angleBord, o: n.out ?? (s.trait && s.trait !== 'none' ? (s.ep * u1) / 2 : 0) } };
     this.nomme(N, n, pose);
     if (n.dg || n.dd) { const D = [[n.dg, c[0] - bw / 2, -1], [n.dd, c[0] + bw / 2, 1]]; for (const [z, x, q] of D) if (z) delimiteur(this, z, x, c[1] - bh / 2, c[1] + bh / 2, q, s.txt || s.col); }
     if (n.initial) { const z = N.nom || n.nom || '§initial', d = { left: ['west', '-.65cm,0', 'left'], right: ['east', '.65cm,0', 'right'], above: ['north', '0,.65cm', 'above'], below: ['south', '0,-.65cm', 'below'] }[n.initial.trim()] || ['west', '-.65cm,0', 'left']; if (z[0] === '§') this.ecrisPoint(z, pose); this.bloc(analyse(`\\draw[->] ($(${z}.${d[0]})+(${d[1]})$) node[${d[2]},inner sep=2pt] {\\small ${n.initTexte ?? 'début'}} -- (${z}.${d[0]});`), { ...this.e0, s: { ...this.e0.s, defFl: s.defFl, col: s.col } }, env.enfant()); }
@@ -121,13 +143,20 @@ export class Noeuds {
     return pose;
   }
   /* « right=of A » pour un symbole électrique : son centre suit le bord de A. */
-  placeSymbole(n, f, env) { if (!n.de) return null; const q = this.pointNomme(n.de, f, env), u = POSITIONS[n.pos], b = q.q ? q.q.b : { w: 0, h: 0 }, S = formeSymbole(n, env, this); n.pos = null; return [q.p[0] + u[0] * (b.w / 2 / this.k + S.w / 2 + n.dist / this.k), q.p[1] + u[1] * (b.h / 2 / this.k + S.h / 2 + n.dist / this.k)]; }
+  placeSymbole(n, f, env) {
+    if (!n.de) return null;
+    const q = this.pointNomme(n.de, f, env), s = formeSymbole(n, env, this);
+    const [x, y] = ecartNoeuds(n, f, q.q?.b, s.w * this.k, s.h * this.k);
+    n.pos = null;
+    return [q.p[0] + x / this.k, q.p[1] + y / this.k];
+  }
   nomme(N, n, q) { for (const nom of new Set([N.nom || n.nom, n.alias])) if (nom) { this.ecrisPoint(nom, q); if (q.sous) for (const k in q.sous) this.ecrisPoint(`${nom}-${k}`, q.sous[k]); } return q; }
   label(brut, q, f, env) {
     let t = brut.trim(), o = '';
     if (t[0] === '[') { const g = groupe(t, 0); o = t.slice(1, g); t = t.slice(g + 1); }
     const i = coupe(t, ':');
     let pos = i.length > 1 ? this.subst(i[0].trim(), env) : 'above', tx = nu(i.length > 1 ? i.slice(1).join(':') : t);
+    if (possede(CAPS, pos)) pos = CAPS[pos];
     const base = { ...f, n: {}, m: ID, s: { ...f.s, trait: null, fond: null, motif: null, g2: null, rc: 0 } };
     let p, etat;
     if (pos === 'center') { p = q.p; etat = this.applique(o, base, env, true); } else if (POSITIONS[pos]) { const u = POSITIONS[pos]; p = this.ancre(q, { '0,1': 'north', '0,-1': 'south', '-1,0': 'west', '1,0': 'east', '-1,1': 'north west', '1,1': 'north east', '-1,-1': 'south west', '1,-1': 'south east' }[u.join()], env); etat = this.applique(pos + (o ? ',' + o : ''), base, env, true); } else { const a = this.num(pos, env); p = this.ancre(q, String(a), env); const z = ((a % 360) + 360) % 360, w = z < 20 || z > 340 ? 'right' : z < 70 ? 'above right' : z < 110 ? 'above' : z < 160 ? 'above left' : z < 200 ? 'left' : z < 250 ? 'below left' : z < 290 ? 'below' : 'below right'; etat = this.applique(w + (o ? ',' + o : ''), base, env, true); }
@@ -168,6 +197,6 @@ export class Noeuds {
       if (S.fond || S.motif || S.g2) this.trace([{ p0: B, g: [{ p: p0 }, ...g], ferme: 1 }], { ...f, n: {}, s: { ...S, trait: null, fl: null } }, 'path');
       if (S.trait) this.trace([{ p0, g }], { ...f, n: {}, s: { ...S, fond: null, motif: null, g2: null } }, 'draw');
     }
-    if (f.n.lib) { const h = ((a0 + a1) / 2) * DEG, x = (f.n.ex ?? 0.6) * r; this.noeud({ tx: this.texte(f.n.lib, env), p: [B[0] + x * Math.cos(h), B[1] + x * Math.sin(h)], f: { ...f, n: { sx: 0, sy: 0 }, s: { ...S, trait: null, fond: null, motif: null, g2: null } } }, env); }
+    if (f.n.lib) { if (f.n.libo2) f = this.applique(f.n.libo2, f, env, false); const h = ((a0 + a1) / 2) * DEG, x = (f.n.ex ?? 0.6) * r; this.noeud({ tx: this.texte(f.n.lib, env), p: [B[0] + x * Math.cos(h), B[1] + x * Math.sin(h)], f: { ...f, n: { sx: 0, sy: 0 }, s: { ...S, trait: null, fond: null, motif: null, g2: null } } }, env); }
   }
 }

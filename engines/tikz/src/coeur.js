@@ -48,6 +48,7 @@ export const frenetRust = parametres => demande([13, ...parametres]);
 export const peintureRust = parametres => { const q = new Array(parametres.length + 1); q[0] = 14; for (let i = 0; i < parametres.length; i++) q[i + 1] = parametres[i]; return demande(q); };
 export const partageRust = parametres => demande([15, ...parametres]);
 export const cayleyRust = parametres => demande([16, ...parametres]);
+export const niveauxRust = parametres => demande([17, ...parametres]);
 
 /* ---------- courbes ---------- */
 const TOL = 0.12, COIN = 24; /* pixels ; degrés */

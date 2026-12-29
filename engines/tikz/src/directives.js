@@ -8,7 +8,7 @@ const accolades = s => { const i = s.indexOf('{'); if (i < 0) return [null, s]; 
 const deuxPoints = s => { const i = coupe(s, ':'); if (i.length < 2) throw new ErreurTikz(`« : » attendu dans « ${s.trim()} »`); return [i[0].trim(), i.slice(1).join(':').trim()]; };
 
 export function directives(code) {
-  const D = { vue: null, curseurs: [], bascules: [], choix: [], points: [], calculs: [], affiche: [], etat: [], derive: [], evenements: [], chaque: [], traces: [], boutons: [], missions: [], fin: null, boucle: null, vitesse: 1, depart: false, pas: null, rotation: null, graine: 1, description: null, type: null, reglages: [], sansBarre: false };
+  const D = { vue: null, proportions: null, curseurs: [], bascules: [], choix: [], points: [], calculs: [], affiche: [], etat: [], derive: [], evenements: [], chaque: [], traces: [], boutons: [], missions: [], fin: null, boucle: null, vitesse: 1, depart: false, pas: null, rotation: null, graine: 1, description: null, type: null, reglages: [], sansBarre: false };
   const lis = brut => {
     const m = /^\s*%!\s*([A-Za-zéè]+)\s*(.*)$/.exec(brut);
     if (!m) return;
@@ -23,6 +23,7 @@ export function directives(code) {
         D.camera = { x: xy[0], y: xy[1], zoom: nu(s.slice(fin + 1)) || '1' };
         break;
       }
+      case 'proportions': D.proportions = lit(/^(latex|libres)?\s*$/)[1] !== 'libres'; break;
       case 'couleurs': D.couleurs = lit(/^(natives|theme)\s*$/)[1]; break;
       case 'etiquettes': D.etiquettes = lit(/^(fixes)\s*$/)[1]; break;
       case 'curseur': {
@@ -77,8 +78,9 @@ export function directives(code) {
       default: throw new ErreurTikz(`Directive inconnue : ${mot}`);
     }
   };
-  if (/^[^%\n]*\\begin\{document\}/m.test(code)) D.couleurs = 'natives'; // un document LaTeX complet garde les couleurs de LaTeX
+  const imprime = /^[^%\n]*\\begin\{document\}/m.test(code); if (imprime) D.couleurs = 'natives'; // un document LaTeX complet garde les couleurs de LaTeX
   code.split('\n').forEach((l, i) => { if (/^\s*%!/.test(l)) try { lis(l); } catch (e) { if (e.name === 'ErreurTikz') e.ligne = i + 1; throw e; } });
+  D.proportions ??= imprime && D.couleurs === 'natives'; // et ses proportions, sauf s'il prend les couleurs de la page
   D.simulation = !!(D.etat.length || D.derive.length || D.chaque.length || D.boucle || D.fin || /\\t\b(?!ext)/.test(code.replace(/\\(?:def|foreach)\s*\\t\b[\s\S]*?;/g, '')) && (D.traces.length || D.depart));
   return D;
 }

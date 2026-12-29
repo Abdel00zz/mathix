@@ -52,8 +52,10 @@ const S = {
     return `\\draw[->${s.plus}] (${N(B[0] - m)},0) -- (${N(B[1] + m)},0)${s.txt('nom') ? ` node[right] {${s.txt('nom')}}` : ''};
 \\foreach \\mtx in {${L.join(',')}} \\draw (\\mtx,${h}) -- (\\mtx,-${h})${'sans valeurs' in s.O ? '' : ' node[below=1pt] {$\\pgfmathprintnumber{\\mtx}$}'};`;
   } },
-  /* Repère gradué : quadrillage léger, axes, unités. `complexe` nomme les axes Re et Im. */
-  repere: { o: ['complexe', 'x', 'y', 'pas', 'sans grille', 'sans valeurs', 'valeurs au bord'], f(s) {
+  /* Repère gradué : quadrillage léger, axes, unités. `complexe` nomme les axes Re et Im.
+     `fine` : la grille des figures racontées, avec une ligne pâle à mi-chemin des unités (`fine=5` en met quatre).
+     `valeurs x={1,2}` : seuls ces nombres s'écrivent ; les graduations restent toutes. */
+  repere: { o: ['complexe', 'x', 'y', 'pas', 'sans grille', 'sans valeurs', 'valeurs au bord', 'valeurs x', 'valeurs y', 'fine'], f(s) {
     const [a, b] = s.bornes(s.arg(0), 1), [c, d] = s.bornes(s.arg(1), 1), p = s.opt('pas', 1), C = 'complexe' in s.O, z = s.u, V = !('sans valeurs' in s.O);
     if (!(p > 0) || (b - a + d - c) / p > 200) throw new ErreurTikz('\\repere : pas incorrect');
     const L = (u, v, q) => { const R = []; for (let i = Math.ceil(u / p - 1e-9); i * p <= v - q + 1e-9; i++) if (i) R.push(N(i * p)); return R; };
@@ -61,7 +63,12 @@ const S = {
     // Le filet s'interrompt derrière le nombre, qui reste centré sur sa graduation.
     const bord = V && 'valeurs au bord' in s.O, haut = V && !bord ? 21 * z : 0, large = t => (V && !bord ? (10.5 + 4.6 * String(t).length) * z : 0);
     const filet = (u, v, trou, P) => (!trou || u >= 0 || v <= 0 ? [P(u, v)] : [...(u < -trou - 16 * z ? [P(u, -trou)] : []), P(0, v)]);
-    if (!('sans grille' in s.O)) R.push(`\\draw[lightgray!72,thin] ${[...X.flatMap(x => filet(c, d, haut, (u, v) => `(${x},${N(u)}) -- (${x},${N(v)})`)), ...Y.flatMap(y => filet(a, b, large(y), (u, v) => `(${N(u)},${y}) -- (${N(v)},${y})`))].join(' ')};`);
+    const F = 'fine' in s.O, sous = F ? Math.round(s.opt('fine', 2)) || 2 : 1, G = [], choisis = (cle, T) => (cle in s.O ? T.filter(t => coupe(s.txt(cle), ',').some(z => z.trim() && Math.abs(s.num(z) - t) < 1e-9)) : T), VX = V ? choisis('valeurs x', X) : [], VY = V ? choisis('valeurs y', Y) : [];
+    if (F && !(sous >= 1 && sous <= 10)) throw new ErreurTikz('\\repere : « fine » va de 1 à 10');
+    // Les lignes pâles vont d'un bord à l'autre ; celles des unités passent dessus.
+    if (F) for (const [u, v, P] of [[a, b, t => `(${t},${N(c)}) -- (${t},${N(d)})`], [c, d, t => `(${N(a)},${t}) -- (${N(b)},${t})`]]) for (let i = Math.ceil(u / p * sous - 1e-9); i * p / sous <= v + 1e-9; i++) if (i % sous) G.push(P(N(i * p / sous)));
+    if (G.length && !('sans grille' in s.O)) R.push(`\\draw[lightgray!90,very thin] ${G.join(' ')};`);
+    if (!('sans grille' in s.O)) R.push(`\\draw[${F ? 'lightgray!86!gray' : 'lightgray!72'},thin] ${[...X.flatMap(x => filet(c, d, VX.includes(x) ? haut : 0, (u, v) => `(${x},${N(u)}) -- (${x},${N(v)})`)), ...Y.flatMap(y => filet(a, b, VY.includes(y) ? large(y) : 0, (u, v) => `(${N(u)},${y}) -- (${N(v)},${y})`))].join(' ')};`);
     // Une graduation posée sur le bout de l'axe ferait un « T » : l'axe la dépasse un peu.
     const debut = (u, T) => (T.some(t => Math.abs(t - u) < 4 * z) ? u - 6 * z : u);
     R.push(`\\draw[->,darkgray!88,semithick${s.plus}] (${N(debut(a, X))},0) -- (${N(b)},0);`, `\\draw[->,darkgray!88,semithick${s.plus}] (0,${N(debut(c, Y))}) -- (0,${N(d)});`);
@@ -71,11 +78,11 @@ const S = {
     // Dans un graphique animé, les courbes peuvent balayer les deux axes.
     // Ranger les nombres au bout des lignes de grille hors du tracé.
     const bas = bord ? N(c) : '0', gauche = bord ? N(a) : '0';
-    s.reperes = V ? [...X.map(x => 'x:'+x), ...Y.map(y => 'y:'+y)] : [];
+    s.reperes = [...VX.map(x => 'x:'+x), ...VY.map(y => 'y:'+y)];
     s.reperes.push('O', 'x', 'y');
-    if (V) R.push(...X.map(x => `\\node[gray,below=2pt] at (${x},${bas}) {${un(x)}};`), ...Y.map(y => `\\node[gray,left=2pt] at (${gauche},${y}) {${un(y)}};`));
+    R.push(...VX.map(x => `\\node[gray,below=2pt] at (${x},${bas}) {${un(x)}};`), ...VY.map(y => `\\node[gray,left=2pt] at (${gauche},${y}) {${un(y)}};`));
     R.push(bord ? `\\node[gray,below=2pt] at (0,${bas}) {\\scriptsize $0$};`
-      : `\\node[darkgray,below left=1pt] at (0,0) {\\small $O$};`, `\\node[darkgray,above left=2pt,yshift=-4pt] at (${N(b)},0) {\\small ${nx}};`, `\\node[darkgray,below right=2pt] at (0,${N(d)}) {\\small ${ny}};`);
+      : `\\node[darkgray,below left=1pt] at (0,0) {\\small $O$};`, `\\node[darkgray,above left=2pt,yshift=${F ? -1.5 : -4}pt] at (${N(b)},0) {\\small ${nx}};`, `\\node[darkgray,below right=2pt] at (0,${N(d)}) {\\small ${ny}};`);
     return R.join('\n');
   } },
   intervalle: { o: ['limites', 'hauteur'], f(s) {
@@ -136,17 +143,44 @@ ${q}\\draw (0,0) -- (${N(a)}:${R}); \\fill[blue] (${N(a)}:${R}) circle (2pt) nod
     return R.join('\n');
   } },
   pie: { o: ['radius', 'rayon', 'sum', 'text', 'color', 'rotate', 'hide number', 'avance', 'after number', 'explode', 'pos'], f(s) {
-    const L = coupe(s.arg(0), ',').map(x => coupe(x, '/')).map(q => ({ v: Math.max(0, s.num(q[0])), t: nu(q.slice(1).join('/') || '') })), r = s.opt('radius', s.opt('rayon', 2)), somme = L.reduce((a, x) => a + x.v, 0), tot = s.O.sum && s.O.sum !== 'auto' ? s.opt('sum', 100) : Math.max(somme, 1e-9), av = Math.max(0, Math.min(1, s.opt('avance', 1))), C = s.O.color ? coupe(s.txt('color'), ',').map(x => x.trim()) : null, R = [], ex = s.opt('explode', 0);
-    let a = s.opt('rotate', 0); const fin = a + 360 * av; if (L.length > 60) throw new ErreurTikz('\\pie : 60 parts au plus.');
+    const L = coupe(s.arg(0), ',').map(x => coupe(x, '/')).map(q => ({ v: Math.max(0, s.num(q[0])), t: nu(q.slice(1).join('/')) }));
+    if (L.length > 60) throw new ErreurTikz('\\pie : 60 parts au plus.');
+    const r = s.opt('radius', s.opt('rayon', 2)), somme = L.reduce((a, x) => a + x.v, 0);
+    const tot = s.O.sum && s.O.sum !== 'auto' ? s.opt('sum', 100) : somme;
+    if (!somme) return '';
+    if (!(tot > 0)) throw new ErreurTikz('\\pie : somme positive attendue.');
+    // Un pourcentage arrondi au centième peut perdre jusqu'à 0,005 par part.
+    const pourcent = s.O.sum === undefined ? Math.abs(somme - 100) <= L.length * 0.005 + 1e-9 : s.O.sum !== 'auto' && tot === 100;
+    const suffixe = s.txt('after number', pourcent ? '\\,\\%' : ''), texte = s.txt('text');
+    const C = s.O.color ? coupe(s.txt('color'), ',').map(x => x.trim()) : null;
+    const ecarts = coupe(s.txt('explode', '0'), ',').map(x => s.num(x));
+    const R = [], legende = [], u = s.u, pos = s.txt('pos');
+    const bord = r + ecarts.reduce((m, x) => Math.max(m, Math.abs(x)), 0) + 9 * u;
+    let a = s.opt('rotate', 0);
+    const fin = a + 360 * Math.max(0, Math.min(1, s.opt('avance', 1)));
     L.forEach((x, i) => {
-      const b = a + (360 * x.v) / tot, z = Math.min(b, fin); if (z > a + 1e-6) {
-        const m = (a + b) / 2, d = ex ? `[shift={(${N(m)}:${N(ex)})}]` : '', c = C ? C[i % C.length] : `blue!${Math.round(58 - (48 * i) / Math.max(1, L.length - 1))}`;
+      const b = a + (360 * x.v) / tot, z = Math.min(b, fin);
+      if (z > a + 1e-6) {
+        // Un décalage unique vaut pour toutes les parts. Une liste se répète comme les couleurs.
+        const ex = ecarts[i % ecarts.length], m = (a + b) / 2, d = ex ? `[shift={(${N(m)}:${N(ex)})}]` : '';
+        const c = C ? C[i % C.length] : `blue!${Math.round(58 - (48 * i) / Math.max(1, L.length - 1))}`;
         R.push(`\\begin{scope}${d}\n\\filldraw[draw=white,line width=1pt,fill=${c}${s.plus}] ${b - a >= 359.999 && z === b ? `(0,0) circle (${N(r)})` : `(0,0) -- (${N(a)}:${N(r)}) arc (${N(a)}:${N(z)}:${N(r)}) -- cycle`};`);
-        if (z === b) { const w = !C && i === 0 && L.length > 1 ? 'white' : 'black'; if (!('hide number' in s.O)) R.push(`\\node[text=${w}] at (${N(m)}:${N(r * 0.62)}) {$\\pgfmathprintnumber{${N(x.v)}}${tot === 100 || s.O.sum === undefined && Math.abs(somme - 100) < 1e-6 ? '\\,\\%' : ''}$};`); if (x.t) R.push(`\\node[anchor=${N(m + 180)}] at (${N(m)}:${N(r + 5 * s.u)}) {${x.t}};`); }
+        if (Math.abs(z - b) < 1e-8) {
+          const w = !C && i === 0 && L.length > 1 ? 'white' : 'black';
+          const nombre = 'hide number' in s.O ? '' : `$\\pgfmathprintnumber{${N(x.v)}}${suffixe}$`;
+          const dedans = texte === 'inside' ? [x.t, nombre].filter(Boolean).join('\\\\') : nombre;
+          if (dedans) R.push(`\\node[text=${w},align=center] at (${N(m)}:${N(r * 0.62)}) {${dedans}};`);
+          if (x.t && texte === 'legend') {
+            const y = (L.length - 1 - 2 * i) * 8 * u;
+            legende.push(`\\fill[fill=${c}] (${N(bord)},${N(y - 4 * u)}) rectangle (${N(bord + 8 * u)},${N(y + 4 * u)});
+\\node[anchor=west] at (${N(bord + 10 * u)},${N(y)}) {${x.t}};`);
+          } else if (x.t && texte !== 'inside') R.push(`\\node[anchor=${N(m + 180)}] at (${N(m)}:${N(r + 5 * u)}) {${x.t}};`);
+        }
         R.push('\\end{scope}');
       } a = b;
     });
-    return R.join('\n');
+    const code = R.concat(legende).join('\n');
+    return pos ? `\\begin{scope}[shift={${par(pos)}}]\n${code}\n\\end{scope}` : code;
   } },
   champ: { o: ['pente', 'taille'], f(s) {
     const X = s.bornes(s.arg(1), 0.5), Y = s.bornes(s.arg(2), 0.5), q = coupe(s.arg(0), ',').map(nu), p = 'pente' in s.O || q.length === 1, l = s.opt('taille', 0.38 * Math.min(X[2], Y[2]) * (p ? 1 : 2)), [P, Q] = p ? ['1', q[0]] : q; if (((X[1] - X[0]) / X[2]) * ((Y[1] - Y[0]) / Y[2]) > 2500) throw new ErreurTikz('\\champ : pas trop petit.');
@@ -190,7 +224,7 @@ export function schema(it, c, e, env) {
   if (s.variables) Object.assign(local.v, s.variables);
   try { it.bloc(p, e, local); }
   finally { it.boucle--; it.ligne = l; it.cases = k; }
-  if (c.n === 'repere') it.sortie.g.slice(traits + ('sans grille' in s.O ? 0 : 1)).forEach(n => { n.axe = 1; });
+  if (c.n === 'repere') it.sortie.g.slice(traits + ('sans grille' in s.O ? 0 : 'fine' in s.O && +s.O.fine !== 1 ? 2 : 1)).forEach(n => { n.axe = 1; });
   if (s.reperes && it.sortie.et.length - debut === s.reperes.length) {
     s.reperes.forEach((nom, i) => Object.assign(it.sortie.et[debut+i], { li: l, repere: nom }));
   }

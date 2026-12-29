@@ -1,6 +1,6 @@
 // Une figure de l'application se raconte, elle ne se règle pas : ni curseur, ni bouton, ni case, ni
 // point à déplacer dans une fiche, un exercice, un quiz ou un problème. Dans le cours d'une fiche,
-// toute figure est animée et expliquée étape par étape, sauf dans les chapitres à figures fixes.
+// toute figure est animée et expliquée, un moment après l'autre.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,9 +11,6 @@ import * as MT from '../engines/tikz/src/index.js';
 
 const PUBLIC = path.resolve(import.meta.dirname, '../public');
 const DATA = path.join(PUBLIC, 'data');
-/** Chapitres dont le propriétaire veut toutes les figures fixes, sans animation. */
-const FIXES = ['2eme-bac-sc-ex/continuite'];
-const fixe = (f) => FIXES.some((c) => nom(f).startsWith(c + path.sep));
 const REGLAGE = /^\s*%!\s*(curseur|choix|bascule|point|mission|rotation)\b/m;
 
 const fichiers = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? fichiers(path.join(d, e.name)) : [path.join(d, e.name)]));
@@ -86,23 +83,24 @@ test('une figure à étapes est annoncée par « recit », et seulement elle', (
 });
 
 test('dans le cours d’une fiche, chaque figure est racontée et porte une question ou un titre', () => {
-  const fautes = docs.filter(({ f, d }) => d.format === 'express' && !fixe(f))
+  const fautes = docs.filter(({ f, d }) => d.format === 'express')
     .flatMap(({ f, figs }) => figs.filter(({ f: g, dans }) => dans === 'cours' && !(g.recit && g.legend && g.alt && g.aspect)).map(({ f: g }) => `${nom(f)} : ${g.ref || g.src}`));
   assert.deepEqual(fautes, []);
 });
 
-test('un chapitre à figures fixes : aucune étape, un texte alternatif, un titre dans la fiche, aucun fichier oublié', () => {
-  for (const c of FIXES) {
-    const siens = docs.filter(({ f }) => nom(f).startsWith(c + path.sep)).flatMap(({ f, d, figs }) => figs.map(({ f: g }) => ({ f, g, fiche: d.format === 'express' })));
-    assert.ok(siens.length > 10, `${c} : les figures ont été trouvées`);
-    const mal = siens.filter(({ f, g, fiche }) => {
-      return g.recit || commentaires(code(f, g)).etape.length || !g.alt || !g.aspect || (fiche && !g.caption);
-    });
-    assert.deepEqual(mal.map(({ f, g }) => `${nom(f)} : ${g.ref || g.src}`), []);
-    // Une figure de manuel : des lettres, des nombres et des formules, aucun mot. La légende explique, dessous.
-    const mots = siens.filter(({ fiche }) => fiche).filter(({ f, g }) => [...code(f, g).matchAll(/\bnode\b[^;{]*\{([^;]*)\}/g)].some((m) => /\p{L}{3,}/u.test(m[1].replace(/\$[^$]*\$/g, ''))));
-    assert.deepEqual(mots.map(({ g }) => g.ref), []);
-    const servies = new Set(siens.map(({ g }) => g.ref || path.basename(g.src, '.tikz')));
-    assert.deepEqual(fs.readdirSync(path.join(DATA, c, 'figures')).filter((x) => !servies.has(path.parse(x).name)), []);
-  }
+test('Continuité : la même grille graduée partout, aucun mot dans le dessin, jamais le mot « étape »', () => {
+  const c = '2eme-bac-sc-ex/continuite';
+  const siens = docs.filter(({ f }) => nom(f).startsWith(c + path.sep)).flatMap(({ f, d, figs }) => figs.map(({ f: g }) => ({ f, g, fiche: d.format === 'express' })));
+  const lecon = siens.filter((x) => x.fiche).map(({ f, g }) => ({ g, s: code(f, g), C: commentaires(code(f, g)) }));
+  assert.equal(lecon.length, 14, 'les figures de la leçon ont été trouvées');
+  const mal = (raison, garde) => assert.deepEqual(lecon.filter(garde).map(({ g }) => g.ref), [], raison);
+  mal('trois ou quatre moments et un bilan', ({ g, C }) => !(g.recit && C.etape.length >= 3 && C.etape.length <= 5 && C.etape.at(-1).bilan));
+  mal('la figure dit sa largeur, et la fiche annonce la même', ({ g, C }) => !(C.largeur >= 400 && C.largeur <= 600 && C.largeur === g.width));
+  // La dichotomie place ses intervalles sous un seul axe : elle dessine elle-même sa grille.
+  mal('la grille fine et graduée', ({ g, s }) => g.ref !== 'dichotomie' && !/\\repere\[fine/.test(s));
+  mal('le mot « étape »', ({ g, C }) => /étape/i.test([g.legend, g.alt, ...C.etape.map((e) => e.t)].join(' ')));
+  // Des lettres, des nombres et des formules : les phrases expliquent, dessous.
+  mal('un mot dans le dessin', ({ s }) => [...s.matchAll(/\)\s*\{((?:[^{};]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}\s*;/g)].some((m) => /\p{L}{3,}/u.test(m[1].replace(/\$[^$]*\$/g, '').replace(/\\[a-z]+/g, ''))));
+  const servies = new Set(siens.map(({ g }) => g.ref || path.basename(g.src, '.tikz')));
+  assert.deepEqual(fs.readdirSync(path.join(DATA, c, 'figures')).filter((x) => !servies.has(path.parse(x).name)), []);
 });

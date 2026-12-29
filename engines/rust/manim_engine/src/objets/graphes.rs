@@ -26,7 +26,7 @@ impl Machine {
     pub fn reglages(&mut self, v: Option<Valeur>) -> Res<Args> {
         match v { None | Some(Valeur::Rien) => Ok(Args::default()), Some(Valeur::Dict(d)) => { let mut a = Args::default(); for (k, v) in d.borrow().iter() { a.n.push((self.chaine(k)?, v.clone())); } Ok(a) } Some(v) => self.faute(format!("Un dictionnaire de réglages est attendu, pas {}.", v.genre())) }
     }
-    fn plage(&mut self, a: &mut Args, nom: &str, d: [f64; 3]) -> Res<[f64; 3]> {
+    pub fn plage(&mut self, a: &mut Args, nom: &str, d: [f64; 3]) -> Res<[f64; 3]> {
         let v = if nom == "x_range" || a.n.iter().any(|x| &*x.0 == nom) { a.prend(nom) } else { None };
         let r = match v { None | Some(Valeur::Rien) => d, Some(v) => match v.nombres() { Some(l) if (2..=3).contains(&l.len()) => [l[0], l[1], l.get(2).copied().unwrap_or(d[2])], _ => return self.faute(format!("« {nom} » attend [début, fin] ou [début, fin, pas].")) } };
         if !(r[1] > r[0]) || !r.iter().all(|x| x.is_finite()) { return self.faute(format!("« {nom} » : la fin doit dépasser le début.")); }
@@ -39,7 +39,8 @@ impl Machine {
         let r = self.plage(a, "x_range", [-7.0, 7.0, 1.0])?;
         let long = match a.nomme("length") { Some(Valeur::Rien) | None => self.arg_nombre(a, "unit_size", 1.0)? * (r[1] - r[0]), Some(v) => self.nombre(&v)? };
         let tourne = self.arg_nombre(a, "rotation", 0.0)?;
-        let g = Graduee { min: r[0], max: r[1], pas: r[2] };
+        let (base, ecrites) = match a.nomme("scaling") { Some(Valeur::Tuple(l)) if l.len() == 3 => (self.nombre(&l[1])?, l[2].vrai()), _ => (0.0, false) };
+        let g = Graduee { min: r[0], max: r[1], pas: r[2], base };
         let (avec, taille) = (self.arg_vrai(a, "include_ticks", true), self.arg_nombre(a, "tick_size", 0.1)?);
         let fleche = self.arg_vrai(a, "include_tip", false);
         let (tl, _) = (self.arg_nombre(a, "tip_width", 0.25)?.min(self.arg_nombre(a, "tip_height", 0.25)?), a.nomme("tip_shape"));
@@ -53,7 +54,7 @@ impl Machine {
         let mut traits = Vec::new();
         if avec { for x in graduations(&g, !fleche) {
             if sans_origine && x.abs() < 1e-9 { continue; }
-            let (p, h) = (self.monde.n2p(i, x), if grands.iter().any(|y| (y - x).abs() < 1e-6) { taille * multiple } else { taille });
+            let (p, h) = (self.monde.n2p(i, g.valeur(x)), if grands.iter().any(|y| (y - x).abs() < 1e-6) { taille * multiple } else { taille });
             let mut t = self.vierge("Line", geo::segment(plus(p, [0.0, -h, 0.0]), plus(p, [0.0, h, 0.0])).to_vec());
             t.style.epaisseur = 2.0;
             traits.push(self.monde.ajoute(t));
@@ -74,10 +75,10 @@ impl Machine {
         let vers = self.arg_point(a, "label_direction", BAS)?;
         let marge = self.arg_nombre(a, "line_to_number_buff", 0.25)?;
         let mut deci = { let v = a.nomme("decimal_number_config"); self.reglages(v)? };
-        for k in ["scaling", "label_constructor", "numbers_with_elongated"] { a.nomme(k); }
+        for k in ["label_constructor", "numbers_with_elongated"] { a.nomme(k); }
         self.habille(i, a)?;
         if tourne != 0.0 { self.monde.tourne(i, tourne, DEVANT, O); }
-        self.monde.m(i).attributs.extend([("_vers".into(), vecteur(vers)), ("_marge".into(), Valeur::Reel(marge)), ("_police".into(), Valeur::Reel(police)), ("_fleche".into(), Valeur::Bool(fleche)), ("_exclus".into(), vecteur(nombres.2.clone()))]);
+        self.monde.m(i).attributs.extend([("_vers".into(), vecteur(vers)), ("_marge".into(), Valeur::Reel(marge)), ("_police".into(), Valeur::Reel(police)), ("_fleche".into(), Valeur::Bool(fleche)), ("_exclus".into(), vecteur(nombres.2.clone())), ("_puissances".into(), Valeur::Bool(ecrites))]);
         if let Some(v) = deci.nomme("num_decimal_places") { self.monde.m(i).attributs.push(("_decimales".into(), v)); }
         if nombres.0 || nombres.1.is_some() { self.gradue(i, nombres.1, None)?; }
         Ok(i)
@@ -93,11 +94,12 @@ impl Machine {
         let vers = self.attribut_de(i, "_vers").map_or(Ok(BAS), |v| self.point(&v))?;
         let exclus = self.attribut_de(i, "_exclus").and_then(|v| v.nombres()).unwrap_or_default();
         let deci = self.attribut_de(i, "_decimales").and_then(|v| v.nombre()).map_or_else(|| decimales(g.pas).max(if (g.min / g.pas).fract().abs() > 1e-6 && g.min >= 0.0 { decimales(g.min) } else { 0 }), |x| x as usize);
-        let l: Vec<(f64, Option<Valeur>)> = match (textes, valeurs) { (Some(l), _) => l.into_iter().map(|(x, v)| (x, Some(v))).collect(), (None, Some(v)) => v.into_iter().map(|x| (x, None)).collect(), _ => graduations(&g, !fleche).into_iter().filter(|x| !exclus.iter().any(|y| (x - y).abs() < 1e-9)).map(|x| (x, None)).collect() };
+        let l: Vec<(f64, Option<Valeur>)> = match (textes, valeurs) { (Some(l), _) => l.into_iter().map(|(x, v)| (x, Some(v))).collect(), (None, Some(v)) => v.into_iter().map(|x| (x, None)).collect(), _ => graduations(&g, !fleche).into_iter().filter(|x| g.base > 0.0 || !exclus.iter().any(|y| (x - y).abs() < 1e-9)).map(|x| (g.valeur(x), None)).collect() };
+        let puissances = g.base > 0.0 && lit(self, "_puissances", 0.0) > 0.0;
         let style = self.monde.o(i).style;
         let mut e = Vec::new();
         for (x, v) in l {
-            let t = match v { Some(v) => self.etiquette(&v, police)?, None => { let s = format!("{:.deci$}", if x.abs() < 1e-12 { 0.0 } else { x }).replace('.', "{,}"); self.formule(&[s.into()], police, false)? } };
+            let t = match v { Some(v) => self.etiquette(&v, police)?, None if puissances => { let s = format!("{}^{{{}}}", g.base, (g.rang(x) * 1e6).round() / 1e6).replace('.', "{,}"); self.formule(&[s.into()], police, false)? } None => { let deci = if g.base > 0.0 { decimales(x) } else { deci }; let s = format!("{:.deci$}", if x.abs() < 1e-12 { 0.0 } else { x }).replace('.', "{,}"); self.formule(&[s.into()], police, false)? } };
             self.colorie(t, &[style.trait_], true, true);
             let p = self.monde.n2p(i, x);
             let mut m = self.vierge("VectorizedPoint", vec![p; 4]);
@@ -150,7 +152,8 @@ impl Machine {
         o.donnees = Donnees::Reperes(Rc::new(Reperes { x: ids[0], y: ids[1], z: ids.get(2).copied(), polaire: false }));
         o.attributs = vec![("x_axis".into(), Valeur::Objet(ids[0])), ("y_axis".into(), Valeur::Objet(ids[1]))];
         if let Some(z) = ids.get(2) { o.attributs.push(("z_axis".into(), Valeur::Objet(*z))); }
-        let milieu = self.monde.c2p(i, [(xr[0] + xr[1]) / 2.0, (yr[0] + yr[1]) / 2.0, zr.map_or(0.0, |z| (z[0] + z[1]) / 2.0)]);
+        let lu = |m: &Machine, k: usize, r: f64| if let Donnees::Graduee(g) = &m.monde.o(ids[k]).donnees { g.valeur(r) } else { r };
+        let milieu = self.monde.c2p(i, [lu(self, 0, (xr[0] + xr[1]) / 2.0), lu(self, 1, (yr[0] + yr[1]) / 2.0), zr.map_or(0.0, |z| (z[0] + z[1]) / 2.0)]);
         self.monde.deplace(i, fois(milieu, -1.0));
         self.habille(i, a)?;
         if plan {
@@ -162,11 +165,10 @@ impl Machine {
                 let mut e = Vec::new();
                 for (k, r, autre) in [(0, xr, yr), (1, yr, xr)] {
                     let pas = if fin { r[2] / (pales + 1) as f64 } else { r[2] };
-                    for (j, x) in graduations(&Graduee { min: r[0], max: r[1], pas }, true).into_iter().enumerate() {
-                        let _ = j;
+                    for x in graduations(&Graduee { min: r[0], max: r[1], pas, base: 0.0 }, true) {
                         let entier = ((x / r[2]) - (x / r[2]).round()).abs() < 1e-6;
                         if (fin && entier) || x.abs() < 1e-9 { continue; }
-                        let p = |y: f64| if k == 0 { [x, y, 0.0] } else { [y, x, 0.0] };
+                        let p = |y: f64| if k == 0 { [lu(self, 0, x), lu(self, 1, y), 0.0] } else { [lu(self, 0, y), lu(self, 1, x), 0.0] };
                         let (p, q) = (self.monde.c2p(i, p(autre[0])), self.monde.c2p(i, p(autre[1])));
                         let o = self.vierge("Line", geo::segment(p, q).to_vec());
                         e.push(self.monde.ajoute(o));
@@ -258,7 +260,7 @@ impl Machine {
         Ok(i)
     }
     fn donnees_courbe(&self, i: Id) -> Res<Rc<Courbe>> { if let Donnees::Courbe(c) = &self.monde.o(i).donnees { Ok(c.clone()) } else { self.faute("Une courbe tracée par axes.plot est attendue.") } }
-    fn plage_axe(&self, i: Id, k: usize) -> [f64; 3] { if let Donnees::Reperes(r) = &self.monde.o(i).donnees && let Donnees::Graduee(g) = &self.monde.o(if k == 0 { r.x } else { r.y }).donnees { [g.min, g.max, g.pas] } else { [-7.0, 7.0, 1.0] } }
+    fn plage_axe(&self, i: Id, k: usize) -> [f64; 3] { if let Donnees::Reperes(r) = &self.monde.o(i).donnees && let Donnees::Graduee(g) = &self.monde.o(if k == 0 { r.x } else { r.y }).donnees { [g.valeur(g.min), g.valeur(g.max), g.pas] } else { [-7.0, 7.0, 1.0] } }
     fn image_de(&mut self, c: &Rc<Courbe>, x: f64) -> Res<P3> {
         if c.param { let p = self.rappelle(&c.f, vec![Valeur::Reel(x)])?; return self.point(&p); }
         let y = self.rappelle(&c.f, vec![Valeur::Reel(x)])?;
@@ -596,40 +598,6 @@ impl Machine {
             "BarChart" => self.barres(a)?,
             "SampleSpace" => { let (h, w) = (self.place_nombre(a, "height", 3.0)?, self.place_nombre(a, "width", 3.0)?); let i = self.trace("Rectangle", rectangle(w, h), &mut Args::default())?; let (c, b) = (self.teinte("DARK_GRAY"), self.teinte("LIGHT_GRAY")); self.monde.styles(i, |s| { s.fond = c; s.opacite_fond = 1.0; s.trait_ = b; s.epaisseur = 0.5; }); self.habille(i, a)?; i }
             "Graph" | "DiGraph" => self.graphe(n == "DiGraph", a)?,
-            "ArrowVectorField" => {
-                let f = a.prend("func").unwrap_or(Valeur::Rien);
-                let d = [self.cadre[0] / 2.0, self.cadre[1] / 2.0];
-                let (x, y) = (self.plage(a, "x_range", [-d[0].floor(), d[0].floor(), 0.5])?, self.plage(a, "y_range", [-d[1], d[1], 0.5])?);
-                let (x, y) = ([x[0], x[1], if x[2] > 0.0 { x[2] } else { 0.5 }], [y[0], y[1], if y[2] > 0.0 { y[2] } else { 0.5 }]);
-                if (x[1] - x[0]) / x[2] * (y[1] - y[0]) / y[2] > 4000.0 { return self.faute("Ce champ a trop de flèches : augmentez le pas."); }
-                let longueur = a.nomme("length_func");
-                let bornes = (self.arg_nombre(a, "min_color_scheme_value", 0.0)?, self.arg_nombre(a, "max_color_scheme_value", 2.0)?);
-                let teintes = match a.nomme("colors") { Some(v) => self.couleurs(&v)?, None => ["BLUE", "GREEN", "YELLOW", "RED"].map(|n| self.teinte(n)).to_vec() };
-                let seule = match a.nomme("color") { Some(v) if !matches!(v, Valeur::Rien) => Some(self.couleur(&v)?), _ => None };
-                a.nomme("vector_config");
-                let mut e = Vec::new();
-                let nb = |r: [f64; 3]| ((r[1] - r[0]) / r[2] + 1e-6) as usize;
-                for i in 0..=nb(x) { for j in 0..=nb(y) {
-                    let p = [x[0] + i as f64 * x[2], y[0] + j as f64 * y[2], 0.0];
-                    let v = self.rappelle(&f, vec![vecteur(p)])?;
-                    let v = match self.point(&v) { Ok(v) => v, Err(e) if e.domaine() => continue, Err(e) => return Err(e) };
-                    let l = geo::norme(v);
-                    if l < 1e-9 { continue; }
-                    let k = match &longueur { Some(g) => { let r = self.rappelle(g, vec![Valeur::Reel(l)])?; self.nombre(&r)? } None => 0.45 / (1.0 + (-l).exp()) };
-                    let t = seule.unwrap_or_else(|| degrade(&teintes, (l - bornes.0) / (bornes.1 - bornes.0)));
-                    let fin = plus(p, fois(v, k / l));
-                    let mut o = self.vierge("Vector", geo::segment(p, fin).to_vec());
-                    o.style.trait_ = t;
-                    o.style.epaisseur = 2.5;
-                    o.donnees = Donnees::Segment { tampon: 0.0 };
-                    let q = self.monde.ajoute(o);
-                    self.met_pointe(q, (0.35 * k).min(0.18), false);
-                    e.push(q);
-                } }
-                let i = self.groupe(e);
-                self.habille(i, a)?;
-                i
-            }
             _ => return Ok(None),
         };
         Ok(Some(Valeur::Objet(i)))
@@ -867,7 +835,7 @@ mod tests {
 
     #[test]
     fn les_graduations_partent_de_zero_et_s_arretent_avant_la_fleche() {
-        let g = |min, max, pas, b| graduations(&Graduee { min, max, pas }, b);
+        let g = |min, max, pas, b| graduations(&Graduee { min, max, pas, base: 0.0 }, b);
         assert_eq!(g(-1.5, 2.0, 1.0, true), [-1.0, 0.0, 1.0, 2.0]);
         assert_eq!(g(-1.5, 2.0, 1.0, false), [-1.0, 0.0, 1.0]);
         assert_eq!(g(1.0, 2.0, 0.5, true), [1.0, 1.5, 2.0]);

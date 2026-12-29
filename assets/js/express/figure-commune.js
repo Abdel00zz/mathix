@@ -104,7 +104,7 @@ export function monterRecit(stage, phrases, { bilan = () => false, surEtape } = 
     pas.append(li);
     const q = el('button');
     q.type = 'button';
-    q.setAttribute('aria-label', `Revoir l’étape ${i + 1} sur ${phrases.length}`);
+    q.setAttribute('aria-label', `Revoir la phrase ${i + 1} sur ${phrases.length}`);
     pts.append(q);
     for (const x of [b, q]) x.addEventListener('click', () => surEtape(i));
     return li;

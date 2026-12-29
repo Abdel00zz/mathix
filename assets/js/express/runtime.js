@@ -156,7 +156,7 @@ function chargerConsignes(url) {
 }
 
 /* Ouverture d'une fiche : attente maximale des fichiers, puis des dessins (ms). */
-const POLICES = ['16px KaTeX_Main', 'italic 16px KaTeX_Math', '16px KaTeX_Size1', '16px KaTeX_Size2', '17px "Charis SIL"', '600 17px "Source Sans 3"', '700 17px "Source Sans 3"'];
+const POLICES = ['16px KaTeX_Main', 'italic 16px KaTeX_Math', '16px KaTeX_Size1', '16px KaTeX_Size2', '18px Figtree', '600 18px Figtree', '700 18px Figtree', '600 20px Fraunces', '800 24px Fraunces'];
 const IMAGES_MAX = 1500, CHARGE_MAX = 6000, DESSIN_MAX = 900;
 const delai = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 
@@ -1037,7 +1037,7 @@ function monter(root) {
       const w = b._fig ? b.offsetWidth : 0;
       b.classList.toggle('prete', w > 0);
       if (!w) continue;
-      const n = b.classList.contains('recit') && w > 560 ? 'recit' : b.closest('.fig')?.className.match(/\bn[123]\b/)?.[0] || 'n1';
+      const n = (b.classList.contains('recit') || b._fig?.largeur) && w >= 560 ? 'recit' : b.closest('.fig')?.className.match(/\bn[123]\b/)?.[0] || 'n1';
       b.style.setProperty('--fig-w', `${w}px`);
       b.style.setProperty('--fig-k', String(Math.min(1, LARGEUR_PAPIER[n] / w)));
     }

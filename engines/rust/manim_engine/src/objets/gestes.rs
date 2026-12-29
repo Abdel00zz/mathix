@@ -22,6 +22,34 @@ fn communs(a: &[(Id, Rc<str>)], b: &[(Id, Rc<str>)]) -> Vec<(Id, Id)> {
     r
 }
 
+/// Avancement d'une animation dont la vitesse change : `l` donne la vitesse atteinte à chaque part, et la vitesse varie
+/// régulièrement entre deux. Rend l'avancement selon le temps, et l'allongement de la durée.
+fn allure_a_vitesses(mut l: Vec<(f64, f64)>) -> Option<(Allure, f64)> {
+    if l.iter().any(|(p, v)| !(0.0..=1.0).contains(p) || *v < 0.0) { return None; }
+    l.sort_by(|x, y| x.0.total_cmp(&y.0));
+    if l.first().is_none_or(|x| x.0 > 0.0) { l.insert(0, (0.0, 1.0)); }
+    if l.last().is_none_or(|x| x.0 < 1.0) { let v = l.last().map_or(1.0, |x| x.1); l.push((1.0, v)); }
+    // Entre deux parts, le temps mis est l'espace divisé par la vitesse moyenne.
+    let mut morceaux = Vec::new();
+    let mut total = 0.0;
+    for w in l.windows(2) {
+        let ((p, u), (q, v)) = (w[0], w[1]);
+        if q - p < 1e-12 { continue; }
+        if u + v <= 0.0 { return None; }
+        let t = 2.0 * (q - p) / (u + v);
+        morceaux.push((total, t, p, u, v));
+        total += t;
+    }
+    let releve = (0..=1024).map(|i| {
+        let t = total * f64::from(i) / 1024.0;
+        let k = morceaux.partition_point(|m| m.0 <= t).saturating_sub(1);
+        let (d, t1, p, u, v) = morceaux[k];
+        let s = (t - d).min(t1);
+        (p + u * s + (v - u) * s * s / (2.0 * t1)).clamp(0.0, 1.0)
+    }).collect();
+    Some((Allure::Releve(Rc::new(releve)), total))
+}
+
 impl Machine {
     fn lin() -> Allure { Allure::F(allures::lineaire) }
     fn retour() -> Allure { Allure::F(allures::aller_retour) }
@@ -275,7 +303,50 @@ impl Machine {
                 g
             }
             "MoveAlongPath" => { let o = self.arg_objet(a, "mobject")?; let c = self.arg_objet(a, "path")?; a.nomme("suspend_mobject_updating"); if self.monde.o(c).points.is_empty() { return self.faute("Ce chemin est vide."); } Anim::new(Geste::Chemin(c), Some(o)) }
-            "Homotopy" | "ComplexHomotopy" => { let f = a.prend("homotopy").or_else(|| a.nomme("complex_homotopy")).unwrap_or(Valeur::Rien); let o = self.arg_objet(a, "mobject")?; let f = if n == "ComplexHomotopy" { Valeur::Methode(Rc::new((f, "__complexe".into()))) } else { f }; let mut g = Anim::new(Geste::Homotopie(f), Some(o)); g.duree = 3.0; g }
+            "Homotopy" | "ComplexHomotopy" | "SmoothedVectorizedHomotopy" => { let f = a.prend("homotopy").or_else(|| a.nomme("complex_homotopy")).unwrap_or(Valeur::Rien); let o = self.arg_objet(a, "mobject")?; let f = if n == "ComplexHomotopy" { Valeur::Methode(Rc::new((f, "__complexe".into()))) } else { f }; let mut g = Anim::new(Geste::Homotopie(f, n == "SmoothedVectorizedHomotopy"), Some(o)); g.duree = 3.0; if n == "SmoothedVectorizedHomotopy" { g.allure = Self::lin(); } g }
+            "PhaseFlow" => { let f = a.prend("function").unwrap_or(Valeur::Rien); let o = self.arg_objet(a, "mobject")?; let d = self.place_nombre(a, "virtual_time", 1.0)?; if !(d > 0.0 && d <= 200.0) { return self.faute("virtual_time : une durée entre 0 et 200 est attendue."); } a.nomme("suspend_mobject_updating"); let mut g = Anim::new(Geste::Flot(f, d), Some(o)); g.allure = Self::lin(); g }
+            "ChangeSpeed" => {
+                let x = match a.prend("anim") { Some(v) => self.anime_de(&v)?, None => return self.faute("ChangeSpeed attend une animation.") };
+                let Some(Valeur::Dict(d)) = a.prend("speedinfo") else { return self.faute("ChangeSpeed attend un dictionnaire {part du temps: vitesse}, par exemple {0.3: 1, 0.5: 0.2, 0.8: 1}.") };
+                let mut l = Vec::new();
+                for (k, v) in d.borrow().iter() { l.push((self.nombre(k)?, self.nombre(v)?)); }
+                a.nomme("affects_speed_updaters");
+                let Some((ici, temps)) = allure_a_vitesses(l) else { return self.faute("Chaque part doit être entre 0 et 1, et chaque vitesse positive.") };
+                let (retire, introduit, d) = (x.retire, x.introduit, x.duree);
+                let mut g = Anim::new(Geste::Groupe { anims: vec![x], succession: false }, None);
+                (g.duree, g.allure, g.retire, g.introduit) = (d * temps, ici, retire, introduit);
+                self.regle_anim(g, a)?
+            }
+            "TransformAnimations" => {
+                let l = std::mem::take(&mut a.p);
+                let l = self.anims_de(l)?;
+                let [x, y] = &l[..] else { return self.faute("TransformAnimations attend deux animations.") };
+                let (Some(p), Some(_)) = (x.objet, y.objet) else { return self.faute("TransformAnimations attend deux animations d'un seul objet chacune.") };
+                let mut g = Anim::new(Geste::Passe(x.clone(), y.clone()), Some(p));
+                g.duree = x.duree.max(y.duree);
+                g.introduit = x.introduit;
+                g
+            }
+            "TypeWithCursor" | "UntypeWithCursor" => {
+                let o = self.arg_objet(a, "text")?;
+                let c = self.arg_objet(a, "cursor")?;
+                let (marge, t) = (self.arg_nombre(a, "buff", 0.1)?, self.arg_nombre(a, "time_per_char", 0.1)?);
+                let (droit, reste) = (self.arg_vrai(a, "keep_cursor_y", true), self.arg_vrai(a, "leave_cursor_on", true));
+                let ecrit = n.starts_with('T');
+                let lettres = self.monde.traces(o);
+                if lettres.is_empty() { return self.faute("Ce texte est vide."); }
+                let (large, y) = (self.monde.taille(c)[0], self.monde.centre(o)[1]);
+                let a_cote = |m: &Machine, i: Id, d: f64| { let p = m.monde.critique(i, [d, 0.0, 0.0]); [p[0] + d * (marge + large / 2.0), if droit { y } else { p[1] }, 0.0] };
+                let mut places = vec![a_cote(self, lettres[0], -1.0)];
+                places.extend(lettres.iter().map(|i| a_cote(self, *i, 1.0)));
+                let mut frappe = Anim::new(Geste::Paliers(Paliers::Cumule), Some(o));
+                let mut curseur = Anim::new(Geste::Places(Rc::new(places)), Some(c));
+                for g in [&mut frappe, &mut curseur] { (g.duree, g.allure, g.introduit, g.inverse) = (t * lettres.len() as f64, Self::lin(), ecrit, !ecrit); }
+                frappe.retire = !ecrit;
+                curseur.introduit = true;
+                curseur.retire = !reste;
+                self.ensemble(vec![Rc::new(frappe), Rc::new(curseur)], 0.0, false, a)?
+            }
             "UpdateFromFunc" | "UpdateFromAlphaFunc" => { let o = self.arg_objet(a, "mobject")?; let f = a.prend("update_function").unwrap_or(Valeur::Rien); a.nomme("suspend_mobject_updating"); Anim::new(Geste::Rappel(f, n == "UpdateFromAlphaFunc"), Some(o)) }
             "MaintainPositionRelativeTo" => { let o = self.arg_objet(a, "mobject")?; let c = self.arg_objet(a, "tracked_mobject")?; let d = moins(self.monde.centre(o), self.monde.centre(c)); let f = Valeur::Methode(Rc::new((Valeur::Tuple(Rc::new(vec![Valeur::Objet(c), vecteur(d)])), "__suit".into()))); Anim::new(Geste::Rappel(f, false), Some(o)) }
             "ChangeDecimalToValue" => { let o = self.arg_objet(a, "decimal_mob")?; let x = self.place_nombre(a, "target_number", 0.0)?; Anim::new(Geste::Compte(x), Some(o)) }
@@ -321,6 +392,19 @@ impl Machine {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn la_vitesse_change_sans_saut_et_le_mouvement_finit() {
+        // À moitié de la vitesse, le mouvement dure deux fois plus.
+        let (a, t) = allure_a_vitesses(vec![(0.0, 0.5)]).unwrap();
+        assert!((t - 2.0).abs() < 1e-9 && (a.a(0.5) - 0.5).abs() < 1e-6 && (a.a(1.0) - 1.0).abs() < 1e-9);
+        // Un ralenti au milieu : on y passe plus de temps, l'avancement ne recule jamais.
+        let (a, t) = allure_a_vitesses(vec![(0.3, 1.0), (0.5, 0.1), (0.7, 1.0)]).unwrap();
+        assert!(t > 1.2);
+        let l: Vec<f64> = (0..=100).map(|i| a.a(f64::from(i) / 100.0)).collect();
+        assert!(l.windows(2).all(|w| w[1] >= w[0] - 1e-9 && w[1] - w[0] < 0.03));
+        assert!(allure_a_vitesses(vec![(0.5, -1.0)]).is_none() && allure_a_vitesses(vec![(0.0, 0.0), (1.0, 0.0)]).is_none());
+    }
 
     #[test]
     fn les_termes_communs_gardent_leur_ordre() {

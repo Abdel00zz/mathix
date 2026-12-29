@@ -4,7 +4,7 @@
 import { coeurPret } from './coeur.js';
 import { compile, ErreurTikz } from './expression.js';
 import { echantillonne } from './echantillons.js';
-import { options, coupe, nu, liste } from './lecture.js';
+import { options, coupe, nu, liste, nomCle, suite } from './lecture.js';
 import { ap, comp, inv, metre } from './geometrie.js';
 import { Chemin } from './chemin.js';
 import { champ, dessine3, donnees3, polaire, repere3 } from './repere3.js';
@@ -14,17 +14,20 @@ const CYCLE = [['blue', '*'], ['red', 'square*'], ['brown', '*'], ['black', 'tri
 
 export function repere(it, c, e, env) {
   /* on note les options lues : les autres sont signalées comme non reconnues */
-  const lus = new Set(), O = new Proxy({}, { get: (t, k) => (lus.add(k), t[k]), has: (t, k) => (lus.add(k), k in t) }), reste = [];
-  const lit = (brut, prof = 0) => { for (const [k, x] of options(it.subst(brut || '', env))) { const st = env.lire('/' + k.replace(/^\/pgfplots\//, '')); if (st !== undefined && prof < 8) { lit(st.replace(/#1/g, x === true ? '' : x), prof + 1); continue; } const n = k.replace(/^\/pgfplots\//, ''); O[n] = x; } };
+  const bruts = {}, lus = new Set(), O = new Proxy({}, { get: (t, k) => (lus.add(k), t[k]), has: (t, k) => (lus.add(k), k in t) }), reste = [];
+  const lit = (brut, prof = 0) => { for (const [k, x] of options(brut || '')) if (/^(?:\/pgfplots\/)?[xyz]m(?:in|ax)$/.test(k) && x !== true) bruts[k.slice(-4)] = x; /* une borne garde sa valeur exacte : 1e-26 */
+    for (const [k, x] of options(it.subst(brut || '', env))) { const st = env.lire('/' + k.replace(/^\/pgfplots\//, '')); if (st !== undefined && prof < 8) { lit(st.replace(/#1/g, x === true ? '' : x), prof + 1); continue; } const n = k.replace(/^\/pgfplots\//, ''); O[n] = x; } };
   lit(env.lire('/every axis')); lit(c.o);
   if (O['declare function']) it.option('declare function', O['declare function'], { ...e, s: { ...e.s }, n: {} }, env, false, 0);
   if (O['trig format plots'] === 'rad' || O['trig format'] === 'rad') env.radians = true;
-  const lg = [O.xmode === 'log', O.ymode === 'log'], l10 = x => (x > 0 ? Math.log10(x) : NaN), v = k => { if (O[k] === undefined || O[k] === true) return null; const z = compile(O[k])(env); if (!((lg[0] && /^x(?:min|max)$/.test(k)) || (lg[1] && /^y(?:min|max)$/.test(k)))) return z; if (!(z > 0)) throw new ErreurTikz(`${k} doit être positif sur un axe logarithmique.`); return Math.log10(z); };
+  const lg = [O.xmode === 'log', O.ymode === 'log'], l10 = x => (x > 0 ? Math.log10(x) : NaN), v = k => { if (O[k] === undefined || O[k] === true) return null; const z = compile(bruts[k] ?? O[k])(env); if (!((lg[0] && /^x(?:min|max)$/.test(k)) || (lg[1] && /^y(?:min|max)$/.test(k)))) return z; if (!(z > 0)) throw new ErreurTikz(`${k} doit être positif sur un axe logarithmique.`); return Math.log10(z); };
   /* (x, y) du code → place dans le repère : logarithme, ou angle et rayon */
   const nl = c.polaire ? ([a, r]) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)] : lg[0] || lg[1] ? ([a, b]) => { const q = [lg[0] ? l10(a) : a, lg[1] ? l10(b) : b]; return isFinite(q[0] + q[1]) ? q : null; } : null;
   const ax = { O, lg, nl, polaire: c.polaire, pile: new Map(), sya: O['symbolic y coords'] ? coupe(O['symbolic y coords'], ',').map(x => x.trim()) : null, L: [], i: 0, noms: {}, legendes: [], barres: 0, sym: O['symbolic x coords'] ? coupe(O['symbolic x coords'], ',').map(x => x.trim()) : null, style: ['smooth', 'samples', 'domain', 'mark', 'only marks', 'no marks', 'no markers', 'mark size'].filter(k => k in O).map(k => (O[k] === true ? k : `${k}={${O[k]}}`)).join(',') };
   if (O['legend entries']) ax.legendes = coupe(O['legend entries'], ',').map(nu);
   if ('no marks' in O || 'no markers' in O) ax.style = ax.style.replace(/no mark(er)?s/, 'mark=none');
+  const publie = (n, i, x) => { env.v[nomCle('/pgfplots/' + n)] = lg[i] ? 10 ** x : x; }; /* \pgfkeysvalueof{/pgfplots/xmin} */
+  for (const [i, n] of [[0, 'xmin'], [0, 'xmax'], [1, 'ymin'], [1, 'ymax']]) { const z = v(n); if (z !== null) publie(n, i, z); }
   /* première passe */
   const e1 = { ...e, n: {}, ax: { ...ax, phase: 1 } };
   collecte(it, c.corps, e1, env.enfant(), ax);
@@ -40,7 +43,9 @@ export function repere(it, c, e, env) {
   const dx = (x1 - x0) * elx || (x1 === x0 ? 0.5 : 0), dy = (bx && ax.sya ? Math.max(0.5, (y1 - y0) * ely) : (y1 - y0) * ely) || (y1 === y0 ? 0.5 : 0);
   x0 = v('xmin') ?? (bx && x0 === 0 ? 0 : x0 - dx); x1 = v('xmax') ?? x1 + dx; y0 = v('ymin') ?? (by && y0 === 0 ? 0 : y0 - dy); y1 = v('ymax') ?? y1 + dy;
   if (c.polaire) { x0 = y0 = -ax.R; x1 = y1 = ax.R; }
+  const ix = (x0 > x1) !== (O['x dir'] === 'reverse'), iy = (y0 > y1) !== (O['y dir'] === 'reverse'); if (x0 > x1) [x0, x1] = [x1, x0]; if (y0 > y1) [y0, y1] = [y1, y0]; /* un axe peut décroître */
   if (!(x1 > x0) || !(y1 > y0)) throw new ErreurTikz('Bornes du repère incorrectes.');
+  publie('xmin', 0, x0); publie('xmax', 0, x1); publie('ymin', 1, y0); publie('ymax', 1, y1);
   /* dimensions */
   const seul = 'scale only axis' in O, ech = v('scale') || 1, dim = (k, d) => (O[k] ? it.lon(O[k], env) - (seul ? 0 : 45 * PT) : (d - 45) * PT) * ech;
   let W = Math.max(0.5, dim('width', 240)), H = Math.max(0.5, dim('height', 207)), sx = O.x ? it.lon(O.x, env) : W / (x1 - x0), sy = O.y ? it.lon(O.y, env) : H / (y1 - y0);
@@ -49,12 +54,13 @@ export function repere(it, c, e, env) {
   let o = [0, 0]; if (O.at) { const p = O.at.trim().replace(/^\(|\)$/g, ''); o = it.coord(it.lireCoord(p), e, env).p; o = ap(inv(e.m), o); }
   if (O.anchor && O.anchor !== 'south west') { const a = O.anchor; if (/east/.test(a)) o[0] -= W; else if (!/west/.test(a) && a !== 'left of south west') o[0] -= W / 2; if (/north/.test(a)) o[1] -= H; else if (!/south/.test(a)) o[1] -= H / 2; }
   const base = { ...e, m: comp(e.m, [1, 0, 0, 1, o[0], o[1]]), x: [1, 0], y: [0, 1], n: {} };
-  const reconnues = () => { for (const k of Object.keys(O)) if (!lus.has(k) && !/^(?:compat|clip|scaled|minor|view|z|colorbar|colormap|unbounded|log |area|ybar|xbar|group|every |tick align|tick style|title style|label style|ticklabel style|.* (?:tick|label|ticklabel) style|axis line style|legend (?:pos|style|cell align)|mark|samples|domain|smooth)/.test(k)) it.ignores.add(`axis : ${k}`); };
+  const reconnues = () => { for (const k of Object.keys(O)) if (!lus.has(k) && !/^(?:compat|clip|scaled|minor|view|z|colorbar|colormap|unbounded|log |area|ybar|xbar|group|every |tick align|tick style|title style|label style|ticklabel style|.* (?:tick|label|ticklabel) style|axis line style|axis (?:line )?on top|max space between ticks|[xyz]minorticks|legend (?:pos|style|cell align)|mark|samples|domain|smooth)/.test(k)) it.ignores.add(`axis : ${k}`); };
   ax.z0 = z0; ax.z1 = z1;
   if (trois) { z0 = v('zmin') ?? z0; z1 = v('zmax') ?? z1; if (!isFinite(z0)) { z0 = 0; z1 = 1; } if (z1 === z0) { z0 -= 0.5; z1 += 0.5; } ax.z0 = z0; ax.z1 = z1; }
   ax.plat = trois && /^\{?\s*0\s*\}?\s*[{,]\s*90\s*\}?$/.test(String(O.view));
   if (trois && !ax.plat) { repere3(it, c, e, env, ax, { v, bornes: [x0, x1, y0, y1, z0, z1], base, W, H, reste: reconnues }); return; }
-  const f = { ...base, m: comp(base.m, [1, 0, 0, 1, -x0 * sx, -y0 * sy]), x: [sx, 0], y: [0, sy] };
+  if (ix) sx = -sx; if (iy) sy = -sy;
+  const f = { ...base, m: comp(base.m, [1, 0, 0, 1, -(ix ? x1 : x0) * sx, -(iy ? y1 : y0) * sy]), x: [sx, 0], y: [0, sy] };
   Object.assign(ax, { x0, x1, y0, y1, sx, sy, W, H, f, base, phase: 2 });
   f.ax = ax;
   const dessus = 'axis on top' in O, cadre = () => (c.polaire ? polaire(it, ax, env, ax.R) : dessineAxes(it, ax, env));
@@ -62,7 +68,8 @@ export function repere(it, c, e, env) {
   it.ecrisPoint('origin', { p: ap(f.m, [0, 0]), b: null });
   if (!dessus) cadre();
   /* seconde passe, découpée au bord du repère */
-  const r = it.isole(() => it.bloc(c.corps, f, env.enfant()));
+  const code = n => ['/.code', '/.append code'].map(q => O[n + q]).filter(z => z && z !== true).join(' ');
+  const r = it.isole(() => { it.bloc(c.corps, f, env.enfant()); const z = code('before end axis'); if (z) it.bloc(suite(z), f, env.enfant()); });
   if (O.clip !== 'false' && !c.polaire) {
     const id = it.id(c), a = it.P(ap(base.m, [0, H])), m = 2.6;
     it.sortie.defs.push({ t: 'clipPath', id, a: { id }, e: [{ t: 'rect', a: { x: a[0] - m, y: a[1] - m, width: W * it.k + 2 * m, height: H * it.k + 2 * m } }] });
@@ -72,6 +79,7 @@ export function repere(it, c, e, env) {
   it.verse(r);
   if (dessus) cadre();
   dessineLegende(it, ax, env);
+  const apres = code('after end axis'); if (apres) it.bloc(suite(apres), f, env.enfant());
   reconnues();
 }
 /** \\begin{groupplot} : des repères rangés en tableau. */
@@ -179,9 +187,13 @@ export function pasRond(etendue, n) { const b = etendue / Math.max(1, n), p = 10
 
 function dessineAxes(it, ax, env) {
   const { O, x0, x1, y0, y1, W, H, base } = ax, G = (a, b) => ({ p0: ap(base.m, a), g: [{ p: ap(base.m, b) }] }), etat = o => it.applique(o, { ...base, s: { ...base.s } }, env);
-  const mode = a => O[`axis ${a} line*`] || O[`axis ${a} line`] || O['axis lines*'] || O['axis lines'] || 'box', mx = mode('x'), my = mode('y'), cache = 'hide axis' in O || mx === 'none', milieu = m => m === 'middle' || m === 'center';
-  const X = x => (x - x0) * ax.sx, Y = y => (y - y0) * ax.sy, py = milieu(mx) && !ax.lg[1] ? Y(Math.max(y0, Math.min(y1, 0))) : mx === 'top' ? H : 0, px = milieu(my) && !ax.lg[0] ? X(Math.max(x0, Math.min(x1, 0))) : my === 'right' ? W : 0;
+  const mode = a => O[`axis ${a} line*`] || O[`axis ${a} line`] || O['axis lines*'] || O['axis lines'] || 'box', mx = mode('x'), my = mode('y'), cache = 'hide axis' in O || mx === 'none' && my === 'none' || 'hide x axis' in O && 'hide y axis' in O, milieu = m => m === 'middle' || m === 'center';
+  const X = x => (x - (ax.sx < 0 ? x1 : x0)) * ax.sx, Y = y => (y - (ax.sy < 0 ? y1 : y0)) * ax.sy, py = milieu(mx) && !ax.lg[1] ? Y(Math.max(y0, Math.min(y1, 0))) : mx === 'top' ? H : 0, px = milieu(my) && !ax.lg[0] ? X(Math.max(x0, Math.min(x1, 0))) : my === 'right' ? W : 0;
+  /* Un style propre à un axe suit celui des deux : « ticklabel style », puis « xticklabel style ». Une place `at` se calcule ici. */
+  const reglage = (...K) => K.map(k => O[k]).filter(z => z && z !== true).map(z => ',' + String(z).replace(/(?:^|,)\s*(?:at\s*=\s*(?:\{[^{}]*\}|\([^)]*\))|sloped like [xyz] axis|near ticklabel)\s*(?=,|$)/g, '')).join('');
+  const sousAxe = k => (k === 'x' ? mx : my) === 'none' || `hide ${k} axis` in O, muetG = k => O[`${k}majorticks`] === 'false' || /draw\s*=\s*none/.test(reglage('tick style', `${k}tick style`)) || O.tickwidth === '0pt' || O['major tick length'] === '0pt';
   const grad = (k, a, b, L) => {
+    if (sousAxe(k) || O[`${k}majorticks`] === 'false') return [];
     const s = O[`${k}tick`]; if (s === '\\empty' || s === '' || O.ticks === 'none') return [];
     if (s === 'data') return [...new Set(ax.L.flatMap(l => l.P.filter(Boolean).map(p => p[k === 'x' ? 0 : 1])))];
     const lk = ax.lg[k === 'x' ? 0 : 1];
@@ -189,7 +201,7 @@ function dessineAxes(it, ax, env) {
     if (k === 'x' && ax.sym) return ax.sym.map((_, i) => i);
     if (k === 'y' && ax.sya) return ax.sya.map((_, i) => i);
     if (lk) { const p = Math.max(1, Math.ceil((b - a) / Math.max(2, L / (30 * PT)))), R = []; for (let i = Math.ceil(a - 1e-6); i <= b + 1e-6 && R.length < 200; i++) if (i % p === 0) R.push(i); if (R.length < 2) { const D = []; for (let i = Math.floor(a); i <= Math.ceil(b); i++) for (const m of [1, 2, 5]) { const z = Math.log10(m * 10 ** i); if (z >= a - 1e-9 && z <= b + 1e-9) D.push(z); } return D; } return R; }
-    const d = O[`${k}tick distance`] ? compile(O[`${k}tick distance`])(env) : pasRond(b - a, L / (35 * PT)), R = [];
+    const d = O[`${k}tick distance`] ? compile(O[`${k}tick distance`])(env) : pasRond(b - a, L / ((parseFloat(O['max space between ticks']) || 35) * PT)), R = [];
     for (let i = Math.ceil(a / d - 1e-6); i * d <= b + d * 1e-6 && R.length < 200; i++) R.push(+(i * d).toPrecision(12)); return R;
   };
   const tx = grad('x', x0, x1, W).filter(x => x >= x0 - 1e-9 && x <= x1 + 1e-9), ty = grad('y', y0, y1, H).filter(y => y >= y0 - 1e-9 && y <= y1 + 1e-9);
@@ -205,21 +217,26 @@ function dessineAxes(it, ax, env) {
   const N = (p, o, t) => t && it.noeud({ tx: t, p: ap(base.m, p), f: it.etatNoeud(base, o, env) }, env);
   const lab = (k, z, i) => { const L = O[`${k}ticklabels`]; if (L === '\\empty' || L === '') return ''; if (L && L !== true) { const q = coupe(L, ',').map(nu); return q[i] === undefined ? '' : it.texte(q[i], env); } if (k === 'x' && ax.sym) return ax.sym[z]; if (k === 'y' && ax.sya) return ax.sya[z]; const F = O[`${k}ticklabel`], lk = ax.lg[k === 'x' ? 0 : 1]; if (F === '\\empty' || F === '') return ''; if (F && F !== true) { const w = env.enfant(); w.v.tick = lk ? 10 ** z : +z.toPrecision(12); return it.texte(F, w); } if (lk) return Math.abs(z - Math.round(z)) < 1e-9 && !('log ticks with fixed point' in O) ? `$10^{${Math.round(z)}}$` : `$${it.nombre(10 ** z, 4)}$`; return `$${it.nombre(z, 4)}$`; };
   if (!cache) {
-    const st = O['axis line style'] && O['axis line style'] !== true ? O['axis line style'] : '', sans = k => (O[`axis ${k} line*`] || O['axis lines*'] ? '-' : '->');
+    const st = O['axis line style'] && O['axis line style'] !== true ? O['axis line style'] : '', sans = k => (O[`axis ${k} line*`] || O['axis lines*'] ? '-' : '->'), propre = k => reglage(`${k} axis line style`);
     if (mx === 'box' && my === 'box') it.trace([{ p0: ap(base.m, [0, 0]), g: [[W, 0], [W, H], [0, H], [0, 0]].map(p => ({ p: ap(base.m, p) })), ferme: 1 }], etat('line width=.4pt,' + st), 'draw');
-    else { if (mx !== 'box') it.trace([G([0, py], [W, py])], etat(sans('x') + ',semithick,' + st), 'draw'); if (my !== 'box' && my !== 'none') it.trace([G([px, 0], [px, H])], etat(sans('y') + ',semithick,' + st), 'draw'); }
-    const d = 0.075, croix = milieu(mx) && milieu(my), M = [];
+    else {
+      /* un seul axe « box » : ses deux côtés restent tracés */
+      if (!sousAxe('x')) mx === 'box' ? it.trace([G([0, 0], [W, 0]), G([0, H], [W, H])], etat('line width=.4pt,' + st + propre('x')), 'draw') : it.trace([G([0, py], [W, py])], etat(sans('x') + ',semithick,' + st + propre('x')), 'draw');
+      if (!sousAxe('y')) my === 'box' ? it.trace([G([0, 0], [0, H]), G([W, 0], [W, H])], etat('line width=.4pt,' + st + propre('y')), 'draw') : it.trace([G([px, 0], [px, H])], etat(sans('y') + ',semithick,' + st + propre('y')), 'draw');
+    }
+    const d = Math.min(0.25, (parseFloat(O['major tick length'] ?? O.tickwidth) || 0) * PT) || 0.075, croix = milieu(mx) && milieu(my), M = [];
+    const dehors = k => ({ outside: 1, center: 2 }[O[`${k}tick align`] || O['tick align']] || 0), chiffres = k => reglage('ticklabel style', 'tick label style', `${k}ticklabel style`, `${k} tick label style`);
     const loin = (z, L) => z > L - 0.12;
-    tx.forEach((x, i) => { if (croix && !ax.lg[0] && Math.abs(x) < 1e-9 && x0 < 0) return; if (mx !== 'box' && loin(X(x), W)) return; if (O['xtick style'] !== 'draw=none' && !ax.sym) M.push(G([X(x), py - (milieu(mx) ? d : 0)], [X(x), py + d])); N([X(x), py], (mx === 'top' ? 'above' : 'below') + '=1pt,inner sep=2.5pt,font=\\small', lab('x', x, i)); });
-    ty.forEach((y, i) => { if (croix && !ax.lg[1] && Math.abs(y) < 1e-9 && y0 < 0) return; if (my !== 'box' && loin(Y(y), H)) return; M.push(G([px - (milieu(my) ? d : 0), Y(y)], [px + d, Y(y)])); N([px, Y(y)], (my === 'right' ? 'right' : 'left') + '=1pt,inner sep=2.5pt,font=\\small', lab('y', y, i)); });
+    tx.forEach((x, i) => { if (croix && !ax.lg[0] && Math.abs(x) < 1e-9 && x0 < 0) return; if (mx !== 'box' && loin(X(x), W)) return; if (!muetG('x') && !ax.sym) M.push(G([X(x), py - (milieu(mx) || dehors('x') ? d : 0)], [X(x), py + (dehors('x') === 1 ? 0 : d)])); N([X(x), py], (mx === 'top' ? 'above' : 'below') + `=${dehors('x') ? 2.5 : 1}pt,inner sep=2.5pt,font=\\small` + chiffres('x'), lab('x', x, i)); });
+    ty.forEach((y, i) => { if (croix && !ax.lg[1] && Math.abs(y) < 1e-9 && y0 < 0) return; if (my !== 'box' && loin(Y(y), H)) return; if (!muetG('y')) M.push(G([px - (milieu(my) || dehors('y') ? d : 0), Y(y)], [px + (dehors('y') === 1 ? 0 : d), Y(y)])); N([px, Y(y)], (my === 'right' ? 'right' : 'left') + `=${dehors('y') ? 2.5 : 1}pt,inner sep=2.5pt,font=\\small` + chiffres('y'), lab('y', y, i)); });
     /* extra x ticks, extra y ticks : une valeur remarquable, avec sa ligne au besoin */
     for (const k of ['x', 'y']) { const s = O[`extra ${k} ticks`]; if (!s || s === true) continue; const T = it.deplie(liste(it.subst(s, env)).l, env).map(z => (typeof z === 'number' ? z : compile(z)(env))), L = O[`extra ${k} tick labels`], N1 = L && L !== true ? coupe(L, ',').map(nu) : null, st = O[`extra ${k} tick style`], lig = st && st !== true && /grid/.test(st); T.forEach((t, i) => { const z = ax.lg[k === 'x' ? 0 : 1] ? Math.log10(t) : t, x = k === 'x', a = x ? X(z) : px, b = x ? py : Y(z), tx = N1 ? it.texte(N1[i] ?? '', env) : `$${it.nombre(t, 4)}$`; if (x ? z < x0 || z > x1 : z < y0 || z > y1) return; if (lig) it.trace([x ? G([a, 0], [a, H]) : G([0, b], [W, b])], etat('gray!70,densely dashed'), 'draw'); M.push(x ? G([a, b - d], [a, b + d]) : G([a - d, b], [a + d, b])); N([a, b], (x ? 'below' : 'left') + '=1pt,inner sep=2.5pt,font=\\small', tx); }); }
     if (M.length) it.trace(M, etat('line width=.4pt'), 'draw');
     const T = k => (O[k] && O[k] !== true ? it.texte(O[k], env) : '');
-    if (T('xlabel')) milieu(mx) || mx === 'bottom' ? N([W, py], 'above left=1pt,inner sep=2pt', T('xlabel')) : N([W / 2, 0], 'below=16pt', T('xlabel'));
-    if (T('ylabel')) milieu(my) || my === 'left' ? N([px, H], 'below right=1pt,inner sep=2pt', T('ylabel')) : N([0, H / 2], 'rotate=90,above=20pt', T('ylabel'));
+    if (T('xlabel')) milieu(mx) || mx === 'bottom' ? N([W, py], 'above left=1pt,inner sep=2pt' + reglage('label style', 'xlabel style', 'x label style'), T('xlabel')) : N([W / 2, 0], 'below=16pt' + reglage('label style', 'xlabel style', 'x label style'), T('xlabel'));
+    if (T('ylabel')) milieu(my) || my === 'left' ? N([px, H], 'below right=1pt,inner sep=2pt' + reglage('label style', 'ylabel style', 'y label style'), T('ylabel')) : N([0, H / 2], 'rotate=90,above=20pt' + reglage('label style', 'ylabel style', 'y label style'), T('ylabel'));
   }
-  if (O.title && O.title !== true) N([W / 2, H], 'above=4pt', it.texte(O.title, env));
+  if (O.title && O.title !== true) N([W / 2, H], 'above=4pt' + reglage('title style'), it.texte(O.title, env));
 }
 function dessineLegende(it, ax, env) {
   const T = ax.legendes, F = ax.traces || []; if (!T.length) return;

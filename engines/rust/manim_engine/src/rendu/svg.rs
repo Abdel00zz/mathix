@@ -18,6 +18,7 @@ pub fn svg(l: &Liste) -> String {
     while i < f.len() {
         let t = &f[i..i + TETE];
         let fin = i + TETE + t[10] as usize;
+        if t[0] == -2.0 { s.push_str("</g>"); i = fin; continue; }
         let mut k = i + TETE;
         let (mut trait_, mut fond) = (teinte(&t[1..4]), teinte(&t[5..8]));
         if f[k] == 5.0 {
@@ -43,6 +44,12 @@ pub fn svg(l: &Liste) -> String {
             d.push(lettre);
             for j in 0..n { if j > 0 { d.push(' '); } nombre(&mut d, f[k + 1 + j]); }
             k += 1 + n;
+        }
+        if t[0] == -1.0 {
+            let cle = d.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x100_0000_01b3));
+            let _ = write!(s, "<clipPath id=\"c{cle:x}\"><path d=\"{d}\"/></clipPath><g clip-path=\"url(#c{cle:x})\">");
+            i = fin;
+            continue;
         }
         if let Some((large, force)) = lueur {
             let (c, op) = if t[0] > 0.0 { (&trait_, t[4]) } else { (&fond, t[8]) };

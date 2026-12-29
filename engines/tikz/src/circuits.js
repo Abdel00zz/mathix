@@ -66,10 +66,18 @@ const UNITE = { ohm: '\\Omega', volt: '\\mathrm V', ampere: '\\mathrm A', farad:
 /* « 10<\kilo\ohm> » → 10 kΩ */
 const mot = x => { const m = /^([\s\S]*?)<\s*((?:\\[A-Za-z]+\s*)+)>$/.exec(x.trim()); return m ? `$${m[1].replace('.', '{,}').replace(/\$/g, '')}\\,${m[2].trim().split('\\').filter(Boolean).map(u => UNITE[u.trim()] || `\\mathrm{${u.trim()}}`).join('')}$` : x; };
 
+/* Un style qui cache un dipôle, « lampe/.style={R,l=$R$,thick} », est remplacé par son contenu. */
+function deplies(brut, env, it, prof = 0) {
+  return options(brut).flatMap(([k, x]) => {
+    const n = (k.includes('\\') ? it.subst(k, env) : k).trim(), st = prof < 6 ? env.lire('/' + n) : undefined;
+    if (typeof st !== 'string' || PAR_NOM.has(n)) return [[k, x]];
+    const L = deplies(st.replace(/#1/g, x === true ? '' : x), env, it, prof + 1); return L.some(([q]) => PAR_NOM.has(q.replace(/\s+/g, ' '))) ? L : [[k, x]];
+  });
+}
 /** Le dipôle décrit par les options d'un « to », ou null. */
 export function dipole(brut, env, it) {
   const O = {}; let genre = null, bornes = null, m;
-  for (let [k0, x] of options(brut)) {
+  for (let [k0, x] of deplies(brut, env, it)) {
     if (k0.includes('\\')) k0 = it.subst(k0, env);
     const k = k0.replace(/\s+/g, ' '), g = env.lire('/' + k) === undefined ? PAR_NOM.get(k) : undefined;
     if (g && !genre) { genre = g; if (x !== true) O.l = O.l || x; continue; }
@@ -77,7 +85,7 @@ export function dipole(brut, env, it) {
     O[k] = x;
   }
   if (!genre) { if (!bornes) return null; genre = 'short'; }
-  const R = reglages(env); if (R.resistance === 'e' || (genre === 'L' && R.bobine === 'e')) genre = EUROPE[genre] && (genre !== 'L' || R.bobine === 'e') ? EUROPE[genre] : genre; if (R.source === 'a') genre = AMERIQUE[genre] || genre;
+  let R = reglages(env); if (O['bipoles/length']) R = { ...R, z: compile(it.subst(O['bipoles/length'], env))(env) }; if (R.resistance === 'e' || (genre === 'L' && R.bobine === 'e')) genre = EUROPE[genre] && (genre !== 'L' || R.bobine === 'e') ? EUROPE[genre] : genre; if (R.source === 'a') genre = AMERIQUE[genre] || genre;
   const [fx, fy] = facteurs(genre, R.t), D = DIPOLES[genre]; return { genre, D: fx === 1 && fy === 1 ? D : { ...D, a: D.a * fx, h: D.h * fy, fx, fy }, O, bornes, R };
 }
 const RESTE = /^(?:l|a|v|i|f|t)[_^<>]*$|^(?:name|invert|mirror|bipole nodes|label distance|voltage shift|n|bipoles\/.*|label.*|annotation.*|siunitx)$/;

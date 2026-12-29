@@ -7,7 +7,7 @@ import { lignes, lumi } from './coeur.js';
 
 const BOITES = new WeakMap(), COUPES = new WeakMap();
 const peint = c => c && c !== 'none';
-const feuilles = n => (n.t === 'g' && !n.a?.transform && !n.a?.['clip-path'] ? (n.e || []).flatMap(feuilles) : [n]);
+const feuilles = n => (n.t === 'g' && !n.a?.transform && !n.a?.['clip-path'] && !n.a?.mask ? (n.e || []).flatMap(feuilles) : [n]);
 
 /** Boîte d'un élément, en pixels ; null si elle n'est pas connue. */
 function boite(n) {

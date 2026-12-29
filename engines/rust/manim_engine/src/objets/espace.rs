@@ -134,8 +134,19 @@ impl Machine {
                 self.habille(i, a)?;
                 i
             }
-            "Tetrahedron" | "Octahedron" | "Icosahedron" | "Dodecahedron" | "Polyhedron" => {
-                let (s, f) = if n == "Polyhedron" {
+            "Tetrahedron" | "Octahedron" | "Icosahedron" | "Dodecahedron" | "Polyhedron" | "ConvexHull3D" => {
+                let (s, f) = if n == "ConvexHull3D" {
+                    a.nomme("tolerance");
+                    let mut s: Vec<P3> = Vec::new();
+                    for v in std::mem::take(&mut a.p) { let p = self.point(&v)?; if !s.iter().any(|q| distance(*q, p) < 1e-9) { s.push(p); } }
+                    if s.len() > 60 { return self.faute("ConvexHull3D accepte 60 points au plus."); }
+                    let f = faces_convexes(&s);
+                    if f.len() < 4 { return self.faute("ConvexHull3D attend au moins quatre points qui ne sont pas dans un même plan."); }
+                    // Les points intérieurs disparaissent ; les faces sont renumérotées.
+                    let garde: Vec<usize> = (0..s.len()).filter(|i| f.iter().any(|g| g.contains(i))).collect();
+                    let f = f.into_iter().map(|g| g.into_iter().map(|i| garde.iter().position(|j| *j == i).unwrap()).collect()).collect();
+                    (garde.into_iter().map(|i| s[i]).collect(), f)
+                } else if n == "Polyhedron" {
                     let (s, f) = (a.prend("vertex_coords").unwrap_or(Valeur::Rien), a.prend("faces_list").unwrap_or(Valeur::Rien));
                     let s = self.elements(&s)?.iter().map(|p| self.point(p)).collect::<Res<Vec<_>>>()?;
                     let mut g = Vec::new();

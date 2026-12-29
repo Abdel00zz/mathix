@@ -15,7 +15,29 @@ Des figures TikZ qui bougent, dans le navigateur. Le même code se compile dans 
 
 La plupart des figures nouvelles s'écrivent en **Rasm**, un langage plus court compilé vers ce TikZ (`engines/rust/rasm`, guide : [RASM.md](../../doc/guides/RASM.md)). Le mode d'emploi pour auteurs est [Atelier.md](../../doc/guides/Atelier.md) ; les priorités sont dans la [feuille de route du moteur](../../doc/FEUILLE_DE_ROUTE_MOTEUR.md).
 
-**Nouveautés 3.11.0.** Le moteur a été essayé sur 265 codes publiés ; 228 se lisent sans une seule faute, dont 184 sans qu’aucune option soit laissée de côté.
+### Figures fixes et impression
+
+`new Figure(hote, { code, fixe: true, theme: 'clair', hauteurMax: 480 })` ou
+`<mathix-tikz fixe>` produit une vue SVG sans lecture, poignée ou curseur.
+La largeur suit son conteneur. Le plafond de hauteur reste indépendant de la
+hauteur de la fenêtre. Les étiquettes sont ajustées sur cette seule vue.
+Pour une planche, attendre `document.fonts.ready` avant de lancer l'impression.
+
+Les douze modèles de la galerie sont des sources modifiables. Après `npm run build`,
+`node scripts/planche-sphere.mjs dist/figures` et
+`node scripts/planche-maths.mjs dist/figures` les impriment avec Chrome et vérifient
+les étiquettes au format A4 et à 390 px de large. Les polices et le moteur sont locaux.
+
+Pour rejouer un corpus de documents, `node scripts/test-corpus-tikz.mjs entrees.json rapport.json`
+lit un tableau JSON de `{ page, bloc, type, code }`. Chaque bloc est interprété seul.
+Le rapport distingue les sorties vides, les erreurs, les dessins avec des options ignorées
+et les dessins sans avertissement. Ajouter `--chrome` à la fin de la commande pour
+tester les entrées `type: 'figure'` dans le navigateur, après `npm run build`.
+Ce contrôle compare les catégories, recherche les erreurs KaTeX et signale les
+étiquettes dépassant de plus de 2 px. Une lecture réussie ne garantit pas la fidélité
+à PGF. Les codes des tutoriels externes restent hors du dépôt.
+
+**Nouveautés 3.11.0.** Un premier essai sur 265 codes publiés a donné 228 lectures sans erreur, dont 184 sans option ignorée. Un autre essai sur les [tutoriels LaTeXDraw](https://latexdraw.com/blog/) porte sur 365 blocs contenant un environnement graphique complet. Il produit 325 sorties non vides, dont 283 sans option ignorée signalée. Parmi ces 283 blocs, 11 référencent des images externes absentes du test.
 
 - Macros de TeX : `\def`, `\newcommand` avec option, `\let`, `\csname`, `\ifnum`, `\ifx`, `\pgfmathsetmacro`, listes `{…}[i]`.
 - `pgfkeys`, styles à paramètres, `pic` nommés, `matrix`, couches, `\pgftransform…` et tracés `\pgfpath…`.
@@ -101,6 +123,7 @@ Sans WebAssembly, le contrôle local des étiquettes fonctionne toujours. Le pla
 |---|---|
 | `etats` | valeurs des variables à la fin de chaque étape : l'étiquette trouve une place bonne pour toutes |
 | `reserve` | fonction qui renvoie `{ w, h }` en pixels : coin en haut à droite gardé libre, pour un bouton de la page |
+| `fixe: true` | vue courante pour une vignette ou une impression, avec placement automatique du texte |
 | `etiquettes: 'fixes'` | aucune étiquette n'est déplacée ; dans le code, `%! etiquettes fixes` |
 
 ### Couleurs et thèmes
@@ -359,6 +382,15 @@ Les commandes sont celles de `tkz-euclide` : le même code se compile dans LaTeX
 | Aspect | `fill=…`, `cachees=none` ou un style, `ombrage=non` |
 | Surface | `z={expression de \x et \y}`, `domaine x={-2:2}`, `domaine y={-2:2}`, `maille={18}` |
 | Révolution | `profil={rayon en fonction de \t}`, `domaine={0:3}`, `angle=270` |
+
+Pour une sphère, `nom pied=H` donne le projeté du centre sur le plan, y compris
+quand le plan est extérieur. `point coupe=M` désigne un point de la section.
+L'angle `angle coupe` est mesuré en degrés dans le plan, à partir de la projection
+normalisée de l'axe des x (des y si la normale est presque parallèle aux x).
+La tangence donne un point unique, donc `M` et `H` coïncident. À l'extérieur,
+`M` n'est pas défini. `style reseau` règle les traits visibles des parallèles et
+méridiens. `cachees` règle les traits cachés du réseau. `style coupe` règle la
+section. `cachees=non` masque les arcs cachés du réseau et de la section.
 
 Un point `\coordinate (P) at (1,2,3)` sert aussi à définir un plan de coupe.
 
