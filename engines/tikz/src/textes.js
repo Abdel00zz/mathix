@@ -8,6 +8,7 @@ export class Textes {
   /* ---------- textes et macros ---------- */
   subst(s, env) {
     if (s.includes('\\csname')) s = sansCsname(s, env);
+    if (/\\[A-Za-z@]+\s*\[/.test(s)) s = s.replace(/\\([A-Za-z@]+)\s*\[([^[\]]*)\]/g, (m, n) => { if (!env.lire(n + '§1')) return m; const v = compile(m)(env); return typeof v === 'number' ? String(+v.toFixed(8)) : v; }); /* (N\prev-\Nnod[\prev]) */
     for (let t = 0; t < 12 && s.includes('\\'); t++) { /* une commande peut en citer une autre */
       let encore = false;
       s = s.replace(/\\([A-Za-z@]+)/g, (m, n) => { const v = env.lire(n); if (v === undefined) return m; if (typeof v === 'number') return String(+v.toFixed(8)); encore = encore || v.includes('\\'); return v; });

@@ -272,7 +272,7 @@ fn ecris(m: &[Morceau], k: f64, r: &mut Vec<f64>) {
 }
 
 /// Ligne g = 0 dans le rectangle (0..1)², suivie de case en case. `g` rend None hors du domaine.
-fn niveau(nu: usize, nv: usize, g: &dyn Fn(f64, f64) -> Option<f64>) -> Vec<Vec<[f64; 2]>> {
+pub fn niveau(nu: usize, nv: usize, g: &dyn Fn(f64, f64) -> Option<f64>) -> Vec<Vec<[f64; 2]>> {
     use std::collections::BTreeMap;
     let (fu, fv) = (nu as f64, nv as f64);
     let z: Vec<Option<f64>> = (0..=nu).flat_map(|i| (0..=nv).map(move |j| (i, j)))

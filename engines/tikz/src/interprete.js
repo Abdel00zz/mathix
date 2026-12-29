@@ -194,7 +194,7 @@ export class Interprete {
         case 'circuit': for (const [k, x] of options(c.v)) regleCircuit(this, env, k, x); break;
         case 'graine': this.ecrisPoint('§alea', Math.trunc(compile(c.v)(env)) >>> 0 || 1); break;
         case 'macro': this[c.g ? 'ecrisGlobal' : 'ecrisVar'](env, '\\' + (c.calcule ? nomCalcule(c.calcule, env) : c.n), c); break;
-        case 'egale': { const m = this.lisVar(env.v, '\\' + c.b); if (m) this.ecrisVar(env, '\\' + c.n, m); else { const v = this.lisVar(env.v, c.b); this.ecrisVar(env, c.n, v === undefined ? '\\' + c.b : v); } break; }
+        case 'egale': { const m = this.lisVar(env.v, '\\' + c.b), ecris = c.g ? 'ecrisGlobal' : 'ecrisVar'; if (m) this[ecris](env, '\\' + c.n, m); else { const v = this.lisVar(env.v, c.b); this[ecris](env, c.n, v === undefined ? '\\' + c.b : v); } break; }
         case 'liste': { const l = coupe(this.subst(c.v, env), ',').map(x => x.trim()); this.ecrisVar(env, c.n, `{${l.map(x => (/^[-+.\d]/.test(x) ? x : `"${x}"`)).join(',')}}`); this.ecrisVar(env, c.n + '§1', 1); this.ecrisVar(env, c.n + 'len', l.length); break; }
         case 'suite': e = this.bloc(c.corps, e, env, true); break;
         case 'ignore': this.ignores.add(c.n); break;
@@ -300,6 +300,7 @@ export class Interprete {
   reduit(s, env) {
     const t = s.trim();
     if (/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return +t;
+    if (/\\if(?:num|odd|dim)(?![A-Za-z])/.test(t)) { const r = this.subst(this.calculs(t, env)[0], env).trim(); if (!/\\if/.test(r)) return r; } /* \edef\c{\ifodd\i rouge\else bleu\fi} */
     return this.subst(t, env);
   }
   suitePgf(t) { return suite(t); }

@@ -61,8 +61,9 @@ export class Styles {
   /** Le corps d'un style ou d'un dessin, arguments en place. */
   rempli(corps, M, x, nom) { if (!corps.includes('#')) return corps; return M ? developpe(corps, arguments_({ s: x, i: 0 }, M.l.length ? { ...M, l: M.l.map((z, i) => (i === M.l.length - 1 && z.fin === '' && M.l.length > 1 && M.l[0].fin ? { reste: 1 } : z)) } : M, nom)) : developpe(corps, [x]); }
   couleur(x, env) {
-    const s = x.includes('\\') ? this.subst(x, env) : x, c = this.pal.couleur(s);
-    return c;
+    let s = x.includes('\\') ? this.subst(x, env) : x;
+    if (/\\[A-Za-z]/.test(s)) s = this.texte(s, env).replace(/\{,\}/g, '.').trim(); /* \getcol{3}, \ifodd … \fi */
+    return this.pal.couleur(s);
   }
   /** Applique une liste d'options à l'état e et renvoie un nouvel état. */
   applique(brut, e, env, noeud = false) {
@@ -102,7 +103,7 @@ export class Styles {
     }
     if (possede(POSITIONS, k)) { n.pos = k; n.anc = null; n.de = null; if (x === true) n.dist = 0; else { const m = /^([\s\S]*?)\s*of\s+([\s\S]+)$/.exec(x); if (m) { n.de = this.subst(m[2].replace(/^\(|\)$/g, ''), env).trim(); const q = m[1].trim().split(/\s+and\s+/); n.dist = q[0] ? this.lpx(q[0], env) : (r.nd ?? this.k); n.dist2 = q[1] ? this.lpx(q[1], env) : null; } else n.dist = this.lpx(x, env); } return; }
     if (FORMES.has(k) && x === true) { n.forme = k; return; }
-    if (x === true && noeud && possede(SYMBOLES, k)) { n.symbole = k; return; }
+    if (noeud && (x === true ? possede(SYMBOLES, k) : k === 'shape' && possede(SYMBOLES, x) && !FORMES.has(x))) { n.symbole = x === true ? k : x; return; }
     if (/^(?:american|european|cute|RP|EF|straight)/.test(k) && (regleCircuit(this, env, k, x) || /(?:voltage|current)s?$/.test(k))) return;
     if (n.symbole) { if (k === 'noinv input up') { n.entreeHaute = true; return; } if (k === 'xscale' || k === 'yscale') { const v = V(), m = n.miroir || [1, 1]; n.miroir = k[0] === 'x' ? [v, m[1]] : [m[0], v]; return; } if (/^(?:number inputs|bodydiode|noinv input down)$/.test(k)) return; }
     switch (k) {
@@ -209,7 +210,7 @@ export class Styles {
       case '3d view': { const q = x === true ? [-30, 15] : (x[0] === '{' ? [nu(x.slice(0, groupe(x, 0) + 1)), nu(x.slice(groupe(x, 0) + 1))] : x.split(/\}\s*\{/).map(z => z.replace(/[{}]/g, ''))).map(z => this.num(z, env)); vue3d(r, q[0], q[1]); return; }
       case 'isometric view': vue3d(r, -45, 35.26); return;
       /* nœuds */
-      case 'anchor': n.anc = this.subst(x, env); n.pos = null; return;
+      case 'anchor': { const q = /^\s*\\ctikzgetanchor\s*\{([^{}]*)\}\s*\{([^{}]*)\}/.exec(x); n.anc = q ? String(this.lisPoint(`${this.subst(q[1], env).trim()}-${q[2].trim()}`)?.cote ?? 'center') : this.subst(x, env); n.pos = null; return; }
       case 'centered': n.pos = null; n.anc = null; return;
       case 'pos': n.t = V(); return;
       case 'sloped': n.inc = true; return;

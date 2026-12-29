@@ -45,14 +45,21 @@ const NOMS = {
 };
 const PAR_NOM = new Map(); for (const k in NOMS) { PAR_NOM.set(k, k); for (const n of NOMS[k].split(',')) if (n) PAR_NOM.set(n, k); }
 const EUROPE = { R: 'generic', vR: 'vRe', pR: 'pRe', L: 'Le' }, AMERIQUE = { V: 'Va', I: 'Ia' };
-const reglages = env => env.lire('§circuit') || { z: 1.4, ep: 1.6, tension: 'e', source: 'e', resistance: 'a', bobine: 'a' };
+const reglages = env => env.lire('§circuit') || { z: 1.4, ep: 1.6, tension: 'e', source: 'e', resistance: 'a', bobine: 'a', t: {} };
+/* Largeur et hauteur d'un dipôle chez circuitikz, en fraction de bipoles/length : \ctikzset{bipoles/diode/height=.3} les change. */
+const TAILLES = { resistor: ['R,vR,pR', 0.8, 0.3], generic: ['generic,vRe,pRe,phR,thR', 0.8, 0.3], capacitor: ['C,cC,vC', 0.2, 0.6], ecapacitor: ['eC', 0.2, 0.6], battery: ['battery', 0.4, 0.6], battery1: ['battery1', 0.3, 0.6], battery2: ['battery2', 0.3, 0.6], diode: ['D,Dp,zD,led,pD', 0.4, 0.5], vsourceam: ['Va', 0.6, 0.6], vsource: ['V', 0.6, 0.6], isourceam: ['Ia', 0.6, 0.6], isource: ['I', 0.6, 0.6], americaninductor: ['L', 0.8, 0.3], cuteinductor: ['L', 0.6, 0.3], fuse: ['fuse', 0.5, 0.25] };
+const CLASSE = new Map(); for (const [k, [G, w, h]] of Object.entries(TAILLES)) for (const g of G.split(',')) CLASSE.set(g, [...(CLASSE.get(g) || []), [k, w, h]]);
+const facteurs = (genre, T) => { let [x, y] = [1, 1]; for (const [k, w, h] of CLASSE.get(genre) || []) { const t = T?.[k]; if (t?.width) x = t.width / w; if (t?.height) y = t.height / h; } return [x, y]; };
 /** \ctikzset{…}, « american voltages », « european resistors » : le goût de l'auteur. */
 export function regleCircuit(it, env, k, x) {
   const R = { ...reglages(env) }; let m;
   if (k === 'bipoles/length') R.z = compile(x)(env); else if (k === 'bipoles/thickness') R.ep = Math.max(0.6, 0.8 * compile(x)(env));
   else if ((m = /^(american|european|cute)s?\s*(voltage|current|resistor|inductor|port)?s?$/.exec(k)) || (m = /^(voltage|current|resistor|inductor)s?$/.exec(k) && /american|european/.test(x) ? [0, x.trim(), k.replace(/s$/, '')] : null)) {
     const g = m[1][0] === 'e' ? 'e' : 'a', q = m[2]; if (!q || q === 'voltage') R.tension = R.source = g; if (!q || q === 'resistor') R.resistance = g; if (!q || q === 'inductor') R.bobine = g; if (q === 'current') R.courant = g;
-  } else return false;
+  } else if ((m = /^(?:bipoles|quadpoles|tripoles)\/([\w ]+)\/(width|height)(?:\/\.initial)?$/.exec(k))) { const c = m[1].toLowerCase(); R.t = { ...R.t, [c]: { ...R.t?.[c], [m[2]]: compile(x)(env) } };
+  } else if ((m = /^inductors\/(coils|width)$/.exec(k))) R.t = { ...R.t, bobine: { ...R.t?.bobine, [m[1]]: compile(x)(env) } };
+  else if ((m = /^transformer (L[12])\/\.style$/.exec(k))) { const q = {}; for (const [a, b] of options(x)) { const n = /^inductors\/(coils|width)$/.exec(a); if (n) q[n[1]] = compile(b)(env); } R.t = { ...R.t, [m[1]]: q }; }
+  else return false;
   it.ecrisVar(env, '§circuit', R); return true;
 }
 const UNITE = { ohm: '\\Omega', volt: '\\mathrm V', ampere: '\\mathrm A', farad: '\\mathrm F', henry: '\\mathrm H', watt: '\\mathrm W', hertz: '\\mathrm{Hz}', second: '\\mathrm s', kilo: '\\mathrm k', milli: '\\mathrm m', micro: '\\mu', nano: '\\mathrm n', pico: '\\mathrm p', mega: '\\mathrm M', V: '\\mathrm V', A: '\\mathrm A' };
@@ -71,26 +78,35 @@ export function dipole(brut, env, it) {
   }
   if (!genre) { if (!bornes) return null; genre = 'short'; }
   const R = reglages(env); if (R.resistance === 'e' || (genre === 'L' && R.bobine === 'e')) genre = EUROPE[genre] && (genre !== 'L' || R.bobine === 'e') ? EUROPE[genre] : genre; if (R.source === 'a') genre = AMERIQUE[genre] || genre;
-  return { genre, D: DIPOLES[genre], O, bornes, R };
+  const [fx, fy] = facteurs(genre, R.t), D = DIPOLES[genre]; return { genre, D: fx === 1 && fy === 1 ? D : { ...D, a: D.a * fx, h: D.h * fy, fx, fy }, O, bornes, R };
 }
 const RESTE = /^(?:l|a|v|i|f|t)[_^<>]*$|^(?:name|invert|mirror|bipole nodes|label distance|voltage shift|n|bipoles\/.*|label.*|annotation.*|siunitx)$/;
 /** Dessine le dipôle entre A et B (cm). Renvoie la demi-longueur occupée sur le fil. */
 export function demiDipole({ D, R }, A, B) { const L = dist(A, B); return Math.min(D.a * R.z, 0.46 * L); }
+const place = (D, R, A, B) => { const L = dist(A, B) || 1e-9, u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], n = [-u[1], u[0]], a = demiDipole({ D, R }, A, B), z = D.a ? a / D.a : R.z, M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]; return { L, u, n, a, z, M, t: Math.atan2(u[1], u[0]) / DEG, h: D.h * z, en: (x, y) => [M[0] + x * u[0] + y * n[0], M[1] + x * u[1] + y * n[1]] }; };
+const VOLT = /^v([_^<>]*)$/, cotesTension = (m, D, g) => { const c = m[1].includes('^') ? 1 : -1, s = m[1].includes('<') ? -1 : 1, w = D.ouvert ? Math.max(0.2, 0.36 * g.L) : g.a + 0.16, d = D.ouvert ? 0 : g.h + 0.12; return { c, s, w, d, nom: d + (D.ouvert ? 0.03 : 0.12 + 0.12 * w) }; };
+const cote = (c, n) => Math.round(Math.atan2(-c * n[1], -c * n[0]) / DEG);
+/** Un dipôle nommé se retrouve plus loin : ses bornes, et sa tension (X-Vfrom), (X-Vto), (X-Vlab). */
+export function nommeDipole(it, { D, O, R }, A, B, env) {
+  if (!O.name || O.name === true) return; const g = place(D, R, A, B), { a, h, z, t, M, en } = g, nom = it.subst(O.name, env).trim(), k = Object.keys(O).find(k => VOLT.test(k));
+  it.ecrisPoint(nom, { p: M, b: { w: 2 * a * it.k, h: 2 * h * it.k, f: 'rectangle', rot: t, ancres: { left: [-a, 0], right: [a, 0], ...(D.borne ? { wiper: [0, D.borne[1] * z] } : {}) } } });
+  if (k) { const q = cotesTension(VOLT.exec(k), D, g), P = (n, p, x) => it.ecrisPoint(`${nom}-${n}`, { p, b: null, ...x }); P('Vfrom', en(-q.w * q.s, q.c * q.d)); P('Vto', en(q.w * q.s, q.c * q.d)); P('Vlab', en(0, q.c * q.nom), { cote: cote(q.c, g.n) }); }
+}
 export function dessineDipole(it, { D, O, bornes, R, genre }, A, B, e, env) {
-  const L = dist(A, B) || 1e-9, u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], n = [-u[1], u[0]], a = demiDipole({ D, R }, A, B), z = D.a ? a / D.a : R.z, M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], t = Math.atan2(u[1], u[0]) / DEG, h = D.h * z;
+  const g = place(D, R, A, B), { L, u, n, a, z, M, t, h, en } = g;
   const autres = Object.entries(O).filter(([k]) => !RESTE.test(k)).map(([k, x]) => (x === true ? k : `${k}={${x}}`)).join(','), f = it.applique(autres, { ...e, n: {}, m: ID, x: [1, 0], y: [0, 1], s: { ...e.s, trait: null, fond: null, motif: null, g1: null, g2: null, fl: null, rc: 0 } }, env), ep = f.s.ep * R.ep;
-  const en = (x, y) => [M[0] + x * u[0] + y * n[0], M[1] + x * u[1] + y * n[1]], code = [];
-  if (D.d) code.push(`\\begin{scope}[shift={${P(...M)}},rotate=${N(t)}${'invert' in O ? ',xscale=-1' : ''}${'mirror' in O ? ',yscale=-1' : ''},line width=${N(ep)}pt]${D.d(z, t + ('invert' in O ? 180 : 0), O)}\\end{scope}`);
+  const code = [];
+  if (D.d) code.push(`\\begin{scope}[shift={${P(...M)}},rotate=${N(t)}${'invert' in O ? ',xscale=-1' : ''}${'mirror' in O ? ',yscale=-1' : ''}${D.fx ? `,xscale=${N(D.fx)},yscale=${N(D.fy)}` : ''},line width=${N(ep)}pt]${D.d(z, t + ('invert' in O ? 180 : 0), O)}\\end{scope}`);
   /* un mot reste droit : il s'écarte du fil du côté demandé */
-  const pose = (x, d, cote, tx, o = '') => { const p = en(x, cote * d), g = Math.atan2(-cote * n[1], -cote * n[0]) / DEG; code.push(`\\node[inner sep=1.5pt,anchor=${N(Math.round(g))}${o}] at ${P(...p)} {${mot(tx)}};`); };
+  const pose = (x, d, c, tx, o = '') => { const p = en(x, c * d); code.push(`\\node[inner sep=1.5pt,anchor=${cote(c, n)}${o}] at ${P(...p)} {${mot(tx)}};`); };
   let haut = h + 0.06, bas = h + 0.06;
   for (const [k, x] of Object.entries(O)) {
     let m;
     if (x === true || !x) continue;
-    if ((m = /^v([_^<>]*)$/.exec(k))) {
-      const c = m[1].includes('^') ? 1 : -1, s = m[1].includes('<') ? -1 : 1, w = D.ouvert ? Math.max(0.2, 0.36 * L) : a + 0.16, d = D.ouvert ? 0 : h + 0.12;
+    if ((m = VOLT.exec(k))) {
+      const { c, s, w, d, nom } = cotesTension(m, D, g);
       if (R.tension === 'a') { const y = c * (D.ouvert ? 0 : h + 0.14); for (const [q, plus] of [[-w * s, true], [w * s, false]]) { const p = en(D.ouvert ? q * 1.1 : q, y); code.push(`\\begin{scope}[shift={${P(...p)}}]${signe(0, 0, 0.07, plus)}\\end{scope}`); } pose(0, D.ouvert ? 0 : h + 0.1, c, x, D.ouvert ? ',anchor=center' : ''); } else {
-        const p = en(-w * s, c * d), q = en(w * s, c * d); code.push(`\\draw[-{Stealth[length=4.5pt]}] ${P(...p)} to[bend ${c * s > 0 ? 'left' : 'right'}=${D.ouvert ? 0 : 18}] ${P(...q)};`); pose(0, d + (D.ouvert ? 0.03 : 0.12 + 0.12 * w), c, x);
+        const p = en(-w * s, c * d), q = en(w * s, c * d); code.push(`\\draw[-{Stealth[length=4.5pt]}] ${P(...p)} to[bend ${c * s > 0 ? 'left' : 'right'}=${D.ouvert ? 0 : 18}] ${P(...q)};`); pose(0, nom, c, x);
       }
       if (c > 0) haut = d + 0.45; else bas = d + 0.45;
     } else if ((m = /^i([_^<>]*)$/.exec(k))) {
@@ -101,7 +117,6 @@ export function dessineDipole(it, { D, O, bornes, R, genre }, A, B, e, env) {
   for (const [k, x] of Object.entries(O)) { const m = /^(l|a)([_^]?)$/.exec(k); if (m && x !== true && x) { const c = m[2] ? (m[2] === '^' ? 1 : -1) : m[1] === 'l' ? 1 : -1; pose(0, c > 0 ? haut : bas, c, x); } }
   if (bornes) [A, B].forEach((p, i) => { if (bornes[i]) code.push(`\\draw[${bornes[i] === 'o' ? 'fill=white' : 'fill'},line width=0.5pt] ${P(...p)} circle (${bornes[i] === 'o' ? 0.065 : 0.055});`); });
   it.bloc(suite(code.join('\n')), f, env.enfant());
-  if (O.name && O.name !== true) { const b = { w: 2 * a * it.k, h: 2 * h * it.k, f: 'rectangle', rot: t, ancres: { left: [-a, 0], right: [a, 0], ...(D.borne ? { wiper: [0, D.borne[1] * z] } : {}) } }; it.ecrisPoint(it.subst(O.name, env).trim(), { p: M, b }); }
 }
 
 /* ---------- symboles posés comme des nœuds : tracé, bornes, encombrement (cm) ---------- */
@@ -111,7 +126,20 @@ const transistor = (o, grille) => ({ w: 0.84, h: 1.54, A: { B: [-0.84, 0], G: [-
 const porte = (corps, non, n = 2) => { const E = n === 1 ? [0] : Array.from({ length: n }, (_, i) => 0.28 - (0.56 * i) / (n - 1)), x = non ? 0.52 : 0.4; return { w: 1.7, h: 0.9, texte: [-0.05, 0], A: { out: [0.85, 0], ...Object.fromEntries(E.map((y, i) => [`in ${i + 1}`, [-0.85, y]])), ...(n === 1 ? { in: [-0.85, 0] } : {}) }, d: corps + (non ? '\\draw (0.46,0) circle (0.06);' : '') + E.map(y => trait([-0.85, y], [corps.includes('controls') ? -0.41 : -0.5, y])).join('') + trait([x, 0], [0.85, 0]) }; };
 const ET = '\\draw (-0.5,-0.45) -- (-0.05,-0.45) arc (-90:90:0.45) -- (-0.5,0.45) -- cycle;', OU = '\\draw (-0.52,-0.45) .. controls (-0.1,-0.45) and (0.15,-0.4) .. (0.4,0) .. controls (0.15,0.4) and (-0.1,0.45) .. (-0.52,0.45) .. controls (-0.36,0.2) and (-0.36,-0.2) .. (-0.52,-0.45);', TRI = '\\draw (-0.5,-0.42) -- (0.4,0) -- (-0.5,0.42) -- cycle;';
 const ampli = haut => { const s = haut ? -1 : 1; return { w: 2.38, h: 1.96, texte: [-0.15, 0], A: { '-': [-1.19, 0.49 * s], '+': [-1.19, -0.49 * s], out: [1.19, 0], up: [0, 0.49], down: [0, -0.49] }, d: '\\draw (-0.85,-0.98) -- (-0.85,0.98) -- (0.85,0) -- cycle;' + trait([-1.19, 0.49], [-0.85, 0.49]) + trait([-1.19, -0.49], [-0.85, -0.49]) + trait([0.85, 0], [1.19, 0]) + signe(-0.64, 0.49 * s, 0.09, false) + signe(-0.64, -0.49 * s, 0.09, true) }; };
+/* Deux bobines face à face. A1, A2 : bornes du primaire ; B1, B2 : du secondaire ; (T-L2.midtap) : le milieu d'une bobine. */
+const transformateur = (cle, noyau) => R => {
+  const T = R.t || {}, w = 1.4 * (T[cle]?.width ?? 1.5), h = 1.4 * (T[cle]?.height ?? 1.5), x = 0.2 * w, sous = {}, A = {}; let d = noyau ? trait([-0.05, -0.36 * h], [-0.05, 0.36 * h]) + trait([0.05, -0.36 * h], [0.05, 0.36 * h]) : '';
+  for (const [s, L, a, b] of [[-1, 'L1', 'A1', 'A2'], [1, 'L2', 'B1', 'B2']]) {
+    const q = { ...T.bobine, ...T[L] }, n = Math.max(2, Math.round(q.coils ?? 4)), l = Math.min(0.46 * h, 0.7 * (q.width ?? 0.8)), r = l / n, X = s * x;
+    A[a] = [s * w / 2, h / 2]; A[b] = [s * w / 2, -h / 2]; sous[L] = { p: [X, 0], w: 2 * r, h: 2 * l, A: { midtap: [n % 2 ? -s * r : 0, 0], a: [0, l], b: [0, -l] } };
+    d += trait(A[a], [X, h / 2], [X, l]) + trait(A[b], [X, -h / 2], [X, -l]) + `\\draw ${P(X, l)}${` arc (90:${s > 0 ? 270 : -90}:${N(r)})`.repeat(n)};`;
+  }
+  return { w, h, A, sous, d };
+};
+const jfet = p => { const S = transistor('n'), f = p ? `\\draw[-{Stealth[length=5pt]}] (-0.36,0) -- (-0.68,0);` : `\\draw[-{Stealth[length=5pt]}] (-0.7,0) -- (-0.36,0);`; return { ...S, d: trait([-0.84, 0], [-0.36, 0]) + f + `\\draw[very thick] (-0.36,-0.32) -- (-0.36,0.32);` + trait([-0.36, 0.2], [0, 0.2], [0, 0.77]) + trait([-0.36, -0.2], [0, -0.2], [0, -0.77]) }; };
 export const SYMBOLES = {
+  transformer: transformateur('transformer', false), 'transformer core': transformateur('transformer core', true), njfet: jfet(false), pjfet: jfet(true),
+  antenna: { w: 0.5, h: 1.1, haut: true, A: { south: [0, 0], bottom: [0, 0] }, d: trait([0, 0], [0, 1]) + trait([0, 0.55], [-0.28, 1]) + trait([0, 0.55], [0.28, 1]) },
   ground: { w: 0.56, h: 0.5, haut: true, A: {}, d: trait([0, 0], [0, -0.35]) + terre }, rground: { w: 0.56, h: 0.3, haut: true, A: {}, d: trait([0, 0], [0, -0.28]) + '\\draw[very thick] (-0.26,-0.28) -- (0.26,-0.28);' }, sground: { w: 0.5, h: 0.5, haut: true, A: {}, d: trait([0, 0], [0, -0.28]) + '\\draw (-0.24,-0.28) -- (0.24,-0.28) -- (0,-0.52) -- cycle;' }, cground: { w: 0.56, h: 0.4, haut: true, A: {}, d: trait([0, 0], [0, -0.28], [-0.26, -0.28]) + trait([0, -0.28], [0.26, -0.28]) + [-0.26, 0, 0.26].map(x => trait([x, -0.28], [x - 0.12, -0.45])).join('') },
   circ: { w: 0.11, h: 0.11, A: {}, d: '\\draw[fill] (0,0) circle (0.055);' }, ocirc: { w: 0.13, h: 0.13, A: {}, d: '\\draw[fill=white] (0,0) circle (0.065);' }, vcc: { w: 0.3, h: 0.4, A: {}, texte: [0, 0.6], d: '\\draw[-{Stealth[length=5pt]}] (0,0) -- (0,0.4);' }, vee: { w: 0.3, h: 0.4, A: {}, texte: [0, -0.6], d: '\\draw[-{Stealth[length=5pt]}] (0,0) -- (0,-0.4);' },
   'op amp': ampli(false), 'op amp§haut': ampli(true), npn: transistor('n'), pnp: transistor('p'), nigbt: transistor('n', true), pigbt: transistor('p', true), nmos: transistor('n', true), pmos: transistor('p', true),
@@ -119,8 +147,9 @@ export const SYMBOLES = {
 };
 for (const [k, v] of Object.entries({ tlground: 'rground', nfet: 'nmos', pfet: 'pmos', nigfete: 'nmos', pigfete: 'pmos', nmosd: 'nmos', pmosd: 'pmos', buffer: 'buffer port' })) SYMBOLES[k] = SYMBOLES[v];
 /** Un symbole posé en p (cm) par la borne demandée. Renvoie sa pose, bornes comprises. */
+export const formeSymbole = (n, env, it) => { const S = SYMBOLES[n.symbole === 'op amp' && n.entreeHaute ? 'op amp§haut' : n.symbole]; return typeof S === 'function' ? S(reglages(env), n, env, it) : S; };
 export function symbole(it, N0, env) {
-  const { f, tx } = N0, n = f.n; let S = SYMBOLES[n.symbole]; if (n.symbole === 'op amp' && n.entreeHaute) S = SYMBOLES['op amp§haut'];
+  const { f, tx } = N0, n = f.n, S = formeSymbole(n, env, it);
   const z = n.ech || 1, r = n.rot || 0, c = Math.cos(r * DEG), s = Math.sin(r * DEG), [mx, my] = n.miroir || [1, 1], vers = v => [z * (c * v[0] * mx - s * v[1] * my), z * (s * v[0] * mx + c * v[1] * my)];
   let p = [N0.p[0] + (n.dec?.[0] || 0), N0.p[1] + (n.dec?.[1] || 0)];
   const b = { w: S.w * z * it.k, h: S.h * z * it.k, f: 'rectangle', rot: r, ancres: Object.fromEntries(Object.entries(S.A).map(([k, v]) => [k, vers(v)])), droites: true };
@@ -129,5 +158,7 @@ export function symbole(it, N0, env) {
   const t = S.texte ? (q => [p[0] + q[0], p[1] + q[1]])(vers(S.texte)) : null;
   it.bloc(suite(`\\begin{scope}[shift={${P(...p)}},rotate=${N(r)},xscale=${N(z * mx)},yscale=${N(z * my)},line width=${N(f.s.ep * reglages(env).ep * 0.85)}pt]${S.d}\\end{scope}` + (tx && t ? `\\node[inner sep=0pt] at ${P(...t)} {${tx}};` : '')), g, env.enfant());
   if (tx && !t) it.bloc(suite(`\\node[${n.pos || 'above'}] at ${P(...p)} {${tx}};`), g, env.enfant());
-  return { p, b: { ...b, o: 0 } };
+  const pose = { p, b: { ...b, o: 0 } };
+  if (S.sous) pose.sous = Object.fromEntries(Object.entries(S.sous).map(([k, q]) => { const c = vers(q.p); return [k, { p: [p[0] + c[0], p[1] + c[1]], b: { w: q.w * z * it.k, h: q.h * z * it.k, f: 'rectangle', rot: r, ancres: Object.fromEntries(Object.entries(q.A).map(([a, v]) => [a, vers(v)])), droites: true } }]; }));
+  return pose;
 }

@@ -471,7 +471,8 @@ export function coordonnee(brut) {
 }
 function lisCoordonnee(s) {
   if (/\\if(?:num|odd|dim)(?![A-Za-z])/.test(s)) return { t: 'cond', s };
-  if (s[0] === '$') return { t: 'calc', l: termes(s.replace(/^\$|\$$/g, '')) };
+  if (s[0] === '$') { const f = coupe(s.slice(1), '$')[0]; return { t: 'calc', l: termes(f) }; } /* ce qui suit le second $ ne compte pas */
+  if (s[0] === '(' && groupe(s, 0) === s.length - 1 && coupe(s.slice(1, -1), ',').length > 1) return coordonnee(s.slice(1, -1)); /* at ((0,0)) */
   if (s[0] === '[') { const f = groupe(s, 0); return { t: 'opt', o: s.slice(1, f), c: coordonnee(s.slice(f + 1)) }; }
   let m = /^(axis cs|canvas cs|xyz cs|canvas polar cs|xy polar cs|barycentric cs|axis description cs|rel axis cs|perpendicular cs|xyz spherical cs|xyz cylindrical cs|tpp cs)\s*:\s*([\s\S]*)$/.exec(s);
   if (m) {

@@ -4,7 +4,7 @@ import { compile, porteUnite, ErreurTikz, DEG } from './expression.js';
 import { suite, chemin, options, coupe, nu, coordonnee } from './lecture.js';
 import { developpe } from './macros.js';
 import { Traces } from './plots.js';
-import { dipole, demiDipole, dessineDipole } from './circuits.js';
+import { dipole, demiDipole, dessineDipole, nommeDipole } from './circuits.js';
 
 export class Chemin {
   constructor(it, e, env, cmd, depart) {
@@ -182,7 +182,7 @@ export class Chemin {
   dipole(D, a, q, o, env) {
     const it = this.it, b = q.p, L = dist(a, b) || 1e-9, d = demiDipole(D, a, b), en = l => [a[0] + ((b[0] - a[0]) * l) / L, a[1] + ((b[1] - a[1]) * l) / L], e = this.e;
     if (D.D.ouvert) this.nouv(b, q.q); else { if (d) { this.droite({ p: en(L / 2 - d) }); this.nouv(en(L / 2 + d)); } this.droite(q); }
-    this.sousPics = this.sousPics || []; this.sousPics.push(() => dessineDipole(it, D, a, b, e, env));
+    nommeDipole(it, D, a, b, env); this.sousPics = this.sousPics || []; this.sousPics.push(() => dessineDipole(it, D, a, b, e, env));
     this.f = t => en(t * L); this.places(o.n, env);
   }
   pic(o, env) {

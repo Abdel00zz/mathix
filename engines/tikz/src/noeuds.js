@@ -6,7 +6,7 @@ import { borne01 } from './animation.js';
 import { DEG } from './expression.js';
 import { analyse, options, coupe, nu, groupe, coordonnee } from './lecture.js';
 import { delimiteur } from './complements.js';
-import { symbole, SYMBOLES } from './circuits.js';
+import { symbole, formeSymbole } from './circuits.js';
 import { passage } from './termes.js';
 
 // Agrandir le nom seul avant la mesure, pour que les ancrages et les tests de
@@ -121,8 +121,8 @@ export class Noeuds {
     return pose;
   }
   /* « right=of A » pour un symbole électrique : son centre suit le bord de A. */
-  placeSymbole(n, f, env) { if (!n.de) return null; const q = this.pointNomme(n.de, f, env), u = POSITIONS[n.pos], b = q.q ? q.q.b : { w: 0, h: 0 }, S = SYMBOLES[n.symbole]; n.pos = null; return [q.p[0] + u[0] * (b.w / 2 / this.k + S.w / 2 + n.dist / this.k), q.p[1] + u[1] * (b.h / 2 / this.k + S.h / 2 + n.dist / this.k)]; }
-  nomme(N, n, q) { const nom = N.nom || n.nom; if (nom) this.ecrisPoint(nom, q); if (n.alias) this.ecrisPoint(n.alias, q); return q; }
+  placeSymbole(n, f, env) { if (!n.de) return null; const q = this.pointNomme(n.de, f, env), u = POSITIONS[n.pos], b = q.q ? q.q.b : { w: 0, h: 0 }, S = formeSymbole(n, env, this); n.pos = null; return [q.p[0] + u[0] * (b.w / 2 / this.k + S.w / 2 + n.dist / this.k), q.p[1] + u[1] * (b.h / 2 / this.k + S.h / 2 + n.dist / this.k)]; }
+  nomme(N, n, q) { for (const nom of new Set([N.nom || n.nom, n.alias])) if (nom) { this.ecrisPoint(nom, q); if (q.sous) for (const k in q.sous) this.ecrisPoint(`${nom}-${k}`, q.sous[k]); } return q; }
   label(brut, q, f, env) {
     let t = brut.trim(), o = '';
     if (t[0] === '[') { const g = groupe(t, 0); o = t.slice(1, g); t = t.slice(g + 1); }

@@ -257,7 +257,8 @@ export class Trace {
       this.sortie.g.push(...tetes);
     }
     if (n.post) for (const p of n.post) {
-      const f = this.applique(p, { ...e, n: {}, s: { ...s, trait: null, fond: null, motif: null, g2: null, fl: null } }, this.envC);
+      const e1 = { ...e, n: {}, s: { ...s, trait: null, fond: null, motif: null, g2: null, fl: null } }; let f = this.applique(p, e1, this.envC);
+      if (f.n.decorer && n.deco && !f.n.deco.type && !f.n.deco.marques) f = this.applique(p, { ...e1, n: { deco: n.deco } }, this.envC); /* « decoration=…, postaction=decorate » */
       if (f.n.deco && (f.n.deco.type === 'markings' || f.n.deco.marques)) this.marques(S, f.n.deco, { ...e, n: {} }); else this.trace(S, f, 'path');
     }
     if (n.deco && n.decorer && n.deco.marques) this.marques(S, n.deco, { ...e, n: {} });

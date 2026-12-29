@@ -88,6 +88,7 @@ function equilibre(j) {
 /* Pendant l'analyse d'un tracé, l'observateur reçoit les opérations dans
    l'ordre de calcul. Les expressions ordinaires ne gardent aucun arbre. */
 export function analyse(source, note) {
+  if (/\d\s+[\d.]/.test(source)) source = source.replace(/(\d)\s+(?=[\d.])/g, '$1'); /* pgfmath oublie les blancs : « 1 .5 » vaut 1.5 */
   const j = equilibre(source.match(JETONS) || []);
   let i = 0, unite = false;
   const echec = () => { throw new ErreurTikz(`Calcul illisible : « ${source.trim()} »`); };
@@ -107,7 +108,7 @@ export function analyse(source, note) {
     if (t === undefined) echec();
     if (t === '{') { const l = [ternaire()]; while (j[i] === ',') { i++; l.push(ternaire()); } if (j[i++] !== '}') echec(); if (l.length > 1 || j[i] === '[') { const k = indices(); if (k.length !== 1) echec(); v = e => { const f = l[rangDe(k[0](e), l.length)]; return f(e); }; } else v = l[0]; }
     else if (t === '(') { v = ternaire(); if (j[i++] !== (t === '(' ? ')' : '}') && i <= j.length) echec(); }
-    else if (/^[\d.]/.test(t)) { const n = parseFloat(t); if (isNaN(n)) echec(); note?.('nombre', n); v = () => n; }
+    else if (/^[\d.]/.test(t)) { const n = t === '.' ? 0 : parseFloat(t); if (isNaN(n)) echec(); note?.('nombre', n); v = () => n; }
     else if (t === '\\fpeval' && j[i] === '{') { i++; const x = ternaire(); if (j[i++] !== '}') echec(); v = e => x(Object.create(e, { radians: { value: true }, fp: { value: true } })); note?.('autre'); } // \fpeval compte les angles en radians
     else if (t[0] === '\\') { const n = t.slice(1), k = indices();
       if (!k.length && j[i] === '{') { /* \isotherme{2}{T} : une commande de l'auteur, dans un calcul */
