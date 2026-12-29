@@ -1,20 +1,20 @@
-%! vue -2.86:3.14 -2.84:3.07
-%! description {Une droite orange traverse la parabole à deux endroits, puis en un seul au sommet, puis plus du tout. Avec la courbe du cube elle rencontre toujours un point.}
-%! calcule r = sqrt(max(0,\a))
-%! calcule q = \a<0 ? -((-\a)^(1/3)) : \a^(1/3)
-% etape {Pour le carré, à une hauteur positive correspondent deux abscisses opposées.} : a=1.58 | p=1 .65s
-% etape {Quand la hauteur atteint zéro, les deux intersections se rejoignent. Il reste une seule solution.} : a=0 1.9s
-% etape {Et sous l’axe ? Aucun carré réel ne peut être négatif.} : a=-1.36 1.65s
-% etape {Remplaçons le carré par le cube. Même une hauteur négative a un antécédent.} : c=1 1.2s
-% bilan {Pour un exposant impair, toute hauteur réelle donne exactement une solution.} : a=0 1.6s | a=1.6 1.7s
-\draw[gray,->] (-2.48,0) -- (2.51,0);
-\draw[gray,->] (0,-2.42) -- (0,2.62);
-\draw[blue,line width=1.36pt,opacity={1-\c}] plot[domain=-1.53:1.53,samples=82] (\x,{\x*\x});
-\draw[teal,line width=1.36pt,opacity=\c] plot[domain=-1.31:1.31,samples=82] (\x,{\x*\x*\x});
-\draw[orange,line width=1pt,dashed] (-2.4,\a) -- (2.39,\a);
-\pgfmathtruncatemacro{\deux}{\a>=0}
-\ifnum\deux=1
-\fill[orange,opacity={\p*(1-\c)}] (\r,\a) circle (3.25pt) ({-\r},\a) circle (3.25pt);
-\fi
-\fill[orange,opacity=\c] (\q,\a) circle (3.25pt);
-\node[orange] at (2.73,\a) {$a$};
+%! vue -2.2:7.7 -2.75:3.4
+%! description {À gauche, la parabole : une droite haute la coupe deux fois, l’axe une fois, une droite basse jamais. À droite, la courbe du cube : chaque droite la coupe une seule fois.}
+\begin{scope}
+  \draw[->,darkgray] (-2,0) -- (2.15,0);
+  \draw[->,darkgray] (0,-2.4) -- (0,2.75);
+  \draw[orange,thick] (-1.85,1.55) -- (1.85,1.55) (-1.85,-1.55) -- (1.85,-1.55);
+  \draw[blue,very thick] plot[domain=-1.6:1.6,samples=80] (\x,{\x*\x});
+  \fill[orange] (-1.245,1.55) circle (2.8pt) (1.245,1.55) circle (2.8pt);
+  \node[blue] at (0,3.1) {$n$ pair};
+\end{scope}
+\begin{scope}[shift={(5.4,0)}]
+  \draw[->,darkgray] (-2,0) -- (2.15,0);
+  \draw[->,darkgray] (0,-2.4) -- (0,2.75);
+  \draw[orange,thick] (-1.85,1.55) -- (1.85,1.55) (-1.85,-1.55) -- (1.85,-1.55);
+  \draw[blue,very thick] plot[domain=-1.36:1.36,samples=80] (\x,{(\x)^3});
+  \fill[orange] (1.157,1.55) circle (2.8pt) (-1.157,-1.55) circle (2.8pt);
+  \node[blue] at (0,3.1) {$n$ impair};
+\end{scope}
+\node[orange] at (2.7,1.55) {$a>0$};
+\node[orange] at (2.7,-1.55) {$a<0$};

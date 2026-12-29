@@ -8,9 +8,18 @@ import { inv, ap } from './geometrie.js';
 const cleDe = (n, o, a) => [n, o, ...a].join('§').replace(/\s+/g, ' ');
 const rvb = c => { const m = /(\d+),(\d+),(\d+)/.exec(c || ''); return m && `{rgb,255:red,${m[1]};green,${m[2]};blue,${m[3]}}`; };
 /** Tracés d'un solide, dans le repère en cours. */
-function solideTikz({ l, m }) {
+function solideTikz({ l, m, reperes }) {
   const I = inv(m), P = p => { const q = ap(I, p); return `(${+q[0].toFixed(3)}cm,${+q[1].toFixed(3)}cm)`; };
-  return l.map(([S, { s }]) => {
+  const noms = Array.from(reperes || [], ([nom, p]) => `\\coordinate (${nom}) at ${P(p)};`);
+  const chemin = q => {
+    let d = P(q.p0);
+    for (const z of q.g) {
+      if (z.c1) d += ' .. controls ' + P(z.c1) + ' and ' + P(z.c2) + ' .. ' + P(z.p);
+      else if (!q.ferme || z !== q.g.at(-1)) d += ' -- ' + P(z.p);
+    }
+    return d + (q.ferme ? ' -- cycle' : '');
+  };
+  const chemins = l.map(([S, { s }]) => {
     const o = [`line width=${+s.ep.toFixed(2)}pt`], t = s.trait && s.trait !== 'none' && rvb(s.trait), f = !s.g2 && rvb(s.fond);
     if (t) o.push(`draw=${t}`);
     if (f) o.push(`fill=${f}`);
@@ -19,23 +28,28 @@ function solideTikz({ l, m }) {
     if (s.op !== 1) o.push(`opacity=${+s.op}`);
     if (s.tir) o.push('dash pattern=' + s.tir.map((x, i) => `${i % 2 ? 'off' : 'on'} ${x}pt`).join(' '));
     if (s.join) o.push(`line join=${s.join}`);
-    return `\\path[${o.join(',')}] ${S.map(q => [P(q.p0), ...(q.ferme ? q.g.slice(0, -1) : q.g).map(z => P(z.p))].join(' -- ') + (q.ferme ? ' -- cycle' : '')).join(' ')};`;
-  }).join('\n');
+    return `\\path[${o.join(',')}] ${S.map(chemin).join(' ')};`;
+  });
+  return [...noms, ...chemins].join('\n');
 }
 /** Équivalents TikZ des solides et des schémas d'un programme déjà dessiné. */
 export function equivalents(code) {
+  try { return releve(programme(code)); } catch { return new Map(); /* code illisible : il est exporté tel quel */ }
+}
+const enCode = e => (e.prog && /\\solide(?![A-Za-z])/.test(e.code) ? remplace(e.code, releve(e.prog)) : e.code);
+function releve(prog) {
   const M = new Map();
   const va = (L, boucle) => {
     for (const c of L) {
       if (c.c === 'solide' || c.c === 'schema') {
         const k = cleDe(c.n, c.o, c.a), e = c.equivalent;
         if (!M.has(k)) M.set(k, []);
-        M.get(k).push(boucle ? null : !e ? '' : e.t === 'code' ? e.code : solideTikz(e));
+        M.get(k).push(boucle ? null : !e ? '' : e.t === 'code' ? enCode(e) : solideTikz(e));
       }
       for (const x of [c.corps, c.oui, c.non]) if (Array.isArray(x)) va(x, boucle || c.c === 'pour');
     }
   };
-  try { va(programme(code), false); } catch { /* code illisible : il est exporté tel quel */ }
+  va(prog, false);
   return M;
 }
 function remplace(c, M) {

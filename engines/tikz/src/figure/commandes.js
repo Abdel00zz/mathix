@@ -135,12 +135,16 @@ export function construis(figure) {
       if (m) figure.joue();
     });
   }
-  figure.missions = D.missions.map((m) => {
+  figure.missions = (figure.o.fixe ? [] : D.missions).map((m) => {
     const l = h('li', '', figure.buts, html(m.t));
     return { ...m, f: compile(m.c), l, ok: false };
   });
   /* poignées */
   figure.r.mains.innerHTML = '';
+  if (figure.o.fixe) {
+    for (const n in figure.P) poignee(figure, n, true);
+    return;
+  }
   for (const n in figure.P) poignee(figure, n);
   figure.r.boite.classList.toggle('mt-orbite', !!D.rotation);
   orbite(figure, D.rotation);

@@ -1,6 +1,6 @@
 // Une figure de l'application se raconte, elle ne se règle pas : ni curseur, ni bouton, ni case, ni
 // point à déplacer dans une fiche, un exercice, un quiz ou un problème. Dans le cours d'une fiche,
-// toute figure est animée et expliquée étape par étape.
+// toute figure est animée et expliquée étape par étape, sauf dans les chapitres à figures fixes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,6 +11,9 @@ import * as MT from '../engines/tikz/src/index.js';
 
 const PUBLIC = path.resolve(import.meta.dirname, '../public');
 const DATA = path.join(PUBLIC, 'data');
+/** Chapitres dont le propriétaire veut toutes les figures fixes, sans animation. */
+const FIXES = ['2eme-bac-sc-ex/continuite'];
+const fixe = (f) => FIXES.some((c) => nom(f).startsWith(c + path.sep));
 const REGLAGE = /^\s*%!\s*(curseur|choix|bascule|point|mission|rotation)\b/m;
 
 const fichiers = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? fichiers(path.join(d, e.name)) : [path.join(d, e.name)]));
@@ -83,7 +86,20 @@ test('une figure à étapes est annoncée par « recit », et seulement elle', (
 });
 
 test('dans le cours d’une fiche, chaque figure est racontée et porte une question ou un titre', () => {
-  const fautes = docs.filter(({ d }) => d.format === 'express')
+  const fautes = docs.filter(({ f, d }) => d.format === 'express' && !fixe(f))
     .flatMap(({ f, figs }) => figs.filter(({ f: g, dans }) => dans === 'cours' && !(g.recit && g.legend && g.alt && g.aspect)).map(({ f: g }) => `${nom(f)} : ${g.ref || g.src}`));
   assert.deepEqual(fautes, []);
+});
+
+test('un chapitre à figures fixes : aucune étape, un texte alternatif, un titre dans la fiche, aucun fichier oublié', () => {
+  for (const c of FIXES) {
+    const siens = docs.filter(({ f }) => nom(f).startsWith(c + path.sep)).flatMap(({ f, d, figs }) => figs.map(({ f: g }) => ({ f, g, fiche: d.format === 'express' })));
+    assert.ok(siens.length > 10, `${c} : les figures ont été trouvées`);
+    const mal = siens.filter(({ f, g, fiche }) => {
+      return g.recit || commentaires(code(f, g)).etape.length || !g.alt || !g.aspect || (fiche && !g.caption);
+    });
+    assert.deepEqual(mal.map(({ f, g }) => `${nom(f)} : ${g.ref || g.src}`), []);
+    const servies = new Set(siens.map(({ g }) => g.ref || path.basename(g.src, '.tikz')));
+    assert.deepEqual(fs.readdirSync(path.join(DATA, c, 'figures')).filter((x) => !servies.has(path.parse(x).name)), []);
+  }
 });

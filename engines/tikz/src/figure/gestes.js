@@ -1,7 +1,7 @@
 import { compile } from '../expression.js';
 import { NS, borne } from './outils.js';
 
-export function poignee(figure, n) {
+export function poignee(figure, n, fixe = false) {
   const Q = figure.P[n],
     g = document.createElementNS(NS, 'g'),
     c = (r, cl) => {
@@ -10,6 +10,12 @@ export function poignee(figure, n) {
       e.setAttribute('class', cl);
       g.appendChild(e);
     };
+  figure.r.mains.appendChild(g);
+  Q.g = g;
+  if (fixe) {
+    c(3.2, 'mt-point');
+    return;
+  }
   c(22, 'mt-prise');
   c(10, 'mt-halo');
   c(4, 'mt-point');
@@ -18,8 +24,6 @@ export function poignee(figure, n) {
   g.setAttribute('role', 'slider');
   g.setAttribute('aria-label', `Point ${n}`);
   figure.r.svg.setAttribute('role', 'group');
-  figure.r.mains.appendChild(g);
-  Q.g = g;
   let dec = null;
   const lit = (e) => {
     const b = figure.r.svg.getBoundingClientRect(),
@@ -88,6 +92,7 @@ export function poseMains(figure) {
     if (g._t !== t) {
       g._t = t;
       g.setAttribute('transform', t);
+      if (figure.o.fixe) continue;
       g.setAttribute('aria-valuetext', p.map((v) => figure.it.nombre(v).replace('{,}', ',')).join(' ; '));
       g.setAttribute('aria-valuenow', p[0].toFixed(2));
     }

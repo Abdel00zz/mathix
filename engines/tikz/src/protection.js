@@ -45,6 +45,71 @@ function rature(b, t, e) {
 
 const directions = Array.from({ length: 16 }, (_, i) => [Math.cos(i*Math.PI/8), Math.sin(i*Math.PI/8)]);
 
+/* Les noms de points voisins sur une droite gardent l'ordre des points.
+   Écarter une paire de 8 px revient à déplacer chaque nom de 4 px, quel
+   que soit l'ordre d'écriture. Le même raisonnement vaut pour une rangée. */
+const nomPoint = /^\$?(?:[A-ZΑ-Ω]|\\(?:Omega|Delta|Gamma|Sigma|Phi|Theta|Psi|Lambda|Xi|Upsilon|Pi))(?:['′]+|_\{?[A-Za-z0-9]+\}?)?\$?$/u;
+function repartitNoms(E, B, segments, cadre) {
+  const rangees = new Map();
+  for (const b of B) {
+    const e = E[b.i];
+    if (e.mv !== 2 || !e.v || e.rot || e.repere || e.op < 1 || !nomPoint.test(e.tx)) continue;
+    const v = e.vAuteur || e.v, [dx, dy] = v;
+    if ((dx && dy) || (!dx && !dy)) continue;
+    const axe = dx ? 1 : 0, ancre = [b.x - e.v[0], b.y - e.v[1]];
+    // Respecter un étagement explicite tel que above=15pt puis above.
+    const retrait = Math.abs(dx || dy) - (axe ? b.rx : b.ry);
+    const cle = [axe, Math.sign(dx || dy), Math.round(2*ancre[1 - axe]), Math.round(2*retrait)].join(':');
+    if (!rangees.has(cle)) rangees.set(cle, []);
+    rangees.get(cle).push({ b, v, axe, t: ancre[axe], r: axe ? b.ry : b.rx });
+  }
+  for (const ligne of rangees.values()) {
+    if (ligne.length < 2) continue;
+    ligne.sort((a,b) => a.t - b.t);
+    // En retranchant les largeurs cumulées, il ne reste qu'à rendre les
+    // centres croissants. Fusionner les blocs adjacents qui se chevauchent
+    // minimise la somme des carrés des écarts aux positions de l'auteur.
+    const blocs = [];
+    let cumul = 0;
+    for (const [i, p] of ligne.entries()) {
+      p.decalage = cumul + p.r;
+      cumul += 2*p.r + 2;
+      const bloc = { debut: i, n: 1, centre: p.t - p.decalage };
+      while (blocs.length && blocs.at(-1).centre > bloc.centre) {
+        const a = blocs.pop();
+        bloc.centre = (a.n*a.centre + bloc.n*bloc.centre) / (a.n + bloc.n);
+        bloc.debut = a.debut;
+        bloc.n += a.n;
+      }
+      blocs.push(bloc);
+    }
+    for (const { debut, n, centre } of blocs) {
+      if (n < 2) continue;
+      const groupe = ligne.slice(debut, debut+n);
+      // Un même sommet nommé plusieurs fois garde le traitement des doublons.
+      if (groupe.some((p,i) => i && p.t - groupe[i-1].t < 0.5)) continue;
+      const membres = new Set(groupe.map(p => p.b));
+      const candidats = [];
+      for (const { b, v, axe, t, decalage } of groupe) {
+        const e = E[b.i], d = centre + decalage - t;
+        const vecteur = v.slice();
+        vecteur[axe] = d;
+        const x = b.x - e.v[0] + vecteur[0], y = b.y - e.v[1] + vecteur[1];
+        if (Math.abs(d) > 0.65*e.h || !dedans(b,x,y,cadre) ||
+            B.some(q => !membres.has(q) && touche(b,q,x,y)) ||
+            segments.some(s => croise(b,x,y,s,1.25))) break;
+        candidats.push({ b, e: { ...e, x, y, v: vecteur, vAuteur: v } });
+      }
+      // Accepter toute la rangée d'un bloc ou conserver le placement global.
+      if (candidats.length === n) for (const { b, e } of candidats) {
+        E[b.i] = e;
+        b.x = e.x;
+        b.y = e.y;
+      }
+    }
+  }
+}
+
 /* Le centre proposé par le placement global peut déjà avoir traversé le
    point. Le côté demandé par le nœud est indépendant de cette correction.
    Garder l'encre à distance du point même sans pastille explicite. */
@@ -63,20 +128,25 @@ function ancrage(b, e) {
 
 /* Le côté opposé reste un dernier recours, lorsque ni le glissement
    latéral ni un léger éloignement ne laissent le texte lisible. */
-function placeLibre(b, e, poses, segments, cadre, precedent, ancre) {
+function placeLibre(b, e, poses, segments, cadre, precedent, ancre, statique) {
   const { x, y } = b, hauteur = Math.max(12, e.h);
   const conflit = (u, v) => poses.some(q => touche(b, q, u, v));
   const gene = conflit(x, y);
-  if (!e.mv && !gene) return;
+  if (e.fixe || (!e.mv && !gene)) return;
   const barre = segments.some(t => croise(b, x, y, t, 0.75) && !rature(b, t, e));
-  if (!barre && !gene && !(ancre?.cote(0,0) < 0)) return;
+  const [vx,vy] = e.v || [0,0];
+  const deborde = statique && !dedans(b,x,y,cadre) && x-vx >= cadre[0] && y-vy >= cadre[1] &&
+    x-vx <= cadre[2] && y-vy <= cadre[3];
+  if (!barre && !gene && !deborde && !(ancre?.cote(0,0) < 0)) return;
 
   const portee = 3*hauteur + b.w;
   const voisins = segments.filter(t => Math.abs(x-t.x) < portee+b.rx+t.ax+t.r && Math.abs(y-t.y) < portee+b.ry+t.ay+t.r && !rature(b, t, e));
-  const [vx,vy] = e.v || [0,0], graduation = e.mv === 2 && (!vx || !vy) && nombre.test(e.tx);
+  const graduation = e.mv === 2 && (!vx || !vy) && nombre.test(e.tx);
   const libre = (u,v,air) => dedans(b,u,v,cadre) && !conflit(u,v) && !voisins.some(t => croise(b,u,v,t,air));
   let meilleur = Infinity, choix;
   function essaie(dx,dy,air = 1.25) {
+    // Au bord, rabattre une lettre sans recouvrir le sommet qu'elle désigne.
+    if (statique && ancre && Math.abs(vx+dx) < b.rx+1 && Math.abs(vy+dy) < 0.8*b.ry+1) return;
     const d = Math.hypot(dx,dy), ecart = graduation ? Math.abs(vx ? dy : dx) : 0;
     const proche = Math.hypot(vx+dx,vy+dy);
     const envers = ancre && ancre.cote(dx,dy) < 0;
@@ -88,6 +158,13 @@ function placeLibre(b, e, poses, segments, cadre, precedent, ancre) {
   if (ancre && (ancre.dx || ancre.dy)) {
     if (!barre && !gene) essaie(0,0,0.75);
     essaie(ancre.dx,ancre.dy);
+  }
+  if (deborde) {
+    // Un cadre imposé peut manquer de quelques pixels, même sans aucun
+    // trait sous le texte. Essayer la correction exacte avant les rayons.
+    const u = Math.min(cadre[2] - b.rx - 1, Math.max(cadre[0] + b.rx + 1, x));
+    const v = Math.min(cadre[3] - b.ry - 1, Math.max(cadre[1] + b.ry + 1, y));
+    if (Math.hypot(u-x, v-y) <= portee) essaie(u-x, v-y);
   }
   if (graduation) {
     // Contre un filet de grille, placer le nombre juste à côté du trait,
@@ -215,7 +292,7 @@ function passage(b, e, avant, d, dt, segments, poses, cadre) {
   return { ...e, x: b.x+p[0], y: b.y+p[1], op: (e.op ?? 1)*(1-f*f*(3-2*f)), sortie: true, sortieDe: b.i };
 }
 
-export function protege(s, { cadre, papier, mobile, memoire, fixes, dt = 1000/60 }) {
+export function protege(s, { cadre, papier, mobile, memoire, fixes, statique, dt = 1000/60 }) {
   if (fixes || !s.etiquettes.length) { memoire?.clear(); return s; }
   const E = s.etiquettes.slice(), B = [];
   E.forEach((e,i) => {
@@ -228,6 +305,7 @@ export function protege(s, { cadre, papier, mobile, memoire, fixes, dt = 1000/60
   // Une nappe est un fond continu. Tester les traits dessinés par-dessus
   // sans décomposer les facettes ni reconstruire leurs chemins SVG.
   const segments = B.length ? obstacles(nappeFond(s.svg)?.dessus ?? s.svg, papier) : [];
+  if (statique && B.length > 1) repartitNoms(E, B, segments, cadre);
   for (const b of B) {
     const e = E[b.i], { x, y } = b;
     const q = poses.find(p => !E[p.i].sortie && Math.abs(p.x-x) < 0.5 && Math.abs(p.y-y) < 0.5);
@@ -253,7 +331,7 @@ export function protege(s, { cadre, papier, mobile, memoire, fixes, dt = 1000/60
     const avant = memoire?.get(cle) && !(nombre.test(e.tx) && segments.some(t => rature(b,t,e)))
       ? memoire.get(cle) : null;
     const ancre = ancrage(b,e);
-    const cible = placeLibre(b, e, poses, segments, cadre, avant, ancre);
+    const cible = placeLibre(b, e, poses, segments, cadre, avant, ancre, statique);
     let d = cible;
     if (e.mv && avant && (cible || avant[0] || avant[1] || avant.sortie)) {
       d = suit(b, e, poses, segments, cadre, avant, cible || [0,0], dt, ancre);

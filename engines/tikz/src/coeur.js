@@ -32,6 +32,23 @@ export function chargerCoeur(source) {
 export function tiragesRust(parametres) { return demande([4, ...parametres]); }
 export function experienceRust(parametres) { return demande([6, ...parametres]); }
 
+/** R, hauteur signée et deux angles en radians dans le repère du plan. */
+export function sectionRust(r, h, elevation, angle) {
+  const a = demande([7, r, h, elevation, angle]);
+  return a?.length === 10 ? a : null;
+}
+
+/* ---------- surfaces, groupes, treillis (surface.rs, groupes.rs, rangement.rs) ---------- */
+export const nappeRust = parametres => demande([8, ...parametres]);
+export const courbesRust = parametres => demande([9, ...parametres]);
+export const repereRust = parametres => demande([10, ...parametres]);
+export const groupeRust = parametres => demande([11, ...parametres]);
+export const rangementRust = parametres => demande([12, ...parametres]);
+export const frenetRust = parametres => demande([13, ...parametres]);
+export const peintureRust = parametres => { const q = new Array(parametres.length + 1); q[0] = 14; for (let i = 0; i < parametres.length; i++) q[i + 1] = parametres[i]; return demande(q); };
+export const partageRust = parametres => demande([15, ...parametres]);
+export const cayleyRust = parametres => demande([16, ...parametres]);
+
 /* ---------- courbes ---------- */
 const TOL = 0.12, COIN = 24; /* pixels ; degrés */
 /** Points en pixels → { p0, g: tronçons de Bézier { c1, c2, p } }, ou null. Au-delà de `coin` degrés, un angle reste un angle. */

@@ -1,22 +1,17 @@
-%! description {La courbe est sous l'axe avant alpha, au-dessus après}
-%! vue -1.25:2.25 -1.35:1.45
-\repere[sans grille,sans valeurs]{-0.9:1.9}{-1:1.1}
-\coordinate (A) at (0.6823,0);
-\fill[orange!18] plot[domain=-0.6:0.6823,samples=70] (\x,{0.42*((\x)^3+\x-1)}) -- (0.6823,0) -- (-0.6,0) -- cycle;
-\fill[blue!18] plot[domain=0.6823:1.25,samples=70] (\x,{0.42*((\x)^3+\x-1)}) -- (1.25,0) -- (0.6823,0) -- cycle;
-\draw[black,very thick] plot[domain=-0.7:1.3,samples=90] (\x,{0.42*((\x)^3+\x-1)});
-\fill[black] (A) circle (0.81pt);
-\node[black] at (0.6,0.15) {$\alpha$};
-\node[orange] at (0.75,-0.45) {$g(x)<0$};
-\node[blue] at (1.55,0.4) {$g(x)>0$};
-%~ titre "La courbe est sous l'axe avant alpha, au-dessus après"
-%~ repère -0.9..1.9, -1..1.1 sans grille sans valeurs
-%~ g(x) = 0.42*(x^3 + x - 1)
-%~ m = 0.6823
-%~ trace aire(g, -0.6..m) rempli en orange
-%~ trace aire(g, m..1.25) rempli en bleu
-%~ trace courbe(g, -0.7..1.3) épais
-%~ place A = (m, 0) très épais sans nom
-%~ écris "$\alpha$" en (0.6, 0.15)
-%~ écris "$g(x)<0$" en (0.75, -0.45) en orange
-%~ écris "$g(x)>0$" en (1.55, 0.4) en bleu
+%! vue -2.1:3.5 -1.75:2.25
+%! etiquettes fixes
+%! description {La courbe de g passe sous l’axe avant alpha et au-dessus après.}
+\tikzset{declare function={g(\x)=(\x)^3+\x-1;}}
+\begin{scope}[x=1.5cm,y=.8cm]
+\fill[orange!20] (-.7,0) -- plot[domain=-.7:.6823,samples=60] (\x,{g(\x)}) -- cycle;
+\fill[blue!16] (.6823,0) -- plot[domain=.6823:1.3,samples=60] (\x,{g(\x)}) -- (1.3,0) -- cycle;
+\draw[->,darkgray] (-1.25,0) -- (2.2,0) node[below] {$x$};
+\draw[->,darkgray] (0,-2.05) -- (0,2.7) node[left] {$y$};
+\draw[orange,very thick] plot[domain=-.7:.6823,samples=60] (\x,{g(\x)});
+\draw[blue,very thick] plot[domain=.6823:1.3,samples=60] (\x,{g(\x)});
+\fill (.6823,0) circle (1.8pt);
+\node[above left=1pt] at (.7,0) {$\alpha$};
+\node[below left] at (0,0) {$O$};
+\node[orange,right] at (.5,-.95) {$g(x)<0$};
+\node[blue,right] at (1.32,1.2) {$g(x)>0$};
+\end{scope}

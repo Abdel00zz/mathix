@@ -27,7 +27,7 @@ test('un rond vide masque le trait qu’il arrête, pas l’objet posé dedans',
   assert.deepEqual(rang('\\filldraw[draw=black,fill=white] (1,1) circle (2);\n\\draw (0,0) -- (1,1);'), [-1, 2], 'un grand disque est un objet, pas une valeur exclue');
 });
 test('aucune graduation sur le bout d’un axe', () => {
-  const N = plat(rend('\\repere[sans grille]{-2:3.4}{-1:2.4}').svg).filter(n => n.axe && n.a.stroke && n.a.d.split('M').length === 2).map(n => nombres(n.a.d));
+  const N = plat(rend('\\repere[sans grille]{-2:3.4}{-1:2.4}').svg).filter(n => n.axe && n.a.stroke && !n.a.d.includes('C') && n.a.d.split('M').length === 2).map(n => nombres(n.a.d));
   assert.ok(N[0][0] < -2 * k - 5 && N[1][1] > k + 5, JSON.stringify(N));
 });
 test('le filet s’interrompt derrière les nombres, qui restent centrés', () => {

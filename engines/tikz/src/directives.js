@@ -23,6 +23,7 @@ export function directives(code) {
         D.camera = { x: xy[0], y: xy[1], zoom: nu(s.slice(fin + 1)) || '1' };
         break;
       }
+      case 'couleurs': D.couleurs = lit(/^(natives|theme)\s*$/)[1]; break;
       case 'etiquettes': D.etiquettes = lit(/^(fixes)\s*$/)[1]; break;
       case 'curseur': {
         const q = lit(/^\\?([A-Za-z]+)\s*=\s*([^[]+?)\s*\[([^\]]+)\]\s*([\s\S]*)$/), b = coupe(q[3], ':'); if (b.length < 2) throw new ErreurTikz(`Curseur ${q[1]} : écrivez [min:max:pas]`);
@@ -75,6 +76,7 @@ export function directives(code) {
       default: throw new ErreurTikz(`Directive inconnue : ${mot}`);
     }
   };
+  if (/^[^%\n]*\\begin\{document\}/m.test(code)) D.couleurs = 'natives'; // un document LaTeX complet garde les couleurs de LaTeX
   code.split('\n').forEach((l, i) => { if (/^\s*%!/.test(l)) try { lis(l); } catch (e) { if (e.name === 'ErreurTikz') e.ligne = i + 1; throw e; } });
   D.simulation = !!(D.etat.length || D.derive.length || D.chaque.length || D.boucle || D.fin || /\\t\b(?!ext)/.test(code.replace(/\\(?:def|foreach)\s*\\t\b[\s\S]*?;/g, '')) && (D.traces.length || D.depart));
   return D;

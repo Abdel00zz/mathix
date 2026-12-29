@@ -1,18 +1,21 @@
-%! vue -.53:6.53 -2.65:2.65
-%! description {La courbe bleue passe de négative à positive. Trois intersections avec l’axe se rejoignent. Lorsque la courbe est strictement croissante, il ne reste qu’un zéro.}
-%! calcule v = 2.56-3.86*\w
-%! calcule r = sqrt(max(0,\v))
-% etape {La courbe continue part sous l’axe et finit au-dessus. Combien de fois le traverse-t-elle ?} : w=0 | p=1 2.2s
-% etape {Trois intersections donnent trois solutions. Le changement de signe garantit seulement leur existence.} : a=1 .9s
-% etape {Gardons les mêmes extrémités. Que deviennent les intersections quand les deux bosses disparaissent ?} : w=1 3.4s
-% bilan {La courbe croît strictement. Elle ne peut plus revenir à zéro. La solution est unique.} : q=1 .8s
-\tikzset{declare function={f(\x)=.75*(\x-3)*(((\x-3)/1.28)^2-\v)/(4-\v);}}
-\draw[gray,->] (-.25,0) -- (6.29,0);
-\draw[gray!56,dashed] (.44,0) -- (.44,-1.92) (5.56,0) -- (5.56,1.92);
-\draw[blue!32,line width=1.4pt] plot[domain=.44:5.56,samples=96] (\x,{f(\x)});
-\draw[blue,line width=1.4pt] plot[domain=.44:{.441+5.119*\p},samples=96] (\x,{f(\x)});
-\fill[blue] (.44,-1.92) circle (2.9pt) (5.56,1.92) circle (2.9pt);
-\fill[orange,opacity=\a] (3,0) circle (3.15pt) ({3-1.28*\r},0) circle (3.15pt) ({3+1.28*\r},0) circle (3.15pt);
-\draw[orange,opacity=\q] (3,0) circle (.225);
-\node[above] at (.44,.12) {$a$};
-\node[below] at (5.56,-.12) {$b$};
+%! vue -0.2:8.6 -2:2.55
+%! description {À gauche, une courbe qui ondule coupe l’axe trois fois. À droite, une courbe strictement croissante le coupe une seule fois.}
+\begin{scope}
+  \draw[->,darkgray] (0,0) -- (4.05,0);
+  \draw[gray,densely dashed] (.35,0) -- (.35,-1.52) (3.55,0) -- (3.55,1.52);
+  \draw[blue,very thick] plot[domain=-1.6:1.6,samples=120] ({\x+1.95},{.85*\x*(\x*\x-1.44)});
+  \foreach \x in {.75,1.95,3.15} \fill[orange] (\x,0) circle (2.8pt);
+  \fill[blue] (.35,-1.52) circle (2.4pt) (3.55,1.52) circle (2.4pt);
+  \node[above] at (.35,.02) {$a$}; \node[below] at (3.6,-.02) {$b$};
+  \node[orange] at (1.95,2.2) {trois solutions};
+\end{scope}
+\begin{scope}[shift={(4.45,0)}]
+  \draw[->,darkgray] (0,0) -- (4.05,0);
+  \draw[gray,densely dashed] (.35,0) -- (.35,-1.52) (3.55,0) -- (3.55,1.52);
+  \draw[blue,very thick] plot[domain=-1.6:1.6,samples=90] ({\x+1.95},{.566*\x+.15*\x^3});
+  \fill[orange] (1.95,0) circle (2.8pt);
+  \fill[blue] (.35,-1.52) circle (2.4pt) (3.55,1.52) circle (2.4pt);
+  \node[above] at (.35,.02) {$a$}; \node[below] at (3.6,-.02) {$b$};
+  \node[below right,orange] at (1.92,-.04) {$\alpha$};
+  \node[blue] at (1.95,2.2) {une seule solution};
+\end{scope}

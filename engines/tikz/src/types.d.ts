@@ -37,6 +37,8 @@ export interface Options {
   couleurs?: Record<string, string>;
   /** Affiche curseurs et boutons (true). */
   commandes?: boolean;
+  /** Planche fixe, sans lecteur ni poignées, avec mise à l'échelle selon la largeur disponible. */
+  fixe?: boolean;
   pauseHorsEcran?: boolean;
   /** WebGL 2 pour les nappes en mouvement. Par défaut, seulement si accéléré. */
   gpu?: boolean;

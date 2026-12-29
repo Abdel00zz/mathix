@@ -4,6 +4,8 @@
 //!   étiquette, ni le bord, à toutes les étapes de l'animation à la fois.
 //! - [`courbes`]    : une suite de points devient une courbe de Bézier lisse, coins gardés.
 //! - [`clarte`]     : ce qu'un élève voit : traits, étiquettes, chevauchements.
+//! - [`surface`]    : surfaces paramétrées, courbure, géodésiques, parties cachées.
+//! - `groupes`, `rangement` : sous-groupes d'un groupe fini, treillis sans croisement inutile.
 //!
 //! L'hôte JavaScript (`engines/tikz/src/coeur.js`) échange des nombres : une demande est une suite
 //! de `f64` petit-boutiste dont le premier est le numéro d'opération, la réponse aussi.
@@ -14,7 +16,13 @@ pub mod etiquettes;
 pub mod experience;
 pub mod geo;
 mod graphe;
+mod groupes;
+mod peinture;
+mod programme;
+mod rangement;
 pub mod scene;
+pub mod section;
+pub mod surface;
 mod tirages;
 
 #[cfg(all(target_arch = "wasm32", feature = "wasm-entry"))]
@@ -33,6 +41,17 @@ pub fn traite(q: &[f64]) -> Vec<f64> {
         Some(4) => tirages::issues(&q[1..]).unwrap_or_default(),
         Some(6) => experience::calcule(&q[1..]).unwrap_or_default(),
         Some(5) => graphe::trace(&q[1..]).unwrap_or_default(),
+        Some(7) if q.len() == 5 => section::section(q[1], q[2], q[3], q[4])
+            .map(Vec::from).unwrap_or_default(),
+        Some(8) => surface::dessine(&q[1..]).unwrap_or_default(),
+        Some(9) => surface::courbe(&q[1..]).unwrap_or_default(),
+        Some(10) => surface::repere(&q[1..]).unwrap_or_default(),
+        Some(11) => groupes::analyse(&q[1..]).unwrap_or_default(),
+        Some(12) => rangement::range(&q[1..]).unwrap_or_default(),
+        Some(13) => surface::frenet(&q[1..]).unwrap_or_default(),
+        Some(14) => peinture::peint(&q[1..]).unwrap_or_default(),
+        Some(15) => groupes::partage(&q[1..]).unwrap_or_default(),
+        Some(16) => groupes::cayley(&q[1..]).unwrap_or_default(),
         _ => Vec::new(),
     }
 }
@@ -56,7 +75,7 @@ mod tests {
     fn une_demande_mal_formee_ne_panique_pas() {
         assert_eq!(traite(&[]), Vec::<f64>::new());
         assert_eq!(traite(&[0.0]), vec![VERSION]);
-        for op in 1..=4 {
+        for op in 1..=16 {
             for n in 0..40 {
                 let q: Vec<f64> = std::iter::once(op as f64).chain((0..n).map(|i| [f64::NAN, 1e9, -3.0, 0.5][i % 4])).collect();
                 let _ = traite(&q);

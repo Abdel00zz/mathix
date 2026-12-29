@@ -22,9 +22,31 @@ function abscisses(a, b, n) {
 function position(points) {
   let m;
   return t => {
-    m ??= metre(points());
+    m ??= parcours(points());
     return m.en(t * m.total).p;
   };
+}
+
+// Une coupure n'ajoute aucune distance au tracé. En particulier, un nœud
+// à mi-chemin de 1/x doit rester sur une branche, même avec deux arcs symétriques.
+function parcours(L) {
+  if (!L.includes(null)) return metre(L);
+  const morceaux = [];
+  let total = 0;
+  for (let i = 0; i < L.length;) {
+    if (!L[i]) { i++; continue; }
+    const debut = i++;
+    while (L[i]) i++;
+    if (i - debut < 2) continue;
+    const m = metre(L.slice(debut, i));
+    morceaux.push({ m, avant: total });
+    total += m.total;
+  }
+  if (!morceaux.length) return metre([L.find(Boolean)]);
+  return { total, en(d) {
+    const { m, avant } = morceaux.find(q => d <= q.avant + q.m.total) || morceaux.at(-1);
+    return m.en(d - avant);
+  } };
 }
 
 export class Traces {
@@ -71,7 +93,7 @@ export class Traces {
     this.courbePoints(L, n, o.relie, fine);
     const V = L.filter(Boolean);
     if (n.marque && n.marque !== 'none') this.marquage = [V, n, f];
-    if (V.length) this.f = position(() => V);
+    if (V.length) this.f = position(() => L);
   }
   /** Un morceau de courbe sans coupure, en arcs de Bézier. */
   arcs(L, relie, coin) {

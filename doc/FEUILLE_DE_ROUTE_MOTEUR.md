@@ -6,7 +6,7 @@
 
 **Dans les fiches.** Une fiche express joue une scène Manim, en ligne, hors ligne et sur le papier ([mode d’emploi](guides/MANIM.md#dans-une-fiche)). Elle prend le fond de l’application, clair ou sombre. En 2e bac sciences expérimentales, 14 exercices de Calcul intégral et de Probabilités montrent une scène. Le cours de ces deux chapitres utilise 19 figures TikZ racontées. **Prochaine étape :** les lire sur un vrai téléphone. Le premier prototype, « Essayer TikZ + Manim », garde le [point lié](contrats/scene-mixte-v1.json) que l’on tire au doigt. [Architecture, jalons et critères de validation](TIKZ_DYNA_ULTIMATE.md)
 
-**Base de travail** — TikZ-Dyna 3.9.0. Les sections 1, 2 et 5 donnent les priorités de développement. Les recherches et le banc d’essai IA servent à la préparation des contenus. Revue [trimestrielle](#9-la-revue-trimestrielle).
+**Base de travail** — TikZ-Dyna 3.10.0. Les sections 1, 2 et 5 donnent les priorités de développement. Les recherches et le banc d’essai IA servent à la préparation des contenus. Revue [trimestrielle](#9-la-revue-trimestrielle).
 
 - [1. L'idée en une page](#1-lidée-en-une-page)
 - [2. Où nous en sommes](#2-où-nous-en-sommes)
@@ -31,11 +31,11 @@ Un auteur construit un segment en TikZ, indique le déplacement de son extrémit
 
 ## 2. Où nous en sommes
 
-| Sujet | Disponible en 3.9.0 | À construire |
+| Sujet | Disponible en 3.10.0 | À construire |
 |---|---|---|
 | Catalogue | 1 202 fichiers `.tikz` sous `public/data` lors du relevé | Inventaire par commande et tests de parité par famille |
 | Langages | Rasm produit du TikZ. `manim_engine` lit le Python des scènes Manim et le TikZ de base (`TikZ(r"…")`), avec des erreurs situées. Sa [couverture](guides/MANIM.md#référence) est calculée et testée. Le lecteur classique reste en JavaScript. | Classes Manim absentes, commandes interactives de TikZ-Dyna |
-| Calcul | `figure_engine` assure étiquettes, courbes, lisibilité et tirages. `manim_engine` porte les objets, les groupes, les suiveurs et le temps. | Contraintes entre objets. Les curseurs et les points à tirer sont faits (`#! type dynamique`) |
+| Calcul | `figure_engine` assure étiquettes, courbes, lisibilité, tirages, surfaces (contour, courbure, géodésiques), groupes finis et treillis. `manim_engine` porte les objets, les groupes, les suiveurs et le temps. | Contraintes entre objets. Les curseurs et les points à tirer sont faits (`#! type dynamique`) |
 | Animation | Scènes Manim : pistes simultanées, métamorphoses de formules, orbite pendant les mouvements, retour en arrière à l’identique. Point lié : gestes et reprise. | Gestes de l’élève pendant une scène Manim |
 | Rendu | Figures classiques : SVG, KaTeX, WebGL 2 pour une nappe. Scènes Manim : tout en tracés, formules comprises, sur canevas ou en SVG. | Surfaces qui se traversent, essai sur GPU si une scène dépasse le budget |
 | Qualité | Scènes jouées dans l’ordre et dans le désordre, natif et WASM. Tests de figures, contrôles des deux cours de probabilités, mesures CPU et cadence des rappels du navigateur | Rendre l’audit des trajectoires reproductible, mesurer la présentation sur appareils physiques |

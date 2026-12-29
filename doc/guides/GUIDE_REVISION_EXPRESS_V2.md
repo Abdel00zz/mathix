@@ -342,6 +342,12 @@ point à déplacer. Un élève seul devant un curseur ne sait pas quoi chercher.
 bon moment et dit ce qu'il faut voir. Dans le cours, une figure est donc **toujours racontée** ; une figure fixe ne sert
 qu'à lire l'énoncé ou la correction d'une application. Le test `figures_racontees` le vérifie.
 
+**Exception : les chapitres à figures fixes.** Le propriétaire a voulu Continuité (2e bac Sciences expérimentales) sans
+aucune animation. Ces chapitres sont listés dans `FIXES`, en tête du même test, qui exige alors l'inverse : aucune étape,
+un titre (`caption`), un texte alternatif et `aspect`. Les cas qu'une animation montrerait l'un après l'autre se
+dessinent côte à côte : voir [approche](../../public/data/2eme-bac-sc-ex/continuite/figures/approche.tikz) et
+[unique](../../public/data/2eme-bac-sc-ex/continuite/figures/unique.tikz).
+
 | On avait envie d'écrire | On raconte plutôt |
 |---|---|
 | un curseur $c$ que l'élève règle | $c$ grandit seul, s'arrête sur chaque cas, et la phrase nomme le cas |
@@ -487,7 +493,7 @@ Chercher ici avant d'inventer. Les liens mènent à des figures déjà publiées
 
 | Chapitre | Résultat | Idée d'exercice | Piège |
 |---|---|---|---|
-| **Continuité** | la courbe ne peut pas sauter la hauteur $k$ : [tvi](../../public/data/2eme-bac-sc-ex/continuite/figures/tvi.tikz) | strictement monotone, elle coupe une seule fois ; puis [dichotomie](../../public/data/2eme-bac-sc-ex/continuite/figures/dichotomie.tikz) | une fonction à [saut](../../public/data/2eme-bac-sc-ex/continuite/figures/manque.tikz) évite $k$ |
+| **Continuité** | la courbe ne peut pas sauter la hauteur $k$ : [tvi](../../public/data/2eme-bac-sc-ex/continuite/figures/tvi.tikz) | strictement monotone, elle coupe une seule fois ; puis [dichotomie](../../public/data/2eme-bac-sc-ex/continuite/figures/dichotomie.tikz) | la partie entière [saute](../../public/data/2eme-bac-sc-ex/continuite/figures/escalier.tikz) par-dessus $k$ |
 | **Dérivation** | la corde glisse et devient tangente : [accroissements](../../public/data/2eme-bac-sc-math/derivation-etude/figures/accroissements.tikz) | l'extremum se lit sur le problème : [boîte](../../public/data/2eme-bac-sc-ex/derivation-etude-fonctions/figures/boite.tikz) | $x^3$ : tangente horizontale sans extremum |
 | **Suites** | croissante sous un plafond, elle se tasse | l'escalier entre la courbe et $y=x$ : `\escalier` | $(-1)^n$ est bornée et ne converge pas |
 | **Primitives** | des courbes décalées vers le haut : [famille](../../public/data/2eme-bac-sc-ex/equations-diff/figures/famille.tikz) | la condition $F(a)=b$ choisit une seule courbe | la constante oubliée |

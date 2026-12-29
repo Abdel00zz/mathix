@@ -43,6 +43,11 @@ const ENVELOPPES = {
   mbox: ['<span style="white-space:nowrap">', '</span>'], hbox: ['<span style="white-space:nowrap">', '</span>'],
 };
 /* Une déclaration vaut jusqu'à la fin de son groupe. */
+/** Couleur d'une longueur d'onde en nanomètres, comme le modèle « wave » de xcolor. */
+const onde = l => {
+  const v = l < 440 ? [(440 - l) / 60, 0, 1] : l < 490 ? [0, (l - 440) / 50, 1] : l < 510 ? [0, 1, (510 - l) / 20] : l < 580 ? [(l - 510) / 70, 1, 0] : l < 645 ? [1, (645 - l) / 65, 0] : [1, 0, 0], f = l < 420 ? 0.3 + (0.7 * (l - 380)) / 40 : l > 700 ? 0.3 + (0.7 * (780 - l)) / 80 : 1;
+  return `rgb(${v.map(c => Math.round(255 * Math.max(0, c * f) ** 0.8)).join()})`;
+};
 const DECLARE = { bfseries: ['<b>', '</b>'], bf: ['<b>', '</b>'], itshape: ['<em>', '</em>'], it: ['<em>', '</em>'], em: ['<em>', '</em>'], scshape: ENVELOPPES.textsc, ttfamily: ENVELOPPES.texttt };
 const SIGNES = {
   degre: '°', degres: '°', textdegree: '°', euro: '€', texteuro: '€', EUR: '€', No: 'N°\u00a0', no: 'n°\u00a0', og: '«\u00a0', fg: '\u00a0»', guillemotleft: '«', guillemotright: '»', S: '§',
@@ -101,7 +106,8 @@ function texte(s) {
     if ((n === 'c' || n === 'v') && /^\s*\{?[A-Za-z]/.test(s.slice(i))) { const a = argument(); r += echappe(a[0] + ACCENTS[n] + a.slice(1)).normalize('NFC'); continue; }
     if (Object.hasOwn(ENVELOPPES, n)) { option(); const [a, b] = ENVELOPPES[n]; r += a + texte(argument()) + b; continue; }
     if (Object.hasOwn(MOTS, n)) { const t = teinte(MOTS[n]); r += `<b class="t-${n}" style="color:${t}">${texte(argument())}</b>`; continue; }
-    if (n === 'textcolor' || n === 'colorbox') { const t = teinte(argument()), x = texte(argument()); r += t ? `<span style="${n === 'colorbox' ? 'background' : 'color'}:${t}">${x}</span>` : x; continue; }
+    if (n === 'textcolor' || n === 'colorbox') { const o = option(), z = argument(), t = o === 'wave' ? onde(+z) : teinte(z), x = texte(argument()); r += t ? `<span style="${n === 'colorbox' ? 'background' : 'color'}:${t}">${x}</span>` : x; continue; }
+    if (n === 'contour' || n === 'bidicontour') { const t = teinte(argument()), x = texte(argument()); r += t ? `<span style="-webkit-text-stroke:.06em ${t};paint-order:stroke fill">${x}</span>` : x; continue; }
     if (n === 'color') { const t = teinte(argument()), x = texte(s.slice(i)); return r + (t ? `<span style="color:${t}">${x}</span>` : x); }
     if (Object.hasOwn(DECLARE, n)) { blancs(); const [a, b] = DECLARE[n]; return r + a + texte(s.slice(i)) + b; }
     if (Object.hasOwn(SIGNES, n)) { if (s.startsWith('{}', i)) i += 2; else blancs(); r += SIGNES[n]; continue; }

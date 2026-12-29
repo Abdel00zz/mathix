@@ -1,23 +1,27 @@
-%! vue -3.47:3.47 -.82:5.45
-%! description {Sur une parabole, les abscisses moins deux et deux ont toutes deux pour image quatre. En gardant les abscisses positives ou nulles, le retour devient unique.}
-% etape {Partons de $2$. En remontant jusqu’à la parabole, on lit une hauteur de $4$.} : a=0 | a=1 1.35s | h=1 .9s
-% etape {En sens inverse, la hauteur $4$ désigne-t-elle une seule abscisse ?} : b=1 1.4s
-% etape {Deux points conviennent car $(-2)^2=2^2=4$. Le retour est ambigu.} : d=1 1.4s
-% etape {Limitons le départ aux nombres positifs ou nuls. Seule la branche droite reste disponible.} : u=1 1.65s
-% bilan {Sur $[0,+\infty[$, la fonction carré est strictement croissante. La hauteur $4$ redonne uniquement $\sqrt4=2$.} : r=1 .8s
-\draw[gray,->] (-3.05,0) -- (3.08,0);
-\draw[gray,->] (0,-.32) -- (0,5.06);
-\draw[blue,line width=1.35pt,opacity={1-\u}] plot[domain=-2.18:0,samples=56] (\x,{\x*\x});
-\draw[blue,line width=1.35pt] plot[domain=0:2.18,samples=56] (\x,{\x*\x});
-\draw[teal,thick,dashed,trace=\a] (2,0) -- (2,4);
-\draw[orange,thick,trace=\h] (2,4) -- (0,4);
-\draw[orange,thick,trace=\b,opacity={1-\u}] (0,4) -- (-2,4);
-\draw[teal,thick,dashed,trace=\d,opacity={1-\u}] (-2,4) -- (-2,0);
-\fill[orange,opacity=\a] (2,4) circle (3pt);
-\fill[orange,opacity={\b*(1-\u)}] (-2,4) circle (3pt);
-\fill[teal] (2,0) circle (2.8pt);
-\fill[teal,opacity={\d*(1-\u)}] (-2,0) circle (2.8pt);
-\draw[teal,opacity=\r] (2,0) circle (.224);
-\node[orange,above right,opacity=\h] at (.02,4.03) {$4$};
-\node[below] at (2,-.15) {$2$};
-\node[below,opacity={\d*(1-\u)}] at (-2,-.15) {$-2$};
+%! vue -2.55:7.9 -0.75:5
+%! etiquettes fixes
+%! description {Sur la parabole entière, la hauteur quatre donne deux abscisses, moins deux et deux. Avec les abscisses positives seulement, elle donne la seule abscisse deux.}
+\begin{scope}[y=.82cm]
+  \draw[->,darkgray] (-2.45,0) -- (2.65,0);
+  \draw[->,darkgray] (0,-.15) -- (0,5.2);
+  \draw[blue,very thick] plot[domain=-2.22:2.22,samples=90] (\x,{\x*\x});
+  \draw[orange,thick] (-2,4) -- (2,4);
+  \draw[->,orange,thick] (-2,3.85) -- (-2,.08); \draw[->,orange,thick] (2,3.85) -- (2,.08);
+  \fill[blue] (-2,4) circle (3.1pt) (2,4) circle (3.1pt);
+  \fill[orange] (0,4) circle (3.1pt);
+  \node[above right] at (0,4) {$4$};
+  \node[below] at (-2,0) {$-2$}; \node[below] at (2,0) {$2$};
+  \node[orange] at (0,5.65) {deux antécédents};
+\end{scope}
+\begin{scope}[shift={(5.1,0)},y=.82cm]
+  \draw[->,darkgray] (-.45,0) -- (2.65,0);
+  \draw[->,darkgray] (0,-.15) -- (0,5.2);
+  \draw[blue,very thick] plot[domain=0:2.22,samples=60] (\x,{\x*\x});
+  \draw[orange,thick] (0,4) -- (2,4);
+  \draw[->,orange,thick] (2,3.85) -- (2,.08);
+  \fill[blue] (0,0) circle (3.1pt) (2,4) circle (3.1pt);
+  \fill[orange] (0,4) circle (3.1pt);
+  \node[left=4pt] at (0,4) {$4$};
+  \node[below] at (2,0) {$2$};
+  \node[blue] at (1.05,5.65) {un seul};
+\end{scope}

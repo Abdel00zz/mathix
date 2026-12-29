@@ -93,7 +93,7 @@ export class Noeuds {
       const col = s.txt || s.col;
       const l = { x: f2(c[0]), y: f2(c[1]), rot: f2(-redresse(rotation, N.inc != null)), tx, fmt, coul: col, op: s.ot != null ? s.ot * mo : o, w, h, li: this.ligne };
       /* ce que le cœur a le droit d'en faire : rien (nœud encadré, nommé ou fixe), un petit pas, ou le tour du point */
-      if (!forme && !N.nom && !n.nom && !N.fixe && !this.cases && !(an && an.dev)) { l.mv = (dx || dy) && !rotation && !n.de ? 2 : 1; l.v = [dx, -dy]; }
+      if (!forme && !N.nom && !n.nom && !N.fixe && !this.cases && !(an && an.dev)) { l.mv = (dx || dy) && !rotation && !n.de ? 2 : 1; l.v = [dx, -dy]; } else if (N.fixe) l.fixe = true; // une case de tableau ou une légende ne quitte pas sa place
       if (q) { l.x = f2(c[0] + q.x); l.y = f2(c[1] + q.y); if (q.z !== 1) l.z = +q.z.toFixed(4); if (an.ecris < 1) l.part = +borne01(an.ecris).toFixed(4); if (q.r) l.rot = f2(l.rot + q.r); }
       if (an && an.dev && an.dev.tx !== undefined) { /* une formule en devient une autre : terme à terme si possible, sinon en fondu */
         const u = an.dev.u, r = u > 0 && u < 1 ? passage(tx, an.dev.tx) : null, v = this.mesure(an.dev.tx, fmt), op = l.op; this.etend(c[0] - v.w / 2, c[1] - v.h / 2, c[0] + v.w / 2, c[1] + v.h / 2);

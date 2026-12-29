@@ -7,7 +7,11 @@ export function tableau(it, c, e, env) {
   if (c.q === 'init') {
     const O = Object.fromEntries(options(c.o)), d = (k, v) => (O[k] ? it.lon(O[k], env) : v);
     const lignes = coupe(it.texte(c.l, env), ',').map(x => { const i = coupe(x, '/'); return { t: nu(i.slice(0, -1).join('/')), h: it.lon(i[i.length - 1], env) }; }), x = coupe(it.texte(c.x, env), ',').map(nu);
+    loge(lignes, l => (1.06 * mesure(it, l.t).h) / it.k);
     const T = { lgt: d('lgt', 2), esp: d('espcl', 2), del: d('deltacl', 0.5), x, lignes, i: 1, y: 0, der: null };
+    // Le texte des bords tient dans le cadre : on prend la place sur les colonnes, la largeur ne change pas.
+    const bord = Math.max(T.del, (Math.max(mesure(it, x[0]).w, mesure(it, x[x.length - 1]).w) / 2 + 4 * it.px) / it.k);
+    if (x.length > 1 && bord > T.del) { T.esp = Math.max(0.6 * T.esp, T.esp - (2 * (bord - T.del)) / (x.length - 1)); T.del = bord; }
     T.L = T.lgt + 2 * T.del + (x.length - 1) * T.esp; T.H = lignes.reduce((a, l) => a + l.h, 0); T.X = j => T.lgt + T.del + j * T.esp;
     it.tab = T;
     it.envC = env;
@@ -42,7 +46,13 @@ export function tableau(it, c, e, env) {
       const x = T.lgt + T.del + (i / 2) * T.esp;
       if (i % 2 === 0) {
         if (s === 'd') { double(x); return; }
-        if (s === 'z' || s === 't' || s === '0') { trait(it, etat(it, e, env, 'densely dotted,line width=.6pt'), [[[x, y0], [x, y1]]]); if (s !== 't') texte(it, e, env, '$0$', [x, ym], 'inner sep=2pt,fill=white'); return; }
+        if (s === 'z' || s === 't' || s === '0') {
+          // Le pointillé s'arrête avant le zéro : pas de fond blanc, qui couperait les traits du tableau.
+          const r = s === 't' ? 0 : (0.5 * mesure(it, '$0$').h + 1.5 * it.px) / it.k, f = etat(it, e, env, 'densely dotted,line width=.6pt');
+          if (!r) trait(it, f, [[[x, y0], [x, y1]]]);
+          else { if (r < h / 2) trait(it, f, [[[x, y0], [x, ym + r]], [[x, ym - r], [x, y1]]]); texte(it, e, env, '$0$', [x, ym], 'inner sep=0pt'); }
+          return;
+        }
       }
       if (s === 'h') { hachure(x - T.esp / 2, x + T.esp / 2); return; }
       texte(it, e, env, /^[-+]$/.test(s) ? `$${s}$` : s, [x, ym]);
@@ -71,4 +81,13 @@ export function tableau(it, c, e, env) {
 const etat = (it, e, env, o) => it.applique(o, { ...e, n: {}, s: { ...e.s } }, env);
 const trait = (it, f, S) => it.trace(S.map(l => ({ p0: ap(f.m, l[0]), g: l.slice(1).map(p => ({ p: ap(f.m, p) })), ferme: l.length > 4 ? 1 : 0 })), f, 'draw');
 const rect = (e, a, y0, b, y1) => ({ p0: ap(e.m, [a, y0]), g: [[b, y0], [b, y1], [a, y1], [a, y0]].map(p => ({ p: ap(e.m, p) })), ferme: 1 });
+/* Sur un petit écran, une ligne reste assez haute pour son texte : elle prend la place aux lignes plus hautes,
+   et le tableau ne grandit que si toutes sont trop basses. */
+function loge(lignes, minimum) {
+  const M = lignes.map(minimum); let manque = 0, reste = 0;
+  lignes.forEach((l, i) => { if (l.h < M[i]) { manque += M[i] - l.h; l.h = M[i]; } else reste += l.h - M[i]; });
+  const f = reste > 0 ? Math.min(1, manque / reste) : 0;
+  lignes.forEach((l, i) => { if (l.h > M[i]) l.h -= f * (l.h - M[i]); });
+}
+const mesure = (it, t) => (t && t.trim() ? it.mesure(t, { taille: it.police }) : { w: 0, h: 0 });
 const texte = (it, e, env, t, p, o = '') => (t && t.trim() ? it.noeud({ fixe: true, tx: t, p: ap(e.m, p), f: it.etatNoeud({ ...e, n: {} }, o, env) }, env) : null);

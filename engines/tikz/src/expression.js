@@ -85,7 +85,7 @@ export function analyse(source, note) {
     let v;
     if (t === undefined) echec();
     if (t === '{') { const l = [ternaire()]; while (j[i] === ',') { i++; l.push(ternaire()); } if (j[i++] !== '}') echec(); if (l.length > 1 || j[i] === '[') { const k = indices(); if (k.length !== 1) echec(); v = e => { const f = l[rangDe(k[0](e), l.length)]; return f(e); }; } else v = l[0]; }
-    else if (t === '(') { v = ternaire(); if (j[i++] !== (t === '(' ? ')' : '}')) echec(); }
+    else if (t === '(') { v = ternaire(); if (j[i++] !== (t === '(' ? ')' : '}') && i <= j.length) echec(); }
     else if (/^[\d.]/.test(t)) { const n = parseFloat(t); if (isNaN(n)) echec(); note?.('nombre', n); v = () => n; }
     else if (t[0] === '\\') { const n = t.slice(1), k = indices(); note?.('variable', n); v = k.length ? e => element(e, n, k.map(x => x(e))) : e => valeur(e, n); }
     else if (t === 'pi') { note?.('nombre', Math.PI); v = () => Math.PI; }
@@ -130,7 +130,7 @@ export function analyse(source, note) {
     i++;
     if (j[i] === ')') { i++; return a; }
     for (;;) { a.push(ternaire()); if (j[i] === ',') { i++; continue; } break; }
-    if (j[i++] !== ')') echec();
+    if (j[i++] !== ')' && i <= j.length) echec(); // TeX pardonne une parenthèse oubliée à la fin
     return a;
   };
   const puissance = () => { const a = primaire(); if (j[i] === '^') { i++; const b = unaire(); note?.('^', 2); return e => Math.pow(a(e), b(e)); } return a; };

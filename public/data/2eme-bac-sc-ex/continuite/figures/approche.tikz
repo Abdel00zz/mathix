@@ -1,58 +1,42 @@
-%! vue -0.45:8.55 -0.4:5.35
-%! etiquettes fixes
-%! description {Un crayon suit une courbe continue en x0 sans se lever, puis montre trois ruptures simples : un trou où le crayon doit se lever, un saut et une asymptote.}
-%! camera ({4.05+0.08*(\a+\b)},{2.45+0.12*(\a+\b)}) {1+0.08*(\a+\b)}
-%! calcule xp = 0.55+7.20*\t
-%! calcule yp = 0.95+0.62*(\xp-0.55)-0.048*(\xp-0.55)^2
-
-% etape {Le crayon traverse $x_0$ sans se lever.} : t=0,a=0,b=0,c=0,d=0,p=0 | t=1 1.85s ~lineaire
-% etape {Un trou en $x_0$ oblige à lever le crayon.} : a=1 1.1s ~pose
-% etape {Un saut coupe la courbe en deux.} : a=0,b=1 1.15s ~pose
-% etape {Une asymptote sépare la courbe à l’infini.} : b=0,c=1 1.15s ~pose
-% bilan {Continue en $x_0$ : un tracé d’un seul trait.} : c=0,d=1 1.0s ~pose | p=1 0.8s
-
-\tikzset{declare function={f(\x)=0.95+0.62*(\x-0.55)-0.048*(\x-0.55)^2;}}
-
-% Axes épurés plein cadre (une seule étiquette x0)
-\draw[gray!72,->,semithick] (0.05,0.35) -- (8.25,0.35);
-\draw[gray!72,->,semithick] (0.35,0.05) -- (0.35,5.05);
-\node[gray,scale=1.1] at (4.15,-0.02) {$x_0$};
-
-% Repère vertical discret en x0 (asymptote rouge à l'étape 4)
-\draw[gray!42,dashed,opacity={1-\c}] (4.15,0.35) -- (4.15,4.85);
-\draw[red,dashed,very thick,opacity=\c] (4.15,0.35) -- (4.15,4.95);
-
-% Courbe principale (continu / trou / saut)
-\begin{scope}[opacity={1-\c}]
-  \draw[blue,line width=2.4pt,trace={borne(2*\t)}] plot[domain=0.55:4.15,samples=48] (\x,{f(\x)});
-  \draw[blue,line width=2.4pt,trace={borne(2*\t-1)}] plot[domain=4.15:7.75,samples=48] (\x,{f(\x)+1.28*\b});
-
-  % Flèche d'écart rouge lors du saut (b=1)
-  \draw[red!82,very thick,<->,opacity=\b] (4.42,2.71) -- (4.42,3.70);
-
-  % Arc pointillé montrant le lever de crayon au trou (a=1)
-  \draw[red!75,dashed,thick,->,opacity=\a] (3.82,2.52) to[bend left=40] (4.09,3.76);
-
-  % Rond vide (trou / saut) et point plein
-  \filldraw[fill=white,draw=red,line width=1.8pt,opacity=\a] (4.15,2.56) circle (5pt);
-  \filldraw[fill=white,draw=red,line width=1.8pt,opacity=\b] (4.15,{2.56+1.28*\b}) circle (5pt);
-  \fill[green!80!black,opacity={(1-\a)*(1-\b)*borne(4*\t-1.6)}] (4.15,2.56) circle (4.6pt);
-  \draw[green!85!black,thick,opacity=\d,pulse=\p] (4.15,2.56) circle (0.32);
-  \draw[green!40,thin,opacity=\d,pulse=\p] (4.15,2.56) circle (0.56);
-  \fill[red,opacity=\a] (4.15,{2.56+1.28*\a}) circle (4.6pt);
-  \fill[blue,opacity=\b] (4.15,2.56) circle (4.6pt);
-
-  % Crayon vectoriel qui glisse sur la courbe (étape 1) puis se lève au trou (étape 2)
-  \begin{scope}[shift={({\xp*(1-\a)+4.15*\a},{\yp*(1-\a)+3.92*\a})},rotate={-28+8*\a},opacity={borne(10*\t)*(1-borne(10*(\t-0.94)))*(1-\b)*(1-\d)+\a*(1-\b)*(1-\d)}]
-    \fill[darkgray] (0,0) -- (0.08,0.20) -- (-0.08,0.20) -- cycle;
-    \filldraw[fill=orange!20,draw=orange!75,line width=0.6pt] (-0.08,0.20) -- (0.08,0.20) -- (0.12,0.34) -- (-0.12,0.34) -- cycle;
-    \shadedraw[left color=orange!75,right color=orange!45,draw=orange!90!black,line width=0.65pt] (-0.12,0.34) rectangle (0.12,1.12);
-    \filldraw[fill=red!40,draw=red!75,rounded corners=1.2pt] (-0.12,1.12) rectangle (0.12,1.28);
-  \end{scope}
+%! vue -0.25:8.05 -0.75:6.65
+%! description {Quatre courbes près de x0. La première passe sans coupure. Les trois autres sont coupées : un trou, un saut, une asymptote.}
+\tikzset{declare function={h(\x)=1.12+.2*(\x-1.75)+.2*(\x-1.75)^3;}}
+\begin{scope}[shift={(0,3.8)}]
+  \draw[->,darkgray] (0,0) -- (3.6,0);
+  \draw[->,darkgray] (.15,-.15) -- (.15,2.3);
+  \draw[gray,densely dashed] (1.75,0) -- (1.75,1.12);
+  \draw[blue,very thick] plot[domain=.3:3.2,samples=80] (\x,{h(\x)});
+  \fill[blue] (1.75,1.12) circle (2.6pt);
+  \node[below] at (1.75,-.02) {$x_0$};
+  \node[blue] at (1.75,2.42) {continue};
 \end{scope}
-
-% Asymptote verticale et deux branches fuyant à l'infini (étape 4 : c=1)
-\begin{scope}[opacity=\c]
-  \draw[red,line width=2.4pt,->] plot[domain=0.65:3.82,samples=44] (\x,{2.55-0.72/(4.15-\x)});
-  \draw[red,line width=2.4pt,<-] plot[domain=4.48:7.65,samples=44] (\x,{2.55+0.72/(\x-4.15)});
+\begin{scope}[shift={(4.3,3.8)}]
+  \draw[->,darkgray] (0,0) -- (3.6,0);
+  \draw[->,darkgray] (.15,-.15) -- (.15,2.3);
+  \draw[gray,densely dashed] (1.75,0) -- (1.75,1.75);
+  \draw[blue,very thick] plot[domain=.3:3.2,samples=80] (\x,{h(\x)});
+  \filldraw[draw=orange,fill=white,thick] (1.75,1.12) circle (2.6pt);
+  \fill[blue] (1.75,1.75) circle (2.6pt);
+  \node[below] at (1.75,-.02) {$x_0$};
+  \node[orange] at (1.75,2.42) {trou};
+\end{scope}
+\begin{scope}[shift={(0,0)}]
+  \draw[->,darkgray] (0,0) -- (3.6,0);
+  \draw[->,darkgray] (.15,-.15) -- (.15,2.3);
+  \draw[gray,densely dashed] (1.75,0) -- (1.75,1.6);
+  \draw[blue,very thick] plot[domain=.3:1.75,samples=60] (\x,{.75-.22*(\x-1.75)^2});
+  \draw[blue,very thick] plot[domain=1.75:3.2,samples=60] (\x,{1.6+.2*(\x-1.75)});
+  \filldraw[draw=orange,fill=white,thick] (1.75,.75) circle (2.6pt);
+  \fill[blue] (1.75,1.6) circle (2.6pt);
+  \node[below] at (1.75,-.02) {$x_0$};
+  \node[orange] at (1.75,2.42) {saut};
+\end{scope}
+\begin{scope}[shift={(4.3,0)}]
+  \draw[->,darkgray] (0,0) -- (3.6,0);
+  \draw[->,darkgray] (.15,-.15) -- (.15,2.3);
+  \draw[orange,densely dashed,thick] (1.75,0) -- (1.75,2.1);
+  \draw[blue,very thick] plot[domain=.3:1.6,samples=90] (\x,{.2+.27/(1.75-\x)});
+  \draw[blue,very thick] plot[domain=1.9:3.2,samples=90] (\x,{.2+.27/(\x-1.75)});
+  \node[below] at (1.75,-.02) {$x_0$};
+  \node[orange] at (1.75,2.42) {asymptote};
 \end{scope}

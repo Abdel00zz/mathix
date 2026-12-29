@@ -6,6 +6,9 @@ import { borne, lumi } from './outils.js';
 /* ---------- étiquettes ---------- */
 /** Les états à montrer : ceux que donne la page (ses étapes), sinon les réglages au départ, à leurs deux bouts. */
 export function lesEtats(figure) {
+  // Pour la planche fixe, la pose courante suffit. Des positions de curseur
+  // jamais affichées ne doivent ni déplacer les noms ni élargir la marge.
+  if (figure.o?.fixe) return [{}];
   const E = [...(figure.o.etats || [])],
     fin = E.at(-1) || {};
   if (!E.length) E.push({});
@@ -134,12 +137,21 @@ export function pose(figure, s) {
 }
 export function finition(figure, s, instant) {
   const dt = figure.instantPose == null ? 16.67 : instant - figure.instantPose;
+  const D = figure.D;
+  // Le placement commun à plusieurs vues doit rester identique entre les étapes.
+  const statique = !figure.r.enMouvement && !figure.o.reserve && (figure.o.fixe || (
+    !figure.r.mobile && !figure.o.etats?.length && !D.reglages?.length && !D.points?.length &&
+    !D.rotation && !D.simulation && (!D.type || D.type === 'figure')
+  ));
   return protege(pose(figure, s), {
     cadre: [figure.ox, figure.oy, figure.ox + figure.W, figure.oy + figure.H],
     papier: clarteFond(figure),
     mobile: figure.r.mobile,
+    statique,
     fixes: figure.o.etiquettes === 'fixes' || figure.D.etiquettes === 'fixes',
-    memoire: instant == null ? null : figure.decalages,
+    // Après redimensionnement d'une figure fixe, les corrections de l'ancien
+    // cadre ne doivent pas empêcher le retour à la position de l'auteur.
+    memoire: instant == null || statique ? null : figure.decalages,
     dt: figure.r.enMouvement ? borne(dt, 1, 40) : 0,
   });
 }

@@ -7,11 +7,10 @@ import { ap } from './geometrie.js';
 import { peintNappe } from './nappe.js';
 import { STYLE } from './etat.js';
 
-const add = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const pdt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const vec = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const unite = a => { const n = Math.hypot(...a) || 1; return [a[0] / n, a[1] / n, a[2] / n]; };
+import { add, sub, pdt, vec, unite } from './vecteurs3.js';
+import { dessineSphere } from './sphere.js';
+import { estNappe, dessineNappe, mailleSimple, retientSphere } from './surfaces.js';
+
 const milieu = L => { const n = L.length; return L.reduce((s, p) => [s[0] + p[0] / n, s[1] + p[1] / n, s[2] + p[2] / n], [0, 0, 0]); };
 const mel3 = (a, b, t) => add(a, sub(b, a), t);
 const cle = p => p.map(x => Math.round(x * 1e5) || 0).join();
@@ -84,7 +83,7 @@ function deplie(M, u) {
 const normale = (M, f) => { const L = f.i.map(j => M.V[j]); let n = [0, 0, 0]; for (let i = 1; i < L.length - 1; i++) n = add(n, vec(sub(L[i], L[0]), sub(L[i + 1], L[0]))); return unite(n); };
 
 /* ---------- lecture ---------- */
-const PROPRES = new Set(['arete', 'dims', 'rayon', 'rayon haut', 'petit rayon', 'hauteur', 'cotes', 'centre', 'base', 'coin', 'axe', 'tourne', 'sommets', 'etiquettes', 'cachees', 'ombrage', 'patron', 'coupe', 'garde', 'style coupe', 'nom coupe', 'maille', 'z', 'domaine x', 'domaine y', 'profil', 'domaine', 'angle', 'points', 'faces', 'paralleles', 'meridiens']);
+const PROPRES = new Set(['x', 'y', 'domaine u', 'domaine v', 'nom', 'contour', 'bord', 'reseau', 'reseau trait', 'couleur', 'teintes', 'derriere', 'arete', 'dims', 'rayon', 'rayon haut', 'petit rayon', 'hauteur', 'cotes', 'centre', 'base', 'coin', 'axe', 'tourne', 'sommets', 'etiquettes', 'cachees', 'ombrage', 'patron', 'coupe', 'garde', 'style coupe', 'nom coupe', 'maille', 'z', 'domaine x', 'domaine y', 'profil', 'domaine', 'angle', 'points', 'faces', 'paralleles', 'meridiens', 'style reseau', 'nom pied', 'point coupe', 'angle coupe']);
 const A_HAUTEUR = new Set(['prisme', 'pyramide', 'tronc', 'cylindre', 'cone', 'revolution']);
 const LISSE = 72;
 
@@ -95,7 +94,7 @@ class Solide {
     const f = it.applique(reste.join(','), { ...e, n: {} }, env), s = f.s; this.f = f; this.fill = /(?:^|,)fill=/.test(reste.join(',')); this.fond = s.fond || (this.fill ? null : teinte(s.col, it.pal.couleur('white'), 0.9)); this.trait = s.trait === 'none' ? null : s.trait || s.col; this.dessine = /(?:^|,)draw(?:=|,|$)/.test(reste.join(','));
     const { x, y, z } = f; /* direction du regard : ce que la projection écrase */
     this.v = unite(vec([x[0], y[0], z[0]], [x[1], y[1], z[1]])); const d = unite([x[0], y[0], z[0]]), h = unite([x[1], y[1], z[1]]); this.L = unite(add(add(this.v, h, 0.75), d, -0.45));
-    this.sorties = [];
+    this.sorties = []; this.reperes = new Map();
   }
   num(k, d) { const x = this.O[k]; return x === undefined || x === true ? d : compile(x)(this.env); }
   liste(k, d) { const x = this.O[k]; return x === undefined || x === true ? d : coupe(nu(x), ',').map(z => compile(nu(z))(this.env)); }
@@ -124,13 +123,17 @@ class Solide {
       }
       case 'plan': { const [a, b] = this.liste('dims', [4, 3]); return { V: [[-a / 2, -b / 2, 0], [a / 2, -b / 2, 0], [a / 2, b / 2, 0], [-a / 2, b / 2, 0]], F: [{ i: [0, 1, 2, 3] }], libre: true }; }
       case 'surface': { const [a, b] = this.domaine('domaine x', -2, 2), [c, d] = this.domaine('domaine y', -2, 2), [k, l = k] = this.liste('maille', [18]), f = compile(O.z || '0'), w = this.env.enfant(); return this.nappe(k, l, (s, t) => { w.v.x = a + (b - a) * s; w.v.y = c + (d - c) * t; return [w.v.x, w.v.y, f(w)]; }); }
+      case 'nappe': return mailleSimple(this);
       case 'tore': { const q = this.num('petit rayon', r * 0.35), [k, l = Math.ceil(k / 2)] = this.liste('maille', [32, 16]); return this.nappe(k, l, (s, t) => { const a = 2 * Math.PI * s, b = 2 * Math.PI * t, d = r + q * Math.cos(b); return [d * Math.cos(a), d * Math.sin(a), q * Math.sin(b)]; }); }
       case 'revolution': { const [a, b] = this.domaine('domaine', 0, 2), t = this.num('angle', 360) * DEG, [k, l = 14] = this.liste('maille', [32, 14]), f = compile(O.profil || '1'), w = this.env.enfant(); if (Math.abs(t) < 1e-3) return { V: [], F: [], libre: true }; return this.nappe(Math.max(1, Math.ceil(k * Math.min(1, Math.abs(t) / 2 / Math.PI))), l, (s, q) => { const z = a + (b - a) * q; w.v.t = w.v.x = w.v.z = z; const d = f(w); return [d * Math.cos(t * s), d * Math.sin(t * s), z]; }); }
       default: throw new ErreurTikz(`Solide inconnu : ${this.type}`);
     }
   }
   nappe(k, l, f) {
-    k = Math.round(k); l = Math.round(l); if (!(k >= 1 && l >= 1 && k * l <= 2500)) throw new ErreurTikz('maille : 2500 facettes au plus.'); this.it.compte(k * l);
+    k = Math.round(k); l = Math.round(l);
+    // Une maille prévue pour le cœur Rust se relâche quand il n'est pas là.
+    if (k * l > 2500 && k * l <= 6400) { const q = Math.sqrt(2500 / (k * l)); k = Math.floor(k * q); l = Math.floor(l * q); }
+    if (!(k >= 1 && l >= 1 && k * l <= 2500)) throw new ErreurTikz('maille : 2500 facettes au plus.'); this.it.compte(k * l);
     const V = [], F = []; for (let i = 0; i <= k; i++) for (let j = 0; j <= l; j++) V.push(f(i / k, j / l)); const n = (i, j) => i * (l + 1) + j;
     for (let i = 0; i < k; i++) for (let j = 0; j < l; j++) { const q = [n(i, j), n(i + 1, j), n(i + 1, j + 1), n(i, j + 1)]; if (q.every(z => isFinite(V[z][2]) && isFinite(V[z][0]) && Math.abs(V[z][2]) < 1e4)) F.push({ i: q }); }
     return { V, F, libre: true, nappe: true };
@@ -204,30 +207,15 @@ class Solide {
     const v = this.v, s = this.f.s, F = M.F.map(f => { const L = f.i.map(j => M.V[j]); let n = normale(M, f); if (pdt(n, v) < 0) n = n.map(x => -x); return { L, n, l: f.l, bords: f.bords, z: pdt(milieu(L), v) }; }).sort((a, b) => a.z - b.z);
     for (const f of F) { const c = this.nuance(f.n), t = traits && !f.l ? this.trait : c; if (c || t) this.peint([this.face(f.L)], { fond: c, trait: t || 'none', ep: traits && !f.l ? s.ep : 0.3, join: 'round' }); if (traits && f.bords) this.aretes(f.L.map((p, j) => (f.bords[j] ? this.ligne([p, f.L[(j + 1) % f.L.length]]) : null)).filter(Boolean), false); }
   }
-  sphere() {
-    const r = this.num('rayon', 1.5), v = this.v, o = this.o = this.O.centre ? this.point(this.O.centre) : this.O.base ? add(this.point(this.O.base), [0, 0, r]) : [0, 0, 0], s = this.f.s, t = this.O.tourne || this.O.axe, a = unite(Math.abs(v[2]) < 0.99 ? vec([0, 0, 1], v) : [1, 0, 0]), b = vec(v, a);
-    const cercle = (c, u, w, q) => Array.from({ length: LISSE + 1 }, (_, i) => { const z = (2 * Math.PI * i) / LISSE; return add(add(c, u, q * Math.cos(z)), w, q * Math.sin(z)); });
-    let R = p => p; if (t) { const O = this.O; this.O = { ...O, centre: undefined, base: undefined }; this.place({ V: [] }); R = this.T; this.O = O; this.o = o; }
-    const contour = this.face(cercle(o, a, b, r).slice(0, -1)), g = this.fond && !s.g2 && this.O.ombrage !== 'non' && this.O.ombrage !== 'false' ? { g1: teinte(this.fond, 'rgb(255,255,255)', 0.6), gm: this.fond, g2: teinte(this.fond, 'rgb(0,0,0)', 0.13), gd: 'b!' } : {};
-    if (this.fond || s.g2) this.peint([contour], { trait: 'none', fond: this.fond, ...g });
-    const vu = [], cache = [], trace = (L, A, B) => { for (let i = 1; i < L.length; i++) (pdt(sub(mel3(L[i - 1], L[i], 0.5), o), v) >= 0 ? A : B).push([L[i - 1], L[i]]); };
-    const np = Math.round(this.num('paralleles', 1)), nm = Math.round(this.num('meridiens', 0)); if (!(np >= 0 && np <= 40 && nm >= 0 && nm <= 40)) throw new ErreurTikz('paralleles et meridiens : 40 au plus.');
-    for (let i = 1; i <= np; i++) { const h = -Math.PI / 2 + (Math.PI * i) / (np + 1); trace(cercle([0, 0, r * Math.sin(h)], [1, 0, 0], [0, 1, 0], r * Math.cos(h)).map(p => add(R(p), o)), vu, cache); }
-    for (let i = 0; i < nm; i++) { const h = (Math.PI * i) / nm; trace(cercle([0, 0, 0], [Math.cos(h), Math.sin(h), 0], [0, 0, 1], r).map(p => add(R(p), o)), vu, cache); }
-    this.aretes(enchaine(cache).map(L => this.ligne(L)), true);
-    const pl = this.plan(); if (this.O.garde) throw new ErreurTikz('garde ne s’applique pas à la sphère.');
-    if (pl) { const n = unite(pl[0]), h = pl[1] / Math.hypot(...pl[0]) - pdt(n, o); if (Math.abs(h) < r) { const u = unite(Math.abs(n[2]) < 0.9 ? vec(n, [0, 0, 1]) : vec(n, [1, 0, 0])), c = add(o, n, h), L = cercle(c, u, vec(n, u), Math.sqrt(r * r - h * h)), A = [], B = []; trace(L, A, B); this.dessineSection(L.slice(0, -1), enchaine(A), enchaine(B)); if (typeof this.O['nom coupe'] === 'string') this.nomme(this.O['nom coupe'], c); } }
-    this.aretes(enchaine(vu).map(L => this.ligne(L)), false); if (this.trait) this.peint([contour], { trait: this.trait, fond: null, g2: null, motif: null });
-    if (typeof this.O.sommets === 'string') this.nomme(this.O.sommets.trim(), o);
-  }
-  nomme(n, p) { this.it.ecrisPoint(n, { p: this.P(p), b: null }); this.it.ecrisPoint('§3' + n, p); }
+  nomme(n, p) { const q = this.P(p); this.reperes.set(n, q); this.it.ecrisPoint(n, { p: q, b: null }); this.it.ecrisPoint('§3' + n, p); }
   noms(M) {
     const x = this.O.sommets; if (typeof x !== 'string') return; const N = coupe(x, ',').map(z => z.trim()), rond = M.F.some(f => f.l); if (rond) { const Z = M.V.slice(0, LISSE); [milieu(Z), M.V.length === LISSE + 1 ? M.V[LISSE] : milieu(M.V.slice(LISSE))].forEach((p, i) => N[i] && this.nomme(N[i], p)); return; }
     const c = this.P(milieu(M.V)), o = this.O.etiquettes, it = this.it;
     N.forEach((n, i) => { if (!n || !M.V[i]) return; this.nomme(n, M.V[i]); if (o === undefined) return; const p = this.P(M.V[i]), d = Math.hypot(p[0] - c[0], p[1] - c[1]) || 1, k = (9 * it.px) / it.k / d; it.noeud({ tx: `$${n}$`, p: [p[0] + (p[0] - c[0]) * k, p[1] + (p[1] - c[1]) * k], f: it.etatNoeud({ ...this.f, n: {} }, 'inner sep=0pt' + (o === true ? '' : ',' + o), this.env) }, this.env); });
   }
   dessin() {
-    if (this.type === 'sphere') { this.sphere(); return; }
+    if (this.type === 'sphere') { retientSphere(this); dessineSphere(this, teinte); return; }
+    if (estNappe(this) && dessineNappe(this, teinte)) return;
     let M = this.place(this.maille()); if (typeof this.O.sommets === 'string' && !M.F.some(f => f.l)) coupe(this.O.sommets, ',').forEach((n, i) => { if (n.trim() && M.V[i]) this.nomme(n.trim(), M.V[i]); }); /* connus avant la section */
     const u = 'patron' in this.O ? this.num('patron', 1) : 0;
     if (!M.libre && this.O.garde) { const pl = this.plan(); if (!pl) throw new ErreurTikz('garde demande coupe={…}'); const s = this.O.garde === 'dessus' ? -1 : 1; M = tranche(M, pl[0].map(x => x * s), pl[1] * s); if (!M.F.length) return; this.convexe(M); return; }
@@ -247,14 +235,14 @@ function enchaine(S) {
 }
 
 export function solide(it, c, e, env) {
-  const S = new Solide(it, c, e, env), an = S.f.s.an, c0 = c.equivalent = { t: 'solide', l: S.sorties, m: e.m };
+  const S = new Solide(it, c, e, env), an = S.f.s.an, c0 = c.equivalent = { t: 'solide', l: S.sorties, m: e.m, reperes: S.reperes };
   if (an && ['pousse', 'monte', 'pulse', 'vient', 'suit', 'secoue'].some(k => an[k] !== undefined)) { /* le solide bouge d'un bloc */
     const { pousse, monte, pulse, vient, suit, secoue, ...reste } = an; S.f.s.an = Object.keys(reste).length ? reste : null;
     if (suit) it.etendSuit(suit, () => S.dessin()); S.sorties.length = 0; it.deplace(it.geste({ pousse, monte, pulse, vient, suit, secoue }, S.P(S.O.centre || S.O.base ? S.point(S.O.centre || S.O.base) : [0, 0, 0])), null, () => S.dessin());
   } else S.dessin();
   if (S.exportNappe) {
     const produire = S.exportNappe;
-    Object.defineProperty(c0, 'l', { get: produire, enumerable: true });
+    Object.defineProperty(c0, 'l', { get: () => [...produire(), ...S.sorties], enumerable: true }); // facettes, puis traits
   }
   return c0;
 }

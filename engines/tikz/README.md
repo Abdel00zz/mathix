@@ -15,7 +15,15 @@ Des figures TikZ qui bougent, dans le navigateur. Le même code se compile dans 
 
 La plupart des figures nouvelles s'écrivent en **Rasm**, un langage plus court compilé vers ce TikZ (`engines/rust/rasm`, guide : [RASM.md](../../doc/guides/RASM.md)). Le mode d'emploi pour auteurs est [Atelier.md](../../doc/guides/Atelier.md) ; les priorités sont dans la [feuille de route du moteur](../../doc/FEUILLE_DE_ROUTE_MOTEUR.md).
 
-**Nouveauté 3.9.0.** La finition des figures est automatique. Une surface pâle passe sous les axes de `\repere`, et un rond vide passe sur le trait qu’il arrête. Les nombres d’un axe sont centrés sur leur graduation : le quadrillage s’interrompt derrière eux. Un trait en tirets est plein à ses bouts et à ses coins.
+**Nouveautés 3.10.0.**
+
+- La flèche `->` a la pointe ouverte de TikZ (`to`). `-Stealth`, `-Latex` et les autres pointes nommées ne changent pas.
+- Un document LaTeX entier se colle tel quel : préambule, `\tikzmath`, `\pgfkeys`, plusieurs `tikzpicture`. Il garde les couleurs de `xcolor`.
+- Surfaces lissées, avec leur contour, leur courbure et leurs géodésiques ([détail](#surfaces-et-courbes)).
+- Groupes finis : table, sous-groupes, quotient, graphe de Cayley ([détail](#groupes-finis)).
+- Si les étiquettes débordent seules de l’écran, le texte rétrécit un peu au lieu d’écraser la figure. Une case de tableau et une légende gardent leur place.
+
+**Depuis la 3.9.0.** La finition des figures est automatique. Une surface pâle passe sous les axes de `\repere`, et un rond vide passe sur le trait qu’il arrête. Les nombres d’un axe sont centrés sur leur graduation : le quadrillage s’interrompt derrière eux. Un trait en tirets est plein à ses bouts et à ses coins.
 
 **Depuis la 3.8.0.** La [première scène mixte](../../doc/contrats/scene-mixte-v1.json) utilise les deux lecteurs Rust et le même objet pour le point TikZ et le `Dot` Manim. L’Atelier propose **Essayer TikZ + Manim** pour la manipuler. Le [plan Ultimate](../../doc/TIKZ_DYNA_ULTIMATE.md) précise la suite de la migration.
 
@@ -99,6 +107,9 @@ Le thème clair ou sombre est déduit de la couleur du texte de la page et suit 
 ```
 
 Toute couleur de TikZ se redéfinit ainsi (`--mt-red`, `--mt-gray`…). Le nom de l'attribut, ici `data-palette`, est à adapter à celui de Mathix. Les attributs surveillés sur `html` et `body` sont `class`, `style`, `data-theme`, `data-mode`, `data-palette` et `data-color-scheme`. Pour tout autre mécanisme, appelez `figure.theme()`.
+
+Une figure prend les couleurs de l’application. Un document qui contient `\begin{document}` garde celles de `xcolor` en thème
+clair ; pour les demander ailleurs, écrivez `%! couleurs natives`. `%! couleurs theme` fait l’inverse.
 
 ### Étiquettes floues ou mal composées
 
@@ -342,6 +353,41 @@ Les commandes sont celles de `tkz-euclide` : le même code se compile dans LaTeX
 
 Un point `\coordinate (P) at (1,2,3)` sert aussi à définir un plan de coupe.
 
+### Surfaces et courbes
+
+Une surface nommée (`nom=S`) porte des points, des courbes et des plans. Le cœur Rust calcule son contour, ce qu’elle cache,
+sa courbure et ses géodésiques. Les coordonnées sont `\u,\v` pour une nappe, `\x,\y` pour une surface, longitude et latitude
+pour une sphère.
+
+| Commande | Dessin |
+|---|---|
+| `\solide[x={…},y={…},z={…},domaine u={0:360},domaine v={-1:1},nom=S]{nappe}` | nappe paramétrée |
+| `couleur=courbure`, `couleur=hauteur` ou `couleur={expression}`, avec `teintes={blue,orange}` | une couleur par sommet |
+| `\courbenappe[red]{S}{\t,30}{0:360}` | courbe tracée sur la surface |
+| `\geodesique[orange]{S}{0,30}{45}{5}` | départ, direction en degrés, longueur |
+| `\lignesniveau[sol=-2]{S}{0.5,1}` | lignes de niveau, sur la surface ou posées à plat |
+| `\pointnappe[courbure=\K]{S}{30,45}{M}` | point `M`, tangentes `M-u` et `M-v`, normale `M-n`, courbure de Gauss dans `\K` |
+| `\plantangent[taille=1.2]{S}{30,45}` | plan tangent |
+| `\transport[nombre=9]{S}{\t,40}{0:360}{90}` | vecteur transporté parallèlement |
+| `\courbeespace[derriere=S]{cos(\t),sin(\t),\t/90}{0:720}` | courbe de l’espace, en tirets derrière `S` |
+| `\frenet[cercle,courbure=\K]{cos(\t),sin(\t),\t/200}{120}` | tangente, normale, binormale, cercle osculateur |
+| `\axesespace[derriere=S]{3,3,2}` | les trois axes, en tirets derrière `S` |
+
+Le GPU colore la nappe pendant un mouvement ; l’image arrêtée est en SVG. Sans le cœur Rust, la surface se dessine à facettes.
+
+### Groupes finis
+
+Le groupe s’écrit par son nom : `Z12`, `D4`, `S4`, `A4`, `Q8`, `V4`, ou un produit `Z2xZ4`.
+
+| Commande | Dessin |
+|---|---|
+| `\sousgroupes[distingues,conjugues,etiquettes=type]{D4}` | tous les sous-groupes, reliés par inclusion ; `classes` n’en garde qu’un par famille conjuguée |
+| `\hasse[indices,marque={Q,L}]{Q/$\mathbb{Q}$,L/$L$}{Q-L/2}` | treillis écrit à la main, le plus petit en bas |
+| `\tablegroupe[quotient=centre,avance=\a]{D4}` | table ; `\a` range les classes, puis les fond en un quotient |
+| `\cayley[classes=centre,contracte=\a]{D4}` | graphe de Cayley ; `\a` replie chaque classe en un point |
+
+Un sous-groupe se désigne par son rang, par `centre`, par `derive` ou par ses générateurs (`r^2;s`). `renverse` retourne un treillis.
+
 ## Schémas
 
 `\repere[complexe]{-1:5}{-1:4}` (repère gradué ; options `x=`, `y=`, `pas=`, `sans grille`, `sans valeurs`), `\droitegraduee[nom=$x$]{-4:4}`, `\intervalle{]-2;3]}`, `\accolade{(A)}{(B)}{texte}`, `\cote{(A)}{(B)}{texte}`,
@@ -417,6 +463,7 @@ Une erreur de code s'affiche avec sa ligne (`erreur.ligne`) et la dernière figu
 - **Nœuds** : ancres, formes usuelles, `positioning`, arbres (`child`), matrices avec délimiteurs, `pic` d'angles et d'angles droits, vos propres `pics`, étiquettes `"…"`, automates (`state`), chaînes (`on chain`, `join`), bulles, cases découpées, ombres, cartes mentales, loupe (`spy`).
 - **Styles** : `\tikzset`, styles à paramètre, flèches `arrows.meta`, tirets, motifs, dégradés, opacité, décorations (`brace snake coil zigzag markings`, `text along path`), systèmes de Lindenmayer.
 - **Programmation** : `\foreach` (avec `remember`, `evaluate`, `count`), `\def`, `\newcommand`, `\pgfmathsetmacro`, `\pgfmathparse`, `\ifnum`, `\ifodd`, `\ifthenelse`, `\whiledo`, `\loop`, compteurs, longueurs, tableaux `\a[\i]`, fonctions déclarées.
+- **Document entier** : du préambule, seules les définitions comptent (`\definecolor`, `\newcommand`, `\tikzset`, `\tikzmath`, `\pgfkeys`…). Plusieurs `tikzpicture` se rangent en lignes selon la largeur. Une parenthèse finale oubliée est tolérée.
 - **pgfplots** : `axis`, axes logarithmiques, `polaraxis`, `groupplot` ; `\addplot` par expression, paramétrée, par coordonnées ou par `table` écrite dans le code ; `fill between`, barres (groupées, empilées, horizontales, histogrammes), barres d'erreur, légendes ; `\addplot3` : `surf`, `mesh`, courbes, `contour gnuplot`, `contour filled`, `quiver`.
 - **Diagrammes** (`src/commutatif.js`) : `tikzcd` version 2 (`crossing over`, étiquettes nommées, flèches entre flèches, `from`/`to`, `curve`, `\rar \dar…`, collages de quiver), `\xymatrix` de xy-pic (flèches coupées `\ar'[d][dd]`, `|\hole`, `@{…}`, courbes, boucles), `\graph` (`subgraph K_n, C_n, P_n…`).
 - **tkz-fct**, **tikz-3dplot** : `\tkzInit \tkzGrid \tkzAxeXY \tkzFct \tkzDrawTangentLine \tkzDrawArea`, `\tdplotsetmaincoords`.

@@ -63,11 +63,11 @@ export class Interprete {
     const env = new Env(this, this.racine);
     if (!this.e0 || this.e0pal !== this.pal) { this.e0pal = this.pal; const noir = this.pal.couleur('black'); this.e0 = { m: ID, x: [1, 0], y: [0, 1], z: [-0.385, -0.385], s: { ...STYLE, col: noir }, n: {}, niv: 0, ax: null }; }
     this.sortie = vide();
-    this.ligne = 0;
-    try { this.bloc(programme(source), this.e0, env); } catch (e) { const x = enClair(e); if (!x.ligne) x.ligne = this.ligne; throw x; }
+    this.ligne = 0; this.page = null;
+    try { const p = programme(source); if (p.planche) this.boucle = 1; this.bloc(p, this.e0, env); } catch (e) { const x = enClair(e); if (!x.ligne) x.ligne = this.ligne; throw x; }
     const s = this.sortie, b = s.cadre || s.b;
     if (b) this.derniereBoite = b;
-    return { svg: ordonne(s.fond.concat(s.g), this.pal.couleur('white')), etiquettes: s.et, defs: s.defs, boite: b, points: this.pts, ignores: [...this.ignores], stats: { ...this.stats } };
+    return { svg: ordonne(s.fond.concat(s.g), this.pal.couleur('white')), etiquettes: s.et, defs: s.defs, boite: b, planche: !!this.page, points: this.pts, ignores: [...this.ignores], stats: { ...this.stats } };
   }
 
   /* ---------- lecture suivie ---------- */
@@ -165,6 +165,7 @@ export class Interprete {
         case 'vue': { const a = this.num(c.a, env) * DEG, b = this.num(c.b, env) * DEG, q = z => +z.toFixed(6), [A, B, C, D] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)]; this.ecrisVar(env, '/tdplot_main_coords', `x={(${q(C)}cm,${q(-A * D)}cm)},y={(${q(D)}cm,${q(A * C)}cm)},z={(0cm,${q(B)}cm)}`); break; }
         case 'loupe': this.loupe(c, e, env); break;
         case 'reperes': this.verse(this.memorise(c, e, env, () => this.isole(() => reperes(this, c, e, env.enfant())))); break;
+        case 'image': this.image(c, e, env); break;
         case 'legende': legende(this, c, e, env); break;
         case 'trace':
           if (c.cmd === 'clip') {
@@ -205,6 +206,21 @@ export class Interprete {
     }
     while (ouverts--) { const s = this.sortie, p = s.parent; p.b = unionBoite(p.b, s.b && s.decoupe ? [Math.max(s.b[0], s.decoupe[0]), Math.max(s.b[1], s.decoupe[1]), Math.min(s.b[2], s.decoupe[2]), Math.min(s.b[3], s.decoupe[3])] : s.b); if (s.cadre) p.cadre = s.cadre; this.sortie = p; }
     this.sortie = racine; this.profondeur--;
+  }
+  /** Une image parmi d'autres : mesurée d'abord, puis dessinée à sa place ; les images vont à la ligne au bord de la page. */
+  image(c, e, env) {
+    const pose = m => this.isole(() => { const w = env.enfant(); this.bloc(c.corps, this.applique(c.o, { ...e, m }, w), w); }), k = this.k, avant = new Map(this.pts), r = pose(ID), b = r.cadre || r.b, f = (this.page = this.page || { x: 0, y: 0, h: 0 });
+    if (!b) return;
+    const l = b[2] - b[0], h = b[3] - b[1], marge = 0.5 * k, L = this.largeur ? this.largeur - 14 : 17 * k;
+    if (f.x && f.x + l > L) { f.x = 0; f.y += f.h + marge; f.h = 0; }
+    const d = [(f.x - b[0]) / k, -(f.y - b[1]) / k], apres = this.pts;
+    // Un point nommé se retient dans le repère de son image : la suivante le retrouve à la même place chez elle.
+    for (const [n, x] of avant) if (x && x.p) avant.set(n, { ...x, p: [x.p[0] + d[0], x.p[1] + d[1]] });
+    let q = r;
+    if (Math.hypot(...d) > 1e-6) { this.pts = avant; q = pose([1, 0, 0, 1, ...d]); this.pts = apres; }
+    q.cadre = null; q.b = [f.x, f.y, f.x + l, f.y + h];
+    f.x += l + marge; f.h = Math.max(f.h, h);
+    this.verse(q);
   }
   vrai(c, env) { return c.egal ? this.subst(c.egal[0], env).trim() === this.subst(c.egal[1], env).trim() : compile(c.test)(env); }
   /** \\spy … on (point) in node at (point) : une loupe sur ce qui est déjà dessiné. */

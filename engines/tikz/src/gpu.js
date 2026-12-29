@@ -28,6 +28,34 @@ export function nappeFond(l) {
 }
 
 const rgb = c => c.slice(4, -1).split(',').map(x => +x / 255);
+
+// Une couleur par coin de facette, déjà éclairée par surfaces.js : le GPU fait le fondu entre les coins.
+function coloris(gl) {
+  let tampon = null, precedente;
+  return {
+    pose(q) {
+      if (!q.teintes) { for (let j = 4; j < 8; j++) { if (tampon) gl.disableVertexAttribArray(j); gl.vertexAttrib4f(j, 0, 0, 0, 0); } precedente = null; return; }
+      tampon ??= gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, tampon);
+      if (q !== precedente) {
+        const t = new Float32Array(16 * q.n);
+        let o = 0;
+        for (const { f: { i } } of q.ordre) {
+          const signe = q.cote[i[0]] + q.cote[i[1]] + q.cote[i[2]] + q.cote[i[3]] < 0 ? -1 : 1;
+          for (const j of i) { const c = q.couleur(q.tons[j], signe * q.jour[j]); t[o++] = c[0] / 255; t[o++] = c[1] / 255; t[o++] = c[2] / 255; t[o++] = 1; }
+        }
+        gl.bufferData(gl.ARRAY_BUFFER, t, gl.DYNAMIC_DRAW);
+        precedente = q;
+      }
+      for (let j = 4; j < 8; j++) {
+        gl.enableVertexAttribArray(j);
+        gl.vertexAttribPointer(j, 4, gl.FLOAT, false, 64, 16 * (j - 4));
+        gl.vertexAttribDivisor(j, 1);
+      }
+    },
+    detruit() { if (tampon) gl.deleteBuffer(tampon); },
+  };
+}
 const composantes = 4 * 3;
 
 function programme(gl) {
@@ -102,7 +130,7 @@ export function accelere(boite, force, retour, avantImpression) {
     gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 48, 12*i);
     gl.vertexAttribDivisor(i, 1);
   }
-  const charge = transfert(gl);
+  const charge = transfert(gl), couleurs = coloris(gl);
   toile.addEventListener('webglcontextlost', retour, { once: true });
   globalThis.addEventListener?.('beforeprint', avantImpression);
   boite.insertBefore(toile, boite.querySelector('svg'));
@@ -117,11 +145,13 @@ export function accelere(boite, force, retour, avantImpression) {
         if (gl.drawingBufferWidth !== W || gl.drawingBufferHeight !== H) return false;
         gl.viewport(0,0,W,H);
       }
+      gl.bindBuffer(gl.ARRAY_BUFFER, tampon);
       charge(q);
+      couleurs.pose(q);
       gl.uniform4f(u.vue, r.x0, r.y0, 2/r.w, -2/r.h);
       gl.uniform4fv(u.projX, q.projX); gl.uniform4fv(u.projY, q.projY);
       gl.uniform3fv(u.regard,q.vue); gl.uniform3fv(u.soleil,q.soleil);
-      gl.uniform3fv(u.base,rgb(q.fond)); gl.uniform3fv(u.trait,rgb(q.trait));
+      if (!q.teintes) { gl.uniform3fv(u.base,rgb(q.fond)); gl.uniform3fv(u.trait,rgb(q.trait)); }
       gl.uniform1i(u.ombrage, q.ombrage ? 1 : 0);
       gl.uniform1f(u.rayon, q.largeur*d/2);
       fenetre(gl,r,W,H);
@@ -131,7 +161,7 @@ export function accelere(boite, force, retour, avantImpression) {
     detruit() {
       globalThis.removeEventListener?.('beforeprint', avantImpression);
       toile.removeEventListener('webglcontextlost',retour);
-      gl.deleteBuffer(tampon); gl.deleteProgram(prog); toile.remove();
+      couleurs.detruit(); gl.deleteBuffer(tampon); gl.deleteProgram(prog); toile.remove();
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };

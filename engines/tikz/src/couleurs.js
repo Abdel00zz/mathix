@@ -11,6 +11,12 @@ const SOMBRE = {
   magenta: '#f08cc8', yellow: '#f0d060', orange: '#ffb066', violet: '#c6a0f5', purple: '#e39ac0', brown: '#d8a878',
   teal: '#5fcfc2', gray: '#9a9eab', darkgray: '#bcc0cc', lightgray: '#4a4e5a', lime: '#bfe060', olive: '#c8c860', pink: '#ffb0c4',
 };
+/** Les couleurs d'origine de xcolor, pour un code LaTeX repris tel quel. Sur fond sombre, celles du thème restent plus lisibles. */
+export const NATIVES = Object.freeze({
+  black: '#000000', white: '#ffffff', red: '#ff0000', green: '#00ff00', blue: '#0000ff', cyan: '#00ffff',
+  magenta: '#ff00ff', yellow: '#ffff00', orange: '#ff8000', violet: '#800080', purple: '#bf0040', brown: '#bf8040',
+  teal: '#008080', gray: '#808080', darkgray: '#404040', lightgray: '#bfbfbf', lime: '#bfff00', olive: '#808000', pink: '#ffbfbf',
+});
 export const NOMS_COULEURS = Object.keys(CLAIR);
 
 const enRVB = s => {

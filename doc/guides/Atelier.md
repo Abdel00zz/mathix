@@ -682,6 +682,22 @@ un morceau.
 
 `\tdplotsetmaincoords{70}{110}` et `tdplot_main_coords` (paquet `tikz-3dplot`) sont aussi compris.
 
+Donnez un nom à une surface (`nom=S`) pour y tracer ensuite. Ce qui passe derrière devient pâle ou en tirets.
+
+```tikz
+%! description {Un point d'une surface, sa normale et son plan tangent}
+\begin{scope}[3d view={30}{25}]
+\solide[z={1-.3*(\x*\x+\y*\y)},domaine x={-1.5:1.5},domaine y={-1.5:1.5},nom=S,fill=blue!12,draw=blue]{surface}
+\plantangent[taille=.9]{S}{.4,-.4}
+\pointnappe[taille=.8]{S}{.4,-.4}{M}
+\draw[->,teal,thick] (M) -- (M-n);
+\end{scope}
+```
+
+Les autres commandes (`\geodesique`, `\lignesniveau`, `\courbenappe`, `\frenet`…) sont dans la
+[référence du moteur](../../engines/tikz/README.md#surfaces-et-courbes). La galerie de l'atelier en donne des exemples
+dans « Plusieurs variables » et « Géométrie différentielle ».
+
 ### Guider le regard avec la caméra
 
 `%! vue` fixe les limites de départ. `%! camera (x,y) {zoom}` suit un centre dans
@@ -1028,6 +1044,10 @@ construit étape par étape quand `\u` grandit.
 | `\tableloi{$e$,$a$}{$e$,$a$;$a$,$e$}` | table écrite à la main, une ligne par `;` |
 | `\horloge[pas=3]{7}`, `\horloge[fois=2,depart=1]{7}` | restes modulo 7 : on ajoute 3, ou on multiplie par 2 |
 | `\treillis{12}` | diviseurs de 12, reliés de proche en proche |
+| `\tablegroupe[quotient=centre]{D4}` | table d'un groupe fini, une couleur par classe |
+| `\sousgroupes[distingues,etiquettes=type]{D4}` | tous les sous-groupes, reliés par inclusion |
+| `\hasse[indices]{Q/$\mathbb{Q}$,L/$L$}{Q-L/2}` | treillis écrit à la main |
+| `\cayley[classes=centre]{D4}` | graphe de Cayley |
 | `\crible{50}` | crible d'Ératosthène |
 | `\pavage[largeur=8]{21}{6}` | algorithme d'Euclide avec des carrés |
 | `\produitmatrices[case=1-2]{1,2;3,4}{5,6;7,8}` | ligne fois colonne |
@@ -1203,7 +1223,7 @@ Le moteur soigne lui-même le trait. Autant le savoir, pour ne pas le corriger �
 
 | Détail | Ce que fait le moteur | Ce qu'il vous reste |
 |---|---|---|
-| pointes de flèche | fines, posées dans l'axe de la courbe ; plus petites si le trait est court | `->` suffit ; pas de pointe agrandie |
+| pointes de flèche | la pointe ouverte de TikZ, posée dans l'axe de la courbe ; plus petite si le trait est court | `->` suffit ; `-Stealth` pour une pointe pleine |
 | bouts de trait | coupés au ras du point ou de la pointe | rien |
 | accolades | pleins et déliés, pointe au milieu | `decorate` et `brace`, ou `accolade(A, B, "…")` en Rasm |
 | bandes, barres | bords nets, une seule épaisseur | laisser les largeurs par défaut |
@@ -1212,6 +1232,11 @@ Le moteur soigne lui-même le trait. Autant le savoir, pour ne pas le corriger �
 
 **Trois épaisseurs suffisent** : fine pour ce qui aide, moyenne pour la figure, épaisse pour le seul trait dont on
 parle. Au-delà, l'œil ne sait plus où se poser.
+
+### Coller un code LaTeX trouvé ailleurs
+
+Collez le document entier, de `\documentclass` à `\end{document}`. L'atelier ne garde que le dessin et ses définitions, avec les
+couleurs d'origine. Une ligne illisible est signalée par son numéro. Vérifiez la licence avant de publier une figure tirée d'un tel code.
 
 ### Le budget de clarté
 

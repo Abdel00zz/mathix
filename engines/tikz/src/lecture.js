@@ -6,12 +6,18 @@ import { graphe } from './diagrammes.js';
 import { commutatif, xymatrix } from './commutatif.js';
 
 const FERME = { '(': ')', '[': ']', '{': '}' };
+/** Fin des accolades ouvertes en i, ou −1. Comme en TeX, ce qu'elles contiennent ne compte pas dehors. */
+function accolade(s, i) {
+  for (let k = i, p = 0; k < s.length; k++) if (s[k] === '\\') k++; else if (s[k] === '{') p++; else if (s[k] === '}' && --p === 0) return k;
+  return -1;
+}
 /** Indice du délimiteur qui ferme celui placé en i. */
 export function groupe(s, i) {
   const o = s[i], f = FERME[o];
   let p = 0;
   for (let k = i; k < s.length; k++) {
     if (s[k] === '\\') { k++; continue; }
+    if (s[k] === '{' && o !== '{') { const q = accolade(s, k); if (q > 0) { k = q; continue; } }
     if (s[k] === o) p++; else if (s[k] === f && --p === 0) return k;
   }
   throw new ErreurTikz(`Il manque « ${f} » après « ${s.slice(i, i + 24).trim()} »`);
@@ -23,6 +29,7 @@ export function coupe(s, sep) {
   for (let k = 0; k < s.length; k++) {
     const c = s[k];
     if (c === '\\') { k++; continue; }
+    if (c === '{') { const q = accolade(s, k); if (q > 0) { k = q; continue; } }
     if (c === '(' || c === '[' || c === '{') p++; else if (c === ')' || c === ']' || c === '}') p--;
     else if (c === sep && p === 0) { r.push(s.slice(d, k)); d = k + 1; }
   }
@@ -79,6 +86,7 @@ class Lecteur {
     for (; k < s.length; k++) {
       const c = s[k];
       if (c === '\\') { k++; continue; }
+      if (c === '{') { const q = accolade(s, k); if (q > 0) { k = q; continue; } }
       if (c === '(' || c === '[' || c === '{') p++; else if (c === ')' || c === ']' || c === '}') p--; else if (c === ';' && p <= 0) break;
     }
     if (k >= s.length) throw new ErreurTikz(`Point-virgule manquant après « ${debut}${s.slice(this.i, this.i + 22).trimEnd()} »`);
@@ -89,7 +97,7 @@ class Lecteur {
 }
 
 const TRACES = new Set(['draw', 'fill', 'filldraw', 'path', 'clip', 'shade', 'shadedraw', 'pattern', 'useasboundingbox']);
-const IGNOREES = new Set(['centering', 'usetikzlibrary', 'usepgfplotslibrary', 'pgfplotsset', 'small', 'footnotesize', 'normalsize', 'large', 'noindent', 'protect', 'relax', 'leavevmode', 'pgfresetboundingbox', 'hfill', 'quad', 'qquad', 'usepackage', 'documentclass', 'caption', 'label', 'par', 'pgfdeclarelayer', 'pgfsetlayers', 'pgfkeys', 'bigskip', 'medskip', 'smallskip', 'vspace', 'hspace', 'indent', 'usetkzobj', 'usetkztool', 'pagestyle', 'thispagestyle', 'maketitle']);
+const IGNOREES = new Set(['centering', 'message', 'typeout', 'clearpage', 'newpage', 'usetikzlibrary', 'usepgfplotslibrary', 'pgfplotsset', 'small', 'footnotesize', 'normalsize', 'large', 'noindent', 'protect', 'relax', 'leavevmode', 'pgfresetboundingbox', 'hfill', 'quad', 'qquad', 'usepackage', 'documentclass', 'caption', 'label', 'par', 'pgfdeclarelayer', 'pgfsetlayers', 'bigskip', 'medskip', 'smallskip', 'vspace', 'hspace', 'indent', 'usetkzobj', 'usetkztool', 'pagestyle', 'thispagestyle', 'maketitle']);
 /* enveloppes d'un document LaTeX : on lit ce qu'elles contiennent */
 const ENVELOPPES = new Set(['tikzpicture', 'center', 'document', 'figure', 'figure*', 'minipage', 'wrapfigure']);
 const REPERES = { axis: '', semilogxaxis: 'xmode=log', semilogyaxis: 'ymode=log', loglogaxis: 'xmode=log,ymode=log', polaraxis: '' };
@@ -97,16 +105,36 @@ const memoProgramme = new Map();
 export const sansCommentaires = src => src.replace(/(^|[^\\])%[^\n]*/g, '$1');
 /* \value{k}, \arabic{k} et \the\value{k} se lisent comme \thek. */
 const compteurs = s => {
+  if (s.includes('\\pgfkeysvalueof')) s = s.replace(/\\pgfkeysvalueof\s*\{([^{}]*)\}/g, (_, k) => `\\${nomCle(k)} `);
   if (/\\(?:value|arabic)\s*\{/.test(s)) s = s.replace(/(?:\\the)?\\(?:value|arabic)\s*\{\s*([A-Za-z]+)\s*\}/g, '\\the$1 ');
   /* left delimiter=( : une parenthèse seule n'ouvre pas de groupe */
   return /delimiter\s*=/.test(s) ? s.replace(/(delimiter\s*=\s*)\{?([()[\]])\}?/g, (_, a, b) => a + { '(': '\\lparen', ')': '\\rparen', '[': '\\lbrack', ']': '\\rbrack' }[b]) : s;
 };
 
+let preambule = false, planche = false;
+const DEFINITIONS = /^(?:[egx]?def|global|let|(?:re|provide)?newcommand|renewcommand|providecommand|(?:pgfmath|tkz|tikz).+|definecolor|colorlet|pgfkeys|pgfplotsset|tdplotsetmaincoords|(?:new|set|addto|step|refstep)counter|(?:new|set|addto)length|newdimen|foreach|if.+)$/;
+/** \tikzmath : une fonction « function f(\x) { return …; }; » ou une valeur « \a = …; ». */
+function tikzmath(s) {
+  return coupe(s, ';').map(x => x.trim()).filter(Boolean).flatMap(x => {
+    if (/^(?:int|integer|real|coordinate)\b[^=]*$/.test(x)) return [];
+    const f = /^function\s+([A-Za-z]\w*)\s*\(([^)]*)\)\s*\{\s*return\s+([\s\S]*?);?\s*\}$/.exec(x); if (f) return [{ c: 'styles', v: `declare function={${f[1]}(${f[2]})=${f[3]};}` }];
+    const a = /^(?:let\s+)?\\([A-Za-z]+)\s*=\s*([\s\S]+)$/.exec(x); if (a) return [x.startsWith('let') ? { c: 'def', n: a[1], v: a[2] } : { c: 'calcul', n: a[1], v: a[2] }];
+    throw new ErreurTikz(`\\tikzmath : seules les affectations et les fonctions d’une ligne sont lues, pas « ${x.slice(0, 30)} »`);
+  });
+}
+
+/** Le nom de variable qui garde la valeur d'une clé : « muon/outwidth » → cleMuonQvoutwidth. */
+export const nomCle = k => 'cle' + k.trim().replace(/^\/?tikz\//, '').replace(/^\//, '').replace(/[^A-Za-z]/g, c => 'Q' + String.fromCharCode(97 + c.charCodeAt(0) % 26));
+
 export function programme(src) {
   let p = memoProgramme.get(src);
   if (!p) {
-    const L = new Lecteur(compteurs(sansCommentaires(src))); L.principal = true;
-    try { p = bloc(L, null); } catch (e) { if (e.name === 'ErreurTikz' && !e.ligne) e.ligne = ligne(L.s, L.debut || 0); throw e; }
+    // Avant \begin{document}, seules les définitions comptent : le reste règle la page ou les polices.
+    const t = compteurs(sansCommentaires(src)), d = t.indexOf('\\begin{document}'), A = new Lecteur(d < 0 ? '' : t.slice(0, d)), B = new Lecteur(d < 0 ? t : t.slice(0, d).replace(/[^\n]+/g, '') + t.slice(d));
+    let L = A; A.principal = B.principal = true;
+    // Plusieurs images dans un document : elles se suivent, au lieu de se superposer.
+    planche = d >= 0 && (/\\begin\s*\{tikzpicture\}[^]*\\begin\s*\{tikzpicture\}/.test(t) || /\\foreach[^;]*\\begin\s*\{tikzpicture\}/.test(t.slice(d)));
+    try { preambule = true; p = bloc(A, null); preambule = false; L = B; p = p.concat(bloc(B, null)); p.planche = planche; } catch (e) { if (e.name === 'ErreurTikz' && !e.ligne) e.ligne = ligne(L.s, L.debut || 0); throw e; } finally { preambule = planche = false; }
     if (memoProgramme.size > 300) memoProgramme.clear();
     memoProgramme.set(src, p);
   }
@@ -128,6 +156,8 @@ function bloc(L, fermeture) {
     L.blancs(); const ou = (L.debut = L.i);
     const debut = L.extrait(), c = L.commande();
     if (!c) throw new ErreurTikz(`Instruction inconnue : « ${debut} »`);
+    if (preambule && !DEFINITIONS.test(c)) { for (L.blancs(); L.c === '*' || L.c === '[' || L.c === '{'; L.blancs()) if (L.c === '*') L.i++; else L.groupe(); continue; }
+    if (c === 'tikzmath') { P.push(...tikzmath(L.argument())); continue; }
     if (c === 'end') {
       const n = L.argument().trim();
       if (n === fermeture) return P;
@@ -136,6 +166,7 @@ function bloc(L, fermeture) {
     }
     if (c === 'begin') {
       const n = L.argument().trim(), o = L.option();
+      if (planche && n === 'tikzpicture') { P.push({ c: 'image', o, corps: bloc(L, n) }); continue; }
       if (ENVELOPPES.has(n)) { if (o && n === 'tikzpicture') P.push({ c: 'reglages', o }); while (n !== 'tikzpicture' && L.blancs().c === '{') L.groupe(); continue; }
       if (n === 'tikzcd') { const f = L.s.indexOf('\\end{tikzcd}', L.i); if (f < 0) throw new ErreurTikz('\\end{tikzcd} manquant'); P.push(...sousProgramme(commutatif(o, L.s.slice(L.i, f)))); L.i = f + 12; continue; }
       if (n === 'scope') { P.push({ c: 'scope', o, corps: bloc(L, 'scope') }); continue; }
@@ -198,6 +229,7 @@ function lisInstruction(L, c, debut) {
   if (c === 'pgfmathsetseed') return { c: 'graine', v: L.argument() };
   if (c === 'definecolor') return { c: 'couleur', n: L.argument().trim(), m: L.argument().trim(), v: L.argument() };
   if (c === 'colorlet') return { c: 'alias', n: L.argument().trim(), v: L.argument().trim() };
+  if (c === 'pgfkeys') { const v = L.argument(); return /^\s*\/tikz\//.test(v) ? { c: 'styles', v } : null; } // hors du dossier /tikz, rien ne concerne le dessin
   if (c === 'tikzset' || c === 'tikzstyle') {
     if (c === 'tikzset') return { c: 'styles', v: L.argument() };
     const n = L.argument().trim(); L.prend('='); return { c: 'styles', v: `${n}/.style={${L.option()}}` };
@@ -205,11 +237,11 @@ function lisInstruction(L, c, debut) {
   if (c === 'foreach') return pour(L, s => sousProgramme(s), () => [instruction(L)]);
   if (SI.test(c)) {
     let p = 0, k = L.i, sinon = -1; const s = L.s;
-    const re = /\\(ifnum|ifdim|ifodd|ifx|iftrue|iffalse|else|fi)(?![A-Za-z])/g; re.lastIndex = k; let m;
+    const re = /\\(ifnum|ifdim|ifodd|ifx|iftrue|iffalse|ifpdftex|ifluatex|ifxetex|else|fi)(?![A-Za-z])/g; re.lastIndex = k; let m;
     while ((m = re.exec(s))) { if (m[1] === 'fi') { if (!p) break; p--; } else if (m[1] === 'else') { if (!p) sinon = m.index; } else p++; }
     if (!m) throw new ErreurTikz('\\fi manquant');
     const t = s.slice(k, m.index), x = c === 'ifodd' ? /^\s*(\\?[A-Za-z]+|\d+)\s*/.exec(t) : c === 'ifx' ? /^\s*(\\[A-Za-z]+|.)\s*(\\[A-Za-z]+|.)/.exec(t) : null;
-    const q = c === 'iftrue' ? { test: '1', fin: 0 } : c === 'iffalse' ? { test: '0', fin: 0 } : c === 'ifodd' && x ? { test: `isodd(${x[1]})`, fin: x[0].length } : c === 'ifx' && x ? { egal: [x[1], x[2]], fin: x[0].length } : compare(t);
+    const q = c === 'iftrue' || c === 'ifpdftex' ? { test: '1', fin: 0 } : c === 'iffalse' || c === 'ifluatex' || c === 'ifxetex' ? { test: '0', fin: 0 } : c === 'ifodd' && x ? { test: `isodd(${x[1]})`, fin: x[0].length } : c === 'ifx' && x ? { egal: [x[1], x[2]], fin: x[0].length } : compare(t);
     const deb = k + q.fin, finOui = sinon < 0 ? m.index : sinon;
     L.i = m.index + 3;
     return { c: 'si', test: q.test, egal: q.egal, oui: sousProgramme(s.slice(deb, finOui)), non: sinon < 0 ? [] : sousProgramme(s.slice(sinon + 5, m.index)) };
@@ -243,7 +275,7 @@ function lisInstruction(L, c, debut) {
   if (L.c === ';') L.i++;
   return { c: 'appel', n: c, a, o, debut };
 }
-const SI = /^if(?:num|dim|odd|x|true|false)$/;
+const SI = /^if(?:num|dim|odd|x|true|false|pdftex|luatex|xetex)$/;
 function compare(t) {
   const q = /^([^<>=]+)([<>=])\s*(-?[\d.]+(?:\s*(?:pt|cm))?|\\[A-Za-z]+)(?:\\relax)?\s*/.exec(t);
   if (!q) throw new ErreurTikz(`Condition illisible : « ${t.slice(0, 26).trim()} »`);
@@ -347,6 +379,7 @@ function lisCoordonnee(s) {
   }
   if (/\|-|-\|/.test(s) && (m = /^([\s\S]+?)\s*(\|-|-\|)\s*([\s\S]+)$/.exec(s))) return { t: 'perp', s: m[2], a: coordonnee(sansPar(m[1])), b: coordonnee(sansPar(m[3])) };
   const v = coupe(s, ',');
+  if (v.length === 4) v.pop(); // TikZ ne lit que trois coordonnées
   if (v.length === 2 || v.length === 3) return { t: 'xy', x: nu(v[0]), y: nu(v[1]), z: v[2] === undefined ? null : nu(v[2]) };
   const p = coupe(s, ':'); if (p.length === 2 && Object.hasOwn(CAPS, p[0].trim())) p[0] = CAPS[p[0].trim()];
   if (p.length === 2) { const r = coupe(nu(p[1]), ' ').filter(Boolean), k = r.indexOf('and'); return { t: 'pol', a: nu(p[0]), r: k < 0 ? nu(p[1]) : r.slice(0, k).join(' '), r2: k < 0 ? null : r.slice(k + 1).join(' ') }; }
@@ -442,6 +475,7 @@ function operations(L) {
     if (c === '(' || c === '+') { R.push({ op: 'va', ...lisCoord(L) }); continue; }
     if (c === '[') { R.push({ op: 'opt', o: L.groupe() }); continue; }
     if (c === ';') { L.i++; continue; }
+    if (c === '{') { R.push({ op: 'groupe', ops: chemin(L.groupe()) }); continue; }
     if (L.prend('--')) {
       if (L.mot('plot')) { R.push({ ...trace(L), relie: true }); continue; }
       const n = noeudsDe(L);

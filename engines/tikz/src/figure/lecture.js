@@ -18,7 +18,7 @@ export function anime(figure, v, ms) {
     }
   }
   const c = chronologie(suite, a, ms ?? 1200);
-  if (calme() || ms <= 0 || !c.duree) {
+  if (figure.o?.fixe || calme() || ms <= 0 || !c.duree) {
     figure.regle(c.fin);
     return Promise.resolve(figure);
   }

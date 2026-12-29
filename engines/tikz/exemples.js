@@ -1,3 +1,6 @@
+import { SECTIONS } from './exemples-espace.js';
+import { AVANCES } from './exemples-avances.js';
+import { LOGO } from './exemples-logo.js';
 /* Galerie : chaque figure est un texte TikZ. Les lignes « %! » la rendent interactive. */
 const r = String.raw;
 export const EXEMPLES = [
@@ -456,6 +459,9 @@ export const EXEMPLES = [
 \draw[->,thick] (0,0,0) -- (0,3.2,0) node[right] {$y$};
 \draw[->,thick] (0,0,0) -- (0,0,2.2) node[above] {$z$};
 \end{scope}` },
+...SECTIONS,
+...AVANCES,
+...LOGO,
 { id: 'sphere', groupe: 'Espace', titre: 'Sphère coupée par un plan', code: r`%! curseur d = 0.9 [-1.95:1.95:0.05] {$d$}
 %! calcule r = sqrt(4-(\d)^2)
 %! affiche {Rayon du cercle : $r=\sqrt{R^2-d^2}\approx\r$}

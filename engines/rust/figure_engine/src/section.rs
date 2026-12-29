@@ -1,4 +1,4 @@
-//! Coupe de la sphère de centre Ω = (0, 0, 0) par le plan z = h.
+//! Coupe d'une sphère dans le repère local du plan, centré en Ω, avec z = h.
 //! Projection orthographique dans le repère (droite, avant, haut) de la scène.
 
 /// Les angles sont en radians. Les coordonnées de l'image sont en unités de

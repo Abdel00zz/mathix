@@ -63,6 +63,7 @@ export class Chemin {
       if (this.fils.length && o.op !== 'enfant' && o.op !== 'opt') this.enfants();
       switch (o.op) {
         case 'opt': { const e = this.e, r = it.applique(o.o, e, env); this.e = r; if (r.n.np && !e.n.np) this.nomChemin = r.n.np; break; }
+        case 'groupe': { const e = this.e; this.execute(o.ops, env); this.e = e; break; } // { [xscale=-1] … } : des options pour une partie du chemin
         case 'va': { const q = this.cible(o, env); this.nouv(q.p, q.q); if (q.garde) this.sp.relatif = true; this.f = null; break; }
         case 'ligne': { const g = this.cu, gn = this.cuN, q = this.cible(o.a, env); this.droite(q); if (q.cycle) { this.sp.ferme = 1; } this.places(o.n, env); if (q.garde) { this.cu = g; this.cuN = gn; } break; }
         case 'equerre': {
@@ -164,7 +165,9 @@ export class Chemin {
     }
     const q = this.cible(o.a, env), b = q.p;
     if (f.pli === undefined && f.sort === undefined && f.entre === undefined) { this.droite(q); if (q.cycle) this.sp.ferme = 1; this.places(o.n, env); return; }
-    const L = dist(a, b), dir = angle(a, b), rel = f.relatif ? dir : 0, ou = f.sort !== undefined ? f.sort + rel : dir + (f.pli || 0), en = f.entre !== undefined ? f.entre + rel : dir + 180 - (f.pli || 0);
+    const L = dist(a, b), dir = angle(a, b), rel = f.relatif ? dir : 0, m = this.e.m, droit = Math.abs(m[1]) + Math.abs(m[2]) < 1e-9 && m[0] > 0 && m[3] > 0;
+    // out et in se mesurent dans le repère du chemin : une rotation ou un miroir les entraîne.
+    const sens = t => (droit || f.relatif ? t + rel : angle([0, 0], lin(m, [Math.cos(t * DEG), Math.sin(t * DEG)]))), ou = f.sort !== undefined ? sens(f.sort) : dir + (f.pli || 0), en = f.entre !== undefined ? sens(f.entre) : dir + 180 - (f.pli || 0);
     const pa = A ? it.bord(A, [a[0] + 99 * Math.cos(ou * DEG), a[1] + 99 * Math.sin(ou * DEG)]) : a, pb = q.q ? it.bord(q.q, [b[0] + 99 * Math.cos(en * DEG), b[1] + 99 * Math.sin(en * DEG)]) : b, k = 0.3915 * (A || q.q ? dist(pa, pb) : L) * (f.mou || 1);
     if (A) { if (this.sp && !this.sp.g.length) this.sp.p0 = pa; else this.nouv(pa); this.cu = pa; }
     this.courbe([pa[0] + k * Math.cos(ou * DEG), pa[1] + k * Math.sin(ou * DEG)], [pb[0] + k * Math.cos(en * DEG), pb[1] + k * Math.sin(en * DEG)], pb, q.q);
@@ -172,12 +175,13 @@ export class Chemin {
     this.places(o.n, env);
   }
   pic(o, env) {
+    env = env.enfant(); // une clé réglée ici ne vaut que pour ce dessin
     const it = this.it, f = it.applique(o.o, { ...this.e, n: {}, s: { ...this.e.s, trait: null, fond: null, motif: null, fl: this.e.s.fl } }, env), c = it.subst(o.tx, env).trim(), m = /^(right )?angle\s*=\s*([\s\S]+)$/.exec(c);
     if (m) { this.sousPics = this.sousPics || []; this.sousPics.push(() => it.angle(m, f, env)); return; }
     const e = /^([^=]+?)(?:\s*=\s*([\s\S]+))?$/.exec(c), code = e && env.lire('/' + e[1].trim() + '§pic');
     if (!code) throw new ErreurTikz(`Dessin inconnu : ${c}`);
     const p = o.at ? it.coord(o.at, this.e, env).p : this.cu, g = { ...f, n: {}, s: { ...f.s, trait: null, fond: null }, m: comp(tr(p[0], p[1]), [f.m[0], f.m[1], f.m[2], f.m[3], 0, 0]) };
-    this.sousPics = this.sousPics || []; this.sousPics.push(() => it.bloc(programme(code.replace(/#1/g, e[2] || env.lire('/' + e[1].trim() + '§pic§d') || '')), g, env.enfant()));
+    this.sousPics = this.sousPics || []; this.sousPics.push(() => it.bloc(programme(code.replace(/#1/g, nu(e[2] || '') || env.lire('/' + e[1].trim() + '§pic§d') || '')), g, env.enfant()));
   }
   /* arbres : \node {A} child {…} child {…} */
   enfants() {

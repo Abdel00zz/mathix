@@ -2,7 +2,7 @@
    Méthodes de l'interprète (voir interprete.js), `this` est l'interprète. Longueurs en pixels, chemins en cm. */
 import { a2, bez, f2 } from './geometrie.js';
 import { portion } from './animation.js';
-import { tailleTete, longueurTete } from './etat.js';
+import { tailleTete, longueurTete, moduleTete } from './etat.js';
 
 /* Contours des pointes : le bout en (0 ; 0), le trait vers les l positifs. Un tronçon : [point] ou [contrôle, contrôle, point]. */
 const CONTOURS = {
@@ -23,21 +23,38 @@ const encombre = (f, w) => {
   if (!f) return 0;
   const e = tailleTete(w) * (f.e || 1);
   if (f.t === 'T') return 5 * e;
-  return longueurTete(f, w) + (f.t === 'V' ? 3 * e : 0);
+  return longueurTete(f, w) + (f.t === 'V' ? 3 * e : f.t === 'T' ? (3 * moduleTete(w) + 0.4 * w) * (f.e || 1) : 0);
 };
 const angle = (a, b) => Math.abs(Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]));
+
+// Une coordonnée répétée ou un contrôle confondu avec la pointe ne
+// définit pas de direction. Remonter jusqu'à la première vraie tangente.
+function direction(q, fin) {
+  const g = q.g, p = fin ? g.at(-1).p : q.p0;
+  const vers = b => {
+    const x = p[0] - b[0], y = b[1] - p[1], l = Math.hypot(x, y);
+    return l > 1e-10 ? [x / l, y / l] : null;
+  };
+  for (let i = 0; i < g.length; i++) {
+    const j = fin ? g.length - 1 - i : i, z = g[j];
+    const u = z.c1 && (vers(fin ? z.c2 : z.c1) || vers(fin ? z.c1 : z.c2));
+    const v = u || vers(fin ? (j ? g[j - 1].p : q.p0) : z.p);
+    if (v) return v;
+  }
+  return null;
+}
 
 export class Finition {
   /** Longueur d'un sous-chemin, en pixels. */
   longueur(q) { return portion([q], 0, 1).L * this.k; }
 
   /** Pointes plus petites quand le trait est trop court pour elles : deux pointes ne se chevauchent jamais. */
-  ajustePointes(S, [fa, fb], w, s) {
+  ajustePointes(S, [fa, fb], w, sg, sd) {
     const seul = S.length === 1, A = encombre(fa, w), B = encombre(fb, w);
     const z = (place, taille) => taille ? Math.max(0, Math.min(1, place / (1.3 * taille))) : 1;
     const r = (f, e) => !e ? null : f && e < 1 ? { ...f, e: (f.e || 1) * e } : f;
-    if (seul) { const e = z(this.longueur(S[0]) - s.sg - s.sd, A + B); return [r(fa, e), r(fb, e)]; }
-    return [r(fa, fa ? z(this.longueur(S[0]) - s.sg, A) : 1), r(fb, fb ? z(this.longueur(S.at(-1)) - s.sd, B) : 1)];
+    if (seul) { const e = z(this.longueur(S[0]) - sg - sd, A + B); return [r(fa, e), r(fb, e)]; }
+    return [r(fa, fa ? z(this.longueur(S[0]) - sg, A) : 1), r(fb, fb ? z(this.longueur(S.at(-1)) - sd, B) : 1)];
   }
 
   /** Raccourcit le chemin de a px au début et de b px à la fin, en le suivant : une courbe garde sa forme. */
@@ -48,24 +65,39 @@ export class Finition {
     return T;
   }
 
-  /** Le bout d'un chemin courbe, vu depuis sa pointe : { en(l, h) → pixel, tour(l) → angle balayé }. null si ce bout est droit. */
+  /** Depuis la pointe, distance au premier coude et, sur une courbe,
+      en(l, h) → pixel, tour(l) → angle balayé. Null sur une droite dégagée. */
   rail(q, fin, recul, L) {
     const G = q.g, n = G.length, P = [this.P(fin ? G[n - 1].p : q.p0)], C = [0], but = recul + L + 1;
-    const pose = p => { const a = P.at(-1), l = Math.hypot(p[0] - a[0], p[1] - a[1]); if (l < 0.05) return true; if (P.length > 1) { const b = P.at(-2); if (angle([a[0] - b[0], a[1] - b[1]], [p[0] - a[0], p[1] - a[1]]) > COIN) return false; } P.push(p); C.push(C.at(-1) + l); return C.at(-1) < but; };
+    let coude = Infinity;
+    const pose = p => {
+      const a = P.at(-1), l = Math.hypot(p[0] - a[0], p[1] - a[1]);
+      if (l < 1e-6) return true;
+      if (P.length > 1) {
+        const b = P.at(-2);
+        if (angle([a[0] - b[0], a[1] - b[1]], [p[0] - a[0], p[1] - a[1]]) > COIN) {
+          coude = C.at(-1);
+          return false;
+        }
+      }
+      P.push(p); C.push(C.at(-1) + l);
+      return C.at(-1) < but;
+    };
     for (let i = 0, ok = true; i < n && ok; i++) {
       const j = fin ? n - 1 - i : i, z = G[j], a = j ? G[j - 1].p : q.p0;
       if (z.c1) for (let t = 1; t <= 24 && ok; t++) ok = pose(this.P(bez(a, z.c1, z.c2, z.p, fin ? 1 - t / 24 : t / 24))); else ok = pose(this.P(fin ? a : z.p));
     }
-    if (P.length < 3) return null;
+    const droit = isFinite(coude) ? { coude } : null;
+    if (P.length < 3) return droit;
     const D = P.slice(1).map((p, i) => { const l = C[i + 1] - C[i]; return [(p[0] - P[i][0]) / l, (p[1] - P[i][1]) / l]; }), tour = l => { let t = 0; for (let i = 1; i < D.length && C[i] < recul + l; i++) t += angle(D[i - 1], D[i]); return t; };
-    if (tour(L) < 0.02) return null;
+    if (tour(L) < 0.02) return droit;
     const N = P.map((_, i) => { const a = D[Math.max(0, i - 1)], b = D[Math.min(D.length - 1, i)], x = i ? a[0] + b[0] : 3 * D[0][0] - D[1][0], y = i ? a[1] + b[1] : 3 * D[0][1] - D[1][1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; });
     const en = (l, h) => {
       const x = recul + l; let i = 0; while (i < D.length - 1 && C[i + 1] < x) i++;
       const t = Math.min(1, Math.max(0, (x - C[i]) / (C[i + 1] - C[i]))), e = x - C[i] - t * (C[i + 1] - C[i]), u = [N[i][0] + (N[i + 1][0] - N[i][0]) * t, N[i][1] + (N[i + 1][1] - N[i][1]) * t], m = Math.hypot(u[0], u[1]) || 1;
       return [P[i][0] + (P[i + 1][0] - P[i][0]) * t + (e * u[0] + h * u[1]) / m, P[i][1] + (P[i + 1][1] - P[i][1]) * t + (e * u[1] - h * u[0]) / m];
     };
-    return { en, tour };
+    return { en, tour, coude };
   }
 
   /** Une pointe en p, tournée vers u. `rail` : la courbe qu'elle épouse. */
@@ -78,7 +110,10 @@ export class Finition {
       if (f.t === 'B') continue;
       if (f.t === 'O') { const r = 3 * e, m = M(3, 0); this.ajoute('circle', { cx: f2(m[0]), cy: f2(m[1]), r: f2(r), fill: f.o ? 'none' : c, stroke: c, 'stroke-width': f2(w), opacity: q }); continue; }
       if (f.t === 'H') { const h = 5.6 * (f.cote || 1); this.ajoute('path', { d: `M${a(0, 0)}C${a(-5.6, 0)} ${a(-5.6, h)} ${a(0, h)}`, fill: 'none', stroke: c, 'stroke-width': f2(w), 'stroke-linecap': 'round', opacity: q }); continue; }
-      if (f.t === 'T') { this.ajoute('path', { d: `M${a(g + 5.2, 4.6)}C${a(g + 3.6, 1.7)} ${a(g + 1.7, 0.45)} ${a(g, 0)}C${a(g + 1.7, -0.45)} ${a(g + 3.6, -1.7)} ${a(g + 5.2, -4.6)}`, fill: 'none', stroke: c, 'stroke-width': f2(Math.max(w, 0.95)), 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: q }); continue; }
+      if (f.t === 'T') { // la pointe d'origine de TikZ, celle de la flèche de Computer Modern
+        const q1 = Math.min(1, f.e || 1), m = moduleTete(w) * (f.e || 1), b = 0.4 * w * q1, t = (l, h) => a2((rail ? rail.en : droit)(b + i * 3 * m + (f.inv ? 3.75 - l : l) * m, h * m));
+        this.ajoute('path', { d: `M${t(3.75, 4)}C${t(3.5, 2.5)} ${t(0.75, 0.5)} ${t(0, 0)}C${t(0.75, -0.5)} ${t(3.5, -2.5)} ${t(3.75, -4)}`, fill: 'none', stroke: c, 'stroke-width': f2(0.8 * w * q1), 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: q }); continue;
+      }
       let d = `M${a(g, 0)}`, ici = [0, 0];
       for (const s of CONTOURS[f.t] || CONTOURS.S) {
         const b = s.at(-1);
@@ -90,10 +125,18 @@ export class Finition {
     }
   }
   /** Pose une pointe au bout d'un sous-chemin ; renvoie la longueur de trait qu'elle remplace. */
-  pointeAuBout(q, fin, f, u, recul, w, c, op) {
-    let e = tailleTete(w) * (f.e || 1), r = f.t === 'B' ? null : this.rail(q, fin, recul, 11 * e + (((f.d || 1) - 1) * 7.5 * e));
-    if (r) { const t = r.tour(11 * e); if (t > VIRAGE) { const z = Math.max(0.6, VIRAGE / t); f = { ...f, e: (f.e || 1) * z }; } }
-    const p = this.P(fin ? q.g.at(-1).p : q.p0); this.tete([p[0] - u[0] * recul, p[1] - u[1] * recul], u, f, w, c, op, r);
+  pointeAuBout(q, fin, f, recul, w, c, op) {
+    const u = direction(q, fin);
+    if (!u) return 0;
+    const e = tailleTete(w) * (f.e || 1), r = f.t === 'B' ? null : this.rail(q, fin, recul, 11 * e + (((f.d || 1) - 1) * 7.5 * e));
+    if (r) {
+      const t = r.tour?.(11 * e) || 0;
+      // À l'angle d'une ligne brisée, les ailes doivent tenir sur le
+      // dernier tronçon et le fût doit atteindre le coude avant de tourner.
+      const z = Math.min((r.coude - recul) / (1.1 * encombre(f, w)), t > VIRAGE ? Math.max(0.6, VIRAGE / t) : 1);
+      if (z < 1) f = { ...f, e: (f.e || 1) * z };
+    }
+    const p = this.P(fin ? q.g.at(-1).p : q.p0); this.tete([p[0] - u[0] * recul, p[1] - u[1] * recul], u, f, w, c, op, r?.en ? r : null);
     return longueurTete(f, w);
   }
 

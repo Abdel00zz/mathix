@@ -5,7 +5,7 @@ import { possede, EPAISSEURS, TIRETS, POSITIONS, SUR, FORMES, MUETTES, TRACES, S
 import { Chemin } from './chemin.js';
 import { borne01 } from './animation.js';
 import { compile, porteUnite, ErreurTikz } from './expression.js';
-import { chemin, options, coupe, nu, groupe, coordonnee } from './lecture.js';
+import { chemin, options, coupe, nu, groupe, coordonnee, nomCle } from './lecture.js';
 
 export class Styles {
   /* ---------- longueurs ---------- */
@@ -27,7 +27,12 @@ export class Styles {
       const k = this.subst(k0, env);
       const m = /^(.*?)\/\.(style|append style|default|initial|style args|pic|style 2 args|code)$/.exec(k);
       if (!m) { this.ecrisVar(env, '/§defaut', ((env.lire('/§defaut') || '') + ',' + k + (x === true ? '' : `={${x}}`)).replace(/^,/, '')); continue; }
-      if (/^\/?(?:tikz\/)?pics\//.test(m[1]) && x !== true) { const p = options(x).find(z => z[0] === 'code'); if (p) this.ecrisVar(env, '/' + m[1].trim().replace(/^.*pics\//, '') + '§pic', p[1]); continue; }
+      if (/^\/?(?:tikz\/)?pics\//.test(m[1]) && x !== true) {
+        const n = '/' + m[1].trim().replace(/^.*pics\//, '') + '§pic', p = m[2] !== 'default' && options(x).find(z => z[0] === 'code');
+        if (m[2] === 'default') this.ecrisVar(env, n + '§d', x); else if (p) this.ecrisVar(env, n, p[1]);
+        continue;
+      }
+      if (m[2] === 'initial') { this.ecrisVar(env, nomCle(m[1]), x === true ? '' : this.reduit(x, env)); continue; }
       const nom = '/' + m[1].trim().replace(/^\/?(tikz|pgfplots|pgf)\//, '');
       if (m[2] === 'append style') this.ecrisVar(env, nom, ((env.lire(nom) || '') + ',' + x).replace(/^,/, ''));
       else if (m[2] === 'default') this.ecrisVar(env, nom + '§d', x);
@@ -49,7 +54,10 @@ export class Styles {
   pose_(brut, r, env, noeud, prof) {
     if (!brut) return;
     if (prof > 12) throw new ErreurTikz('Styles imbriqués sans fin.');
-    for (const [k, x] of options(brut)) {
+    let dossier = '';
+    for (let [k, x] of options(brut)) {
+      if (k.endsWith('/.cd')) { dossier = k.slice(0, -3).replace(/^\/?tikz\//, ''); continue; }
+      if (dossier || k.includes('/')) { const c = nomCle(dossier + k); if (env.lire(c) !== undefined) { this.ecrisVar(env, c, x === true ? '' : this.reduit(x, env)); continue; } if (dossier) k = dossier + k; }
       if (k.includes('\\')) { const t = this.subst(k, env); if (t !== k) { this.pose_(x === true ? t : `${t}={${x}}`, r, env, noeud, prof + 1); continue; } }
       this.option(k, x, r, env, noeud, prof);
     }
@@ -60,6 +68,7 @@ export class Styles {
     const st = env.lire('/' + k);
     if (st !== undefined) { const v = x === true ? env.lire('/' + k + '§d') || '' : x; this.pose_(st.includes('#') ? st.replace(/#1/g, v) : st, r, env, noeud, prof + 1); return; }
     if (x === true) {
+      if (k === 'on background layer') { s.calque = 'background'; return; }
       if (possede(EPAISSEURS, k)) { s.ep = EPAISSEURS[k]; return; }
       if (possede(TIRETS, k)) { s.tir = TIRETS[k]; return; }
       if (possede(SUR, k)) { n.t = SUR[k]; return; }
@@ -73,7 +82,7 @@ export class Styles {
     if (FORMES.has(k) && x === true) { n.forme = k; return; }
     switch (k) {
       case 'color': { const c = this.couleur(x, env); if (c) this.option(this.subst(x, env), true, r, env, noeud, prof); else this.ignores.add(`color=${x}`); return; }
-      case 'draw': s.trait = x === true ? s.col : x === 'none' ? 'none' : this.couleur(x, env) || (this.ignores.add(`draw=${x}`), s.col); return;
+      case 'draw': s.trait = x === true || x === '' ? s.col : x === 'none' ? 'none' : this.couleur(x, env) || (this.ignores.add(`draw=${x}`), s.col); return;
       case 'fill': if (x === 'concept color') { s.fond = r.cc || s.col; return; } s.fond = x === true || x === '.' ? s.col : x === 'none' ? null : this.couleur(x, env) || (this.ignores.add(`fill=${x}`), s.col); if (x === 'none') { s.motif = null; s.g2 = null; } return;
       case 'text': s.txt = this.couleur(x, env); return;
       case 'opacity': s.op = V(); return;
@@ -167,6 +176,11 @@ export class Styles {
         if (t[0] === '(') { const q = coupe(t.slice(1, -1), ','); r[k] = [this.lon(nu(q[0]), env), this.lon(nu(q[1]), env)]; } else { const v = this.lon(t, env); r[k] = k === 'x' ? [v, 0] : k === 'y' ? [0, v] : [v, v]; }
         return;
       }
+      // Rotation directe autour d'un axe de l'espace, l'origine restant en place.
+      case 'rotate around x': case 'rotate around y': case 'rotate around z': {
+        const a = V() * Math.PI / 180, c = Math.cos(a), i = Math.sin(a), [u, v] = { x: ['y', 'z'], y: ['z', 'x'], z: ['x', 'y'] }[k.at(-1)], p = r[u], q = r[v], t = Array.from(p, (_, j) => j);
+        r[u] = t.map(j => c * p[j] + i * q[j]); r[v] = t.map(j => c * q[j] - i * p[j]); return;
+      }
       case '3d view': { const q = x === true ? [-30, 15] : (x[0] === '{' ? [nu(x.slice(0, groupe(x, 0) + 1)), nu(x.slice(groupe(x, 0) + 1))] : x.split(/\}\s*\{/).map(z => z.replace(/[{}]/g, ''))).map(z => this.num(z, env)); vue3d(r, q[0], q[1]); return; }
       case 'isometric view': vue3d(r, -45, 35.26); return;
       /* nœuds */
@@ -246,7 +260,7 @@ export class Styles {
         if (TRACES.has(k)) { n[k] = x; return; }
         let m = /^canvas is ([xyz])([xyz]) plane at ([xyz])$/.exec(k);
         if (m) { const v = V(), a = r[m[1]], b = r[m[2]], c = r[m[3]]; r.m = comp(r.m, [a[0], a[1], b[0], b[1], c[0] * v, c[1] * v]); r.x = [1, 0]; r.y = [0, 1]; return; }
-        if (/\/\.(style|append style|default|pic|style args)$/.test(k)) { this.definis(`${k}={${x === true ? '' : x}}`, env); return; }
+        if (/\/\.(style|append style|default|initial|pic|style args)$/.test(k)) { this.definis(`${k}={${x === true ? '' : x}}`, env); return; }
         if (!MUETTES.has(k) && !/^every /.test(k)) this.ignores.add(k);
       }
     }

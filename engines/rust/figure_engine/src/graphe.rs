@@ -1,82 +1,7 @@
 //! Évalue y = f(x), projette et ajuste ses Bézier en un appel. Le trajet
 //! rapide ne s'applique qu'aux courbes assez échantillonnées. Une réponse
 //! vide rend la main au tracé adaptatif, notamment au voisinage des pôles.
-use crate::{courbes, geo::P};
-
-const PILE: usize = 32;
-const DEG: f64 = std::f64::consts::PI / 180.0;
-
-// Même codage que src/graphe.js. Aucun branchement ni appel utilisateur.
-enum Op {
-    Nombre(f64),
-    Variable,
-    Binaire(u8),
-    Unaire(u8),
-}
-
-fn lire(code: &[f64]) -> Option<Vec<Op>> {
-    if code.len() > 128 { return None; }
-    let mut ops = Vec::with_capacity(code.len());
-    let mut hauteur = 0;
-    let mut tokens = code.iter();
-    while let Some(&t) = tokens.next() {
-        if t.fract() != 0. || t < 0. { return None; }
-        let op = match t as u8 {
-            0 => { hauteur += 1; Op::Nombre(*tokens.next()?) }
-            1 => { hauteur += 1; Op::Variable }
-            n @ 2..=6 if hauteur >= 2 => { hauteur -= 1; Op::Binaire(n) }
-            n @ 7..=19 if hauteur >= 1 => Op::Unaire(n),
-            _ => return None,
-        };
-        if hauteur > PILE { return None; }
-        ops.push(op);
-    }
-    (hauteur == 1).then_some(ops)
-}
-
-fn calcul(ops: &[Op], x: f64, p: &mut [f64; PILE]) -> Option<f64> {
-    let mut i = 0;
-    for op in ops {
-        match *op {
-            Op::Nombre(v) => { p[i] = v; i += 1; }
-            Op::Variable => { p[i] = x; i += 1; }
-            Op::Binaire(n) => {
-                i -= 1;
-                let (a, b) = (p[i-1], p[i]);
-                p[i-1] = match n {
-                    2 => a+b,
-                    3 => a-b,
-                    4 => a*b,
-                    5 => a/b,
-                    6 => a.powf(b),
-                    _ => return None,
-                };
-            }
-            Op::Unaire(n) => {
-                let a = p[i-1];
-                let net = |y: f64| if y.abs() < 1e-15 { 0. } else { y };
-                p[i-1] = match n {
-                    7 => -a,
-                    8 => a.abs(),
-                    9 => a.sqrt(),
-                    10 => a.exp(),
-                    11 => a.ln(),
-                    12 => a.sin(),
-                    13 => a.cos(),
-                    14 => a.tan(),
-                    15 => net((a*DEG).sin()),
-                    16 => net((a*DEG).cos()),
-                    17 => (a*DEG).tan(),
-                    18 => a/DEG,
-                    19 => a*DEG,
-                    _ => return None,
-                };
-            }
-        }
-        if !p[i-1].is_finite() { return None; }
-    }
-    Some(p[0])
-}
+use crate::{courbes, geo::P, programme::{PILE, calcule, lire}};
 
 // Mêmes seuils qu'echantillons.js, en pixels à l'échelle de travail 1,5.
 // On compare les carrés afin de ne pas calculer deux racines par point.
@@ -97,13 +22,13 @@ pub fn trace(q: &[f64]) -> Option<Vec<f64>> {
         || !(20.0..=4000.0).contains(&n) || n.fract() != 0.0 || k <= 0. || a == b {
         return None;
     }
-    let ops = lire(code)?;
+    let ops = lire(code, 1)?;
     let mut points = Vec::with_capacity(n as usize);
     let mut pile = [0.; PILE];
     for i in 0..n as usize {
         let x = a + (b-a) * i as f64 / (n-1.);
         let x = if x.abs() < 1e-12 { 0. } else { x };
-        let y = calcul(&ops, x, &mut pile)?;
+        let y = calcule(&ops, &[x], &mut pile)?;
         let h = yx*x + yy*y + ty;
         let p = [(xx*x + xy*y + tx)*k, h*k];
         if h.abs() >= 1e5 || !p.iter().all(|v| v.abs() <= 1e9) || a_affiner(&points, p) {

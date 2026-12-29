@@ -11,7 +11,7 @@ export function definisElement(nom = 'mathix-tikz') {
         if (this.figure || !this.isConnected) return;
         const s = this.querySelector('script[type="text/tikz"],template'); this._c = this._c ?? this.getAttribute('code') ?? (s ? (s.content || s).textContent : this.textContent);
         this.textContent = ''; this.style.display = 'block';
-        this.figure = new Figure(this, { code: this._c, theme: this.getAttribute('theme') || 'auto', hauteurMax: +this.getAttribute('hauteur') || 460, commandes: this.getAttribute('commandes') !== 'non' });
+        this.figure = new Figure(this, { code: this._c, fixe: this.hasAttribute('fixe'), theme: this.getAttribute('theme') || 'auto', hauteurMax: +this.getAttribute('hauteur') || 460, commandes: this.getAttribute('commandes') !== 'non' });
         for (const t of ['change', 'mission', 'fin', 'erreur']) this.figure.sur(t, x => this.dispatchEvent(new CustomEvent('tikz-' + t, { detail: x, bubbles: true })));
       });
     }

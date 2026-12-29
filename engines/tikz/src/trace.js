@@ -1,13 +1,34 @@
 /* Du chemin à l'image : traits, fonds, pointes, décorations, marques.
    Méthodes de l'interprète (voir interprete.js), `this` est l'interprète. */
 import { ap, comp, rot, tr, mel, dist, bez, f2, a2, unionBoite, metre } from './geometrie.js';
-import { lisse01, tailleTete, longueurTete, hache } from './etat.js';
+import { lisse01, tailleTete, longueurTete, hache, TIRETS } from './etat.js';
 import { allerRetour, borne01, metamorphose, portion } from './animation.js';
 import { compile, porteUnite, DEG } from './expression.js';
 import { programme, nu } from './lecture.js';
 
 /* Tous les côtés sont horizontaux ou verticaux. */
-const carre = S => S.every(q => q.g.every((z, i) => { const p = i ? q.g[i - 1].p : q.p0; return !z.c1 && (Math.abs(p[0] - z.p[0]) < 1e-6 || Math.abs(p[1] - z.p[1]) < 1e-6); }));
+const orthogonal = (p, q) => Math.abs(p[0] - q[0]) < 1e-6 || Math.abs(p[1] - q[1]) < 1e-6;
+// SVG referme implicitement un fond. La diagonale qui en résulte exige le lissage.
+const carre = (S, fond = false) => S.every(q => (!(fond || q.ferme) || orthogonal(q.p0, q.g.at(-1).p)) &&
+  q.g.every((z, i) => !z.c1 && orthogonal(i ? q.g[i - 1].p : q.p0, z.p)));
+
+const pointilles = new Set([TIRETS.dotted, TIRETS['densely dotted'], TIRETS['loosely dotted']]);
+const mixte = t => t === TIRETS.dashdotted || t === TIRETS['dash dot'] || t === TIRETS['dash dot dot'];
+
+// Les extrema d'une coordonnée d'une cubique sont les racines de sa
+// dérivée. Les tronçons à contrôles monotones n'en ont pas à l'intérieur.
+function extrema(p, q, r, s, visite) {
+  for (let i = 0; i < 2; i++) {
+    const c = q[i] - p[i], m = r[i] - q[i], n = s[i] - r[i];
+    if ((c >= 0 && m >= 0 && n >= 0) || (c <= 0 && m <= 0 && n <= 0)) continue;
+    const a = c - 2 * m + n, b = m - c, delta = b * b - a * c;
+    if (delta <= 0) continue;
+    const u = -b - (b < 0 ? -1 : 1) * Math.sqrt(delta);
+    const t = c / u, v = a ? u / a : 0;
+    if (t > 0 && t < 1) visite(bez(p, q, r, s, t));
+    if (v > 0 && v < 1) visite(bez(p, q, r, s, v));
+  }
+}
 
 export class Trace {
   /* ---------- tracé ---------- */
@@ -17,7 +38,7 @@ export class Trace {
   etendChemin(S, ep) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     const v = p => { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; };
-    for (const q of S) { v(q.p0); let a = q.p0; for (const z of q.g) { if (z.c1) for (const t of [0.25, 0.5, 0.75]) v(bez(a, z.c1, z.c2, z.p, t)); v(z.p); a = z.p; } }
+    for (const q of S) { v(q.p0); let a = q.p0; for (const z of q.g) { if (z.c1) extrema(a, z.c1, z.c2, z.p, v); v(z.p); a = z.p; } }
     const k = this.k, m = ep / 2;
     this.etend(x0 * k - m, -y1 * k - m, x1 * k + m, -y0 * k + m);
   }
@@ -52,6 +73,26 @@ export class Trace {
   /** Motif des tirets. Pour un tracé immobile, `S` : un tiret plein à chaque bout et à chaque coin, un tour fermé sans reprise. */
   tirets(s, S = null) {
     if (!s.tir) return null;
+    if (pointilles.has(s.tir) || mixte(s.tir)) {
+      // Les deux demi-disques d'un trait rond consomment une épaisseur
+      // dans chaque blanc. Préserver le blanc même pour « densely dotted ».
+      const simple = pointilles.has(s.tir), diametre = this.epais(s) * (simple ? 1.5 : 1);
+      const espace = s.tir[1] * this.px, min = diametre + 0.75;
+      let blanc = Math.max(espace, min, diametre + espace * 0.48);
+      const point = 0.04, tiret = simple ? 0 : s.tir[0] * this.px, intervalles = s.tir.length / 2, points = simple ? 1 : intervalles - 1; // « dash dot dot » : deux points après le tiret
+      if (S?.length === 1 && !s.rc) {
+        const L = this.aplatit(S)[0];
+        let l = 0;
+        for (let i = 1; i < L.length; i++) l += dist(L[i - 1], L[i]) * this.k;
+        const ferme = S[0].ferme || dist(L[0], L.at(-1)) * this.k < 0.5;
+        const reste = ferme ? l : l - (simple ? point : tiret);
+        const nb = gap => reste / (points * point + tiret + intervalles * gap);
+        const n = Math.min(Math.round(nb(blanc)), Math.floor(nb(min)));
+        if (n > 0) blanc = (reste / n - points * point - tiret) / intervalles;
+      }
+      const g = +blanc.toFixed(5);
+      return simple ? `${point} ${g}` : `${+tiret.toFixed(5)} ${g}${` ${point} ${g}`.repeat(points)}`;
+    }
     const T = s.tir.map(v => Math.max(v, 0.05) * this.px), ecris = V => V.map(v => (v < 0.12 ? f2(v) : +v.toFixed(3))).join(' ');
     if (!S || S.length !== 1 || T.length !== 2) return ecris(T);
     const [d, g] = T, P = d + g, q = S[0], L = this.aplatit(S)[0], long = (a, b) => dist(a, b) * this.k;
@@ -156,40 +197,46 @@ export class Trace {
     if (n.cadre) { const b = this.sortie.b; this.sortie.b = null; this.etendChemin(S, 0); this.sortie.cadre = this.sortie.b; this.sortie.b = unionBoite(b, this.sortie.cadre); }
     if (n.deco && n.decorer && n.deco.type) S = this.decore(S, n.deco, e, trait);
     if (!S.length) return;
-    this.etendChemin(S, trait ? w : 0);
+    const rond = s.tir?.[0] === 0, epaisseur = rond ? w * 1.5 : w;
+    this.etendChemin(S, trait ? (s.dbl ? 2 * w + s.dbl.d * this.px : epaisseur) : 0);
     let surface;
     if (plein && plein !== 'none') {
       if (s.motif && s.fond) this.ajoute('path', { d: this.d(S, s), fill: s.fond, 'fill-opacity': s.of ?? s.op });
-      surface = this.ajoute('path', { d: this.d(S, s), fill: plein, 'fill-opacity': s.of ?? s.op, 'fill-rule': s.er ? 'evenodd' : null, 'shape-rendering': !s.rc && !s.enRoute && S.length < 40 && carre(S) && this.immobile(S) ? 'crispEdges' : null }); /* une barre, une bande : des bords nets */
+      surface = this.ajoute('path', { d: this.d(S, s), fill: plein, 'fill-opacity': s.of ?? s.op, 'fill-rule': s.er ? 'evenodd' : null, 'shape-rendering': !s.rc && !s.enRoute && S.length < 40 && carre(S, true) && this.immobile(S) ? 'crispEdges' : null }); /* une barre, une bande : des bords nets */
       if (!trait && !s.motif && !s.g2 && S.every(q => q.pastille) && plein !== this.pal.couleur('white')) {
         surface.a.class = 'mt-pastille';
         surface.a['stroke-opacity'] = s.of ?? s.op;
       }
     }
     if (trait) {
-      const op = s.od ?? s.op, der = S[S.length - 1], pr = S[0];
+      const op = s.od ?? s.op, der = S[S.length - 1];
       if (der.plume && !s.tir && !s.dbl) { this.plume(S, w, trait, op); return; }
       let C = S;
       const fixe = !s.enRoute && this.immobile(S), tetes = [];
       if (!der.ferme && (s.fl || s.sg || s.sd)) {
-        const G = der.g[der.g.length - 1], F = pr.g[0];
-        const u = (a, b) => { const A = this.P(a), B = this.P(b), L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; return [(B[0] - A[0]) / L, (B[1] - A[1]) / L]; };
-        const avant = G.c2 && dist(G.c2, G.p) > 1e-6 ? G.c2 : G.c1 && dist(G.c1, G.p) > 1e-6 ? G.c1 : der.g.length > 1 ? der.g[der.g.length - 2].p : der.p0;
-        const apres = F.c1 && dist(F.c1, pr.p0) > 1e-6 ? F.c1 : F.c2 && dist(F.c2, pr.p0) > 1e-6 ? F.c2 : F.p;
-        const [fa, fb] = s.fl ? this.ajustePointes(S, s.fl, w, s) : []; let g = s.sg, d = s.sd;
-        const au = (q, fin, f, dir, r) => { const p = this.sortie.g; this.sortie.g = tetes; try { return this.pointeAuBout(q, fin, f, dir, r, w, trait, op); } finally { this.sortie.g = p; } };
-        if (fb) d += au(der, true, fb, u(avant, G.p), s.sd);
-        if (fa) g += au(pr, false, fa, u(apres, pr.p0), s.sg);
-        C = this.coupeBouts(S, g, d);
+        // Appliquer shorten sur le chemin avant de déterminer la tangente
+        // de la pointe : le retrait peut franchir un coude.
+        C = this.coupeBouts(S, Math.max(0, s.sg), Math.max(0, s.sd));
+        if (s.fl) {
+          let g = Math.min(0, s.sg), d = Math.min(0, s.sd);
+          const [fa, fb] = this.ajustePointes(C, s.fl, w, g, d);
+          const p = this.sortie.g; this.sortie.g = tetes;
+          try {
+            if (fb) d += this.pointeAuBout(C.at(-1), true, fb, d, w, trait, op);
+            if (fa) g += this.pointeAuBout(C[0], false, fa, g, w, trait, op);
+          } finally { this.sortie.g = p; }
+          C = this.coupeBouts(C, g, d);
+        }
       }
-      const rond = s.tir && s.tir[0] === 0, courbe = S.some(q => q.g.length > 6 || q.g.some(z => z.c1));
+      const courbe = S.some(q => q.g.length > 6 || q.g.some(z => z.c1));
       // Seuls les filets orthogonaux immobiles gagnent à être calés au pixel.
-      const droit = fixe && !courbe && !s.tir && !s.cap && w >= 0.9 && w <= 1.1 && carre(S);
+      const droit = fixe && !courbe && !s.tir && !s.cap && !s.dbl && w >= 0.9 && w <= 1.1 && carre(S);
       const arrondi = (courbe || S.length === 1 && der.g.length === 1) && !s.tir && !s.fl && !der.ferme;
       // Un fond et un contour de même géométrie utilisent un seul chemin SVG.
       // Deux opacités indépendantes conservent la composition au bord de la forme.
       const d = surface && C === S ? surface.a.d : this.d(C, s);
-      const a = { d, fill: 'none', stroke: trait, 'stroke-width': f2(rond ? w * 1.5 : w), 'stroke-dasharray': this.tirets(s, fixe ? C : null), 'stroke-linecap': rond ? 'round' : s.cap || (arrondi ? 'round' : s.cap), 'stroke-linejoin': s.join || (s.rc || courbe ? 'round' : 'miter'), 'shape-rendering': droit && !s.rc ? 'crispEdges' : null, opacity: op < 1 ? op : null };
+      const cap = s.cap || (rond || mixte(s.tir) || arrondi ? 'round' : null);
+      const a = { d, fill: 'none', stroke: trait, 'stroke-width': f2(epaisseur), 'stroke-dasharray': this.tirets(s, fixe ? C : null), 'stroke-linecap': cap, 'stroke-linejoin': s.join || (s.rc || courbe ? 'round' : 'miter'), 'shape-rendering': droit && !s.rc ? 'crispEdges' : null, opacity: op < 1 ? op : null };
       if (s.dbl) {
         const marge = s.dbl.d * this.px;
         this.ajoute('path', { ...a, 'stroke-width': f2(2 * w + marge) });

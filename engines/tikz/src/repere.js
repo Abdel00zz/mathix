@@ -227,6 +227,9 @@ function dessineLegende(it, ax, env) {
   const x = ext ? W + m : /west/.test(pos) ? m : /east/.test(pos) ? W - w - m : (W - w) / 2, y = /north/.test(pos) ? H - m : /south/.test(pos) ? h + m : (H + h) / 2, P = (a, b) => ap(ax.base.m, [(x + a) / k, (y - b) / k]);
   const bord = it.applique('fill=white,draw=gray!60,line width=.4pt' + (ax.O['legend style'] && ax.O['legend style'] !== true ? ',' + ax.O['legend style'].replace(/at=\{[^}]*\},?/, '') : ''), { ...ax.base, s: { ...ax.base.s } }, env);
   it.trace([{ p0: P(0, 0), g: [P(w, 0), P(w, h), P(0, h), P(0, 0)].map(p => ({ p })), ferme: 1 }], bord, 'path');
+  // Le cadre blanc couvre les graduations qu'il rencontre, comme à l'impression.
+  const [g, d] = [P(0, 0), P(w, h)].map(p => [p[0] * k, -p[1] * k]), dans = (v, a, b) => v > Math.min(a, b) && v < Math.max(a, b);
+  it.sortie.et.forEach(l => { if (dans(l.x, g[0], d[0]) && dans(l.y, g[1], d[1])) l.op = 0; });
   T.forEach((t, i) => { const f = F[i]; const yl = 3 * u + hl * (i + 0.5); if (f) { if (f.s.fond) it.trace([{ p0: P(6 * u, yl - 3 * u), g: [P(6 * u + lg * 0.7, yl - 3 * u), P(6 * u + lg * 0.7, yl + 3 * u), P(6 * u, yl + 3 * u)].map(p => ({ p })), ferme: 1 }], { ...f, n: {} }, 'path'); else it.trace([{ p0: P(6 * u, yl), g: [{ p: P(6 * u + lg, yl) }] }], { ...f, n: {}, s: { ...f.s, fl: null, fond: null } }, 'path'); }
-    it.noeud({ tx: t, p: P(lg + 9 * u, yl), f: it.etatNoeud(ax.base, 'anchor=west,inner sep=0pt,font=\\small', env) }, env); });
+    it.noeud({ fixe: true, tx: t, p: P(lg + 9 * u, yl), f: it.etatNoeud(ax.base, 'anchor=west,inner sep=0pt,font=\\small', env) }, env); });
 }

@@ -9,7 +9,11 @@ const moteur = () => new Interprete({ palette: palette('clair'), police: 16,
   mesure: (_, fmt) => ({ w: fmt.taille * 0.6, h: fmt.taille }) });
 const rend = (code, variables = {}, k = 40, m = moteur()) => m.rend(code, { k, variables, points: {} });
 const plat = n => n.t === 'g' ? n.e.flatMap(plat) : [n];
-const pointes = s => s.svg.flatMap(plat).filter(n => n.a.fill && n.a.fill !== 'none' && n.a['fill-opacity'] == null);
+// La pointe « -> » est un trait arrondi en deux courbes, les autres sont pleines.
+const ouverte = a => a.fill === 'none' && a['stroke-linejoin'] === 'round' && /^M[^C]+C[^C]+C[^CZ]+$/.test(a.d);
+const pointes = s => s.svg.flatMap(plat).filter(n => ouverte(n.a) || (n.a.fill && n.a.fill !== 'none' && n.a['fill-opacity'] == null));
+/** Le sommet d'une pointe ouverte, au bout de sa première courbe, et la demi-épaisseur de son trait. */
+const sommet = a => [...a.d.split('C')[1].trim().split(/[ ,]+/).slice(-2).map(Number), a['stroke-width'] / 2];
 const proche = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, a + ' ≠ ' + b);
 
 test('u et v sont agrandis de 10 % dès la mesure, y compris sur un trait et en petit corps', () => {
@@ -29,7 +33,7 @@ test('u et v sont agrandis de 10 % dès la mesure, y compris sur un trait et en 
 
 test('les ailes restent symétriques et les pointes suivent le tracé sans dépasser', () => {
   const [p] = pointes(rend(R`\draw[->,trace=.2] (0,0) -- (3,0);`));
-  assert.match(p.a.d, /^M24 0L.*C.*Z$/);
+  { const [x, y, e] = sommet(p.a); assert.ok(Math.abs(x + e - 24) < .02); proche(y, 0); }
   const ys = p.a.d.match(/-?[\d.]+/g).map(Number).filter((_, i) => i % 2);
   proche(Math.min(...ys), -Math.max(...ys));
   const [stealth] = pointes(rend(R`\draw[-Stealth] (0,0) -- (3,0);`));
@@ -37,8 +41,9 @@ test('les ailes restent symétriques et les pointes suivent le tracé sans dépa
   for (const L of [0.01, 0.1, 1]) {
     const [fin, debut] = pointes(rend(R`\draw[<->,ultra thick] (0,0) -- (\L,0);`, { L }));
     const xs = p => p.a.d.match(/-?[\d.]+/g).map(Number).filter((_, i) => !(i % 2));
-    proche(xs(fin)[0], L * 40); proche(xs(debut)[0], 0);
-    assert.ok(Math.max(...xs(debut)) < Math.min(...xs(fin)));
+    const [x1, , e1] = sommet(fin.a), [x0, , e0] = sommet(debut.a);
+    assert.ok(Math.abs(x1 + e1 - L * 40) < .02 && Math.abs(x0 - e0) < .02);
+    assert.ok(Math.max(...xs(debut)) <= Math.min(...xs(fin)));
   }
 });
 
@@ -53,12 +58,12 @@ test('la projection parallèle garde son côté et sa longueur signée avant et 
     const fleches = pointes(s);
     if (x === 0) assert.equal(fleches.length, 0);
     else {
-      const [X, Y] = fleches[0].a.d.match(/-?[\d.]+/g).map(Number);
-      proche(X, x * k); proche(Y, .35 * k);
+      const [X, Y, e] = sommet(fleches[0].a);
+      assert.ok(Math.abs(X + Math.sign(x) * e - x * k) < .02); proche(Y, .35 * k);
     }
   }
   assert.equal(pointes(rend(code, { u: 1, x: 2 })).length, 0);
-  assert.match(pointes(rend(code, { u: 1.5, x: 2 }))[0].a.d, /^M40 14/);
+  { const [X, Y, e] = sommet(pointes(rend(code, { u: 1.5, x: 2 }))[0].a); assert.ok(Math.abs(X + e - 40) < .02); proche(Y, 14); }
 });
 
 test('sur une droite oblique, les deux rappels de la mesure sont orthogonaux et l’export reste du TikZ', () => {

@@ -1,17 +1,16 @@
-%! vue -2.55:5.56 -2.73:4.22
-%! description {À l’abscisse deux, une parabole atteint la hauteur deux. L’extrémité ouverte d’une droite passe d’une position trop basse à une position trop haute, puis rejoint le point plein.}
-%! camera ({1.505+.115*\z},{.745+.18*\z}) {1+.03*\z}
-% etape {Le point bleu fixe $f(2)$. À quelle hauteur doit arriver le morceau orange ?} : a=2.5 | p=1 .9s
-% etape {La droite part trop bas. Si on augmente $a$, son extrémité monte.} : a=3.2 1.55s
-% etape {Elle dépasse maintenant le point bleu. Quelle égalité permet de choisir $a$ ?} : a=5.25 2s
-% bilan {Pour obtenir le raccord, la limite à droite doit rejoindre la hauteur du point plein.} : a=4 1.8s | z=1 .8s
-\draw[gray,->] (-2.18,0) -- (5.04,0);
-\draw[gray,->] (0,-2.37) -- (0,3.65);
-\draw[gray!66,dashed] (2,0) -- (2,3.49);
-\draw[teal,dashed,trace=\p] (0,2) -- (4.52,2);
-\draw[blue,line width=1.38pt] plot[domain=-1.97:2,samples=77] (\x,{\x*\x-2});
-\draw[orange,line width=1.38pt] (2,{\a-2}) -- (4.47,{\a-4.47});
-\filldraw[fill=white,draw=orange,thick] (2,{\a-2}) circle (3.1pt);
-\fill[blue] (2,2) circle (3pt);
-\node[below] at (2,-.08) {$2$};
-\node[left] at (-.1,2) {$2$};
+%! vue -2.6:5.7 -2.45:4.35
+%! etiquettes fixes
+%! description {Une parabole s’arrête en un point plein à l’abscisse deux. Trois droites parallèles partent à droite : une trop basse, une trop haute, et celle qui rejoint le point plein.}
+\draw[->,darkgray] (-2.35,0) -- (5.45,0) node[below] {$x$};
+\draw[->,darkgray] (0,-2.3) -- (0,4.15) node[left] {$y$};
+\draw[gray,densely dashed] (0,2) -- (2,2) (2,0) -- (2,3.4);
+\draw[gray,thick] (2,.7) -- (3.7,-1) (2,3.4) -- (3.7,1.7);
+\draw[orange,very thick] (2,2) -- (3.7,.3);
+\draw[blue,very thick] plot[domain=-2.4:2,samples=80] (\x,{\x*\x-2});
+\foreach \y in {.7,3.4} \filldraw[draw=gray,fill=white,thick] (2,\y) circle (2.5pt);
+\fill[blue] (2,2) circle (2.6pt);
+\node[below] at (2,0) {$2$};
+\node[left] at (0,2) {$f(2)$};
+\node[gray,right] at (3.7,1.7) {trop haut};
+\node[orange,right] at (3.7,.42) {raccordé};
+\node[gray,right] at (3.7,-1) {trop bas};

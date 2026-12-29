@@ -34,7 +34,7 @@ export function camera(figure, cible, ms = 800) {
     if (p.elevation !== undefined) figure.V[r.el] = p.elevation;
     figure.cadrage = u === 1 && cible == null ? null : p;
   };
-  if (calme() || ms <= 0) {
+  if (figure.o?.fixe || calme() || ms <= 0) {
     cadrer(1);
     figure.dessine();
     figure.emet('change', figure.variables);

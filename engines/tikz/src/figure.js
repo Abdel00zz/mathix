@@ -12,7 +12,7 @@ import { vueCamera, camera, projette } from './figure/camera.js';
 import { anime, lance, suspend, reprend, arrete } from './figure/lecture.js';
 /* Figure interactive : relie le code TikZ, les réglages, les points mobiles et le temps. */
 import { compile, FONCTIONS, ErreurTikz } from './expression.js';
-import { palette, NOMS_COULEURS } from './couleurs.js';
+import { palette, NOMS_COULEURS, NATIVES } from './couleurs.js';
 import { Interprete } from './interprete.js';
 import { Rendu } from './rendu.js';
 import { directives } from './directives.js';
@@ -25,8 +25,9 @@ export class Figure {
   constructor(hote, o = {}) {
     if (typeof o === 'string') o = { code: o };
     this.o = { police: 14, hauteurMax: 460, theme: 'auto', commandes: true, pauseHorsEcran: true, ...o };
+    if (o.fixe) Object.assign(this.o, { commandes: false, gpu: false, pauseHorsEcran: false });
     this.hote = hote; this.ecouteurs = new Map(); this.V = Object.create(null); this.P = {}; this.prefixe = 'mt' + ++compteur;
-    this.racine = h('div', 'mt', hote); this.r = new Rendu(this.racine, o.description); this.r.acceleration = o.gpu;
+    this.racine = h('div', o.fixe ? 'mt mt-fixe' : 'mt', hote); this.r = new Rendu(this.racine, o.description); this.r.acceleration = this.o.gpu;
     this.message = h('p', 'mt-erreur', this.racine); this.message.hidden = true; this.message.setAttribute('role', 'alert');
     this.lignes = h('div', 'mt-affichage', this.racine); this.commandes = h('div', 'mt-commandes', this.racine); this.barre = h('div', 'mt-barre', this.racine); this.buts = h('ul', 'mt-missions', this.racine);
     this.it = new Interprete({ palette: palette('clair'), mesure: this.r.mesure, police: this.o.police, prefixe: this.prefixe });
@@ -45,7 +46,7 @@ export class Figure {
     this.code = code; clearTimeout(this.finGeste); this.geste = false; this.pause(true); this.arrete();
     annule(this); this.aRedessiner = this.enRetard = false;
     try {
-      this.D = directives(code);
+      this.D = directives(code); this.lisTheme();
       this.base = null;
       this.decalages = new Map(); this.instantPose = null;
       this.objectif = this.D.camera ? objectif(this.D.camera) : null;
@@ -71,7 +72,7 @@ export class Figure {
       this.boite = null;
     } catch (e) { return this.erreur(e); }
     this.taille(true);
-    if (this.D.depart && !calme()) this.joue();
+    if (!this.o.fixe && this.D.depart && !calme()) this.joue();
     return this;
   }
 
@@ -153,6 +154,7 @@ export class Figure {
     for (const n of NOMS_COULEURS) { const v = st.getPropertyValue('--mt-' + n).trim(); if (v && !remplace[n]) remplace[n] = v; }
     const enc = st.getPropertyValue('--mt-encre').trim(), pap = st.getPropertyValue('--mt-papier').trim(); if (enc && !remplace.black) remplace.black = enc;
     if (!remplace.white) { let f = pap; for (let e = this.hote; !f && e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (lumi(c) !== null) f = c; } if (f) remplace.white = f; }
+    if (th === 'clair' && this.D?.couleurs === 'natives') Object.assign(remplace, NATIVES, remplace.white ? { white: remplace.white } : {});
     const p = palette(th, remplace); if (this.pal && this.pal.signature === p.signature) return false;
     this.pal = p; this.it.pal = p; this.it.oublie(); this.racine.dataset.theme = th; this.racine.style.setProperty('--mt-accent', p.couleur('blue')); this.racine.style.setProperty('--mt-lisere', p.couleur('white')); return true;
   }
@@ -164,7 +166,7 @@ export class Figure {
 
   /* ---------- temps ---------- */
   joue() {
-    if (!this.sim || this.enMarche || this.fige_ || this.mort) return this;
+    if (!this.sim || this.o.fixe || this.enMarche || this.fige_ || this.mort) return this;
     if (this.sim.finie) this.recommence();
     this.enMarche = true;
     this.mouvement();
