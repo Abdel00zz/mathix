@@ -107,3 +107,44 @@ test('une commande mal écrite : la bonne est proposée', () => {
 test('le signe @ sépare \\xymatrix de ses écarts', () => {
   assert.deepEqual(mots(r`\xymatrix@C=1.6em@R=1.6em{ A \ar[r]^{f} & B }`).map(t => t.replace(/\$/g, '')).sort(), ['A', 'B', '\\small f']);
 });
+
+/* ---------- 3.12.0 ---------- */
+const chemins = code => traces(rend(code)).filter(q => q.t === 'path');
+
+test('repère fin : une ligne pâle à mi-chemin, les nombres choisis seulement', () => {
+  const nu = chemins(r`\repere{-1:3}{-1:2}`).length, fin = chemins(r`\repere[fine]{-1:3}{-1:2}`);
+  assert.equal(fin.length, nu + 1);
+  assert.equal(chemins(r`\repere[fine=1]{-1:3}{-1:2}`).length, nu);
+  const T = o => rend(r`\repere[${'$'}]{-1:3.8}{-1:2.8}`.replace('$', o)).etiquettes.map(e => e.repere).filter(x => /^[xy]:/.test(x));
+  assert.deepEqual(T('fine,valeurs x={2},valeurs y={}'), ['x:2']);
+  assert.deepEqual(T('fine'), ['x:-1', 'x:1', 'x:2', 'x:3', 'y:-1', 'y:1', 'y:2']);
+  assert.deepEqual(T('fine,sans valeurs'), []);
+  assert.throws(() => rend(r`\repere[fine=40]{-1:3}{-1:2}`), /de 1 à 10/);
+});
+test('let avec un nom, dans un calcul puis dans une coordonnée', () => {
+  proche(pt(r`\draw let \p{fin}=(3,4), \n{long}={veclen(\x{fin},\y{fin})} in (0,0) -- (\x{fin},\n{long}) coordinate (P);`), [3, 5], 1e-3);
+  proche(pt(r`\draw let \p1=(1,2), \p2=(5,2) in (\x1,\y2) -- ($(\p1)!.5!(\p2)$) coordinate (P);`), [3, 2], 1e-3);
+});
+test('nombres très petits, clés lues, parenthèses doublées', () => {
+  proche(pt(r`\pgfmathsetmacro{\e}{1e-26*1e26} \coordinate (P) at (\e,0);`), [1, 0]);
+  proche(pt(r`\pgfkeys{/mon/cle/.initial=4} \coordinate (P) at (\pgfkeysvalueof{/mon/cle},0);`), [4, 0]);
+  proche(pt(r`\pgfkeys{/mon/.cd, large/.initial=5, autre/.code={rien}} \coordinate (P) at (\pgfkeysvalueof{/mon/large},0);`), [5, 0]);
+  proche(pt(r`\pgfkeyssetvalue{/mon/haut}{6} \coordinate (P) at (0,\pgfkeysvalueof{/mon/haut});`), [0, 6]);
+  proche(pt(r`\tikzset{@cote/.initial=+} \begin{scope}[@cote=-]\coordinate (P) at (\pgfkeysvalueof{/tikz/@cote}180,0);\end{scope}`), [-180, 0]);
+  proche(pt(r`\coordinate (P) at ({((1+2))*2},{(3)});`), [6, 3]);
+  proche(pt(r`\foreach \i in {0,...,3}{\ifodd\i\relax\else\coordinate (P) at (\i,0);\fi}`), [2, 0]);
+});
+test('clé à choix : la valeur choisit le style', () => {
+  const s = rend(r`\tikzset{sens/.is choice, sens/gauche/.style={xshift=-2cm}, sens/droite/.style={xshift=2cm}} \coordinate[sens=droite] (P) at (0,0); \begin{scope}[sens=gauche]\coordinate (Q) at (0,0);\end{scope}`);
+  proche(s.points.get('Q').p, [-2, 0], 1e-3); assert.equal(s.ignores.length, 0);
+});
+test('un tracé venu d’un fichier SVG, un sentier « to path », une dérivation', () => {
+  assert.ok(chemins(r`\draw svg {M 0 0 L 30 0 L 30 20 z};`).length);
+  assert.equal(chemins(r`\draw[to path={-- ++(0,1) -| (\tikztotarget)}] (0,0) to (3,0);`).length, 1);
+  assert.ok(chemins(r`\draw l-system [l-system={rule set={F -> F-F++F-F}, axiom=F++F++F, order=2, step=4pt, angle=60}];`).length);
+});
+test('une découpe ignorée par le cadre n’agrandit pas la figure', () => {
+  const large = c => { const b = rend(c).boite; return b && b[2] - b[0]; };
+  const a = large(r`\draw (0,0) rectangle (2,1);`), b = large(r`\draw (0,0) rectangle (2,1); \begin{pgfinterruptboundingbox}\draw (0,0) -- (40,0);\end{pgfinterruptboundingbox}`);
+  assert.equal(a, b);
+});

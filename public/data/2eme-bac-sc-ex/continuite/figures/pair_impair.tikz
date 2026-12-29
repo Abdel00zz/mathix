@@ -1,0 +1,29 @@
+%! vue -3.1:3.15 -2.7:3.4
+%! etiquettes fixes
+% largeur 460
+%! description {D’abord une cuvette, la courbe de x puissance 4 : l’eau y touche deux bords, puis un seul point, puis plus rien. Ensuite une pente, la courbe de x au cube : le niveau de l’eau la touche toujours en un seul point.}
+% etape {$f(x)=x^4$ : au niveau $a\gt0$, l’eau touche \textbf{deux} bords.} : h=1.8,p=0,v=0 | v=1 1.2s
+% etape {$a=0$ : un seul point. $a\lt0$ : le niveau passe sous la courbe.} : h=0 2.2s | .7s | h=-1.2 1.6s
+% etape {$f(x)=x^3$ : la cuvette devient une pente, un \textbf{seul} point.} : v=0 .4s | p=1 1.6s | v=1 .5s
+% etape {$a\gt0$, $a=0$ ou $a\lt0$ : il y a toujours un seul point.} : h=1.8 3s | h=-1.2 2.6s
+% bilan {\bleu{$n$ impair : tout niveau $a$ est atteint, une seule fois.}} : h=1.8 2.4s
+\colorlet{nuit}{blue!50!black}
+\tikzset{>=latex,
+  sol/.style={preaction={fill,top color=black!16,bottom color=black!4},pattern=north east lines,pattern color=black!36,draw=none},
+  piste/.style={blue,line width=1.5pt,line cap=round},
+  bille/.style={draw=orange!55!black,line width=.6pt,top color=orange!30,bottom color=orange!92!black,shading angle=20},
+  mesure/.style={{Latex[length=5pt,width=4pt]}-{Latex[length=5pt,width=4pt]},line width=.55pt,nuit}}
+\tikzset{declare function={w(\x,\p)=(1-\p)*\x^4+\p*\x^3;e(\x,\p)=(1-\p)*4*\x^3+\p*3*\x^2;}}
+\pgfmathsetmacro{\q}{\p<.5 ? max(0,\h)^.25 : (\h<0 ? -((-\h)^(1/3)) : \h^(1/3))}
+\pgfmathsetmacro{\g}{\p<.5 ? -\q : -1.29}
+\pgfmathsetmacro{\o}{\v*(\p>.5 || \h>=0)}
+\begin{scope}[x=2cm]
+\repere[fine,sans valeurs]{-1.42:1.5}{-2.45:3.2}
+\shade[top color=blue!32,bottom color=blue!8,opacity={.75*\o*(\h>-2)}] (\g,\h) -- plot[domain=\g:\q,samples=70] (\x,{min(\h,w(\x,\p))}) -- cycle;
+\fill[sol] plot[domain=-1.29:{1.29+.1*\p},samples=70] (\x,{w(\x,\p)}) -- plot[domain={1.29+.1*\p}:-1.29,samples=70] ({\x+.12*sin(atan(e(\x,\p)/2))},{w(\x,\p)-.24*cos(atan(e(\x,\p)/2))}) -- cycle;
+\draw[orange,thick,opacity=\v] (-1.36,\h) -- (1.4,\h);
+\draw[orange,densely dashed,thick,opacity={\o*(abs(\h)>.05)}] (\q,\h) -- (\q,0) (-\q,{\p<.5 ? \h : 0}) -- (-\q,0);
+\draw[piste] plot[domain=-1.29:{1.29+.1*\p},samples=90] (\x,{w(\x,\p)});
+\fill[orange,opacity=\o] (\q,\h) circle (3.1pt); \fill[orange,opacity={\o*(\p<.5)}] (-\q,\h) circle (3.1pt);
+\node[orange,left=2pt,opacity=\v] at (-1.36,\h) {$a$};
+\end{scope}

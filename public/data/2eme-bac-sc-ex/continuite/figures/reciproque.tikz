@@ -1,25 +1,18 @@
-%! vue -1.95:6.05 -1.85:6
-%! etiquettes fixes
-% largeur 480
-%! description {Dans un repère orthonormé gradué, la courbe de f se retourne autour de la droite d’équation y égale x et donne la courbe de la réciproque. Le point M de coordonnées 4 et 3 a pour symétrique le point M prime de coordonnées 3 et 4.}
-% etape {$f$ envoie $4$ sur $3$ : le point $M(4\,;3)$ est sur sa courbe.} : m=4,v=0 | a=1 1.2s
-% etape {$f^{-1}$ ramène $3$ sur $4$ : on échange les coordonnées.} : b=1 1.2s
-% etape {Tous les points s’échangent : la courbe \textbf{se retourne}.} : c=1 .1s | v=1 2.6s
-% bilan {\bleu{Les deux courbes sont symétriques par rapport à $y=x$.}} : m=2.6 1.6s | m=4 1.6s
-\tikzset{declare function={f(\x)=\x*\x-4*\x+3;}}
-\repere[fine,valeurs x={-1,1,2,4,5},valeurs y={-1,1,2,4,5}]{-1.65:5.85}{-1.65:5.85}
-\pgfmathsetmacro{\n}{f(\m)}
-\draw[gray,densely dashed,thick] (-1.4,-1.4) -- (-.45,-.45) (0,0) -- (5.4,5.4);
-\draw[gray,densely dashed,opacity=\a] (\m,0) -- (\m,\n) -- (0,\n);
-\draw[gray,densely dashed,opacity=\b] (0,\m) -- (\n,\m) -- (\n,0);
-\draw[semithick,opacity=\b] (\m,\n) -- (\n,\m);
-\draw[blue,line width=1.6pt] plot[domain=2:4.42,samples=80] (\x,{f(\x)});
-\draw[orange,line width=1.6pt,opacity=\c] plot[domain=2:4.42,samples=80] ({\x+\v*(f(\x)-\x)},{f(\x)+\v*(\x-f(\x))});
-\fill[blue] (2,-1) circle (2.7pt); \fill[orange,opacity={borne(4*\v-3,0,1)}] (-1,2) circle (2.7pt);
-\fill[blue,opacity=\a] (\m,\n) circle (3pt); \fill[orange,opacity=\b] (\n,\m) circle (3pt);
-\node[gray,above left=1pt] at (0,3) {\scriptsize $3$}; \node[gray,below right=1pt] at (3,0) {\scriptsize $3$};
-\node[blue,right=4pt,opacity=\a] at (\m,{\n-.05}) {$M$};
-\node[orange,above left=2pt,opacity=\b] at ({\n+.1},\m) {$M'$};
-\node[blue,right=3pt] at (2.6,-1.12) {$y=f(x)$};
-\node[orange,opacity={borne(4*\v-3,0,1)}] at (1.15,2.45) {$y=f^{-1}(x)$};
-\node[right] at (4.85,4.62) {$y=x$};
+%! vue -1.72:5.92 -1.72:5.92
+%! description {Dans un repère orthonormé, M et son reflet M prime se font face de part et d’autre de la diagonale. La courbe orange se dessine à mesure que M avance.}
+%! calcule y = \x*\x-4*\x+3
+% etape {Sur la branche bleue, le point $M$ a pour coordonnées $(4\,;3)$.} : x=4 | a=1 1.1s
+% etape {On échange les coordonnées. Son reflet $M'$ se trouve en $(3\,;4)$.} : u=1 1.55s
+% etape {Déplaçons $M$. Le segment entre les deux points reste perpendiculaire à la diagonale.} : a=0 .6s | x=2 2.4s
+% etape {En revenant, le reflet trace la courbe orange. Que deviennent les abscisses et les ordonnées ?} : p=1 .3s | x=4 3.5s ~lineaire
+% bilan {Les coordonnées s’échangent. Dans ce repère orthonormé, les courbes sont symétriques par rapport à $y=x$.} : a=1 .8s
+\draw[gray,->] (-1.4,0) -- (5.36,0);
+\draw[gray,->] (0,-1.4) -- (0,5.38);
+\draw[gray,dashed] (-1.22,-1.22) -- (5.05,5.05);
+\draw[blue,line width=1.38pt] plot[domain=2:4,samples=82] (\x,{\x*\x-4*\x+3});
+\draw[orange,line width=1.38pt,opacity=\p] plot[domain=2:{max(2.001,\x)},samples=82] ({\x*\x-4*\x+3},\x);
+\draw[teal,thick,trace=\u] (\x,\y) -- (\y,\x);
+\fill[blue] (\x,\y) circle (3.1pt);
+\fill[orange,opacity=\u] ({\x+(\y-\x)*\u},{\y+(\x-\y)*\u}) circle (3.1pt);
+\node[blue,right=4pt,opacity=\a] at (4,3) {$M$};
+\node[orange,above=4pt,opacity={\a*\u}] at (3,4) {$M'$};

@@ -1,23 +1,38 @@
-%! vue -1:7.6 -0.8:3.35
-%! etiquettes fixes
-% largeur 540
-%! description {La courbe part du point plein d’abscisse 2 et de hauteur un tiers. Un point avance vers la droite : sa hauteur monte et se rapproche de 2 sans l’atteindre.}
-% etape {En $2$, la hauteur $\frac13$ est atteinte : point plein.} : u=2 | v=1 .7s
-% etape {$x$ grandit : la hauteur monte vers $2$, toujours en dessous.} : u=12 4s ~pose
-% bilan {\bleu{$\frac13$ est atteint, $2$ ne l’est jamais : crochet ouvert en $2$.}} : k=1 .8s
-\tikzset{declare function={f(\x)=(2*\x-3)/(\x+1);}}
-\begin{scope}[x=.56cm,y=1.2cm]
-\repere[fine=1,valeurs x={2,4,6,8,10,12},valeurs y={1,2}]{-.6:12.9}{-.3:2.65}
-\draw[densely dashed,semithick] (0,2) -- (12.5,2);
-\draw[gray,densely dashed,opacity=\v] (2,0) -- (2,.3333) -- (0,.3333);
-\draw[orange,line width=3.2pt,opacity=\v] (0,.3333) -- (0,{f(\u)+.3*\k});
-\draw[blue,line width=1.6pt] plot[domain=2:{\u+.01},samples=90] (\x,{f(\x)});
-\draw[orange,densely dashed,thick,opacity={\v*(1-\k)*(\u>2.05)}] (\u,0) -- (\u,{f(\u)}) -- (0,{f(\u)});
-\fill[orange,opacity={\v*(1-\k)*(\u>2.05)}] (\u,{f(\u)}) circle (3pt);
-\fill[blue] (2,.3333) circle (2.8pt);
-\fill[orange,opacity=\v] (0,.3333) circle (2.8pt);
-\filldraw[draw=orange,fill=white,very thick,opacity=\k] (0,2) circle (2.6pt);
-\node[left=3pt] at (0,.36) {$\frac13$};
-\node[above] at (11.4,2) {$y=2$};
-\node[blue,opacity={borne((\u-6)/2,0,1)}] at (9.4,1.14) {$y=f(x)$};
-\end{scope}
+%! description {La courbe monte vers la hauteur 2 sans jamais l'atteindre}
+%! vue -1.1:9.8 -0.9:5
+\coordinate (A) at (2,0.66667);
+\coordinate (C) at (2,0);
+\coordinate (B) at (0,0.66667);
+\filldraw[black,thick,fill=white!14] (0,4) circle (0.12);
+\draw[gray,thick,->] (-0.4,0) -- (9.6,0);
+\draw[gray,thick,->] (0,-0.4) -- (0,4.9);
+\draw[gray,thick,dashed] (0,4) -- (9.4,4);
+\draw[black,very thick] plot[domain=2:9.2,samples=90] (\x,{2*(2*\x-3)/(\x+1)});
+\draw[blue,ultra thick] (C) -- (9.2,0);
+\draw[orange,ultra thick] (B) -- (0,3.88);
+\draw[gray,thick,dashed] (B) -- (A);
+\fill[black] (A) circle (2.51pt);
+\fill[blue] (C) circle (2.51pt);
+\fill[orange] (B) circle (2.51pt);
+\node[blue] at (2,-0.55) {$2$};
+\node[orange] at (-0.5,4) {$2$};
+\node[orange] at (-0.5,0.67) {$\frac13$};
+\node[orange] at (5.5,4.45) {limite, non atteinte};
+%~ titre "La courbe monte vers la hauteur 2 sans jamais l'atteindre"
+%~ vue -1.1..9.8, -0.9..5
+%~ f(x) = 2*(2x - 3)/(x + 1)
+%~ trace vecteur((-0.4, 0), (9.6, 0)) en gris
+%~ trace vecteur((0, -0.4), (0, 4.9)) en gris
+%~ trace [(0, 4), (9.4, 4)] en gris tirets
+%~ trace courbe(f, 2..9.2) épais
+%~ trace [(2, 0), (9.2, 0)] en bleu très épais
+%~ trace [(0, 2/3), (0, 3.88)] en orange très épais
+%~ trace [(0, 2/3), (2, 2/3)] en gris tirets
+%~ trace cercle((0, 4), 0.12) rempli en blanc
+%~ place A = (2, 2/3) sans nom
+%~ place C = (2, 0) en bleu très épais sans nom
+%~ place B = (0, 2/3) en orange très épais sans nom
+%~ écris "$2$" en (2, -0.55) en bleu
+%~ écris "$2$" en (-0.5, 4) en orange
+%~ écris "$\frac13$" en (-0.5, 0.67) en orange
+%~ écris "limite, non atteinte" en (5.5, 4.45) en orange

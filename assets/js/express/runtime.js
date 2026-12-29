@@ -1018,7 +1018,7 @@ function monter(root) {
 
   /* ---------- impression : toute la fiche, figures comprises ---------- */
   // Largeur d'une figure sur la feuille (px CSS) selon leur nombre par rangée.
-  const LARGEUR_PAPIER = { recit: 400, n1: 270, n2: 250, n3: 208 };
+  const LARGEUR_PAPIER = { recit: 400, seule: 330, n1: 270, n2: 250, n3: 208 };
   let titreEcran = null;
   function miseEnPage() {
     for (const b of P.figs) b._fig?.papier(true);
@@ -1037,7 +1037,14 @@ function monter(root) {
       const w = b._fig ? b.offsetWidth : 0;
       b.classList.toggle('prete', w > 0);
       if (!w) continue;
-      const n = (b.classList.contains('recit') || b._fig?.largeur) && w >= 560 ? 'recit' : b.closest('.fig')?.className.match(/\bn[123]\b/)?.[0] || 'n1';
+      // Une figure qui dit sa largeur n'emporte pas les marges de sa carte : ses phrases restent lisibles.
+      const l = Math.min(w, b._fig.largeur || w);
+      if (l < w) {
+        b.style.setProperty('--fig-w', `${l}px`);
+        b.style.setProperty('--fig-k', String(Math.min(1, (l >= 540 ? LARGEUR_PAPIER.recit : LARGEUR_PAPIER.seule) / l)));
+        continue;
+      }
+      const n = b.classList.contains('recit') && w >= 560 ? 'recit' : b.closest('.fig')?.className.match(/\bn[123]\b/)?.[0] || 'n1';
       b.style.setProperty('--fig-w', `${w}px`);
       b.style.setProperty('--fig-k', String(Math.min(1, LARGEUR_PAPIER[n] / w)));
     }

@@ -89,16 +89,6 @@
         {
           "type": "idee",
           "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "approche",
-              "recit": true,
-              "aspect": 1.4087,
-              "legend": "Approcher $x_0$ par la droite et par la gauche",
-              "alt": "Courbe d’une fonction continue. Un point s’approche de x0 par la droite, puis par la gauche : sa hauteur rejoint chaque fois f(x0).",
-              "width": 480
-            },
             "L’intuition est géométrique : le tracé traverse $x_0$ d’un seul geste, sans trou ni saut."
           ],
           "rang": 2
@@ -113,6 +103,17 @@
               "t": "eq",
               "text": "$\\displaystyle\\lim_{x\\to x_0}f(x)=\\blank[t1]{f(x_0)}$",
               "encadre": true
+            },
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "figures/limite_point.tikz",
+              "recit": true,
+              "aspect": 1.2946,
+              "legend": "La bille arrive en $x_0$",
+              "alt": "La courbe d’une fonction continue, dessinée comme une piste. Une bille arrive par la droite, puis par la gauche, au même point, d’abscisse x zéro.",
+              "width": 480,
+              "float": "right"
             }
           ],
           "trous": {
@@ -154,7 +155,17 @@
                 }
               ]
             },
-            "Si les deux limites latérales sont \\textbf{différentes}, la fonction n’est pas continue en $x_0$."
+            "Si les deux limites latérales sont \\textbf{différentes}, la fonction n’est pas continue en $x_0$.",
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "figures/deux_cotes.tikz",
+              "recit": true,
+              "aspect": 1.3036,
+              "legend": "Les deux pistes en $x_0$",
+              "alt": "Deux pistes se rejoignent à l’abscisse x zéro. La piste de gauche descend ensuite : les deux billes ne sont plus à la même hauteur.",
+              "width": 480
+            }
           ],
           "trous": {
             "t2": {
@@ -170,22 +181,6 @@
             }
           },
           "rang": 4
-        },
-        {
-          "type": "idee",
-          "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "trois",
-              "recit": true,
-              "aspect": 1.0565,
-              "legend": "Quatre façons de ne pas être continue en $x_0$",
-              "alt": "Quatre courbes près de x0. En a, un trou. En b, un trou et un point plein au-dessus. En c, un saut. En d, une courbe qui monte sans limite.",
-              "width": 560
-            }
-          ],
-          "rang": 5
         },
         {
           "type": "idee",
@@ -320,13 +315,13 @@
                 "Pour $x<1$, $|x-1|=-(x-1)$, donc $g(x)=-(x+1)$, d’où $\\displaystyle\\lim_{x\\to1^-}g(x)=\\blank[t11]{-2}\\ne g(1)$.",
                 {
                   "t": "figure",
-                  "kind": "tikz",
-                  "ref": "cotes",
+                  "kind": "media",
+                  "src": "figures/saut_en_1.tikz",
                   "recit": true,
-                  "aspect": 1.0429,
-                  "legend": "Les deux côtés du point d’abscisse $1$",
-                  "alt": "Courbe de g. Une demi-droite arrive par la droite au point plein de hauteur 2. Une autre arrive par la gauche au point vide de hauteur −2.",
-                  "width": 440
+                  "aspect": 1.014,
+                  "legend": "Les deux pistes en $1$",
+                  "alt": "Deux pistes s’arrêtent à l’abscisse 1. Celle de droite arrive au point plein, à la hauteur 2. Celle de gauche arrive au point vide, à la hauteur moins 2.",
+                  "width": 460
                 },
                 {
                   "t": "resultat",
@@ -456,7 +451,18 @@
               "text": "$E(x)\\le x<\\blank[t17]{E(x)+1}$",
               "encadre": true
             },
-            "Elle est continue sur chaque intervalle $[k\\,;k+1[$ ($k\\in\\mathbb{Z}$), \\textbf{continue à droite} en $k$, mais \\textbf{discontinue à gauche} en $k$."
+            "Elle est continue sur chaque intervalle $[k\\,;k+1[$ ($k\\in\\mathbb{Z}$), \\textbf{continue à droite} en $k$, mais \\textbf{discontinue à gauche} en $k$.",
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "figures/partie_entiere.tikz",
+              "recit": true,
+              "aspect": 1.0459,
+              "legend": "L’escalier de la partie entière",
+              "alt": "La courbe de la partie entière, dessinée comme un escalier. Chaque marche commence par un point plein et finit par un point vide. Un marcheur garde la même hauteur sur une marche et saute à chaque entier.",
+              "width": 480,
+              "float": "right"
+            }
           ],
           "trous": {
             "t17": {
@@ -476,16 +482,6 @@
         {
           "type": "idee",
           "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "escalier",
-              "recit": true,
-              "aspect": 1.181,
-              "legend": "Courbe de la partie entière",
-              "alt": "Un point avance : sa hauteur reste fixe, puis saute d’une unité à chaque entier. Chaque marche commence par un point plein et finit par un point vide.",
-              "width": 480
-            },
             "Sur la figure, pour $x=-0{,}5$, la marche vaut $E(-0{,}5)=-1$, et la hauteur saute d’une unité à chaque entier."
           ],
           "rang": 15
@@ -523,13 +519,13 @@
             "Soit $f(x)=x^2-2$ si $x\\le2$, et $f(x)=a-x$ si $x>2$. \\mot{determiner}{Déterminer} $a$ pour que $f$ soit continue sur $\\mathbb{R}$.",
             {
               "t": "figure",
-              "kind": "tikz",
-              "ref": "raccord",
+              "kind": "media",
+              "src": "figures/raccord_en_2.tikz",
               "recit": true,
-              "aspect": 1.0576,
-              "legend": "Raccorder les deux morceaux en $2$",
-              "alt": "Une parabole s’arrête au point plein d’abscisse 2. Une demi-droite, à droite, monte et descend, puis vient partir de ce point.",
-              "width": 460
+              "aspect": 1.028,
+              "legend": "Raccorder les deux pistes en $2$",
+              "alt": "Une piste en creux s’arrête au point plein d’abscisse 2. À droite, une rampe monte et descend, puis se raccorde à ce point. La bille passe alors d’une piste à l’autre.",
+              "width": 480
             }
           ],
           "but": "الدالة متصلة على كل من $]-\\infty\\,;2[$ و $]2\\,;+\\infty[$؛ نضمن الاتصال في $2$ بمساواة النهاية على اليمين بالصورة $f(2)$.",
@@ -656,16 +652,6 @@
         {
           "type": "idee",
           "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "image",
-              "recit": true,
-              "aspect": 1.0804,
-              "legend": "Les hauteurs atteintes par $f$ sur $[-1\\,;2]$",
-              "alt": "Un point parcourt un arc de parabole de −1 à 2. Sa hauteur, reportée sur l’axe des ordonnées, balaie tout l’intervalle de −1 à 3.",
-              "width": 440
-            },
             "Pour $f(x)=x^2-2x$ sur $[-1\\,;2]$, les extrémités donnent $3$ et $0$. Le minimum $-1$ est atteint en $1$, entre les deux bornes."
           ],
           "rang": 21
@@ -682,7 +668,18 @@
               "text": "$f([a\\,;b])=[m\\,;M]$",
               "encadre": true
             },
-            "où $m$ et $M$ désignent respectivement le \\textbf{minimum} et le \\textbf{maximum} de $f$ sur $[a\\,;b]$."
+            "où $m$ et $M$ désignent respectivement le \\textbf{minimum} et le \\textbf{maximum} de $f$ sur $[a\\,;b]$.",
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "figures/image_segment.tikz",
+              "recit": true,
+              "aspect": 1.0171,
+              "legend": "Les hauteurs prises, de $m$ à $M$",
+              "alt": "Une piste en creux va de a à b. La bille part de la hauteur M, descend jusqu’au minimum m, puis remonte. Une barre orange sur l’axe garde toutes les hauteurs prises, de m à M.",
+              "width": 460,
+              "float": "right"
+            }
           ],
           "trous": {
             "t29": {
@@ -796,13 +793,13 @@
                 "Sur $[2\\,;+\\infty[$, $f(2)=\\dfrac13$ (atteint) et $\\displaystyle\\lim_{x\\to+\\infty}f(x)=\\blank[t34]{2}$ (\\rouge{\\textbf{non atteint} : crochet ouvert}).",
                 {
                   "t": "figure",
-                  "kind": "tikz",
-                  "ref": "crochets",
+                  "kind": "media",
+                  "src": "figures/plafond.tikz",
                   "recit": true,
-                  "aspect": 2.0723,
-                  "legend": "Borne atteinte, borne non atteinte",
-                  "alt": "La courbe part du point plein de hauteur un tiers. Un point avance et sa hauteur monte vers 2 sans l’atteindre.",
-                  "width": 540
+                  "aspect": 2.0602,
+                  "legend": "Le plafond jamais atteint",
+                  "alt": "Une piste part du point plein d’abscisse 2 et monte sous un plafond hachuré, à la hauteur 2. La bille s’en approche toujours plus, sans l’atteindre.",
+                  "width": 560
                 },
                 {
                   "t": "resultat",
@@ -859,33 +856,27 @@
         },
         {
           "type": "idee",
-          "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "tvi",
-              "recit": true,
-              "aspect": 1.1442,
-              "legend": "Atteindre toutes les hauteurs entre $f(a)$ et $f(b)$",
-              "alt": "Une courbe sans coupure rencontre une droite horizontale de hauteur lambda en c, où que soit cette droite. Avec un saut, elle peut l’éviter.",
-              "width": 460
-            },
-            "La continuité est essentielle pour cette garantie. Par exemple, la partie entière passe de $0$ à $1$ sans jamais prendre la valeur $\\frac12$."
-          ],
-          "rang": 28
-        },
-        {
-          "type": "idee",
           "title": "Propriété",
           "titleAr": "خاصية",
           "body": [
             "Soit $f$ une fonction \\textbf{continue} sur $[a\\,;b]$. Pour tout réel $\\lambda$ compris entre $f(a)$ et $f(b)$ :",
             {
               "t": "eq",
-              "text": "$\\exists\\,c\\in[a\\,;b],\\qquad f(c)=\\lambda$",
+              "text": "${\\exists\\,c\\in[a\\,;b],}\\quad\\allowbreak\\quad{f(c)=\\lambda}$",
               "encadre": true
             },
-            "Si $f$ est continue sur $[a\\,;b]$ et $\\blank[t39]{f(a)\\times f(b)<0}$, $f(x)=0$ admet \\blank[t38]{au moins une} solution dans $]a\\,;b[$."
+            "Si $f$ est continue sur $[a\\,;b]$ et $\\blank[t39]{f(a)\\times f(b)<0}$, $f(x)=0$ admet \\blank[t38]{au moins une} solution dans $]a\\,;b[$.",
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "figures/valeur_intermediaire.tikz",
+              "recit": true,
+              "aspect": 1.1818,
+              "legend": "Passer par l’altitude $\\lambda$",
+              "alt": "Une courbe sans coupure, dessinée comme un relief, va de la hauteur f de a à la hauteur f de b. Un drapeau marque le point où elle atteint l’altitude lambda, d’abscisse c. Avec un saut, le relief peut éviter cette altitude.",
+              "width": 480,
+              "float": "right"
+            }
           ],
           "trous": {
             "t38": {
@@ -904,19 +895,9 @@
         {
           "type": "idee",
           "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "unique",
-              "recit": true,
-              "aspect": 1.202,
-              "legend": "De trois solutions à une seule",
-              "alt": "Une courbe ondule et coupe l’axe en trois points. Elle devient strictement croissante et les trois points se rejoignent en un seul.",
-              "width": 460
-            },
-            "Sur la figure, une courbe qui ondule coupe trois fois l’axe ; une courbe strictement croissante ne le coupe qu’une seule fois."
+            "La continuité est essentielle pour cette garantie. Par exemple, la partie entière passe de $0$ à $1$ sans jamais prendre la valeur $\\frac12$."
           ],
-          "rang": 30
+          "rang": 28
         },
         {
           "type": "idee",
@@ -926,12 +907,30 @@
             "Si $f$ est \\textbf{continue} et \\textbf{strictement monotone} sur $[a\\,;b]$, avec $f(a)\\times f(b)<0$, l’équation admet une \\textbf{solution unique} :",
             {
               "t": "eq",
-              "text": "$\\exists!\\,\\alpha\\in\\,]a\\,;b[,\\qquad f(\\alpha)=0$",
+              "text": "${\\exists!\\,\\alpha\\in\\,]a\\,;b[,}\\quad\\allowbreak\\quad{f(\\alpha)=0}$",
               "encadre": true
             },
-            "Sur un intervalle $I$, si $f$ est continue, strictement monotone et $0\\in\\blank[t40]{f(I)}$, la solution est unique."
+            "Sur un intervalle $I$, si $f$ est continue, strictement monotone et $0\\in\\blank[t40]{f(I)}$, la solution est unique.",
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "figures/solution_unique.tikz",
+              "recit": true,
+              "aspect": 1.2941,
+              "legend": "Croiser le niveau $0$ une seule fois",
+              "alt": "Un relief part sous le niveau de la mer en a et finit au-dessus en b. Il ondule d’abord et croise ce niveau en trois points. Quand il ne fait que monter, il ne le croise plus qu’en un point, alpha.",
+              "width": 480,
+              "float": "right"
+            }
           ],
           "rang": 31
+        },
+        {
+          "type": "idee",
+          "body": [
+            "Sur la figure, une courbe qui ondule coupe trois fois l’axe ; une courbe strictement croissante ne le coupe qu’une seule fois."
+          ],
+          "rang": 30
         },
         {
           "type": "idee",
@@ -945,25 +944,19 @@
               "text": "$\\text{amplitude}=\\dfrac{b-a}{\\blank[t41]{2^k}}$",
               "encadre": true
             },
-            "Une fonction continue qui ne s’annule pas sur un intervalle y garde un \\textbf{signe constant} : si elle croît et s’annule en $\\alpha$, elle est négative avant $\\alpha$ et positive après."
-          ],
-          "rang": 32
-        },
-        {
-          "type": "idee",
-          "body": [
+            "Une fonction continue qui ne s’annule pas sur un intervalle y garde un \\textbf{signe constant} : si elle croît et s’annule en $\\alpha$, elle est négative avant $\\alpha$ et positive après.",
             {
               "t": "figure",
-              "kind": "tikz",
-              "ref": "dichotomie",
+              "kind": "media",
+              "src": "figures/moities.tikz",
               "recit": true,
-              "aspect": 1.1901,
-              "legend": "Encadrer $\\sqrt2$ par dichotomie",
-              "alt": "La courbe d’équation y = x² − 2 coupe l’axe en racine de 2. En dessous, quatre intervalles de plus en plus courts : de 1 à 2, de 1 à 1,5, de 1,25 à 1,5, de 1,375 à 1,5.",
-              "width": 500
+              "aspect": 1.2414,
+              "legend": "La barre coupée en deux",
+              "alt": "Une barre va de 1 à 2 et contient le nombre racine de 2. On la coupe au milieu et on garde la moitié qui le contient : de 1 à 1,5, puis de 1,25 à 1,5, puis de 1,375 à 1,5.",
+              "width": 560
             }
           ],
-          "rang": 33
+          "rang": 32
         },
         {
           "type": "application",
@@ -1131,13 +1124,13 @@
                 "L’inéquation s’écrit $g(x)>0$, soit $g(x)>g(\\alpha)$. \\bleu{Comme $g$ est strictement croissante, l’ordre est conservé.}",
                 {
                   "t": "figure",
-                  "kind": "tikz",
-                  "ref": "signe",
+                  "kind": "media",
+                  "src": "figures/niveau_zero.tikz",
                   "recit": true,
-                  "aspect": 1.2,
-                  "legend": "Signe de $g$ autour de $\\alpha$",
-                  "alt": "La courbe de g monte et coupe l’axe en alpha, entre 0 et 1. Avant alpha, la zone sous l’axe porte un moins. Après, la zone au-dessus porte un plus.",
-                  "width": 440
+                  "aspect": 1.1215,
+                  "legend": "Sous le niveau $0$, puis au-dessus",
+                  "alt": "Un relief monte et croise le niveau de la mer en un seul point, alpha. Avant alpha, il est sous l’eau. Après alpha, il est au-dessus.",
+                  "width": 460
                 },
                 {
                   "t": "resultat",
@@ -1169,16 +1162,6 @@
         {
           "type": "idee",
           "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "retour",
-              "recit": true,
-              "aspect": 1.0221,
-              "legend": "Retrouver $x$ à partir de $x^2$",
-              "alt": "La droite de hauteur 4 coupe la parabole en −2 et en 2. Quand on ne garde que la moitié droite, il reste un seul point.",
-              "width": 440
-            },
             "Un carré égal à $4$ peut provenir de $-2$ ou de $2$. Sur $[0,+\\infty[$, la fonction carré est strictement croissante et le retour est unique."
           ],
           "rang": 40
@@ -1193,6 +1176,17 @@
               "t": "eq",
               "text": "$\\forall x\\in I,\\ \\forall y\\in J,\\qquad y=f(x)\\iff \\blank[t53]{x=f^{-1}(y)}$",
               "encadre": true
+            },
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "figures/antecedent_unique.tikz",
+              "recit": true,
+              "aspect": 1.0382,
+              "legend": "Revenir de $y$ à $x$",
+              "alt": "Une piste en creux, la courbe de la fonction carré. D’une hauteur y, on redescend vers deux abscisses, moins x et x. Quand on ne garde que la moitié droite, on redescend vers une seule.",
+              "width": 460,
+              "float": "right"
             }
           ],
           "trous": {
@@ -1221,7 +1215,7 @@
               "items": [
                 {
                   "label": "Composition",
-                  "text": "$\\forall x\\in I,\\ f^{-1}(f(x))=x\\qquad\\text{et}\\qquad \\forall y\\in J,\\ f(f^{-1}(y))=y$"
+                  "text": "${\\forall x\\in I,\\ f^{-1}(f(x))=x}\\quad\\allowbreak\\quad{\\forall y\\in J,\\ f(f^{-1}(y))=y}$"
                 },
                 {
                   "label": "Régularité",
@@ -1233,6 +1227,16 @@
                   "encadre": true
                 }
               ]
+            },
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "figures/miroir.tikz",
+              "recit": true,
+              "aspect": 1.0,
+              "legend": "La courbe et son reflet",
+              "alt": "Dans un repère orthonormé, une droite hachurée joue le rôle d’un miroir. Le point M de coordonnées 4 et 3 a pour reflet le point M prime de coordonnées 3 et 4. La courbe de f a pour reflet celle de sa réciproque.",
+              "width": 500
             }
           ],
           "trous": {
@@ -1251,16 +1255,6 @@
         {
           "type": "idee",
           "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "reciproque",
-              "recit": true,
-              "aspect": 1.0191,
-              "legend": "Courbe de la fonction réciproque",
-              "alt": "Dans un repère orthonormé, la courbe de f se retourne autour de la droite y = x et donne celle de sa réciproque. M(4 ; 3) devient M′(3 ; 4).",
-              "width": 480
-            },
             "Pour $f(x)=x^2-4x+3$ restreinte à $[2,+\\infty[$, échanger les coordonnées de $M(4\\,;3)$ donne $M^\\prime(3\\,;4)$ sur $\\mathcal C_{f^{-1}}$."
           ],
           "rang": 43
@@ -1443,23 +1437,6 @@
         },
         {
           "type": "idee",
-          "body": [
-            {
-              "t": "figure",
-              "kind": "tikz",
-              "ref": "parite",
-              "recit": true,
-              "aspect": 1.582,
-              "legend": "Antécédents par $x\\mapsto x^n$",
-              "alt": "Une droite horizontale descend sur deux courbes. Pour n = 4, elle la coupe en deux points, puis un, puis aucun. Pour n = 3, toujours en un seul point.",
-              "width": 600
-            },
-            "Sur la figure, pour $n$ impair, toute droite horizontale coupe la courbe en un point \\textbf{unique}."
-          ],
-          "rang": 49
-        },
-        {
-          "type": "idee",
           "title": "Propriété",
           "titleAr": "خاصية",
           "body": [
@@ -1486,9 +1463,26 @@
                   "$\\blank[t65]{-\\sqrt[n]{-a}}$"
                 ]
               ]
+            },
+            {
+              "t": "figure",
+              "kind": "media",
+              "src": "figures/pair_impair.tikz",
+              "recit": true,
+              "aspect": 1.0246,
+              "legend": "Atteindre le niveau $a$",
+              "alt": "D’abord une cuvette, la courbe de x puissance 4 : l’eau y touche deux bords, puis un seul point, puis plus rien. Ensuite une pente, la courbe de x au cube : le niveau de l’eau la touche toujours en un seul point.",
+              "width": 460
             }
           ],
           "rang": 50
+        },
+        {
+          "type": "idee",
+          "body": [
+            "Sur la figure, pour $n$ impair, toute droite horizontale coupe la courbe en un point \\textbf{unique}."
+          ],
+          "rang": 49
         },
         {
           "type": "idee",

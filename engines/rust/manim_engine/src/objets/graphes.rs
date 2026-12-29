@@ -158,7 +158,8 @@ impl Machine {
         self.habille(i, a)?;
         if plan {
             let clair = self.theme == Theme::Clair;
-            let c = self.teinte("BLUE_D");
+            // Sur papier clair, la grille des figures TikZ : bleu-gris, fine, avec une ligne pâle entre deux unités.
+            let c = if clair { crate::couleurs::hexa("#5b657a").unwrap_or_default() } else { self.teinte("BLUE_D") };
             let mut fond = Vec::new();
             for (fin, style) in [(true, style_pale), (false, style_fond)] {
                 if fin && pales == 0 { continue; }
@@ -175,7 +176,7 @@ impl Machine {
                     }
                 }
                 let g = self.groupe(e);
-                let (w, op) = match (fin, clair) { (true, true) => (1.0, 0.16), (true, false) => (1.0, 0.5), (false, true) => (1.5, 0.45), (false, false) => (2.0, 1.0) };
+                let (w, op) = match (fin, clair) { (true, true) => (1.0, 0.13), (true, false) => (1.0, 0.5), (false, true) => (1.5, 0.32), (false, false) => (2.0, 1.0) };
                 self.monde.styles(g, |s| { s.trait_ = c; s.epaisseur = w; s.opacite = op; });
                 let mut style = style;
                 self.habille(g, &mut style)?;

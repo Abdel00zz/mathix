@@ -33,6 +33,7 @@ export class Styles {
       const g = !m && /^(.*?)\/\.(get|is if|code n args)$/.exec(k);
       if (g && g[2] === 'get') { const v = env.lire(nomCle(g[1])), n = String(x).trim().slice(1); if (v !== undefined) this.ecrisVar(env, n, v); continue; }
       if (g && g[2] === 'is if') { this.ecrisVar(env, '/' + g[1].trim().replace(/^\/?tikz\//, ''), `§si if${String(x).trim()}`); continue; } /* « numéros/.is if=avecnumeros » : l'option allume ou éteint \ifavecnumeros */
+      if (!m && /\/\.is choice$/.test(k)) { this.ecrisVar(env, '/' + k.slice(0, -11).trim().replace(/^\/?tikz\//, ''), '§choix'); continue; } /* « sens/.is choice » : « sens=gauche » applique le style « sens/gauche » */
       if (!m) { if (/\/\./.test(k)) { if (!/\/\.(?:is (?:if|choice|family)|store in|estore in|unknown|search also|forward to|value required|value forbidden)$/.test(k)) this.ignores.add(k); continue; } this.ecrisVar(env, '/§defaut', ((env.lire('/§defaut') || '') + ',' + k + (x === true ? '' : `={${x}}`)).replace(/^,/, '')); continue; }
       const quoi = m[4], [M, corps] = quoi ? this.patron(m[5].trim(), x === true ? '' : x) : [null, x];
       if (/^\/?(?:tikz\/)?pics\//.test(m[1]) && x !== true) {
@@ -88,6 +89,7 @@ export class Styles {
     const s = r.s, n = r.n, V = () => this.num(x, env);
     if (k.startsWith('/tikz/')) k = k.slice(6);
     const st = env.lire('/' + k);
+    if (st === '§choix') { this.pose_(`${k}/${x === true ? 'true' : String(x).trim()}`, r, env, noeud, prof + 1); return; }
     if (typeof st === 'string' && st.startsWith('§si ')) { this.ecrisVar(env, st.slice(4), x === true || String(x).trim() === 'true' ? 1 : 0); return; }
     const cd = env.lire('§code/' + k); if (cd) { const v = x === true ? env.lire('/' + k + '§d') || '' : x, t = suite(this.rempli(cd.corps, cd.M, String(v), k)), q = this.isole(() => this.bloc(t, { ...r, n: {} }, env)); if (this.enTete) this.enTete.push(q); return; }
     if (st !== undefined) { const v = x === true ? env.lire('/' + k + '§d') || '' : x; this.pose_(this.rempli(st, env.lire('/' + k + '§m'), String(v), k), r, env, noeud, prof + 1); return; }
@@ -330,7 +332,7 @@ export class Styles {
         let m = /^canvas is ([xyz])([xyz]) plane at ([xyz])$/.exec(k);
         if (m) { const v = V(), a = r[m[1]], b = r[m[2]], c = r[m[3]]; r.m = comp(r.m, [a[0], a[1], b[0], b[1], c[0] * v, c[1] * v]); r.x = [1, 0]; r.y = [0, 1]; return; }
         if (/\/\.[a-z]/.test(k)) { this.definis(`${k}={${x === true ? '' : x}}`, env); return; }
-        if (/^[A-Za-z][\w ]*$/.test(k) && env.lire(nomCle(k)) !== undefined) { this.ecrisVar(env, nomCle(k), x === true ? '' : this.reduit(x, env)); return; } /* « écart/.initial=1 », puis « écart=2 » */
+        if (/^[A-Za-z@][\w ]*$/.test(k) && env.lire(nomCle(k)) !== undefined) { this.ecrisVar(env, nomCle(k), x === true ? '' : this.reduit(x, env)); return; } /* « écart/.initial=1 », puis « écart=2 » */
         if (!MUETTES.has(k) && !/^every /.test(k)) this.ignores.add(k);
       }
     }

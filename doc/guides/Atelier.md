@@ -1,6 +1,6 @@
 # Atelier : figures animées, formules et schémas
 
-Ce guide accompagne **TikZ‑Dyna 3.11**. Il présente les figures fixes pour les fiches et les animations pour la classe. Pour démarrer avec une projection commentée, voir la [partie 7](#7-rendre-une-figure-vivante). Pour tourner autour d’un solide, voir la [partie 10](#10-espace).
+Ce guide accompagne **TikZ‑Dyna 3.12**. Il présente les figures fixes pour les fiches et les animations pour la classe. Pour démarrer avec une projection commentée, voir la [partie 7](#7-rendre-une-figure-vivante). Pour tourner autour d’un solide, voir la [partie 10](#10-espace).
 
 **D'abord, dire quel type de figure on veut.** Trois mots suffisent, les mêmes partout :
 
@@ -839,7 +839,7 @@ mouvement. La légende sous la figure donne le raisonnement et le calcul.
 
 | On écrit | On obtient |
 |---|---|
-| `\repere[complexe]{-1:5}{-1:4}` | repère gradué ; sans `complexe`, axes $x$ et $y$ ; options `pas=2`, `sans grille`, `sans valeurs` |
+| `\repere[complexe]{-1:5}{-1:4}` | repère gradué ; sans `complexe`, axes $x$ et $y$ ; options `pas=2`, `sans grille`, `sans valeurs` ; `fine` ajoute une ligne pâle à mi-chemin, `valeurs x={-2,2}` et `valeurs y={1,3}` choisissent les nombres écrits |
 | `\droitegraduee[nom=$x$]{-4:4} \intervalle[blue]{[-2;3[}` | droite graduée et intervalle |
 | `\arbre{$A$:$0{,}3$ {…},$\bar A$:$0{,}7$}` | arbre de probabilités |
 | `\venn[region=inter]{$A$}{$B$}` | diagramme d'ensembles |

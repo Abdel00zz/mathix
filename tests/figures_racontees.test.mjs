@@ -33,7 +33,9 @@ const docs = tous.filter((f) => f.endsWith('.json') && !/(offline-packs|manifest
 
 const code = (f, g) => {
   if (g.code) return g.code;
-  const d = path.dirname(f), p = g.src ? path.join(PUBLIC, g.src) : path.join(path.basename(d) === 'problemes' ? d : path.dirname(d), 'figures', `${g.ref}.tikz`);
+  // `src` part du site (`data/…`) ou, dans une fiche, du chapitre (`figures/…`).
+  const d = path.dirname(f), chapitre = path.basename(d) === 'problemes' ? d : path.dirname(d);
+  const p = !g.src ? path.join(chapitre, 'figures', `${g.ref}.tikz`) : path.join(g.src.startsWith('figures/') ? chapitre : PUBLIC, g.src);
   return p.endsWith('.tikz') ? fs.readFileSync(p, 'utf8') : '';
 };
 
@@ -91,16 +93,27 @@ test('dans le cours d’une fiche, chaque figure est racontée et porte une ques
 test('Continuité : la même grille graduée partout, aucun mot dans le dessin, jamais le mot « étape »', () => {
   const c = '2eme-bac-sc-ex/continuite';
   const siens = docs.filter(({ f }) => nom(f).startsWith(c + path.sep)).flatMap(({ f, d, figs }) => figs.map(({ f: g }) => ({ f, g, fiche: d.format === 'express' })));
+  const id = (g) => g.ref || path.basename(g.src, '.tikz');
   const lecon = siens.filter((x) => x.fiche).map(({ f, g }) => ({ g, s: code(f, g), C: commentaires(code(f, g)) }));
   assert.equal(lecon.length, 14, 'les figures de la leçon ont été trouvées');
-  const mal = (raison, garde) => assert.deepEqual(lecon.filter(garde).map(({ g }) => g.ref), [], raison);
-  mal('trois ou quatre moments et un bilan', ({ g, C }) => !(g.recit && C.etape.length >= 3 && C.etape.length <= 5 && C.etape.at(-1).bilan));
+  const mal = (raison, garde) => assert.deepEqual(lecon.filter(garde).map(({ g }) => id(g)), [], raison);
+  mal('deux à quatre moments et un bilan', ({ g, C }) => !(g.recit && C.etape.length >= 3 && C.etape.length <= 5 && C.etape.at(-1).bilan));
   mal('la figure dit sa largeur, et la fiche annonce la même', ({ g, C }) => !(C.largeur >= 400 && C.largeur <= 600 && C.largeur === g.width));
-  // La dichotomie place ses intervalles sous un seul axe : elle dessine elle-même sa grille.
-  mal('la grille fine et graduée', ({ g, s }) => g.ref !== 'dichotomie' && !/\\repere\[fine/.test(s));
+  // La dichotomie place ses barres sous un seul axe : elle dessine elle-même sa grille.
+  mal('la grille fine et graduée', ({ g, s }) => id(g) !== 'moities' && !/\\repere\[fine/.test(s));
+  // Les proportions annoncées pendant l'attente sont celles du dessin : la page ne saute pas quand il arrive.
+  mal('les proportions du dessin', ({ g, s }) => { const v = /%!\s*vue\s+(\S+):(\S+)\s+(\S+):(\S+)/.exec(s).slice(1).map(Number); return Math.abs(g.aspect - (v[1] - v[0]) / (v[3] - v[2])) > 0.002; });
+  // L'expression de la fonction se lit dans la phrase : aucune équation n'est écrite sur le dessin.
+  mal('une équation sur le dessin', ({ s }) => /\{\$[^$}]*(?:y|f\(x\)|g\(x\))\s*=[^$]*\$\}/.test(s.replace(/^\s*%.*$/gm, '')));
   mal('le mot « étape »', ({ g, C }) => /étape/i.test([g.legend, g.alt, ...C.etape.map((e) => e.t)].join(' ')));
   // Des lettres, des nombres et des formules : les phrases expliquent, dessous.
   mal('un mot dans le dessin', ({ s }) => [...s.matchAll(/\)\s*\{((?:[^{};]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}\s*;/g)].some((m) => /\p{L}{3,}/u.test(m[1].replace(/\$[^$]*\$/g, '').replace(/\\[a-z]+/g, ''))));
-  const servies = new Set(siens.map(({ g }) => g.ref || path.basename(g.src, '.tikz')));
+  // Chaque figure est dans le cadre de son résultat, ou dans une application : jamais seule entre deux paragraphes.
+  const express = docs.find(({ f }) => nom(f).startsWith(path.join(c, 'revisions')));
+  const seules = express.d.sections.flatMap((s) => s.blocs || s.blocks).filter((b) => !b.title && b.type !== 'application' && figures(b, 'cours').length);
+  assert.deepEqual(seules.map((b) => b.rang), [], 'une figure hors de son cadre');
+  // Les dessins de la version encore publiée au Studio : à retirer avec elle.
+  const PUBLIEE = ['approche', 'trois', 'cotes', 'escalier', 'raccord', 'image', 'crochets', 'tvi', 'unique', 'dichotomie', 'signe', 'retour', 'reciproque', 'parite'];
+  const servies = new Set([...siens.map(({ g }) => id(g)), ...PUBLIEE]);
   assert.deepEqual(fs.readdirSync(path.join(DATA, c, 'figures')).filter((x) => !servies.has(path.parse(x).name)), []);
 });

@@ -37,6 +37,8 @@ Ce contrôle compare les catégories, recherche les erreurs KaTeX et signale les
 étiquettes dépassant de plus de 2 px. Une lecture réussie ne garantit pas la fidélité
 à PGF. Les codes des tutoriels externes restent hors du dépôt.
 
+**Nouveautés 3.12.0.** Repère gradué à grille fine (`\repere[fine]`), nombres choisis sur les axes, `let` avec des noms (`\p{fin}`), valeurs rangées par `\pgfkeys` hors du dossier `/tikz`, tracés `svg`, dérivations `l-system`, styles `to path`, `pgfinterruptboundingbox`, fondus, axes inversés de `pgfplots`.
+
 **Nouveautés 3.11.0.** Un premier essai sur 265 codes publiés a donné 228 lectures sans erreur, dont 184 sans option ignorée. Un autre essai sur les [tutoriels LaTeXDraw](https://latexdraw.com/blog/) porte sur 365 blocs contenant un environnement graphique complet. Il produit 325 sorties non vides, dont 283 sans option ignorée signalée. Parmi ces 283 blocs, 11 référencent des images externes absentes du test.
 
 - Macros de TeX : `\def`, `\newcommand` avec option, `\let`, `\csname`, `\ifnum`, `\ifx`, `\pgfmathsetmacro`, listes `{…}[i]`.
@@ -431,7 +433,7 @@ Un sous-groupe se désigne par son rang, par `centre`, par `derive` ou par ses g
 
 ## Schémas
 
-`\repere[complexe]{-1:5}{-1:4}` (repère gradué ; options `x=`, `y=`, `pas=`, `sans grille`, `sans valeurs`), `\droitegraduee[nom=$x$]{-4:4}`, `\intervalle{]-2;3]}`, `\accolade{(A)}{(B)}{texte}`, `\cote{(A)}{(B)}{texte}`,
+`\repere[complexe]{-1:5}{-1:4}` (repère gradué ; options `x=`, `y=`, `pas=`, `sans grille`, `sans valeurs`, `fine` pour une ligne pâle à mi-chemin ou `fine=5` pour quatre, `valeurs x={…}` et `valeurs y={…}` pour choisir les nombres écrits), `\droitegraduee[nom=$x$]{-4:4}`, `\intervalle{]-2;3]}`, `\accolade{(A)}{(B)}{texte}`, `\cote{(A)}{(B)}{texte}`,
 `\arbre{$A$:$0{,}3$ {…},…}` (nœuds `N-1`, `N-1-2` ; `avance=\u` le fait pousser étape par étape),
 `\chaine{$x$/aller/retour,$3x$}`, `\venn[region=inter]{$A$}{$B$}`, `\cercletrigo[valeurs]{60}`,
 `\champ{P,Q}{x0:x1:pas}{y0:y1:pas}` (`pente` pour y′ = f(x ; y)), `\pie{45/Maths,55/Autres}`,

@@ -110,6 +110,7 @@
   --signe:var(--body);
   --livre:var(--body);
   --cm:KaTeX_Main,'Latin Modern',Georgia,serif;
+  --cmu:'CMU Serif','Latin Modern',KaTeX_Main,Georgia,serif;
   --main:'Caveat','Segoe Print','Bradley Hand',cursive;
   --arabe:'Amiri','Noto Naskh Arabic',serif;
   --arabe-sans:'IBM Plex Sans Arabic','Amiri','Noto Naskh Arabic',sans-serif;
@@ -549,10 +550,12 @@
 #xp :is(.nommee,.cle) .eq{--cx:clamp(12px,1.6vw,18px);box-sizing:border-box;min-width:0;max-width:100%}
 #xp .nommee .eq{flex:0 1 calc(var(--w)*1em + 2*var(--cx) + 4px)}
 #xp .cle:not(.nommee) .eq{width:calc(var(--w)*1em + 2*var(--cx) + 6px);margin-inline:auto}
+/* La marge d'une formule encadrée est celle qui sert à calculer sa largeur : sinon elle passe à la ligne sans raison. */
+#xp .cle .eq{--cx:clamp(16px,2.2vw,24px)}
 
 /* Formule essentielle hors encadré : cartouche doux bleu de Fès */
 #xp .cle .eq>div{
-  padding:0.5em clamp(16px,2.2vw,24px);
+  padding:0.5em var(--cx);
   line-height:1.45;
   border:1px solid color-mix(in oklab,var(--s1) 34%,var(--line));
   border-radius:12px;
@@ -737,6 +740,7 @@
 #xp .fig--left .rang{justify-content:flex-start}
 #xp .fig--right .rang{justify-content:flex-end}
 @media print,(min-width:701px){
+  #xp .note .fig--float-right:has(.recit){float:none;width:auto;margin-left:0}
   #xp .fig--float-left,#xp .fig--float-right{width:min(46%,320px);margin-top:8px}
   #xp .fig--float-left{float:left;margin-right:28px}
   #xp .fig--float-right{float:right;margin-left:28px}
@@ -752,8 +756,6 @@
 #xp .xp-tikz svg{shape-rendering:geometricPrecision}
 #xp .stage:not(.stage--libre) .xp-tikz{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr);place-items:center}
 #xp .stage--libre{aspect-ratio:auto!important}
-/* Une figure qui porte sa propre grille pose un papier uni sur le cahier quadrillé d'un exercice. */
-#xp .app .stage--grille{background:var(--surface);border-radius:10px;box-shadow:0 0 0 8px var(--surface)}
 #xp .xp-tikz .katex{color:inherit}
 #xp .mt-figure:focus-visible{outline:1.5px solid var(--app-c);outline-offset:-3px}
 #xp .xp-tikz .mt-erreur{margin:12px;text-align:left}
@@ -789,29 +791,47 @@
   border-radius:24px;
 }
 #xp .app .fig-box.recit{margin-inline:auto;width:min(100%,640px);padding:8px 0 4px;border:0;border-radius:0;background:transparent}
+/* Tout ce qui se lit autour d'une figure est composé comme ses formules : CMU Serif, une seule graisse, une seule taille. */
 #xp .recit .legende{
-  order:-1;align-self:stretch;margin:0 0 18px;text-align:left;
-  font:800 calc(clamp(1.1rem,1.04rem + 0.22vw,1.24rem)*var(--t))/1.32 var(--display);
+  order:-1;align-self:stretch;margin:0 0 16px;text-align:left;
+  font:400 calc(clamp(1.08rem,1.04rem + 0.16vw,1.18rem)*var(--t))/1.4 var(--cmu);
   color:var(--ink);
 }
-#xp .recit .legende>b{display:block;margin-bottom:2px;font:700 13px/1.45 var(--body);color:var(--muted)}
-#xp .recit .legende em{display:inline;font:800 1em/1.32 var(--display);font-style:normal}
-#xp .recit .dp{display:none}
+#xp .recit .legende>b{font:700 1em/1.4 var(--cmu);color:inherit}
+#xp .recit .legende em{font:inherit;font-style:normal}
+#xp .recit :is(.legende,.recit-t) .katex{font-size:1em}
 #xp .recit .stage{max-width:640px}
 #xp .fig-box .recit-t{
   list-style:none;display:grid;width:100%;max-width:36em;min-height:3.7em;margin:18px 0 0;padding:0;
-  font:600 calc(clamp(1rem,0.96rem + 0.14vw,1.08rem)*var(--t))/1.52 var(--sans);
+  font:400 calc(clamp(1.12rem,1.08rem + 0.16vw,1.22rem)*var(--t))/1.5 var(--cmu);
   color:var(--texte);text-align:center;
 }
 #xp .recit-t li{grid-area:1/1;align-self:center;margin:0;padding:0;opacity:0;visibility:hidden;transition:opacity .18s ease,visibility 0s .18s}
 #xp .recit-t li.ici{opacity:1;visibility:visible;transition:opacity .26s ease .15s,visibility 0s}
-#xp .fig-box.recit:not(:has(.recit-t))::after{content:"";height:calc(18px*3.7 + 18px + 46px)}
+#xp .fig-box.recit:not(:has(.recit-t))::after{content:"";height:calc(19px*3.7 + 18px + 46px)}
+/* Dans un cadre ou une application, la figure est une carte blanche : le fond du cadre ne se mêle pas au dessin. */
+#xp .note .fig:has(.recit),#xp .app .fig:has(.stage--grille){margin:1.4rem 0 0}
+#xp .note .fig-box.recit,#xp .app .fig-box.recit:has(.stage--grille){
+  width:100%;max-width:none;margin:0;padding:clamp(1rem,2vw,1.35rem) clamp(.9rem,2vw,1.35rem) .7rem;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+}
+/* Le résultat à gauche, sa figure à droite (float: right) ; dessous quand la place manque. */
+@media screen and (min-width:900px){
+  #xp .note:has(>.fig--float-right .recit){
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);column-gap:clamp(20px,2.2vw,30px);
+    grid-template-rows:repeat(10,auto) 1fr;align-items:start;
+  }
+  #xp .note:has(>.fig--float-right .recit)>*{grid-column:1;min-width:0}
+  #xp .note:has(>.fig--float-right .recit)>.titre{grid-column:1/-1}
+  #xp .note:has(>.fig--float-right .recit)>.fig{grid-column:2;grid-row:2/span 10;float:none;width:auto;margin:0}
+  #xp .note:has(>.fig--float-right .recit)::after{display:none}
+}
 #xp .recit .mt-figure{animation:xp-fondu .5s ease both}
 #xp .recit .xp-charge{animation:xp-fondu .4s ease .9s both}
 #xp .recit-t button{display:block;width:100%;font:inherit;line-height:inherit;text-wrap:balance}
-#xp .recit-t .fin{font-weight:700}
-#xp [data-kind="manim"] .recit-t,#xp [data-kind="manim"] .recit-t .fin{font-weight:400}
 #xp .recit-t b{font-weight:700}
+#xp .recit-t .t-bleu:not(.t-bleu .t-bleu){font-weight:400}
+#xp .recit-t .t-bleu b{font-weight:700}
 #xp .recit-t .katex{white-space:nowrap}
 #xp .recit-t .plie .katex{white-space:normal}
 /* Couleurs de texte dans les récits : orange lisible (#BD3A14 / #FF8F6C), bleu (#1C4688 / #8FB4F0), vert (#1F7A54 / #5CD19C) */
@@ -1175,9 +1195,9 @@
   #xp .app{padding:1.25rem var(--box-px);box-shadow:6px 6px 0 var(--blue-bg)}
   #xp .solution{padding-inline-start:0.25rem}
   #xp .fig-box.recit{padding:1.1rem .95rem .85rem;margin-inline:0;width:100%;max-width:640px;border-radius:18px}
-  #xp .fig-box .recit-t{margin-top:14px;font-size:calc(0.98rem*var(--t))}
-  #xp .fig-box.recit:not(:has(.recit-t))::after{height:calc(17px*var(--t)*3.7 + 14px + 46px)}
-  #xp .recit .legende{font-size:calc(1.04rem*var(--t))}
+  #xp .fig-box .recit-t{margin-top:14px;font-size:calc(1.1rem*var(--t))}
+  #xp .fig-box.recit:not(:has(.recit-t))::after{height:calc(18px*var(--t)*3.7 + 14px + 46px)}
+  #xp .recit .legende{font-size:calc(1.08rem*var(--t))}
   #xp .lot:not(.live){flex-direction:column;align-items:center;gap:12px}
   #xp .nommee{gap:8px 12px}
   #xp .nom-f{min-width:0}

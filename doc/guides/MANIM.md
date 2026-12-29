@@ -201,7 +201,21 @@ classe.
 | Hasard | Les tirages (`random`, `np.random`) sont les mêmes à chaque lecture. |
 | Suiveurs | Un suiveur avec `dt` est calculé à 60 pas par seconde, depuis le début du mouvement. |
 | Plusieurs scènes | Dans un fichier, la dernière est jouée ; un avis le rappelle. |
-| Son, images, fichiers SVG | Pas pris en charge. |
+| Fichiers | Une scène n'en lit aucun. `SVGMobject` reçoit le texte du dessin (`"<svg …>…</svg>"`), `ImageMobject` un tableau de pixels, `Code` le texte du programme (`code_string`). |
+| Grille | En thème clair, `NumberPlane` prend la grille des figures de fiche : une ligne fine par unité, une plus pâle à mi-chemin. |
+| Son | Pas pris en charge. |
+
+## Les scènes à décor
+
+| Classe | Ce qu'elle apporte |
+|---|---|
+| `ZoomedScene` | une loupe : `self.zoomed_camera.frame` se déplace et se resserre, `self.zoomed_display` montre l'agrandissement ; `activate_zooming`, `get_zoomed_display_pop_out_animation` |
+| `LinearTransformationScene` | un plan qui se déforme avec ses vecteurs : `apply_matrix`, `apply_inverse`, `apply_nonlinear_transformation`, `add_vector`, `add_unit_square` |
+| `VectorScene` | vecteurs, colonnes de coordonnées, projections sur les axes |
+| `ThreeDScene`, `SpecialThreeDScene` | l'espace, son repère et sa sphère |
+
+Leurs réglages se donnent comme dans Manim, dans `__init__`. Des scènes d'essai sont dans
+[essais](../../engines/rust/manim_engine/essais) : `loupe.py`, `lineaire.py`, `vecteurs.py`, `champs.py`.
 
 Une classe ou une méthode absente donne une **erreur**, située à sa ligne. Un réglage inconnu donne un **avis**, sous l'image. Quelques
 réglages de finition (`joint_type`, `cap_style`, `use_smoothing`…) sont acceptés sans effet : la liste est `SANS_EFFET`, dans

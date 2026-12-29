@@ -57,7 +57,9 @@ impl Machine {
         }
         if self.vrai_scene("include_foreground_plane", true) {
             let coordonnees = self.vrai_scene("show_coordinates", false);
-            let p = self.fait("NumberPlane", Vec::new(), &[("x_range", vecteur([-l.ceil(), l.ceil(), 1.0])), ("y_range", vecteur([-h.ceil(), h.ceil(), 1.0])), ("faded_line_ratio", Valeur::Ent(1))])?;
+            // La grille qui bouge est bleue : elle se détache de la grise, qui reste en place.
+            let bleu = Valeur::Dict(Rc::new(std::cell::RefCell::new(vec![(texte("stroke_color"), Valeur::Couleur(self.teinte("BLUE_D"))), (texte("stroke_opacity"), Valeur::Reel(0.5))])));
+            let p = self.fait("NumberPlane", Vec::new(), &[("x_range", vecteur([-l.ceil(), l.ceil(), 1.0])), ("y_range", vecteur([-h.ceil(), h.ceil(), 1.0])), ("faded_line_ratio", Valeur::Ent(1)), ("background_line_style", bleu)])?;
             if coordonnees { self.methode(p, "add_coordinates", Args::default())?; }
             self.monde.entre_en_scene(p);
             self.retient("plane", Valeur::Objet(p));

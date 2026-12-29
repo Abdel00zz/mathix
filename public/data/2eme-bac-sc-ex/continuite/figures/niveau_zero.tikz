@@ -1,0 +1,29 @@
+%! vue -2.6:3.4 -2.6:2.75
+%! etiquettes fixes
+% largeur 460
+%! description {Un relief monte et croise le niveau de la mer en un seul point, alpha. Avant alpha, il est sous l’eau. Après alpha, il est au-dessus.}
+% etape {$g(x)=x^3+x-1$ : le relief croise le niveau $0$ en $\alpha$.} : u=-.55,v=1 | u=.6823 2.4s
+% etape {Avant $\alpha$, il est \textbf{sous l’eau} : $g(x)\lt0$.} : m=1 1s
+% etape {Après $\alpha$, il est \textbf{au-dessus} : $g(x)\gt0$.} : u=1.18 1.8s | p=1 .8s
+% bilan {\bleu{$g$ monte toujours : elle change de signe une seule fois, en $\alpha$.}}
+\colorlet{nuit}{blue!50!black}
+\tikzset{>=latex,
+  sol/.style={preaction={fill,top color=black!16,bottom color=black!4},pattern=north east lines,pattern color=black!36,draw=none},
+  piste/.style={blue,line width=1.5pt,line cap=round},
+  bille/.style={draw=orange!55!black,line width=.6pt,top color=orange!30,bottom color=orange!92!black,shading angle=20},
+  mesure/.style={{Latex[length=5pt,width=4pt]}-{Latex[length=5pt,width=4pt]},line width=.55pt,nuit}}
+\tikzset{declare function={g(\x)=(\x)^3+\x-1;d(\x)=3*(\x)^2+1;}}
+\begin{scope}[x=1.95cm,y=.9cm]
+\repere[fine,valeurs y={-2,1,2}]{-1.24:1.7}{-2.7:2.85}
+\shade[top color=blue!34,bottom color=blue!8,opacity=.75] (-.62,0) -- plot[domain=-.62:.6823,samples=50] (\x,{g(\x)}) -- cycle;
+\fill[sol] plot[domain=-.62:1.24,samples=60] (\x,{g(\x)}) -- plot[domain=1.24:-.62,samples=60] ({\x+.123*sin(atan(.4615*d(\x)))},{g(\x)-.267*cos(atan(.4615*d(\x)))}) -- cycle;
+\draw[piste] plot[domain=-.62:1.24,samples=80] (\x,{g(\x)});
+\end{scope}
+\begin{scope}[shift={({1.95*\u},{.9*g(\u)})},rotate={atan(.4615*d(\u))}]
+  \draw[bille] (0,.21) circle (.2);
+\end{scope}
+\fill[blue] (0,-.9) circle (2.6pt) (1.95,.9) circle (2.6pt);
+\fill[orange] (1.3305,0) circle (3.1pt);
+\node[orange,below right=2pt] at (1.33,0) {$\alpha$};
+\node[opacity=\m,scale=1.35] at (-.72,-.62) {$-$}; \node[blue,opacity=\p,scale=1.35] at (2.85,.8) {$+$};
+\node[gray,right=5pt] at (0,-1) {\scriptsize $-1$};

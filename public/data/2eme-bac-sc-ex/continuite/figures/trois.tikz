@@ -1,40 +1,19 @@
-%! vue -0.55:8.8 -5.75:3.1
-%! etiquettes fixes
-% largeur 560
-%! description {Quatre courbes sur des grilles. En a, la courbe a un trou en x zéro. En b, le point de x zéro est placé au-dessus du trou. En c, la courbe saute en x zéro. En d, elle monte sans limite près de x zéro.}
-% etape {(a) Les deux côtés se rejoignent, mais $f(x_0)$ n’existe pas.} : | a=1 2s
-% etape {(b) Le point plein est ailleurs : $f(x_0)$ n’est pas la limite.} : b=1 2s
-% etape {(c) Les deux côtés arrivent à deux hauteurs différentes : un saut.} : c=1 2s
-% etape {(d) Près de $x_0$, la courbe monte sans limite.} : d=1 2s
-% bilan {\bleu{Continue en $x_0$ : la limite existe, et elle vaut $f(x_0)$.}}
-\tikzset{declare function={h(\x)=.55+.17*\x*\x;}}
-\newcommand{\axes}[2]{\repere[fine=1,sans valeurs]{-.35:3.75}{-.35:2.85}
-  \draw[gray,densely dashed,opacity=#2] (1.8,0) -- (1.8,#1); \node[below=2pt] at (1.8,0) {$x_0$};}
-\begin{scope}
-\axes{1.1}{\a}
-\draw[blue,line width=1.6pt,opacity={\a>0}] plot[domain=.25:{.26+1.54*\a},samples=40] (\x,{h(\x)}) plot[domain=3.3:{3.29-1.49*\a},samples=40] (\x,{h(\x)});
-\filldraw[draw=orange,fill=white,very thick,opacity={borne(6*\a-5,0,1)}] (1.8,{h(1.8)}) circle (2.6pt);
-\node at (1.8,-1.05) {(a)};
-\end{scope}
-\begin{scope}[xshift=4.8cm]
-\axes{2.15}{\b}
-\draw[blue,line width=1.6pt,opacity={\b>0}] plot[domain=.25:{.26+1.54*\b},samples=40] (\x,{h(\x)}) plot[domain=3.3:{3.29-1.49*\b},samples=40] (\x,{h(\x)});
-\filldraw[draw=blue,fill=white,thick,opacity={borne(6*\b-5,0,1)}] (1.8,{h(1.8)}) circle (2.4pt);
-\fill[orange,opacity={borne(6*\b-5,0,1)}] (1.8,2.15) circle (2.8pt);
-\node at (1.8,-1.05) {(b)};
-\end{scope}
-\begin{scope}[yshift=-4.4cm]
-\axes{1.9}{\c}
-\draw[blue,line width=1.6pt,opacity={\c>0}] plot[domain=.25:{.26+1.54*\c},samples=40] (\x,{.45+.17*\x*\x}) plot[domain=3.4:{3.39-1.59*\c},samples=40] (\x,{1.9+.42*sin(70*(\x-1.8))});
-\draw[orange,<->,thick,opacity={borne(6*\c-5,0,1)}] (1.8,1.1) -- (1.8,1.8);
-\filldraw[draw=blue,fill=white,thick,opacity={borne(6*\c-5,0,1)}] (1.8,1.0008) circle (2.4pt);
-\fill[blue,opacity={borne(6*\c-5,0,1)}] (1.8,1.9) circle (2.6pt);
-\node at (1.8,-1.05) {(c)};
-\end{scope}
-\begin{scope}[xshift=4.8cm,yshift=-4.4cm]
-\axes{2.75}{\d}
-\draw[blue,line width=1.6pt,opacity={\d>0}] plot[domain=.25:{.26+1.23*\d},samples=60] (\x,{.35+.24/(\x-1.8)^2}) plot[domain=3.12:{3.11-1*\d},samples=60] (\x,{.35+.24/(\x-1.8)^2});
-\draw[orange,->,thick,opacity={borne(6*\d-5,0,1)}] (1.64,2.05) -- (1.64,2.7);
-\draw[orange,->,thick,opacity={borne(6*\d-5,0,1)}] (1.96,2.05) -- (1.96,2.7);
-\node at (1.8,-1.05) {(d)};
-\end{scope}
+%! vue -1.02:5.68 -.7:4.56
+%! description {Un rond vide à la hauteur 2 et un point plein à 3. Le point descend pour combler le trou. Une branche se soulève ensuite et crée un saut.}
+%! camera ({2.33+.12*\p},{1.93+.19*\p}) {1+.10*\p}
+% etape {Le rond vide indique la limite. Le point plein indique la valeur en $2$.} : a=0,p=0 | p=1 1.1s
+% etape {Les deux côtés visent $2$, pourtant $f(2)=3$. Que faut-il déplacer ?} : h=1 .9s
+% etape {On pose $f(2)=2$. Le point plein comble le trou sans modifier les valeurs voisines.} : a=1 1.8s | h=0 .55s
+% etape {Soulevons la branche droite. Les deux côtés visent-ils encore la même hauteur ?} : p=0 .8s | b=1 1.65s
+% bilan {À gauche la limite vaut $2$, à droite $3$. Changer seulement $f(2)$ ne suffit plus.} : h=1 .7s
+\draw[gray,->] (-.24,0) -- (5,0);
+\draw[gray,->] (0,-.25) -- (0,4.16);
+\draw[gray!66,dashed] (2.5,0) -- (2.5,2) -- (0,2);
+\draw[orange,dashed,opacity=\h] (0,3) -- (2.5,3) -- (2.5,2);
+\draw[blue,line width=1.45pt] plot[domain=0:2.5,samples=46] (\x,{1.25+.12*\x*\x});
+\draw[teal,line width=1.45pt] plot[domain=2.5:4.8,samples=42] (\x,{2+.6*(\x-2.5)-.13*(\x-2.5)^2+\b});
+\filldraw[fill=white,draw=teal,thick] (2.5,{2+\b}) circle (3.2pt);
+\fill[orange] (2.5,{3-\a}) circle (3pt);
+\node[below] at (2.5,-.06) {$2$};
+\node[left] at (-.06,2) {$2$};
+\node[orange,left,opacity=\h] at (-.06,3) {$3$};

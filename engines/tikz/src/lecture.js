@@ -123,7 +123,7 @@ let preambule = false, planche = false;
 let table = nouvelleTable();
 const apprend = (n, m, v) => { table.L.set(n, { ...m, v, ouvert: ouverte(v, table) }); for (const [, k, q, w] of v.matchAll(/\\def\s*\\([A-Za-z@]+)((?:[^{}#]*##\d)*[^{}#]*)\{([^{}]*)/g)) if (!table.L.has(k)) table.L.set(k, { ...motif(q.replace(/##/g, '#')), v: w, ouvert: ouverte(w, table) }); };
 
-const DEFINITIONS = /^(?:[egx]?def|global|let|(?:re|provide)?newcommand|renewcommand|providecommand|(?:New|Renew|Provide|Declare)DocumentCommand|DeclareRobustCommand|newif|(?:new|set|provide)boolean|(?:new|provide)(?:toggle|bool)|readlist|DeclareMathOperator|(?:pgfmath|tkz|tikz).+|definecolor|colorlet|pgfkeys|pgfplotsset|tdplotsetmaincoords|(?:new|set|addto|step|refstep)counter|(?:new|set|addto)length|newdimen|foreach|if.+)$/;
+const DEFINITIONS = /^(?:[egx]?def|global|let|(?:re|provide)?newcommand|renewcommand|providecommand|(?:New|Renew|Provide|Declare)DocumentCommand|DeclareRobustCommand|newif|(?:new|set|provide)boolean|(?:new|provide)(?:toggle|bool)|readlist|DeclareMathOperator|(?:pgfmath|tkz|tikz).+|definecolor|colorlet|pgfkeys|pgfkeyssetvalue|pgfplotsset|tdplotsetmaincoords|(?:new|set|addto|step|refstep)counter|(?:new|set|addto)length|newdimen|foreach|if.+)$/;
 /** \tikzmath : affectations, fonctions, « if … then {…} else {…}; », « for \x in {…} {…}; ». */
 /* Un calcul finit au point-virgule, même quand l'auteur a oublié de fermer une parenthèse. */
 function jusquePoint(s) { let p = 0; for (let i = 0; i < s.length; i++) { const c = s[i]; if (c === '\\') i++; else if (c === '{') p++; else if (c === '}') p--; else if (c === ';' && p <= 0) return s.slice(0, i); } return s; }
@@ -313,7 +313,14 @@ function lisInstruction(L, c, debut) {
   if (c === 'colorlet') { const n = L.argument().trim(); L.option(); return { c: 'alias', n, v: L.argument().trim() }; }
   if (/^pgfdeclare(?:vertical|horizontal|radial)shading$/.test(c)) { const n = L.argument().trim(); L.option(); return { c: 'nuancier', n, genre: c[10], t: L.argument(), ...(c[10] === 'r' ? (L.argument(), {}) : {}), v: L.argument() }; }
   if (c === 'pgfdeclarelindenmayersystem') return { c: 'systeme', n: L.argument().trim(), v: L.argument() };
-  if (c === 'pgfkeys') { const v = L.argument(); return /^\s*\/tikz\//.test(v) ? { c: 'styles', v } : null; } // hors du dossier /tikz, rien ne concerne le dessin
+  if (c === 'pgfkeyssetvalue') { const k = L.argument(); return { c: 'styles', v: `${k}/.initial={${L.argument()}}` }; }
+  if (c === 'pgfkeys') {
+    const v = L.argument(); if (/^\s*\/tikz\//.test(v)) return { c: 'styles', v };
+    // Hors du dossier /tikz, rien ne concerne le dessin, sauf une valeur que l'auteur range pour la relire.
+    let dossier = ''; const garde = [];
+    for (const x of coupe(v, ',').map(x => x.trim())) { const cd = /^(\/.*?)\/\.cd$/.exec(x); if (cd) dossier = cd[1] + '/'; else if (/^[^={]*\/\.initial\s*=/.test(x)) garde.push(x[0] === '/' ? x : dossier + x); }
+    return garde.length ? { c: 'styles', v: garde.join(',') } : null;
+  }
   if (c === 'tikzset' || c === 'tikzstyle') {
     if (c === 'tikzset') return { c: 'styles', v: L.argument() };
     const n = L.argument().trim(); L.prend('='); return { c: 'styles', v: `${n}/.style={${L.option()}}` };
@@ -637,7 +644,7 @@ function operations(L) {
       if (q < L.i) throw new ErreurTikz('« in » attendu après let');
       /* \p1 → \letpb : les chiffres ne font pas partie d'un nom de macro */
       const ren = s => s.replace(/\\([pxyn])(\d)/g, (_, a, b) => '\\let' + a + 'abcdefghij'[+b]).replace(/\\([pxyn])\s*\{([^{}]+)\}/g, (_, a, b) => `\\let${a}z${[...b].map(z => String.fromCharCode(97 + (z.charCodeAt(0) >> 4), 97 + (z.charCodeAt(0) & 15))).join('')} `); /* \p{nom} aussi */
-      const def = coupe(d, ',').map(x => x.trim()).filter(Boolean).map(x => { const e = x.indexOf('='); return { n: ren(x.slice(0, e).trim()).slice(1), v: /^\\p/.test(x) ? nu(ren(x.slice(e + 1))) : nu(ren(x.slice(e + 1)).replace(/\\letp([a-z]+)/g, '\\letx$1,\\lety$1')), pt: /^\\p/.test(x) }; });
+      const def = coupe(d, ',').map(x => x.trim()).filter(Boolean).map(x => { const e = x.indexOf('='); return { n: ren(x.slice(0, e).trim()).trim().slice(1), v: /^\\p/.test(x) ? nu(ren(x.slice(e + 1))) : nu(ren(x.slice(e + 1)).replace(/\\letp([a-z]+)/g, '\\letx$1,\\lety$1')), pt: /^\\p/.test(x) }; });
       def.forEach(x => { if (x.pt) x.c = coordonnee(sansPar(x.v)); });
       const reste = new Lecteur(ren(L.s.slice(q + 4))); L.i = L.s.length;
       R.push({ op: 'soit', def }, ...operations(reste)); continue;

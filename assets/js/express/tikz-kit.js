@@ -130,7 +130,12 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
   const large = box.clientWidth || cible.clientWidth || 500;
   // Le dessin fixe sa hauteur : les proportions écrites dans la fiche ne servent que d'attente. Une figure
   // racontée les garde, pour que ses étapes ne déplacent pas la page.
-  if (!recit || !/aspect-ratio/.test(stage.getAttribute('style') || '')) stage.classList.add('stage--libre');
+  // Ses proportions sont celles du dessin (`%! vue`), jamais celles d'une fiche plus ancienne que lui : la phrase
+  // ne peut pas passer sur la figure.
+  const vue = /^\s*%!\s*vue\s+(-?[\d.]+):(-?[\d.]+)\s+(-?[\d.]+):(-?[\d.]+)/m.exec(code)?.slice(1).map(Number);
+  const rapport = vue ? (vue[1] - vue[0]) / (vue[3] - vue[2]) : 0;
+  if (recit && rapport > 0) stage.style.aspectRatio = rapport.toFixed(4);
+  else stage.classList.add('stage--libre');
   const fig = new MT.Figure(cible, {
     code, theme: 'auto', variables: { ...valeursEtape({ v: C.depart }), ...trouves() }, description: cible.getAttribute('aria-label') || undefined,
     // une étiquette trouve sa place une fois pour toutes les étapes : elle ne saute jamais

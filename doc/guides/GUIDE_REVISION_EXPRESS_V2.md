@@ -342,21 +342,26 @@ point à déplacer. Un élève seul devant un curseur ne sait pas quoi chercher.
 bon moment et dit ce qu'il faut voir. Dans le cours, une figure est donc **toujours racontée** ; une figure fixe ne sert
 qu'à lire l'énoncé ou la correction d'une application. Le test `figures_racontees` le vérifie.
 
-**Exception : les chapitres à figures fixes.** Le propriétaire a voulu Continuité (2e bac Sciences expérimentales) sans
-aucune animation. Ces chapitres sont listés dans `FIXES`, en tête du même test, qui exige alors l'inverse : aucune étape,
-une légende (`caption`), un texte alternatif et `aspect`.
-
-Une figure fixe est une **figure de manuel**, pas un schéma d'explication :
+**Une figure racontée reste une figure de manuel**, pas un schéma d'explication :
 
 - les axes portent $x$ et $y$ ; la courbe porte son nom, $y=f(x)$ ;
 - les valeurs utiles se lisent sur les axes, au bout de tirets : $x_0$, $f(x_0)$, $a$, $b$, $\lambda$, $c$ ;
 - un point plein appartient à la courbe, un point vide ne lui appartient pas ;
-- aucun mot dans le dessin : ni « trop haut », ni « une seule solution ». La légende le dit, dessous ;
-- plusieurs cas se dessinent côte à côte, marqués (a), (b), (c), et la légende les nomme dans cet ordre.
+- aucun mot dans le dessin : ni « trop haut », ni « une seule solution ». La phrase le dit, dessous ;
+- plusieurs cas se dessinent côte à côte, marqués (a), (b), (c), et chaque phrase nomme le sien.
 
-Modèles : [approche](../../public/data/2eme-bac-sc-ex/continuite/figures/approche.tikz),
+**Une seule grille par leçon.** `\repere[fine]{…}{…}` donne un repère gradué moderne : une ligne nette à chaque unité, une
+ligne pâle à mi-chemin. `valeurs x={…}` et `valeurs y={…}` choisissent les nombres écrits ; toutes les graduations restent.
+On enlève un nombre quand une courbe ou un tiret passe dessus.
+
+**Le mot « étape » ne s'écrit pas.** Ni dans les phrases, ni dans le titre, ni sur le dessin : l'élève voit un geste après
+l'autre. La ligne `% etape` du code n'est jamais affichée.
+
+Modèles, dans la leçon Continuité (2e bac Sciences expérimentales) :
+[approche](../../public/data/2eme-bac-sc-ex/continuite/figures/approche.tikz),
 [trois](../../public/data/2eme-bac-sc-ex/continuite/figures/trois.tikz) et
-[tvi](../../public/data/2eme-bac-sc-ex/continuite/figures/tvi.tikz).
+[tvi](../../public/data/2eme-bac-sc-ex/continuite/figures/tvi.tikz). Le test `figures_racontees` contrôle leur grille et l'absence
+de mots.
 
 | On avait envie d'écrire | On raconte plutôt |
 |---|---|

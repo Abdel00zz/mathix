@@ -114,6 +114,9 @@ export function analyse(source, note) {
       if (!k.length && j[i] === '{') { /* \isotherme{2}{T} : une commande de l'auteur, dans un calcul */
         const A = []; while (j[i] === '{') { let p = 0; const d = ++i; for (; j[i] !== undefined && !(j[i] === '}' && !p); i++) if (j[i] === '{') p++; else if (j[i] === '}') p--; A.push(j.slice(d, i).join(' ')); i++; }
         note?.('autre'); v = e => { const m = e.lire('\\' + n); if (!m) throw new ErreurTikz(`Commande inconnue dans un calcul : \\${n}`); return compile(developpe(m.v, A).trim())(e); };
+      } else if (!k.length && /^cle/.test(n) && /^[\d.]/.test(j[i] || '')) { /* une clé qui ne garde qu'un signe, « - », devant un nombre */
+        const q = parseFloat(j[i++]); note?.('variable', n);
+        v = e => { const x = String(e.lire(n) ?? '').trim(); if (!/^[+-]?$/.test(x)) echec(); return x === '-' ? -q : q; };
       } else { note?.('variable', n); v = k.length ? e => element(e, n, k.map(x => x(e))) : e => valeur(e, n); } }
     else if (t[0] === '"') { note?.('autre'); const x = t.slice(1, -1); v = () => x; }
     else if (t === 'pi') { note?.('nombre', Math.PI); v = () => Math.PI; }
@@ -219,5 +222,5 @@ export function porteUnite(source, env) {
   const f = compile(source);
   if (f.unite) return true;
   if (!source.includes('\\')) return false;
-  return (source.match(/\\[A-Za-z]+/g) || []).some(m => { const v = env.lire(m.slice(1)); return typeof v === 'string' && v !== '' && (v.trim()[0] === '{' ? /\d\s*(?:pt|cm|mm|ex|em|in)(?![A-Za-z])/.test(v) : porteUnite(v, env)); });
+  return (source.match(/\\[A-Za-z]+/g) || []).some(m => { const v = env.lire(m.slice(1)); return typeof v === 'string' && !/^\s*[+-]?\s*$/.test(v) && (v.trim()[0] === '{' ? /\d\s*(?:pt|cm|mm|ex|em|in)(?![A-Za-z])/.test(v) : porteUnite(v, env)); });
 }

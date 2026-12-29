@@ -1,0 +1,31 @@
+%! vue -0.95:7.6 -0.8:3.35
+%! etiquettes fixes
+% largeur 560
+%! description {Une piste part du point plein d’abscisse 2 et monte sous un plafond hachuré, à la hauteur 2. La bille s’en approche toujours plus, sans l’atteindre.}
+% etape {En $2$, la hauteur $\frac13$ est atteinte : point plein.} : u=2,k=0
+% etape {$x$ grandit : la bille monte vers le plafond, à la hauteur $2$.} : u=12 4.5s ~pose
+% bilan {\bleu{$\frac13$ est atteint, $2$ ne l’est jamais : crochet ouvert en $2$.}} : k=1 .8s
+\colorlet{nuit}{blue!50!black}
+\tikzset{>=latex,
+  sol/.style={preaction={fill,top color=black!16,bottom color=black!4},pattern=north east lines,pattern color=black!36,draw=none},
+  piste/.style={blue,line width=1.5pt,line cap=round},
+  bille/.style={draw=orange!55!black,line width=.6pt,top color=orange!30,bottom color=orange!92!black,shading angle=20},
+  mesure/.style={{Latex[length=5pt,width=4pt]}-{Latex[length=5pt,width=4pt]},line width=.55pt,nuit}}
+\tikzset{declare function={f(\x)=2-5/(\x+1);d(\x)=5/(\x+1)^2;}}
+\begin{scope}[x=.56cm,y=1.2cm]
+\repere[fine=1,valeurs x={2,4,6,8,10,12},valeurs y={1,2}]{-.6:12.9}{-.3:2.68}
+\fill[sol] (0,2) rectangle (12.6,2.2);
+\draw[nuit,line width=1.1pt] (0,2) -- (12.6,2);
+\fill[sol] plot[domain=2:12.4,samples=60] (\x,{f(\x)}) -- plot[domain=12.4:2,samples=60] (\x,{f(\x)-.2}) -- cycle;
+\draw[gray,densely dashed] (2,0) -- (2,.3333) -- (0,.3333);
+\draw[orange,line width=3.4pt] (0,.3333) -- (0,{f(\u)+(2-f(\u))*\k});
+\draw[piste] plot[domain=2:12.4,samples=90] (\x,{f(\x)});
+\draw[orange,densely dashed,thick,opacity={(1-\k)*(\u>2.05)}] (\u,{f(\u)}) -- (0,{f(\u)});
+\fill[blue] (2,.3333) circle (2.9pt);
+\fill[orange] (0,.3333) circle (2.9pt);
+\filldraw[draw=orange,fill=white,very thick,opacity=\k] (0,2) circle (2.7pt);
+\node[left=3pt] at (0,.36) {$\frac13$};
+\end{scope}
+\begin{scope}[scale=.7,shift={({.8*\u},{1.7143*f(\u)})}]
+  \draw[bille] (0,.21) circle (.2);
+\end{scope}

@@ -1,29 +1,20 @@
-%! vue -2.55:7.1 -3:3.1
-%! etiquettes fixes
-% largeur 600
-%! description {Deux courbes de la fonction puissance n. En a, n est pair : une droite horizontale au-dessus de l’axe la coupe en deux points, une droite au-dessous ne la coupe pas. En b, n est impair : chaque droite horizontale la coupe en un seul point.}
-% etape {Une hauteur $a$ positive : deux points en (a), un seul en (b).} : h=1.7 | l=1 1.2s
-% etape {On descend : en (a), les deux points se rejoignent en $0$.} : h=0 2.4s
-% etape {Hauteur négative : aucun point en (a), toujours un en (b).} : h=-1.3 2s
-% bilan {\bleu{$n$ impair : toute hauteur est atteinte, une seule fois.}} : h=1.7 2.4s | k=1 .6s
-\pgfmathsetmacro{\q}{max(0,\h)^.25} \pgfmathsetmacro{\c}{\h<0 ? -((-\h)^(1/3)) : \h^(1/3)}
-\begin{scope}[x=1.3cm]
-\repere[fine,valeurs x={},valeurs y={-2,-1,1,2}]{-1.55:1.7}{-2.2:2.85}
-\draw[orange,thick,opacity=\l] (-1.5,\h) -- (1.55,\h);
-\draw[orange,densely dashed,thick,opacity={\l*(\h>0)}] (-\q,\h) -- (-\q,0) (\q,\h) -- (\q,0);
-\draw[blue,line width=1.6pt] plot[domain=-1.265:1.265,samples=90] (\x,{(\x)^4});
-\fill[orange,opacity={\l*(\h>=0)}] (-\q,\h) circle (3pt) (\q,\h) circle (3pt);
-\node[below=2pt,opacity=\k] at (-1.12,0) {$-\sqrt[n]{a}$}; \node[below=2pt,opacity=\k] at (1.12,0) {$\sqrt[n]{a}$};
-\node[orange,left=1pt,opacity=\l] at (-1.5,\h) {$a$};
-\node at (0,-2.65) {(a) $n=4$};
-\end{scope}
-\begin{scope}[xshift=4.75cm,x=1.3cm]
-\repere[fine,valeurs x={},valeurs y={-2,-1,1,2}]{-1.55:1.7}{-2.2:2.85}
-\draw[orange,thick,opacity=\l] (-1.5,\h) -- (1.55,\h);
-\draw[orange,densely dashed,thick,opacity=\l] (\c,\h) -- (\c,0);
-\draw[blue,line width=1.6pt] plot[domain=-1.28:1.38,samples=90] (\x,{(\x)^3});
-\fill[orange,opacity=\l] (\c,\h) circle (3pt);
-\node[below=2pt,opacity=\k] at (1.2,0) {$\sqrt[n]{a}$};
-\node[orange,left=1pt,opacity=\l] at (-1.5,\h) {$a$};
-\node at (0,-2.65) {(b) $n=3$};
-\end{scope}
+%! vue -2.86:3.14 -2.84:3.07
+%! description {Une droite orange traverse la parabole à deux endroits, puis en un seul au sommet, puis plus du tout. Avec la courbe du cube elle rencontre toujours un point.}
+%! calcule r = sqrt(max(0,\a))
+%! calcule q = \a<0 ? -((-\a)^(1/3)) : \a^(1/3)
+% etape {Pour le carré, à une hauteur positive correspondent deux abscisses opposées.} : a=1.58 | p=1 .65s
+% etape {Quand la hauteur atteint zéro, les deux intersections se rejoignent. Il reste une seule solution.} : a=0 1.9s
+% etape {Et sous l’axe ? Aucun carré réel ne peut être négatif.} : a=-1.36 1.65s
+% etape {Remplaçons le carré par le cube. Même une hauteur négative a un antécédent.} : c=1 1.2s
+% bilan {Pour un exposant impair, toute hauteur réelle donne exactement une solution.} : a=0 1.6s | a=1.6 1.7s
+\draw[gray,->] (-2.48,0) -- (2.51,0);
+\draw[gray,->] (0,-2.42) -- (0,2.62);
+\draw[blue,line width=1.36pt,opacity={1-\c}] plot[domain=-1.53:1.53,samples=82] (\x,{\x*\x});
+\draw[teal,line width=1.36pt,opacity=\c] plot[domain=-1.31:1.31,samples=82] (\x,{\x*\x*\x});
+\draw[orange,line width=1pt,dashed] (-2.4,\a) -- (2.39,\a);
+\pgfmathtruncatemacro{\deux}{\a>=0}
+\ifnum\deux=1
+\fill[orange,opacity={\p*(1-\c)}] (\r,\a) circle (3.25pt) ({-\r},\a) circle (3.25pt);
+\fi
+\fill[orange,opacity=\c] (\q,\a) circle (3.25pt);
+\node[orange] at (2.73,\a) {$a$};

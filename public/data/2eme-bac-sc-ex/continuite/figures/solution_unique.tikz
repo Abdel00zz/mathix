@@ -1,0 +1,26 @@
+%! vue -1.2:5.4 -2.35:2.75
+%! etiquettes fixes
+% largeur 480
+%! description {Un relief part sous le niveau de la mer en a et finit au-dessus en b. Il ondule d’abord et croise ce niveau en trois points. Quand il ne fait que monter, il ne le croise plus qu’en un point, alpha.}
+% etape {Le niveau $0$ est la mer : $f(a)\lt0$ est dessous, $f(b)\gt0$ dessus.} : r=1.45,p=0 | v=1 1.2s
+% etape {Un relief qui ondule peut croiser le niveau $0$ \textbf{trois fois}.} : p=1 1s
+% etape {On efface la bosse et le creux : les points se rejoignent.} : r=0 2.8s ~lisse
+% bilan {\bleu{Strictement croissante, $f$ s’annule une seule fois : en $\alpha$.}} : r=-1.6 1.4s
+\colorlet{nuit}{blue!50!black}
+\tikzset{>=latex,
+  sol/.style={preaction={fill,top color=black!16,bottom color=black!4},pattern=north east lines,pattern color=black!36,draw=none},
+  piste/.style={blue,line width=1.5pt,line cap=round},
+  bille/.style={draw=orange!55!black,line width=.6pt,top color=orange!30,bottom color=orange!92!black,shading angle=20},
+  mesure/.style={{Latex[length=5pt,width=4pt]}-{Latex[length=5pt,width=4pt]},line width=.55pt,nuit}}
+\tikzset{declare function={g(\t,\r)=1.75*\t*(\t*\t-\r)/(1.7*(2.89-\r));}}
+\repere[fine,sans valeurs]{-.35:5.15}{-2.15:2.6}
+\shade[top color=blue!34,bottom color=blue!8,opacity={.75*\v}] (.6,0) -- plot[domain=.6:4,samples=90] (\x,{min(0,g(\x-2.3,\r))}) -- (4,0) -- cycle;
+\fill[sol] plot[domain=.6:4,samples=70] (\x,{g(\x-2.3,\r)}) -- plot[domain=4:.6,samples=70] ({\x+.24*sin(atan(1.75*(3*(\x-2.3)^2-\r)/(1.7*(2.89-\r))))},{g(\x-2.3,\r)-.24*cos(atan(1.75*(3*(\x-2.3)^2-\r)/(1.7*(2.89-\r))))}) -- cycle;
+\draw[gray,densely dashed] (.6,0) -- (.6,-1.75) -- (0,-1.75) (4,0) -- (4,1.75) -- (0,1.75);
+\draw[piste] plot[domain=.6:4,samples=100] (\x,{g(\x-2.3,\r)});
+\fill[blue] (.6,-1.75) circle (2.7pt) (4,1.75) circle (2.7pt);
+\pgfmathsetmacro{\e}{sqrt(max(0,\r))}
+\fill[orange,opacity=\p] ({2.3-\e},0) circle (3.1pt) (2.3,0) circle (3.1pt) ({2.3+\e},0) circle (3.1pt);
+\node[orange,above left=2pt,opacity={borne(-\r,0,1)}] at (2.32,0) {$\alpha$};
+\node[above=2pt] at (.6,0) {$a$}; \node[below=2pt] at (4,0) {$b$};
+\node[left=3pt] at (0,-1.75) {$f(a)$}; \node[left=3pt] at (0,1.75) {$f(b)$};

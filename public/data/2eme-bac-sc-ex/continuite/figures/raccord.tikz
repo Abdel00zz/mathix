@@ -1,19 +1,17 @@
-%! vue -2.6:4.75 -2.6:4.35
-%! etiquettes fixes
-% largeur 460
-%! description {Une parabole s’arrête au point plein d’abscisse 2, puis une demi-droite descend. La demi-droite monte et descend tout entière, puis elle part exactement du point plein.}
-% etape {La parabole s’arrête au point plein, à la hauteur $f(2)$.} : h=3.4,q=0 | p=1 1.8s
-% etape {À droite, la droite part de la hauteur $a-2$ : un saut.} : q=1 1.2s
-% etape {Quand $a$ change, la droite monte ou descend.} : h=.8 1.8s | h=2.9 1.6s
-% bilan {\bleu{$f$ est continue en $2$ quand les deux hauteurs sont égales.}} : h=2 1.6s
-\repere[fine,valeurs x={-2,1,2,3,4},valeurs y={-1,1,3}]{-2.35:4.55}{-2.45:4.2}
-\draw[gray,densely dashed,opacity=\p] (0,2) -- (2,2) -- (2,0);
-\draw[orange,densely dashed,opacity={\q*(abs(\h-2)>.05)}] (0,\h) -- (2,\h);
-\draw[blue,line width=1.6pt,opacity={\p>0}] plot[domain=-2.05:{-2.04+4.04*\p},samples=70] (\x,{\x*\x-2});
-\draw[orange,line width=1.6pt,opacity={\q>0}] (2,\h) -- ({2+1.9*\q},{\h-1.9*\q});
-\filldraw[draw=orange,fill=white,very thick,opacity=\q] (2,\h) circle (2.6pt);
-\fill[blue,opacity=\p] (2,2) circle (2.8pt);
-\node[gray,below right=1pt] at (-1,0) {\scriptsize $-1$};
-\node[blue,left=3pt,opacity=\p] at (0,2) {$f(2)$};
-\pgfmathsetmacro{\n}{\q*borne((abs(\h-2)-.3)/.25,0,1)}
-\node[orange,right=3pt,fill=white,inner sep=1.5pt,opacity=\n] at (.12,{\h+.27}) {$a-2$};
+%! vue -2.55:5.56 -2.73:4.22
+%! description {À l’abscisse deux, une parabole atteint la hauteur deux. L’extrémité ouverte d’une droite passe d’une position trop basse à une position trop haute, puis rejoint le point plein.}
+%! camera ({1.505+.115*\z},{.745+.18*\z}) {1+.03*\z}
+% etape {Le point bleu fixe $f(2)$. À quelle hauteur doit arriver le morceau orange ?} : a=2.5 | p=1 .9s
+% etape {La droite part trop bas. Si on augmente $a$, son extrémité monte.} : a=3.2 1.55s
+% etape {Elle dépasse maintenant le point bleu. Quelle égalité permet de choisir $a$ ?} : a=5.25 2s
+% bilan {Pour obtenir le raccord, la limite à droite doit rejoindre la hauteur du point plein.} : a=4 1.8s | z=1 .8s
+\draw[gray,->] (-2.18,0) -- (5.04,0);
+\draw[gray,->] (0,-2.37) -- (0,3.65);
+\draw[gray!66,dashed] (2,0) -- (2,3.49);
+\draw[teal,dashed,trace=\p] (0,2) -- (4.52,2);
+\draw[blue,line width=1.38pt] plot[domain=-1.97:2,samples=77] (\x,{\x*\x-2});
+\draw[orange,line width=1.38pt] (2,{\a-2}) -- (4.47,{\a-4.47});
+\filldraw[fill=white,draw=orange,thick] (2,{\a-2}) circle (3.1pt);
+\fill[blue] (2,2) circle (3pt);
+\node[below] at (2,-.08) {$2$};
+\node[left] at (-.1,2) {$2$};
