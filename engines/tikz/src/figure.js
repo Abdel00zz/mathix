@@ -47,6 +47,7 @@ export class Figure {
     annule(this); this.aRedessiner = this.enRetard = false;
     try {
       this.D = directives(code); this.lisTheme();
+      this.it.tolerant = !!(this.o.tolerant || this.D.tolerant); /* une faute n'efface pas toute la figure */
       this.base = null;
       this.decalages = new Map(); this.instantPose = null;
       this.objectif = this.D.camera ? objectif(this.D.camera) : null;

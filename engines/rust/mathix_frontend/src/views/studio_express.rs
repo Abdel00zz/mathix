@@ -106,15 +106,15 @@ pub(super) fn atelier_attrs(ptr: &str, tpl: &str) -> String {
     format!(r#"data-atelier="insere" aria-haspopup="dialog" data-ptr="{}" data-tpl="{tpl}""#, esc_attr(ptr))
 }
 
-/// Ce que l'atelier doit savoir : le moteur, et les figures du chapitre avec leur fichier.
-fn atelier_data(st: &StudioState, ctx: &XpStudioCtx, root_prefix: &str) -> String {
+/// Ce que l'atelier doit savoir : le moteur, et les figures du chapitre avec leur fichier (`src` : tel qu'un média l'écrit).
+pub(super) fn atelier_data(st: &StudioState, ctx: &XpStudioCtx, root_prefix: &str) -> String {
     let dir = format!("data/{}/{}", ctx.class_id, ctx.chapter_id);
     let figures: Vec<Value> = ctx
         .figures
         .iter()
         .map(|(id, (title, path))| {
             let rel = if path.is_empty() { format!("figures/{id}.tikz") } else { path.strip_suffix(".js").map(|b| format!("{b}.tikz")).unwrap_or_else(|| path.clone()) };
-            serde_json::json!({ "id": id, "titre": title, "url": resolve_media_src(&rel, &dir, root_prefix) })
+            serde_json::json!({ "id": id, "titre": title, "url": resolve_media_src(&rel, &dir, root_prefix), "src": if rel.starts_with("data/") { rel.clone() } else { format!("{dir}/{rel}") } })
         })
         .collect();
     let scenes: Vec<Value> = ctx.scenes.iter().map(|(id, (title, path))| serde_json::json!({ "id": id, "titre": title, "url": resolve_media_src(path, &dir, root_prefix) })).collect();
@@ -772,7 +772,7 @@ mod tests {
         // Données de l'atelier : JSON lisible, fichier de la figure et moteur à la bonne version.
         let brut = html.split(r#"id="st-tikz">"#).nth(1).and_then(|s| s.split("</script>").next()).unwrap();
         let v: Value = serde_json::from_str(brut).unwrap();
-        assert_eq!(v["figures"][0], json!({ "id": "hero", "titre": "Héros", "url": "../public/data/2eme-bac-sc-ex/complexes/figures/hero.tikz" }));
+        assert_eq!(v["figures"][0], json!({ "id": "hero", "titre": "Héros", "src": "data/2eme-bac-sc-ex/complexes/figures/hero.tikz", "url": "../public/data/2eme-bac-sc-ex/complexes/figures/hero.tikz" }));
         assert_eq!(v["moteur"], format!("../vendor/mathix-tikz/mathix-tikz.js?v={TIKZ_V}"));
         // Sans figure d'ouverture, le bouton ouvre l'atelier au lieu d'ajouter une figure vide.
         let mut d = doc();

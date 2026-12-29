@@ -85,14 +85,17 @@ export function arrange(figure, L, Hm) {
   let k = k0,
     m = [0, 0, 0, 0],
     r = null;
-  for (let tour = 0; tour < 4; tour++) {
+  let tours = 4;
+  for (let tour = 0; tour < tours; tour++) {
     const S = scenes(figure, k);
     if (!S.length || !S.some((s) => s.etiquettes.length)) break;
+    /* un schéma de plusieurs centaines de mots : deux passages suffisent, la page ne doit pas attendre */
+    if (S.reduce((n, s) => n + s.etiquettes.length, 0) > 200 * S.length) tours = 2;
     r = place(S, [v[0] * k, -v[3] * k, v[1] * k, -v[2] * k], figure.it.police, papier, coin(figure, L, v, k, m));
     if (!r) return;
     m = r.marges.map((x) => (x > 1 ? Math.ceil(x + 2) : 0));
     const z = Math.min((L - m[0] - m[2]) / (w * k), (Math.max(Hm, q * k0) - m[1] - m[3]) / (q * k));
-    if (z >= 0.997 || tour === 3) break;
+    if (z >= 0.997 || tour === tours - 1) break;
     /* un peu sur la figure, un peu sur le texte ; jamais un texte trop petit pour être lu */
     const p = Math.max(Math.min(police, 13), figure.it.police * Math.max(0.9, Math.sqrt(z)));
     if (z < 0.95 && p < figure.it.police - 0.2) {

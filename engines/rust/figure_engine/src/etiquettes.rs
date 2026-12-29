@@ -85,37 +85,52 @@ pub(crate) fn voulues(s: &Scene) -> Vec<bool> {
 }
 
 impl<'a> Table<'a> {
+    /// Chaque étiquette ne garde que ce qu'elle peut rencontrer, à sa place la plus lointaine.
     fn neuve(s: &'a Scene) -> Self {
-        let mut lieux: Vec<Vec<Lieu>> = s.etiquettes.iter().map(|_| Vec::new()).collect();
+        let mut table = Table { s, lieux: s.etiquettes.iter().map(|_| Vec::new()).collect(), voulues: voulues(s) };
+        let pas: Vec<f64> = (0..s.etiquettes.len()).map(|i| table.places(i).iter().map(|(d, _)| dist(*d, [0.0; 2])).fold(0.0, f64::max)).collect();
         for e in &s.etats {
             for v in e.vues.iter().filter(|v| v.f > 0.25) {
                 let l = &s.etiquettes[v.i];
-                let portee = s.boite(v.i, v.c).elargie(2.2 * s.taille + if l.jeu == Jeu::Autour { l.w + l.h } else { 0.0 });
+                let portee = s.boite(v.i, v.c).elargie(pas[v.i] + 5.0);
                 let mut seg = Vec::new();
                 for t in e.traits.iter().filter(|t| t.poids > 0.04) {
                     let poids = if t.plein { 0.3 * t.poids } else { t.poids };
                     seg.extend(t.l.windows(2).filter(|w| portee.dedans(w[0], w[1]) > 0.0).map(|w| (w[0], w[1], poids)));
                 }
-                let autres = e.vues.iter().filter(|o| o.i != v.i && o.f > 0.25).map(|o| (o.i, o.c, o.f)).collect();
-                let points = e.vues.iter().filter(|o| o.i != v.i && s.etiquettes[o.i].jeu == Jeu::Autour).map(|o| moins(o.c, s.etiquettes[o.i].v)).collect();
-                lieux[v.i].push(Lieu { texte: v.texte, c: v.c, f: v.f, s: seg, v: autres, p: points });
+                let autres = e.vues.iter().filter(|o| o.i != v.i && o.f > 0.25 && portee.commun(&s.boite(o.i, o.c).elargie(pas[o.i])) > 0.0).map(|o| (o.i, o.c, o.f)).collect();
+                let loin = dist(l.v, [0.0; 2]) + 0.4 * s.taille + 2.0 * pas[v.i] + 1.0;
+                let points = e.vues.iter().filter(|o| o.i != v.i && s.etiquettes[o.i].jeu == Jeu::Autour).map(|o| moins(o.c, s.etiquettes[o.i].v)).filter(|q| dist(*q, v.c) < loin).collect();
+                table.lieux[v.i].push(Lieu { texte: v.texte, c: v.c, f: v.f, s: seg, v: autres, p: points });
             }
         }
-        Table { s, lieux, voulues: voulues(s) }
+        table
     }
 
     /// Longueur de trait sous l'étiquette, pondérée, en largeurs de lettre. `air` : espace voulu autour.
     fn barre(&self, i: usize, l: &Lieu, d: P, air: f64) -> f64 {
-        let longueur = encre(self.s, i, plus(l.c, d), l.texte, air);
-        l.s.iter().map(|&(p, q, k)| k * longueur(p, q)).sum::<f64>() / (0.5 * self.s.taille)
+        let c = plus(l.c, d);
+        let longueur = encre(self.s, i, c, l.texte, air);
+        // Le rectangle droit qui contient l'étiquette, même penchée : la plupart des segments n'y entrent pas.
+        let e = &self.s.etiquettes[i];
+        let [w, h, angle] = l.texte.unwrap_or([e.w, e.h, 0.0]);
+        let (sin, cos) = (angle.sin().abs(), angle.cos().abs());
+        let (w, h) = (w / 2.0 + air, 0.4 * h + air);
+        let (dx, dy) = (w * cos + h * sin + 0.01, w * sin + h * cos + 0.01);
+        let (x0, x1, y0, y1) = (c[0] - dx, c[0] + dx, c[1] - dy, c[1] + dy);
+        l.s.iter()
+            .filter(|(p, q, _)| !((p[0] < x0 && q[0] < x0) || (p[0] > x1 && q[0] > x1) || (p[1] < y0 && q[1] < y0) || (p[1] > y1 && q[1] > y1)))
+            .map(|&(p, q, k)| k * longueur(p, q))
+            .sum::<f64>()
+            / (0.5 * self.s.taille)
     }
 
-    fn gene_en(&self, i: usize, l: &Lieu, d: P, poses: &[Pose]) -> f64 {
+    /// La gêne dans un état. Tout s'y ajoute : passé `borne`, la place est déjà perdue et le calcul s'arrête.
+    /// Les étiquettes voisines, vite comparées, passent avant les traits.
+    fn gene_en(&self, i: usize, l: &Lieu, d: P, poses: &[Pose], borne: f64) -> f64 {
         let b = self.s.boite(i, plus(l.c, d));
-        // Toucher un trait gêne ; le frôler, un peu.
-        let mut g = 5.0 * self.barre(i, l, d, 0.5) + 1.4 * self.barre(i, l, d, 2.5);
         // Sortir du cadre coûte moins : l'hôte peut l'agrandir.
-        g += 0.6 * b.sort(&self.s.cadre).iter().sum::<f64>();
+        let mut g = 0.6 * b.sort(&self.s.cadre).iter().sum::<f64>();
         for &(j, c, f) in &l.v {
             if self.voulues[i] && self.voulues[j] {
                 continue;
@@ -135,22 +150,34 @@ impl<'a> Table<'a> {
             let loin = dist(c, a);
             g += 4.0 * l.p.iter().filter(|q| dist(**q, a) > 3.0 && dist(**q, c) < loin + 0.4 * self.s.taille).count() as f64;
         }
+        // Toucher un trait gêne ; le frôler, un peu.
+        if g * l.f < borne {
+            let frole = self.barre(i, l, d, 2.5);
+            g += 1.4 * frole;
+            if frole > 0.0 && g * l.f < borne {
+                g += 5.0 * self.barre(i, l, d, 0.5);
+            }
+        }
         g * l.f
     }
 
-    /// Gêne de l'étiquette `i` décalée de `d`, toutes étapes comprises.
-    fn gene(&self, i: usize, d: P, poses: &[Pose]) -> f64 {
+    /// Gêne de l'étiquette `i` décalée de `d`, toutes étapes comprises ; exacte tant qu'elle reste sous `borne`.
+    fn gene(&self, i: usize, d: P, poses: &[Pose], borne: f64) -> f64 {
         let l = &self.lieux[i];
         if l.is_empty() {
             return 0.0;
         }
+        let n = l.len() as f64;
         let (mut somme, mut max) = (0.0_f64, 0.0_f64);
         for x in l {
-            let g = self.gene_en(i, x, d, poses);
+            let g = self.gene_en(i, x, d, poses, borne * n);
             somme += g;
             max = max.max(g);
+            if somme / n + 0.5 * max >= borne {
+                break;
+            }
         }
-        somme / l.len() as f64 + 0.5 * max
+        somme / n + 0.5 * max
     }
 
     /// Places possibles, chacune avec ce qu'elle coûte : s'éloigner de ce que l'auteur a voulu.
@@ -195,21 +222,23 @@ pub fn place(s: &Scene) -> Placement {
     let n = s.etiquettes.len();
     let table = Table::neuve(s);
     let mut poses = vec![Pose::default(); n];
-    let gene = |p: &[Pose]| (0..n).map(|i| table.gene(i, p[i].d, p)).collect::<Vec<f64>>();
+    let gene = |p: &[Pose]| (0..n).map(|i| table.gene(i, p[i].d, p, f64::INFINITY)).collect::<Vec<f64>>();
     let avant = gene(&poses);
     let places: Vec<Vec<(P, f64)>> = (0..n).map(|i| if table.lieux[i].is_empty() { Vec::new() } else { table.places(i) }).collect();
     let mut prix = vec![0.0; n];
-    for _ in 0..6 {
+    // Une figure de plusieurs centaines d'étiquettes serrées s'arrête au premier tour plutôt que de figer la page.
+    let travail: usize = (0..n).map(|i| places[i].len() * table.lieux[i].iter().map(|l| l.s.len() + l.v.len()).sum::<usize>()).sum();
+    for _ in 0..if travail > 12_000_000 { 1 } else if travail > 4_000_000 { 2 } else { 6 } {
         let g = gene(&poses);
         let mut ordre: Vec<usize> = (0..n).filter(|&i| places[i].len() > 1 && g[i] + prix[i] > GENE).collect();
         ordre.sort_by(|&a, &b| g[b].total_cmp(&g[a]));
         let mut change = false;
         for i in ordre {
-            let ici = table.gene(i, poses[i].d, &poses) + prix[i];
+            let ici = table.gene(i, poses[i].d, &poses, f64::INFINITY) + prix[i];
             let mut mieux = (ici - 0.6, poses[i].d, prix[i]);
             for &(d, p) in &places[i] {
                 if p < mieux.0 {
-                    let g = table.gene(i, d, &poses) + p;
+                    let g = table.gene(i, d, &poses, mieux.0 - p) + p;
                     if g < mieux.0 {
                         mieux = (g, d, p);
                     }

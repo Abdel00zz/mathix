@@ -1235,8 +1235,25 @@ parle. Au-delà, l'œil ne sait plus où se poser.
 
 ### Coller un code LaTeX trouvé ailleurs
 
-Collez le document entier, de `\documentclass` à `\end{document}`. L'atelier ne garde que le dessin et ses définitions, avec les
-couleurs d'origine. Une ligne illisible est signalée par son numéro. Vérifiez la licence avant de publier une figure tirée d'un tel code.
+Collez le document entier, de `\documentclass` à `\end{document}`, ou ouvrez le fichier avec **Ouvrir…**. On peut aussi le déposer
+sur l'éditeur. L'atelier ne garde que le dessin et ses définitions. Vérifiez la licence avant de publier une figure tirée d'un tel code.
+
+| Dans l'atelier | Ce que cela fait |
+|---|---|
+| liste **À corriger** | chaque ligne illisible, avec son numéro ; un clic y mène. Le reste de la figure se dessine quand même |
+| **Garder la figure ainsi** | accepte la figure sans ces lignes : écrit `%! tolerant` en tête du code |
+| **Fixer le cadre** | mesure le dessin et écrit `%! vue` : la page réserve la place exacte |
+| **Couleurs de LaTeX** | rend les couleurs d'origine du code, à la place de celles de Mathix |
+| **Thème sombre** | montre la figure comme un élève qui lit en sombre |
+
+Sont compris : macros (`\newcommand`, `\def`, `\pgfmathsetmacro`), conditions, `\foreach`, styles à paramètres, `pic`, `matrix`,
+repères 3D (`3d`, `tdplot`), circuits (`circuitikz`), `siunitx`. La galerie en donne des exemples, sous « LaTeX des manuels » et « Circuits ».
+
+### Poser une figure dans un exercice ou un quiz
+
+Dans le Studio, ouvrez **Images et figures**, puis **Figure TikZ**. L'atelier s'ouvre ; **Ajouter aux médias** pose la figure à
+côté des images, avec sa position, sa largeur et sa légende. **Modifier la figure** la rouvre. Un fichier `.tikz` ou `.tex`
+choisi avec les images est posé de la même façon.
 
 ### Le budget de clarté
 
@@ -1292,8 +1309,8 @@ Les messages de Rasm portent un code, expliqué dans [RASM.md, § 10](RASM.md#10
 L'atelier exporte le code LaTeX complet, avec les paquets et bibliothèques nécessaires. Les
 raccourcis Mathix (`\solide`, `\arbre`…) y deviennent du TikZ ordinaire.
 
-Ce qui n'est pas pris en charge : `circuitikz`, la bibliothèque `turtle`, les données lues dans
-un fichier, et le code TeX de bas niveau (`\expandafter`, `\csname`…).
+Ce qui n'est pas pris en charge : la bibliothèque `turtle`, les données lues dans un fichier, `pgfplots` au-delà des courbes
+courantes, et une partie du code TeX de bas niveau. Chaque commande inconnue est nommée, avec la plus proche s'il y en a une.
 
 En ligne de commande :
 

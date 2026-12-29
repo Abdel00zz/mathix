@@ -9,15 +9,17 @@ import { contredit, typeTikz } from './types.js';
 
 /**
  * MT : la bibliothèque mathix-tikz. `complet` parcourt curseurs, choix, points et rotations.
- * Renvoie { D, C, type: 'figure' | 'animation' | 'dynamique', erreurs: [{ etat, message, ligne }], ignores: [options inconnues], essais,
+ * `tolerant` (ou « %! tolerant » dans le code) : une instruction fautive est sautée et notée dans `fautes`, le reste se dessine.
+ * Renvoie { D, C, type: 'figure' | 'animation' | 'dynamique', erreurs: [{ etat, message, ligne }], fautes: [{ message, ligne }], ignores: [options inconnues], essais,
  * charge: { traits, etiquettes } de l'image la plus chargée }.
  * Un même défaut n'est signalé qu'une fois, dans le premier état où il apparaît.
  */
-export function verifie(MT, code, { complet = false, max = Infinity } = {}) {
+export function verifie(MT, code, { complet = false, max = Infinity, tolerant = false } = {}) {
   const { Interprete, palette, directives, compile } = MT;
-  const R = { D: null, C: commentaires(code), erreurs: [], ignores: [], essais: 0, charge: { traits: 0, etiquettes: 0 } };
+  const R = { D: null, C: commentaires(code), erreurs: [], fautes: [], ignores: [], essais: 0, charge: { traits: 0, etiquettes: 0 } };
   const vus = new Set();
   const defaut = (etat, message, ligne = 0) => { if (!vus.has(message)) { vus.add(message); R.erreurs.push({ etat, message, ligne }); } };
+  const saute = (message, ligne = 0) => { if (!vus.has(message + ligne)) { vus.add(message + ligne); R.fautes.push({ message, ligne }); } };
   const garde = (etat, f) => {
     try { return f(); } catch (e) {
       defaut(etat, e instanceof RangeError ? 'Une définition s’appelle elle-même.' : e.name === 'ErreurTikz' ? e.message : `Figure impossible à dessiner (${e.message}).`, e.ligne || 0);
@@ -43,7 +45,7 @@ export function verifie(MT, code, { complet = false, max = Infinity } = {}) {
     for (const m of t.matchAll(/\\([A-Za-z]+)/g)) if (m[1] === 'num' || lire(m[1]) !== undefined) defaut(etat, `\\${m[1]} n’est pas remplacé dans « ${t} »`);
   };
   /* Une commande que ni KaTeX ni le moteur math ne connaît resterait écrite telle quelle, en rouge. */
-  const ecrit = (t, etat) => { for (const c of MT.inconnues(t)) defaut(etat, `Commande LaTeX inconnue : ${c}, dans « ${t} »`); };
+  const ecrit = (t, etat) => { for (const c of MT.inconnues(t)) (it.tolerant ? (_, m) => saute(m) : defaut)(etat, `Commande LaTeX inconnue : ${c}, dans « ${t} »`); };
   const essai = (etat) => {
     if (R.essais >= max) return;
     R.essais++;
@@ -55,6 +57,7 @@ export function verifie(MT, code, { complet = false, max = Infinity } = {}) {
       R.charge.traits = Math.max(R.charge.traits, tracesVisibles(s.svg));
       R.charge.etiquettes = Math.max(R.charge.etiquettes, s.etiquettes.filter((e) => (e.op ?? 1) > 0.25).length);
       if (/NaN|Infinity/.test(JSON.stringify(s.svg))) defaut(etat, 'Une coordonnée n’est pas un nombre.');
+      for (const f of s.fautes || []) saute(f.message, f.ligne);
       for (const o of s.ignores) if (!R.ignores.includes(o)) R.ignores.push(o);
       for (const e of s.etiquettes) { net(e.tx || '', etat); ecrit(e.tx || '', etat); }
       for (const a of D.affiche) if (!a.si || ev(a.si)) { const t = it.texte(a.t, { lire }); net(t, etat); ecrit(t, etat); }
@@ -64,6 +67,7 @@ export function verifie(MT, code, { complet = false, max = Infinity } = {}) {
   const D = garde('départ', () => directives(code));
   if (!D) return R;
   R.D = D;
+  it.tolerant = tolerant || !!D.tolerant;
   R.type = typeTikz(D, R.C);
   const ecart = contredit(D.type, R.type);
   if (ecart) defaut('type', ecart, code.split('\n').findIndex((l) => /^\s*%!\s*type\b/.test(l)) + 1);

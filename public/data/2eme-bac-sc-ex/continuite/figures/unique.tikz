@@ -1,21 +1,23 @@
-%! vue -0.2:8.6 -2:2.55
-%! description {À gauche, une courbe qui ondule coupe l’axe trois fois. À droite, une courbe strictement croissante le coupe une seule fois.}
+%! vue -1.2:9.75 -2.8:2.45
+%! etiquettes fixes
+%! description {Deux courbes qui partent sous l’axe en a et finissent au-dessus en b. En a, la courbe ondule et coupe l’axe en trois points. En b, elle monte toujours et coupe l’axe en un seul point.}
+\newcommand{\cadre}{\draw[->] (-.25,0) -- (4.2,0) node[below] {$x$}; \draw[->] (0,-1.85) -- (0,2.15) node[left] {$y$};
+  \draw[gray,densely dashed] (.5,0) -- (.5,-1.5) -- (0,-1.5) (3.7,0) -- (3.7,1.5) -- (0,1.5);
+  \node[above] at (.5,0) {$a$}; \node[below] at (3.7,0) {$b$};
+  \node[left=1pt] at (0,-1.5) {$f(a)$}; \node[left=1pt] at (0,1.5) {$f(b)$};}
 \begin{scope}
-  \draw[->,darkgray] (0,0) -- (4.05,0);
-  \draw[gray,densely dashed] (.35,0) -- (.35,-1.52) (3.55,0) -- (3.55,1.52);
-  \draw[blue,very thick] plot[domain=-1.6:1.6,samples=120] ({\x+1.95},{.85*\x*(\x*\x-1.44)});
-  \foreach \x in {.75,1.95,3.15} \fill[orange] (\x,0) circle (2.8pt);
-  \fill[blue] (.35,-1.52) circle (2.4pt) (3.55,1.52) circle (2.4pt);
-  \node[above] at (.35,.02) {$a$}; \node[below] at (3.6,-.02) {$b$};
-  \node[orange] at (1.95,2.2) {trois solutions};
+\cadre
+\draw[blue,very thick] plot[domain=.5:3.7,samples=110] (\x,{.6*(\x-2.1)-0.6853*sin(145*(\x-2.1))});
+\fill[blue] (.5,-1.5) circle (2.4pt) (3.7,1.5) circle (2.4pt);
+\fill[orange] (1.211,0) circle (2.6pt) (2.1,0) circle (2.6pt) (2.989,0) circle (2.6pt);
+\node[orange,below right=1pt] at (1.14,0) {$c_1$}; \node[orange,above right=1pt] at (2.03,0) {$c_2$}; \node[orange,below right=1pt] at (2.92,0) {$c_3$};
+\node at (2.1,-2.4) {(a)};
 \end{scope}
-\begin{scope}[shift={(4.45,0)}]
-  \draw[->,darkgray] (0,0) -- (4.05,0);
-  \draw[gray,densely dashed] (.35,0) -- (.35,-1.52) (3.55,0) -- (3.55,1.52);
-  \draw[blue,very thick] plot[domain=-1.6:1.6,samples=90] ({\x+1.95},{.566*\x+.15*\x^3});
-  \fill[orange] (1.95,0) circle (2.8pt);
-  \fill[blue] (.35,-1.52) circle (2.4pt) (3.55,1.52) circle (2.4pt);
-  \node[above] at (.35,.02) {$a$}; \node[below] at (3.6,-.02) {$b$};
-  \node[below right,orange] at (1.92,-.04) {$\alpha$};
-  \node[blue] at (1.95,2.2) {une seule solution};
+\begin{scope}[xshift=5.3cm]
+\cadre
+\draw[blue,very thick] plot[domain=.5:3.7,samples=80] (\x,{1.5*((\x-2.1)/1.6+.3*(1-((\x-2.1)/1.6)^2))});
+\fill[blue] (.5,-1.5) circle (2.4pt) (3.7,1.5) circle (2.4pt);
+\fill[orange] (1.657,0) circle (2.6pt);
+\node[orange,below right=1pt] at (1.6,0) {$c$};
+\node at (2.1,-2.4) {(b)};
 \end{scope}

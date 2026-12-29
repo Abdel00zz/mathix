@@ -963,6 +963,15 @@
   border-color: var(--accent);
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
 }
+/* Une figure réduite : dessinée à sa taille de lecture, puis montrée en petit. */
+.st-mini { flex: none; display: grid; place-items: center; width: 52px; height: 38px; overflow: hidden; border: 1px solid var(--line); border-radius: 5px; background: #fff; pointer-events: none; }
+.st-mini > * { flex: none; width: 320px; max-width: none; margin: 0; zoom: 0.15; }
+.st-mini :is(.media-stack__fig, .media-fig) { width: 100%; max-width: none; margin: 0; }
+.st-med-ed__thumb .st-mini { width: 100%; height: 100%; border: 0; }
+.st-med-ed__thumb .st-mini > * { zoom: 0.36; }
+.st-med-ed__src { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font: 500 12.5px/20px var(--sans); }
+.st-med-ed__src code { overflow-wrap: anywhere; font: 500 12px/18px var(--mono); }
+.st-med-ed__src .btn { margin-left: auto; }
 .st-mthumb img {
   width: 34px;
   height: 34px;
@@ -2238,13 +2247,22 @@ body .atl.modal { width: min(1360px, 96vw); max-width: none; height: min(880px, 
 .atl-ex:hover code { color: var(--accent); text-decoration: underline; }
 .atl-etat { flex: none; min-height: 40px; max-height: 84px; overflow-y: auto; padding: 10px 12px; color: var(--ok); font: 500 12.5px/20px var(--sans); outline: 0; }
 .atl-etat.faux { color: var(--err); }
+.atl-rapport { flex: none; max-height: 132px; margin: 0; padding: 0 12px 10px; overflow-y: auto; list-style: none; color: var(--muted); font: 400 12.5px/18px var(--sans); }
+.atl-rapport[hidden] { display: none; }
+.atl-rapport li { padding: 2px 0; overflow-wrap: anywhere; }
+.atl-rapport code { color: var(--ink); font: 500 12px/18px var(--mono); }
+.atl-faute { width: 100%; padding: 2px 8px; border: 0; border-radius: 6px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.atl-faute b { margin-right: 4px; color: var(--err); font-weight: 600; }
+.atl-faute:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--err) 9%, transparent); }
 .atl-panneau { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 16px; border-top: 1px solid var(--line); }
 .atl-reglages { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 0; font: 500 12.5px/20px var(--sans); }
 .atl-reglages label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-.atl-reglages .btn { margin-left: auto; }
+.atl-gestes { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
 .atl-scene.tel { width: 342px; max-width: 100%; margin: auto; }
 .atl-scene #xp.atl-xp { min-height: 0; padding: 14px; border-radius: 10px; background: #fdfcf9; }
 .atl-scene #xp.atl-xp::before { display: none; }
+/* Le vrai thème sombre de l'élève (express.css) : le moteur choisit ses couleurs d'après celle du texte. */
+.atl-scene.nuit #xp.atl-xp { background: var(--mt-papier); }
 .atl-scene #xp .fig { margin: 0; }
 .atl-scene #xp .n1 .fig-box { width: clamp(280px, calc(94dvh - 460px), 500px); max-width: 100%; margin-inline: auto; transition: opacity 120ms ease; }
 .atl-scene #xp .fig-box.perimee { opacity: 0.42; }

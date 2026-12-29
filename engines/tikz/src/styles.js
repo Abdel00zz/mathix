@@ -6,6 +6,8 @@ import { Chemin } from './chemin.js';
 import { borne01 } from './animation.js';
 import { compile, porteUnite, ErreurTikz } from './expression.js';
 import { chemin, options, coupe, nu, groupe, coordonnee, nomCle } from './lecture.js';
+import { arguments_, developpe, motif, simple } from './macros.js';
+import { SYMBOLES, regleCircuit } from './circuits.js';
 
 export class Styles {
   /* ---------- longueurs ---------- */
@@ -23,24 +25,41 @@ export class Styles {
 
   /* ---------- styles ---------- */
   definis(brut, env) {
+    let dossier = '';
     for (const [k0, x] of options(brut)) {
-      const k = this.subst(k0, env);
-      const m = /^(.*?)\/\.(style|append style|default|initial|style args|pic|style 2 args|code)$/.exec(k);
-      if (!m) { this.ecrisVar(env, '/§defaut', ((env.lire('/§defaut') || '') + ',' + k + (x === true ? '' : `={${x}}`)).replace(/^,/, '')); continue; }
+      const k = dossier + this.subst(k0, env).replace(/\/\.(?:expanded|expand once|expand twice)$/, '');
+      if (k.endsWith('/.cd')) { dossier = k.slice(0, -3).replace(/^\/?tikz\//, ''); continue; }
+      const m = /^(.*?)\/\.(default|initial|pic|(append |prefix |add |)(style|code)( \d+ args| n args| args|))$/.exec(k);
+      const g = !m && /^(.*?)\/\.(get|is if|code n args)$/.exec(k);
+      if (g && g[2] === 'get') { const v = env.lire(nomCle(g[1])), n = String(x).trim().slice(1); if (v !== undefined) this.ecrisVar(env, n, v); continue; }
+      if (g && g[2] === 'is if') { this.ecrisVar(env, '/' + g[1].trim().replace(/^\/?tikz\//, ''), `§si if${String(x).trim()}`); continue; } /* « numéros/.is if=avecnumeros » : l'option allume ou éteint \ifavecnumeros */
+      if (!m) { if (/\/\./.test(k)) { if (!/\/\.(?:is (?:if|choice|family)|store in|estore in|unknown|search also|forward to|value required|value forbidden)$/.test(k)) this.ignores.add(k); continue; } this.ecrisVar(env, '/§defaut', ((env.lire('/§defaut') || '') + ',' + k + (x === true ? '' : `={${x}}`)).replace(/^,/, '')); continue; }
+      const quoi = m[4], [M, corps] = quoi ? this.patron(m[5].trim(), x === true ? '' : x) : [null, x];
       if (/^\/?(?:tikz\/)?pics\//.test(m[1]) && x !== true) {
-        const n = '/' + m[1].trim().replace(/^.*pics\//, '') + '§pic', p = m[2] !== 'default' && options(x).find(z => z[0] === 'code');
-        if (m[2] === 'default') this.ecrisVar(env, n + '§d', x); else if (p) this.ecrisVar(env, n, p[1]);
+        const n = '/' + m[1].trim().replace(/^.*pics\//, '') + '§pic', p = quoi === 'style' && options(corps).filter(z => /^(?:(?:back|fore)ground )?code$/.test(z[0])).sort((a, b) => (a[0][0] === 'b' ? -1 : b[0][0] === 'b' ? 1 : a[0][0] === 'f' ? 1 : b[0][0] === 'f' ? -1 : 0)).map(z => z[1]).join(' ');
+        if (m[2] === 'default') this.ecrisVar(env, n + '§d', x); else if (p) { this.ecrisVar(env, n, p); this.ecrisVar(env, n + '§m', M); }
         continue;
       }
       if (m[2] === 'initial') { this.ecrisVar(env, nomCle(m[1]), x === true ? '' : this.reduit(x, env)); continue; }
       const nom = '/' + m[1].trim().replace(/^\/?(tikz|pgfplots|pgf)\//, '');
-      if (m[2] === 'append style') this.ecrisVar(env, nom, ((env.lire(nom) || '') + ',' + x).replace(/^,/, ''));
-      else if (m[2] === 'default') this.ecrisVar(env, nom + '§d', x);
-      else if (m[2] === 'pic') this.ecrisVar(env, nom + '§pic', x);
-      else if (m[2] === 'style' || m[2] === 'style args') this.ecrisVar(env, nom, x === true ? '' : x);
-      else this.ignores.add(k);
+      if (m[2] === 'default') { this.ecrisVar(env, nom + '§d', x); continue; }
+      if (m[2] === 'pic') { this.ecrisVar(env, nom + '§pic', x); this.ecrisVar(env, nom + '§pic§m', undefined); continue; }
+      /* .code : seuls les réglages qu'il transmet concernent le dessin */
+      const v = quoi === 'code' ? [...corps.matchAll(/\\(?:pgfkeysalso|tikzset|pgfkeys)\s*\{/g)].map(q => { const d = q.index + q[0].length - 1; return corps.slice(d + 1, groupe(corps, d)); }).join(',') : corps, avant = env.lire(nom) || '';
+      if (quoi === 'code' && !v && corps.trim()) { this.ignores.add(k); continue; }
+      this.ecrisVar(env, nom, m[3][0] === 'a' && avant ? `${avant},${v}` : m[3][0] === 'p' && avant ? `${v},${avant}` : v);
+      if (M || env.lire(nom + '§m')) this.ecrisVar(env, nom + '§m', M || undefined);
     }
   }
+  /** « 2 args », « n args={3}{…} », « args={#1 et #2}{…} » → [forme des arguments, corps]. */
+  patron(quoi, x) {
+    if (!quoi) return [null, x];
+    const L = []; for (let i = 0; i < x.length && L.length < 2;) { if (x[i] !== '{') { i++; continue; } const f = groupe(x, i); L.push(x.slice(i + 1, f)); i = f + 1; }
+    if (/^\d/.test(quoi)) return [simple(parseInt(quoi, 10)), x];
+    return quoi[0] === 'n' ? [simple(+L[0]), L[1] ?? ''] : [motif(L[0] || '#1'), L[1] ?? ''];
+  }
+  /** Le corps d'un style ou d'un dessin, arguments en place. */
+  rempli(corps, M, x, nom) { if (!corps.includes('#')) return corps; return M ? developpe(corps, arguments_({ s: x, i: 0 }, M.l.length ? { ...M, l: M.l.map((z, i) => (i === M.l.length - 1 && z.fin === '' && M.l.length > 1 && M.l[0].fin ? { reste: 1 } : z)) } : M, nom)) : developpe(corps, [x]); }
   couleur(x, env) {
     const s = x.includes('\\') ? this.subst(x, env) : x, c = this.pal.couleur(s);
     return c;
@@ -58,6 +77,7 @@ export class Styles {
     for (let [k, x] of options(brut)) {
       if (k.endsWith('/.cd')) { dossier = k.slice(0, -3).replace(/^\/?tikz\//, ''); continue; }
       if (dossier || k.includes('/')) { const c = nomCle(dossier + k); if (env.lire(c) !== undefined) { this.ecrisVar(env, c, x === true ? '' : this.reduit(x, env)); continue; } if (dossier) k = dossier + k; }
+      if (!/\/\./.test(k) && /\\if(?:num|odd|dim|x)(?![A-Za-z])/.test(k + x)) { const t = this.calculs(x === true ? k : `${k}={${x}}`, env)[0]; if (t !== (x === true ? k : `${k}={${x}}`)) { this.pose_(t, r, env, noeud, prof + 1); continue; } }
       if (k.includes('\\')) { const t = this.subst(k, env); if (t !== k) { this.pose_(x === true ? t : `${t}={${x}}`, r, env, noeud, prof + 1); continue; } }
       this.option(k, x, r, env, noeud, prof);
     }
@@ -66,8 +86,10 @@ export class Styles {
     const s = r.s, n = r.n, V = () => this.num(x, env);
     if (k.startsWith('/tikz/')) k = k.slice(6);
     const st = env.lire('/' + k);
-    if (st !== undefined) { const v = x === true ? env.lire('/' + k + '§d') || '' : x; this.pose_(st.includes('#') ? st.replace(/#1/g, v) : st, r, env, noeud, prof + 1); return; }
+    if (typeof st === 'string' && st.startsWith('§si ')) { this.ecrisVar(env, st.slice(4), x === true || String(x).trim() === 'true' ? 1 : 0); return; }
+    if (st !== undefined) { const v = x === true ? env.lire('/' + k + '§d') || '' : x; this.pose_(this.rempli(st, env.lire('/' + k + '§m'), String(v), k), r, env, noeud, prof + 1); return; }
     if (x === true) {
+      if (k === 'tdplot_screen_coords') { r.x = [1, 0]; r.y = [0, 1]; r.z = [0, 0]; r.m = ID; return; }
       if (k === 'on background layer') { s.calque = 'background'; return; }
       if (possede(EPAISSEURS, k)) { s.ep = EPAISSEURS[k]; return; }
       if (possede(TIRETS, k)) { s.tir = TIRETS[k]; return; }
@@ -80,6 +102,9 @@ export class Styles {
     }
     if (possede(POSITIONS, k)) { n.pos = k; n.anc = null; n.de = null; if (x === true) n.dist = 0; else { const m = /^([\s\S]*?)\s*of\s+([\s\S]+)$/.exec(x); if (m) { n.de = this.subst(m[2].replace(/^\(|\)$/g, ''), env).trim(); const q = m[1].trim().split(/\s+and\s+/); n.dist = q[0] ? this.lpx(q[0], env) : (r.nd ?? this.k); n.dist2 = q[1] ? this.lpx(q[1], env) : null; } else n.dist = this.lpx(x, env); } return; }
     if (FORMES.has(k) && x === true) { n.forme = k; return; }
+    if (x === true && noeud && possede(SYMBOLES, k)) { n.symbole = k; return; }
+    if (/^(?:american|european|cute|RP|EF|straight)/.test(k) && (regleCircuit(this, env, k, x) || /(?:voltage|current)s?$/.test(k))) return;
+    if (n.symbole) { if (k === 'noinv input up') { n.entreeHaute = true; return; } if (k === 'xscale' || k === 'yscale') { const v = V(), m = n.miroir || [1, 1]; n.miroir = k[0] === 'x' ? [v, m[1]] : [m[0], v]; return; } if (/^(?:number inputs|bodydiode|noinv input down)$/.test(k)) return; }
     switch (k) {
       case 'color': { const c = this.couleur(x, env); if (c) this.option(this.subst(x, env), true, r, env, noeud, prof); else this.ignores.add(`color=${x}`); return; }
       case 'draw': s.trait = x === true || x === '' ? s.col : x === 'none' ? 'none' : this.couleur(x, env) || (this.ignores.add(`draw=${x}`), s.col); return;
@@ -143,11 +168,11 @@ export class Styles {
       case 'sharp corners': s.rc = 0; return;
       case 'pattern': s.motif = x === true ? s.motif : this.subst(x, env); return;
       case 'pattern color': s.mcol = this.couleur(x, env); return;
-      case 'left color': case 'top color': case 'inner color': s.g1 = this.couleur(x, env); s.gd = k[0]; s.g2 = s.g2 || this.pal.couleur('white'); return;
-      case 'right color': case 'bottom color': case 'outer color': s.g2 = this.couleur(x, env); s.g1 = s.g1 || this.pal.couleur('white'); s.gd = k[0] === 'r' ? 'l' : k[0] === 'b' ? 't' : s.gd === 'b!' ? 'b!' : 'i'; return;
+      case 'left color': case 'top color': case 'inner color': s.gs = null; s.g1 = this.couleur(x, env); s.gd = k[0]; s.g2 = s.g2 || this.pal.couleur('white'); return;
+      case 'right color': case 'bottom color': case 'outer color': s.gs = null; s.g2 = this.couleur(x, env); s.g1 = s.g1 || this.pal.couleur('white'); s.gd = k[0] === 'r' ? 'l' : k[0] === 'b' ? 't' : s.gd === 'b!' ? 'b!' : 'i'; return;
       case 'middle color': s.gm = this.couleur(x, env); return;
       case 'ball color': { const b = this.subst(x, env), m = b.split('!'), c = m.length % 2 ? b : b + '!white', plein = m.length < 2 || +m[1] >= 50; s.g1 = this.pal.couleur(this.pal.theme === 'sombre' ? c + (plein ? '!60!black' : '!88!black') : c + '!25'); s.gm = this.pal.couleur(c); s.g2 = this.pal.couleur(this.pal.theme === 'sombre' ? c + '!55!white' : c + '!60!black') || s.gm; s.gd = 'b!'; return; }
-      case 'shading': if (x === 'ball') this.option('ball color', 'blue', r, env, noeud, prof); return;
+      case 'shading': { if (x === 'ball') { this.option('ball color', 'blue', r, env, noeud, prof); return; } const q = env.lire('§nuance ' + x); if (q && q.l.length) { const a = q.l[0][0], b = q.l.at(-1)[0] - a || 1, T = q.l.map(([t, c]) => [(t - a) / b, this.couleur(c, env) || this.pal.couleur('gray')]); s.gs = q.genre === 'v' ? T.map(([t, c]) => [1 - t, c]).reverse() : T; s.gd = q.genre === 'h' ? 'l' : q.genre === 'v' ? 't' : 'i'; s.g1 = s.gs[0][1]; s.g2 = s.gs.at(-1)[1]; } return; }
       case 'shading angle': s.ga = V(); return;
       case 'double': s.dbl = { c: x === true ? this.pal.couleur('white') : this.couleur(x, env), d: s.dbl ? s.dbl.d : 0.6 }; return;
       case 'double distance': s.dbl = { c: s.dbl ? s.dbl.c : this.pal.couleur('white'), d: this.lon(x, env, PT) / PT }; return;
@@ -173,7 +198,7 @@ export class Styles {
       case 'transform shape': r.forme = true; return;
       case 'x': case 'y': case 'z': {
         const t = x.trim();
-        if (t[0] === '(') { const q = coupe(t.slice(1, -1), ','); r[k] = [this.lon(nu(q[0]), env), this.lon(nu(q[1]), env)]; } else { const v = this.lon(t, env); r[k] = k === 'x' ? [v, 0] : k === 'y' ? [0, v] : [v, v]; }
+        if (t[0] === '(' && coupe(t.slice(1, -1), ',').length !== 2) { const p = this.coord(coordonnee(t.slice(1, -1)), { ...this.e0, m: ID }, env).p; r[k] = p; } /* x={(90:1)}, x={(image.south east)} */ else if (t[0] === '(') { const q = coupe(t.slice(1, -1), ','); r[k] = [this.lon(nu(q[0]), env), this.lon(nu(q[1]), env)]; } else { const v = this.lon(t, env); r[k] = k === 'x' ? [v, 0] : k === 'y' ? [0, v] : [v, v]; }
         return;
       }
       // Rotation directe autour d'un axe de l'espace, l'origine restant en place.
@@ -197,7 +222,8 @@ export class Styles {
       case 'minimum size': if (x === '\\mtconcept') { const m = [0, 62, 46, 34][Math.min(3, (r.niv || 0) + 1)] * this.px; n.minw = n.minh = m; return; } n.minw = n.minh = this.lpx(x, env); return;
       case 'minimum width': n.minw = this.lpx(x, env); return;
       case 'minimum height': n.minh = this.lpx(x, env); return;
-      case 'text width': n.tw = this.lpx(x, env); return;
+      case 'text width': if (String(x).trim()) n.tw = this.lpx(x, env); return;
+      case 'right of': case 'left of': case 'above of': case 'below of': case 'above left of': case 'above right of': case 'below left of': case 'below right of': n.deCentre = [k.slice(0, -3), this.subst(x, env)]; return; // ancienne écriture : de centre à centre, à « node distance »
       case 'align': n.al = x.replace('flush ', ''); return;
       case 'font': case 'node font': r.police = x; return;
       case 'label': case 'pin': (n.labs = n.labs || []).push(x); return;
@@ -253,6 +279,7 @@ export class Styles {
       case 'name path': case 'name path global': n.np = this.subst(x, env); return;
       case 'name intersections': this.intersections(x, env); return;
       case 'use as bounding box': n.cadre = true; return;
+      case 'declare constant': for (const l of coupe(x, ';')) { const m = /^\s*([A-Za-z_]\w*)\s*=\s*([\s\S]+)$/.exec(l); if (m) this.ecrisVar(env, m[1], this.num(m[2], env)); } return;
       case 'declare function': for (const l of coupe(x, ';')) { const m = /^\s*([A-Za-z_]\w*)\s*\(([^)]*)\)\s*=\s*([\s\S]+)$/.exec(l); if (m) this.fonctionUtilisateur(m[1], m[2].split(',').map(z => z.trim().replace('\\', '')).filter(Boolean), nu(m[3]), env); } return;
       case 'trig format': case 'trig format plots': env.radians = x === 'rad'; return;
       case 'xyz view': case 'text format': return;
@@ -260,7 +287,8 @@ export class Styles {
         if (TRACES.has(k)) { n[k] = x; return; }
         let m = /^canvas is ([xyz])([xyz]) plane at ([xyz])$/.exec(k);
         if (m) { const v = V(), a = r[m[1]], b = r[m[2]], c = r[m[3]]; r.m = comp(r.m, [a[0], a[1], b[0], b[1], c[0] * v, c[1] * v]); r.x = [1, 0]; r.y = [0, 1]; return; }
-        if (/\/\.(style|append style|default|initial|pic|style args)$/.test(k)) { this.definis(`${k}={${x === true ? '' : x}}`, env); return; }
+        if (/\/\.[a-z]/.test(k)) { this.definis(`${k}={${x === true ? '' : x}}`, env); return; }
+        if (/^[A-Za-z][\w ]*$/.test(k) && env.lire(nomCle(k)) !== undefined) { this.ecrisVar(env, nomCle(k), x === true ? '' : this.reduit(x, env)); return; } /* « écart/.initial=1 », puis « écart=2 » */
         if (!MUETTES.has(k) && !/^every /.test(k)) this.ignores.add(k);
       }
     }

@@ -41,15 +41,14 @@ impl App {
         ctx
     }
 
-    /// Fiche express ouverte : charge le manifeste du chapitre (figures) et les consignes partagées.
+    /// Contenu ouvert : charge le manifeste du chapitre (ses figures), et les consignes partagées pour une fiche express.
     pub(crate) fn studio_xp_prefetch(&mut self, effs: &mut Vec<Value>) {
-        if self.studio_state.kind != "express" {
-            return;
-        }
         if let Some(c) = XpStudioCtx::from_path(self.studio_state.current_path.as_deref().unwrap_or("")) {
             self.queue_fetch(effs, &c.manifest_path(), true);
         }
-        self.queue_fetch(effs, "data/consignes.json", true);
+        if self.studio_state.kind == "express" {
+            self.queue_fetch(effs, "data/consignes.json", true);
+        }
     }
 
     /// Aperçu élève du document en cours (page express réelle pour le format express).
@@ -66,9 +65,9 @@ impl App {
 
     pub(crate) fn push_studio_media_editor_modal(&self, effs: &mut Vec<Value>) {
         let subj = if self.studio_state.media_subject.is_empty() {
-            "Images du contenu".to_string()
+            "Images et figures du contenu".to_string()
         } else {
-            format!("Images — {}", self.studio_state.media_subject)
+            format!("Images et figures — {}", self.studio_state.media_subject)
         };
         effs.push(json!({
             "type": "modal",
@@ -76,8 +75,8 @@ impl App {
             "wide": true,
             "portfolio": false,
             "title": subj,
-            "subtitle": "Importez depuis votre ordinateur (stockage cloud Firestore), choisissez dans la médiathèque ou configurez le placement",
-            "body": render_block_media_modal(&self.studio_state, &self.admin_state.media_items, &self.root_prefix),
+            "subtitle": "Un fichier de votre ordinateur, la médiathèque, une URL ou une figure TikZ ; puis sa place dans le contenu",
+            "body": render_block_media_modal(&self.studio_state, &self.admin_state.media_items, &self.xp_studio_ctx(), &self.root_prefix),
             "footer": render_block_media_footer(self.studio_state.media_draft.len())
         }));
     }
@@ -892,6 +891,29 @@ impl App {
                     "width": "68%",
                     "autoFit": true
                 }));
+                self.push_studio_media_editor_modal(effs);
+            }
+            // L'atelier, ou un fichier .tikz importé : ajoute une figure, ou remplace celle du rang `mi`.
+            Action::StudioBlkMediaTikz => {
+                let Ok(Value::Object(f)) = serde_json::from_str::<Value>(data["val"].as_str().unwrap_or("")) else { return };
+                let mi = data["mi"].as_str().and_then(|s| s.parse::<usize>().ok());
+                let draft = &mut self.studio_state.media_draft;
+                let i = mi.filter(|&i| i < draft.len()).unwrap_or_else(|| {
+                    draft.push(json!({ "position": "bottom", "width": "68%" }));
+                    draft.len() - 1
+                });
+                if let Some(m) = draft[i].as_object_mut() {
+                    // Une figure remplace une image : les mesures de l'ancienne ne valent plus.
+                    for k in ["naturalWidth", "naturalHeight", "autoFit", "height", "kind"] {
+                        m.remove(k);
+                    }
+                    for k in ["src", "code", "alt", "aspect", "recit"] {
+                        match f.get(k) {
+                            Some(v) if !v.is_null() => m.insert(k.into(), v.clone()),
+                            _ => m.remove(k),
+                        };
+                    }
+                }
                 self.push_studio_media_editor_modal(effs);
             }
             Action::StudioBlkMediaField => {

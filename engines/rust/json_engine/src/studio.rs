@@ -111,7 +111,7 @@ fn scan_latex_fields(v: &Value, path: &str, issues: &mut Vec<Value>, totals: &mu
         }
         Value::Object(map) => {
             for (k, val) in map {
-                if matches!(k.as_str(), "id" | "path" | "src" | "type" | "position" | "anchor") {
+                if matches!(k.as_str(), "id" | "path" | "src" | "code" | "type" | "position" | "anchor") {
                     continue;
                 }
                 let next = if path.is_empty() { k.clone() } else { format!("{path}.{k}") };

@@ -29,6 +29,13 @@ const enRVB = s => {
   return m ? [+m[1], +m[2], +m[3]] : null;
 };
 
+/** La couleur d'une lumière de longueur d'onde l, en nanomètres (modèle « wave » de xcolor). */
+function onde(l) {
+  const [r, g, b] = l < 440 ? [(440 - l) / 60, 0, 1] : l < 490 ? [0, (l - 440) / 50, 1] : l < 510 ? [0, 1, (510 - l) / 20] : l < 580 ? [(l - 510) / 70, 1, 0] : l < 645 ? [1, (645 - l) / 65, 0] : [1, 0, 0];
+  const f = l < 380 || l > 780 ? 0 : l < 420 ? 0.3 + 0.7 * (l - 380) / 40 : l > 700 ? 0.3 + 0.7 * (780 - l) / 80 : 1;
+  return [r, g, b].map(x => 255 * (Math.min(1, Math.max(0, x)) * f) ** 0.8);
+}
+
 /** Construit une palette : theme 'clair' ou 'sombre', puis remplacements éventuels. */
 export function palette(theme = 'clair', remplace = {}) {
   const noms = {}, base = theme === 'sombre' ? SOMBRE : CLAIR;
@@ -41,7 +48,7 @@ export function palette(theme = 'clair', remplace = {}) {
     const xc = /^\{?rgb\s*,\s*([\d.]+)\s*:\s*red\s*,\s*([\d.]+)\s*;\s*green\s*,\s*([\d.]+)\s*;\s*blue\s*,\s*([\d.]+)\}?$/.exec(s); if (xc) return `rgb(${[2, 3, 4].map(i => Math.round((255 * xc[i]) / xc[1])).join()})`; /* xcolor : rgb,255:red,92;green,92;blue,214 */
     if (s[0] === '#') { const c = enRVB(s); return c && `rgb(${c.join()})`; }
     if (s === '.') return undefined;
-    const p = s.split('!'), nom = p[0].trim();
+    const p = s.replace(/!+$/, '').split('!'), nom = p[0].trim();
     let c = Object.prototype.hasOwnProperty.call(noms, nom) ? noms[nom] : null;
     if (!c) return null;
     for (let i = 1; i < p.length; i += 2) {
@@ -56,6 +63,9 @@ export function palette(theme = 'clair', remplace = {}) {
     /** Couleur CSS, ou null si le nom est inconnu. */
     couleur(s) { let c = memo.get(s); if (c === undefined) { c = lis(s); memo.set(s, c ?? null); } return c ?? null; },
     definis(nom, modele, valeur) {
+      if (modele === 'wave') { noms[nom] = onde(parseFloat(valeur)); memo.clear(); return; }
+      if (modele === 'cmyk') { const [c, m, y, k] = valeur.split(',').map(Number); noms[nom] = [c, m, y].map(x => 255 * (1 - x) * (1 - k)); memo.clear(); return; }
+      if (modele === 'hsb' || modele === 'Hsb') { const [h, s, b] = valeur.split(',').map(Number), H = (modele === 'Hsb' ? h / 60 : h * 6); noms[nom] = [5, 3, 1].map(n => { const k = (n + H) % 6; return 255 * (b - b * s * Math.max(0, Math.min(k, 4 - k, 1))); }); memo.clear(); return; }
       const v = valeur.split(',').map(Number);
       noms[nom] = modele === 'HTML' ? enRVB('#' + valeur.trim()) : modele === 'RGB' ? v : modele === 'rgb' ? v.map(x => x * 255) : modele === 'gray' ? [v[0] * 255, v[0] * 255, v[0] * 255] : noms[nom];
       memo.clear();

@@ -1124,13 +1124,29 @@ async function compressImageFile(file) {
   throw new Error('Image trop complexe pour tenir sous 700 Ko.');
 }
 
+/** Fichiers `.tikz` et `.tex` choisis avec les images : leur code va dans le contenu, rien n'est téléversé. */
+async function poseFiguresLocales(files) {
+  for (const f of files) {
+    const code = (await f.text()).trimEnd();
+    if (!/\\(?:draw|fill|node|path|begin\{(?:tikzpicture|circuitikz|axis)\}|tkz|repere)/.test(code)) { showToast(`${f.name} : aucune figure TikZ dans ce fichier`, 'err'); continue; }
+    const val = JSON.stringify({ code, alt: /^%!\s*description\s*\{(.*)\}\s*$/m.exec(code)?.[1] || f.name.replace(/\.\w+$/, ''), recit: (code.match(/^\s*%\s*etape\b/gm) || []).length > 1 || null });
+    send({ op: 'event', action: 'studio-blk-media-tikz', data: { mi: '', val }, value: '' });
+  }
+}
 async function uploadMediaFile(inputId, target = null, folder = '') {
-  if (!IS_ADMIN || !adminToken || location.protocol === 'file:') {
+  if (!IS_ADMIN) return;
+  const inp = document.getElementById(inputId || 'st-media-file');
+  let files = inp instanceof HTMLInputElement && inp.files ? Array.from(inp.files) : [];
+  const figures = target?.mode === 'block-editor' ? files.filter((f) => /\.(?:tikz|tex)$/i.test(f.name)) : [];
+  if (figures.length) {
+    files = files.filter((f) => !figures.includes(f));
+    await poseFiguresLocales(figures);
+    if (!files.length) return;
+  }
+  if (!adminToken || location.protocol === 'file:') {
     showToast('Session administrateur requise', 'err');
     return;
   }
-  const inp = document.getElementById(inputId || 'st-media-file');
-  const files = inp instanceof HTMLInputElement && inp.files ? Array.from(inp.files) : [];
   if (!files.length) {
     showToast('Sélectionnez une image à importer', 'warn');
     return;
@@ -2545,8 +2561,8 @@ async function ouvreAtelierTikz(btn) {
   if (btn.getAttribute('aria-busy') === 'true') return;
   btn.setAttribute('aria-busy', 'true');
   try {
-    const { atelier: mode, ptr, tpl, ref, code, alt, sorte } = btn.dataset;
-    const commun = JSON.parse(document.getElementById('st-tikz')?.textContent || '{}');
+    const { atelier: mode, ptr, tpl, ref, code, alt, sorte, sortie, mi, url, src } = btn.dataset;
+    const commun = JSON.parse(document.getElementById(sortie === 'media' ? 'st-tikz-media' : 'st-tikz')?.textContent || '{}');
     const { ouvreAtelier } = await import(__ATELIER_TIKZ__);
     await ouvreAtelier({
       figures: [],
@@ -2558,6 +2574,10 @@ async function ouvreAtelierTikz(btn) {
       code,
       alt,
       sorte,
+      sortie,
+      mi,
+      fichier: url,
+      origine: src,
       tex: EXPRESS_HOST.tex,
       envoie: (action, data) => send({ op: 'event', action, data, value: '' }),
     });

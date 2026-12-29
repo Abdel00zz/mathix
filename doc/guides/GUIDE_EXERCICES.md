@@ -338,7 +338,8 @@ Un bon indice **oriente** sans donner la réponse. Il répond à « Par où je c
 
 | Champ | Rôle |
 |---|---|
-| `src` | Chemin depuis `public/` (`/data/<classe>/pictures/ex_<n°>_<description>.svg`). Le fichier doit exister : sinon, erreur bloquante. Le dossier `pictures/` existe pour `1ere-bac-sc-math`, `2eme-bac-sc-ex` et `2eme-bac-sc-math`. Le créer pour une autre classe. |
+| `code` | À la place de `src` : le code TikZ de la figure, écrit dans le contenu (§ 10.3). |
+| `src` | Image (`png`, `jpg`, `gif`, `svg`, `webp`) ou figure (`.tikz`, `.py`). Chemin depuis `public/` (`/data/<classe>/pictures/ex_<n°>_<description>.svg`). Le fichier doit exister : sinon, erreur bloquante. Le dossier `pictures/` existe pour `1ere-bac-sc-math`, `2eme-bac-sc-ex` et `2eme-bac-sc-math`. Le créer pour une autre classe. |
 | `position` | `top` (défaut), `bottom`, `left`, `right`, `inline`, `inline-right`, `float-left`, `float-right`. `center` est lu comme `bottom` : ne pas l'utiliser. |
 | `width`, `height`, `maxHeight` | `35%`, `240px`… |
 | `alt` | **Obligatoire** : description précise (accessibilité, et texte de secours si l'image ne charge pas). |
@@ -371,12 +372,22 @@ Une figure s'écrit en TikZ dans `public/data/<classe>/<chapitre>/figures/ex_<no
 | `aspect` | Largeur divisée par hauteur de la ligne `%! vue xmin:xmax ymin:ymax`. La page garde la place : rien ne saute. |
 | `recit` | `true` si la figure a des étapes (`% etape`) : elle se construit une phrase à la fois, et `caption` devient sa question, placée au-dessus. |
 
+**Sans fichier.** Le code peut s'écrire dans le champ `code`, à la place de `src`. C'est ce que fait le bouton
+**Figure TikZ** du Studio, dans la fenêtre « Images et figures » :
+
+```json
+{ "media": { "code": "%! vue 0:4 0:3\n\\draw[->] (0,0) -- (4,0);", "alt": "Un axe gradué", "position": "right", "width": "42%" } }
+```
+
+Dans un texte, `\image[width=60%]{data/…/figures/ex_courbe.tikz}` pose la même figure, et un bloc
+`\begin{tikzpicture}…\end{tikzpicture}` se dessine sur place. Une figure utile à deux endroits garde son fichier.
+
 **Fixe ou animée ?**
 - La figure **donne** l'énoncé (courbe, solide, arbre, triangle) : **fixe**, sans aucune étape. C'est le cas ordinaire.
 - La figure **montre un mouvement** dont parle l'exercice (point mobile, rebonds, remplissage) : racontée, trois étapes au plus.
 - La figure ne donne jamais la réponse d'une question. Une valeur à trouver ne s'y écrit pas, et ne s'y lit pas.
 
-Écriture, commandes et budget de clarté : [Atelier.md](Atelier.md). `npm test` dessine chaque fichier `.tikz` ; `check-exercises.mjs` vérifie que le fichier existe et que `aspect` est juste.
+Écriture, commandes et budget de clarté : [Atelier.md](Atelier.md). `npm test` dessine chaque fichier `.tikz` et chaque `code` ; `check-exercises.mjs` vérifie que le fichier existe, que le `code` se lit et que `aspect` est juste.
 
 ---
 

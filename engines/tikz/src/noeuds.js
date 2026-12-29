@@ -6,6 +6,7 @@ import { borne01 } from './animation.js';
 import { DEG } from './expression.js';
 import { analyse, options, coupe, nu, groupe, coordonnee } from './lecture.js';
 import { delimiteur } from './complements.js';
+import { symbole, SYMBOLES } from './circuits.js';
 import { passage } from './termes.js';
 
 // Agrandir le nom seul avant la mesure, pour que les ancrages et les tests de
@@ -31,6 +32,7 @@ export class Noeuds {
     let p = N.p, tx = N.tx, forme = n.forme || (s.trait && s.trait !== 'none' ? 'rectangle' : s.fond || s.motif || s.g2 ? 'rectangle' : null);
     if (forme === 'coordinate' || N.coord) { this.nomme(N, n, { p, b: null }); return; }
     if (n.dec) p = [p[0] + n.dec[0], p[1] + n.dec[1]];
+    if (n.symbole) { const q = symbole(this, { ...N, p: this.placeSymbole(n, f, env) || N.p }, env); this.nomme(N, n, q); if (n.labs) for (const l of n.labs) this.label(l, q, f, env); return q; }
     const sx = n.sx ?? 3.333 * u1, sy = n.sy ?? (tx ? 2.6 : 3.333) * u1;
     let w = 0, h = 0, fmt = null, rotation = (N.inc ?? 0) + (n.rot || 0), ech = n.ech || 1;
     if (f.forme) { ech *= Math.sqrt(Math.abs(f.m[0] * f.m[3] - f.m[1] * f.m[2])); rotation += Math.atan2(f.m[1], f.m[0]) / DEG; }
@@ -57,7 +59,7 @@ export class Noeuds {
     } else if (forme === 'trapezium') { bw += bh * 0.7; pg = [[bw / 2 - bh * 0.35, bh / 2], [-bw / 2 + bh * 0.35, bh / 2], [-bw / 2, -bh / 2], [bw / 2, -bh / 2]]; }
     /* placement : le point d'ancrage du nœud vient en p */
     let c = this.P(p), dx = 0, dy = 0;
-    if (n.de) {
+    if (n.deCentre) { const [d, A] = n.deCentre, u = POSITIONS[d], q = this.pointNomme(A, f, env), o = this.P(q.p), L = f.nd ?? 28.45 * u1, z = u[0] && u[1] ? 0.7071 : 1; c = [o[0] + u[0] * L * z, o[1] - u[1] * L * z]; } else if (n.de) {
       const q = this.pointNomme(n.de, f, env), u = POSITIONS[n.pos], d1 = n.dist, d2 = n.dist2 ?? d1, b = q.q ? q.q.b : { w: 0, h: 0 };
       const o = this.P(q.p); c = [o[0] + u[0] * ((b.w + bw) / 2 + (u[1] && u[0] ? d2 : d1)), o[1] - u[1] * ((b.h + bh) / 2 + d1)];
     } else {
@@ -118,6 +120,8 @@ export class Noeuds {
     if (n.lib) this.label((n.libo ? `[${n.libo}]` : '') + 'above:' + n.lib, pose, f, env);
     return pose;
   }
+  /* « right=of A » pour un symbole électrique : son centre suit le bord de A. */
+  placeSymbole(n, f, env) { if (!n.de) return null; const q = this.pointNomme(n.de, f, env), u = POSITIONS[n.pos], b = q.q ? q.q.b : { w: 0, h: 0 }, S = SYMBOLES[n.symbole]; n.pos = null; return [q.p[0] + u[0] * (b.w / 2 / this.k + S.w / 2 + n.dist / this.k), q.p[1] + u[1] * (b.h / 2 / this.k + S.h / 2 + n.dist / this.k)]; }
   nomme(N, n, q) { const nom = N.nom || n.nom; if (nom) this.ecrisPoint(nom, q); if (n.alias) this.ecrisPoint(n.alias, q); return q; }
   label(brut, q, f, env) {
     let t = brut.trim(), o = '';
@@ -139,12 +143,12 @@ export class Noeuds {
     const f = this.applique(c.o, e, env), O = Object.fromEntries(options(c.o)), math = 'matrix of math nodes' in O, k = this.k, ori = k => /between origins/.test(O[k] || ''), sp = k => (O[k] ? this.lpx(O[k].replace(/,?\s*between origins/, ''), env) : 0), rs = sp('row sep'), cs = sp('column sep'), EC = { tiny: '.45em', small: '.9em', scriptsize: '1.35em', normal: '1.8em', large: '2.7em', huge: '3.6em' };
     /* écart avant chaque ligne et chaque colonne ; « between origins » compte de centre à centre */
     const ecart = (k, G, T, s, o) => T.map((x, i) => (i ? s + (G && G[i] ? this.lpx(EC[G[i]] || G[i], env) : 0) - (o ? (T[i - 1] + x) / 2 : 0) : 0));
-    ['matrix of math nodes', 'matrix of nodes', 'row sep', 'column sep', 'ampersand replacement', 'between origins'].forEach(x => this.ignores.delete(x));
+    ['matrix of math nodes', 'matrix of nodes', 'row sep', 'column sep', 'ampersand replacement', 'between origins', 'nodes in empty cells'].forEach(x => this.ignores.delete(x));
     const T = c.lignes.map(l => l.map(x => { let o = ''; const m = /^\|\[([\s\S]*?)\]\|\s*/.exec(x); if (m) { o = m[1]; x = x.slice(m[0].length); } x = this.texte(x, env); const g = this.etatNoeud({ ...f, n: {} }, o, env), q = x ? this.mesure(math ? `$${x}$` : x, { taille: this.police }) : { w: 0, h: 0 }; return { tx: x && math ? `$${x}$` : x, g, w: Math.max(q.w + 6.6 * this.px, g.n.minw || 0), h: Math.max(q.h + 5.2 * this.px, g.n.minh || 0) }; }));
     const nc = Math.max(...T.map(l => l.length)), W = [...Array(nc)].map((_, j) => Math.max(...T.map(l => (l[j] ? l[j].w : 0)))), H = T.map(l => Math.max(...l.map(x => x.h))), GL = ecart('l', c.gl, H, rs, ori('row sep')), GC = ecart('c', c.gc, W, cs, ori('column sep')), tw = W.reduce((a, b) => a + b, 0) + GC.reduce((a, b) => a + b, 0), th = H.reduce((a, b) => a + b, 0) + GL.reduce((a, b) => a + b, 0);
     const o = this.P(c.at ? this.coord(c.at, e, env).p : ap(e.m, [0, 0]));
     let y = o[1] - th / 2;
-    T.forEach((l, i) => { let x = o[0] - tw / 2; y += GL[i]; l.forEach((z, j) => { x += GC[j]; if (z.tx) this.noeud({ fixe: true, nom: c.nom ? `${c.nom}-${i + 1}-${j + 1}` : null, tx: z.tx, p: [(x + W[j] / 2) / k, -(y + H[i] / 2) / k], f: z.g }, env); x += W[j]; }); y += H[i]; });
+    T.forEach((l, i) => { let x = o[0] - tw / 2; y += GL[i]; l.forEach((z, j) => { x += GC[j]; if (z.tx || (c.nom && 'nodes in empty cells' in O)) this.noeud({ fixe: true, nom: c.nom ? `${c.nom}-${i + 1}-${j + 1}` : null, tx: z.tx, p: [(x + W[j] / 2) / k, -(y + H[i] / 2) / k], f: z.g }, env); x += W[j]; }); y += H[i]; });
     for (const [z, x, q] of [[f.n.dg, o[0] - tw / 2, -1], [f.n.dd, o[0] + tw / 2, 1]]) if (z) delimiteur(this, z, x, o[1] - th / 2, o[1] + th / 2, q, f.s.txt || f.s.col);
     if (c.nom) this.ecrisPoint(c.nom, { p: [o[0] / k, -o[1] / k], b: { w: tw, h: th, f: 'rectangle' } });
   }

@@ -12,7 +12,7 @@ export function directives(code) {
   const lis = brut => {
     const m = /^\s*%!\s*([A-Za-zéè]+)\s*(.*)$/.exec(brut);
     if (!m) return;
-    const [, mot, s] = m;
+    const [, mot, s] = m; if (/^(?:TEX|TeX|BIB|LTEX)$/.test(mot)) return; // « %!TEX lualatex » s'adresse à l'éditeur de texte
     const lit = re => { const q = re.exec(s); if (!q) throw new ErreurTikz(`Directive illisible : « ${brut.trim()} »`); return q; };
     switch (mot) {
       case 'vue': { const q = s.trim().split(/\s+/).map(x => coupe(x, ':')); if (q.length < 2 || q.some(x => x.length !== 2)) throw new ErreurTikz('vue attend « xmin:xmax ymin:ymax »'); D.vue = [...q[0], ...q[1]].map(Number); if (D.vue.some(isNaN) || D.vue[1] <= D.vue[0] || D.vue[3] <= D.vue[2]) throw new ErreurTikz('Bornes de vue incorrectes.'); break; }
@@ -64,6 +64,7 @@ export function directives(code) {
       case 'boucle': D.boucle = parseFloat(s); break;
       case 'vitesse': D.vitesse = parseFloat(s) || 1; break;
       case 'depart': D.depart = true; break;
+      case 'tolerant': D.tolerant = true; break; // l'auteur accepte la figure sans les lignes que le moteur ne sait pas lire
       case 'pas': {
         D.pas = Number(s);
         if (!Number.isFinite(D.pas) || D.pas <= 1e-12) throw new ErreurTikz('Le pas de simulation doit être positif et fini.');

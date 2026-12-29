@@ -23,14 +23,15 @@ export function contourSvg(d) {
 
 /** l-system={rule set={F -> F-F++F-F}, axiom=F, step=3pt, order=3, angle=60} : lignes brisées, en cm. */
 export function lindenmayer(it, brut, env) {
-  const O = Object.fromEntries(options(it.subst(brut, env))), R = {}, v = (k, d) => (O[k] === undefined ? d : compile(O[k])(env));
+  const O = Object.fromEntries(options(it.subst(brut, env))), R = {}, D = Object.keys(O).map(k => env.lire('§systeme ' + k)).find(Boolean); if (D) O['rule set'] = [...D.matchAll(/\\rule\s*\{([^{}]*)\}/g)].map(m => m[1]).join(',');
+  const trait = new Set('F'), saut = new Set('f'); if (D) for (const [, c, a] of D.matchAll(/\\symbol\s*\{(.)\}\s*\{([^{}]*)\}/g)) (/drawforward/.test(a) ? trait : /moveforward/.test(a) ? saut : new Set()).add(c); const v = (k, d) => (O[k] === undefined ? d : compile(O[k])(env));
   for (const r of coupe(O['rule set'] || '', ',')) { const m = /^\s*(\S)\s*->\s*([\s\S]*)$/.exec(r); if (m) R[m[1]] = m[2].replace(/\s/g, ''); }
   let s = (O.axiom || 'F').trim(); const n = Math.round(v('order', 3));
   for (let i = 0; i < n; i++) { let t = ''; for (const c of s) t += R[c] ?? c; s = t; if (s.length > 90000) throw new ErreurTikz('l-system trop long : réduisez « order ».'); }
   it.compte(s.length);
   const pas = O.step ? it.lon(O.step, env, 0.0351460) : 0.17573, g = v('left angle', v('angle', 90)), d = v('right angle', v('angle', 90)); let p = [0, 0], a = v('initial angle', 0), L = [p]; const T = [L], pile = [];
   for (const c of s) {
-    if (c === 'F' || c === 'f') { p = [p[0] + pas * Math.cos(a * DEG), p[1] + pas * Math.sin(a * DEG)]; if (c === 'F') L.push(p); else T.push((L = [p])); } else if (c === '+') a += g; else if (c === '-') a -= d; else if (c === '[') pile.push([p, a]); else if (c === ']' && pile.length) { [p, a] = pile.pop(); T.push((L = [p])); }
+    if (trait.has(c) || saut.has(c)) { p = [p[0] + pas * Math.cos(a * DEG), p[1] + pas * Math.sin(a * DEG)]; if (trait.has(c)) L.push(p); else T.push((L = [p])); } else if (c === '+') a += g; else if (c === '-') a -= d; else if (c === '[') pile.push([p, a]); else if (c === ']' && pile.length) { [p, a] = pile.pop(); T.push((L = [p])); }
   }
   return T.filter(l => l.length > 1);
 }

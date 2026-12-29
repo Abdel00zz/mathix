@@ -21,6 +21,17 @@ const enCouleur = s => s
   .replace(/\\(textcolor|color)\s*\{([A-Za-z]+)\}/g, (_, m, c) => `\\${m}{${teinte(c) || c}}`)
   .replace(/\\num\s*\{\s*([\d.,]+)\s*\}/g, (_, x) => milliers(x).replace(',', '{,}').replaceAll('\u202f', '\\,'));
 
+/* Raccourcis courants des paquets physics et siunitx, que KaTeX ne connaît pas. */
+const RACCOURCIS = Object.freeze({
+  '\\vb': '\\mathbf{#1}', '\\vu': '\\hat{\\mathbf{#1}}', '\\vv': '\\overrightarrow{#1}', '\\dd': '\\mathrm{d}', '\\dv': '\\frac{\\mathrm{d}#1}{\\mathrm{d}#2}', '\\pdv': '\\frac{\\partial #1}{\\partial #2}', '\\abs': '\\left|#1\\right|', '\\norm': '\\left\\|#1\\right\\|', '\\expval': '\\left\\langle #1\\right\\rangle',
+  '\\degree': '^\\circ', '\\celsius': '^\\circ\\mathrm{C}', '\\micro': '\\mu',
+});
+const PREFIXE = { kilo: '\\mathrm{k}', milli: '\\mathrm{m}', centi: '\\mathrm{c}', micro: '\\mu ', nano: '\\mathrm{n}', pico: '\\mathrm{p}', mega: '\\mathrm{M}', giga: '\\mathrm{G}', tera: '\\mathrm{T}', per: '/', squared: '^2', cubed: '^3', square: '', degree: '{}^\\circ', degreeCelsius: '{}^\\circ\\mathrm{C}', celsius: '{}^\\circ\\mathrm{C}', ohm: '\\Omega ', percent: '\\%', metre: '\\mathrm{m}', meter: '\\mathrm{m}', gram: '\\mathrm{g}', second: '\\mathrm{s}', newton: '\\mathrm{N}', joule: '\\mathrm{J}', watt: '\\mathrm{W}', volt: '\\mathrm{V}', ampere: '\\mathrm{A}', kelvin: '\\mathrm{K}', pascal: '\\mathrm{Pa}', hertz: '\\mathrm{Hz}', mole: '\\mathrm{mol}', litre: '\\mathrm{L}', liter: '\\mathrm{L}', electronvolt: '\\mathrm{eV}', radian: '\\mathrm{rad}', tesla: '\\mathrm{T}', coulomb: '\\mathrm{C}', henry: '\\mathrm{H}', farad: '\\mathrm{F}', hour: '\\mathrm{h}', minute: '\\mathrm{min}', TeV: '\\mathrm{TeV}', GeV: '\\mathrm{GeV}', MeV: '\\mathrm{MeV}', keV: '\\mathrm{keV}', eV: '\\mathrm{eV}' };
+/* « \\kilo\\metre\\per\\hour », « m/s^2 », « kg.m » → une unité droite */
+const unites = u => u.replace(/\\([A-Za-z]+)\s*/g, (_, n) => PREFIXE[n] ?? `\\mathrm{${n}}`).replace(/(^|[^A-Za-z\\{])([A-Za-z]+)(?![A-Za-z]*\})/g, '$1\\mathrm{$2}').replace(/\./g, '\\cdot ');
+const nombreSI = x => x.trim().replace(/([\d.,]*)\s*[eE]\s*([-+]?\d+)/, (_, a, b) => `${a ? `${a}\\times ` : ''}10^{${+b}}`).replace(/(\d)\.(\d)/g, '$1{,}$2').replace(/\+-/g, '\\pm ');
+const mesures = s0 => { const s = s0.includes('\\') ? s0.replace(/\\(?:bidi)?contour\s*(?:\[[^\]]*\])?\s*\{[^{}]*\}/g, '').replace(/\\(vb|vu|dv|pdv|abs|norm)\*/g, '\\$1') : s0; return (/\\(?:SI|si|qty|unit)(?![A-Za-z])/.test(s) ? s.replace(/\\(?:SI|qty)\s*(?:\[[^\]]*\])?\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (_, x, u) => `${nombreSI(x)}\\,${unites(u)}`).replace(/\\(?:si|unit)\s*(?:\[[^\]]*\])?\s*\{([^{}]*)\}/g, (_, u) => unites(u)) : s); };
+
 function formule(s, bloc) {
   const K = leKatex();
   if (!K) return `<i>${echappe(s)}</i>`;
@@ -29,7 +40,7 @@ function formule(s, bloc) {
   const cle = (bloc ? '\\displaystyle ' : '') + s, connue = formules.get(cle);
   if (connue !== undefined) return connue;
   try {
-    const h = K.renderToString(enCouleur(cle), { throwOnError: false, strict: 'ignore', trust: false, output: 'html' });
+    const h = K.renderToString(mesures(enCouleur(cle)), { macros: { ...RACCOURCIS }, throwOnError: false, strict: 'ignore', trust: false, output: 'html' });
     return garde(formules, cle, h, 512);
   } catch (_) { return `<i>${echappe(s)}</i>`; }
 }
@@ -114,6 +125,7 @@ function texte(s) {
     if (MUETTES.test(n)) { blancs(); continue; }
     if (n === 'hspace' || n === 'vspace') { const l = argument(); if (n === 'hspace' && LONGUEUR.test(l)) r += `<span style="display:inline-block;width:${l.replace(/\s/g, '')}"></span>`; continue; }
     if (n === 'ensuremath') { r += formule(argument()); continue; }
+    if (n === 'bm' || n === 'boldmath') { const a = n === 'bm' ? argument() : ''; r += a.includes('$') ? `<b>${texte(a.replace(/\$([^$]+)\$/g, (_, x) => `$\\boldsymbol{${x}}$`))}</b>` : a ? formule(`\\boldsymbol{${a}}`) : ''; continue; }
     if (n === 'num' && !/^\s*\[?[^\]]*\]?\s*\{[^{}]*\\/.test(s.slice(i))) { option(); r += milliers(argument().trim()); continue; }
     /* Une commande de formule écrite sans `$` (\frac12, \vec{u}, \alpha…) : ses arguments la suivent. */
     if (DEUX.test(n)) { argument(); argument(); } else { option(); while (s[i] === '{') argument(); }
@@ -131,6 +143,7 @@ function texte(s) {
     const d = s.slice(debut, f);
     if (/^(?:center|flushleft|flushright|minipage)$/.test(e)) return texte(e === 'minipage' ? d.replace(/^\s*(?:\[[^\]]*\])?\s*\{[^{}]*\}/, '') : d);
     if (e === 'itemize' || e === 'enumerate') return d.split(/\\item(?![A-Za-z])\s*/).slice(1).map((x, k) => `${e === 'itemize' ? '•' : `${k + 1}.`}\u00a0${texte(x.trim())}`).join('<br>');
+    const aligne = /^(align|gather|equation|multline|displaymath|math)\*?$/.exec(e); if (aligne) return formule(aligne[1] === 'align' ? `\\begin{aligned}${d}\\end{aligned}` : `\\begin{gathered}${d}\\end{gathered}`, true);
     if (e !== 'tabular') return formule(`\\begin{${e}}${d}${fin}`);
     const g = groupe(d, d.indexOf('{')), col = d.slice(d.indexOf('{') + 1, g).replace(/[@!]\{[^{}]*\}/g, '').replace(/[pmb]\{[^{}]*\}/g, 'l').replace(/[^lcr]/g, '');
     const filets = d.includes('\\hline'), bord = filets || /\|/.test(d.slice(0, g)) ? 'border:1px solid;' : '';

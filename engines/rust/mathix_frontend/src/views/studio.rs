@@ -12,7 +12,7 @@ use serde_json::{json, Map, Value};
 use crate::actions::{data_action, Action};
 use crate::html::{dir_of_path, esc, esc_attr, icon, search_matches};
 use crate::math_html::{
-    render_inline_title, render_math, resolve_media_src,
+    has_media_src, is_drawn, render_inline_title, render_math, resolve_media_src,
     wrap_with_media,
 };
 use crate::router::build_student_href_for_path;
@@ -158,50 +158,24 @@ pub fn empty_quiz_question(qtype: &str, idx: usize) -> Value {
 }
 
 /// Flattens a `media` JSON field (single object, array, or `{ ..., additionalImages: [...] }`)
-/// into a uniform `Vec<Value>` of individual media image objects for editing.
+/// into a uniform `Vec<Value>` of individual media objects (image or drawn figure) for editing.
 pub fn extract_media_list(media: Option<&Value>) -> Vec<Value> {
-    let Some(m) = media else { return Vec::new() };
-    let mut out = Vec::new();
-    match m {
-        Value::Null => {}
-        Value::String(s) if !s.trim().is_empty() => {
-            out.push(json!({ "src": s.trim(), "position": "bottom" }));
-        }
-        Value::Array(arr) => {
-            for item in arr {
-                if let Some(obj) = item.as_object()
-                    && !obj.get("src").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
-                        out.push(Value::Object(obj.clone()));
-                    }
-            }
-        }
-        Value::Object(map) => {
-            if let Some(imgs) = map.get("images").and_then(Value::as_array) {
-                for item in imgs {
-                    if let Some(obj) = item.as_object()
-                        && !obj.get("src").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
-                            out.push(Value::Object(obj.clone()));
-                        }
-                }
-            } else {
+    let garde = |l: &[Value]| l.iter().filter(|m| m.is_object() && has_media_src(m)).cloned().collect::<Vec<_>>();
+    match media {
+        Some(Value::String(s)) if !s.trim().is_empty() => vec![json!({ "src": s.trim(), "position": "bottom" })],
+        Some(Value::Array(arr)) => garde(arr),
+        Some(Value::Object(map)) => match map.get("images").and_then(Value::as_array) {
+            Some(imgs) => garde(imgs),
+            None => {
                 let mut first = map.clone();
                 let extra = first.remove("additionalImages");
-                if !first.get("src").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
-                    out.push(Value::Object(first));
-                }
-                if let Some(Value::Array(arr)) = extra {
-                    for item in arr {
-                        if let Some(obj) = item.as_object()
-                            && !obj.get("src").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
-                                out.push(Value::Object(obj.clone()));
-                            }
-                    }
-                }
+                let mut out = garde(&[Value::Object(first)]);
+                out.extend(garde(extra.as_ref().and_then(Value::as_array).map_or(&[], Vec::as_slice)));
+                out
             }
-        }
-        _ => {}
+        },
+        _ => Vec::new(),
     }
-    out
 }
 
 /// Packs an edited list of media image objects back into canonical `media` JSON
@@ -209,52 +183,26 @@ pub fn extract_media_list(media: Option<&Value>) -> Vec<Value> {
 pub fn pack_media_list(items: &[Value]) -> Option<Value> {
     let clean: Vec<Map<String, Value>> = items
         .iter()
+        .filter(|v| has_media_src(v))
         .filter_map(|v| {
-            let obj = v.as_object()?;
-            let src = obj.get("src").and_then(Value::as_str).unwrap_or("").trim();
-            if src.is_empty() {
-                return None;
-            }
-            let mut m = Map::new();
-            m.insert("src".into(), json!(src));
-            if let Some(pos) = obj.get("position").and_then(Value::as_str).filter(|s| !s.is_empty()) {
-                m.insert("position".into(), json!(pos));
-            }
-            if let Some(anc) = obj.get("anchor").and_then(Value::as_str).filter(|s| !s.is_empty()) {
-                m.insert("anchor".into(), json!(anc));
-            }
-            if let Some(ti) = obj.get("targetItem").and_then(Value::as_u64).filter(|&n| n > 0)
-                && obj.get("anchor").and_then(Value::as_str) == Some("item") {
-                    m.insert("targetItem".into(), json!(ti));
+            // Ce que l'éditeur ne montre pas (recit, aspect, kind, style…) reste tel que l'auteur l'a écrit.
+            let mut m = v.as_object()?.clone();
+            m.retain(|k, v| match v {
+                Value::Null => false,
+                Value::String(s) if k == "code" => {
+                    *s = s.trim_end().to_string();
+                    !s.is_empty()
                 }
-            if let Some(w) = obj.get("width") {
-                match w {
-                    Value::String(s) if !s.trim().is_empty() => { m.insert("width".into(), json!(s.trim())); }
-                    Value::Number(n) => { m.insert("width".into(), Value::Number(n.clone())); }
-                    _ => {}
+                Value::String(s) => {
+                    *s = s.trim().to_string();
+                    !s.is_empty()
                 }
-            }
-            if let Some(h) = obj.get("height") {
-                match h {
-                    Value::String(s) if !s.trim().is_empty() => { m.insert("height".into(), json!(s.trim())); }
-                    Value::Number(n) => { m.insert("height".into(), Value::Number(n.clone())); }
-                    _ => {}
-                }
-            }
-            if let Some(alt) = obj.get("alt").and_then(Value::as_str).filter(|s| !s.trim().is_empty()) {
-                m.insert("alt".into(), json!(alt.trim()));
-            }
-            if let Some(cap) = obj.get("caption").and_then(Value::as_str).filter(|s| !s.trim().is_empty()) {
-                m.insert("caption".into(), json!(cap.trim()));
-            }
-            if let Some(nw) = obj.get("naturalWidth").and_then(Value::as_u64).filter(|&n| n > 0) {
-                m.insert("naturalWidth".into(), json!(nw));
-            }
-            if let Some(nh) = obj.get("naturalHeight").and_then(Value::as_u64).filter(|&n| n > 0) {
-                m.insert("naturalHeight".into(), json!(nh));
-            }
-            if obj.get("autoFit").and_then(Value::as_bool) == Some(true) {
-                m.insert("autoFit".into(), json!(true));
+                Value::Number(n) if k == "naturalWidth" || k == "naturalHeight" => n.as_u64().is_some_and(|n| n > 0),
+                Value::Bool(b) if k == "autoFit" => *b,
+                _ => k != "additionalImages" && k != "images",
+            });
+            if m.get("anchor").and_then(Value::as_str) != Some("item") || m.get("targetItem").and_then(Value::as_u64).is_none_or(|n| n == 0) {
+                m.remove("targetItem");
             }
             Some(m)
         })
@@ -1058,10 +1006,16 @@ fn render_media_btn(count: usize, attrs: &str, label_prefix: &str) -> String {
         label_prefix.to_string()
     };
     format!(
-        r##"<button type="button" class="{cls}" {act} {attrs} title="Gérer / importer des images">{ico}<span>{txt}</span></button>"##,
+        r##"<button type="button" class="{cls}" {act} {attrs} title="Gérer les images et les figures">{ico}<span>{txt}</span></button>"##,
         act = data_action(Action::StudioOpenMediaEditor),
         ico = icon("image", 13, ""),
     )
+}
+
+/// La figure elle-même, réduite, à la place d'une image : le même dessin que chez l'élève.
+fn figure_mini(item: &Value, base_dir: &str, root_prefix: &str) -> String {
+    let m = json!({ "src": item["src"], "code": item["code"], "kind": item["kind"], "aspect": item["aspect"], "alt": item["alt"] });
+    format!(r##"<span class="st-mini" inert>{}</span>"##, wrap_with_media(&m, "", "default", "default", base_dir, root_prefix))
 }
 
 fn render_media_thumbs(media: Option<&Value>, base_dir: &str, root_prefix: &str) -> String {
@@ -1072,14 +1026,16 @@ fn render_media_thumbs(media: Option<&Value>, base_dir: &str, root_prefix: &str)
     let chips: String = list
         .iter()
         .map(|m| {
-            let src = m["src"].as_str().unwrap_or("");
-            let resolved = resolve_media_src(src, base_dir, root_prefix);
+            let vue = if is_drawn(m) {
+                figure_mini(m, base_dir, root_prefix)
+            } else {
+                format!(r##"<img src="{}" alt="" loading="lazy" />"##, esc_attr(&resolve_media_src(m["src"].as_str().unwrap_or(""), base_dir, root_prefix)))
+            };
             let pos = m["position"].as_str().unwrap_or("top");
             let anc = m["anchor"].as_str().unwrap_or("");
             let tag = if anc.is_empty() { pos.to_string() } else { format!("{anc} · {pos}") };
             format!(
-                r##"<div class="st-mthumb"><img src="{src_a}" alt="" loading="lazy" /><span>{tag_e}</span></div>"##,
-                src_a = esc_attr(&resolved),
+                r##"<div class="st-mthumb">{vue}<span>{tag_e}</span></div>"##,
                 tag_e = esc(&tag),
             )
         })
@@ -1890,10 +1846,40 @@ pub fn render_live_preview_ext(doc: &Value, kind: &str, base_dir: &str, root_pre
     }
 }
 
+/// D'où vient une figure (code écrit sur place, ou fichier) et le bouton qui l'ouvre dans l'atelier.
+fn figure_source(img: &Value, mi: usize, ctx: &crate::views::studio_express::XpStudioCtx, url: &str) -> String {
+    let (src, code) = (img["src"].as_str().unwrap_or(""), img["code"].as_str().unwrap_or(""));
+    let scene = src.ends_with(".py") || img["kind"].as_str() == Some("manim");
+    let nom = src.rsplit('/').next().unwrap_or("").rsplit_once('.').map_or("", |x| x.0);
+    // Le fichier est au chapitre : l'atelier le retrouve par son nom, et peut enregistrer une copie modifiée.
+    let du_chapitre = ctx.figures.get(nom).is_some_and(|(_, p)| p.is_empty() || src.ends_with(p.as_str()) || p.ends_with(src));
+    let dit = if code.trim().is_empty() {
+        format!(r##"<span class="body-muted">Fichier</span> <code>{}</code>"##, esc(src))
+    } else {
+        let n = code.lines().count();
+        format!(r##"<span class="body-muted">Code écrit dans le contenu, {n} ligne{}</span>"##, if n > 1 { "s" } else { "" })
+    };
+    let bouton = if scene {
+        String::new()
+    } else {
+        format!(
+            r##"<button type="button" class="btn sm" data-atelier="modifie" data-sortie="media" data-mi="{mi}" aria-haspopup="dialog" data-ref="{}" data-src="{}" data-url="{}" data-code="{}" data-alt="{}">{} Modifier la figure</button>"##,
+            if du_chapitre { esc_attr(nom) } else { String::new() },
+            esc_attr(src),
+            esc_attr(url),
+            esc_attr(code).replace('\n', "&#10;"),
+            esc_attr(img["alt"].as_str().unwrap_or("")),
+            icon("edit", 13, "")
+        )
+    };
+    format!(r##"<div class="st-med-ed__src" style="grid-column:1/-1">{dit}{bouton}</div>"##)
+}
+
 /// Contextual per-block / per-question Media Editor modal body.
 pub fn render_block_media_modal(
     st: &StudioState,
     gallery_items: &[Value],
+    ctx: &crate::views::studio_express::XpStudioCtx,
     root_prefix: &str,
 ) -> String {
     let base_dir = st.base_dir();
@@ -1951,7 +1937,7 @@ pub fn render_block_media_modal(
     let act_mv = data_action(Action::StudioBlkMediaMove);
     let act_dl = data_action(Action::StudioBlkMediaDel);
     let items_html = if st.media_draft.is_empty() {
-        r##"<div class="empty" style="padding:28px 16px"><div class="body-muted">Aucune image attachée à cet élément. Importez une image depuis votre ordinateur, choisissez dans la médiathèque ou ajoutez une URL.</div></div>"##.to_string()
+        r##"<div class="empty" style="padding:28px 16px"><div class="body-muted">Aucune image ni figure pour cet élément. Importez un fichier, choisissez dans la médiathèque, ajoutez une URL ou dessinez une figure TikZ.</div></div>"##.to_string()
     } else {
         st.media_draft
             .iter()
@@ -1959,6 +1945,7 @@ pub fn render_block_media_modal(
             .map(|(mi, img)| {
                 let src = img["src"].as_str().unwrap_or("");
                 let resolved = resolve_media_src(src, &base_dir, root_prefix);
+                let drawn = is_drawn(img);
                 let pos = img["position"].as_str().unwrap_or("top");
                 let anc = img["anchor"].as_str().unwrap_or("");
                 let width = match &img["width"] {
@@ -2021,7 +2008,31 @@ pub fn render_block_media_modal(
                     String::new()
                 };
 
-                let thumb_h = if resolved.is_empty() {
+                let source_h = if drawn { figure_source(img, mi, ctx, &resolved) } else {
+                    format!(
+                        r##"<label class="fld" style="grid-column:1/-1">URL de l’image<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="src" value="{}" placeholder="/api/media?id=… ou https://…" /></label>"##,
+                        esc_attr(src)
+                    )
+                };
+                // Une figure garde ses proportions : seul le placement d'une image s'ajuste au texte voisin.
+                let fit_h = if drawn { String::new() } else {
+                    format!(
+                        r##"<label class="st-fit" style="grid-column:1/-1">
+                            <input type="checkbox" {act_fld} data-mi="{mi}" data-f="autoFit"{} />
+                            <span class="st-fit__t"><b>Ajustement intelligent au contenu</b><small>{fit_hint}</small></span>
+                          </label>"##,
+                        if auto_fit { " checked" } else { "" }
+                    )
+                };
+                let height_h = if drawn { String::new() } else {
+                    format!(
+                        r##"<label class="fld">Hauteur ({size_lbl})<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="height" value="{}" placeholder="auto" inputmode="decimal" /></label>"##,
+                        esc_attr(&height)
+                    )
+                };
+                let thumb_h = if drawn {
+                    figure_mini(img, &base_dir, root_prefix)
+                } else if resolved.is_empty() {
                     format!(r##"<div class="st-med-ed__ph">{}</div>"##, icon("image", 24, ""))
                 } else {
                     format!(r##"<img src="{}" alt="" class="st-med-ed__img" />"##, esc_attr(&resolved))
@@ -2030,7 +2041,7 @@ pub fn render_block_media_modal(
                 format!(
                     r##"<section class="st-med-ed__item">
                       <div class="st-med-ed__hd">
-                        <strong>Image {}</strong>
+                        <strong>{} {}</strong>
                         <div class="st-row-acts">
                           <button type="button" class="ib" {act_mv} data-mi="{mi}" data-dir="-1" title="Monter"{up_dis}>{ico_u}</button>
                           <button type="button" class="ib" {act_mv} data-mi="{mi}" data-dir="1" title="Descendre"{dn_dis}>{ico_d}</button>
@@ -2040,27 +2051,22 @@ pub fn render_block_media_modal(
                       <div class="st-med-ed__grid">
                         <div class="st-med-ed__thumb">{thumb_h}</div>
                         <div class="st-med-ed__fields">
-                          <label class="fld" style="grid-column:1/-1">URL de l’image<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="src" value="{src_a}" placeholder="/api/media?id=… ou https://…" /></label>
+                          {source_h}
                           {anchor_field}
                           <label class="fld">Position<select class="inp" {act_fld} data-mi="{mi}" data-f="position">{pos_opts}</select></label>
-                          <label class="st-fit" style="grid-column:1/-1">
-                            <input type="checkbox" {act_fld} data-mi="{mi}" data-f="autoFit"{fit_chk} />
-                            <span class="st-fit__t"><b>Ajustement intelligent au contenu</b><small>{fit_hint}</small></span>
-                          </label>
+                          {fit_h}
                           <label class="fld">Largeur ({size_lbl})<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="width" value="{w_a}" placeholder="65% ou 360" inputmode="decimal" /></label>
-                          <label class="fld">Hauteur ({size_lbl})<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="height" value="{h_a}" placeholder="auto" inputmode="decimal" /></label>
+                          {height_h}
                           <label class="fld">Description (alt)<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="alt" value="{alt_a}" placeholder="Courbe représentative…" /></label>
                           <label class="fld" style="grid-column:1/-1">Légende<input type="text" class="inp" {act_fld} data-mi="{mi}" data-f="caption" value="{cap_a}" placeholder="Figure 1 — …" /></label>
                         </div>
                       </div>
                     </section>"##,
+                    if drawn { "Figure" } else { "Image" },
                     mi + 1,
-                    src_a = esc_attr(src),
                     w_a = esc_attr(&width),
-                    h_a = esc_attr(&height),
                     alt_a = esc_attr(alt),
                     cap_a = esc_attr(cap),
-                    fit_chk = if auto_fit { " checked" } else { "" },
                     ico_u = icon("chevron-up", 13, ""),
                     ico_d = icon("chevron-down", 13, ""),
                     ico_del = icon("trash", 13, ""),
@@ -2072,17 +2078,21 @@ pub fn render_block_media_modal(
 
     format!(
         r##"<div class="st-med-ed">
+          {atelier}
           <div class="st-med-ed__bar">
-            <label class="btn primary sm" style="cursor:pointer">
-              {ico_up} Importer image(s) (PC / Cloud)
-              <input type="file" id="st-blk-media-file" data-folder="{folder_a}" accept="image/*" multiple style="display:none" />
+            <label class="btn primary sm" style="cursor:pointer" title="PNG, JPG, GIF, SVG, WebP, ou une figure .tikz ou .tex">
+              {ico_up} Importer un fichier
+              <input type="file" id="st-blk-media-file" data-folder="{folder_a}" accept="image/*,.tikz,.tex" multiple style="display:none" />
             </label>
+            <button type="button" class="btn sm" data-atelier="insere" data-sortie="media" aria-haspopup="dialog">{ico_t} Figure TikZ</button>
             <button type="button" class="btn sm" {act_tg}>{ico_img} Médiathèque</button>
             <button type="button" class="btn sm" {act_au}>{ico_p} Ajouter une URL</button>
           </div>
           {gallery_html}
           <div class="st-med-ed__list">{items_html}</div>
         </div>"##,
+        atelier = crate::views::studio_express::atelier_data(st, ctx, root_prefix).replace(r#"id="st-tikz""#, r#"id="st-tikz-media""#),
+        ico_t = icon("chart", 14, ""),
         act_tg = data_action(Action::StudioBlkMediaToggleGal),
         act_au = data_action(Action::StudioBlkMediaAddUrl),
         folder_a = esc_attr(&folder),
@@ -2095,7 +2105,7 @@ pub fn render_block_media_modal(
 pub fn render_block_media_footer(count: usize) -> String {
     format!(
         r##"<div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px">
-          <span class="body-muted" style="font-size:12px">{count} image(s) prête(s)</span>
+          <span class="body-muted" style="font-size:12px">{count} média(s) prêt(s)</span>
           <div style="display:inline-flex;gap:8px">
             <button type="button" class="btn sm" {act_cls}>Annuler</button>
             <button type="button" class="btn primary sm" {act_sv}>Enregistrer sur le bloc</button>

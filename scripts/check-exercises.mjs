@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, texErrors } from './lib/tex.mjs';
 import { relireScene } from './check-revision.mjs';
+import { relireTikz } from './lib/figure.mjs';
 
 const DATA = path.join(ROOT, 'public', 'data');
 const LEVELS = ['facile', 'moyen', 'difficile'];
@@ -51,25 +52,27 @@ function checkMedia(media, where, file, r) {
   if (!media) return;
   for (const m of Array.isArray(media) ? media : [media]) {
     if (!m || typeof m !== 'object') continue;
-    const local = mediaFile(m.src, file);
-    if (!m.src) r.errors.push(`${where} : figure sans « src »`);
+    // Le code écrit dans le contenu passe avant le fichier.
+    const ecrit = typeof m.code === 'string' && !!m.code.trim(), nomme = ecrit ? 'code' : m.src;
+    const local = ecrit ? null : mediaFile(m.src, file);
+    const tikz = ecrit ? m.kind !== 'manim' && m.code : local?.endsWith('.tikz') && fs.existsSync(local) && fs.readFileSync(local, 'utf8');
+    if (!m.src && !ecrit) r.errors.push(`${where} : figure sans « src » ni « code »`);
     else if (local && !fs.existsSync(local)) r.errors.push(`${where} : figure introuvable « ${m.src} »`);
-    else if (local?.endsWith('.tikz')) {
-      const vue = /%!\s*vue\s+(-?[\d.]+):(-?[\d.]+)\s+(-?[\d.]+):(-?[\d.]+)/.exec(fs.readFileSync(local, 'utf8'))?.slice(1).map(Number);
-      const a = vue && (vue[1] - vue[0]) / (vue[3] - vue[2]);
-      if (!vue) r.warnings.push(`${where} : « ${m.src} » n'a pas de « %! vue »`);
-      else if (!(Math.abs(m.aspect - a) < 0.02)) r.warnings.push(`${where} : « aspect » attendu ${a.toFixed(3)} pour « ${m.src} »`);
+    else if (tikz) {
+      const t = relireTikz(tikz, m.aspect, { dessine: ecrit }); // les fichiers sont dessinés par tests/figures_tikz
+      r.errors.push(...t.erreurs.map((e) => `${where} : figure écrite, ${e}`));
+      r.warnings.push(...t.avis.map((a) => `${where} : « ${nomme} », ${a}`));
     }
     // Une scène Manim se joue d'un bout à l'autre, comme pour une fiche.
-    else if (local?.endsWith('.py')) {
-      const s = relireScene({ ...m, code: fs.readFileSync(local, 'utf8') });
-      r.errors.push(...s.erreurs.map((e) => `${where} : « ${m.src} », ${e}`));
-      r.warnings.push(...s.avis.map((a) => `${where} : « ${m.src} », ${a}`));
+    else if (ecrit || local?.endsWith('.py')) {
+      const s = relireScene({ ...m, code: ecrit ? m.code : fs.readFileSync(local, 'utf8') });
+      r.errors.push(...s.erreurs.map((e) => `${where} : « ${nomme} », ${e}`));
+      r.warnings.push(...s.avis.map((a) => `${where} : « ${nomme} », ${a}`));
     }
     if (m.position && !POSITIONS.includes(m.position)) {
       r.warnings.push(`${where} : position de figure « ${m.position} » (attendu : ${POSITIONS.join(', ')})`);
     }
-    if (m.src && !m.alt) r.warnings.push(`${where} : figure sans « alt »`);
+    if ((m.src || ecrit) && !m.alt) r.warnings.push(`${where} : figure sans « alt »`);
     if (m.caption) r.errors.push(...texErrors(`${where} légende`, m.caption));
   }
 }

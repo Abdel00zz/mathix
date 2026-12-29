@@ -1,7 +1,7 @@
 /* Où est un point : coordonnées, calculs de la bibliothèque calc, ancres, intersections.
    Méthodes de l'interprète (voir interprete.js), `this` est l'interprète. */
 import { ap, lin, comp, inv, rot, dist, croise, croiseSeg, segments } from './geometrie.js';
-import { ANCRES } from './etat.js';
+import { ANCRES, possede } from './etat.js';
 import { compile, porteUnite, ErreurTikz, DEG } from './expression.js';
 import { options, coupe, nu, coordonnee } from './lecture.js';
 import { relaxe } from './repere.js';
@@ -23,6 +23,7 @@ export class Points {
         return { p: ap(e.m, u ? [C, S] : [C * e.x[0] + S * e.y[0], C * e.x[1] + S * e.y[1]]) };
       }
       case 'nom': return this.pointNomme(c.n, e, env);
+      case 'cond': return this.coord(coordonnee(this.calculs(c.s, env)[0]), e, env);
       case 'calc': return { p: this.calc(c.l, e, env) };
       case 'perp': { const a = this.coord(c.a, e, env).p, b = this.coord(c.b, e, env).p; return { p: c.s === '|-' ? [a[0], b[1]] : [b[0], a[1]] }; }
       case 'opt': { const f = this.applique(c.o, e, env), q = this.coord(c.c, f, env); if (f.m === e.m || !/^(?:nom|calc|perp|inter)/.test(c.c.t)) return q; /* un point nommé suit aussi le décalage : ([xshift=1ex]A.east) */ const P = this.coord(c.c, e, env); if (Math.hypot(P.p[0] - q.p[0], P.p[1] - q.p[1]) > 1e-9) return q; return { p: ap(comp(f.m, inv(e.m)), P.p) }; }
@@ -72,8 +73,10 @@ export class Points {
   ancre(q, a, env) {
     const b = q.b;
     if (!b) return q.p;
+    if (b.ancres && possede(b.ancres, a)) { const v = b.droites ? b.ancres[a] : lin(rot(b.rot || 0), b.ancres[a]); return [q.p[0] + v[0], q.p[1] + v[1]]; } /* borne d'un symbole */
     if (/^corner \d+$/.test(a) && b.pg) { const v = b.pg[(+a.slice(7) - 1) % b.pg.length]; return [q.p[0] + v[0] / this.k, q.p[1] + v[1] / this.k]; }
     const u = ANCRES[a];
+    if (!u && /^[A-Za-z][A-Za-z ]*\d*$/.test(a.trim()) && env.lire(a.trim()) === undefined) { this.ignores.add(`ancre « ${a} »`); return q.p; } /* la forme n'a pas cette ancre : son centre */
     if (!u) { const t = (compile(a)(env) + (b.rot || 0)) * DEG; return this.bord(q, [q.p[0] + 99 * Math.cos(t), q.p[1] + 99 * Math.sin(t)]); }
     if (!u[0] && !u[1]) return q.p;
     let v = [(u[0] * b.w) / 2, (u[1] * b.h) / 2];

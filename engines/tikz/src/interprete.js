@@ -9,11 +9,15 @@
      trace.js     du chemin à l'image         finition.js pointes, accolades
      ordre.js     ordre de peinture
      noeuds.js    nœuds, matrices, angles */
-import { ID, f2, a2, unionBoite } from './geometrie.js';
+import { ID, PT, ap, inv, f2, a2, unionBoite } from './geometrie.js';
 import { possede, FOURNIS, STYLE, vide, Env, Suivi, greffe } from './etat.js';
 import { Chemin } from './chemin.js';
-import { compile, ErreurTikz, enClair, DEG } from './expression.js';
-import { programme, analyse, options, coupe, nu, liste as decoupeListe } from './lecture.js';
+import { compile, nomCalcule, ErreurTikz, enClair, DEG } from './expression.js';
+import { regleCircuit } from './circuits.js';
+import { programme, suite, reprend, analyse, options, coupe, nu, termes, liste as decoupeListe } from './lecture.js';
+import { arguments_, developpe } from './macros.js';
+import { ecran, axes, tourne, transforme } from './repere3d.js';
+import { anglePgf } from './pgf.js';
 import { repere, reperes, courbe, legende } from './repere.js';
 import { ordonne } from './ordre.js';
 import { tkzFonctions } from './complements.js';
@@ -28,6 +32,14 @@ import { Trace } from './trace.js';
 import { Finition } from './finition.js';
 import { Noeuds } from './noeuds.js';
 
+const COURANTES = 'draw fill filldraw path node coordinate clip shade shadedraw pic matrix foreach begin end def newcommand tikzset pgfmathsetmacro definecolor colorlet addplot legend graph tikzmath repere courbe tkzTabInit tkzTabLine tkzTabVar solide arbre'.split(' ');
+/* Nombre de lettres à changer, ajouter, ôter ou échanger pour passer d'un mot à l'autre. */
+function ecartMots(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const D = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]); for (let j = 1; j <= b.length; j++) D[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) { D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) D[i][j] = Math.min(D[i][j], D[i - 2][j - 2] + 1); }
+  return D[a.length][b.length];
+}
 export class Interprete {
   /** options : { palette, mesure(texte, format) → {w,h}, police (px), prefixe } */
   constructor(o) {
@@ -52,7 +64,7 @@ export class Interprete {
     if (k !== this.k || this.source !== source) { this.memo.clear(); this.k = k; this.source = source; }
     this.racine = Object.assign(Object.create(null), FOURNIS, variables);
     this.verrou = variables;
-    this.pts = new Map(); this.suivi = null; this.boucle = 0; this.budget = 0; this.compteurs = new Map(); this.profondeur = 0;
+    this.pts = new Map(); this.suivi = null; this.boucle = 0; this.budget = 0; this.appels = 0; this.compteurs = new Map(); this.profondeur = 0;
     this.stats.faites = this.stats.reprises = 0;
     for (const n in points) {
       const c = points[n], d = this.memoPoints.get(n);
@@ -63,11 +75,12 @@ export class Interprete {
     const env = new Env(this, this.racine);
     if (!this.e0 || this.e0pal !== this.pal) { this.e0pal = this.pal; const noir = this.pal.couleur('black'); this.e0 = { m: ID, x: [1, 0], y: [0, 1], z: [-0.385, -0.385], s: { ...STYLE, col: noir }, n: {}, niv: 0, ax: null }; }
     this.sortie = vide();
-    this.ligne = 0; this.page = null;
-    try { const p = programme(source); if (p.planche) this.boucle = 1; this.bloc(p, this.e0, env); } catch (e) { const x = enClair(e); if (!x.ligne) x.ligne = this.ligne; throw x; }
+    this.ligne = 0; this.page = null; this.nomPic = '';
+    this.fautes = [];
+    try { const p = programme(source, this.tolerant); reprend(p); if (p.fautes) this.fautes.push(...p.fautes); if (p.planche) this.boucle = 1; this.bloc(p, this.e0, env); } catch (e) { const x = enClair(e); if (!x.ligne) x.ligne = this.ligne; throw x; }
     const s = this.sortie, b = s.cadre || s.b;
     if (b) this.derniereBoite = b;
-    return { svg: ordonne(s.fond.concat(s.g), this.pal.couleur('white')), etiquettes: s.et, defs: s.defs, boite: b, planche: !!this.page, points: this.pts, ignores: [...this.ignores], stats: { ...this.stats } };
+    return { svg: ordonne(s.fond.concat(s.g), this.pal.couleur('white')), etiquettes: s.et, defs: s.defs, boite: b, planche: !!this.page, points: this.pts, ignores: [...this.ignores], fautes: this.fautes, stats: { ...this.stats } };
   }
 
   /* ---------- lecture suivie ---------- */
@@ -92,12 +105,17 @@ export class Interprete {
     this.racine[n] = x;
     for (let s = this.suivi; s; s = s.parent) { s.base[n] = x; s.ev.push([n, x]); (s.gl = s.gl || new Set()).add(n); }
   }
+  /* Dans \pic (A) {…}, le nœud (-bas) s'appelle A-bas. */
   lisPoint(n) {
+    if (this.nomPic && n[0] !== '§') { const x = this.lisNomme(this.nomPic + n); if (x) return x; }
+    return this.lisNomme(n);
+  }
+  lisNomme(n) {
     const x = this.pts.get(n), s = this.suivi;
     if (s && !s.ep.has(n) && !s.dp.has(n)) s.dp.set(n, x);
     return x;
   }
-  ecrisPoint(n, x) { this.pts.set(n, x); if (this.suivi) this.suivi.ep.set(n, x); }
+  ecrisPoint(n, x) { if (this.nomPic && n[0] !== '§') n = this.nomPic + n; this.pts.set(n, x); if (this.suivi) this.suivi.ep.set(n, x); }
   alea() { /* mulberry32 : même graine, même figure */
     let a = this.lisPoint('§alea');
     a = (a + 0x6D2B79F5) | 0; this.ecrisPoint('§alea', a);
@@ -105,7 +123,7 @@ export class Interprete {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
-  compte(n = 1) { if (!((this.budget += n) <= 400000)) throw new ErreurTikz('Figure trop lourde : réduisez les boucles ou le nombre de points.'); }
+  compte(n = 1) { if (!((this.budget += n) <= 400000)) throw Object.assign(new ErreurTikz('Figure trop lourde : réduisez les boucles ou le nombre de points.'), { arret: true }); }
 
   /* ---------- mémoire ---------- */
   memorise(cle, e, env, calcul) {
@@ -144,25 +162,54 @@ export class Interprete {
   id(cle) { let i = this.ids.get(cle); if (!i) { i = this.ids.size + 1; this.ids.set(cle, i); } const n = (this.compteurs.get(i) || 0) + 1; this.compteurs.set(i, n); return `${this.prefixe}-${i}-${n}`; }
 
   /* ---------- instructions ---------- */
+  /** Les instructions d'un bloc. En lecture tolérante, une instruction fautive est notée, sautée, et la suite se dessine. */
   bloc(L, e, env) {
+    if (!this.tolerant) return this.executeBloc(L, e, env);
+    const r = { L, i: 0, e, pile: [], ouverts: 0 }, racine = this.sortie;
+    for (;;) {
+      const p = this.profondeur, b = this.boucle; r.sortie = this.sortie;
+      try { return this.executeBloc(L, e, env, r, racine); } catch (x) {
+        if (x.arret) throw x;
+        const c = enClair(x), l = c.ligne || this.ligne;
+        if (this.fautes.length < 60 && !this.fautes.some(f => f.ligne === l && f.message === c.message)) this.fautes.push({ ligne: l, message: c.message });
+        this.profondeur = p; this.boucle = b; this.sortie = r.sortie; r.i++;
+      }
+    }
+  }
+  executeBloc(L, e, env, reprise = null, depart = null) {
     if (++this.profondeur > 60) throw new ErreurTikz('Appels imbriqués trop profonds.');
-    const racine = this.sortie;
-    let ouverts = 0;
-    for (const c of L) {
+    const racine = depart || this.sortie, pile = reprise ? reprise.pile : [];
+    let ouverts = reprise ? reprise.ouverts : 0;
+    if (reprise) ({ L, e } = reprise);
+    for (let i = reprise ? reprise.i : 0; i < L.length || pile.length; i++) {
+      if (reprise) Object.assign(reprise, { L, i, e, ouverts, sortie: this.sortie });
+      if (i >= L.length) { ({ L, i } = pile.pop()); continue; }
+      const c = L[i];
       if (c.ou) this.ligne = c.ou;
       this.compte();
       switch (c.c) {
         case 'reglages': e = this.memorise(c, e, env, () => this.applique(c.o, e, env)); break;
-        case 'def': this[c.g ? 'ecrisGlobal' : 'ecrisVar'](env, c.n, this.reduit(c.v, env)); break;
-        case 'calcul': { const v = compile(c.v)(env); this[c.g ? 'ecrisGlobal' : 'ecrisVar'](env, c.n, c.entier ? Math.trunc(v) : v); break; }
+        case 'def': { const n = c.calcule ? nomCalcule(c.calcule, env) : c.n; this[c.g ? 'ecrisGlobal' : 'ecrisVar'](env, n, this.definition(c, n, env)); if (!c.g && this.lisVar(env.v, '\\' + n)) this.ecrisVar(env, '\\' + n, undefined); break; }
+        case 'calcul': { const v = compile(c.v)(env); this[c.g ? 'ecrisGlobal' : 'ecrisVar'](env, c.n, c.entier && typeof v === 'number' ? Math.trunc(v) : v); if (c.bascule) { this.ecrisVar(env, c.bascule + 'true', `\\pgfmathsetmacro\\${c.n}{1}`); this.ecrisVar(env, c.bascule + 'false', `\\pgfmathsetmacro\\${c.n}{0}`); } break; }
+        case 'circuit': for (const [k, x] of options(c.v)) regleCircuit(this, env, k, x); break;
         case 'graine': this.ecrisPoint('§alea', Math.trunc(compile(c.v)(env)) >>> 0 || 1); break;
-        case 'macro': this.ecrisVar(env, '\\' + c.n, c); break;
-        case 'couleur': this.pal.definis(c.n, c.m, c.v); break;
-        case 'alias': { const q = this.pal.couleur(c.v); if (q) this.pal.definis(c.n, 'RGB', q.slice(4, -1)); break; }
+        case 'macro': this[c.g ? 'ecrisGlobal' : 'ecrisVar'](env, '\\' + (c.calcule ? nomCalcule(c.calcule, env) : c.n), c); break;
+        case 'egale': { const m = this.lisVar(env.v, '\\' + c.b); if (m) this.ecrisVar(env, '\\' + c.n, m); else { const v = this.lisVar(env.v, c.b); this.ecrisVar(env, c.n, v === undefined ? '\\' + c.b : v); } break; }
+        case 'liste': { const l = coupe(this.subst(c.v, env), ',').map(x => x.trim()); this.ecrisVar(env, c.n, `{${l.map(x => (/^[-+.\d]/.test(x) ? x : `"${x}"`)).join(',')}}`); this.ecrisVar(env, c.n + '§1', 1); this.ecrisVar(env, c.n + 'len', l.length); break; }
+        case 'suite': e = this.bloc(c.corps, e, env, true); break;
+        case 'ignore': this.ignores.add(c.n); break;
+        case 'tourne': tourne(this, c, env); break;
+        case 'transforme': transforme(this, c, env); break;
+        case 'pgf': anglePgf(this, c, e, env); break;
+        case 'couleur': this.pal.definis(this.subst(c.n, env), c.m, c.v.includes('\\') ? coupe(this.subst(c.v, env), ',').map(x => (c.m === 'HTML' ? x : compile(x)(env))).join(',') : c.v); break;
+        case 'nuancier': this.ecrisVar(env, '§nuance ' + c.n, { genre: c.genre, l: [...c.v.matchAll(/(color|rgb|gray)\s*\(([^)]*)\)\s*=\s*\(([^)]*)\)/g)].map(m => [compile(m[2])(env), m[1] === 'color' ? m[3].trim() : `{rgb,1:red,${m[3].split(',')[0]};green,${m[3].split(',')[1] ?? m[3]};blue,${m[3].split(',')[2] ?? m[3]}}`]) }); break;
+        case 'systeme': this.ecrisVar(env, '§systeme ' + c.n, c.v); break;
+        case 'pointmath': { const p = this.calc(termes(c.v), e, env), q = ap(inv(e.m), p); this.ecrisVar(env, c.n, `{${q[0]}cm},{${q[1]}cm}`); this.ecrisVar(env, c.n + 'x', q[0] / PT); this.ecrisVar(env, c.n + 'y', q[1] / PT); break; }
+        case 'alias': { const q = this.pal.couleur(this.subst(c.v, env)); if (q) this.pal.definis(this.subst(c.n, env), 'RGB', q.slice(4, -1)); break; }
         case 'styles': e = this.memorise(c, e, env, () => this.applique(c.v, e, env)); break;
         case 'si': this.bloc(this.vrai(c, env) ? c.oui : c.non, e, env); break;
         case 'boucle': this.boucle++; try { for (let i = 0; ; i++) { if (i > 5000) throw new ErreurTikz('Boucle sans fin : sa condition reste vraie.'); this.bloc(c.avant, e, env); if (!this.vrai(c, env)) break; this.bloc(c.apres, e, env); } } finally { this.boucle--; } break;
-        case 'vue': { const a = this.num(c.a, env) * DEG, b = this.num(c.b, env) * DEG, q = z => +z.toFixed(6), [A, B, C, D] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)]; this.ecrisVar(env, '/tdplot_main_coords', `x={(${q(C)}cm,${q(-A * D)}cm)},y={(${q(D)}cm,${q(A * C)}cm)},z={(0cm,${q(B)}cm)}`); break; }
+        case 'vue': { const a = this.num(c.a, env), b = this.num(c.b, env); this.ecrisVar(env, 'tdplotmaintheta', a); this.ecrisVar(env, 'tdplotmainphi', b); this.ecrisVar(env, '/tdplot_main_coords', axes(ecran(a, b))); tourne(this, { a: '0', b: '0', g: '0' }, env); break; }
         case 'loupe': this.loupe(c, e, env); break;
         case 'reperes': this.verse(this.memorise(c, e, env, () => this.isole(() => reperes(this, c, e, env.enfant())))); break;
         case 'image': this.image(c, e, env); break;
@@ -182,11 +229,16 @@ export class Interprete {
           break;
         case 'pour': this.verse(this.memorise(c, e, env, () => this.isole(() => { this.boucle++; try { this.pour(c, env, w => this.bloc(c.corps, e, w)); } finally { this.boucle--; } }))); break;
         case 'appel': {
-          const m = this.lisVar(env.v, '\\' + c.n);
-          if (m) { const a = m.d === undefined ? c.a : [c.o ?? m.d, ...c.a], p = programme(m.v.replace(/#(\d)/g, (_, i) => a[i - 1] ?? '')); this.verse(this.memorise(c, e, env, () => this.isole(() => this.bloc(p, e, env.enfant())))); break; }
-          const v = this.lisVar(env.v, c.n);
-          if (typeof v === 'string') { this.bloc(programme(v), e, env); break; }
-          throw new ErreurTikz(`Commande non prise en charge : \\${c.n}`);
+          const m = this.lisVar(env.v, '\\' + c.n); let t;
+          if (m) { const a = c.connu && m.m.l.length === c.a.length ? c.a : (L => { const q = arguments_(L, m.m, c.n); c.reste = L.s.slice(L.i); return q; })({ s: c.brut ?? c.a.map(x => `{${x}}`).join('') + (c.fin || ''), i: 0 }); t = developpe(m.v, a) + (c.fin ?? c.reste ?? ''); } else {
+            const v = this.lisVar(env.v, c.n);
+            if (v === undefined) throw new ErreurTikz(`Commande non prise en charge : \\${c.n}${this.propose(c.n, env)}`);
+            t = v + (c.fin ?? c.brut ?? ''); if (/^[-+.\d\s]*$/.test(t)) break;
+          }
+          const p = suite(t);
+          /* Comme en TeX, ce qu'une commande définit ou règle vaut encore après elle. */
+          if (p.some(x => x.c === 'reglages' || x.c === 'styles' || x.c === 'suite' || (x.c === 'trace' && x.cmd === 'clip'))) { if (++this.appels > 4000) throw new ErreurTikz('Appels imbriqués trop profonds.'); pile.push({ L, i }); L = p; i = -1; break; }
+          this.verse(this.memorise(c, e, env, () => this.isole(() => this.bloc(p, e, env)))); break;
         }
         case 'scope': this.verse(this.memorise(c, e, env, () => this.isole(() => {
           const cle = c.oc || (c.oc = {}), w = env.enfant(), f = c.o ? this.memorise(cle, e, w, () => this.applique(c.o, e, w)) : e;
@@ -197,7 +249,7 @@ export class Interprete {
         case 'matrice': this.verse(this.memorise(c, e, env, () => this.isole(() => this.matrice(c, e, env)))); break;
         case 'tab': tableau(this, c, e, env); break;
         case 'solide': case 'schema': {
-          const m = this.lisVar(env.v, '\\' + c.n); if (m) { const p = programme(m.v.replace(/#(\d)/g, (_, i) => c.a[i - 1] ?? '')); this.verse(this.memorise(c, e, env, () => this.isole(() => this.bloc(p, e, env.enfant())))); break; } /* l'auteur a défini sa propre commande */
+          const m = this.lisVar(env.v, '\\' + c.n); if (m) { const p = suite(developpe(m.v, c.a)); this.verse(this.memorise(c, e, env, () => this.isole(() => this.bloc(p, e, env.enfant())))); break; } /* l'auteur a défini sa propre commande */
           this.verse(this.memorise(c, e, env, () => this.isole(() => (c.c === 'solide' ? solide : schema)(this, c, e, env)))); break;
         }
         case 'euclide': { const g = tkzFonctions(this, c, env); if (g !== null) { if (g) { if (c.genere !== g) { c.genere = g; c.prog = analyse(g); } this.bloc(c.prog, e, env); } break; } const f = () => euclide(this, c, e, env); if (/^tkz(?:Draw|Fill|Mark|Label|Auto)/.test(c.n)) this.verse(this.memorise(c, e, env, () => this.isole(f))); else if (c.n === 'tkzDefPoint') this.verse(this.isole(f)); else f(); break; }
@@ -205,7 +257,7 @@ export class Interprete {
       }
     }
     while (ouverts--) { const s = this.sortie, p = s.parent; p.b = unionBoite(p.b, s.b && s.decoupe ? [Math.max(s.b[0], s.decoupe[0]), Math.max(s.b[1], s.decoupe[1]), Math.min(s.b[2], s.decoupe[2]), Math.min(s.b[3], s.decoupe[3])] : s.b); if (s.cadre) p.cadre = s.cadre; this.sortie = p; }
-    this.sortie = racine; this.profondeur--;
+    this.sortie = racine; this.profondeur--; return e;
   }
   /** Une image parmi d'autres : mesurée d'abord, puis dessinée à sa place ; les images vont à la ligne au bord de la page. */
   image(c, e, env) {
@@ -222,7 +274,17 @@ export class Interprete {
     f.x += l + marge; f.h = Math.max(f.h, h);
     this.verse(q);
   }
-  vrai(c, env) { return c.egal ? this.subst(c.egal[0], env).trim() === this.subst(c.egal[1], env).trim() : compile(c.test)(env); }
+  /** « \\drwa » → « Vouliez-vous écrire \\draw ? » */
+  propose(n, env) {
+    const L = [...COURANTES]; for (const k in env.v) if (/^\\?[A-Za-z]{3,}$/.test(k)) L.push(k.replace('\\', ''));
+    const p = L.map(k => [ecartMots(n, k), k]).filter(([d, k]) => d > 0 && d <= (k.length > 5 ? 2 : 1)).sort((a, b) => a[0] - b[0])[0];
+    return p ? `. Vouliez-vous écrire \\${p[1]} ?` : '';
+  }
+  vrai(c, env) {
+    if (c.defini !== undefined) return this.lisVar(env.v, c.defini) !== undefined || !!this.lisVar(env.v, '\\' + c.defini);
+    if (c.egaux?.length) { env = env.enfant(); c.egaux.forEach(([a, b], i) => { env.v['mtegal' + 'abcdefghij'[i]] = +(this.subst(a, env).trim() === this.subst(b, env).trim()); }); }
+    return c.egal ? this.subst(c.egal[0], env).trim() === this.subst(c.egal[1], env).trim() : compile(c.test)(env);
+  }
   /** \\spy … on (point) in node at (point) : une loupe sur ce qui est déjà dessiné. */
   loupe(c, e, env) {
     const O = {}; for (const q of [e.loupe || '', c.o, c.n.o]) for (const [k, x] of options(this.subst(q, env))) O[k] = x;
@@ -240,7 +302,15 @@ export class Interprete {
     if (/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return +t;
     return this.subst(t, env);
   }
+  suitePgf(t) { return suite(t); }
+  /** \\def garde son texte tel quel : il se développera à l'usage. \\edef, ou un texte qui se cite lui-même, se développe tout de suite. */
+  definition(c, n, env) {
+    const t = c.v.trim();
+    if (!c.e && t.includes('\\') && !new RegExp(`\\\\${n}(?![A-Za-z@])`).test(t)) return t;
+    return this.reduit(t, env);
+  }
   pour(c, env, corps) {
+    if (c.elements) { const v = String(env.lire(c.elements) ?? ''); c = { ...c, liste: decoupeListe(nu(v).replace(/"/g, '')) }; }
     let l = c.liste.l;
     if (!l) { const v = env.lire(c.liste.brut.trim().slice(1)); if (v === undefined) throw new ErreurTikz(`Variable inconnue : ${c.liste.brut}`); l = decoupeListe(String(v)).l; }
     const it = this.deplie(l, env);
@@ -248,7 +318,7 @@ export class Interprete {
     const garde = c.retient.map(x => (x.i === undefined ? undefined : /^[-\d.\s\\(]/.test(x.i) ? compile(x.i)(env) : x.i));
     for (const z of it) {
       this.compte();
-      const w = env.enfant();
+      const w = c.ouverte ? env : env.enfant();
       c.retient.forEach((x, i) => { w.v[x.b] = garde[i]; });
       if (typeof z === 'number') { for (const n of c.v) w.v[n] = z; }
       else {
@@ -258,6 +328,7 @@ export class Interprete {
       k++;
       if (c.compte) w.v[c.compte] = k;
       for (const x of c.evalue) w.v[x.a] = compile(x.f)(w);
+      if (c.avant?.length) this.bloc(c.avant, this.e0, w);
       corps(w);
       c.retient.forEach((x, i) => { garde[i] = w.v[x.a]; });
     }

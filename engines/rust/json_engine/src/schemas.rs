@@ -40,8 +40,8 @@ fn validate_media_field(media: &Value, path: &str, errors: &mut Vec<Value>, warn
     };
     for (idx, item) in items.iter().enumerate() {
         let p = if is_list { format!("{path}[{idx}]") } else { path.to_string() };
-        if item.get("src").and_then(Value::as_str).map(|s| s.trim().is_empty()).unwrap_or(true) {
-            push_err(errors, &format!("{p}.src"), "champ src d'image manquant".into());
+        if !["src", "code"].iter().any(|k| item.get(k).and_then(Value::as_str).is_some_and(|s| !s.trim().is_empty())) {
+            push_err(errors, &format!("{p}.src"), "champ src d'image (ou code d'une figure TikZ) manquant".into());
         }
         if let Some(pos) = item.get("position").and_then(Value::as_str)
             && !MEDIA_POSITIONS.contains(&pos) {

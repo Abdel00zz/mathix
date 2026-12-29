@@ -2477,6 +2477,26 @@ fn studio_revision_crud_media_editor_format_and_batch_import() {
     assert!(pv_html.contains("/api/media?id=deadbeef-courbe.png"));
     assert!(pv_html.contains("Courbe représentative"));
 
+    // 2 bis. Une figure TikZ s'ajoute aux médias : dessinée dans la vignette, modifiable dans l'atelier, écrite telle quelle.
+    let _ = app.handle("event", &json!({ "action": "studio-open-media-editor", "data": { "kind": "rev-block", "si": "0", "bi": "0" }, "now": 2071 }));
+    let code = "%! vue 0:4 0:2\n\\draw (0,0) -- (1,1);";
+    let val = json!({ "src": null, "code": code, "alt": "Un segment", "aspect": 2, "recit": null }).to_string();
+    let pose = app.handle("event", &json!({ "action": "studio-blk-media-tikz", "data": { "mi": "", "val": val }, "value": "", "now": 2072 }));
+    let body = pose["effects"].as_array().unwrap().iter().find_map(|e| e["body"].as_str()).unwrap().to_string();
+    assert!(body.contains(r#"class="st-mini""#) && body.contains(r#"data-kind="tikz""#) && body.contains("data-atelier=\"modifie\" data-sortie=\"media\" data-mi=\"1\""), "{body}");
+    assert!(body.contains(r#"id="st-tikz-media""#) && body.contains(".tikz,.tex"), "{body}");
+    let _ = app.handle("event", &json!({ "action": "studio-blk-media-save", "data": {}, "now": 2073 }));
+    let media = app.studio_state.draft_doc.as_ref().unwrap()["sections"][0]["blocks"][0]["media"].clone();
+    assert_eq!(media["src"], "/api/media?id=deadbeef-courbe.png");
+    assert_eq!((&media["additionalImages"][0]["code"], &media["additionalImages"][0]["aspect"]), (&json!(code), &json!(2)));
+    // La figure remplace l'image : son fichier et ses mesures partent, la place choisie reste.
+    let _ = app.handle("event", &json!({ "action": "studio-open-media-editor", "data": { "kind": "rev-block", "si": "0", "bi": "0" }, "now": 2074 }));
+    let val = json!({ "src": "data/c/ch/figures/a.tikz", "code": null, "alt": "A", "recit": true }).to_string();
+    let _ = app.handle("event", &json!({ "action": "studio-blk-media-tikz", "data": { "mi": "0", "val": val }, "value": "", "now": 2075 }));
+    let m = &app.studio_state.media_draft[0];
+    assert_eq!((m["src"].as_str(), m["recit"].as_bool(), m["position"].as_str()), (Some("data/c/ch/figures/a.tikz"), Some(true), Some("bottom")));
+    assert!(m.get("naturalWidth").is_none() && m.get("autoFit").is_none());
+
     // 3. Fixed studio-format uses `formatted` key without blanking raw_json
     let _ = app.handle("event", &json!({ "action": "studio-json-input", "data": {}, "value": r#"{"title":"Test","sections":[]}"#, "now": 2075 }));
     let _ = app.handle("event", &json!({ "action": "studio-format", "data": {}, "now": 2080 }));

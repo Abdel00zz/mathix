@@ -114,7 +114,7 @@ export const brancherFormules = (MT, tex) => MT.choisisKatex({
  * MT : la bibliothèque ; tex(s) : formule → HTML ; fait(rep) : ce trou est-il trouvé ?
  * lectures : les montrer dès le départ, sans attendre le premier geste (atelier du Studio).
  */
-export function monterFigure(box, cible, code, { MT, tex = () => null, fait = () => false, lectures = false }) {
+export function monterFigure(box, cible, code, { MT, tex = () => null, fait = () => false, lectures = false, tolerant = false }) {
   if (box._fig) return box._fig;
   const stage = box.querySelector('.stage'), C = commentaires(code);
   brancherFormules(MT, tex);
@@ -129,7 +129,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
     code, theme: 'auto', variables: { ...valeursEtape({ v: C.depart }), ...trouves() }, description: cible.getAttribute('aria-label') || undefined,
     // une étiquette trouve sa place une fois pour toutes les étapes : elle ne saute jamais
     etats: C.etape.length ? [C.depart, ...C.etape.map((e) => e.v)] : [],
-    police: large < 260 ? 14 : innerWidth < 700 ? 15.5 : 17, hauteurMax: 640,
+    police: large < 260 ? 14 : innerWidth < 700 ? 15.5 : 17, hauteurMax: 640, tolerant,
   });
   cible.removeAttribute('role');
   cible.removeAttribute('aria-label');

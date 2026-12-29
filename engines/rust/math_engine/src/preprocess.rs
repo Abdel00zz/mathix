@@ -3,14 +3,17 @@
 //! - `normalize_bare_math_lines`: enveloppe les lignes d'équations autonomes en `$$...$$`
 //! - `prepass_text_macros`      : déballe les macros texte enveloppantes avant segmentation
 //! - `parse_art_table`          : parse les tableaux de référence `\begin{array|tabular}`
+//! - `figures_de_cote`          : protège le code TikZ écrit au milieu d'un texte
 //! - `slice_for_figures`        : découpe une liste LaTeX autour des figures ancrées sur un item
 
 use serde_json::{json, Value};
 
+mod figures;
 mod gras;
 mod lignes_nues;
 mod tableau_art;
 mod questions;
+pub use figures::*;
 pub use gras::*;
 pub use lignes_nues::*;
 pub use tableau_art::*;
@@ -269,7 +272,7 @@ fn prepass_inner(raw: &str, depth: usize) -> String {
 
 /// Pré-passe complète : normalisation des lignes d'équations + déballage des macros texte.
 pub fn prepass_text_macros(input: &str) -> String {
-    let raw = normalize_bare_math_lines(input);
+    let raw = normalize_bare_math_lines(&figures_de_cote(input));
     prepass_inner(&raw, 0)
 }
 

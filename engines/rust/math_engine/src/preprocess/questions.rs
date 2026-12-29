@@ -174,10 +174,7 @@ pub fn slice_for_figures(content: &str, figures: &[Value]) -> Value {
     let mut ordered: Vec<Value> = figures
         .iter()
         .filter(|f| {
-            f.get("src")
-                .and_then(Value::as_str)
-                .map(|s| !s.trim().is_empty())
-                .unwrap_or(false)
+            ["src", "code"].iter().any(|k| f.get(k).and_then(Value::as_str).is_some_and(|s| !s.trim().is_empty()))
         })
         .cloned()
         .collect();

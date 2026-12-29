@@ -1,8 +1,10 @@
 import { PT, ap, lin, comp, inv, tr, mel, dist, angle, bez, f2, arcs } from './geometrie.js';
 import { possede, POSITIONS, greffe } from './etat.js';
 import { compile, porteUnite, ErreurTikz, DEG } from './expression.js';
-import { programme, chemin, options, coupe, nu, coordonnee } from './lecture.js';
+import { suite, chemin, options, coupe, nu, coordonnee } from './lecture.js';
+import { developpe } from './macros.js';
 import { Traces } from './plots.js';
+import { dipole, demiDipole, dessineDipole } from './circuits.js';
 
 export class Chemin {
   constructor(it, e, env, cmd, depart) {
@@ -134,7 +136,8 @@ export class Chemin {
         }
         case 'pic': this.pic(o, env); break;
         case 'pour': it.boucle++; try { it.pour(o, env, w => this.execute(o.corps, w)); } finally { it.boucle--; } break;
-        case 'macro': { const v = env.lire(o.n); if (v === undefined) throw new ErreurTikz(`Commande inconnue dans un chemin : \\${o.n}`); this.execute(chemin(String(v)), env); break; }
+        case 'si': this.execute(it.vrai(o, env) ? o.oui : o.non, env); break;
+        case 'macro': { const q = o.a && env.lire('\\' + o.n); if (q) { this.execute(chemin(developpe(q.v, o.a)), env); break; } const v = env.lire(o.n); if (v === undefined) throw new ErreurTikz(`Commande inconnue dans un chemin : \\${o.n}`); this.execute(chemin(String(v)), env); break; }
         case 'soit': {
           env = env.enfant(); this.env = env; it.envC = env;
           for (const d of o.def) {
@@ -157,6 +160,7 @@ export class Chemin {
     return [lin(this.e.m, U), lin(this.e.m, V)];
   }
   vers(o, env) {
+    const D = o.o && dipole(o.o, env, this.it); if (D) return this.dipole(D, this.cu, this.cible(o.a, env), o, env);
     const T = this.it.applique(o.o, { ...this.e, n: {} }, env).n.libs; if (T) o = { ...o, n: [...o.n, ...T.map(([tx, q]) => ({ o: `auto,inner sep=2.6pt,${nu(q || ' ').replace(/^'\s*/, 'swap,')}`, nom: null, at: null, tx }))] };
     const it = this.it, f = it.applique(o.o, { ...this.e, n: {} }, env).n, A = this.cuN, a = this.cu;
     if (f.boucle) {
@@ -174,14 +178,21 @@ export class Chemin {
     if (q.cycle) this.sp.ferme = 1;
     this.places(o.n, env);
   }
+  /** Un composant électrique : le fil s'arrête à ses bornes, le symbole se pose au milieu. */
+  dipole(D, a, q, o, env) {
+    const it = this.it, b = q.p, L = dist(a, b) || 1e-9, d = demiDipole(D, a, b), en = l => [a[0] + ((b[0] - a[0]) * l) / L, a[1] + ((b[1] - a[1]) * l) / L], e = this.e;
+    if (D.D.ouvert) this.nouv(b, q.q); else { if (d) { this.droite({ p: en(L / 2 - d) }); this.nouv(en(L / 2 + d)); } this.droite(q); }
+    this.sousPics = this.sousPics || []; this.sousPics.push(() => dessineDipole(it, D, a, b, e, env));
+    this.f = t => en(t * L); this.places(o.n, env);
+  }
   pic(o, env) {
     env = env.enfant(); // une clé réglée ici ne vaut que pour ce dessin
-    const it = this.it, f = it.applique(o.o, { ...this.e, n: {}, s: { ...this.e.s, trait: null, fond: null, motif: null, fl: this.e.s.fl } }, env), c = it.subst(o.tx, env).trim(), m = /^(right )?angle\s*=\s*([\s\S]+)$/.exec(c);
+    const it = this.it, f = it.applique(o.o, { ...this.e, n: {}, s: { ...this.e.s, trait: null, fond: null, motif: null, fl: this.e.s.fl } }, env), c = it.subst(o.tx, env).trim(), m = env.lire('/' + c.split('=')[0].trim() + '§pic') ? null : /^(right )?angle\s*=\s*([\s\S]+)$/.exec(c);
     if (m) { this.sousPics = this.sousPics || []; this.sousPics.push(() => it.angle(m, f, env)); return; }
     const e = /^([^=]+?)(?:\s*=\s*([\s\S]+))?$/.exec(c), code = e && env.lire('/' + e[1].trim() + '§pic');
     if (!code) throw new ErreurTikz(`Dessin inconnu : ${c}`);
     const p = o.at ? it.coord(o.at, this.e, env).p : this.cu, g = { ...f, n: {}, s: { ...f.s, trait: null, fond: null }, m: comp(tr(p[0], p[1]), [f.m[0], f.m[1], f.m[2], f.m[3], 0, 0]) };
-    this.sousPics = this.sousPics || []; this.sousPics.push(() => it.bloc(programme(code.replace(/#1/g, nu(e[2] || '') || env.lire('/' + e[1].trim() + '§pic§d') || '')), g, env.enfant()));
+    this.sousPics = this.sousPics || []; this.sousPics.push(() => { const n = '/' + e[1].trim() + '§pic', M = env.lire(n + '§m'), a = e[2] || env.lire(n + '§d') || '', avant = it.nomPic; it.nomPic = avant + (o.nom ? it.texte(o.nom, env) : ''); try { it.bloc(suite(it.rempli(code, M, M && M.l.length > 1 && /^\{[^]*\}\s*\{/.test(a) ? a : nu(String(a)), e[1])), g, env.enfant()); } finally { it.nomPic = avant; } });
   }
   /* arbres : \node {A} child {…} child {…} */
   enfants() {

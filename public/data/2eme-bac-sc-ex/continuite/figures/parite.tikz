@@ -1,20 +1,25 @@
-%! vue -2.2:7.7 -2.75:3.4
-%! description {À gauche, la parabole : une droite haute la coupe deux fois, l’axe une fois, une droite basse jamais. À droite, la courbe du cube : chaque droite la coupe une seule fois.}
-\begin{scope}
-  \draw[->,darkgray] (-2,0) -- (2.15,0);
-  \draw[->,darkgray] (0,-2.4) -- (0,2.75);
-  \draw[orange,thick] (-1.85,1.55) -- (1.85,1.55) (-1.85,-1.55) -- (1.85,-1.55);
-  \draw[blue,very thick] plot[domain=-1.6:1.6,samples=80] (\x,{\x*\x});
-  \fill[orange] (-1.245,1.55) circle (2.8pt) (1.245,1.55) circle (2.8pt);
-  \node[blue] at (0,3.1) {$n$ pair};
+%! vue -2.35:7.45 -3.05:2.95
+%! etiquettes fixes
+%! description {En a, la courbe de la fonction puissance n pour n pair : une droite horizontale au-dessus de l’axe la coupe en deux points, une droite au-dessous ne la coupe pas. En b, pour n impair, chaque droite horizontale la coupe en un seul point.}
+\newcommand{\cadre}{\draw[->] (-1.6,0) -- (1.75,0) node[below] {$x$}; \draw[->] (0,-2.1) -- (0,2.75) node[left] {$y$};
+  \draw[orange,thick] (-1.55,1.7) -- (1.6,1.7); \draw[gray,thick] (-1.55,-1.3) -- (1.6,-1.3);}
+\begin{scope}[x=1.3cm]
+\cadre
+\draw[gray,densely dashed] (-1.1418,1.7) -- (-1.1418,0) (1.1418,1.7) -- (1.1418,0);
+\draw[blue,very thick] plot[domain=-1.255:1.255,samples=90] (\x,{(\x)^4});
+\fill[orange] (-1.1418,1.7) circle (2.6pt) (1.1418,1.7) circle (2.6pt);
+\node[below] at (-1.1,0) {$-\sqrt[n]{a}$}; \node[below] at (1.1,0) {$\sqrt[n]{a}$};
+\node[orange,above right=1pt] at (0,1.68) {$y=a$};
+\node[blue,right=1pt] at (0,-.93) {$y=x^n$};
+\node at (0,-2.65) {(a)};
 \end{scope}
-\begin{scope}[shift={(5.4,0)}]
-  \draw[->,darkgray] (-2,0) -- (2.15,0);
-  \draw[->,darkgray] (0,-2.4) -- (0,2.75);
-  \draw[orange,thick] (-1.85,1.55) -- (1.85,1.55) (-1.85,-1.55) -- (1.85,-1.55);
-  \draw[blue,very thick] plot[domain=-1.36:1.36,samples=80] (\x,{(\x)^3});
-  \fill[orange] (1.157,1.55) circle (2.8pt) (-1.157,-1.55) circle (2.8pt);
-  \node[blue] at (0,3.1) {$n$ impair};
+\begin{scope}[xshift=4.7cm,x=1.3cm]
+\cadre
+\draw[gray,densely dashed] (1.1935,1.7) -- (1.1935,0) (-1.0914,-1.3) -- (-1.0914,0);
+\draw[blue,very thick] plot[domain=-1.24:1.34,samples=90] (\x,{(\x)^3});
+\fill[orange] (1.1935,1.7) circle (2.6pt); \fill[gray] (-1.0914,-1.3) circle (2.6pt);
+\node[below] at (1.16,0) {$\sqrt[n]{a}$};
+\node[orange,above left=1pt] at (0,1.68) {$y=a$};
+\node[blue,right=1pt] at (0,-.93) {$y=x^n$};
+\node at (0,-2.65) {(b)};
 \end{scope}
-\node[orange] at (2.7,1.55) {$a>0$};
-\node[orange] at (2.7,-1.55) {$a<0$};

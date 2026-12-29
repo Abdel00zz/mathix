@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, texErrors } from './lib/tex.mjs';
+import { relireTikz } from './lib/figure.mjs';
 
 const LEVELS = ['facile', 'moyen', 'difficile'];
 const TYPES = ['mcq', 'boolean', 'error'];
@@ -133,7 +134,9 @@ function checkFile(file) {
     if (q.media) {
       if ('caption' in q.media || 'captionStyle' in q.media) errors.push(`${at} : une figure de quiz ne porte pas de légende (caption)`);
       if (!q.media.alt) errors.push(`${at} : figure sans « alt »`);
-      if (typeof q.media.src === 'string') {
+      if (typeof q.media.code === 'string' && q.media.code.trim()) {
+        if (q.media.kind !== 'manim') errors.push(...relireTikz(q.media.code, q.media.aspect).erreurs.map((e) => `${at} : figure écrite, ${e}`));
+      } else if (typeof q.media.src === 'string') {
         const local = path.join(ROOT, 'public', q.media.src.replace(/^\/+/, ''));
         if (!fs.existsSync(local)) errors.push(`${at} : figure introuvable (${q.media.src})`);
       }

@@ -1,33 +1,33 @@
-/* Mathix TikZ 3.10.0 */
-var r=String.raw;function i(u,p,$,o,d,q,A){let z=o===0?"paralleles=0":"style reseau={draw=gray!62,line width=.48pt},cachees={draw=gray!58,dash pattern=on 2.7pt off 2.4pt,line width=.45pt}",C=o>2?3.32:o===2?3.14:o?2.74:2.26,B=r`%! description {${$}}
-%! vue -3.93:3.93 -2.22:${C}
-\begin{scope}[3d view={25}{${d}}]
+/* Mathix TikZ 3.11.0 */
+var r=String.raw;function h(i,u,p,o,c,C,B){let M=o===0?"paralleles=0":"style reseau={draw=gray!62,line width=.48pt},cachees={draw=gray!58,dash pattern=on 2.7pt off 2.4pt,line width=.45pt}",S=o>2?3.32:o===2?3.14:o?2.74:2.26,L=r`%! description {${p}}
+%! vue -3.93:3.93 -2.22:${S}
+\begin{scope}[3d view={25}{${c}}]
 \shadedraw[top color=cyan!6,bottom color=cyan!14,draw=teal!57,line width=.6pt]
  (-3,-2.22,${o}) -- (3,-2.22,${o}) -- (3,2.22,${o}) -- (-3,2.22,${o}) -- cycle;
 \solide[rayon=2,sommets=O,draw=black,fill=blue!6,fill opacity=.55,line width=1.05pt,
- ${z},
+ ${M},
  coupe={(0,0,1):${o}},nom pied=H,point coupe=M,angle coupe=-10,
  style coupe={draw=orange,fill=orange!20,fill opacity=.38,line width=1.3pt}]{sphere}
 \end{scope}
-\node[teal] at (3.15,${+(o*Math.cos(d*Math.PI/180)+.48).toFixed(4)}) {$(P)$};
+\node[teal] at (3.15,${+(o*Math.cos(c*Math.PI/180)+.48).toFixed(4)}) {$(P)$};
 \node at (-1.97,-1.46) {$(S)$};
-${q}
-${A}`;return{id:"sphere-"+u,titre:p,groupe:"Espace",code:B}}var m=r`\draw[blue,line width=1pt] (O) -- (H) node[midway,left=2pt] {$d$};`,b=r`\fill (O) circle (1.9pt) node[below left=2pt] {$\Omega$};`,g=r`\fill (H) circle (1.9pt) node[above left=2pt] {$H$};`,f=r`\draw[black,semithick] (O) -- (-37:2) node[midway,below left=1pt] {$R$};`,w=r`\fill (M) circle (1.9pt) node[right=2pt] {$M$};`,y=[i("exterieur","Plan ext\xE9rieur","Le plan P est \xE0 une distance de 2,65 du centre de la sph\xE8re de rayon 2. Aucun point commun.",2.65,10,[m,f].join(`
-`),[b,g].join(`
-`)),i("tangence","Plan tangent","Le rayon perpendiculaire au plan aboutit en H, unique point commun du plan et de la sph\xE8re.",2,15,[m,f].join(`
-`),[b,r`\node[above=4pt,orange] at (H) {$H$};`].join(`
-`)),i("secant","Plan s\xE9cant","Le plan coupe la sph\xE8re suivant un cercle de centre H. Le triangle \u03A9HM est rectangle en H.",1.2,21,r`${m}
+${C}
+${B}`;return{id:"sphere-"+i,titre:u,groupe:"Espace",code:L}}var b=r`\draw[blue,line width=1pt] (O) -- (H) node[midway,left=2pt] {$d$};`,g=r`\fill (O) circle (1.9pt) node[below left=2pt] {$\Omega$};`,w=r`\fill (H) circle (1.9pt) node[above left=2pt] {$H$};`,y=r`\draw[black,semithick] (O) -- (-37:2) node[midway,below left=1pt] {$R$};`,v=r`\fill (M) circle (1.9pt) node[right=2pt] {$M$};`,x=[h("exterieur","Plan ext\xE9rieur","Le plan P est \xE0 une distance de 2,65 du centre de la sph\xE8re de rayon 2. Aucun point commun.",2.65,10,[b,y].join(`
+`),[g,w].join(`
+`)),h("tangence","Plan tangent","Le rayon perpendiculaire au plan aboutit en H, unique point commun du plan et de la sph\xE8re.",2,15,[b,y].join(`
+`),[g,r`\node[above=4pt,orange] at (H) {$H$};`].join(`
+`)),h("secant","Plan s\xE9cant","Le plan coupe la sph\xE8re suivant un cercle de centre H. Le triangle \u03A9HM est rectangle en H.",1.2,21,r`${b}
 \draw[black,semithick,dash pattern=on 4pt off 3pt] (O) -- (M) node[midway,below right=2pt] {$R$};
 \draw[orange,line width=1pt] (H) -- (M) node[midway,above=1pt] {$r$};
 \coordinate (A) at ($(H)!.18!(O)$);
 \coordinate (B) at ($(H)!.135!(M)$);
-\draw[black,thin] (A) -- ($(A)+(B)-(H)$) -- (B);`,[b,g,w].join(`
-`)),i("grand-cercle","Plan passant par le centre","Le centre du cercle de section se confond avec celui de la sph\xE8re. La section est un grand cercle.",0,23,r`\draw[orange,line width=1.05pt] (O) -- (M) node[midway,above=2pt] {$R$};`,[r`\fill (O) circle (1.9pt) node[above left=2pt] {$H=\Omega$};`,w].join(`
-`))];var n=String.raw,a=(u,p,$,o,d)=>({id:p,groupe:u,titre:$,code:`%! description {${o}}
-${d}`}),c="Groupes de Galois",s="Groupes quotients",t="Plusieurs variables",l="G\xE9om\xE9trie diff\xE9rentielle",v="Physique",h="Espace",M=[a(c,"galois-correspondance","La correspondance de Galois","Les sous-groupes de D4 en haut, les corps interm\xE9diaires en bas. Un sous-groupe et son corps fixe occupent la m\xEAme place. Quand le groupe grandit, le corps diminue. Ici \u03B1 est la racine quatri\xE8me de 2, et \u03B2 vaut (1 + i)\u03B1.",n`\sousgroupes[renverse,largeur=1.53,hauteur=1.32,marque={1,3,8,10}]{D4}
+\draw[black,thin] (A) -- ($(A)+(B)-(H)$) -- (B);`,[g,w,v].join(`
+`)),h("grand-cercle","Plan passant par le centre","Le centre du cercle de section se confond avec celui de la sph\xE8re. La section est un grand cercle.",0,23,r`\draw[orange,line width=1.05pt] (O) -- (M) node[midway,above=2pt] {$R$};`,[r`\fill (O) circle (1.9pt) node[above left=2pt] {$H=\Omega$};`,v].join(`
+`))];var n=String.raw,a=(i,u,p,o,c)=>({id:u,groupe:i,titre:p,code:`%! description {${o}}
+${c}`}),s="Groupes de Galois",d="Groupes quotients",t="Plusieurs variables",l="G\xE9om\xE9trie diff\xE9rentielle",k="Physique",f="Espace",P=[a(s,"galois-correspondance","La correspondance de Galois","Les sous-groupes de D4 en haut, les corps interm\xE9diaires en bas. Un sous-groupe et son corps fixe occupent la m\xEAme place. Quand le groupe grandit, le corps diminue. Ici \u03B1 est la racine quatri\xE8me de 2, et \u03B2 vaut (1 + i)\u03B1.",n`\sousgroupes[renverse,largeur=1.53,hauteur=1.32,marque={1,3,8,10}]{D4}
 \begin{scope}[yshift=-4.95cm]
 \sousgroupes[renverse,largeur=1.53,hauteur=1.32,marque={1,3,8,10},noms={$\mathbb{Q}(\alpha,i)$,$\mathbb{Q}(\sqrt2,i)$,$\mathbb{Q}(\alpha)$,$\mathbb{Q}(i\alpha)$,$\mathbb{Q}(\beta)$,$\mathbb{Q}(\bar\beta)$,$\mathbb{Q}(i)$,$\mathbb{Q}(\sqrt2)$,$\mathbb{Q}(i\sqrt2)$,$\mathbb{Q}$}]{D4}
-\end{scope}`),a(c,"galois-racines","Le groupe agit sur les racines","Les quatre racines de x puissance 4 moins 2 forment un carr\xE9. La rotation r les fait tourner, la conjugaison s \xE9change deux racines oppos\xE9es.",n`%! vue -2.9:2.9 -2.6:2.6
+\end{scope}`),a(s,"galois-racines","Le groupe agit sur les racines","Les quatre racines de x puissance 4 moins 2 forment un carr\xE9. La rotation r les fait tourner, la conjugaison s \xE9change deux racines oppos\xE9es.",n`%! vue -2.9:2.9 -2.6:2.6
 \draw[->,gray] (-2.7,0) -- (2.7,0); \draw[->,gray] (0,-2.4) -- (0,2.4);
 \draw[gray!60,thin] (0,0) circle (1.8);
 \filldraw[fill=blue!8,draw=blue,thick] (0:1.8) -- (90:1.8) -- (180:1.8) -- (270:1.8) -- cycle;
@@ -36,7 +36,7 @@ ${d}`}),c="Groupes de Galois",s="Groupes quotients",t="Plusieurs variables",l="G
 \node[orange] at (45:2.42) {$r$}; \node[teal] at (.8,.5) {$s$};
 \foreach \t in {0,90,180,270} \filldraw[fill=white,draw=blue,thick] (\t:1.8) circle (2.6pt);
 \node[below right=3pt] at (0:1.8) {$\alpha$}; \node[above left=3pt] at (90:1.8) {$i\alpha$};
-\node[below left=3pt] at (180:1.8) {$-\alpha$}; \node[below left=3pt] at (270:1.8) {$-i\alpha$};`),a(c,"galois-biquadratique","Trois corps entre \u211A et \u211A(\u221A2, \u221A3)","Le groupe de Galois est le groupe de Klein. Ses trois sous-groupes d\u2019ordre 2 donnent trois corps quadratiques, et pas un de plus.",n`\hasse[indices,hauteur=1.5]{Q/$\mathbb{Q}$,A/$\mathbb{Q}(\sqrt2)$,B/$\mathbb{Q}(\sqrt3)$,C/$\mathbb{Q}(\sqrt6)$,K/{$\mathbb{Q}(\sqrt2,\sqrt3)$}}{Q-A/2,Q-B/2,Q-C/2,A-K/2,B-K/2,C-K/2}`),a(c,"galois-periodes","Deux sommes de racines de l\u2019unit\xE9","Les six racines septi\xE8mes autres que 1 se partagent en deux triangles, \xE9chang\xE9s par la conjugaison. Leurs sommes, marqu\xE9es sur la droite en pointill\xE9s, sont deux nombres conjugu\xE9s, solutions d\u2019une \xE9quation du second degr\xE9.",n`%! vue -2.6:2.9 -2.55:2.55
+\node[below left=3pt] at (180:1.8) {$-\alpha$}; \node[below left=3pt] at (270:1.8) {$-i\alpha$};`),a(s,"galois-biquadratique","Trois corps entre \u211A et \u211A(\u221A2, \u221A3)","Le groupe de Galois est le groupe de Klein. Ses trois sous-groupes d\u2019ordre 2 donnent trois corps quadratiques, et pas un de plus.",n`\hasse[indices,hauteur=1.5]{Q/$\mathbb{Q}$,A/$\mathbb{Q}(\sqrt2)$,B/$\mathbb{Q}(\sqrt3)$,C/$\mathbb{Q}(\sqrt6)$,K/{$\mathbb{Q}(\sqrt2,\sqrt3)$}}{Q-A/2,Q-B/2,Q-C/2,A-K/2,B-K/2,C-K/2}`),a(s,"galois-periodes","Deux sommes de racines de l\u2019unit\xE9","Les six racines septi\xE8mes autres que 1 se partagent en deux triangles, \xE9chang\xE9s par la conjugaison. Leurs sommes, marqu\xE9es sur la droite en pointill\xE9s, sont deux nombres conjugu\xE9s, solutions d\u2019une \xE9quation du second degr\xE9.",n`%! vue -2.6:2.9 -2.55:2.55
 \draw[->,gray] (-2.5,0) -- (2.7,0); \draw[->,gray] (0,-2.4) -- (0,2.4);
 \draw[gray!60,thin] (0,0) circle (1.6);
 \draw[gray,densely dashed] (-.8,-2.35) -- (-.8,2.35);
@@ -44,7 +44,7 @@ ${d}`}),c="Groupes de Galois",s="Groupes quotients",t="Plusieurs variables",l="G
 \foreach \k in {1,2,4} \fill[blue] ({360*\k/7}:1.6) circle (2.2pt) node[shift={({360*\k/7}:.3)}] {$\zeta\ifnum\k>1 ^{\k}\fi$};
 \foreach \k in {3,5,6} \fill[orange] ({360*\k/7}:1.6) circle (2.2pt) node[shift={({360*\k/7}:.3)}] {$\zeta^{\k}$};
 \fill (1.6,0) circle (1.8pt) node[below right=2pt] {$1$};
-\filldraw[fill=blue,draw=white,thick] (-.8,2.117) circle (3.4pt) node[left=4pt] {$\eta$}; \filldraw[fill=orange,draw=white,thick] (-.8,-2.117) circle (3.4pt) node[left=4pt] {$\bar\eta$};`),a(c,"galois-resoluble","Pourquoi le degr\xE9 5 r\xE9siste","La cha\xEEne de S4 descend par des quotients cycliques d\u2019ordre 2, 3, 2, 2. Celle de S5 bute sur A5, qui est simple et non commutatif.",n`\begin{scope}[every node/.style={inner sep=4pt}]
+\filldraw[fill=blue,draw=white,thick] (-.8,2.117) circle (3.4pt) node[left=4pt] {$\eta$}; \filldraw[fill=orange,draw=white,thick] (-.8,-2.117) circle (3.4pt) node[left=4pt] {$\bar\eta$};`),a(s,"galois-resoluble","Pourquoi le degr\xE9 5 r\xE9siste","La cha\xEEne de S4 descend par des quotients cycliques d\u2019ordre 2, 3, 2, 2. Celle de S5 bute sur A5, qui est simple et non commutatif.",n`\begin{scope}[every node/.style={inner sep=4pt}]
 \foreach \t/\y in {S_4/0,A_4/-1.2,V_4/-2.4,C_2/-3.6} \node[draw=blue,fill=blue!8,rounded corners=4pt,minimum width=10mm] at (0,\y) {$\t$};
 \node[draw=blue,fill=blue!8,rounded corners=4pt,minimum width=10mm] at (0,-4.8) {$\{e\}$};
 \foreach \q/\y in {2/-.6,3/-1.8,2/-3,2/-4.2} { \draw[blue,thick] (0,\y+.3) -- (0,\y-.3); \node[blue,right] at (.05,\y) {$C_{\q}$}; }
@@ -53,27 +53,27 @@ ${d}`}),c="Groupes de Galois",s="Groupes quotients",t="Plusieurs variables",l="G
 \node[draw=orange,fill=orange!12,rounded corners=4pt,minimum width=10mm] at (3,-4.8) {$\{e\}$};
 \draw[blue,thick] (3,-.3) -- (3,-.9); \node[blue,right] at (3.05,-.6) {$C_2$};
 \draw[orange,very thick,densely dashed] (3,-1.5) -- (3,-4.5); \node[orange,right] at (3.05,-3) {$A_5$};
-\end{scope}`),a(c,"galois-s4","Les sous-groupes de S\u2084","Un n\u0153ud par famille de sous-groupes conjugu\xE9s, avec leur nombre. Les cases bleues sont les sous-groupes distingu\xE9s.",n`\sousgroupes[classes,distingues,etiquettes=type,hauteur=1.35]{S4}`),a(s,"quotient-table","De la table du groupe \xE0 celle du quotient","La table de D4 est rang\xE9e par classes modulo le centre. Chaque bloc a une seule couleur, donc les classes se multiplient entre elles.",n`%! curseur a = 2 [0:2:0.05] {Rangement}
+\end{scope}`),a(s,"galois-s4","Les sous-groupes de S\u2084","Un n\u0153ud par famille de sous-groupes conjugu\xE9s, avec leur nombre. Les cases bleues sont les sous-groupes distingu\xE9s.",n`\sousgroupes[classes,distingues,etiquettes=type,hauteur=1.35]{S4}`),a(d,"quotient-table","De la table du groupe \xE0 celle du quotient","La table de D4 est rang\xE9e par classes modulo le centre. Chaque bloc a une seule couleur, donc les classes se multiplient entre elles.",n`%! curseur a = 2 [0:2:0.05] {Rangement}
 % etape {Voici la table de $D_4$. Une couleur par classe modulo le centre.} : a=0 | 1.2s
 % etape {On range les classes côte à côte. Chaque bloc prend \bleu{une seule couleur}.} : a=1 3s
 % bilan {Les classes se multiplient entre elles : c’est la table du \textbf{groupe quotient}.} : a=2 2s
-\tablegroupe[quotient=centre,avance=\a]{D4}`),a(s,"quotient-cayley","Un graphe qui se replie","Dans le graphe de D4, deux points de m\xEAme couleur se rejoignent. Il reste les quatre classes modulo le centre.",n`%! vue -2.9:2.9 -2.7:2.7
+\tablegroupe[quotient=centre,avance=\a]{D4}`),a(d,"quotient-cayley","Un graphe qui se replie","Dans le graphe de D4, deux points de m\xEAme couleur se rejoignent. Il reste les quatre classes modulo le centre.",n`%! vue -2.9:2.9 -2.7:2.7
 %! curseur a = 0 [0:1:0.05] {Repli}
 % etape {Chaque point est un élément de $D_4$. Deux éléments de même couleur sont dans la même classe.} : a=0 | 1.2s
 % bilan {Chaque classe devient un point. Les flèches restent compatibles : c’est le graphe du \textbf{quotient}.} : a=1 3.5s
-\cayley[classes=centre,contracte=\a]{D4}`),a(s,"quotient-classes","Classes \xE0 gauche, classes \xE0 droite","Dans S3, le sous-groupe engendr\xE9 par (1 2) donne deux partages diff\xE9rents. Il n\u2019est pas distingu\xE9, donc il n\u2019y a pas de groupe quotient.",n`\foreach \x/\t/\c/\d in {0/$gH$/orange/teal,3.6/$Hg$/teal/orange} {
+\cayley[classes=centre,contracte=\a]{D4}`),a(d,"quotient-classes","Classes \xE0 gauche, classes \xE0 droite","Dans S3, le sous-groupe engendr\xE9 par (1 2) donne deux partages diff\xE9rents. Il n\u2019est pas distingu\xE9, donc il n\u2019y a pas de groupe quotient.",n`\foreach \x/\t/\c/\d in {0/$gH$/orange/teal,3.6/$Hg$/teal/orange} {
 \begin{scope}[xshift=\x cm,every node/.style={rounded corners=5pt,minimum width=12mm,minimum height=6.5mm,inner sep=2pt}]
 \node[draw=blue,fill=blue!16] at (0,0) {$e$}; \node[draw=blue,fill=blue!16] at (1.5,0) {$(1\,2)$};
 \node[draw=orange,fill=orange!18] at (0,-.95) {$(1\,3)$}; \node[draw=\c,fill=\c!18] at (1.5,-.95) {$(1\,2\,3)$};
 \node[draw=teal,fill=teal!18] at (0,-1.9) {$(2\,3)$}; \node[draw=\d,fill=\d!18] at (1.5,-1.9) {$(1\,3\,2)$};
 \node at (.75,.8) {\t};
-\end{scope}}`),a(s,"quotient-isomorphisme","Le premier th\xE9or\xE8me d\u2019isomorphisme","Le morphisme de Z/12Z multiplie par 3. Chaque colonne est une classe modulo le noyau et n\u2019a qu\u2019une seule image. Les classes et les images se correspondent une \xE0 une.",n`\foreach \i/\c in {0/blue,1/orange,2/teal,3/violet} {
+\end{scope}}`),a(d,"quotient-isomorphisme","Le premier th\xE9or\xE8me d\u2019isomorphisme","Le morphisme de Z/12Z multiplie par 3. Chaque colonne est une classe modulo le noyau et n\u2019a qu\u2019une seule image. Les classes et les images se correspondent une \xE0 une.",n`\foreach \i/\c in {0/blue,1/orange,2/teal,3/violet} {
 \filldraw[fill=\c!12,draw=\c,rounded corners=7pt] (\i*1.25-.42,-.42) rectangle (\i*1.25+.42,2.02);
 \foreach \j in {0,1,2} \node at (\i*1.25,1.6-\j*.8) {$\pgfmathprintnumber{\numexpr\i+4*\j\relax}$};
 \draw[->,\c,thick] (\i*1.25,-.55) -- (\i*1.25,-1.65);
 \node[circle,draw=\c,fill=\c!26,minimum size=7.5mm,inner sep=1pt] at (\i*1.25,-2.1) {$\pgfmathprintnumber{\numexpr3*\i\relax}$}; }
 \node[left] at (-.6,.8) {$G$}; \node[left] at (-.6,-1.1) {$f$}; \node[left] at (-.6,-2.1) {$\operatorname{Im} f$};
-\node[blue] at (0,2.35) {$\ker f$};`),a(s,"quotient-cercle","La droite enroul\xE9e sur le cercle","La droite r\xE9elle s\u2019enroule en h\xE9lice au-dessus du cercle. Deux r\xE9els qui diff\xE8rent d\u2019un entier tombent sur le m\xEAme point : c\u2019est le quotient de R par Z.",n`%! vue -2.7:2.7 -2.2:3.2
+\node[blue] at (0,2.35) {$\ker f$};`),a(d,"quotient-cercle","La droite enroul\xE9e sur le cercle","La droite r\xE9elle s\u2019enroule en h\xE9lice au-dessus du cercle. Deux r\xE9els qui diff\xE8rent d\u2019un entier tombent sur le m\xEAme point : c\u2019est le quotient de R par Z.",n`%! vue -2.7:2.7 -2.2:3.2
 \begin{scope}[3d view={30}{24}]
 \filldraw[fill=blue!8,draw=blue,thick] plot[domain=0:360,samples=73] ({1.7*cos(\x)},{1.7*sin(\x)},-1.4) -- cycle;
 \draw[gray,densely dashed] ({1.7*cos(290)},{1.7*sin(290)},{290/360*1.15-1.15}) -- ({1.7*cos(290)},{1.7*sin(290)},-1.4);
@@ -84,7 +84,7 @@ ${d}`}),c="Groupes de Galois",s="Groupes quotients",t="Plusieurs variables",l="G
 \node[right=4pt] at ({1.7*cos(290)},{1.7*sin(290)},{(290/360)*1.15}) {$x+1$};
 \node[right=4pt] at ({1.7*cos(290)},{1.7*sin(290)},{(290/360+1)*1.15}) {$x+2$};
 \fill[blue] ({1.7*cos(290)},{1.7*sin(290)},-1.4) circle (2.4pt) node[below=3pt] {$\bar x$};
-\end{scope}`),a(s,"quotient-tore","Un carr\xE9 recoll\xE9 en tore","On recolle les bords oppos\xE9s d\u2019un carr\xE9. Le premier recollement donne un cylindre, le second donne un tore.",n`%! vue -3.4:3.2 -2.4:2.4
+\end{scope}`),a(d,"quotient-tore","Un carr\xE9 recoll\xE9 en tore","On recolle les bords oppos\xE9s d\u2019un carr\xE9. Le premier recollement donne un cylindre, le second donne un tore.",n`%! vue -3.4:3.2 -2.4:2.4
 %! curseur a = 2 [0:2:0.05] {Recollement}
 %! calcule c = max(.002,min(1,\a))
 %! calcule q = max(.002,min(1,\a-1))
@@ -99,7 +99,7 @@ ${d}`}),c="Groupes de Galois",s="Groupes quotients",t="Plusieurs variables",l="G
 \courbenappe[blue,very thick]{T}{\t,180}{-180:180}
 \courbenappe[orange,very thick]{T}{-180,\t}{-180:180}
 \courbenappe[orange,very thick]{T}{180,\t}{-180:180}
-\end{scope}`)],S=[a(t,"derivees-partielles","Deux d\xE9riv\xE9es partielles, deux pentes","Par le point M passent deux coupes de la surface. Chaque d\xE9riv\xE9e partielle est la pente de la tangente \xE0 l\u2019une des coupes.",n`%! vue -3.1:3.3 -1.9:3
+\end{scope}`)],R=[a(t,"derivees-partielles","Deux d\xE9riv\xE9es partielles, deux pentes","Par le point M passent deux coupes de la surface. Chaque d\xE9riv\xE9e partielle est la pente de la tangente \xE0 l\u2019une des coupes.",n`%! vue -3.1:3.3 -1.9:3
 \begin{scope}[3d view={35}{24}]
 \solide[z={2-(\x*\x+1.4*\y*\y)/3},domaine x={-1.9:1.9},domaine y={-1.9:1.9},nom=S,fill=blue!12,draw=gray]{surface}
 \courbenappe[blue,very thick]{S}{\t,-.7}{-1.9:1.9}
@@ -175,7 +175,7 @@ ${d}`}),c="Groupes de Galois",s="Groupes quotients",t="Plusieurs variables",l="G
 \filldraw[fill=orange!18,draw=orange,line join=round] (\a,\b,{f(\a,\b)}) -- (\a+\d,\b,{f(\a+\d,\b)}) -- (\a+\d,\b+\d,{f(\a+\d,\b+\d)}) -- (\a,\b+\d,{f(\a,\b+\d)}) -- cycle;
 \node[orange,left=2pt] at (\a+\d,\b,1.2) {$\mathrm{d}V$};
 \node at (1,2.35,0) {$R$};
-\end{scope}`)],L=[a(l,"frenet","Le rep\xE8re de Frenet","La tangente montre o\xF9 va la courbe, la normale vers o\xF9 elle tourne. La binormale est perpendiculaire aux deux : elle suit la sortie hors du plan.",n`%! vue -2.7:2.7 -1.4:3.1
+\end{scope}`)],_=[a(l,"frenet","Le rep\xE8re de Frenet","La tangente montre o\xF9 va la courbe, la normale vers o\xF9 elle tourne. La binormale est perpendiculaire aux deux : elle suit la sortie hors du plan.",n`%! vue -2.7:2.7 -1.4:3.1
 %! curseur t = 330 [60:640:5] {Position}
 \begin{scope}[3d view={30}{25}]
 \courbeespace[gray]{1.7*cos(\t),1.7*sin(\t),\t/300}{0:720}
@@ -240,7 +240,7 @@ ${d}`}),c="Groupes de Galois",s="Groupes quotients",t="Plusieurs variables",l="G
 \transport[normale,nombre=11,taille=.6,gray,thick]{M}{\t,0}{210:510}
 \transport[normale,nombre=1,taille=.75,blue,very thick]{M}{\t,0}{180:181}
 \transport[normale,nombre=1,taille=.75,orange,very thick]{M}{\t,0}{540:541}
-\end{scope}`)],P=[a(h,"cylindre-tronque","Le cylindre tronqu\xE9","Un plan inclin\xE9 coupe le cylindre suivant une ellipse. Le cercle vert est \xE0 la hauteur du centre de l\u2019ellipse. Ce qui d\xE9passe \xE0 gauche comble exactement le vide \xE0 droite : le volume est celui du cylindre droit de hauteur h.",n`%! vue -3.4:3.5 -1.1:3.9
+\end{scope}`)],D=[a(f,"cylindre-tronque","Le cylindre tronqu\xE9","Un plan inclin\xE9 coupe le cylindre suivant une ellipse. Le cercle vert est \xE0 la hauteur du centre de l\u2019ellipse. Ce qui d\xE9passe \xE0 gauche comble exactement le vide \xE0 droite : le volume est celui du cylindre droit de hauteur h.",n`%! vue -3.4:3.5 -1.1:3.9
 %! etiquettes fixes
 %! curseur p = 1.15 [0:1.5:0.05] {Inclinaison du plan}
 \begin{scope}[3d view={16}{20}]
@@ -259,7 +259,7 @@ ${d}`}),c="Groupes de Galois",s="Groupes quotients",t="Plusieurs variables",l="G
 \draw[<->] (-\R-.6,0,0) -- (-\R-.6,0,\G) node[midway,left] {$h_2$};
 \draw[<->] (\R+.5,0,0) -- (\R+.5,0,\g) node[midway,right] {$h_1$};
 \draw[<->] (\R+1.3,0,0) -- (\R+1.3,0,\H) node[midway,right] {$h$};
-\end{scope}`),a(h,"surface-revolution","Une surface de r\xE9volution","La courbe rouge tourne autour de l\u2019axe des abscisses. Chacun de ses points d\xE9crit un cercle, comme le cercle vert. La courbe orange montre la position atteinte.",n`%! vue -3.1:3.5 -2:2.5
+\end{scope}`),a(f,"surface-revolution","Une surface de r\xE9volution","La courbe rouge tourne autour de l\u2019axe des abscisses. Chacun de ses points d\xE9crit un cercle, comme le cercle vert. La courbe orange montre la position atteinte.",n`%! vue -3.1:3.5 -2:2.5
 %! etiquettes fixes
 %! curseur a = 250 [0:360:5] {Angle de rotation}
 \begin{scope}[3d view={28}{16}]
@@ -269,7 +269,7 @@ ${d}`}),c="Groupes de Galois",s="Groupes quotients",t="Plusieurs variables",l="G
 \courbenappe[red,very thick]{S}{0,\t}{-2:2}
 \pointnappe{S}{0,-1.1}{A} \pointnappe[orange]{S}{\a,-1.1}{B}
 \courbenappe[teal,thick]{S}{\t,-1.1}{0:\a}
-\end{scope}`),a(h,"angles-directeurs","Les angles directeurs d\u2019un vecteur","Le vecteur est la diagonale d\u2019un pav\xE9. Il fait un angle avec chacun des trois axes. Ces trois angles suffisent \xE0 donner sa direction.",n`%! couleurs natives
+\end{scope}`),a(f,"angles-directeurs","Les angles directeurs d\u2019un vecteur","Le vecteur est la diagonale d\u2019un pav\xE9. Il fait un angle avec chacun des trois axes. Ces trois angles suffisent \xE0 donner sa direction.",n`%! couleurs natives
 %! vue -3.2:3.9 -1.9:3.7
 %! curseur a = 2.4 [0.4:2.6:0.1] {$x$}
 %! curseur b = 2.7 [0.4:3:0.1] {$y$}
@@ -291,7 +291,7 @@ ${d}`}),c="Groupes de Galois",s="Groupes quotients",t="Plusieurs variables",l="G
 \pgfmathsetmacro\k{1.3/2/cos(\B/2)} \node[red] at ({\k*\a/\N},{\k*(\b/\N+1)},{\k*\c/\N}) {$\beta$};
 \pgfmathsetmacro\k{1.3/2/cos(\C/2)} \node[red] at ({\k*\a/\N},{\k*\b/\N},{\k*(\c/\N+1)}) {$\gamma$};
 \draw[blue,very thick,->] (0,0,0) -- (\a,\b,\c) node[below right] {$\vec u$};
-\end{scope}`)],R=[a(v,"cercle-mohr","Le cercle de Mohr","En gris, l\u2019\xE9tat des contraintes avant rotation. En orange, le m\xEAme \xE9tat lu sur des axes tourn\xE9s de \u03C6. Le diam\xE8tre tourne de 2\u03C6 autour du centre, mais le cercle ne change pas.",n`%! vue -2.6:12.9 -6.6:6.6
+\end{scope}`)],H=[a(k,"cercle-mohr","Le cercle de Mohr","En gris, l\u2019\xE9tat des contraintes avant rotation. En orange, le m\xEAme \xE9tat lu sur des axes tourn\xE9s de \u03C6. Le diam\xE8tre tourne de 2\u03C6 autour du centre, mais le cercle ne change pas.",n`%! vue -2.6:12.9 -6.6:6.6
 %! curseur p = 13 [0:90:1] {$\varphi$}
 %! curseur a = 9 [6:10:0.5] {$\sigma_x$}
 %! curseur b = 3 [1:4:0.5] {$\sigma_y$}
@@ -318,7 +318,7 @@ ${d}`}),c="Groupes de Galois",s="Groupes quotients",t="Plusieurs variables",l="G
 \fill (\m,0) circle (1.8pt);
 \foreach \x/\n in {\a/x,\b/y} \draw[gray,thick] (\x,.18) -- (\x,-.18) node[below=1pt] {\small $\sigma_{\n}$};
 \foreach \x/\n in {\su/u,\sv/v} \draw[orange,thick] (\x,.18) -- (\x,-.18) node[above=5pt] {\small $\sigma_{\n}$};
-\draw[gray,thick] (.18,\c) -- (-.18,\c) node[left=1pt] {\small $\tau_{xy}$}; \draw[orange,thick] (.18,\t) -- (-.18,\t) node[left=1pt] {\small $\tau_{uv}$};`),a(v,"mohr-facette","Une facette et son point sur le cercle","\xC0 gauche, une facette dont la normale fait un angle \u03B8 avec la premi\xE8re direction principale. \xC0 droite, le point M donne ses deux contraintes : la normale en bleu, la tangentielle en orange. Quand la facette tourne de \u03B8, M tourne de 2\u03B8 en sens inverse.",n`%! vue -3.75:3.55 -2:2
+\draw[gray,thick] (.18,\c) -- (-.18,\c) node[left=1pt] {\small $\tau_{xy}$}; \draw[orange,thick] (.18,\t) -- (-.18,\t) node[left=1pt] {\small $\tau_{uv}$};`),a(k,"mohr-facette","Une facette et son point sur le cercle","\xC0 gauche, une facette dont la normale fait un angle \u03B8 avec la premi\xE8re direction principale. \xC0 droite, le point M donne ses deux contraintes : la normale en bleu, la tangentielle en orange. Quand la facette tourne de \u03B8, M tourne de 2\u03B8 en sens inverse.",n`%! vue -3.75:3.55 -2:2
 %! curseur t = 28 [0:90:2] {$\theta$}
 %! calcule s = 1.75+1.15*cos(2*\t)
 %! calcule c = -1.15*sin(2*\t)
@@ -338,7 +338,7 @@ ${d}`}),c="Groupes de Galois",s="Groupes quotients",t="Plusieurs variables",l="G
 \draw[gray] (1.75,0) -- (\s,\c); \draw[teal,thick] (2.1,0) arc (0:-2*\t:.35); \node[teal] at ($(1.75,0)+(-\t:.6)$) {\small $2\theta$};
 \draw[blue,very thick] (0,0) -- (\s,0); \draw[orange,very thick] (\s,0) -- (\s,\c);
 \fill (1.75,0) circle (1.6pt); \fill (.6,0) circle (2pt) node[above left=1pt] {$\sigma_2$}; \fill (2.9,0) circle (2pt) node[above right=1pt] {$\sigma_1$};
-\filldraw[fill=black,draw=white,thick] (\s,\c) circle (2.8pt) node[below right=2pt] {$M$};`)],x=[...M,...S,...L,...P,...R];var H=String.raw,k=[{id:"logo-mathix",groupe:"Logo",titre:"Le logo Mathix",code:H`%! description {Le mot « Mathix », sa devise et les lignes de niveau du fond. Tout est tracé en courbes : le dessin reste net à toute taille.}
+\filldraw[fill=black,draw=white,thick] (\s,\c) circle (2.8pt) node[below right=2pt] {$M$};`)],q=[...P,...R,..._,...D,...H];var O=String.raw,A=[{id:"logo-mathix",groupe:"Logo",titre:"Le logo Mathix",code:O`%! description {Le mot « Mathix », sa devise et les lignes de niveau du fond. Tout est tracé en courbes : le dessin reste net à toute taille.}
 %! vue 0:10 0:10
 \definecolor{encre}{HTML}{121D2C} \definecolor{rouge}{HTML}{D83130} \definecolor{ardoise}{HTML}{2F3A4C}
 \definecolor{ciel}{HTML}{E4EBF0} \definecolor{papier}{HTML}{FDFEFE} \definecolor{courbe}{HTML}{A9B2BC}
@@ -444,7 +444,41 @@ ${d}`}),c="Groupes de Galois",s="Groupes quotients",t="Plusieurs variables",l="G
  (7.896,3.974) -- (7.894,3.968) .. controls (7.899,3.959) and (7.908,3.956) .. (7.912,3.946) .. controls (7.918,3.929) and (7.917,3.832) .. (7.911,3.814) -- (7.897,3.791) .. controls (7.937,3.787) and (7.981,3.786) .. (8.02,3.791) .. controls (8.029,3.808) and (8.03,3.813) .. (8.028,3.831) .. controls (8,3.809) and (7.992,3.8) .. (7.953,3.81) .. controls (7.945,3.831) and (7.946,3.849) .. (7.949,3.872) .. controls (7.971,3.878) and (7.981,3.876) .. (8,3.863) .. controls (8.003,3.879) and (8.003,3.889) .. (8,3.905) .. controls (7.981,3.897) and (7.968,3.895) .. (7.947,3.901) .. controls (7.945,3.922) and (7.946,3.938) .. (7.951,3.957) .. controls (7.995,3.966) and (7.982,3.961) .. (8.014,3.939) -- (8.021,3.94) .. controls (8.022,3.955) and (8.022,3.959) .. (8.016,3.973) .. controls (7.977,3.979) and (7.935,3.978) .. (7.896,3.974) -- cycle
  (7.921,4.023) .. controls (7.922,4.021) and (7.919,4.018) .. (7.92,4.016) .. controls (7.932,4.002) and (7.951,3.991) .. (7.968,3.987) .. controls (7.971,3.987) and (7.971,3.992) .. (7.973,3.992) .. controls (7.958,4.02) and (7.954,4.032) .. (7.921,4.023) -- cycle
  (8.285,3.804) .. controls (8.288,3.828) and (8.289,3.85) .. (8.298,3.873) .. controls (8.277,3.876) and (8.256,3.876) .. (8.234,3.874) -- (8.233,3.868) .. controls (8.239,3.86) and (8.25,3.858) .. (8.254,3.849) .. controls (8.275,3.795) and (8.198,3.789) .. (8.17,3.837) .. controls (8.14,3.889) and (8.178,3.998) .. (8.249,3.957) .. controls (8.26,3.95) and (8.27,3.936) .. (8.279,3.927) .. controls (8.285,3.94) and (8.287,3.919) .. (8.287,3.938) .. controls (8.288,4.004) and (8.181,3.981) .. (8.15,3.95) .. controls (8.061,3.862) and (8.172,3.744) .. (8.285,3.804) -- cycle
- (8.396,3.971) .. controls (8.402,3.964) and (8.41,3.956) .. (8.413,3.948) .. controls (8.419,3.93) and (8.419,3.834) .. (8.414,3.816) .. controls (8.411,3.808) and (8.403,3.799) .. (8.399,3.793) .. controls (8.437,3.785) and (8.482,3.787) .. (8.521,3.791) .. controls (8.531,3.807) and (8.532,3.811) .. (8.532,3.83) -- (8.525,3.831) .. controls (8.492,3.807) and (8.496,3.795) .. (8.45,3.812) .. controls (8.447,3.835) and (8.447,3.854) .. (8.452,3.876) .. controls (8.495,3.88) and (8.472,3.875) .. (8.497,3.863) -- (8.503,3.865) .. controls (8.505,3.881) and (8.504,3.891) .. (8.501,3.906) .. controls (8.484,3.897) and (8.474,3.894) .. (8.454,3.895) .. controls (8.448,3.914) and (8.448,3.93) .. (8.449,3.951) .. controls (8.478,3.963) and (8.496,3.961) .. (8.518,3.937) .. controls (8.525,3.959) and (8.526,3.952) .. (8.515,3.975) .. controls (8.478,3.979) and (8.431,3.981) .. (8.396,3.971) -- cycle;`}];var e=String.raw,j=[{id:"angle-inscrit",groupe:"G\xE9om\xE9trie",titre:"Angle inscrit et angle au centre",code:e`%! description {Un point M se déplace sur un cercle. L'angle inscrit vaut la moitié de l'angle au centre.}
+ (8.396,3.971) .. controls (8.402,3.964) and (8.41,3.956) .. (8.413,3.948) .. controls (8.419,3.93) and (8.419,3.834) .. (8.414,3.816) .. controls (8.411,3.808) and (8.403,3.799) .. (8.399,3.793) .. controls (8.437,3.785) and (8.482,3.787) .. (8.521,3.791) .. controls (8.531,3.807) and (8.532,3.811) .. (8.532,3.83) -- (8.525,3.831) .. controls (8.492,3.807) and (8.496,3.795) .. (8.45,3.812) .. controls (8.447,3.835) and (8.447,3.854) .. (8.452,3.876) .. controls (8.495,3.88) and (8.472,3.875) .. (8.497,3.863) -- (8.503,3.865) .. controls (8.505,3.881) and (8.504,3.891) .. (8.501,3.906) .. controls (8.484,3.897) and (8.474,3.894) .. (8.454,3.895) .. controls (8.448,3.914) and (8.448,3.93) .. (8.449,3.951) .. controls (8.478,3.963) and (8.496,3.961) .. (8.518,3.937) .. controls (8.525,3.959) and (8.526,3.952) .. (8.515,3.975) .. controls (8.478,3.979) and (8.431,3.981) .. (8.396,3.971) -- cycle;`}];var $=String.raw,m=(i,u,p,o,c)=>({id:u,groupe:i,titre:p,code:`%! description {${o}}
+${c}`}),z=[m("Circuits","circuit-rc","Charge d\u2019un condensateur","Un g\xE9n\xE9rateur, un interrupteur, une r\xE9sistance et un condensateur en s\xE9rie",$`%! vue -1.5:5.3 -0.9:3.9
+\begin{circuitikz}
+\draw (0,0) to[battery1,l=$E$] (0,3) to[nos,l=$K$] (2,3) to[R,l=$R$,i>^=$i$] (4.2,3) to[C,l=$C$] (4.2,0) -- (0,0);
+\end{circuitikz}`),m("Circuits","circuit-pont","Un pont de diodes","Quatre diodes redressent une tension alternative aux bornes d\u2019une r\xE9sistance",$`%! vue -2.6:4.4 -2.5:2.5
+\begin{circuitikz}
+\draw (-2,0) to[D] (0,2) (0,-2) to[D] (-2,0) (0,-2) to[D] (2,0) (2,0) to[D] (0,2);
+\draw (-2,0) to[sV,l=$u$] (2,0);
+\draw (0,2) -- (3.4,2) to[R,l=$R$] (3.4,-2) -- (0,-2);
+\end{circuitikz}`),m("Circuits","circuit-inverseur","Amplificateur inverseur","Un amplificateur op\xE9rationnel, sa r\xE9sistance d\u2019entr\xE9e et sa r\xE9sistance de retour",$`%! vue -5.3:3.3 -2.1:3.1
+\begin{circuitikz}
+\draw (0,0) node[op amp] (A) {};
+\draw (A.-) to[R,l_=$R_1$] ++(-2.8,0) to[short,-o] ++(-.3,0) node[left] {$u_e$};
+\draw (A.-) -- ++(0,1.6) coordinate (h) to[R,l=$R_2$] (h -| A.out) -- (A.out) to[short,*-o] ++(1.2,0) node[right] {$u_s$};
+\draw (A.+) -- ++(0,-.6) node[ground] {};
+\end{circuitikz}`),m("Espace","spheriques","Coordonn\xE9es sph\xE9riques","Un point M rep\xE9r\xE9 par sa distance \xE0 l\u2019origine et deux angles",$`%! vue -2.4:3.5 -1.5:3.5
+\tdplotsetmaincoords{66}{118}
+\begin{scope}[tdplot_main_coords]
+\tdplotsetcoord{M}{3.1}{42}{54}
+\draw[->] (0,0,0) -- (3.1,0,0) node[below left] {$x$};
+\draw[->] (0,0,0) -- (0,3,0) node[right] {$y$};
+\draw[->] (0,0,0) -- (0,0,3.1) node[above] {$z$};
+\draw[gray,densely dashed] (0,0,0) -- (Mxy) -- (M) (Mx) -- (Mxy) -- (My);
+\draw[blue,very thick,->] (0,0,0) -- (M) node[above right] {$M$};
+\node[blue] at (.55,1.25,1.5) {$\rho$};
+\tdplotdrawarc[orange,thick,->]{(0,0,0)}{.9}{0}{54}{below}{$\varphi$}
+\tdplotsetthetaplanecoords{54}
+\tdplotdrawarc[tdplot_rotated_coords,teal,thick,->]{(0,0,0)}{.9}{0}{42}{above right}{$\theta$}
+\end{scope}`),m("D\xE9buter","commande","\xC9crire sa propre commande","Une commande de l\u2019auteur place et nomme des points",$`%! vue -0.7:5.4 -0.7:3.7
+\newcommand{\marque}[3][blue]{\fill[#1] (#2) circle (2.4pt) node[above right] {#3};}
+\def\triangle{(0,0) -- (5,0) -- (1.5,3) -- cycle}
+\fill[blue!8] \triangle; \draw[thick] \triangle;
+\foreach \p/\n in {{0,0}/A,{5,0}/B,{1.5,3}/C} { \coordinate (\n) at (\p); }
+\marque{A}{$A$} \marque{B}{$B$} \marque{C}{$C$}
+\marque[orange]{{(0+5+1.5)/3},1}{$G$}`)];var e=String.raw,G=[{id:"angle-inscrit",groupe:"G\xE9om\xE9trie",titre:"Angle inscrit et angle au centre",code:e`%! description {Un point M se déplace sur un cercle. L'angle inscrit vaut la moitié de l'angle au centre.}
 %! point M = (-1,2) sur cercle (0,0) 2.5
 %! point B = (2,-1.5) sur cercle (0,0) 2.5
 %! calcule a = mod(atan2(\By,\Bx)-200+720,360)
@@ -867,7 +901,7 @@ ${d}`}),c="Groupes de Galois",s="Groupes quotients",t="Plusieurs variables",l="G
 \draw[->,thick] (0,0,0) -- (3.2,0,0) node[right] {$x$};
 \draw[->,thick] (0,0,0) -- (0,3.2,0) node[right] {$y$};
 \draw[->,thick] (0,0,0) -- (0,0,2.2) node[above] {$z$};
-\end{scope}`},...y,...x,...k,{id:"sphere",groupe:"Espace",titre:"Sph\xE8re coup\xE9e par un plan",code:e`%! curseur d = 0.9 [-1.95:1.95:0.05] {$d$}
+\end{scope}`},...x,...q,...z,...A,{id:"sphere",groupe:"Espace",titre:"Sph\xE8re coup\xE9e par un plan",code:e`%! curseur d = 0.9 [-1.95:1.95:0.05] {$d$}
 %! calcule r = sqrt(4-(\d)^2)
 %! affiche {Rayon du cercle : $r=\sqrt{R^2-d^2}\approx\r$}
 %! vue -3.6:3.6 -2.5:2.6
@@ -1001,4 +1035,4 @@ ${d}`}),c="Groupes de Galois",s="Groupes quotients",t="Plusieurs variables",l="G
 \draw[gray] (-7,0) -- (7,0) (0,-3) -- (0,5);
 \draw[blue,very thick] plot[domain=-4:4,samples=81] (\x,{\x*\x/3});
 \draw[orange,thick] ({\a-2},{(\a*\a-4*\a)/3}) -- ({\a+2},{(\a*\a+4*\a)/3});
-\fill (\a,{\a*\a/3}) circle (1.2pt) node[above right=4pt] {$M$};`}];export{j as EXEMPLES};
+\fill (\a,{\a*\a/3}) circle (1.2pt) node[above right=4pt] {$M$};`}];export{G as EXEMPLES};

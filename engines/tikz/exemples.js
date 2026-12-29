@@ -1,6 +1,7 @@
 import { SECTIONS } from './exemples-espace.js';
 import { AVANCES } from './exemples-avances.js';
 import { LOGO } from './exemples-logo.js';
+import { LATEX } from './exemples-latex.js';
 /* Galerie : chaque figure est un texte TikZ. Les lignes « %! » la rendent interactive. */
 const r = String.raw;
 export const EXEMPLES = [
@@ -461,6 +462,7 @@ export const EXEMPLES = [
 \end{scope}` },
 ...SECTIONS,
 ...AVANCES,
+...LATEX,
 ...LOGO,
 { id: 'sphere', groupe: 'Espace', titre: 'Sphère coupée par un plan', code: r`%! curseur d = 0.9 [-1.95:1.95:0.05] {$d$}
 %! calcule r = sqrt(4-(\d)^2)

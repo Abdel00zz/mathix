@@ -99,6 +99,9 @@ test('un chapitre à figures fixes : aucune étape, un texte alternatif, un titr
       return g.recit || commentaires(code(f, g)).etape.length || !g.alt || !g.aspect || (fiche && !g.caption);
     });
     assert.deepEqual(mal.map(({ f, g }) => `${nom(f)} : ${g.ref || g.src}`), []);
+    // Une figure de manuel : des lettres, des nombres et des formules, aucun mot. La légende explique, dessous.
+    const mots = siens.filter(({ fiche }) => fiche).filter(({ f, g }) => [...code(f, g).matchAll(/\bnode\b[^;{]*\{([^;]*)\}/g)].some((m) => /\p{L}{3,}/u.test(m[1].replace(/\$[^$]*\$/g, ''))));
+    assert.deepEqual(mots.map(({ g }) => g.ref), []);
     const servies = new Set(siens.map(({ g }) => g.ref || path.basename(g.src, '.tikz')));
     assert.deepEqual(fs.readdirSync(path.join(DATA, c, 'figures')).filter((x) => !servies.has(path.parse(x).name)), []);
   }

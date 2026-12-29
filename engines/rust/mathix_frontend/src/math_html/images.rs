@@ -29,11 +29,45 @@ pub fn resolve_media_src(src: &str, base_dir: &str, root_prefix: &str) -> String
     format!("{root_prefix}public/{clean}")
 }
 
-pub(super) fn has_media_src(v: &Value) -> bool {
-    v.get("src")
-        .and_then(Value::as_str)
-        .map(|s| !s.trim().is_empty())
-        .unwrap_or(false)
+/// Un média montre quelque chose : un fichier (`src`) ou le code d'une figure écrit sur place (`code`).
+pub fn has_media_src(v: &Value) -> bool {
+    ["src", "code"].iter().any(|k| v.get(k).and_then(Value::as_str).is_some_and(|s| !s.trim().is_empty()))
+}
+
+/// Un média dessiné par un moteur : code écrit sur place, ou fichier `.tikz` ou `.py`.
+pub fn is_drawn(v: &Value) -> bool {
+    let src = v["src"].as_str().unwrap_or("").trim().split(['?', '#']).next().unwrap_or("").to_ascii_lowercase();
+    v["code"].as_str().is_some_and(|c| !c.trim().is_empty()) || src.ends_with(".tikz") || src.ends_with(".py")
+}
+
+/// Largeur sur hauteur du cadre `%! vue x0:x1 y0:y1` d'un code : la page garde la place avant que la figure n'arrive.
+fn aspect_du_code(code: &str) -> Option<f64> {
+    let vue = code.lines().find_map(|l| l.trim().strip_prefix("%!")?.trim().strip_prefix("vue ").map(str::to_owned))?;
+    let mut cotes = vue.split_whitespace().map(|c| {
+        let (a, b) = c.split_once(':')?;
+        Some(b.parse::<f64>().ok()? - a.parse::<f64>().ok()?)
+    });
+    let (w, h) = (cotes.next()??, cotes.next()??);
+    (w > 0.0 && h > 0.0).then(|| (w / h * 1000.0).round() / 1000.0)
+}
+
+/// Une figure posée dans un texte : `\\begin{tikzpicture}…` (mise de côté par le moteur de texte) ou `\\image[width=60%]{….tikz}`.
+/// `None` : une image ordinaire.
+pub(super) fn figure_du_texte(src: &str, raw: &str) -> Option<String> {
+    let mut m = json!({ "src": src });
+    if let Some(code) = math_engine::preprocess::code_de_cote(src) {
+        m = json!({ "code": code });
+    } else if !is_drawn(&m) {
+        return None;
+    }
+    if let Some(options) = raw.split_once('[').and_then(|(avant, r)| (!avant.contains('{')).then(|| r.split(']').next()).flatten()) {
+        for (k, v) in options.split(',').filter_map(|o| o.split_once('=')) {
+            if ["width", "align", "aspect"].contains(&k.trim()) {
+                m[k.trim()] = v.trim().parse::<f64>().map_or_else(|_| json!(v.trim()), |n| json!(n));
+            }
+        }
+    }
+    Some(wrap_with_media(&m, "", "default", "default", "", "/"))
 }
 
 pub(super) fn merge_media_defaults(parent: &serde_json::Map<String, Value>, child: &Value) -> Value {
@@ -233,12 +267,15 @@ pub(super) fn is_standalone_content(content_html: &str) -> bool {
     trimmed.is_empty() || trimmed == "<span></span>"
 }
 
-/// Figure dessinée par un moteur, dans un exercice ou un quiz : TikZ (`src` en `.tikz`) ou scène Manim (`.py`) ; fixe, ou
-/// racontée (`recit`), avec sa question au-dessus. Le dessin est posé par `montrerFigures` (runtime.js).
+/// Figure dessinée par un moteur, dans un exercice ou un quiz : TikZ (`src` en `.tikz`) ou scène Manim (`.py`), ou leur code
+/// écrit sur place (`code`, TikZ sauf `"kind": "manim"`) ; fixe, ou racontée (`recit`), avec sa question au-dessus. Le dessin est posé par `montrerFigures` (runtime.js).
 fn figure_dessinee(item: &Value, src: &str, alt: &str, root_prefix: &str) -> String {
-    let scene = src.ends_with(".py");
+    // Le code écrit sur place passe avant un fichier, comme dans une fiche.
+    let code = item["code"].as_str().filter(|c| !c.trim().is_empty());
+    let scene = code.map_or_else(|| src.ends_with(".py"), |_| item["kind"].as_str() == Some("manim"));
     let recit = item["recit"].as_bool() == Some(true);
-    let aspect = item["aspect"].as_f64().filter(|a| (0.2..=5.0).contains(a)).map(|a| format!(r#" style="aspect-ratio:{a}""#)).unwrap_or_default();
+    let source = code.map_or_else(|| format!(r#"data-src="{}""#, esc_attr(src)), |c| format!(r#"data-code="{}""#, esc_attr(c).replace('\n', "&#10;")));
+    let aspect = item["aspect"].as_f64().or_else(|| code.and_then(aspect_du_code)).filter(|a| (0.2..=5.0).contains(a)).map(|a| format!(r#" style="aspect-ratio:{a}""#)).unwrap_or_default();
     let cap = item
         .get("caption")
         .and_then(Value::as_str)
@@ -248,11 +285,10 @@ fn figure_dessinee(item: &Value, src: &str, alt: &str, root_prefix: &str) -> Str
     let (avant, apres) = if recit { (cap.as_str(), "") } else { ("", cap.as_str()) };
     let nom = src.rsplit('/').next().unwrap_or("");
     format!(
-        r#"<figure class="media-fig media-fig--tikz{}">{avant}<div class="fig-box" data-kind="{}" data-fig="{}" data-src="{}" data-moteur="{}"><div class="stage"{aspect}><div class="xp-tikz" role="img" aria-label="{}"></div></div><div class="pied"></div></div>{apres}</figure>"#,
+        r#"<figure class="media-fig media-fig--tikz{}">{avant}<div class="fig-box" data-kind="{}" data-fig="{}" {source} data-moteur="{}"><div class="stage"{aspect}><div class="xp-tikz" role="img" aria-label="{}"></div></div><div class="pied"></div></div>{apres}</figure>"#,
         if recit { " is-recit" } else { "" },
         if scene { "manim" } else { "tikz" },
         esc_attr(nom.rsplit_once('.').map_or(nom, |x| x.0)),
-        esc_attr(src),
         esc_attr(&crate::views::express::tikz_url(root_prefix)),
         esc_attr(alt)
     )
@@ -277,7 +313,7 @@ pub(super) fn render_figure_html(item: &Value, surface: &str, base_dir: &str, ro
         .unwrap_or_else(|| "Illustration".to_string());
     let alt = alt_owned.as_str();
     let src_path = src_raw.trim().split(['?', '#']).next().unwrap_or("").to_ascii_lowercase();
-    if [".tikz", ".py"].iter().any(|e| src_path.ends_with(e)) {
+    if is_drawn(item) {
         return figure_dessinee(item, &src, alt, root_prefix);
     }
     let zoomable = item.get("zoomable").and_then(Value::as_bool).unwrap_or(true);
@@ -623,6 +659,20 @@ mod media_tests {
         assert!(r.contains("is-recit") && r.find("figcaption") < r.find("fig-box"), "la question est au-dessus : {r}");
         let s = wrap_with_media(&json!({ "src": "figures/a.py", "caption": "Lire le signe" }), "", "quiz", "default", "", "");
         assert!(s.contains(r#"data-kind="manim" data-fig="a""#) && s.contains("figures/a.py"), "{s}");
+    }
+
+    #[test]
+    fn tikz_code_written_in_the_media_or_in_the_text() {
+        let code = "%! vue -1:3 0:2\n\\draw (0,0) -- (1,\"1\");";
+        let html = wrap_with_media(&json!([{ "code": code, "alt": "Un segment" }, { "src": "/a.png" }]), "<p>t</p>", "default", "exercise", "", "../");
+        assert!(html.contains(r#"data-kind="tikz""#) && html.contains("&#10;\\draw (0,0) -- (1,&quot;1&quot;);") && html.contains("aspect-ratio:2"), "{html}");
+        assert!(html.contains("../vendor/mathix-tikz") && html.contains("<img"), "{html}");
+        let t = render_math("Voir :\n\\begin{enumerate}\n\\item La figure \\begin{tikzpicture}\n\\draw (0,0) -- (1,1);\n\\end{tikzpicture}\n\\item $x$\n\\end{enumerate}");
+        assert!(t.contains("\\begin{tikzpicture}&#10;\\draw (0,0) -- (1,1);&#10;\\end{tikzpicture}") && t.contains(r#"data-moteur="/vendor/"#), "{t}");
+        assert!(t.contains("<li") && !t.contains("<img"), "{t}");
+        let i = render_math(r"\image[width=60%, align=center]{data/c/figures/a.tikz}");
+        assert!(i.contains(r#"data-src="/public/data/c/figures/a.tikz""#) && i.contains("max-width:60%"), "{i}");
+        assert!(render_math(r"\image{/images/a.png}").contains("<img"));
     }
 
     #[test]

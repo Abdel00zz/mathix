@@ -826,6 +826,10 @@ pub fn render_math_opts(content: &str, inline: bool, list_start: usize, list_dep
             "image" => {
                 flush_text(&mut text_buf, &mut out, &mut stack);
                 let src = seg.get("src").and_then(Value::as_str).unwrap_or("");
+                if let Some(figure) = figure_du_texte(src, seg.get("raw").and_then(Value::as_str).unwrap_or("")) {
+                    out.push_str(&figure);
+                    continue;
+                }
                 out.push_str(&format!(
                     r#"<figure class="math-figure"><img src="{}" alt="" loading="lazy" onerror="this.style.display='none'"></figure>"#,
                     esc_attr(src)

@@ -1,3 +1,4 @@
+import { developpe } from './macros.js';
 /* Expressions pgfmath compilées en fonctions.
    Une expression n'est analysée qu'une fois : ses macros (\a, \x…) deviennent
    des lectures de variables. Aucune évaluation de code : ni eval, ni Function. */
@@ -21,9 +22,12 @@ const factorielle = n => { let r = 1; for (let i = 2; i <= n && i < 171; i++) r 
 const adoucit = u => { const t = Math.min(1, Math.max(0, u)); return t * t * t * (10 + t * (6 * t - 15)); };
 const netteté = v => (Math.abs(v) < 1e-15 ? 0 : v);
 
+/** Deux nombres, ou deux textes, sont-ils égaux ? */
+const pareil = (a, b) => (typeof a === 'string' || typeof b === 'string' ? String(a) === String(b) : Math.abs(a - b) < 1e-9);
+
 /** Fonctions reconnues. Les angles sont en degrés, comme dans pgfmath. */
 export const FONCTIONS = {
-  sin: a => netteté(Math.sin(a * DEG)), cos: a => netteté(Math.cos(a * DEG)), tan: a => Math.tan(a * DEG),
+  sind: a => netteté(Math.sin(a * DEG)), cosd: a => netteté(Math.cos(a * DEG)), tand: a => Math.tan(a * DEG), sin: a => netteté(Math.sin(a * DEG)), cos: a => netteté(Math.cos(a * DEG)), tan: a => Math.tan(a * DEG),
   sec: a => 1 / Math.cos(a * DEG), cosec: a => 1 / Math.sin(a * DEG), cot: a => 1 / Math.tan(a * DEG),
   asin: a => Math.asin(a) / DEG, acos: a => Math.acos(a) / DEG, atan: a => Math.atan(a) / DEG,
   atan2: (y, x) => Math.atan2(y, x) / DEG,
@@ -44,10 +48,11 @@ export const FONCTIONS = {
   etale: (u, i, n) => adoucit(u * (1 + (n - 1) * 0.3) - i * 0.3),
   hasard: (k, j = 0) => { let t = Math.imul(Math.round(k * 4096) ^ 0x9E3779B9, 0x85EBCA6B) ^ Math.imul(Math.round(j * 4096) + 0x3C6EF372, 0xC2B2AE35); t = Math.imul(t ^ (t >>> 15), 0x2C1B3C6D); t = Math.imul(t ^ (t >>> 12), 0x297A2D39); return ((t ^ (t >>> 15)) >>> 0) / 4294967296; },
 };
+const RECIPROQUES = new Set(['asin', 'acos', 'atan', 'atan2']);
 const TRIGO = new Set(['sin', 'cos', 'tan', 'sec', 'cosec', 'cot']);
 const ALEA = new Set(['rnd', 'rand', 'random']);
 
-const JETONS = /\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+(?:[eE][-+]?\d+)?|\\[A-Za-z]+|[A-Za-z_]\w*|<=|>=|==|!=|&&|\|\||[-+*/^(),?:<>!{}[\]]|\S/g;
+const JETONS = /"[^"]*"|\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+(?:[eE][-+]?\d+)?|\\[A-Za-z@]+(?:_[A-Za-z]\w*)*|[A-Za-z_]\w*|<=|>=|==|!=|&&|\|\||[-+*/^(),?:<>!{}[\]]|\S/g;
 const cache = new Map();
 
 /**
@@ -58,16 +63,32 @@ const cache = new Map();
 export function compile(source) {
   let f = cache.get(source);
   if (f) return f;
-  f = analyse(source);
+  f = source.includes('\\csname') ? env => compile(sansCsname(source, env))(env) : analyse(source);
   if (cache.size > 8000) cache.clear();
   cache.set(source, f);
   return f;
 }
 
+/** Une parenthèse oubliée, ou en trop, se rétablit au bord du groupe où elle manque. TeX le pardonne souvent. */
+function equilibre(j) {
+  let p = 0, faux = false; for (const t of j) if (t === '(') p++; else if (t === ')' && --p < 0) { faux = true; break; }
+  if (!p && !faux) return j;
+  const R = [], P = [[0, 0]]; // [place du début du groupe, parenthèses ouvertes]
+  for (const t of j) {
+    const h = P.at(-1);
+    if (t === '{') { R.push(t); P.push([R.length, 0]); continue; }
+    if (t === '}') { while (h[1]-- > 0) R.push(')'); if (P.length > 1) P.pop(); R.push(t); continue; }
+    if (t === '(') h[1]++; else if (t === ')' && --h[1] < 0) { R.splice(h[0], 0, '('); h[1] = 0; }
+    R.push(t);
+  }
+  while (P.length) { const h = P.pop(); while (h[1]-- > 0) R.push(')'); }
+  return R;
+}
+
 /* Pendant l'analyse d'un tracé, l'observateur reçoit les opérations dans
    l'ordre de calcul. Les expressions ordinaires ne gardent aucun arbre. */
 export function analyse(source, note) {
-  const j = source.match(JETONS) || [];
+  const j = equilibre(source.match(JETONS) || []);
   let i = 0, unite = false;
   const echec = () => { throw new ErreurTikz(`Calcul illisible : « ${source.trim()} »`); };
   if (!j.length) echec();
@@ -87,7 +108,13 @@ export function analyse(source, note) {
     if (t === '{') { const l = [ternaire()]; while (j[i] === ',') { i++; l.push(ternaire()); } if (j[i++] !== '}') echec(); if (l.length > 1 || j[i] === '[') { const k = indices(); if (k.length !== 1) echec(); v = e => { const f = l[rangDe(k[0](e), l.length)]; return f(e); }; } else v = l[0]; }
     else if (t === '(') { v = ternaire(); if (j[i++] !== (t === '(' ? ')' : '}') && i <= j.length) echec(); }
     else if (/^[\d.]/.test(t)) { const n = parseFloat(t); if (isNaN(n)) echec(); note?.('nombre', n); v = () => n; }
-    else if (t[0] === '\\') { const n = t.slice(1), k = indices(); note?.('variable', n); v = k.length ? e => element(e, n, k.map(x => x(e))) : e => valeur(e, n); }
+    else if (t === '\\fpeval' && j[i] === '{') { i++; const x = ternaire(); if (j[i++] !== '}') echec(); v = e => x(Object.create(e, { radians: { value: true }, fp: { value: true } })); note?.('autre'); } // \fpeval compte les angles en radians
+    else if (t[0] === '\\') { const n = t.slice(1), k = indices();
+      if (!k.length && j[i] === '{') { /* \isotherme{2}{T} : une commande de l'auteur, dans un calcul */
+        const A = []; while (j[i] === '{') { let p = 0; const d = ++i; for (; j[i] !== undefined && !(j[i] === '}' && !p); i++) if (j[i] === '{') p++; else if (j[i] === '}') p--; A.push(j.slice(d, i).join(' ')); i++; }
+        note?.('autre'); v = e => { const m = e.lire('\\' + n); if (!m) throw new ErreurTikz(`Commande inconnue dans un calcul : \\${n}`); return compile(developpe(m.v, A).trim())(e); };
+      } else { note?.('variable', n); v = k.length ? e => element(e, n, k.map(x => x(e))) : e => valeur(e, n); } }
+    else if (t[0] === '"') { note?.('autre'); const x = t.slice(1, -1); v = () => x; }
     else if (t === 'pi') { note?.('nombre', Math.PI); v = () => Math.PI; }
     else if (t === 'e' && j[i] !== '(') { note?.('nombre', Math.E); v = () => Math.E; }
     else if (t === 'true') { note?.('nombre', 1); v = () => 1; }
@@ -105,8 +132,8 @@ export function analyse(source, note) {
       if (g && Object.prototype.hasOwnProperty.call(FONCTIONS, t)) {
         const a = j[i] === '(' ? arguments_() : [puissance()];
         note?.(t, a.length);
-        const trigo = TRIGO.has(t);
-        if (a.length === 1) { const x = a[0]; v = trigo ? e => g(e.radians ? x(e) / DEG : x(e)) : e => g(x(e)); }
+        const trigo = TRIGO.has(t); a.fp = RECIPROQUES.has(t);
+        if (a.length === 1) { const x = a[0]; v = trigo ? e => g(e.radians ? x(e) / DEG : x(e)) : a.fp ? e => g(x(e)) * (e.fp ? DEG : 1) : e => g(x(e)); }
         else if (a.length === 2) { const [x, y] = a; v = e => g(x(e), y(e)); }
         else v = e => g(...a.map(x => x(e)));
       } else if (j[i] === '(') {
@@ -144,7 +171,7 @@ export function analyse(source, note) {
   const compare = binaire(somme, {
     '<': (a, b) => e => +(a(e) < b(e)), '>': (a, b) => e => +(a(e) > b(e)),
     '<=': (a, b) => e => +(a(e) <= b(e)), '>=': (a, b) => e => +(a(e) >= b(e)),
-    '==': (a, b) => e => +(Math.abs(a(e) - b(e)) < 1e-9), '!=': (a, b) => e => +(Math.abs(a(e) - b(e)) >= 1e-9),
+    '==': (a, b) => e => +pareil(a(e), b(e)), '!=': (a, b) => e => +!pareil(a(e), b(e)),
   });
   const et = binaire(compare, { '&&': (a, b) => e => +(!!a(e) && !!b(e)) });
   const ou = binaire(et, { '||': (a, b) => e => +(!!a(e) || !!b(e)) });
@@ -173,6 +200,7 @@ const rangDe = (k, n) => { k = Math.round(k); if (!(k >= 0 && k < n)) throw new 
 /* \def\a{{1,2,3}} puis \a[1] : listes de pgfmath, imbriquées au besoin ; un texte s'écrit "ainsi". */
 function element(env, nom, K) {
   let s = env.lire(nom); if (s === undefined) throw new ErreurTikz(`Variable inconnue : \\${nom}`);
+  if (env.lire(nom + '§1')) K = K.map(k => (k < 0 ? env.lire(nom + 'len') + k : k - 1)); // \readlist compte à partir de 1
   s = String(s).trim();
   for (const k of K) {
     if (s[0] !== '{') throw new ErreurTikz(`\\${nom} n’est pas une liste : écrivez \\def\\${nom}{{1,2,3}}`);
@@ -181,10 +209,14 @@ function element(env, nom, K) {
   }
   return s[0] === '"' ? s.slice(1, -1) : s[0] === '{' ? s : compile(s)(env);
 }
+/** \\csname b\\i\\endcsname : la valeur de la variable dont le nom se calcule. Les espaces après une commande n'y comptent pas. */
+export const nomCalcule = (s, env) => s.replace(/\\([A-Za-z@]+)\s*/g, (_, n) => env.lire(n) ?? '').trim();
+export const sansCsname = (s, env) => s.replace(/\\csname\s*([\s\S]*?)\\endcsname/g, (_, n) => env.lire(nomCalcule(n, env)) ?? '');
 /** Vrai si l'expression, macros comprises, porte une unité. */
 export function porteUnite(source, env) {
+  if (source.includes('\\csname')) source = sansCsname(source, env);
   const f = compile(source);
   if (f.unite) return true;
   if (!source.includes('\\')) return false;
-  return (source.match(/\\[A-Za-z]+/g) || []).some(m => { const v = env.lire(m.slice(1)); return typeof v === 'string' && v !== '' && porteUnite(v, env); });
+  return (source.match(/\\[A-Za-z]+/g) || []).some(m => { const v = env.lire(m.slice(1)); return typeof v === 'string' && v !== '' && (v.trim()[0] === '{' ? /\d\s*(?:pt|cm|mm|ex|em|in)(?![A-Za-z])/.test(v) : porteUnite(v, env)); });
 }

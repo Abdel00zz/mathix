@@ -9,8 +9,9 @@ import { EXEMPLES } from '../vendor/mathix-tikz/exemples.js';
 import { commentaires, developpe } from '../assets/js/express/tikz-kit.js';
 import { verifie } from '../assets/js/express/tikz-verif.js';
 import { BUDGET, alleger, charge } from '../assets/js/express/tikz-clarte.js';
+import { relireTikz } from '../scripts/lib/figure.mjs';
 import { brancher } from './formules.mjs';
-import { MODELES, BLOCS, aEnregistrer } from '../assets/js/express/atelier-modeles.js';
+import { MODELES, BLOCS, aEnregistrer, enMedia } from '../assets/js/express/atelier-modeles.js';
 
 brancher(MT);
 const DATA = path.resolve(import.meta.dirname, '../public/data');
@@ -103,6 +104,42 @@ test('atelier : ce qui est écrit dans la fiche', () => {
   assert.deepEqual(aEnregistrer(s, 'A', 'Un point'), { kind: 'tikz', ref: 'affixe', code: null, alt: 'Un point' });
   assert.deepEqual(aEnregistrer(s, 'B', ''), { kind: 'tikz', ref: 'affixe', code: 'B', alt: '' });
   assert.deepEqual(aEnregistrer({ type: 'modele', id: 'repere', code: 'A' }, 'A', ''), { kind: 'tikz', ref: null, code: 'A', alt: '' });
+});
+
+test('atelier : la même figure posée comme média', () => {
+  const lu = (code) => { const r = verifie(MT, code); return [r.D, r.C]; };
+  const A = '%! vue 0:4 0:3\n\\draw (0,0) -- (1,1);', B = `${A}\n\\fill (0,0) circle (2pt);`;
+  const s = { code: A, src: 'data/x/y/figures/a.tikz' };
+  assert.deepEqual(enMedia(s, { alt: 'Un trait' }, A, ...lu(A)), { src: s.src, code: null, alt: 'Un trait', aspect: 1.333, recit: null }, 'inchangée : son fichier');
+  assert.deepEqual(enMedia(s, { alt: 'Un trait' }, B, ...lu(B)), { src: null, code: B, alt: 'Un trait', aspect: 1.333, recit: null }, 'modifiée : son code');
+  const C = '% etape {Un.} : a=1\n% etape {Deux.} : a=2\n\\draw (0,0) -- (1,\\a);';
+  const m = enMedia(null, { alt: '' }, C, ...lu(C));
+  assert.deepEqual([m.aspect, m.recit, m.code], [null, true, C], 'des étapes : racontée');
+});
+
+test('lecture tolérante : la figure se dessine sans la ligne illisible, qui est nommée', () => {
+  const faux = '\\draw (0,0) -- (1,1);\n\\dessine (0,0);\n\\fill (1,1) circle (2pt);';
+  assert.equal(verifie(MT, faux).erreurs[0].ligne, 2);
+  for (const r of [verifie(MT, faux, { tolerant: true }), verifie(MT, `%! tolerant\n${faux}`)]) {
+    assert.deepEqual([r.erreurs.length, r.fautes.length, r.charge.traits], [0, 1, 2]);
+    assert.match(r.fautes[0].message, /dessine/);
+  }
+  assert.deepEqual(relireTikz('%! vue 0:4 0:2\n\\draw (0,0) -- (1,1);', 2), { erreurs: [], avis: [] });
+  assert.match(relireTikz(`%! vue 0:4 0:2\n${faux}`, 1).avis[0], /attendu 2\.000/);
+  assert.match(relireTikz(faux).erreurs[0], /^ligne 2 : /);
+});
+
+test('chaque figure écrite dans un exercice ou un quiz se dessine', () => {
+  const codes = (v, out) => {
+    if (Array.isArray(v)) v.forEach((x) => codes(x, out));
+    else if (v && typeof v === 'object') { for (const m of [v.media].flat()) if (m?.code && m.kind !== 'manim') out.push(m.code); Object.values(v).forEach((x) => codes(x, out)); }
+    return out;
+  };
+  for (const dir of chapitres) for (const sous of ['exercises', 'quiz']) {
+    const d = path.join(dir, sous);
+    if (!fs.existsSync(d)) continue;
+    for (const f of fs.readdirSync(d).filter((x) => x.endsWith('.json'))) for (const c of codes(JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')), [])) controle(c);
+  }
 });
 
 test('étapes d’une figure : valeurs cumulées, points à part', async () => {

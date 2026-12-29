@@ -4,7 +4,7 @@ import { ap, comp, rot, tr, mel, dist, bez, f2, a2, unionBoite, metre } from './
 import { lisse01, tailleTete, longueurTete, hache, TIRETS } from './etat.js';
 import { allerRetour, borne01, metamorphose, portion } from './animation.js';
 import { compile, porteUnite, DEG } from './expression.js';
-import { programme, nu } from './lecture.js';
+import { suite, nu } from './lecture.js';
 
 /* Tous les côtés sont horizontaux ou verticaux. */
 const orthogonal = (p, q) => Math.abs(p[0] - q[0]) < 1e-6 || Math.abs(p[1] - q[1]) < 1e-6;
@@ -58,9 +58,9 @@ export class Trace {
   }
   degrade(s) {
     const blanc = this.pal.couleur('white');
-    return this.def(['g', s.g1, s.gm, s.g2, s.gd, s.ga].join('|'), id => {
+    return this.def(['g', s.g1, s.gm, s.g2, s.gd, s.ga, s.gs].join('|'), id => {
       // Foyer décentré, ombre portée vers le bas, lumière réfléchie au limbe.
-      const tons = s.gd === 'b!' && s.gm
+      const tons = s.gs ? s.gs : s.gd === 'b!' && s.gm
         ? [[0,s.g1],[0.06,s.g1],[0.6,s.gm],[0.92,s.g2],[1,s.gm]]
         : [[0,s.g1 || blanc], ...(s.gm ? [[0.5,s.gm]] : []), [1,s.g2 || blanc]];
       const st = tons.map(([o,c]) => ({ t: 'stop', a: { offset: o, 'stop-color': c } }));
@@ -330,8 +330,8 @@ export class Trace {
         if (!m) { this.ignores.add('mark'); continue; }
         const v = x => { const y = compile(nu(x))(env); return porteUnite(x, env) ? (y < 0 ? M.total + y : y) : y * M.total; }, T = [];
         if (m[1]) T.push(v(m[1])); else { const a = v(m[2]), b = v(m[3]), p = v(m[4]); for (let t = a; p > 0 && t <= b + 1e-9 && T.length < 2000; t += p) T.push(t); }
-        for (const t of T) {
-          this.compte();
+        let rang = 0; for (const t of T) {
+          this.compte(); rang++;
           const { p, u } = M.en(t), an = Math.atan2(u[1], u[0]) / DEG, code = m[5].trim(), fl = /^\\arrow(?:reversed)?\s*(?:\[([^\]]*)\])?\s*\{([\s\S]*)\}\s*;?$/.exec(code), inverse = /^\\arrowreversed/.test(code);
           if (fl) {
             const f = this.applique(fl[1] || '', e, env), q = this.fleches('-' + (fl[2].includes('[') ? `{${fl[2]}}` : fl[2]), f.s), w = f.s.ep * this.px, d = inverse ? [-u[0], u[1]] : [u[0], -u[1]], z = this.P(p), a = 5 * tailleTete(w);
@@ -341,7 +341,7 @@ export class Trace {
               const rail = v > 0.02 && v < 0.9 ? { en: (l, h) => { const { p, u } = M.en(A - (s * l) / this.k), z = this.P(p); return [z[0] + s * u[1] * h, z[1] + s * u[0] * h]; } } : null; /* sur un cercle, la pointe épouse l'arc */
               this.tete([z[0] + d[0] * a, z[1] + d[1] * a], d, q[1], w, c, f.s.op, rail);
             }
-          } else this.bloc(programme(code), { ...e, n: {}, m: comp(tr(p[0], p[1]), rot(an)), x: [1, 0], y: [0, 1], s: { ...e.s, fl: null } }, env.enfant());
+          } else this.bloc(suite(code.replace(/\\cle(?:Q[a-z])?pgfQ[a-z]decorationQ[a-z]markQ[a-z]infoQ[a-z]sequenceQ[a-z]number\b ?/g, rang)), { ...e, n: {}, m: comp(tr(p[0], p[1]), rot(an)), x: [1, 0], y: [0, 1], s: { ...e.s, fl: null } }, env.enfant());
         }
       }
     }

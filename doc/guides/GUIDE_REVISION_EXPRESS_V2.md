@@ -344,9 +344,19 @@ qu'à lire l'énoncé ou la correction d'une application. Le test `figures_racon
 
 **Exception : les chapitres à figures fixes.** Le propriétaire a voulu Continuité (2e bac Sciences expérimentales) sans
 aucune animation. Ces chapitres sont listés dans `FIXES`, en tête du même test, qui exige alors l'inverse : aucune étape,
-un titre (`caption`), un texte alternatif et `aspect`. Les cas qu'une animation montrerait l'un après l'autre se
-dessinent côte à côte : voir [approche](../../public/data/2eme-bac-sc-ex/continuite/figures/approche.tikz) et
-[unique](../../public/data/2eme-bac-sc-ex/continuite/figures/unique.tikz).
+une légende (`caption`), un texte alternatif et `aspect`.
+
+Une figure fixe est une **figure de manuel**, pas un schéma d'explication :
+
+- les axes portent $x$ et $y$ ; la courbe porte son nom, $y=f(x)$ ;
+- les valeurs utiles se lisent sur les axes, au bout de tirets : $x_0$, $f(x_0)$, $a$, $b$, $\lambda$, $c$ ;
+- un point plein appartient à la courbe, un point vide ne lui appartient pas ;
+- aucun mot dans le dessin : ni « trop haut », ni « une seule solution ». La légende le dit, dessous ;
+- plusieurs cas se dessinent côte à côte, marqués (a), (b), (c), et la légende les nomme dans cet ordre.
+
+Modèles : [approche](../../public/data/2eme-bac-sc-ex/continuite/figures/approche.tikz),
+[trois](../../public/data/2eme-bac-sc-ex/continuite/figures/trois.tikz) et
+[tvi](../../public/data/2eme-bac-sc-ex/continuite/figures/tvi.tikz).
 
 | On avait envie d'écrire | On raconte plutôt |
 |---|---|

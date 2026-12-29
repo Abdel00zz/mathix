@@ -450,7 +450,7 @@ question :
   `k`, `𝒞_f`), aucune annotation en mots.
 - **Fichier** : de préférence une figure **TikZ** du chapitre
   (`data/<classe>/<chapitre>/figures/q_<nom>.tikz`), avec son `aspect` (largeur ÷
-  hauteur de `%! vue`) ; sinon un SVG dans `quiz/figures/`, fond transparent, texte
+  hauteur de `%! vue`), ou son code dans le champ `code` à la place de `src` ; sinon un SVG dans `quiz/figures/`, fond transparent, texte
   en police de l'application. Jamais de curseur ni de bouton.
 - **`width` proportionnelle au `viewBox`** : deux figures de même échelle ont la
   même taille apparente.

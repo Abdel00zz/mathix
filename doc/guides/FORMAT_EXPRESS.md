@@ -196,6 +196,7 @@ Trois sortes de figures, avec les mêmes réglages de position et de taille :
 { "kind": "media",    "src": "figures/plan.png", "alt": "…", "caption": "…" }
 { "kind": "tikz",     "ref": "conjugue",         "alt": "…", "caption": "…" }
 { "kind": "tikz",     "code": "\\draw (0,0) circle (1);", "alt": "…" }
+{ "kind": "media",    "src": "figures/plan.tikz", "alt": "…" }   // un fichier .tikz ou .py est dessiné, pas affiché comme une image
 { "kind": "manim",    "ref": "poignee",          "alt": "…", "recit": true, "aspect": 1.3793 }
 { "kind": "manim",    "code": "from manim import *\n…", "alt": "…", "recit": true, "aspect": 1.3333, "instant": 10.5 }
 ```

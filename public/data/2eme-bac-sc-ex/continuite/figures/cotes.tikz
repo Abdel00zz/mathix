@@ -1,18 +1,17 @@
-%! vue -3.1:4.1 -2.6:3.9
+%! vue -3.15:4.05 -2.55:3.95
 %! etiquettes fixes
-%! description {Deux demi-droites : celle de droite part du point plein, celle de gauche finit par un cercle vide.}
+%! description {La courbe de g : à gauche de 1, une demi-droite descend jusqu’à un point vide à la hauteur moins 2. À droite, une demi-droite monte à partir du point plein de hauteur 2.}
 \begin{scope}[y=.85cm]
-\draw[gray!30,very thin] (-2,-2) grid (3,4);
-\draw[->,darkgray] (-2.7,0) -- (3.8,0) node[below] {$x$};
-\draw[->,darkgray] (0,-2.8) -- (0,4.4) node[left] {$y$};
+\draw[->] (-2.85,0) -- (3.75,0) node[below] {$x$};
+\draw[->] (0,-2.75) -- (0,4.4) node[left] {$y$};
 \draw[gray,densely dashed] (0,2) -- (1,2) -- (1,-2) -- (0,-2);
-\draw[blue,very thick] (1,2) -- (3,4);
-\draw[orange,very thick] (-2.6,1.6) -- (1,-2);
-\fill[blue] (1,2) circle (2.2pt);
-\filldraw[draw=orange,fill=white,thick] (1,-2) circle (2.2pt);
+\foreach \k in {-2,-1,1,2,3} \draw (\k,.08) -- (\k,-.08);
+\foreach \k in {-2,-1,1,2,3} \draw (.07,\k) -- (-.07,\k);
+\draw[blue,very thick] (1,2) -- (2.95,3.95) (-2.55,1.55) -- (1,-2);
+\fill[blue] (1,2) circle (2.4pt);
+\filldraw[draw=blue,fill=white,thick] (1,-2) circle (2.4pt);
 \node[below left] at (0,0) {$O$};
-\node[below right] at (1,0) {$1$};
-\node[left=2pt,fill=white,inner sep=1pt] at (0,2) {$2$};
-\node[left=2pt,fill=white,inner sep=1pt] at (0,-2) {$-2$};
-\node[blue,right=3pt,fill=white,inner sep=1pt] at (1,1.72) {$g(1)$};
+\node[below right] at (1,0) {$1$}; \node[below left] at (-.95,0) {$-1$};
+\node[left=2pt] at (0,2) {$2$}; \node[left=2pt] at (0,-2) {$-2$};
+\node[blue,left=3pt] at (2.55,3.75) {$y=g(x)$};
 \end{scope}

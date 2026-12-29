@@ -334,6 +334,9 @@ pub enum Action {
     StudioBlkMediaAddUrl,
     #[cfg(feature = "admin")]
     StudioBlkMediaField,
+    /// Pose une figure TikZ (code ou fichier du chapitre) dans la liste des médias.
+    #[cfg(feature = "admin")]
+    StudioBlkMediaTikz,
     #[cfg(feature = "admin")]
     StudioBlkMediaMove,
     #[cfg(feature = "admin")]
@@ -725,6 +728,8 @@ impl Action {
             #[cfg(feature = "admin")]
             Self::StudioBlkMediaField => "studio-blk-media-field",
             #[cfg(feature = "admin")]
+            Self::StudioBlkMediaTikz => "studio-blk-media-tikz",
+            #[cfg(feature = "admin")]
             Self::StudioBlkMediaMove => "studio-blk-media-move",
             #[cfg(feature = "admin")]
             Self::StudioBlkMediaDel => "studio-blk-media-del",
@@ -1113,6 +1118,8 @@ impl Action {
             #[cfg(feature = "admin")]
             "studio-blk-media-field" => Self::StudioBlkMediaField,
             #[cfg(feature = "admin")]
+            "studio-blk-media-tikz" => Self::StudioBlkMediaTikz,
+            #[cfg(feature = "admin")]
             "studio-blk-media-move" => Self::StudioBlkMediaMove,
             #[cfg(feature = "admin")]
             "studio-blk-media-del" => Self::StudioBlkMediaDel,
@@ -1293,6 +1300,7 @@ impl Action {
                 | Self::StudioBlkMediaPick
                 | Self::StudioBlkMediaAddUrl
                 | Self::StudioBlkMediaField
+                | Self::StudioBlkMediaTikz
                 | Self::StudioBlkMediaMove
                 | Self::StudioBlkMediaDel
                 | Self::StudioBlkMediaSave
@@ -1553,6 +1561,7 @@ mod tests {
         Action::StudioBlkMediaPick,
         Action::StudioBlkMediaAddUrl,
         Action::StudioBlkMediaField,
+        Action::StudioBlkMediaTikz,
         Action::StudioBlkMediaMove,
         Action::StudioBlkMediaDel,
         Action::StudioBlkMediaSave,

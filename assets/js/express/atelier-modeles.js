@@ -533,6 +533,36 @@ export const BLOCS = [
 \trajectoire{\t,\x} \fill[blue] (\t,\x) circle (3pt);`, 'dessin'],
   ['Table d’une loi', R`\tableloi[nom=$+$,modulo=4,classes]{0,1,2,3}{\x+\y}`, 'dessin'],
   ['Application', R`\application[depart=$E$,arrivee=$F$,nom=$f$]{$a$,$b$,$c$}{$1$,$2$}{1/1,2/1,3/2}`, 'dessin'],
+  ['Schémas reliés par des flèches', R`\begin{scope}[every node/.style={draw,rounded corners,minimum height=8mm,inner sep=6pt},node distance=12mm]
+\node (a) {$x$}; \node[right=of a] (b) {$2x$}; \node[right=of b] (c) {$2x+3$};
+\draw[->] (a) -- (b); \draw[->] (b) -- (c);
+\end{scope}`, 'dessin', 'LaTeX des manuels'],
+  ['Courbe avec pgfplots', R`\begin{axis}[axis lines=middle,xlabel=$x$,ylabel=$y$,xmin=-3,xmax=3,ymin=-2,ymax=4]
+\addplot[blue,very thick,domain=-2.2:2.2,samples=60] {x^2-1};
+\end{axis}`, 'dessin', 'LaTeX des manuels'],
+  ['Commande de l’auteur', R`\newcommand{\marque}[3][blue]{\fill[#1] (#2) circle (2.2pt) node[above right] {#3};}
+\marque{0,0}{$A$} \marque[red]{2,1}{$B$}`, 'dessin', 'LaTeX des manuels'],
+  ['Calculs avant le dessin', R`\tikzmath{\a=3; \b=\a/2; \d=sqrt(\a^2+\b^2); coordinate \P; \P=(\a,\b);}
+\draw[blue,thick] (0,0) -- node[above left] {$\num{\d}$} (\P) -- (\a,0) -- cycle;`, 'dessin', 'LaTeX des manuels'],
+  ['Repère de l’espace (tikz-3dplot)', R`\tdplotsetmaincoords{65}{120}
+\begin{scope}[tdplot_main_coords]
+\draw[->] (0,0,0) -- (3,0,0) node[below left] {$x$};
+\draw[->] (0,0,0) -- (0,3,0) node[right] {$y$};
+\draw[->] (0,0,0) -- (0,0,3) node[above] {$z$};
+\draw[blue,thick,->] (0,0,0) -- (2,2,2) node[above right] {$\vec u$};
+\draw[gray,dashed] (2,0,0) -- (2,2,0) -- (0,2,0) (2,2,0) -- (2,2,2);
+\end{scope}`, 'dessin', 'LaTeX des manuels'],
+  ['Circuit électrique', R`\begin{circuitikz}
+\draw (0,0) to[battery1,l=$E$] (0,3) to[R,l=$R$] (4,3) to[C,l=$C$] (4,0) -- (0,0);
+\end{circuitikz}`, 'dessin', 'Circuits'],
+  ['Amplificateur opérationnel', R`\begin{circuitikz}
+\draw (0,0) node[op amp] (A) {} (A.-) to[R,l_=$R_1$] ++(-3,0) node[left] {$u_e$}
+(A.-) -- ++(0,1.5) to[R,l=$R_2$] ++(2.4,0) -| (A.out) to[short,-o] ++(1,0) node[right] {$u_s$}
+(A.+) -- ++(0,-.6) node[ground] {};
+\end{circuitikz}`, 'dessin', 'Circuits'],
+  ['Redressement par une diode', R`\begin{circuitikz}
+\draw (0,0) to[sV,l=$u$] (0,3) to[D] (3,3) to[R,l=$R$,v=$u_R$] (3,0) -- (0,0);
+\end{circuitikz}`, 'dessin', 'Circuits'],
 ];
 
 export const AIDE = [
@@ -668,6 +698,14 @@ export const AIDE = [
     [R`\xymatrix{A \ar[r]^f \ar'[d][dd] & B \\ …}`, 'Écriture xy-pic ; \\ar’[d][dd] passe derrière ce qu’elle croise.'],
     [R`\graph {a -> {b,c} -> d};`, 'Graphe ; subgraph K_n[n=5] pour un graphe complet.'],
     [R`\node[state] (a) {$A$}; \path (a) edge[loop above] (a);`, 'Automate, chaîne de Markov.']]],
+  ['LaTeX collé tel quel', [
+    [R`\documentclass{standalone} … \begin{document} … \end{document}`, 'Un document entier se colle ou s’ouvre comme il est. Il garde les couleurs de LaTeX ; « Couleurs de LaTeX » revient à celles de l’application.'],
+    [R`\newcommand  \def  \NewDocumentCommand  \newif  \tikzset`, 'Les commandes, les conditions et les styles de l’auteur fonctionnent, dans un tracé comme dans un texte.'],
+    [R`\tikzmath{…}  \pgfmathsetmacro  \foreach … [evaluate=…]`, 'Calculs et boucles avant le dessin.'],
+    [R`\tdplotsetmaincoords{70}{110}`, 'Repère de l’espace de tikz-3dplot : plans tournés, arcs, coordonnées sphériques.'],
+    [R`\begin{circuitikz} \draw (0,0) to[R,l=$R$,i=$i$] (3,0); \end{circuitikz}`, 'Circuits : R, L, C, battery1, V, I, D, led, lampe, interrupteurs, op amp, transistors, portes logiques.'],
+    [R`%! tolerant`, 'Garde la figure sans les lignes que le moteur ne lit pas. Le bouton « Garder la figure ainsi » l’écrit pour vous.'],
+    [R`%! couleurs natives`, 'Le bleu, le rouge et le vert de LaTeX au lieu de ceux de l’application. « couleurs theme » : l’inverse.']]],
   ['Simulations', [
     [R`%! etat x=0, v=3`, 'Valeurs de départ.'],
     [R`%! derive x=\v, v=-\x`, R`Équations différentielles ; \t est le temps.`],
@@ -693,4 +731,13 @@ export function sceneAEnregistrer(source, code, alt, film) {
 export function aEnregistrer(source, code, alt) {
   const chapitre = source?.type === 'chapitre';
   return { kind: 'tikz', ref: chapitre ? source.id : null, code: chapitre && code === source.code ? null : code, alt };
+}
+
+/**
+ * La même figure, comme média d'un exercice, d'un quiz ou d'un bloc : son fichier (`src`) si rien n'a changé, sinon son code.
+ * Le cadre donne la place à garder ; deux étapes et plus font une figure racontée.
+ */
+export function enMedia(source, figure, code, D, C, origine = null) {
+  const intacte = code === source?.code, src = intacte ? source.src || origine : null, [a, b, c, d] = D.vue || [];
+  return { src: src || null, code: src ? null : code, alt: figure.alt, aspect: D.vue ? Math.round(((b - a) / (d - c)) * 1000) / 1000 : null, recit: C.etape.length > 1 || null };
 }

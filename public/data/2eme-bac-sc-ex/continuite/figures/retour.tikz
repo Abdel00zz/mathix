@@ -1,27 +1,24 @@
-%! vue -2.55:7.9 -0.75:5
+%! vue -2.35:7.45 -1.5:4.2
 %! etiquettes fixes
-%! description {Sur la parabole entière, la hauteur quatre donne deux abscisses, moins deux et deux. Avec les abscisses positives seulement, elle donne la seule abscisse deux.}
-\begin{scope}[y=.82cm]
-  \draw[->,darkgray] (-2.45,0) -- (2.65,0);
-  \draw[->,darkgray] (0,-.15) -- (0,5.2);
-  \draw[blue,very thick] plot[domain=-2.22:2.22,samples=90] (\x,{\x*\x});
-  \draw[orange,thick] (-2,4) -- (2,4);
-  \draw[->,orange,thick] (-2,3.85) -- (-2,.08); \draw[->,orange,thick] (2,3.85) -- (2,.08);
-  \fill[blue] (-2,4) circle (3.1pt) (2,4) circle (3.1pt);
-  \fill[orange] (0,4) circle (3.1pt);
-  \node[above right] at (0,4) {$4$};
-  \node[below] at (-2,0) {$-2$}; \node[below] at (2,0) {$2$};
-  \node[orange] at (0,5.65) {deux antécédents};
+%! description {En a, la parabole entière : la droite de hauteur 4 la coupe en deux points, d’abscisses moins 2 et 2. En b, seule la moitié droite est tracée : la droite de hauteur 4 la coupe en un point, d’abscisse 2.}
+\newcommand{\cadre}[1]{\draw[->] (#1,0) -- (2.75,0) node[below] {$x$}; \draw[->] (0,-.35) -- (0,5.6) node[left] {$y$};}
+\begin{scope}[x=.85cm,y=.7cm]
+\cadre{-2.6}
+\draw[orange,thick] (-2.5,4) -- (2.55,4);
+\draw[gray,densely dashed] (-2,4) -- (-2,0) (2,4) -- (2,0);
+\draw[blue,very thick] plot[domain=-2.3:2.3,samples=80] (\x,{\x*\x});
+\fill[orange] (-2,4) circle (2.6pt) (2,4) circle (2.6pt);
+\node[below] at (-2,0) {$-2$}; \node[below] at (2,0) {$2$}; \node[above left] at (.05,3.95) {$4$};
+\node[blue,right=2pt] at (2.2,4.95) {$y=x^2$};
+\node at (0,-1.55) {(a)};
 \end{scope}
-\begin{scope}[shift={(5.1,0)},y=.82cm]
-  \draw[->,darkgray] (-.45,0) -- (2.65,0);
-  \draw[->,darkgray] (0,-.15) -- (0,5.2);
-  \draw[blue,very thick] plot[domain=0:2.22,samples=60] (\x,{\x*\x});
-  \draw[orange,thick] (0,4) -- (2,4);
-  \draw[->,orange,thick] (2,3.85) -- (2,.08);
-  \fill[blue] (0,0) circle (3.1pt) (2,4) circle (3.1pt);
-  \fill[orange] (0,4) circle (3.1pt);
-  \node[left=4pt] at (0,4) {$4$};
-  \node[below] at (2,0) {$2$};
-  \node[blue] at (1.05,5.65) {un seul};
+\begin{scope}[xshift=4cm,x=.85cm,y=.7cm]
+\cadre{-.5}
+\draw[orange,thick] (0,4) -- (2.55,4);
+\draw[gray,densely dashed] (2,4) -- (2,0);
+\draw[blue,very thick] plot[domain=0:2.3,samples=60] (\x,{\x*\x});
+\fill[blue] (0,0) circle (2.4pt); \fill[orange] (2,4) circle (2.6pt);
+\node[below] at (2,0) {$2$}; \node[left] at (0,4) {$4$};
+\node[blue,right=2pt] at (2.2,4.95) {$y=x^2$};
+\node at (1.1,-1.55) {(b)};
 \end{scope}

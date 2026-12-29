@@ -424,12 +424,17 @@ pub fn lint(doc: &Value, shared_consignes: Option<&Value>) -> Vec<String> {
 
 /// Sorte d'une figure : `tikz` (dessinée par le moteur), `manim` (scène Python jouée par `manim_engine`)
 /// ou `media` (image). Une autre figure qui donne une référence ou du code est en TikZ, quel que soit
-/// le nom écrit dans `kind`.
+/// le nom écrit dans `kind`. Un média dont le fichier est un `.tikz` ou un `.py` est un dessin, pas une image.
 pub fn figure_kind(f: &Value) -> &str {
     match f["kind"].as_str() {
         Some("tikz") => "tikz",
         Some("manim") => "manim",
-        Some("media") => "media",
+        Some("media") => match f["src"].as_str().map(str::trim) {
+            Some(s) if s.ends_with(".tikz") => "tikz",
+            Some(s) if s.ends_with(".py") => "manim",
+            None | Some("") if f["code"].as_str().is_some_and(|c| !c.trim().is_empty()) => "tikz",
+            _ => "media",
+        },
         _ if ["ref", "code"].iter().any(|k| f[*k].as_str().is_some_and(|s| !s.is_empty())) => "tikz",
         Some(k) => k,
         None => "media",
@@ -446,12 +451,13 @@ fn check_figures(v: &Value, at: &str, msgs: &mut Vec<String>) {
                     None => vec![v],
                 };
                 let vide = |f: &Value, k: &str| f[k].as_str().is_none_or(|s| s.trim().is_empty());
+                let sans_dessin = |f: &Value| ["ref", "code", "src"].iter().all(|k| vide(f, k));
                 for f in items {
                     match figure_kind(f) {
-                        "tikz" if vide(f, "ref") && vide(f, "code") => {
+                        "tikz" if sans_dessin(f) => {
                             msgs.push(format!("{at} : figure TikZ sans référence (ref) ni code."));
                         }
-                        "manim" if vide(f, "ref") && vide(f, "code") => {
+                        "manim" if sans_dessin(f) => {
                             msgs.push(format!("{at} : scène Manim sans référence (ref) ni code."));
                         }
                         "media" if vide(f, "src") => {
@@ -475,6 +481,21 @@ fn check_figures(v: &Value, at: &str, msgs: &mut Vec<String>) {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn a_drawn_file_declared_as_media_is_a_drawing() {
+        let k = |v: Value| figure_kind(&v).to_string();
+        assert_eq!(k(json!({ "kind": "media", "src": "figures/a.tikz" })), "tikz");
+        assert_eq!(k(json!({ "kind": "media", "src": "figures/a.py" })), "manim");
+        assert_eq!(k(json!({ "kind": "media", "code": "\\draw (0,0) -- (1,1);" })), "tikz");
+        assert_eq!(k(json!({ "kind": "media", "src": "figures/a.png", "code": "" })), "media");
+        assert_eq!(k(json!({ "src": "figures/a.gif" })), "media");
+        let mut msgs = Vec::new();
+        check_figures(&json!([{ "t": "figure", "kind": "media", "src": "figures/a.tikz" }]), "A", &mut msgs);
+        assert!(msgs.is_empty(), "{msgs:?}");
+        check_figures(&json!([{ "t": "figure", "kind": "tikz" }]), "A", &mut msgs);
+        assert_eq!(msgs.len(), 1);
+    }
 
     #[test]
     fn scans_named_and_anonymous_blanks_with_nested_braces() {

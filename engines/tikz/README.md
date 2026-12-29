@@ -15,7 +15,16 @@ Des figures TikZ qui bougent, dans le navigateur. Le même code se compile dans 
 
 La plupart des figures nouvelles s'écrivent en **Rasm**, un langage plus court compilé vers ce TikZ (`engines/rust/rasm`, guide : [RASM.md](../../doc/guides/RASM.md)). Le mode d'emploi pour auteurs est [Atelier.md](../../doc/guides/Atelier.md) ; les priorités sont dans la [feuille de route du moteur](../../doc/FEUILLE_DE_ROUTE_MOTEUR.md).
 
-**Nouveautés 3.10.0.**
+**Nouveautés 3.11.0.** Le moteur a été essayé sur 265 codes publiés ; 228 se lisent sans une seule faute, dont 184 sans qu’aucune option soit laissée de côté.
+
+- Macros de TeX : `\def`, `\newcommand` avec option, `\let`, `\csname`, `\ifnum`, `\ifx`, `\pgfmathsetmacro`, listes `{…}[i]`.
+- `pgfkeys`, styles à paramètres, `pic` nommés, `matrix`, couches, `\pgftransform…` et tracés `\pgfpath…`.
+- Repères de l’espace : bibliothèque `3d` et `tdplot`. Circuits de `circuitikz` : `to[R=$R$]`, sources, amplificateurs.
+- Lecture tolérante : l’option `tolerant` ou la ligne `%! tolerant` saute une instruction illisible et dessine le reste. `rend()` renvoie `fautes: [{ ligne, message }]`.
+- Une commande inconnue est nommée, avec la plus proche : « Vouliez-vous écrire \draw ? ».
+- Unités de `siunitx`, raccourcis `\vb`, `\dv`, `\pdv`, `\abs`, `align*` et `gather` dans une étiquette.
+
+**Depuis la 3.10.0.**
 
 - La flèche `->` a la pointe ouverte de TikZ (`to`). `-Stealth`, `-Latex` et les autres pointes nommées ne changent pas.
 - Un document LaTeX entier se colle tel quel : préambule, `\tikzmath`, `\pgfkeys`, plusieurs `tikzpicture`. Il garde les couleurs de `xcolor`.
@@ -478,7 +487,7 @@ Une courbe `plot` ou `\addplot` reçoit des points en plus là où elle tourne e
 
 ## Limites
 
-- Pas de `circuitikz`, de bibliothèque `turtle`, de données lues dans un fichier, ni de TeX de bas niveau (`\expandafter`, `\csname`).
+- De `circuitikz`, les dipôles, les sources, les amplificateurs et les portes logiques courants seulement : ni `muxdemux`, ni bascules à broches. Pas de bibliothèque `turtle`, de données lues dans un fichier, ni de TeX de bas niveau (`\expandafter`, `\csname`).
 - Deux surfaces `\addplot3` qui se croisent se dessinent l'une après l'autre, dans l'ordre du code.
 - Les faces et arêtes cachées sont traitées solide par solide : deux solides qui se croisent, ou un trait qui en traverse un, se dessinent dans l'ordre du code.
 - `coupe` et `garde` demandent un solide convexe ; la sphère accepte `coupe` seulement.
