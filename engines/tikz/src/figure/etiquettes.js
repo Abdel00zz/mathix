@@ -2,6 +2,7 @@ import { compile } from '../expression.js';
 import { protege } from '../protection.js';
 import { cles, coeurPret, lisibilite as mesureLisibilite, place } from '../coeur.js';
 import { borne, lumi } from './outils.js';
+import { lieux } from './objets.js';
 
 /* ---------- étiquettes ---------- */
 /** Les états à montrer : ceux que donne la page (ses étapes), sinon les réglages au départ, à leurs deux bouts. */
@@ -40,10 +41,10 @@ export function scenes(figure, k) {
       try {
         figure.resous();
         R.push(
-          figure.it.rend(figure.code, {
+          figure.it.rend(figure.source, {
             k,
             variables: figure.variables,
-            points: Object.fromEntries(Object.entries(figure.P).map(([n, q]) => [n, q.p])),
+            points: lieux(figure),
             graine: figure.graineFigure,
           })
         );

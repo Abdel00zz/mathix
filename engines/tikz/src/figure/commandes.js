@@ -3,6 +3,7 @@ import { compile } from '../expression.js';
 import { Env } from '../etat.js';
 import { html } from '../texte.js';
 import { h, borne } from './outils.js';
+import { construisVerdict, metsAJourVerdict } from './verdict.js';
 
 /* ---------- commandes ---------- */
 export function construis(figure) {
@@ -139,6 +140,7 @@ export function construis(figure) {
     const l = h('li', '', figure.buts, html(m.t));
     return { ...m, f: compile(m.c), l, ok: false };
   });
+  construisVerdict(figure);
   /* poignées */
   figure.r.mains.innerHTML = '';
   if (figure.o.fixe) {
@@ -159,6 +161,8 @@ export function metsAJour(figure) {
     figure.ensemble(() => {
       for (const f of figure.maj) f();
     });
+  if (figure.D.verifie) { figure.ensemble(() => metsAJourVerdict(figure)); return; }
+  if (figure.tenue) return; // une tuile encore en main n'est pas une réponse
   for (const m of figure.missions)
     if (!m.ok && figure.touchee && m.f(figure.env)) {
       m.ok = true;

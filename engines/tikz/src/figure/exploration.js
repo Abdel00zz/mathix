@@ -37,7 +37,7 @@ export function explore(figure) {
   const milieu = () => { const L = [...doigts.values()]; return [L.reduce((a, q) => a + q[0], 0) / L.length, L.reduce((a, q) => a + q[1], 0) / L.length]; };
   const distance = () => { const [a, b] = [...doigts.values()]; return b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : 0; };
   const bas = e => {
-    if (figure.fige_ || e.button || e.target.closest('.mt-main') || doigts.size > 1) return;
+    if (figure.fige_ || e.button || e.target.closest('.mt-main,.mt-objet') || doigts.size > 1) return;
     doigts.set(e.pointerId, place(e)); ecart = distance();
     try { s.setPointerCapture(e.pointerId); } catch (_) { /* pointeur déjà relâché */ }
   };

@@ -99,7 +99,7 @@ export class Interprete {
     try { const p = programme(source, this.tolerant); reprend(p); if (p.fautes) this.fautes.push(...p.fautes); if (p.planche) this.boucle = 1; this.bloc(p, this.e0, env); } catch (e) { const x = enClair(e); if (!x.ligne) x.ligne = this.ligne; throw x; }
     const s = this.sortie, b = s.cadre || s.b;
     if (b) this.derniereBoite = b;
-    return { svg: ordonne(s.fond.concat(s.g), this.pal.couleur('white')), etiquettes: s.et, defs: s.defs, boite: b, planche: !!this.page, points: this.pts, ignores: [...this.ignores], fautes: this.fautes, stats: { ...this.stats } };
+    return { svg: ordonne(s.fond.concat(s.g), this.pal.couleur('white')), etiquettes: s.et, defs: s.defs, boite: b, planche: !!this.page, points: this.pts, prises: s.prises || [], ignores: [...this.ignores], fautes: this.fautes, stats: { ...this.stats } };
   }
 
   /* ---------- lecture suivie ---------- */
@@ -178,6 +178,12 @@ export class Interprete {
     if (!sansBoite) s.b = unionBoite(s.b, r.b);
     if (r.cadre) s.cadre = r.cadre;
     if (r.cotes) (s.cotes = s.cotes || []).push(...r.cotes);
+    if (r.prises) (s.prises = s.prises || []).push(...r.prises);
+  }
+  /** L'option « touche » ou « tuile » vient d'être posée ici : tout ce que contient la sortie est la zone que l'élève prend. */
+  saisit(f, e) {
+    const q = f.s.prise, s = this.sortie; if (!q || q === e.s.prise || !s.b || f.s.op === 0) return;
+    (s.prises = s.prises || []).unshift({ ...q, g: s.g.slice(), et: s.et.slice(), b: s.b });
   }
   id(cle) { let i = this.ids.get(cle); if (!i) { i = this.ids.size + 1; this.ids.set(cle, i); } const n = (this.compteurs.get(i) || 0) + 1; this.compteurs.set(i, n); return `${this.prefixe}-${i}-${n}`; }
 
@@ -250,8 +256,8 @@ export class Interprete {
             this.sortie.g.push(n);
             this.sortie.defs.push({ t: 'clipPath', id, a: { id }, e: r.g });
             const p = this.sortie; ouverts++;
-            this.sortie = { ...vide(), g: n.e, et: p.et, defs: p.defs, fond: p.fond, parent: p, dessous: p, decoupe: r.b };
-          } else this.verse(this.memorise(c, e, env, () => this.isole(() => this.chemin(c.p, e, env, c.cmd))));
+            this.sortie = { ...vide(), g: n.e, et: p.et, defs: p.defs, fond: p.fond, parent: p, dessous: p, decoupe: r.b, coupe: n.a['clip-path'] };
+          } else this.verse(this.memorise(c, e, env, () => this.isole(() => this.saisit(this.chemin(c.p, e, env, c.cmd).e, e))));
           break;
         case 'pour': this.verse(this.memorise(c, e, env, () => this.isole(() => { this.boucle++; try { this.pour(c, env, w => this.bloc(c.corps, e, w)); } finally { this.boucle--; } }))); break;
         case 'appel': {
@@ -269,7 +275,8 @@ export class Interprete {
         case 'scope': this.verse(this.memorise(c, e, env, () => this.isole(() => {
           const cle = c.oc || (c.oc = {}), w = env.enfant(); let f = c.o ? this.memorise(cle, e, w, () => this.applique(c.o, e, w)) : e;
           if (f.fads) { const q = f.fads; f = { ...f, fads: null }; this.avecFondu(q, w, () => this.bloc(c.corps, f, w)); return; }
-          if (c.calque || f.s.calque) { const r = this.isole(() => this.bloc(c.corps, f, w)); if ((c.calque || f.s.calque) === 'background') { this.sortie.fond.push(...r.fond, ...r.g); this.sortie.et.push(...r.et); this.sortie.defs.push(...r.defs); this.sortie.b = r.b; } else this.verse(r); } else this.bloc(c.corps, f, w);
+          if (c.calque || f.s.calque) { const r = this.isole(() => this.bloc(c.corps, f, w)); if ((c.calque || f.s.calque) === 'background') { this.sortie.fond.push(...r.fond, ...r.g); this.sortie.et.push(...r.et); this.sortie.defs.push(...r.defs); this.sortie.b = r.b; if (r.prises) (this.sortie.prises = this.sortie.prises || []).push(...r.prises); } else this.verse(r); } else this.bloc(c.corps, f, w);
+          this.saisit(f, e);
           if (c.horsCadre) this.sortie.b = null; // pgfinterruptboundingbox : ce dessin n'agrandit pas l'image
         }))); break;
         case 'repere': this.verse(this.memorise(c, e, env, () => this.isole(() => repere(this, c, e, env.enfant())))); break;
@@ -284,7 +291,7 @@ export class Interprete {
         default: throw new ErreurTikz(`Instruction inconnue : ${c.c}`);
       }
     }
-    while (ouverts--) { const s = this.sortie, p = s.parent; p.b = unionBoite(p.b, s.b && s.decoupe ? [Math.max(s.b[0], s.decoupe[0]), Math.max(s.b[1], s.decoupe[1]), Math.min(s.b[2], s.decoupe[2]), Math.min(s.b[3], s.decoupe[3])] : s.b); if (s.cadre) p.cadre = s.cadre; this.sortie = p; }
+    while (ouverts--) { const s = this.sortie, p = s.parent; if (s.prises) (p.prises = p.prises || []).push(...s.prises.map(q => ({ ...q, g: [{ t: 'g', a: { 'clip-path': s.coupe }, e: q.g }] }))); p.b = unionBoite(p.b, s.b && s.decoupe ? [Math.max(s.b[0], s.decoupe[0]), Math.max(s.b[1], s.decoupe[1]), Math.min(s.b[2], s.decoupe[2]), Math.min(s.b[3], s.decoupe[3])] : s.b); if (s.cadre) p.cadre = s.cadre; this.sortie = p; }
     this.sortie = racine; this.profondeur--; return e;
   }
   /** Une image parmi d'autres : mesurée d'abord, puis dessinée à sa place ; les images vont à la ligne au bord de la page. */

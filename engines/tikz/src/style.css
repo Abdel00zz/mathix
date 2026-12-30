@@ -44,3 +44,18 @@
 @media print{.mt-commandes,.mt-barre,.mt-halo{display:none}}
 @media print{.mt-figure{break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}.mt-figure>svg [shape-rendering="crispEdges"]{shape-rendering:geometricPrecision}}
 .mt-etiquettes [data-p]{position:relative}
+/* Les objets que l'élève prend : une copie transparente de leur forme, posée sur le dessin. */
+.mt-objet{outline:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.mt-objets [hidden]{display:none}
+.mt-objets rect.mt-objet,.mt-zone *{pointer-events:all;fill:transparent;stroke:transparent}
+.mt-touche{touch-action:manipulation}.mt-tuile{cursor:grab;touch-action:none}.mt-tuile.mt-tenu{cursor:grabbing}
+.mt-cerne{fill:none;stroke:none;pointer-events:none}.mt-objet:focus-visible .mt-cerne{stroke:var(--mt-a);stroke-width:2}
+@media (hover:hover){.mt-objet:hover .mt-zone *{fill:var(--mt-a);fill-opacity:.07}.mt-zone,.mt-zone *{transition:fill-opacity .15s}}
+.mt-objet.mt-tenu .mt-zone *{fill:var(--mt-a);fill-opacity:.1}.mt-zone .mt-mot{fill:transparent!important}
+.mt-cible{fill:var(--mt-a);fill-opacity:.1;stroke:var(--mt-a);stroke-width:1.6;pointer-events:none}
+.mt-fige .mt-objet,.mt-fige .mt-zone *{pointer-events:none}
+.mt-verifier:not(:disabled){background:var(--mt-a);border-color:var(--mt-a);color:#fff}.mt[data-theme=sombre] .mt-verifier:not(:disabled){color:#10131c}.mt-verifier{min-width:7rem}
+.mt-missions .mt-faux::before,.mt-missions .mt-faux::after{border-color:#c4261c}
+.mt-missions .mt-faux::after{content:"";position:absolute;left:.36rem;top:1rem;width:.55rem;height:0;border:solid #c4261c;border-width:1.6px 0 0}
+.mt-missions .mt-avis{padding:0}.mt-missions .mt-avis::before{content:none}.mt-conseil{margin:.35rem 0 0}.mt-conseil:empty{display:none}
+@media print{.mt-objets,.mt-avis{display:none}}

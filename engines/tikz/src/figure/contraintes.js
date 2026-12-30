@@ -1,5 +1,6 @@
 import { compile } from '../expression.js';
 import { borne } from './outils.js';
+import { placeObjets } from './objets.js';
 
 /* ---------- points contraints ---------- */
 export function repere(figure, s) {
@@ -108,4 +109,5 @@ export function resous(figure) {
     contraint(figure, n, p, true);
     if (c.t !== 'courbe') Q.u = m;
   }
+  placeObjets(figure);
 }

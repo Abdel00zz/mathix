@@ -28,7 +28,7 @@ export function verifie(MT, code, { complet = false, max = Infinity, tolerant = 
     }
   };
 
-  const V = { t: 0 }, pts = {}, calc = {}, actif = new Set();
+  const V = { t: 0 }, pts = {}, calc = {}, actif = new Set(), pris = new Set(); // pris : les objets que l'élève peut toucher
   const lire = (n) => {
     if (n in V) return V[n];
     if (!calc[n]) return undefined;
@@ -54,7 +54,8 @@ export function verifie(MT, code, { complet = false, max = Infinity, tolerant = 
       const v = { ...V };
       for (const n in calc) v[n] = lire(n);
       if (D.camera) MT.objectif(D.camera)(env);
-      const s = it.rend(code, { k: 50, variables: v, points: pts });
+      const s = it.rend(MT.complete ? MT.complete(code, D) : code, { k: 50, variables: v, points: pts });
+      for (const q of s.prises || []) { MT.declaration(D, q); pris.add(q.n); }
       R.charge.traits = Math.max(R.charge.traits, tracesVisibles(s.svg));
       R.charge.etiquettes = Math.max(R.charge.etiquettes, s.etiquettes.filter((e) => (e.op ?? 1) > 0.25).length);
       if (/NaN|Infinity/.test(JSON.stringify(s.svg))) defaut(etat, 'Une coordonnée n’est pas un nombre.');
@@ -83,6 +84,17 @@ export function verifie(MT, code, { complet = false, max = Infinity, tolerant = 
     if (D.rotation) { V[D.rotation.az] = 30; if (D.rotation.el) V[D.rotation.el] = 20; }
     for (const c of [...D.bascules, ...D.choix, ...D.curseurs]) V[c.n] = ev(c.v);
     for (const p of D.points) place(p.n, [ev(p.x), ev(p.y)]);
+    for (const c of D.touches || []) {
+      V[c.n] = c.fois ? MT.tableau(c.v.length > 1 ? c.v.map(ev) : Array(c.fois).fill(ev(c.v[0]))) : ev(c.v[0]);
+      if (c.fois) calc[`${c.n}n`] = () => V[c.n].split(/[{},]/).filter((x) => +x).length;
+    }
+    for (const t of D.tuiles || []) { V[t.n] = 0; place(t.n, [ev(t.x), ev(t.y)]); }
+    (D.cases || []).forEach((c, i) => {
+      const j = () => D.tuiles.findIndex((t) => V[t.n] === i + 1);
+      pts[c.n] = [ev(c.x), ev(c.y)];
+      calc[c.n] = () => (j() < 0 ? 0 : ev(D.tuiles[j()].vaut));
+      calc[`${c.n}n`] = () => j() + 1;
+    });
     for (const [n, s] of D.etat) V[n] = ev(s);
     return true;
   });
@@ -91,6 +103,12 @@ export function verifie(MT, code, { complet = false, max = Infinity, tolerant = 
   for (const m of D.missions) ecrit(m.t, 'mission');
   for (const c of [...D.curseurs, ...D.bascules]) ecrit(c.nom || '', 'réglage');
   for (const c of D.choix) for (const n of c.noms) ecrit(n, 'réglage');
+  for (const c of [...(D.cases || []), ...(D.tuiles || [])]) ecrit(c.texte || '', 'tuile');
+  if (D.verifie) {
+    ecrit(D.verifie.nom, 'bouton');
+    for (const c of D.conseils) ecrit(c.t, 'conseil');
+    garde('verifie', () => { for (const c of [D.verifie.si, ...D.missions.map((m) => m.c), ...D.conseils.map((c) => c.si)]) if (c) ev(c); });
+  }
   essai('départ');
   // Chaque étape, et le milieu du mouvement qui y mène ; les réglages s'essaient ensuite sur la figure achevée.
   R.C.etape.forEach((e, i) => {
@@ -105,6 +123,7 @@ export function verifie(MT, code, { complet = false, max = Infinity, tolerant = 
       if (q === 1 || e.t.includes('\\num')) garde(etat, () => ecrit(chiffreEtape(e.t, it, env), etat));
     }
   });
+  if (!R.erreurs.length && !it.tolerant) for (const c of D.touches || []) if (!pris.has(c.n)) defaut('départ', `Rien à toucher pour « ${c.n} » : ajoutez touche=${c.n} à un objet du dessin.`, code.split('\n').findIndex((l) => new RegExp(`^\\s*%!\\s*touche\\s+\\\\?${c.n}\\b`).test(l)) + 1);
   if (!complet || R.erreurs.length) return R;
 
   const reglages = garde('réglages', () => [
@@ -129,6 +148,17 @@ export function verifie(MT, code, { complet = false, max = Infinity, tolerant = 
     }
     V[r.n] = r0;
   }
+  // Les objets touchés un à un, puis tous ; les tuiles posées une à une, puis toutes.
+  for (const c of D.touches || []) {
+    const r0 = V[c.n], etats = Array.from({ length: c.sur }, (_, i) => i);
+    const L = !c.fois ? [...new Set([...etats, ...c.noms.map((_, i) => i + 1)])]
+      : etats.flatMap((e) => [MT.tableau(Array(c.fois).fill(e)), ...Array.from({ length: c.fois }, (_, i) => MT.tableau(Array.from({ length: c.fois }, (_, j) => (j === i ? e : 0))))]);
+    for (const x of L) { V[c.n] = x; essai(`${c.n} = ${x}`); }
+    V[c.n] = r0;
+  }
+  const poser = (t, k) => { V[t.n] = k; place(t.n, k ? pts[D.cases[k - 1].n] : [ev(t.x), ev(t.y)]); };
+  for (const t of D.tuiles || []) for (let k = 1; k <= D.cases.length; k++) { poser(t, k); essai(`${t.n} dans la case ${k}`); poser(t, 0); }
+  if (D.tuiles?.length) { D.tuiles.forEach((t, i) => poser(t, i < D.cases.length ? i + 1 : 0)); essai('toutes les cases remplies'); D.tuiles.forEach((t) => poser(t, 0)); }
   for (const p of D.points) {
     if (p.c && p.c.t !== 'cercle') continue; // lié à une ligne : sa place dépend du dessin
     const p0 = pts[p.n], b = p.dans?.length === 4 ? p.dans.map(ev) : null;

@@ -110,7 +110,7 @@ export function orbite(figure, R) {
   if (R.el && figure.V[R.el] === undefined) figure.V[R.el] = 20;
   let d = null;
   const bas = (e) => {
-    if (figure.fige_ || d || e.button || e.target.closest('.mt-main')) return;
+    if (figure.fige_ || d || e.button || e.target.closest('.mt-main,.mt-objet')) return;
     d = { id: e.pointerId, x: e.clientX, y: e.clientY };
     s.setPointerCapture(e.pointerId);
   };

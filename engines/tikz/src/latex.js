@@ -96,7 +96,11 @@ export function versLatex(code, valeurs = {}, points = {}, o = {}) {
   const cols = ['blue', 'red', 'green', 'orange', 'violet', 'teal', 'gray', 'brown', 'purple', 'cyan', 'magenta', 'yellow'].filter(n => new RegExp(`\\b${n}\\b`).test(tout)).map(n => `\\definecolor{${n}}{HTML}{${hex(n)}}`);
   const dejaDefini = n => new RegExp(`\\\\(?:def|pgfmathsetmacro)\\s*\\{?\\\\${n}\\b`).test(c);
   const D = Object.entries(valeurs).filter(([n, v]) => typeof v === 'number' && isFinite(v) && new RegExp(`\\\\${n}(?![A-Za-z])`).test(c)).map(([n, v]) => { const s = String(+v.toFixed(5)); if (dejaDefini(n)) c = c.replace(new RegExp(`\\\\(?:def|pgfmathsetmacro)\\s*\\{?\\\\${n}\\}?\\s*\\{[^{}]*\\}\\s*`), ''); return `\\def\\${n}{${s}}`; });
-  const P = Object.entries(points).map(([n, p]) => `\\coordinate (${n}) at (${+p[0].toFixed(4)}@u,${+(p[1] * (ey || 1)).toFixed(4)}@u);`);
+  // Les états d'un « touche … fois » : un tableau de pgfmath, lu par \p[0], \p[1]…
+  for (const [n, v] of Object.entries(valeurs)) if (/^\{[-\d.,]*\}$/.test(v) && new RegExp(`\\\\${n}(?![A-Za-z])`).test(c)) D.push(`\\def\\${n}{${v.includes(',') ? `{${v.slice(1, -1)}}` : v}}`);
+  // Tuiles et cases : des points nommés, sans la pastille d'un point mobile.
+  const nommes = Object.fromEntries(Object.entries(o.lieux || {}).filter(([n]) => !(n in points) && new RegExp(`\\(\\s*${n}\\s*[).]`).test(c)));
+  const P = Object.entries({ ...points, ...nommes }).map(([n, p]) => `\\coordinate (${n}) at (${+p[0].toFixed(4)}@u,${+(p[1] * (ey || 1)).toFixed(4)}@u);`);
   const T = (o.traces || []).flatMap(t => {
     const lignes = [], pas = 2 * Math.max(1, Math.ceil(t.p.length / 500));
     const segment = [];
@@ -119,7 +123,7 @@ export function versLatex(code, valeurs = {}, points = {}, o = {}) {
   });
   const u = /(?:^|,)\s*[xy]\s*=/.test(opts) ? 'cm' : '', mains = Object.keys(points).map(n => `\\fill[blue] (${n}) circle[radius=${rayon(2)}pt];`), cadre = v ? [`\\clip (${v[0]}${u},${v[2]}${u}) rectangle (${v[1]}${u},${v[3]}${u});`] : [], tete = ['\\mathcode`\\.="013B % virgule décimale', ...cadre, ...D, ...P.map(q => q.replace(/@u/g, u)), ...T];
   const corps = seul ? (o.document && xy ? `$${nuCd}$` : nuCd) : `${cols.length ? cols.join('\n') + '\n' : ''}\\begin{tikzpicture}[>=Stealth,help lines/.style={gray!45,very thin},/pgf/number format/use comma${opts}]\n${tete.map(x => '  ' + x).join('\n')}\n${c.split('\n').map(x => '  ' + x).join('\n')}\n${mains.map(x => '  ' + x + '\n').join('')}\\end{tikzpicture}`;
-  const gestes = ['trace', 'ecris', 'pousse', 'monte', 'pulse', 'cerne', 'vient', 'passe', 'flash', 'souligne', 'secoue', 'devient', 'suit', 'deforme', 'zoom'].filter(n => new RegExp(`[[,]\\s*${n}\\s*=`).test(c)).map(n => `${n}/.style={${!/^(?:trace|ecris|pousse|monte)$/.test(n) || (n === 'trace' && /trace\s*=\s*\{?[^,\]{}]*:/.test(c)) ? '' : 'opacity={min(1,#1)}'}}`);
+  const gestes = ['trace', 'ecris', 'pousse', 'monte', 'pulse', 'cerne', 'vient', 'passe', 'flash', 'souligne', 'secoue', 'devient', 'suit', 'deforme', 'zoom', 'touche', 'tuile'].filter(n => new RegExp(`[[,]\\s*${n}\\s*=`).test(c)).map(n => `${n}/.style={${!/^(?:trace|ecris|pousse|monte)$/.test(n) || (n === 'trace' && /trace\s*=\s*\{?[^,\]{}]*:/.test(c)) ? '' : 'opacity={min(1,#1)}'}}`);
   // TikZ charge xcolor dès son initialisation. Transmettre l'option avant le premier paquet.
   const encres = ENCRE_DVIPS.test((opts + '\n' + tout).replace(/(^|[^\\])%[^\n]*/g, '$1')) ? '\\PassOptionsToPackage{dvipsnames}{xcolor}\n' : '';
   const pre = encres + `\\usepackage{amsmath,amssymb}\n\\usepackage{tikz}\n\\usetikzlibrary{${L.join(',')}}${axe ? `\n\\usepackage{pgfplots}\n\\pgfplotsset{compat=1.18${/fill between/.test(c) ? '}\n\\usepgfplotslibrary{fillbetween' : ''}${/polaraxis/.test(c) ? '}\n\\usepgfplotslibrary{polar' : ''}${/groupplot/.test(c) ? '}\n\\usepgfplotslibrary{groupplots' : ''}}` : ''}${fct ? '\n\\usepackage{tkz-fct}' : ''}${/tdplot/.test(c) ? '\n\\usepackage{tikz-3dplot}' : ''}${/\\(?:ifthenelse|whiledo)/.test(c) ? '\n\\usepackage{ifthen}' : ''}${tab ? '\n\\usepackage{tkz-tab}' : ''}${euc ? '\n\\usepackage{tkz-euclide}' : ''}${xy ? '\n\\usepackage[all]{xy}' : ''}${PAQUETS.filter(([, re]) => re.test(c)).map(([n]) => `\n\\usepackage{${n}}`).join('')}${gestes.length ? `\n\\tikzset{${gestes.join(',')}}` : ''}`;

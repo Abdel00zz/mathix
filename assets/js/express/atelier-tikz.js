@@ -258,7 +258,7 @@ export async function ouvreAtelier(o) {
     const lourd = alleger(R, R.code)[0], barrees = F?.lisibilite?.()?.barrees;
     const conseil = barrees ? `${nb(barrees, 'étiquette')} encore sur un trait` : lourd;
     if (conseil) return dis(`Figure correcte · conseil : ${conseil}`);
-    const n = D.reglages.length + D.points.length + (D.rotation ? 1 : 0);
+    const n = D.reglages.length + D.points.length + D.touches.length + D.tuiles.length + (D.rotation ? 1 : 0);
     return dis(`${TYPES[R.type].nom} · ${[R.C.etape?.length && nb(R.C.etape.length, 'étape'), n && nb(n, 'réglage')].filter(Boolean).join(', ') || TYPES[R.type].dit}${R.C.trou.length ? ` · ${nb(R.C.trou.length, 'trou')} de la fiche` : ''}`);
   }
 
@@ -333,7 +333,7 @@ export async function ouvreAtelier(o) {
     const vieux = boite?._fig?.figure, garde = {};
     if (vieux?.D && boite.classList.contains('manipulee')) {
       const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-      for (const k of ['curseurs', 'choix', 'bascules']) for (const c of R.D[k]) if (vieux.D[k].some((x) => pareil(x, c))) garde[c.n] = vieux.variables[c.n];
+      for (const k of ['curseurs', 'choix', 'bascules', 'touches', 'tuiles']) for (const c of R.D[k]) if (vieux.D[k].some((x) => pareil(x, c))) garde[c.n] = vieux.variables[c.n];
       for (const p of R.D.points) if (vieux.D.points.some((x) => pareil(x, p))) garde[p.n] = vieux.points[p.n];
     }
     boite?._fig?.destroy();

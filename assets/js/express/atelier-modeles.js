@@ -506,6 +506,24 @@ export const BLOCS = [
 %! exact A = integre(f(x), x, 0, 1)`],
   ['Glisser pour régler le curseur', R`%! curseur c = 2 [0:5:0.5] {$c$}
 % suivre c = x`],
+  ['Objet à toucher', R`%! touche a = 0 {Disque}
+\ifnum\a=1 \def\teinte{blue!45}\else\def\teinte{white}\fi
+\filldraw[touche=a,fill=\teinte,draw=black!75,thick] (0,0) circle (.6);`, 'dessin', 'Gestes de l’élève'],
+  ['Plusieurs objets à toucher', R`%! touche p = 0 fois 4 {Case}
+\foreach \i in {0,...,3} { \pgfmathsetmacro{\q}{50*\p[\i]}
+  \filldraw[touche={p:\i},fill=blue!\q!white,draw=black!75,thick] (\i,0) rectangle ++(1,1); }`, 'dessin', 'Gestes de l’élève'],
+  ['Tuiles à poser', R`%! case K = (0,0) 1.2x.9 {premier terme}
+%! case L = (2,0) {second terme}
+%! tuile A = (-.4,1.8) {$x^2$}
+%! tuile B = (1,1.8) {$4$}
+%! tuile C = (2.4,1.8) {$4x$}
+\node at (1,0) {$+$};`, 'dessin', 'Gestes de l’élève'],
+  ['Bouton Vérifier', R`%! touche m = 0 {réponse 7, réponse 8}
+%! verifie {Vérifier} si \m>0
+%! mission {C’est la bonne réponse.} : \m==2
+%! conseil {Comptez encore une fois.}
+\foreach \k/\t in {1/7,2/8} { \ifnum\m=\k \def\teinte{blue!30}\else\def\teinte{white}\fi
+  \filldraw[touche={m:\k},fill=\teinte,draw=blue!75!black,thick] ({1.6*\k},0) rectangle ++(1.2,.9) node[midway,black] {$\t$}; }`, 'dessin', 'Gestes de l’élève'],
   ['Phrase au survol d’un point', R`% guide M : Déplacez $M$.`],
   ['Lié à un trou de la fiche', R`% trou f : réponse exacte du trou
 %! affiche {$x=2$ \\ visible une fois le trou trouvé} si \f`],
@@ -597,6 +615,17 @@ export const AIDE = [
     [R`… sur courbe {sin(deg(\x))} dans 0:6`, 'Glisse sur une courbe.'],
     [R`% guide A : Déplacez $A$.`, 'Phrase montrée quand on vise le point.'],
     [R`% aimant A : \p \q si \n`, R`Le point saute en (\p,\q) quand \n est vrai.`]]],
+  ['Toucher, poser, vérifier', [
+    [R`%! touche a = 0 {Voyant}`, R`Un objet à toucher : \a passe de 0 à 1, puis revient. « sur 3 » : trois états, de 0 à 2.`],
+    [R`\fill[touche=a] (0,0) circle (.4);`, 'L’objet dessiné qui répond au doigt : un tracé, un nœud ou tout un scope.'],
+    [R`%! touche p = 0 fois 8 {Part}`, R`Huit objets, numérotés de 0 à 7. \p[3] est l’état du quatrième, \pn compte les objets allumés.`],
+    [R`\fill[touche={p:\i}] …`, 'Dans une boucle, l’objet numéro i.'],
+    [R`%! touche m = 0 {carte A, carte B}`, R`Un seul choix : touche={m:2} met \m à 2.`],
+    [R`%! case K = (0,0) 1.2x.9 {nom}`, R`Une case vide. \K : la valeur de la tuile posée ; \Kn : son rang, 0 si la case est vide.`],
+    [R`%! tuile A = (0,2) {$4x$} vaut 4`, R`Une tuile et sa place en réserve. \A : le rang de sa case, 0 en réserve.`],
+    [R`\node[tuile=A,draw] at (A) {…};`, 'Votre propre dessin de la tuile, à la place du dessin prévu.'],
+    [R`%! verifie {Vérifier} si \pn>0`, 'Les objectifs se jugent au bouton. La condition dit quand la réponse est complète.'],
+    [R`%! conseil {Comptez les parts.} si \pn>4`, 'Montré après une réponse fausse : le premier conseil dont la condition est vraie.']]],
   ['Lectures et textes', [
     [R`%! calcule d = sqrt((\Ax)^2+(\Ay)^2)`, 'Valeur calculée, toujours à jour.'],
     [R`%! affiche {$d=\num{\d}$ \\ note} si \d>1`, 'Une case sous la figure, condition facultative.'],

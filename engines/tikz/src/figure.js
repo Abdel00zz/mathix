@@ -3,6 +3,8 @@ import { h, lumi, calme } from './figure/outils.js';
 import { observe } from './figure/observation.js';
 import { poseMains } from './figure/gestes.js';
 import { construis, majBarre, metsAJour } from './figure/commandes.js';
+import { auDessus, fixeRang, lieux, oublieObjets, poseObjets, posee, prepareObjets, touche } from './figure/objets.js';
+import { rouvre, verifie } from './figure/verdict.js';
 import { echantillonne, ajoutePoint, dessineTraces } from './figure/traces.js';
 import { taille } from './figure/dimensions.js';
 import { clarteFond, lesEtats, scenes, arrange, pose, finition, lisibilite } from './figure/etiquettes.js';
@@ -21,6 +23,7 @@ import { objectif } from './camera.js';
 import { Simulation } from './simulation.js';
 import { deploie } from './exact.js';
 import { versLatex, equivalents } from './latex.js';
+import { complete } from './tuiles.js';
 
 let compteur = 0;
 export class Figure {
@@ -35,7 +38,7 @@ export class Figure {
     this.it = new Interprete({ palette: palette('clair'), mesure: this.r.mesure, police: this.o.police, prefixe: this.prefixe });
     this.env = { lire: n => this.lire(n), fonction: () => undefined, alea: () => this.alea(), radians: false };
     this.visible = true; this.enMarche = false; this.temps = { rendu: 0, images: 0, fps: 0, support: 'svg' }; this.pile = 0;
-    for (const t of ['change', 'mission', 'fin', 'erreur', 'rendu']) { const f = o['on' + t[0].toUpperCase() + t.slice(1)]; if (f) this.sur(t, f); }
+    for (const t of ['change', 'mission', 'verdict', 'fin', 'erreur', 'rendu']) { const f = o['on' + t[0].toUpperCase() + t.slice(1)]; if (f) this.sur(t, f); }
     this.lisTheme();
     this.remplace(this.o.code || '');
     observe(this);
@@ -54,13 +57,14 @@ export class Figure {
       this.decalages = new Map(); this.instantPose = null;
       this.objectif = this.D.camera ? objectif(this.D.camera) : null;
       this.cadrage = null;
-      this.V = Object.create(null); this.P = {}; bords(this); this.calc = Object.create(null); this.actif = new Set();
+      this.source = complete(code, this.D); oublieObjets(this); this.V = Object.create(null); this.P = {}; this.T = {}; bords(this); this.calc = Object.create(null); this.actif = new Set();
       this.semence = this.D.graine >>> 0; this.graineFigure = this.D.graine;
       for (const n in this.o.variables || {}) this.V[n] = this.o.variables[n];
       for (const [n, s] of this.D.calculs) this.calc[n] = compile(s);
       for (const c of [...this.D.bascules, ...this.D.choix, ...this.D.curseurs]) { this.V[c.n] = compile(c.v)(this.env); this.defaut = this.defaut || {}; if (!premier && typeof avant.V[c.n] === 'number' && this.dernieres && this.dernieres.includes(c.n)) this.V[c.n] = avant.V[c.n]; }
       this.dernieres = [...this.D.bascules, ...this.D.choix, ...this.D.curseurs].map(c => c.n);
       for (const p of this.D.points) { this.P[p.n] = { d: p, p: [0, 0] }; const v = !premier && avant.P[p.n] ? avant.P[p.n].p : [compile(p.x)(this.env), compile(p.y)(this.env)]; this.contraint(p.n, v, true); }
+      prepareObjets(this, premier ? null : avant.V);
       this.sim = this.D.simulation ? new Simulation(this.D, this.V, this.env) : null;
       if (this.sim) { this.sim.init(); this.sim.surDiscret = () => this.echantillonne(true); }
       this.traces = this.D.traces.map(t => ({ ...t, fx: t.x && compile(t.x), fy: t.y && compile(t.y), fs: t.si && compile(t.si), p: [], dessine: 0 }));
@@ -95,7 +99,7 @@ export class Figure {
   get variables() { return this.ensemble(() => { const r = { ...this.V }; for (const n in this.calc) r[n] = this.lire(n); return r; }); }
   get points() { const r = {}; for (const n in this.P) r[n] = this.P[n].p.slice(); return r; }
   /** Fixe des variables ou des points : fig.regle({ a: 2, M: [1, 3] }). */
-  regle(v) { for (const n in v) { if (Array.isArray(v[n])) { if (this.P[n]) this.contraint(n, v[n]); } else this.V[n] = v[n]; } this.manipule(); this.emet('change', this.variables); return this; }
+  regle(v) { for (const n in v) { if (Array.isArray(v[n])) { if (this.P[n]) this.contraint(n, v[n]); } else if (this.T[n]) fixeRang(this, n, v[n]); else this.V[n] = v[n]; } this.manipule(); this.emet('change', this.variables); return this; }
 
   anime(v, ms) { return anime(this, v, ms); }
   lance(c, cadrer) { return lance(this, c, cadrer); }
@@ -135,11 +139,10 @@ export class Figure {
     try {
       this.resous();
       this.projette(); bords(this);
-      const pts = {}; for (const n in this.P) pts[n] = this.P[n].p;
-      this.scene = this.finition(this.it.rend(this.code, { k: this.k, variables: this.variables, points: pts, graine: this.graineFigure }), t0);
+      this.scene = this.finition(auDessus(this, this.it.rend(this.source, { k: this.k, variables: this.variables, points: lieux(this), graine: this.graineFigure })), t0);
       this.instantPose = t0;
       this.r.affiche(this.scene);
-      this.poseMains(); dessineTraces(this); this.metsAJour();
+      this.poseMains(); poseObjets(this); dessineTraces(this); this.metsAJour();
       if (!this.message.hidden) this.message.hidden = true;
     } catch (e) { this.erreur(e); return; }
     const d = performance.now() - t0; this.temps.rendu = this.temps.images ? this.temps.rendu * 0.9 + d * 0.1 : d; this.temps.images++;
@@ -198,12 +201,20 @@ export class Figure {
   recommence() { if (!this.sim) return this; this.remet(); this.marque(); this.emet('change', this.variables); return this; }
 
   /** Bloque (true) ou rend (false) les manipulations. */
-  fige(b = true) { this.fige_ = b; if (b) this.pause(); this.racine.classList.toggle('mt-fige', b); this.racine.querySelectorAll('input,button').forEach(i => { i.disabled = b; }); return this; }
+  fige(b = true) { this.fige_ = b; if (b) this.pause(); this.racine.classList.toggle('mt-fige', b); this.racine.querySelectorAll('input,button').forEach(i => { i.disabled = b; }); if (!b && this.bVerifier) this.metsAJour(); return this; }
+
+  /* ---------- gestes de l'élève ---------- */
+  /** Comme si l'élève touchait l'objet n ; i : le numéro d'un « touche … fois », ou la valeur d'un choix. */
+  touche(n, i) { return touche(this, n, i); }
+  /** Pose la tuile n dans la case k (1 pour la première) ; 0 la rend à la réserve. */
+  posee(n, k) { return posee(this, n, k); }
+  /** Juge la réponse affichée d'une figure « %! verifie » : { juste, essais, missions }. */
+  verifie() { return verifie(this); }
 
   sur(t, f) { if (!this.ecouteurs.has(t)) this.ecouteurs.set(t, new Set()); this.ecouteurs.get(t).add(f); return () => this.ecouteurs.get(t).delete(f); }
-  emet(t, x) { if (t === 'change') this.touchee = true; const l = this.ecouteurs.get(t); if (l) for (const f of l) f(x, this); }
+  emet(t, x) { if (t === 'change') { this.touchee = true; if (this.D?.verifie) rouvre(this); } const l = this.ecouteurs.get(t); if (l) for (const f of l) f(x, this); }
   /** Code LaTeX de la figure dans son état actuel. { document: true } pour un fichier complet. */
-  latex(o = {}) { return versLatex(this.code, this.variables, this.points, { vue: this.o.vue || (this.D && this.D.vue), ey: this.D?.ey, ...o, traces: this.traces, equivalents: equivalents(this.code) }); }
+  latex(o = {}) { return versLatex(this.source || this.code, this.variables, this.points, { lieux: lieux(this), vue: this.o.vue || (this.D && this.D.vue), ey: this.D?.ey, ...o, traces: this.traces, equivalents: equivalents(this.source || this.code) }); }
   detruit() { this.mort = true; clearTimeout(this.finGeste); annule(this); cancelAnimationFrame(this.at); this.geste = false; this.finOrbite?.(); this.finExplore?.(); this.arrete(); this.pause(true); for (const o of this.O || []) o.disconnect(); clearTimeout(this.tth); this.r.gpu?.detruit(); this.racine.remove(); }
 }
 export const creerFigure = (hote, o) => new Figure(hote, o);

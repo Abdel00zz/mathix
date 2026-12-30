@@ -18,6 +18,8 @@ export function denombre(n: number, k: number, options?: {
   mode?: 'remise' | 'successif' | 'simultane'; premier?: number; somme?: number; seuil?: number; compte?: number;
 }): { readonly cardinal: number; readonly issues: readonly (readonly number[])[] };
 export interface Mission { texte: string; reste: number }
+/** Réponse à « Vérifier » : chaque objectif de la figure, atteint ou non. */
+export interface Verdict { juste: boolean; essais: number; missions: { texte: string; ok: boolean }[] }
 export interface Camera { x: number; y: number; zoom: number; azimut?: number; elevation?: number }
 /** Trajet interpolé sur un temps linéaire normalisé entre 0 et 1. */
 export function parcoursCamera(depart: Camera, plans: Partial<Camera>[], duree?: number): (u: number) => Camera;
@@ -51,6 +53,7 @@ export interface Options {
   etiquettes?: 'fixes';
   onChange?: (variables: Record<string, number>, figure: Figure) => void;
   onMission?: (m: Mission, figure: Figure) => void;
+  onVerdict?: (v: Verdict, figure: Figure) => void;
   onFin?: (variables: Record<string, number>, figure: Figure) => void;
   onErreur?: (e: Error, figure: Figure) => void;
   onRendu?: (scene: unknown, figure: Figure) => void;
@@ -70,6 +73,12 @@ export class Figure {
   readonly temps: { rendu: number; images: number; fps: number; support: 'svg' | 'webgl2' };
   remplace(code: string): this;
   regle(valeurs: Valeurs): this;
+  /** Comme si l'élève touchait l'objet n ; i : son numéro dans un « touche … fois », ou la valeur d'un choix. */
+  touche(n: string, i?: number): boolean;
+  /** Pose la tuile n dans la case k (1 pour la première) ; 0 la rend à la réserve. */
+  posee(n: string, k: number): boolean;
+  /** Juge la réponse affichée d'une figure « %! verifie » ; null pour une autre figure. */
+  verifie(): Verdict | null;
   /** Valeurs, ou suite de temps : « u=1, v=1 ~cascade | k=2 ~rebond 0.8s ». */
   anime(valeurs: Valeurs | string | Temps[], ms?: number): Promise<this>;
   suspend(): this; reprend(): boolean; arrete(): this;
@@ -80,7 +89,7 @@ export class Figure {
   theme(t?: Theme): this;
   peint(f: (ctx: CanvasRenderingContext2D, p: Peinture) => void): this;
   latex(o?: { document?: boolean }): string;
-  sur(type: 'change' | 'mission' | 'fin' | 'erreur' | 'rendu', f: (x: any, figure: Figure) => void): () => void;
+  sur(type: 'change' | 'mission' | 'verdict' | 'fin' | 'erreur' | 'rendu', f: (x: any, figure: Figure) => void): () => void;
   /** Toutes étapes comprises ; null tant que le cœur Rust n'est pas chargé. */
   lisibilite(): Lisibilite | null;
   detruit(): void;

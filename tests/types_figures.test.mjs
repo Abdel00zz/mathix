@@ -34,6 +34,19 @@ test('le type se déduit de ce que fait la figure, en TikZ comme en Manim', () =
   }
 });
 
+test('un objet à toucher ou une tuile rendent la figure dynamique, et leur contrôle nomme la ligne fautive', () => {
+  const touche = '%! touche a = 0 {Voyant}\n\\fill[touche=a] (0,0) circle (.4);', tuile = '%! case K = (0,0)\n%! tuile A = (0,2) {$x$}\n%! verifie\n%! mission {Oui.} : \\Kn==1';
+  for (const code of [touche, tuile]) {
+    const r = verifie(MT, code, { complet: true });
+    assert.deepEqual([r.type, r.erreurs, r.ignores], ['dynamique', [], []], code);
+  }
+  assert.ok(verifie(MT, tuile, { complet: true }).essais >= 3);
+  const oubli = verifie(MT, '%! vue 0:1 0:1\n%! touche a = 0 {Voyant}\n\\fill (0,0) circle (.4);').erreurs[0], inconnu = verifie(MT, '%! vue 0:1 0:1\n\\fill[touche=b] (0,0) circle (.4);').erreurs[0];
+  assert.deepEqual([oubli.ligne, inconnu.ligne], [2, 2]);
+  assert.match(oubli.message, /touche=a/);
+  assert.match(inconnu.message, /%! touche b/);
+});
+
 test('le type écrit en tête est contrôlé, avec sa ligne', () => {
   for (const vrai of Object.keys(TYPES)) for (const ecrit of Object.keys(TYPES)) {
     const r = verifie(MT, `% note\n%! type ${ecrit}\n${TIKZ[vrai]}`), film = scene(`#! type ${ecrit}\n${MANIM[vrai]}`);

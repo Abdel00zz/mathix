@@ -1,3 +1,4 @@
+import { lieux } from './objets.js';
 /* ---------- taille ---------- */
 export function taille(figure, force) {
   const L = figure.racine.clientWidth;
@@ -48,13 +49,11 @@ function ajuste(figure, L, Hm) {
   let k = figure.o.police * 2.845 * (figure.o.echelle || 1);
   const m = 6;
   const mes = (k0) => {
-    const pts = {};
-    for (const n in figure.P) pts[n] = figure.P[n].p;
     figure.resous();
-    return figure.it.rend(figure.code, {
+    return figure.it.rend(figure.source, {
       k: k0,
       variables: figure.variables,
-      points: pts,
+      points: lieux(figure),
       graine: figure.graineFigure,
     });
   };
@@ -117,9 +116,7 @@ export function prevoit(figure, k) {
   if (figure.scene) return;
   figure.r.prevoit(() => {
     figure.resous();
-    const pts = {};
-    for (const n in figure.P) pts[n] = figure.P[n].p;
-    figure.it.rend(figure.code, { k, variables: figure.variables, points: pts, graine: figure.graineFigure });
+    figure.it.rend(figure.source, { k, variables: figure.variables, points: lieux(figure), graine: figure.graineFigure });
   });
   figure.it.oublie();
 }

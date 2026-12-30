@@ -110,7 +110,7 @@ Dans le Studio, ouvrez la fiche, puis l'atelier de la figure. Trois colonnes :
 Chaque vignette porte son type sous son titre. La liste **Tous les types** ne garde que les figures, les animations ou les figures
 dynamiques. L'Atelier trouve le type tout seul :
 
-- un curseur, un point à déplacer, un choix ou un bouton : `dynamique` ;
+- un curseur, un point à déplacer, un choix, un bouton, un objet à toucher ou une tuile : `dynamique` ;
 - des étapes ou un mouvement : `animation` ;
 - rien de tout cela : `figure`.
 
@@ -473,6 +473,55 @@ Les lignes `%!` commandent la figure. LaTeX les ignore : le code reste compilabl
 | `%! vue 0:10 0:100 cadre 3:2` | chaque axe prend sa propre échelle, et la figure remplit un cadre 3:2 |
 | `%! explore` | l'élève agrandit et déplace la vue ; à garder pour l'exploration libre, pas pour une fiche |
 | `%! type dynamique` | le type voulu : `figure`, `animation` ou `dynamique` |
+
+### Faire toucher, poser et vérifier
+
+Ces trois gestes font répondre l'élève dans le dessin. Ils ne vont ni dans une fiche express ni dans un quiz, où aucune
+figure ne se règle. Les blocs **Gestes de l'élève** de l'Atelier donnent un départ.
+
+L'élève touche des parts, puis demande la correction :
+
+```tikz
+%! vue -2.3:2.3 -2.3:2.3
+%! description {Un disque découpé en huit parts à colorier}
+%! touche p = 0 fois 8 {Part}
+%! verifie {Vérifier} si \pn>0
+%! mission {La moitié du disque est coloriée.} : \pn==4
+%! conseil {Le disque a $8$ parts égales. Combien en faut-il pour la moitié ?}
+\foreach \i in {0,...,7} {
+  \pgfmathsetmacro{\q}{70*\p[\i]}
+  \filldraw[touche={p:\i},fill=blue!\q!white,draw=black!75,thick] (0,0) -- ({45*\i}:2) arc ({45*\i}:{45*\i+45}:2) -- cycle;
+}
+```
+
+Il glisse des tuiles dans des cases :
+
+```tikz
+%! vue -1.5:5.9 -.8:2.5
+%! description {Une somme à compléter avec des tuiles}
+%! case K = (0,0) 1.4x1 {premier terme}
+%! case L = (2.2,0) {second terme}
+%! tuile A = (-.6,1.9) {$x^2$}
+%! tuile B = (1,1.9) {$4$}
+%! tuile C = (2.6,1.9) {$4x$}
+%! tuile D = (4.2,1.9) {$2x$}
+%! verifie {Vérifier} si \Kn*\Ln>0
+%! mission {La somme est juste.} : (\K==1 && \L==3) || (\K==3 && \L==1)
+%! conseil {Découpez le rectangle en un carré et un rectangle.}
+\node at (1.1,0) {$+$}; \node[right] at (3.1,0) {$=x(x+4)$};
+```
+
+| Ligne | Effet |
+|---|---|
+| `%! touche a = 0 {Voyant}` et `touche=a` sur l'objet | `\a` passe de 0 à 1 à chaque toucher |
+| `%! touche m = 0 {carte A, carte B}` et `touche={m:2}` | un seul choix : `\m` vaut 2 |
+| `%! case K = (0,0) 1.4x1 {nom}` | une case ; `\K` est la valeur de la tuile posée, `\Kn` son rang |
+| `%! tuile A = (0,2) {$4x$} vaut 4` | une tuile ; `\A` est le rang de sa case, 0 en réserve |
+| `%! verifie {Vérifier} si \pn>0` | les objectifs se jugent au bouton, quand la réponse est complète |
+| `%! conseil {…} si \pn>4` | une aide après une réponse fausse |
+
+Comptez une question par figure, et des objets d'au moins un centimètre. Toutes les valeurs sont dans le
+[guide du moteur](../../engines/tikz/README.md#toucher-poser-vérifier).
 
 ### Faire calculer la figure
 

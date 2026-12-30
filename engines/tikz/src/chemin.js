@@ -55,7 +55,7 @@ export class Chemin {
   noeudImmediat(x, env, defaut) {
     const N = this.etiquette(x, env, defaut);
     if (N.coord) return N;
-    const it = this.it, r = it.isole(() => { N.q = it.noeud(N, env); });
+    const it = this.it, r = it.isole(() => { N.q = it.noeud(N, env); it.saisit(N.f, this.e); });
     N.fait = true; N.r = r;
     return N;
   }

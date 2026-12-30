@@ -43,6 +43,9 @@ bouge et ses tirets, rouges), `appui` (tirets gris), `plage` (intervalle épais)
 `\repere[classique]` trace les axes noirs, une grille très fine, et place $x$ et $y$ au bout des flèches, hors du dessin.
 `O=above left` déplace le « O » quand une courbe passe par son coin. À l'export LaTeX, ces styles s'écrivent en entier.
 
+**Nouveautés 3.14.0.** L'élève touche un objet du dessin, pose des tuiles dans des cases, et demande la correction
+([mode d'emploi](#toucher-poser-vérifier)).
+
 **Nouveautés 3.13.0.**
 
 - **Calcul exact** : `%! exact` dérive, intègre, résout ou cherche une limite, et la figure s'en sert ([voir plus bas](#calcul-exact)).
@@ -184,6 +187,10 @@ clair ; pour les demander ailleurs, écrivez `%! couleurs natives`. `%! couleurs
 | `%! exact A = integre(x^2, x, 0, 1)` | [calcul exact](#calcul-exact) : dérivée, intégrale, solutions, limite |
 | `%! affiche {$d=\d$} si \d>1` | ligne sous la figure |
 | `%! mission {texte} : abs(\d-2)<0.05` | objectif, validé quand la condition devient vraie |
+| `%! touche a = 0 {Voyant}` | [objet à toucher](#toucher-poser-vérifier) : `\a` passe de 0 à 1 |
+| `%! case K = (0,0) 1.2x.9 {nom}`, `%! tuile A = (0,2) {$4x$}` | [tuiles à poser](#toucher-poser-vérifier) dans des cases |
+| `%! verifie {Vérifier} si \pn>0` | [les objectifs se jugent au bouton](#toucher-poser-vérifier), pas au passage |
+| `%! conseil {texte} si \pn>4` | phrase montrée après une réponse fausse |
 | `%! etat x=0, v=3` | valeurs de départ d'une simulation |
 | `%! derive x=\v, v=-\x` | équations différentielles ; `\t` est le temps |
 | `%! conserve E = (\v)^2/2+(\x)^2/2` | grandeur qui doit rester constante ; le contrôle de la figure le vérifie sur vingt secondes |
@@ -200,6 +207,42 @@ clair ; pour les demander ailleurs, écrivez `%! couleurs natives`. `%! couleurs
 | `%! graine 7`, `%! description {…}` | hasard reproductible, texte pour lecteur d'écran |
 | `%! type animation` | ce que voit l'élève : `figure`, `animation` ou `dynamique` ; contrôlé par l'Atelier et les tests |
 | `%! etiquettes fixes` | garde chaque étiquette exactement où le code la pose |
+
+### Toucher, poser, vérifier
+
+**Toucher.** La directive déclare l'état, l'option `touche=` désigne l'objet : un tracé, un nœud ou un scope.
+
+```latex
+%! touche p = 0 fois 8 {Part}
+\foreach \i in {0,...,7} {
+  \pgfmathsetmacro{\q}{70*\p[\i]}
+  \filldraw[touche={p:\i},fill=blue!\q!white] (0,0) -- ({45*\i}:2) arc ({45*\i}:{45*\i+45}:2) -- cycle;
+}
+```
+
+| Déclaration | Dans le dessin | Valeurs |
+|---|---|---|
+| `%! touche a = 0 {Voyant}` | `touche=a` | `\a` vaut 0 ou 1 ; `sur 3` : 0, 1, 2 puis 0 |
+| `%! touche p = 0 fois 8 {Part}` | `touche={p:\i}`, `\i` de 0 à 7 | `\p[\i]` ; `\pn` compte les objets allumés |
+| `%! touche p = 1,0,0,1 {Voyant}` | `touche={p:\i}` | le même tableau, avec ses valeurs de départ |
+| `%! touche m = 0 {carte A, carte B}` | `touche={m:1}`, `touche={m:2}` | un seul choix : `\m` prend la valeur touchée |
+
+Le texte entre accolades est le nom lu par un lecteur d'écran. Un objet plus petit que 44 pixels reçoit une marge
+invisible ; entre deux voisins, le plus proche du doigt répond. Au clavier : tabulation, puis espace ou entrée.
+
+**Poser.** `%! case` et `%! tuile` dessinent aussi l'objet ; le texte d'une tuile est son étiquette.
+
+| Déclaration | Valeurs |
+|---|---|
+| `%! case K = (0,0) 1.2x.9 {premier terme}` | `\K` : ce que vaut la tuile posée ; `\Kn` : son rang ; 0 si la case est vide |
+| `%! tuile A = (0,2) {$4x$} vaut 4` | `\A` : le rang de la case où elle est, 0 en réserve ; sans `vaut`, son rang |
+
+Une case n'a qu'une tuile : l'occupante prend la place laissée libre. Lâchée ailleurs, une tuile revient en réserve ;
+touchée sans glisser, elle va dans la première case libre. Au clavier, les flèches changent de case et Échap rend la tuile.
+`nue` après une case retire son cadre. `\node[tuile=A,…] at (A) {…};` remplace le dessin d'une tuile ; `(A)` et `(K)` sont des points.
+
+**Vérifier.** Avec `%! verifie`, les objectifs attendent le bouton. Il s'allume quand l'élève a changé quelque chose et
+que la condition est vraie. Le verdict s'efface à la première modification. Un seul conseil s'affiche : le premier qui convient.
 
 ## Caméra et haute définition
 
@@ -547,10 +590,12 @@ Solides et schémas ne sont pas des commandes LaTeX : l'export les remplace par 
 | `suspend()`, `reprend()`, `arrete()` | arrête le mouvement à l'instant près, le reprend, l'abandonne |
 | `joue()`, `pause()`, `avance(0.05)`, `recommence()` | temps |
 | `remplace(code)` | change le code, garde curseurs et points de même nom |
+| `touche('p', 3)`, `posee('A', 2)` | fait le geste à la place de l'élève |
+| `verifie()` | juge la réponse : `{ juste, essais, missions: [{ texte, ok }] }` |
 | `fige(true)` | bloque les manipulations, pour corriger un exercice |
 | `peint((ctx, { X, Y, V }) => …)` | dessin libre sur une toile |
 | `latex({ document: true })` | fichier LaTeX dans l'état actuel |
-| `sur('change', f)` | aussi `mission`, `fin`, `erreur`, `rendu` ; renvoie la fonction qui désabonne |
+| `sur('change', f)` | aussi `mission`, `verdict`, `fin`, `erreur`, `rendu` ; renvoie la fonction qui désabonne |
 | `variables`, `points`, `temps` | état actuel |
 | `lisibilite()` | `{ traits, etiquettes, coupees, superposees, barrees }` toutes étapes comprises, ou `null` sans le cœur Rust |
 

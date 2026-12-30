@@ -66,7 +66,7 @@ export function deploie(code) {
   if (memo.has(code)) return memo.get(code);
   const Q = questions(code), p = programmeDe(Q), R = sceau(code, empreinte(p)) || calcule(p), L = lignesDe(sansSceau(code)), rep = new Map();
   // Un réglage de la figure reste un réglage ; toute autre lettre est l'inconnue d'une fonction.
-  const reglages = new Set(); for (const l of L) { const m = /^\s*%!\s*(?:curseur|bascule|choix|etat|calcule|derive)\s+(.*)$/.exec(l); if (m) for (const x of m[1].replace(/\{[^{}]*\}/g, ' ').matchAll(/(?:^|,|\s)\\?([A-Za-z]+)\s*(?:=|$)/g)) reglages.add(x[1]); }
+  const reglages = new Set(); for (const l of L) { const m = /^\s*%!\s*(?:curseur|bascule|choix|touche|case|tuile|etat|calcule|derive)\s+(.*)$/.exec(l); if (m) for (const x of m[1].replace(/\{[^{}]*\}/g, ' ').matchAll(/(?:^|,|\s)\\?([A-Za-z]+)\s*(?:=|$)/g)) reglages.add(x[1]); }
   const vue = /^\s*%!\s*vue\s+(-?[\d.]+)\s*:\s*(-?[\d.]+)/m.exec(code), [a, b] = vue ? [+vue[1], +vue[2]] : [-20, 20];
   Q.forEach((q, k) => {
     const r = R[k]; if (!r || r.faute) throw Object.assign(new ErreurTikz(`Calcul : ${r?.faute || 'réponse absente'}`), { ligne: q.i + 1 });

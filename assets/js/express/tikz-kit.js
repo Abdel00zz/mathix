@@ -164,7 +164,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
   const D = () => fig.D || { reglages: [], points: [] };
   const depart = () => {
     const v = {};
-    for (const r of D().reglages) if (r.n) v[r.n] = fig.variables[r.n];
+    for (const r of [...D().reglages, ...(D().touches || []), ...(D().tuiles || [])]) if (r.n) v[r.n] = fig.variables[r.n];
     if (D().rotation) for (const n of [D().rotation.az, D().rotation.el]) if (n) v[n] = fig.variables[n];
     return { ...v, ...fig.points };
   };
@@ -249,7 +249,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
       if (q !== fig.variables[suivi.n]) fig.regle({ [suivi.n]: q });
     };
     zone.addEventListener('pointerdown', (e) => {
-      if (e.button || e.target.closest('.mt-main')) return;
+      if (e.button || e.target.closest('.mt-main,.mt-objet')) return;
       if (suivi.axe === 'y' && e.pointerType !== 'mouse') return; // au doigt, la page défile
       g = { x: e.clientX, ok: e.pointerType === 'mouse' };
       try { zone.setPointerCapture(e.pointerId); } catch { /* pointeur déjà relâché */ }
@@ -391,7 +391,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
       suspendre: () => fig.suspend(),
     });
     // L'élève prend un point ou un curseur en main : la figure est à lui.
-    const saisir = (e) => { if (e.target.closest('.mt-main,.mt-curseur') && (film.voulu || film.joue) && e.key !== 'Tab') { film.laisser(); quitter(); } };
+    const saisir = (e) => { if (e.target.closest('.mt-main,.mt-objet,.mt-curseur') && (film.voulu || film.joue) && e.key !== 'Tab') { film.laisser(); quitter(); } };
     box.addEventListener('pointerdown', saisir, true);
     box.addEventListener('keydown', saisir, true);
     if (reg) zone.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && film.joue) { film.laisser(); quitter(); } }, true);

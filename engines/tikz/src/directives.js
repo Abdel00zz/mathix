@@ -8,7 +8,7 @@ const accolades = s => { const i = s.indexOf('{'); if (i < 0) return [null, s]; 
 const deuxPoints = s => { const i = coupe(s, ':'); if (i.length < 2) throw new ErreurTikz(`« : » attendu dans « ${s.trim()} »`); return [i[0].trim(), i.slice(1).join(':').trim()]; };
 
 export function directives(code) {
-  const D = { vue: null, ey: 1, explore: false, proportions: null, curseurs: [], bascules: [], choix: [], points: [], calculs: [], affiche: [], etat: [], derive: [], evenements: [], conserve: [], chaque: [], traces: [], boutons: [], missions: [], fin: null, boucle: null, vitesse: 1, depart: false, pas: null, rotation: null, graine: 1, description: null, type: null, reglages: [], sansBarre: false };
+  const D = { vue: null, ey: 1, explore: false, proportions: null, curseurs: [], bascules: [], choix: [], points: [], calculs: [], affiche: [], etat: [], derive: [], evenements: [], conserve: [], chaque: [], traces: [], boutons: [], missions: [], touches: [], cases: [], tuiles: [], verifie: null, conseils: [], fin: null, boucle: null, vitesse: 1, depart: false, pas: null, rotation: null, graine: 1, description: null, type: null, reglages: [], sansBarre: false };
   const lis = brut => {
     const m = /^\s*%!\s*([A-Za-zéè]+)\s*(.*)$/.exec(brut);
     if (!m) return;
@@ -67,6 +67,29 @@ export function directives(code) {
       }
       case 'bouton': { const f = groupe(s, s.indexOf('{')), t = s.slice(s.indexOf('{') + 1, f), a = affectations(s.slice(f + 1).replace(/^\s*:/, '')); D.boutons.push({ t, a }); D.reglages.push({ t: 'bouton', nom: t, a }); break; }
       case 'mission': { const f = groupe(s, s.indexOf('{')); D.missions.push({ t: s.slice(s.indexOf('{') + 1, f), c: s.slice(f + 1).replace(/^\s*:/, '').trim() }); break; }
+      /* Les trois gestes. « touche » : un objet du dessin qui porte l'option touche=a. « case » et « tuile » : des étiquettes à poser.
+         « verifie » : les objectifs ne se jugent plus au passage, mais quand l'élève le demande. */
+      case 'touche': {
+        const [nom, r] = accolades(s), q = /^\\?([A-Za-z]+)\s*(?:=\s*([\s\S]+?))?(?:\s+(sur|fois)\s+(\d+))?(?:\s+(sur|fois)\s+(\d+))?\s*$/.exec(r.trim());
+        if (!q) throw new ErreurTikz('touche attend « nom = 0 {texte} »');
+        const v = coupe(q[2] || '0', ',').map(x => x.trim()), T = { n: q[1], v, sur: 2, fois: v.length > 1 ? v.length : 0, noms: coupe(nom || '', ',').map(x => x.trim()).filter(Boolean) };
+        for (const [mot, x] of [[q[3], +q[4]], [q[5], +q[6]]]) if (mot) T[mot] = x;
+        if (T.sur < 2) throw new ErreurTikz('touche : « sur » compte les états, au moins 2.');
+        if (T.fois > 200 || (v.length > 1 && T.fois !== v.length)) throw new ErreurTikz(v.length > 1 ? `touche : ${v.length} valeurs écrites pour ${T.fois} objets.` : 'touche : 200 objets au plus.');
+        D.touches.push(T); break;
+      }
+      case 'case': case 'tuile': {
+        const [texte, r] = accolades(s), q = /^\\?([A-Za-z]+)\s*=?\s*(\([\s\S]*)$/.exec(r.trim()); if (!q) throw new ErreurTikz(`${mot} attend « ${mot === 'case' ? 'K = (0,0)' : 'A = (0,2) {$x$}'} »`);
+        const f = groupe(q[2], 0), xy = coupe(q[2].slice(1, f), ',').map(nu), t = /(\d*\.?\d+)\s*x\s*(\d*\.?\d+)/.exec(q[2].slice(f + 1)), o = q[2].slice(f + 1).replace(t ? t[0] : '', ' ').trim(); if (xy.length !== 2) throw new ErreurTikz(`${mot} ${q[1]} : deux coordonnées sont attendues.`);
+        const z = { n: q[1], x: xy[0], y: xy[1], w: t ? +t[1] : null, h: t ? +t[2] : null, texte };
+        if (mot === 'case') { if (o && o !== 'nue') throw new ErreurTikz(`case ${q[1]} : « ${o} » n’est pas compris.`); D.cases.push({ ...z, nue: !!o }); } else {
+          const u = /^vaut\s+([\s\S]+)$/.exec(o); if (o && !u) throw new ErreurTikz(`tuile ${q[1]} : « ${o} » n’est pas compris.`); if (texte === null) throw new ErreurTikz(`tuile ${q[1]} : écrivez son texte entre accolades.`);
+          D.tuiles.push({ ...z, vaut: u ? u[1] : String(D.tuiles.length + 1) });
+        }
+        break;
+      }
+      case 'verifie': { const [nom, r] = accolades(s), q = /^(?:si\s+([\s\S]+))?$/.exec(r.trim()); if (!q) throw new ErreurTikz('verifie attend « {Vérifier} si condition »'); D.verifie = { nom: nom || 'Vérifier', si: q[1] || null }; break; }
+      case 'conseil': { const [t, r] = accolades(s), q = /\bsi\s+([\s\S]+)$/.exec(r); if (!t) throw new ErreurTikz('conseil attend « {texte} si condition »'); D.conseils.push({ t, si: q ? q[1] : null }); break; }
       case 'fin': D.fin = s.trim(); break;
       case 'boucle': D.boucle = parseFloat(s); break;
       case 'vitesse': D.vitesse = parseFloat(s) || 1; break;
@@ -86,6 +109,10 @@ export function directives(code) {
   };
   const imprime = /^[^%\n]*\\begin\{document\}/m.test(code); if (imprime) D.couleurs = 'natives'; // un document LaTeX complet garde les couleurs de LaTeX
   code.split('\n').forEach((l, i) => { if (/^\s*%!/.test(l)) try { lis(l); } catch (e) { if (e.name === 'ErreurTikz') e.ligne = i + 1; throw e; } });
+  if (D.verifie && !D.missions.length) throw new ErreurTikz('verifie attend au moins une ligne « %! mission ».');
+  if (D.conseils.length && !D.verifie) throw new ErreurTikz('conseil s’affiche après une vérification : ajoutez « %! verifie ».');
+  if (D.tuiles.length && !D.cases.length) throw new ErreurTikz('Des tuiles sans case : ajoutez « %! case K = (0,0) ».');
+  const pris = new Set(); for (const z of [...D.curseurs, ...D.bascules, ...D.choix, ...D.points, ...D.touches, ...D.cases, ...D.tuiles]) { if (pris.has(z.n) && [...D.touches, ...D.cases, ...D.tuiles].includes(z)) throw new ErreurTikz(`Le nom « ${z.n} » sert deux fois.`); pris.add(z.n); }
   if (D.explore && (!D.vue || D.rotation || D.camera)) throw new ErreurTikz('explore attend une vue « %! vue xmin:xmax ymin:ymax », sans rotation ni caméra.');
   D.proportions ??= imprime && D.couleurs === 'natives'; // et ses proportions, sauf s'il prend les couleurs de la page
   D.simulation = !!(D.etat.length || D.derive.length || D.chaque.length || D.boucle || D.fin || /\\t\b(?!ext)/.test(code.replace(/\\(?:def|foreach)\s*\\t\b[\s\S]*?;/g, '')) && (D.traces.length || D.depart));

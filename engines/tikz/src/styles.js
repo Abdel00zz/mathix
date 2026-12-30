@@ -130,6 +130,12 @@ export class Styles {
         if (k === 'devient') s.an = { ...s.an, dev: { S, u: borne01(u) } }; else { const L = this.aplatit(S)[0], M = metre(L), p = M.en(borne01(u) * M.total).p, xs = L.map(z => z[0] - L[0][0]), ys = L.map(z => z[1] - L[0][1]); s.an = { ...s.an, suit: { d: [p[0] - L[0][0], p[1] - L[0][1]], b: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] } }; }
         return;
       }
+      /* l'objet dessiné devient une zone à toucher ou une tuile à glisser (figure/objets.js) */
+      case 'touche': case 'tuile': {
+        const q = coupe(x === true ? '' : String(x), ':'), nom = this.subst(nu(q[0]), env).trim().replace(/^\\/, '');
+        if (!/^[A-Za-z]+$/.test(nom)) throw new ErreurTikz(`${k} attend un nom : « ${k}=a »`);
+        s.prise = { genre: k, n: nom, i: q.length > 1 ? Math.round(this.num(nu(q[1]), env)) : null, ligne: this.ligne }; return;
+      }
       case 'fill opacity': s.of = V(); return;
       case 'draw opacity': s.od = V(); return;
       case 'text opacity': s.ot = V(); return;
