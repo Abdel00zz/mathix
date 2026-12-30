@@ -90,10 +90,12 @@ export async function monterImage(hote, source, { sombre = false, depart = 0, nu
   function pause() { nette(); joue = false; cancelAnimationFrame(rendez); rendez = 0; surEtat?.(); }
   /** L'élève a réglé la figure ; le film reprend ses droits dès qu'on le relance. */
   function quitte() { if (regle) { regle = false; peint = -1; } }
-  /** Donne une valeur au réglage `k`, à la fin du film. */
+  /** Un curseur de lecture parcourt le film. Les autres réglages agissent sur la pose finale. */
   function change(k, x, y) {
     if (ferme) return;
     if (joue) pause();
+    const r = film.reglages[k];
+    if (r?.lecture && duree > 0) { va(duree * (x - r.min) / (r.max - r.min)); return; }
     t = duree;
     const neuf = !regle;
     regle = true;
@@ -133,6 +135,7 @@ export function monterReglages(V, hote) {
   const { film, toile } = V, L = film.reglages.map((r, k) => ({ ...r, k })), points = L.filter((r) => r.genre === 'point');
   const change = (k, x, y) => {
     V.change(k, x, y);
+    if (L[k].lecture && film.duree > 0) { actualise(); return; }
     const v = film.valeurs();
     for (const r of L) { if (r.champ) { r.champ.value = v[r.k][0]; r.sortie.textContent = lit(v[r.k][0]); } else [r.x, r.y] = v[r.k]; }
   };
@@ -146,6 +149,19 @@ export function monterReglages(V, hote) {
     ligne.append(nom, r.champ, r.sortie);
     hote.append(ligne);
   }
+  const lies = L.filter(r => r.lecture && film.duree > 0);
+  function actualise() {
+    for (const r of lies) {
+      const x = r.min + V.temps / film.duree * (r.max - r.min);
+      const valeur = Math.min(r.max, r.min + Math.round((x - r.min) / r.pas) * r.pas);
+      if (valeur !== r.affiche) {
+        r.affiche = valeur;
+        r.champ.value = valeur;
+        r.sortie.textContent = lit(valeur);
+      }
+    }
+  }
+  actualise();
   let tire = null, tenu = false;
   if (points.length) {
     const place = (e) => { const b = toile.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height, b]; };
@@ -171,7 +187,7 @@ export function monterReglages(V, hote) {
       change(p.k, p.x + d[0] * u, p.y + (d[1] * u * film.cadre[0]) / film.cadre[1]);
     });
   }
-  return { tenu() { const x = tenu; tenu = false; return x; } };
+  return { actualise, tenu() { const x = tenu; tenu = false; return x; } };
 }
 
 /** Monte le lecteur dans `hote`. Options : sombre, auto (lecture dès l'ouverture), depart (secondes), surFaute(e). */
@@ -199,7 +215,15 @@ export async function monterManim(hote, source, { sombre = false, auto = true, d
 
   function commandes() {
     const t = V.temps, ecrit = etapes[rang()]?.texte ?? '', dit = nue(ecrit);
-    if (phrase.dataset.dit !== ecrit) { phrase.dataset.dit = ecrit; ecrisPhrase(phrase, ecrit); }
+    main?.actualise();
+    if (phrase.dataset.dit !== ecrit) {
+      phrase.dataset.dit = ecrit;
+      // Le DOM fantôme ne reçoit pas la feuille KaTeX de l'Atelier. MathML y reste autonome.
+      ecrisPhrase(phrase, ecrit, (el, tex) => {
+        if (globalThis.katex) globalThis.katex.render(tex, el, { output: 'mathml', throwOnError: false });
+        else el.textContent = tex;
+      });
+    }
     if (toile.ariaLabel !== (dit || 'Scène animée')) toile.setAttribute('aria-label', dit || 'Scène animée');
     fait.style.width = `${(100 * t) / fin}%`;
     piste.setAttribute('aria-valuenow', t.toFixed(1));
@@ -216,6 +240,8 @@ export async function monterManim(hote, source, { sombre = false, auto = true, d
   q('.etape').onclick = () => suivante(1);
   const vise = (e) => { const r = piste.getBoundingClientRect(); va(((e.clientX - r.left) / r.width) * duree); };
   let reprend = false;
+  // Une manipulation hors cadre annule la reprise automatique au retour dans la fenêtre.
+  q('.regles').addEventListener('input', () => { reprend = false; });
   piste.onpointerdown = (e) => { reprend = V.joue; pause(); piste.setPointerCapture(e.pointerId); vise(e); };
   piste.onpointermove = (e) => { if (piste.hasPointerCapture(e.pointerId)) vise(e); };
   piste.onpointerup = piste.onpointercancel = () => { if (reprend && V.temps < duree) lis(); reprend = false; };

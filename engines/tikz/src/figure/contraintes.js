@@ -10,7 +10,7 @@ export function repere(figure, s) {
   }
   if (figure.P[s]) return figure.P[s].p;
   const q = figure.scene && figure.scene.points.get(s);
-  if (q) return q.p;
+  if (q) return [q.p[0], q.p[1] / figure.D.ey];
   return [0, 0];
 }
 export function contraint(figure, n, p, init) {
@@ -76,9 +76,9 @@ export function contraint(figure, n, p, init) {
     if (d.dans[2] !== undefined) y = borne(y, compile(d.dans[2])(figure.env), compile(d.dans[3])(figure.env));
   }
   if (!init && figure.vue && !c) {
-    const [a, b, e, f] = figure.vue;
+    const { ey, explore } = figure.D, V = figure.V, [a, b, e, f] = explore ? [V.xmin, V.xmax, V.ymin * ey, V.ymax * ey] : figure.vue;
     x = borne(x, a, b);
-    y = borne(y, e, f);
+    y = borne(y, e / ey, f / ey);
   }
   if (!isFinite(x) || !isFinite(y)) return false;
   const change = Q.p[0] !== x || Q.p[1] !== y;

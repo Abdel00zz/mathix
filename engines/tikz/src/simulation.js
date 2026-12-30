@@ -1,6 +1,13 @@
-/* Simulation : équations différentielles (Runge-Kutta 4 à pas fixe), événements
-   localisés par dichotomie, mises à jour discrètes. Indépendante de l'affichage. */
+/* Simulation : équations différentielles, événements localisés par dichotomie, mises à jour
+   discrètes. Indépendante de l'affichage.
+   Méthode de Dormand et Prince, d'ordre 5(4) : deux estimations à chaque pas, leur écart mesure
+   l'erreur. Tant qu'elle dépasse TOL, le pas est coupé : un passage au ras d'une planète ou un
+   ressort très raide se calculent aussi juste qu'une chute libre. */
 import { compile, ErreurTikz } from './expression.js';
+
+const TOL = 1e-9, ESSAIS = 500;
+const A = [[], [1 / 5], [3 / 40, 9 / 40], [44 / 45, -56 / 15, 32 / 9], [19372 / 6561, -25360 / 2187, 64448 / 6561, -212 / 729], [9017 / 3168, -355 / 33, 46732 / 5247, 49 / 176, -5103 / 18656], [35 / 384, 0, 500 / 1113, 125 / 192, -2187 / 6784, 11 / 84]];
+const C = [0, 1 / 5, 3 / 10, 4 / 5, 8 / 9, 1, 1], E = [71 / 57600, 0, -71 / 16695, 71 / 1920, -17253 / 339200, 22 / 525, -1 / 40];
 
 export class Simulation {
   /** env : { lire, fonction, alea } ; V : variables partagées avec la figure. */
@@ -11,7 +18,9 @@ export class Simulation {
     this.ev = D.evenements.map(e => ({ c: compile(e.c), a: e.a.map(([n, s]) => [n, compile(s)]), av: false }));
     this.ch = D.chaque.map(c => ({ dt: compile(c.dt), a: c.a.map(([n, s]) => [n, compile(s)]), reste: 0 }));
     this.fin = D.fin && compile(D.fin);
-    this.h = D.pas || 1 / 240; this.y = new Float64Array(this.f.length); this.k = [0, 1, 2, 3].map(() => new Float64Array(this.f.length));
+    this.h = D.pas || 1 / 240; const vide = () => new Float64Array(this.f.length); this.y = vide(); this.u = vide(); this.z = vide(); this.k = C.map(vide);
+    /** Pas calculés, pas coupés, et plus grande erreur acceptée sur un pas. */
+    this.bilan = { pas: 0, coupes: 0, erreur: 0 };
     if (!Number.isFinite(this.h) || this.h <= 1e-12) throw new ErreurTikz('Le pas de simulation doit être positif et fini.');
     this.reste = 0; this.finie = false;
   }
@@ -24,17 +33,34 @@ export class Simulation {
     for (const action of a) action[2] = action[1](this.env);
     for (const action of a) this.V[action[0]] = action[2];
   }
-  pose(y0, q, c) {
-    for (let i = 0; i < this.f.length; i++) this.V[this.f[i].n] = y0[i] + (q ? c * q[i] : 0);
+  /** Un pas de longueur h depuis l'état y : l'arrivée est dans z, la réponse est l'erreur rapportée à la tolérance. */
+  essaie(y, t, h) {
+    const { V, f, k, z, env } = this, N = f.length;
+    for (let s = 0; s < 7; s++) {
+      V.t = t + C[s] * h;
+      for (let i = 0; i < N; i++) { let d = 0; for (let j = 0; j < s; j++) d += A[s][j] * k[j][i]; V[f[i].n] = z[i] = y[i] + h * d; }
+      for (let i = 0; i < N; i++) k[s][i] = f[i].f(env);
+    }
+    let e = 0;
+    for (let i = 0; i < N; i++) { let d = 0; for (let j = 0; j < 7; j++) d += E[j] * k[j][i]; e = Math.max(e, Math.abs(h * d) / (1 + Math.max(Math.abs(y[i]), Math.abs(z[i])))); if (z[i] !== z[i]) e = Infinity; }
+    return e / TOL;
   }
-  /** Un pas RK4 depuis l'état y0 au temps t0. */
+  /** Mène l'état de y0 (instant t0) à t0 + h, en autant de pas que la précision le demande. */
   pas(y0, t0, h) {
-    const { V, f, k, env } = this, N = f.length;
-    V.t = t0; this.pose(y0, null, 0); for (let i = 0; i < N; i++) k[0][i] = f[i].f(env);
-    V.t = t0 + h / 2; this.pose(y0, k[0], h / 2); for (let i = 0; i < N; i++) k[1][i] = f[i].f(env);
-    this.pose(y0, k[1], h / 2); for (let i = 0; i < N; i++) k[2][i] = f[i].f(env);
-    V.t = t0 + h; this.pose(y0, k[2], h); for (let i = 0; i < N; i++) k[3][i] = f[i].f(env);
-    for (let i = 0; i < N; i++) V[f[i].n] = y0[i] + (h / 6) * (k[0][i] + 2 * k[1][i] + 2 * k[2][i] + k[3][i]);
+    const { V, f, u, z, bilan } = this;
+    // Le pas trouvé la dernière fois sert de départ ; après une saccade, on n'insiste pas.
+    let max = this.saccade ? 8 : ESSAIS, d = Math.min(h, this.saccade ? h : (this.dernier || h) * 2), n = 0; this.saccade = false;
+    u.set(y0);
+    for (let t = 0; t < h;) {
+      const reste = h - t; if (d > reste * (1 - 1e-9)) d = reste;
+      const e = this.essaie(u, t0 + t, d);
+      // Un frottement qui change de sens sans cesse demanderait des pas infimes sans fin : le reste se fait d'un trait.
+      if (++n === max && t + d < h) { this.saccade = true; d = reste; continue; }
+      if (e > 1 && n < max) { bilan.coupes++; d *= Math.max(0.1, 0.9 * e ** -0.2); continue; }
+      bilan.pas++; if (e <= 1) bilan.erreur = Math.max(bilan.erreur, e * TOL);
+      u.set(z); if (d === reste) t = h; else { t += d; this.dernier = d; } d *= Math.min(5, 0.9 * Math.max(e, 1e-4) ** -0.2);
+    }
+    V.t = t0 + h; for (let i = 0; i < f.length; i++) V[f[i].n] = u[i];
   }
   /** Avance de dt secondes de simulation. apres() est appelé après chaque pas. */
   avance(dt, apres) {

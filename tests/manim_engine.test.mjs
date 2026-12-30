@@ -66,3 +66,25 @@ test('les opérations entre formes et les graphes répondent', async () => {
   const film = await ouvrirManim(scene('a, b = Circle(), Square().shift(RIGHT)\ng = Graph([1, 2, 3], [(1, 2), (2, 3)], labels=True)\nself.play(Create(Intersection(a, b, color=GREEN, fill_opacity=0.5)))\nself.play(g[1].animate.shift(UP))\nself.play(g.animate.change_layout("circular"))'));
   assert.ok(film.image(film.duree, 780).length > 100);
 });
+
+test('le signe « ° » est un vrai degré, et une grille prend la teinte que la scène lui donne', async () => {
+  // Le rond comparé au zéro qui le précède.
+  const film = await ouvrirManim(scene('t = Text("0°", font_size=96)\nself.add(t)\nself.wait(1)'));
+  const boites = [...film.svg(0, 1280).matchAll(/ d="([^"]+)"/g)].map(([, d]) => {
+    const n = d.match(/-?\d+(?:\.\d+)?/g).map(Number), x = n.filter((_, i) => i % 2 === 0), y = n.filter((_, i) => i % 2);
+    return { l: Math.max(...x) - Math.min(...x), haut: Math.min(...y) };
+  });
+  film.ferme();
+  const [zero, degre] = boites.slice(-2);
+  assert.ok(degre.l > 0.55 * zero.l && degre.l < 0.95 * zero.l, `rond de ${degre.l} pour un zéro de ${zero.l}`);
+  assert.ok(Math.abs(degre.haut - zero.haut) < 0.25 * zero.l, 'le rond arrive en haut du chiffre');
+
+  const teintes = async (style) => {
+    const f = await ouvrirManim(scene(`self.add(NumberPlane(x_range=[-2, 2], y_range=[-2, 2]${style}))\nself.wait(1)`)), s = f.svg(0, 1280);
+    f.ferme();
+    return new Set([...s.matchAll(/stroke-opacity="([\d.]+)"/g)].map((m) => +m[1]));
+  };
+  assert.ok((await teintes('')).has(0.32), 'sans réglage, la grille claire des fiches');
+  const donnee = await teintes(', background_line_style={"stroke_color": GREY_D, "stroke_width": 2}');
+  assert.ok(!donnee.has(0.32) && !donnee.has(0.13) && donnee.has(0.5), `opacités ${[...donnee]}`);
+});

@@ -37,6 +37,17 @@ Ce contrôle compare les catégories, recherche les erreurs KaTeX et signale les
 étiquettes dépassant de plus de 2 px. Une lecture réussie ne garantit pas la fidélité
 à PGF. Les codes des tutoriels externes restent hors du dépôt.
 
+**Nouveautés 3.13.0.**
+
+- **Calcul exact** : `%! exact` dérive, intègre, résout ou cherche une limite, et la figure s'en sert ([voir plus bas](#calcul-exact)).
+- **Simulations à erreur mesurée** : méthode de Dormand et Prince, pas coupé tant que l'erreur dépasse 10⁻⁹ ; `%! conserve` contrôle une énergie.
+- **Axes** : pas rond choisi selon la place, petites graduations, grille interrompue autour des nombres, `\repere[valeurs au bord]`, `pas x`, `pas y`.
+- **Nombres d'axe** : toujours alignés du même côté ; une courbe passe derrière leur liseré au lieu de les déplacer. `axis` de pgfplots suit la même règle et choisit un pas plus serré.
+- **Points** : un cercle plein donné en points, de `1pt` à `3.5pt`, garde sa taille quand la figure est agrandie. Un rayon en centimètres suit l'échelle.
+- **Angles** : un secteur coloré s'arrête au bord des côtés déjà tracés, sans mordre sur leur trait.
+- **Cadre** : `%! vue … cadre 3:2` donne à chaque axe sa propre échelle.
+- **Exploration** : `%! explore` laisse agrandir et déplacer la vue ; les graduations et les courbes sont recalculées.
+
 **Nouveautés 3.12.0.** Repère gradué à grille fine (`\repere[fine]`), nombres choisis sur les axes, `let` avec des noms (`\p{fin}`), valeurs rangées par `\pgfkeys` hors du dossier `/tikz`, tracés `svg`, dérivations `l-system`, styles `to path`, `pgfinterruptboundingbox`, fondus, axes inversés de `pgfplots`.
 
 **Nouveautés 3.11.0.** Un premier essai sur 265 codes publiés a donné 228 lectures sans erreur, dont 184 sans option ignorée. Un autre essai sur les [tutoriels LaTeXDraw](https://latexdraw.com/blog/) porte sur 365 blocs contenant un environnement graphique complet. Il produit 325 sorties non vides, dont 283 sans option ignorée signalée. Parmi ces 283 blocs, 11 référencent des images externes absentes du test.
@@ -164,11 +175,13 @@ clair ; pour les demander ailleurs, écrivez `%! couleurs natives`. `%! couleurs
 | `… sur segment A B`, `sur droite A B`, `sur axe x` | point sur une ligne |
 | `… sur courbe {(\x)^2/2} dans -3:3` | point sur une courbe, `x` entre −3 et 3 |
 | `%! calcule d = sqrt((\Ax)^2+(\Ay)^2)` | valeur calculée |
+| `%! exact A = integre(x^2, x, 0, 1)` | [calcul exact](#calcul-exact) : dérivée, intégrale, solutions, limite |
 | `%! affiche {$d=\d$} si \d>1` | ligne sous la figure |
 | `%! mission {texte} : abs(\d-2)<0.05` | objectif, validé quand la condition devient vraie |
 | `%! etat x=0, v=3` | valeurs de départ d'une simulation |
 | `%! derive x=\v, v=-\x` | équations différentielles ; `\t` est le temps |
-| `%! pas 0.004` | durée du pas d’intégration en secondes, positive et finie. Par défaut, 1/240 s |
+| `%! conserve E = (\v)^2/2+(\x)^2/2` | grandeur qui doit rester constante ; le contrôle de la figure le vérifie sur vingt secondes |
+| `%! pas 0.004` | durée d’un pas affiché, en secondes, positive et finie. Par défaut, 1/240 s ; le calcul coupe ce pas quand la précision le demande |
 | `%! evenement \x<0 : v=-\v, x=0` | action à l'instant où la condition devient vraie |
 | `%! chaque 0.1 : n=\n+1, x=rnd` | mise à jour régulière, tirage au hasard |
 | `%! trace (\t,\x) [blue]` | trace ; ajoutez `points` pour un nuage, un nombre pour la longueur, `si …` pour une condition |
@@ -176,6 +189,8 @@ clair ; pour les demander ailleurs, écrivez `%! couleurs natives`. `%! couleurs
 | `%! boucle 6.28`, `vitesse 2`, `depart`, `pas 0.002` | réglages du temps |
 | `%! rotation az el` | glisser sur la figure change deux angles |
 | `%! vue -5:5 -3:3` | fenêtre fixe, conseillée pour ce qui bouge |
+| `%! vue 0:10 0:100 cadre 3:2` | même fenêtre dans un cadre 3:2 : chaque axe a sa propre échelle |
+| `%! explore` | la vue s'agrandit et se déplace (deux doigts, ou Ctrl et molette) ; `\xmin`, `\xmax`, `\ymin`, `\ymax` donnent les bords |
 | `%! graine 7`, `%! description {…}` | hasard reproductible, texte pour lecteur d'écran |
 | `%! type animation` | ce que voit l'élève : `figure`, `animation` ou `dynamique` ; contrôlé par l'Atelier et les tests |
 | `%! etiquettes fixes` | garde chaque étiquette exactement où le code la pose |
@@ -250,13 +265,49 @@ Voir le [guide Atelier](../../doc/guides/Atelier.md#11-schémas) pour les option
 
 ### Simulation
 
-Le moteur intègre les dérivées à pas fixe. Si plusieurs conditions deviennent
+Le moteur intègre les dérivées par la méthode de Dormand et Prince, d'ordre 5. À chaque pas, deux estimations
+donnent l'erreur ; tant qu'elle dépasse 10⁻⁹, le pas est coupé. Une comète très allongée ou un ressort très raide
+restent donc justes sans réglage. `simulation.bilan` donne les pas calculés, les pas coupés et la plus grande erreur
+acceptée. Un frottement sec, dont la force saute sans cesse, est suivi au pas affiché.
+
+Si plusieurs conditions deviennent
 vraies au cours d’un pas, il localise le premier passage observé par dichotomie,
 applique les changements puis recalcule la trajectoire restante. Les affectations
 d’une même action lisent toutes les valeurs d’avant cette action. Pour éviter de
 manquer un aller-retour entre deux échantillons, choisissez un pas plus court que
 la durée du phénomène. Le moteur limite à 16 les reprises d’un même pas en cas
 de rebonds très rapprochés.
+
+### Calcul exact
+
+Une ligne `%! exact` pose une question ; la réponse sert dans tout le dessin. Le calcul est fait par la crate Rust
+[`calcul`](../rust/calcul/src/lib.rs), sans réseau : fractions et radicaux exacts, jamais arrondis en chemin.
+
+```tikz
+%! curseur a = 2 [0:3:0.1] {$a$}
+%! exact f(x) = x^3 - 3x
+%! exact df(x) = derive(f(x), x)
+%! exact R = resous(df(x) = 0, x)
+%! exact A = integre(f(x), x, 0, a)
+\draw[blue] plot[domain=-2:2] (\x,{f(\x)});
+\foreach \r in \R \fill (\r,{f(\r)}) circle (2pt);
+\node at (0,3) {$f'(x)=\exact{df}$ et $A\egal{A}$};
+```
+
+| Question | Réponse |
+|---|---|
+| `derive(f(x), x)`, `derive(f(x), x, 2)` | dérivée, dérivée seconde |
+| `primitive(f(x), x)`, `integre(f(x), x, 0, 1)` | primitive vérifiée par dérivation ; intégrale, comparée à sa valeur numérique |
+| `limite(f(x), x, inf)`, `limite(f(x), x, 0, droite)` | limite, d'un côté si on le demande |
+| `resous(f(x) = 0, x)` | solutions, chacune reportée dans l'équation ; une équation trigonométrique remplit la vue |
+| `equadiff(y' = 2y, y(0) = 1)` | solution d'une équation différentielle, ordre 1 ou 2 |
+| `simplifie`, `developpe`, `factorise`, `taylor(f(x), x, 0, 3)`, `valeur` | autres formes |
+
+- `\exact{A}` écrit la réponse en LaTeX. `\egal{A}` ajoute « = » si elle est exacte, « ≈ » sinon.
+- Une question sans réponse arrête la figure avec sa ligne et la raison : « Cette intégrale ne converge pas ».
+- **L'élève ne calcule rien.** En enregistrant, l'Atelier garde les réponses dans une ligne `%=` à la fin du code. Le module
+  `calcul.wasm` ne se charge que dans l'Atelier. Pour un fichier écrit à la main : `node scripts/exact.mjs figure.tikz`.
+  Si l'on change une question, l'ancienne réponse ne vaut plus et les contrôles le disent.
 
 ### Tirages et calculs reproductibles en 3.7
 

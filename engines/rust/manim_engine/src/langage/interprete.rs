@@ -311,7 +311,7 @@ impl Machine {
             Expr::Liste(l) => { let mut r = Vec::with_capacity(l.len()); for x in l { match &x.e { Expr::Appel(f, a) if matches!(&f.e, Expr::Nom(n) if &**n == "*") => if let Arg::Place(x) = &a[0] { let v = self.evalue(x, p)?; r.extend(self.elements(&v)?); }, _ => r.push(self.evalue(x, p)?) } } liste(r) }
             Expr::Tuple(l) => Valeur::Tuple(Rc::new(l.iter().map(|x| self.evalue(x, p)).collect::<Res<_>>()?)),
             Expr::Dict(l) => { let mut r = Vec::new(); for (k, v) in l { let k = self.evalue(k, p)?; r.push((k, self.evalue(v, p)?)); } Valeur::Dict(Rc::new(RefCell::new(r))) }
-            Expr::Moins(x) => match self.evalue(x, p)? { Valeur::Ent(n) => Valeur::Ent(-n), Valeur::Complexe(a, b) => Valeur::Complexe(-a, -b), Valeur::Vecteur(v) => vecteur(v.iter().map(|x| -x).collect::<Vec<_>>()), v => match v.nombre() { Some(x) => Valeur::Reel(-x), None => return self.faute(format!("« - » ne s'applique pas à {}.", v.genre())) } },
+            Expr::Moins(x) => match self.evalue(x, p)? { Valeur::Ent(n) => Valeur::Ent(-n), v @ Valeur::Exact(_) => calcule("*", &Valeur::Ent(-1), &v).or_else(|m| self.faute(m))?, Valeur::Complexe(a, b) => Valeur::Complexe(-a, -b), Valeur::Vecteur(v) => vecteur(v.iter().map(|x| -x).collect::<Vec<_>>()), v => match v.nombre() { Some(x) => Valeur::Reel(-x), None => return self.faute(format!("« - » ne s'applique pas à {}.", v.genre())) } },
             Expr::Non(x) => Valeur::Bool(!self.evalue(x, p)?.vrai()),
             Expr::Calcul(op, a, b) => {
                 let (a, b) = (self.evalue(a, p)?, self.evalue(b, p)?);

@@ -41,6 +41,16 @@ pub const OFFICIELS: &[&str] = &["Add", "Animation", "Wait", "AnimatedBoundary",
     "DecimalMatrix", "IntegerMatrix", "Matrix", "MobjectMatrix", "Group", "Mobject", "ArcBrace", "Brace", "BraceBetweenPoints", "BraceLabel", "BraceText", "SVGMobject", "VMobjectFromSVGPath", "DecimalTable", "IntegerTable", "MathTable", "MobjectTable", "Table", "Code", "DecimalNumber", "Integer", "Variable", "BulletedList", "MathTex", "SingleStringMathTex", "Tex", "Title", "MarkupText", "Paragraph", "Text", "MathTypst", "Typst",
     "ConvexHull3D", "Dodecahedron", "Icosahedron", "Octahedron", "Polyhedron", "Tetrahedron", "Arrow3D", "Cone", "Cube", "Cylinder", "Dot3D", "Line3D", "Prism", "Sphere", "Surface", "ThreeDVMobject", "Torus", "ImageMobject", "ImageMobjectFromCamera", "PGroup", "PMobject", "Point", "PointCloudDot", "CurvesAsSubmobjects", "DashedVMobject", "VDict", "VGroup", "VMobject", "VectorizedPoint", "ComplexValueTracker", "ValueTracker", "ArrowVectorField", "StreamLines", "VectorField"];
 
+/// Les noms que pose « from … import * ».
+pub fn etoile(m: &str) -> &'static [&'static str] {
+    match m {
+        "sympy" => super::exact::SYMPY,
+        "math" => &["pi", "tau", "e", "inf", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh", "tanh", "exp", "log", "log10", "log2", "sqrt", "floor", "ceil", "fabs", "radians", "degrees", "hypot", "factorial", "gcd", "comb", "perm"],
+        "numpy" => &["pi", "sin", "cos", "tan", "arcsin", "arccos", "arctan", "arctan2", "sinh", "cosh", "tanh", "exp", "log", "sqrt", "floor", "ceil", "sign", "array", "linspace", "arange", "zeros", "ones", "dot", "cross", "linalg"],
+        _ => &[],
+    }
+}
+
 pub fn tous() -> impl Iterator<Item = &'static str> { [FORMES, TEXTES, GRAPHES, ESPACE, ANIMATIONS, POINTES, FONCTIONS].into_iter().flatten().copied() }
 pub fn est_connu(n: &str) -> bool { tous().any(|x| x == n) }
 
@@ -80,7 +90,7 @@ pub fn constante(n: &str, theme: Theme, cadre: [f64; 2]) -> Option<Valeur> {
         "SMALL_BUFF" => Some(Valeur::Reel(0.1)), "MED_SMALL_BUFF" | "DEFAULT_MOBJECT_TO_MOBJECT_BUFFER" => Some(Valeur::Reel(0.25)), "MED_LARGE_BUFF" | "DEFAULT_MOBJECT_TO_EDGE_BUFFER" => Some(Valeur::Reel(0.5)), "LARGE_BUFF" => Some(Valeur::Reel(1.0)),
         "DEFAULT_STROKE_WIDTH" => Some(Valeur::Ent(4)), "DEFAULT_FONT_SIZE" => Some(Valeur::Ent(48)), "DEFAULT_DOT_RADIUS" => Some(Valeur::Reel(0.08)),
         "BOLD" | "ITALIC" | "NORMAL" | "LIGHT" | "THIN" | "MEDIUM" | "SEMIBOLD" => Some(texte(n)),
-        "np" | "numpy" => Some(Valeur::Module("np")), "math" => Some(Valeur::Module("math")), "random" => Some(Valeur::Module("random")), "rate_functions" => Some(Valeur::Module("rate_functions")), "config" => Some(Valeur::Module("config")), "itertools" => Some(Valeur::Module("itertools")),
+        "np" | "numpy" => Some(Valeur::Module("np")), "math" => Some(Valeur::Module("math")), "sympy" => Some(Valeur::Module("sympy")), "scipy" => Some(Valeur::Module("scipy")), "random" => Some(Valeur::Module("random")), "rate_functions" => Some(Valeur::Module("rate_functions")), "config" => Some(Valeur::Module("config")), "itertools" => Some(Valeur::Module("itertools")),
         "FRAME_WIDTH" => Some(Valeur::Reel(cadre[0])), "FRAME_HEIGHT" => Some(Valeur::Reel(cadre[1])),
         "__name__" => Some(texte("scene")),
         _ => couleurs::nommee(n, theme).map(Valeur::Couleur).or_else(|| allures::cherche(n).map(Valeur::Allure)),

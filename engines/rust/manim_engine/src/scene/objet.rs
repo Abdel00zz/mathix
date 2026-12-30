@@ -100,6 +100,30 @@ pub struct Monde {
 /// Arbre détaché du monde, pour comparer deux objets.
 pub struct Arbre { pub id: Option<Id>, pub o: Rc<Objet>, pub enfants: Vec<Arbre> }
 
+/// Complète les bornes d'un arc aux tangentes parallèles aux plans de coordonnées.
+/// Les poignées de Bézier bornent le tracé sans nécessairement lui appartenir.
+fn extrema_cubique(c: &[P3], bas: &mut P3, haut: &mut P3) {
+    for k in 0..3 {
+        let (p, q, r, s) = (c[0][k], c[1][k], c[2][k], c[3][k]);
+        if q.min(r) >= bas[k] && q.max(r) <= haut[k] { continue; }
+        // Dérivée divisée par trois : a t² + 2 b t + d.
+        let d = q - p;
+        let b = (r - q) - d;
+        let a = (s - r) - (r - q) - b;
+        let delta = b * b - a * d;
+        if delta <= 0.0 { continue; }
+        let z = -b - delta.sqrt().copysign(b);
+        // La seconde racine couvre aussi la dérivée linéaire (a = 0).
+        for t in [if a == 0.0 { 0.0 } else { z / a }, d / z] {
+            if t > 0.0 && t < 1.0 {
+                let v = geo::bezier(c, t)[k];
+                bas[k] = bas[k].min(v);
+                haut[k] = haut[k].max(v);
+            }
+        }
+    }
+}
+
 /// Copie d'une valeur dont les objets sont remplacés par ceux de la copie.
 fn redirige(v: &Valeur, vers: &dyn Fn(Id) -> Id) -> Valeur {
     match v {
@@ -127,12 +151,17 @@ impl Monde {
     }
     pub fn traces(&self, i: Id) -> Vec<Id> { let mut f = self.famille(i); f.retain(|i| !self.o(*i).points.is_empty()); f }
 
-    /// Encombrement, mesuré comme Manim sur les points d'ancrage.
+    /// Pour les courbes, un appui peut toucher l'intérieur d'une cubique après rotation.
     pub fn boite(&self, i: Id) -> Option<(P3, P3)> {
         let (mut a, mut b) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
         for i in self.famille(i) {
-            let l = &self.o(i).points;
-            for c in l.chunks_exact(4) { for p in [c[0], c[3]] { for k in 0..3 { a[k] = a[k].min(p[k]); b[k] = b[k].max(p[k]); } } }
+            let o = self.o(i);
+            let l = &o.points;
+            let courbe = matches!(o.classe, "Arc" | "ArcBetweenPoints" | "ArcPolygon" | "Circle" | "Ellipse" | "CubicBezier" | "CurvedArrow" | "TangentialArc");
+            for c in l.chunks_exact(4) {
+                for p in [c[0], c[3]] { for k in 0..3 { a[k] = a[k].min(p[k]); b[k] = b[k].max(p[k]); } }
+                if courbe { extrema_cubique(c, &mut a, &mut b); }
+            }
             if l.len() < 4 { for p in l.iter() { for k in 0..3 { a[k] = a[k].min(p[k]); b[k] = b[k].max(p[k]); } } }
         }
         a[0].is_finite().then_some((a, b))

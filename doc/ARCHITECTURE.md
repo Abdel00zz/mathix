@@ -48,6 +48,11 @@ Le [lecteur TikZ-Dyna](../engines/tikz/src/figure.js) gère les interactions et 
 Il appelle le [cœur Rust](../engines/rust/figure_engine/src/lib.rs) en WASM pour les calculs spécialisés.
 L’Atelier peut aussi produire du TikZ à partir de Rasm.
 
+**Calcul exact.** La crate [`calcul`](../engines/rust/calcul/src/lib.rs) dérive, intègre, résout et cherche des limites sans arrondi, et
+vérifie chaque résultat par un second calcul. Elle sert deux fois. `calcul.wasm` répond aux lignes `%! exact` des figures TikZ
+([exact.js](../engines/tikz/src/exact.js)) : l'Atelier le charge, garde les réponses dans le code, et l'élève n'en a pas besoin. Le
+moteur Manim contient la même crate, sous les noms `sympy` et `scipy`. `node scripts/exact.mjs` calcule les réponses d'un fichier.
+
 **Scènes mixtes en 3.8.0.** Le bouton « Essayer TikZ + Manim » de l’Atelier charge
 [`scene_mixte.wasm`](../engines/rust/scene_mixte/src/lib.rs) quand l’auteur ouvre l’exemple.
 Le cœur Rust résout la liaison du point, le temps et les gestes. Le [lecteur](../engines/tikz/src/mixte/lecteur.js)

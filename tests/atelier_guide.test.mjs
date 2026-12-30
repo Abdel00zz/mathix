@@ -6,6 +6,8 @@ import path from 'node:path';
 import * as MT from '../vendor/mathix-tikz/mathix-tikz.js';
 import { verifie } from '../assets/js/express/tikz-verif.js';
 
+// Comme dans l'atelier, le calcul exact est chargé.
+MT.brancherCalcul(new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync(path.resolve(import.meta.dirname, '../vendor/mathix-tikz/calcul.wasm'))), {}).exports);
 const guide = fs.readFileSync(path.resolve(import.meta.dirname, '../doc/guides/Atelier.md'), 'utf8');
 
 test('chaque exemple TikZ du guide Atelier se dessine sans erreur ni option ignorée', () => {

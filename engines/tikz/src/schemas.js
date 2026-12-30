@@ -11,6 +11,7 @@ import { PHYSIQUE } from './physique.js';
 import { SURFACES } from './surfaces.js';
 import { GROUPES } from './groupes.js';
 import { N, etape } from './outils-schemas.js';
+import { divise, largeurNombres, longueurNombre, nombreAxe, pasAxe, rond } from './graduations.js';
 import { analyse, options, coupe, nu, groupe, coordonnee } from './lecture.js';
 import { inv, ap } from './geometrie.js';
 
@@ -53,36 +54,55 @@ const S = {
 \\foreach \\mtx in {${L.join(',')}} \\draw (\\mtx,${h}) -- (\\mtx,-${h})${'sans valeurs' in s.O ? '' : ' node[below=1pt] {$\\pgfmathprintnumber{\\mtx}$}'};`;
   } },
   /* Repère gradué : quadrillage léger, axes, unités. `complexe` nomme les axes Re et Im.
+     Sans `pas` (ni {début:fin:pas}), chaque axe choisit le sien : 1 tant que les nombres ont la place, sinon 2, 5, 10, 20…
      `fine` : la grille des figures racontées, avec une ligne pâle à mi-chemin des unités (`fine=5` en met quatre).
      `valeurs x={1,2}` : seuls ces nombres s'écrivent ; les graduations restent toutes. */
-  repere: { o: ['complexe', 'x', 'y', 'pas', 'sans grille', 'sans valeurs', 'valeurs au bord', 'valeurs x', 'valeurs y', 'fine'], f(s) {
-    const [a, b] = s.bornes(s.arg(0), 1), [c, d] = s.bornes(s.arg(1), 1), p = s.opt('pas', 1), C = 'complexe' in s.O, z = s.u, V = !('sans valeurs' in s.O);
-    if (!(p > 0) || (b - a + d - c) / p > 200) throw new ErreurTikz('\\repere : pas incorrect');
-    const L = (u, v, q) => { const R = []; for (let i = Math.ceil(u / p - 1e-9); i * p <= v - q + 1e-9; i++) if (i) R.push(N(i * p)); return R; };
-    const X = L(a, b, 14 * z), Y = L(c, d, 14 * z), nx = s.txt('x', C ? '$\\mathrm{Re}$' : '$x$'), ny = s.txt('y', C ? '$\\mathrm{Im}$' : '$y$'), un = k => `\\scriptsize $${k.replace('.', '{,}')}$`, R = [];
-    // Le filet s'interrompt derrière le nombre, qui reste centré sur sa graduation.
-    const bord = V && 'valeurs au bord' in s.O, haut = V && !bord ? 21 * z : 0, large = t => (V && !bord ? (10.5 + 4.6 * String(t).length) * z : 0);
-    const filet = (u, v, trou, P) => (!trou || u >= 0 || v <= 0 ? [P(u, v)] : [...(u < -trou - 16 * z ? [P(u, -trou)] : []), P(0, v)]);
-    const F = 'fine' in s.O, sous = F ? Math.round(s.opt('fine', 2)) || 2 : 1, G = [], choisis = (cle, T) => (cle in s.O ? T.filter(t => coupe(s.txt(cle), ',').some(z => z.trim() && Math.abs(s.num(z) - t) < 1e-9)) : T), VX = V ? choisis('valeurs x', X) : [], VY = V ? choisis('valeurs y', Y) : [];
+  repere: { o: ['complexe', 'x', 'y', 'pas', 'pas x', 'pas y', 'sans grille', 'sans valeurs', 'valeurs au bord', 'valeurs x', 'valeurs y', 'fine'], f(s) {
+    const [a, b, qx] = s.bornes(s.arg(0), Infinity), [c, d, qy] = s.bornes(s.arg(1), Infinity), C = 'complexe' in s.O, V = !('sans valeurs' in s.O);
+    // 1 pt de texte, compté dans l'unité de chaque axe : les deux peuvent avoir leur propre échelle.
+    const { x: vx, y: vy, m } = s.e, long = ([p, q]) => Math.hypot(m[0] * p + m[2] * q, m[1] * p + m[3] * q) || 1, zx = s.u / long(vx), zy = s.u / long(vy);
+    const voulu = (k, q) => (isFinite(q) ? q : 'pas ' + k in s.O ? s.opt('pas ' + k, 1) : 'pas' in s.O ? s.opt('pas', 1) : null), libre = [voulu('x', qx), voulu('y', qy)];
+    if (libre.some(p => p !== null && !(p > 0)) || (b - a) / (libre[0] ?? 1e9) + (d - c) / (libre[1] ?? 1e9) > 200) throw new ErreurTikz('\\repere : pas incorrect');
+    const px = libre[0] ?? pasAxe(a, b, s.it.explore, (p, l) => (V ? 4.6 * largeurNombres(a, b, p) + (l ? 16 : 7) : 9) * zx), py = libre[1] ?? pasAxe(c, d, s.it.explore, (p, l) => (V ? (l ? 21 : 12.5) : 9) * zy);
+    const L = (u, v, q, p) => { const R = []; for (let i = Math.ceil(u / p - 1e-9); i * p <= v - q + p * 1e-9; i++) if (i) R.push(rond(i * p)); return R; };
+    const X = L(a, b, 14 * zx, px), Y = L(c, d, 14 * zy, py), nx = s.txt('x', C ? '$\\mathrm{Re}$' : '$x$'), ny = s.txt('y', C ? '$\\mathrm{Im}$' : '$y$'), un = k => `\\scriptsize $${nombreAxe(k)}$`, R = [], P = (x, y) => `(${rond(x)},${rond(y)})`;
+    const F = 'fine' in s.O, sous = F ? Math.round(s.opt('fine', 2)) || 2 : 1, G = [], choisis = (cle, T) => (cle in s.O ? T.filter(t => coupe(s.txt(cle), ',').some(z => z.trim() && Math.abs(s.num(z) - t) < 1e-9)) : T), bord = V && 'valeurs au bord' in s.O,
+      // Le premier nombre négatif s'efface s'il tombe sur le « O » : déplacé, il ne dirait plus la bonne valeur.
+      loinDeO = (p, z) => t => bord || +t > 0 || Math.abs(+t + p) > p * 1e-6 || p > 17 * z, VX = V ? choisis('valeurs x', X).filter(loinDeO(px, zx)) : []; let VY = V ? choisis('valeurs y', Y).filter(loinDeO(py, zy)) : [];
+    // Quand un axe sort de la vue, ses nombres restent au bord : on sait toujours où l'on est.
+    const dedans = (z, u, v) => z >= u - 1e-12 && z <= v + 1e-12, E = s.it.explore, axeX = dedans(0, c, d), axeY = dedans(0, a, b);
+    const oy = bord ? c : E || !axeX ? Math.min(d, Math.max(c + 17 * zy, 0)) : 0, ox = bord ? a : E || !axeY ? Math.min(b, Math.max(a + (9 + 4.8 * Math.max(0, ...VY.map(longueurNombre))) * zx, 0)) : 0;
+    if (!bord && (oy || ox)) VY = VY.filter(y => y > oy + 5 * zy || y < oy - 18 * zy); // au coin, une seule des deux rangées
+    // Le filet s'interrompt derrière le nombre, au plus près, et reprend de l'autre côté jusqu'à l'axe.
+    const haut = [3.6 * zy, 14 * zy], large = t => [3.4 * zx, (7.4 + 4.8 * longueurNombre(t)) * zx];
+    const filet = (u, v, t, z, T, o) => (!t || bord || u >= o || v < o ? [T(u, v)] : [...(u < o - t[1] - 3 * z ? [T(u, o - t[1])] : []), ...(v > o - t[0] ? [T(o - t[0], v)] : [])]);
     if (F && !(sous >= 1 && sous <= 10)) throw new ErreurTikz('\\repere : « fine » va de 1 à 10');
     // Les lignes pâles vont d'un bord à l'autre ; celles des unités passent dessus.
-    if (F) for (const [u, v, P] of [[a, b, t => `(${t},${N(c)}) -- (${t},${N(d)})`], [c, d, t => `(${N(a)},${t}) -- (${N(b)},${t})`]]) for (let i = Math.ceil(u / p * sous - 1e-9); i * p / sous <= v + 1e-9; i++) if (i % sous) G.push(P(N(i * p / sous)));
+    if (F) for (const [u, v, p, T] of [[a, b, px, t => `${P(t, c)} -- ${P(t, d)}`], [c, d, py, t => `${P(a, t)} -- ${P(b, t)}`]]) for (let i = Math.ceil(u / p * sous - 1e-9); i * p / sous <= v + p * 1e-9; i++) if (i % sous) G.push(T(i * p / sous));
     if (G.length && !('sans grille' in s.O)) R.push(`\\draw[lightgray!90,very thin] ${G.join(' ')};`);
-    if (!('sans grille' in s.O)) R.push(`\\draw[${F ? 'lightgray!86!gray' : 'lightgray!72'},thin] ${[...X.flatMap(x => filet(c, d, VX.includes(x) ? haut : 0, (u, v) => `(${x},${N(u)}) -- (${x},${N(v)})`)), ...Y.flatMap(y => filet(a, b, VY.includes(y) ? large(y) : 0, (u, v) => `(${N(u)},${y}) -- (${N(v)},${y})`))].join(' ')};`);
+    if (!('sans grille' in s.O)) R.push(`\\draw[${F ? 'lightgray!86!gray' : 'lightgray!84'},thin] ${[...X.flatMap(x => filet(c, d, VX.includes(x) && haut, zy, (u, v) => `${P(x, u)} -- ${P(x, v)}`, oy)), ...Y.flatMap(y => filet(a, b, VY.includes(y) && large(y), zx, (u, v) => `${P(u, y)} -- ${P(v, y)}`, ox))].join(' ')};`);
     // Une graduation posée sur le bout de l'axe ferait un « T » : l'axe la dépasse un peu.
-    const debut = (u, T) => (T.some(t => Math.abs(t - u) < 4 * z) ? u - 6 * z : u);
-    R.push(`\\draw[->,darkgray!88,semithick${s.plus}] (${N(debut(a, X))},0) -- (${N(b)},0);`, `\\draw[->,darkgray!88,semithick${s.plus}] (0,${N(debut(c, Y))}) -- (0,${N(d)});`);
-    if (X.length + Y.length) R.push(`\\draw[gray] ${[...X.map(x => `(${x},${N(1.6 * z)}) -- (${x},${N(-1.6 * z)})`), ...Y.map(y => `(${N(1.6 * z)},${y}) -- (${N(-1.6 * z)},${y})`)].join(' ')};`);
+    const debut = (u, T, z) => (T.some(t => Math.abs(t - u) < 4 * z) ? u - 6 * z : u);
+    if (axeX) R.push(`\\draw[->,darkgray!88,semithick${s.plus}] ${P(debut(a, X, zx), 0)} -- ${P(b, 0)};`);
+    if (axeY) R.push(`\\draw[->,darkgray!88,semithick${s.plus}] ${P(0, debut(c, Y, zy))} -- ${P(0, d)};`);
+    // Entre deux nombres éloignés, de petits traits redonnent l'unité.
+    const fins = (u, v, p, z) => { const n = !F && libre[0] === null && p !== 1 ? divise(p) : 0, T = []; if (n && p / n > 4 * z) for (let i = Math.ceil((u + 2 * z) / p * n); i * p / n <= v - 14 * z; i++) if (i % n) T.push(i * p / n); return T; };
+    const petits = [...(axeX ? fins(a, b, px, zx) : []).map(x => `${P(x, zy)} -- ${P(x, -zy)}`), ...(axeY ? fins(c, d, py, zy) : []).map(y => `${P(zx, y)} -- ${P(-zx, y)}`)];
+    if (petits.length) R.push(`\\draw[gray!70,very thin] ${petits.join(' ')};`);
+    const TX = axeX ? X : [], TY = axeY ? Y : [];
+    if (TX.length + TY.length) R.push(`\\draw[gray] ${[...TX.map(x => `${P(x, 1.6 * zy)} -- ${P(x, -1.6 * zy)}`), ...TY.map(y => `${P(1.6 * zx, y)} -- ${P(-1.6 * zx, y)}`)].join(' ')};`);
     // Les lignes du programme généré se décalent quand un zoom révèle
     // une graduation. Identifier chaque nombre par sa valeur et son axe.
     // Dans un graphique animé, les courbes peuvent balayer les deux axes.
     // Ranger les nombres au bout des lignes de grille hors du tracé.
-    const bas = bord ? N(c) : '0', gauche = bord ? N(a) : '0';
+    const bas = rond(oy), gauche = rond(ox), origine = bord || (axeX && axeY && !oy && !ox);
     s.reperes = [...VX.map(x => 'x:'+x), ...VY.map(y => 'y:'+y)];
-    s.reperes.push('O', 'x', 'y');
+    s.reperes.push(...(origine ? ['O'] : []), ...(axeX ? ['x'] : []), ...(axeY ? ['y'] : []));
     R.push(...VX.map(x => `\\node[gray,below=2pt] at (${x},${bas}) {${un(x)}};`), ...VY.map(y => `\\node[gray,left=2pt] at (${gauche},${y}) {${un(y)}};`));
-    R.push(bord ? `\\node[gray,below=2pt] at (0,${bas}) {\\scriptsize $0$};`
-      : `\\node[darkgray,below left=1pt] at (0,0) {\\small $O$};`, `\\node[darkgray,above left=2pt,yshift=${F ? -1.5 : -4}pt] at (${N(b)},0) {\\small ${nx}};`, `\\node[darkgray,below right=2pt] at (0,${N(d)}) {\\small ${ny}};`);
+    if (origine) R.push(bord ? `\\node[gray,below=2pt] at (0,${bas}) {\\scriptsize $0$};`
+      : `\\node[darkgray,below left=1pt] at (0,0) {\\small $O$};`);
+    if (axeX) R.push(`\\node[darkgray,above left=2pt,yshift=${F ? -1.5 : -4}pt] at ${P(b, 0)} {\\small ${nx}};`);
+    if (axeY) R.push(`\\node[darkgray,below right=2pt] at ${P(0, d)} {\\small ${ny}};`);
     return R.join('\n');
   } },
   intervalle: { o: ['limites', 'hauteur'], f(s) {
@@ -226,6 +246,6 @@ export function schema(it, c, e, env) {
   finally { it.boucle--; it.ligne = l; it.cases = k; }
   if (c.n === 'repere') it.sortie.g.slice(traits + ('sans grille' in s.O ? 0 : 'fine' in s.O && +s.O.fine !== 1 ? 2 : 1)).forEach(n => { n.axe = 1; });
   if (s.reperes && it.sortie.et.length - debut === s.reperes.length) {
-    s.reperes.forEach((nom, i) => Object.assign(it.sortie.et[debut+i], { li: l, repere: nom }));
+    s.reperes.forEach((nom, i) => Object.assign(it.sortie.et[debut+i], { li: l, repere: nom }, nom[1] === ':' ? { mv: 0 } : null)); // un nombre reste en face de son trait
   }
 }

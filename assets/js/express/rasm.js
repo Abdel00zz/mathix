@@ -37,8 +37,8 @@ export function programmeDe(code) {
 }
 /** La figure à enregistrer : le TikZ compilé et son programme. */
 export const emballe = (programme, tikz) => `${tikz}\n${programme.trimEnd().split('\n').map((l) => `%~ ${l}`.trimEnd()).join('\n')}`;
-/** Le TikZ seul, sans le programme. */
-export const tikzDe = (code) => String(code ?? '').split('\n').filter((x) => !/^%~/.test(x)).join('\n').trimEnd();
+/** Le TikZ seul, sans le programme ni les réponses du calcul exact. */
+export const tikzDe = (code) => String(code ?? '').split('\n').filter((x) => !/^%(?:~|= [0-9a-f]{8} )/.test(x)).join('\n').trimEnd();
 
 /** La correction toute prête d'un avis : [début, fin, texte] dans le programme, ou `null`. */
 export function correction(programme, avis) {

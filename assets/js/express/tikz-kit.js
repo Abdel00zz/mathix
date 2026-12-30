@@ -119,6 +119,7 @@ export const brancherFormules = (MT, tex) => MT.choisisKatex({
  */
 export function monterFigure(box, cible, code, { MT, tex = () => null, fait = () => false, lectures = false, tolerant = false }) {
   if (box._fig) return box._fig;
+  try { code = MT.deploie?.(code) ?? code; } catch { /* la figure dira elle-même quel calcul est faux */ }
   const stage = box.querySelector('.stage'), C = commentaires(code);
   brancherFormules(MT, tex);
 

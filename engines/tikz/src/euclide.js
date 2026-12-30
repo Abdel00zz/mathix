@@ -82,6 +82,7 @@ class Appel {
   ligne(P, f, ferme = 0, cmd = 'draw') { this.it.trace([{ p0: P[0], g: (ferme ? [...P.slice(1), P[0]] : P.slice(1)).map(p => ({ p })), ferme }], f, cmd); }
   arc(o, r, a, b, f, cmd = 'draw', secteur = false) {
     const P = t => [o[0] + r * Math.cos(t * DEG), o[1] + r * Math.sin(t * DEG)], g = arcs([r, 0], [0, r], a, b).map(z => ({ c1: plus(o, z.c1), c2: plus(o, z.c2), p: plus(o, z.p) }));
+    if (secteur === 'angle') { const R = this.it.retrait(o, a, b, r), h = arcs([r, 0], [0, r], a + R.d0, b - R.d1).map(z => ({ c1: plus(o, z.c1), c2: plus(o, z.c2), p: plus(o, z.p) })); this.it.trace([{ p0: R.o, g: [{ p: P(a + R.d0) }, ...h], ferme: 1 }], f, cmd); return; }
     this.it.trace([secteur ? { p0: o, g: [{ p: P(a) }, ...g, { p: o }], ferme: 1 } : { p0: P(a), g, ferme: Math.abs(b - a) >= 360 ? 1 : 0 }], f, cmd);
   }
   texte(tx, p, o) { this.it.noeud({ tx: this.it.texte(tx, this.env), p, f: this.it.etatNoeud({ ...this.e, n: {} }, o, this.env) }, this.env); }
@@ -212,7 +213,7 @@ const C = {
     const f = A.etat('', ['label']), r = A.opt('size', 1) * A.ech, L = { l: 1, ll: 2, lll: 3 }[A.O.arc] || 1, e = 2 * A.it.px / A.it.k;
     A.groupes().forEach(([a, b, c]) => { const o = A.p(b), [x, y] = secteurDe(A.p(a), o, A.p(c)); for (let i = 0; i < L; i++) A.arc(o, r - i * e, x, y, f); if (A.O.mark && A.O.mark !== 'none') { const m = ((x + y) / 2) * DEG, u = [-Math.sin(m), Math.cos(m)]; marque(A, plus(o, [Math.cos(m), Math.sin(m)], r - ((L - 1) * e) / 2), u, A.O.mark, A.opt('mksize', 4), f); } });
   },
-  tkzFillAngles(A) { const f = A.etat(), r = A.opt('size', 1) * A.ech; A.groupes().forEach(([a, b, c]) => { const o = A.p(b), [x, y] = secteurDe(A.p(a), o, A.p(c)); A.arc(o, r, x, y, f, 'fill', true); }); },
+  tkzFillAngles(A) { const f = A.etat(), r = A.opt('size', 1) * A.ech; A.groupes().forEach(([a, b, c]) => { const o = A.p(b), [x, y] = secteurDe(A.p(a), o, A.p(c)); A.arc(o, r, x, y, f, 'fill', 'angle'); }); },
   tkzMarkRightAngles(A) { const f = A.etat(), r = A.opt('size', 0.25) * A.ech; A.groupes().forEach(([a, b, c]) => { const o = A.p(b), u = plus(o, unite(vec(o, A.p(a))), r), v = plus(o, unite(vec(o, A.p(c))), r), w = [u[0] + v[0] - o[0], u[1] + v[1] - o[1]]; if (f.s.fond) A.ligne([o, u, w, v], { ...f, s: { ...f.s, trait: null } }, 1, 'path'); A.ligne([u, w, v], { ...f, s: { ...f.s, fond: null } }); }); },
   tkzMarkSegments(A) { const f = A.etat(), m = A.O.mark === true || !A.O.mark ? '|' : A.O.mark; A.groupes().forEach(([a, b]) => { const p = A.p(a), q = A.p(b); marque(A, mel(p, q, A.opt('pos', 0.5)), unite(vec(p, q)), m, A.opt('size', 4), f); }); },
   tkzLabelPoints(A) { const o = A.optNoeud([]); A.groupes().flat().forEach(n => A.texte(`$${n}$`, A.p(n), /(?:above|below|left|right)/.test(o) ? o : ('below right' + (o ? ',' + o : '')))); },

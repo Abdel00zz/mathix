@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les formes de largeur constante · Mathix</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="embleme" viewBox="0 0 44 44">
+    <path d="M22 3A35 35 0 0 1 39.5 33.31A35 35 0 0 1 4.5 33.31A35 35 0 0 1 22 3Z" fill="#d9f0e9" stroke="#007269" stroke-width="2.5"/>
+    <path d="M4.5 33.31 22 3 39.5 33.31Z" fill="none" stroke="#007269" stroke-width="1.2"/>
+    <circle cx="22" cy="3.5" r="3.5" fill="#c25a08"/>
+  </symbol>
+</svg>
+<div id="ecran">
+  <header>
+    <div class="marque"><svg width="34" height="34" aria-hidden="true"><use href="#embleme"/></svg> Mathix <span>Géométrie plane</span></div>
+    <div class="outils">
+      <button id="source" title="Télécharger la scène de l’Atelier"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg> Code<span> Manim</span></button>
+      <button id="imprimer"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3m-12-3h12v7H6z"/></svg> Imprimer</button>
+    </div>
+  </header>
+  <main>
+    <h1>Les formes de largeur constante</h1>
+    <nav aria-label="Expériences"></nav>
+    <p hidden role="alert" id="erreur"></p>
+    <section id="scene" aria-labelledby="titre">
+      <h2 id="titre"></h2>
+      <div id="cles"><span>Ellipse</span><span>Triangle de Reuleaux</span></div>
+      <div id="dessin"></div>
+      <div class="lecture">
+        <button id="jouer" aria-label="Lire">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
+        </button>
+        <button id="retour" aria-label="Revenir au début" title="Revenir au début"><svg viewBox="0 0 24 24"><path d="M5 5v6h6M5 11a8 8 0 1 1 1 6"/></svg></button>
+        <input id="position" type="range" min="0" step=".1">
+        <output for="position"></output>
+      </div>
+      <div class="parole">
+        <div class="ligne">
+          <span id="rang"></span>
+          <h3 id="etape"></h3>
+          <button id="avant" aria-label="Étape précédente" title="Étape précédente"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+          <button id="apres" aria-label="Étape suivante" title="Étape suivante"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+        </div>
+        <p id="phrase" aria-live="polite"></p>
+      </div>
+    </section>
+    <details id="courbes">
+      <summary>Comment la largeur varie-t-elle avec l’angle ?</summary>
+      <div id="graphe"></div>
+      <p id="dit">Déplacez le curseur d’angle. Le point orange suit la largeur de l’ellipse en bleu. La droite verte donne celle du triangle de Reuleaux. Les deux courbes se touchent à $90^\circ$ et $270^\circ$.</p>
+      <button id="tikz">Télécharger le tracé TikZ</button>
+    </details>
+    <details id="preuve">
+      <summary></summary>
+      <div></div>
+    </details>
+    <footer><span>TikZ-Dyna · Mathix</span><button id="video" hidden>Exporter la vidéo MP4</button><a href="https://www.math.univ-toulouse.fr/~jbhu/Bayen-JBHU-siteweb-2016.pdf" rel="noreferrer" target="_blank">Pour aller plus loin · T. Bayen et J.-B. Hiriart-Urruty ↗</a></footer>
+  </main>
+</div>
+<div id="papier"></div>
+<!-- MOTEURS -->
+</body>
+</html>

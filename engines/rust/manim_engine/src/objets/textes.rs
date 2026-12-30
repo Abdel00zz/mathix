@@ -2,7 +2,7 @@
 use super::formes::{DROITE, GAUCHE, HAUT, accolade, pointe, rectangle};
 use crate::langage::interprete::{Args, Machine, Res};
 use crate::langage::valeurs::Valeur;
-use crate::scene::geometrie::{O, P3};
+use crate::scene::geometrie::{self as geo, O, P3};
 use crate::scene::objet::{Donnees, Id, Nombre};
 use crate::texte::compose::{self, Boite, COUPE, Forme};
 use crate::texte::glyphes;
@@ -12,6 +12,18 @@ use std::rc::Rc;
 const EM: f64 = 1.0 / 96.0;
 const EM_TEXTE: f64 = 1.0 / 88.0;
 
+/// Allonge un délimiteur droit de `d` à chaque bout : ses crochets gardent leur épaisseur, seule la tige grandit.
+fn allonge(l: &mut [P3], milieu: f64, d: f64) {
+    for c in l.chunks_exact_mut(4) {
+        let tiers = geo::entre(c[0], c[3], 1.0 / 3.0);
+        let droit = geo::distance(tiers, c[1]) < 1e-6;
+        for q in c.iter_mut() { q[1] += if q[1] > milieu { d } else { -d }; }
+        if droit { c.copy_from_slice(&geo::segment(c[0], c[3])); }
+    }
+}
+/// `[ ] ⌊ ⌋ ⌈ ⌉ ∣ ∥` : une tige droite, des bouts plats.
+fn tige(c: u32) -> bool { matches!(char::from_u32(c), Some('[' | ']' | '⌊' | '⌋' | '⌈' | '⌉' | '∣' | '∥')) }
+
 impl Machine {
     /// Tracés d'une boîte composée, un groupe par morceau.
     fn glyphes(&mut self, b: &Boite, k: f64, noms: &[Rc<str>]) -> Res<Vec<Id>> {
@@ -20,7 +32,15 @@ impl Machine {
             let (points, cle): (Vec<P3>, String) = match &p.forme {
                 Forme::Signe(f, c, etire) => {
                     let Some(g) = glyphes::glyphe(*f, *c) else { continue };
-                    (glyphes::contour(&g).iter().map(|q| [k * (p.x + p.k * q[0]), k * (p.y + p.k * etire * q[1]), 0.0]).collect(), format!("{f}:{c}"))
+                    let mut l: Vec<P3> = glyphes::contour(&g).iter().map(|q| [q[0], q[1], 0.0]).collect();
+                    let mut etire = *etire;
+                    if tige(*c) && (etire - 1.0).abs() > 1e-9 {
+                        let (bas, haut) = l.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), q| (a.min(q[1]), b.max(q[1])));
+                        allonge(&mut l, (bas + haut) / 2.0, (etire - 1.0) * (haut - bas) / 2.0);
+                        for q in &mut l { q[1] += (etire - 1.0) * (bas + haut) / 2.0; }
+                        etire = 1.0;
+                    }
+                    (l.iter().map(|q| [k * (p.x + p.k * q[0]), k * (p.y + p.k * etire * q[1]), 0.0]).collect(), format!("{f}:{c}"))
                 }
                 Forme::Regle(w, h) => (rectangle(w * p.k * k, h * p.k * k).iter().map(|q| [q[0] + k * (p.x + w * p.k / 2.0), q[1] + k * (p.y + h * p.k / 2.0), 0.0]).collect(), "regle".into()),
                 Forme::Fleche(l, sens) => {
@@ -247,11 +267,15 @@ impl Machine {
         let h = self.monde.taille(m)[1] + 0.4;
         let mut crochets = Vec::new();
         for (k, b) in bords.iter().enumerate() {
-            let s = format!("\\left{}\\rule{{0em}}{{0em}}\\right.", b.trim_start_matches("\\left").trim_start_matches("\\right"));
-            let i = self.formule(&[s.replace("\\rule{0em}{0em}", "").into()], 48.0, false)?;
+            let nu = b.trim_start_matches("\\left").trim_start_matches("\\right");
+            // Le plus grand signe de la police qui tient dans cette hauteur, puis ce qui manque.
+            let grand = [(1.5, "\\Bigg"), (1.2, "\\bigg"), (0.9, "\\Big"), (0.6, "\\big")].into_iter().find(|x| x.0 <= h).map_or(format!("\\left{nu}\\right."), |x| format!("{}{nu}", x.1));
+            let i = self.formule(&[grand.into()], 48.0, false)?;
             let t = self.monde.taille(i)[1].max(1e-6);
-            // Le délimiteur s'étire en hauteur, son trait garde son épaisseur.
-            self.monde.echelle(i, [1.0, h / t, 1.0], O);
+            if matches!(nu, "[" | "]" | "|" | "\\|" | "\\lbrack" | "\\rbrack" | "\\vert" | "\\Vert") {
+                let c = self.monde.centre(i)[1];
+                for j in self.monde.traces(i) { let l: &mut Vec<P3> = Rc::make_mut(&mut self.monde.m(j).points); allonge(l, c, (h - t) / 2.0); }
+            } else { self.monde.echelle(i, [1.0, h / t, 1.0], O); }
             let bord = self.monde.critique(m, if k == 0 { GAUCHE } else { DROITE });
             let w = self.monde.taille(i)[0] / 2.0 + 0.25;
             let centre = self.monde.centre(m)[1];

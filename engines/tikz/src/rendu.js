@@ -151,6 +151,7 @@ export class Rendu {
       const reformate = !a.fmt || !memeFormat(a.fmt, e.fmt);
       if (reformate) format(s, e.fmt);
       if (a.coul !== e.coul) s.style.color = e.coul;
+      if (a.repere !== e.repere) s.classList.toggle('mt-gradue', e.repere?.[1] === ':');
       if (a.tx !== e.tx) {
         s.classList.toggle('mt-nom', /^\$[A-Za-z](?:['′]+|_[0-9a-z])?\$$/.test(e.tx));
         s.classList.toggle('mt-valeur', /^(?:\\(?:small|scriptsize|footnotesize)\s*)?\$[-+]?[\d{},.]+\$$/.test(e.tx));

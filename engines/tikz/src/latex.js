@@ -78,7 +78,7 @@ const ENCRE_DVIPS = new RegExp('\\b(?:' + NOMS_DVIPS.join('|') + ')\\b');
 const PAQUETS = [['siunitx', /\\(?:qty|SI|unit|si|ang|num)\s*[[{]/], ['mhchem', /\\ce\s*\{/], ['systeme', /\\systeme\b/], ['polynom', /\\polylongdiv\b/], ['xlop', /\\opdiv\b/], ['physics', /\\(?:dv|pdv)\s*[[{]/], ['mathtools', /\\(?:prescript|smashoperator)\b/]];
 export function versLatex(code, valeurs = {}, points = {}, o = {}) {
   /* \x^2 vaut -(3^2) dans LaTeX quand \x = -3 : on ajoute les parenthèses, hors des formules $…$ */
-  let c = code.replace(/^[ \t]*%[!~][^\n]*\n?/gm, '').trim();
+  let c = code.replace(/^[ \t]*%[!~=][^\n]*\n?/gm, '').trim();
   if (o.equivalents && o.equivalents.size) c = remplace(c.replace(/(^|[^\\])%[^\n]*/g, '$1'), o.equivalents);
   c = c.split(/(\$(?!\()(?:\\.|[^$\\])*\$)/).map((s, i) => (i % 2 ? s : s.replace(/(^|[^(])\\([A-Za-z]+)\s*\^/g, (_, a, n) => (/^(?:pi|theta|circ)$/.test(n) ? `${a}\\${n}^` : `${a}(\\${n})^`)))).join('');
   c = c.replace(/\\num(?=\s*[[{])/g, '\\pgfmathprintnumber'); /* \num : raccourci du moteur */
@@ -88,12 +88,13 @@ export function versLatex(code, valeurs = {}, points = {}, o = {}) {
   let opts = ''; const bt = /\\begin\{tikzpicture\}\s*/.exec(c);
   if (bt) { let i = bt.index + bt[0].length; if (c[i] === '[') { let p = 0, j = i; for (; j < c.length; j++) { if (c[j] === '[' || c[j] === '{') p++; else if (c[j] === ']' || c[j] === '}') { if (--p === 0) break; } } opts = ',' + c.slice(i + 1, j).trim(); i = j + 1; } c = c.slice(0, bt.index) + c.slice(i); }
   c = c.replace(/\\(begin|end)\{tikzpicture\}/g, '').trim();
+  const ey = o.ey && o.ey !== 1 ? o.ey : null; if (ey) opts = `,y=${+ey.toPrecision(8)}cm` + opts; // « cadre » : l'axe des y a sa propre échelle
   const v = o.vue, large = v && v[1] - v[0], rayon = r => +(large && large < 5 ? r * large / 8 : r).toFixed(3); if (large && large < 5) opts = `,scale=${+(8 / large).toFixed(2)}` + opts;
   const L = BIBLIO.filter(([, re]) => re.test(c)).map(([n]) => n), clair = palette('clair'), tout = c + (o.traces || []).map(t => t.o).join() + (Object.keys(points).length ? ' blue' : ''), hex = n => clair.couleur(n).match(/\d+/g).map(v => (+v).toString(16).padStart(2, '0')).join('').toUpperCase();
   const cols = ['blue', 'red', 'green', 'orange', 'violet', 'teal', 'gray', 'brown', 'purple', 'cyan', 'magenta', 'yellow'].filter(n => new RegExp(`\\b${n}\\b`).test(tout)).map(n => `\\definecolor{${n}}{HTML}{${hex(n)}}`);
   const dejaDefini = n => new RegExp(`\\\\(?:def|pgfmathsetmacro)\\s*\\{?\\\\${n}\\b`).test(c);
   const D = Object.entries(valeurs).filter(([n, v]) => typeof v === 'number' && isFinite(v) && new RegExp(`\\\\${n}(?![A-Za-z])`).test(c)).map(([n, v]) => { const s = String(+v.toFixed(5)); if (dejaDefini(n)) c = c.replace(new RegExp(`\\\\(?:def|pgfmathsetmacro)\\s*\\{?\\\\${n}\\}?\\s*\\{[^{}]*\\}\\s*`), ''); return `\\def\\${n}{${s}}`; });
-  const P = Object.entries(points).map(([n, p]) => `\\coordinate (${n}) at (${+p[0].toFixed(4)}@u,${+p[1].toFixed(4)}@u);`);
+  const P = Object.entries(points).map(([n, p]) => `\\coordinate (${n}) at (${+p[0].toFixed(4)}@u,${+(p[1] * (ey || 1)).toFixed(4)}@u);`);
   const T = (o.traces || []).flatMap(t => {
     const lignes = [], pas = 2 * Math.max(1, Math.ceil(t.p.length / 500));
     const segment = [];
@@ -109,7 +110,7 @@ export function versLatex(code, valeurs = {}, points = {}, o = {}) {
     for (let i = 0; i < p.length; i += 2) {
       if (!Number.isFinite(p[i] + p[i + 1])) { termine(); continue; }
       if (i % pas && segment.length && Number.isFinite(p[i + 2])) continue;
-      segment.push(`(${+p[i].toFixed(3)},${+p[i + 1].toFixed(3)})`);
+      segment.push(ey ? `(${+p[i].toFixed(3)}cm,${+p[i + 1].toFixed(3)}cm)` : `(${+p[i].toFixed(3)},${+p[i + 1].toFixed(3)})`);
     }
     termine();
     return lignes;

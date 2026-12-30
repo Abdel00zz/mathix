@@ -181,21 +181,44 @@ export class Noeuds {
     for (const [z, x, q] of [[f.n.dg, o[0] - tw / 2, -1], [f.n.dd, o[0] + tw / 2, 1]]) if (z) delimiteur(this, z, x, o[1] - th / 2, o[1] + th / 2, q, f.s.txt || f.s.col);
     if (c.nom) this.ecrisPoint(c.nom, { p: [o[0] / k, -o[1] / k], b: { w: tw, h: th, f: 'rectangle' } });
   }
+  /** Demi-épaisseur, en cm, du trait déjà tracé qui part de B dans la direction t (degrés). */
+  demiCote(B, t) {
+    const x = Math.cos(t * DEG), y = Math.sin(t * DEG); let w = 0;
+    for (let s = this.sortie; s; s = s.dessous || s.parent) for (const [a, b, e] of s.cotes || []) {
+      const l = dist(a, b); if (!(l > 1e-6)) continue;
+      const u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], v = [B[0] - a[0], B[1] - a[1]];
+      if (Math.abs(u[0] * y - u[1] * x) > 1e-3 || Math.abs(v[0] * u[1] - v[1] * u[0]) > 1e-3) continue;
+      const m = v[0] * u[0] + v[1] * u[1], sens = u[0] * x + u[1] * y > 0 ? 1 : -1;
+      if (sens > 0 ? m > -1e-3 && m < l - 1e-3 : m > 1e-3 && m < l + 1e-3) w = Math.max(w, e);
+    }
+    return w / 2 / this.k;
+  }
+  /** Le sommet du secteur (a0, a1) quand ses deux bords s'arrêtent au bord des traits, et les degrés à retirer de chaque côté. */
+  retrait(B, a0, a1, r) {
+    const h0 = this.demiCote(B, a0), h1 = this.demiCote(B, a1), D = Math.sin((a1 - a0) * DEG), rien = { o: B, d0: 0, d1: 0 };
+    if (!(h0 || h1) || Math.max(h0, h1) > 0.25 * r || a1 - a0 > 359) return rien;
+    const n0 = [-Math.sin(a0 * DEG), Math.cos(a0 * DEG)], n1 = [Math.sin(a1 * DEG), -Math.cos(a1 * DEG)], q = n0[0] * n1[1] - n0[1] * n1[0];
+    const u = Math.abs(D) < 0.05 ? (a1 - a0 < 90 ? null : [n0[0] * h0, n0[1] * h0]) : [(h0 * n1[1] - h1 * n0[1]) / q, (n0[0] * h1 - n1[0] * h0) / q];
+    if (!u || Math.hypot(...u) > 0.8 * r) return rien;
+    return { o: [B[0] + u[0], B[1] + u[1]], d0: Math.asin(h0 / r) / DEG, d1: Math.asin(h1 / r) / DEG };
+  }
   /** Marque d'angle : angle=A--B--C ou right angle=A--B--C. */
   angle(m, f, env) {
     const [A, B, K] = m[2].split('--').map(z => this.coord(coordonnee(z.trim()), f, env).p), S = f.s, r = (f.n.ar ?? 14.2 * this.px) / this.k, a0 = angle(B, A);
     let a1 = angle(B, K);
     if (m[1]) {
       const z = r, p = t => [B[0] + z * Math.cos(t * DEG), B[1] + z * Math.sin(t * DEG)], P = p(a0), R = p(a1), M = [P[0] + R[0] - B[0], P[1] + R[1] - B[1]];
-      if (S.fond || S.motif) this.trace([{ p0: B, g: [{ p: P }, { p: M }, { p: R }], ferme: 1 }], { ...f, n: {}, s: { ...S, trait: null, fl: null } }, 'path');
+      const q = (((a1 - a0) % 360) + 360) % 360, [x, y] = q <= 180 ? [a0, a0 + q] : [a1, a1 + 360 - q], T = this.retrait(B, x, y, r), hx = Math.sin(T.d0 * DEG) * r, hy = Math.sin(T.d1 * DEG) * r, [hP, hR] = q <= 180 ? [hx, hy] : [hy, hx], vers = (A, C, h) => [A[0] + ((C[0] - A[0]) * h) / z, A[1] + ((C[1] - A[1]) * h) / z];
+      if (S.fond || S.motif) this.trace([{ p0: T.o, g: [{ p: vers(P, M, hP) }, { p: M }, { p: vers(R, M, hR) }], ferme: 1 }], { ...f, n: {}, s: { ...S, trait: null, fl: null } }, 'path');
       this.trace([{ p0: P, g: [{ p: M }, { p: R }] }], { ...f, n: {}, s: { ...S, fond: null, motif: null, trait: S.trait || S.col, fl: null } }, 'draw');
       a1 = a0 + ((((a1 - a0) % 360) + 540) % 360) - 180;
     } else {
       while (a1 <= a0 + 1e-9) a1 += 360;
       while (a1 > a0 + 360 + 1e-9) a1 -= 360;
-      const g = arcs([1, 0], [0, 1], a0, a1).map(z => ({ c1: [B[0] + r * z.c1[0], B[1] + r * z.c1[1]], c2: [B[0] + r * z.c2[0], B[1] + r * z.c2[1]], p: [B[0] + r * z.p[0], B[1] + r * z.p[1]] })), p0 = [B[0] + r * Math.cos(a0 * DEG), B[1] + r * Math.sin(a0 * DEG)];
-      if (S.fond || S.motif || S.g2) this.trace([{ p0: B, g: [{ p: p0 }, ...g], ferme: 1 }], { ...f, n: {}, s: { ...S, trait: null, fl: null } }, 'path');
-      if (S.trait) this.trace([{ p0, g }], { ...f, n: {}, s: { ...S, fond: null, motif: null, g2: null } }, 'draw');
+      // Le secteur ne mord pas sur les côtés : la moitié de leur trait resterait sinon sous la couleur.
+      const R = this.retrait(B, a0, a1, r), b0 = a0 + (S.fl ? 0 : R.d0), b1 = a1 - (S.fl ? 0 : R.d1), arc = (x, y) => arcs([1, 0], [0, 1], x, y).map(z => ({ c1: [B[0] + r * z.c1[0], B[1] + r * z.c1[1]], c2: [B[0] + r * z.c2[0], B[1] + r * z.c2[1]], p: [B[0] + r * z.p[0], B[1] + r * z.p[1]] })), p = t => [B[0] + r * Math.cos(t * DEG), B[1] + r * Math.sin(t * DEG)];
+      if (S.fond || S.motif || S.g2) this.trace([{ p0: R.o, g: [{ p: p(a0 + R.d0) }, ...arc(a0 + R.d0, a1 - R.d1)], ferme: 1 }], { ...f, n: {}, s: { ...S, trait: null, fl: null } }, 'path');
+      if (S.trait) this.trace([{ p0: p(b0), g: arc(b0, b1) }], { ...f, n: {}, s: { ...S, fond: null, motif: null, g2: null, cap: S.cap || (R.d0 || R.d1 ? 'butt' : null) } }, 'draw');
     }
     if (f.n.lib) { if (f.n.libo2) f = this.applique(f.n.libo2, f, env, false); const h = ((a0 + a1) / 2) * DEG, x = (f.n.ex ?? 0.6) * r; this.noeud({ tx: this.texte(f.n.lib, env), p: [B[0] + x * Math.cos(h), B[1] + x * Math.sin(h)], f: { ...f, n: { sx: 0, sy: 0 }, s: { ...S, trait: null, fond: null, motif: null, g2: null } } }, env); }
   }

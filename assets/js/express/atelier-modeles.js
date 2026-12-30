@@ -500,6 +500,10 @@ export const BLOCS = [
   ['Point sur une courbe', R`%! point M = (1,.5) sur courbe {(\x)^2/2} dans -3:3`],
   ['Lecture sous la figure', R`%! calcule d = 3/2
 %! affiche {$d\val{\num[precision=6]{\d}}$ \\ ce que c'est}`],
+  ['Calcul exact', R`%! exact f(x) = x^3 - 3x
+%! exact df(x) = derive(f(x), x)
+%! exact R = resous(df(x) = 0, x)
+%! exact A = integre(f(x), x, 0, 1)`],
   ['Glisser pour régler le curseur', R`%! curseur c = 2 [0:5:0.5] {$c$}
 % suivre c = x`],
   ['Phrase au survol d’un point', R`% guide M : Déplacez $M$.`],
@@ -604,6 +608,14 @@ export const AIDE = [
     [R`% bilan {Donc $i^2=-1{.}$}`, R`La formule à retenir, en dernier. Dans une phrase, \bleu{…} reprend la couleur du trait dont on parle.`],
     [R`% trou f : z_B-z_A`, R`\f vaut 1 quand l'élève a trouvé ce trou, sinon 0.`],
     [R`%! mission {Obtenez $d=2$.} : abs(\d-2)<0.05`, 'Objectif validé quand la condition devient vraie.']]],
+  ['Calcul exact', [
+    [R`%! exact f(x) = x^3 - 3x`, R`Une fonction, à tracer avec plot (\x,{f(\x)}).`],
+    [R`%! exact df(x) = derive(f(x), x)`, 'Sa dérivée. Aussi : primitive, simplifie, developpe, factorise, taylor.'],
+    [R`%! exact A = integre(f(x), x, 0, a)`, 'Une intégrale ; la borne peut être un curseur.'],
+    [R`%! exact R = resous(f(x) = 0, x)`, R`Toutes les solutions, pour \foreach \r in \R.`],
+    [R`%! exact L = limite(sin(x)/x, x, 0)`, 'Une limite ; « inf » pour l’infini.'],
+    [R`%! exact g(x) = equadiff(y' = 2y, y(0) = 1)`, 'La solution d’une équation différentielle.'],
+    [R`$A\egal{A}$`, R`Écrit « = » et la valeur exacte, ou « ≈ » et une valeur approchée. \exact{A} : sans le signe.`]]],
   ['Animations', [
     [R`% etape {Voici $z$.} : a=0 | e=1`, 'À la première étape, ce qui précède « | » est l’état de départ ; la suite est jouée.'],
     [R`… : u=1, v=1 ~cascade | k=2 ~rebond 0.8s`, 'Des temps joués l’un après l’autre. Allures : lisse, lineaire, lance, pose, rebond, elastique.'],
@@ -709,11 +721,13 @@ export const AIDE = [
   ['Simulations', [
     [R`%! etat x=0, v=3`, 'Valeurs de départ.'],
     [R`%! derive x=\v, v=-\x`, R`Équations différentielles ; \t est le temps.`],
+    [R`%! conserve E = (\v)^2/2+(\x)^2/2`, 'Une grandeur qui doit rester constante : le contrôle le vérifie.'],
     [R`%! evenement \x<0 : v=-\v`, 'Agit à l’instant où la condition devient vraie.'],
     [R`%! chaque 0.1 : n=\n+1`, 'Mise à jour régulière ; rnd tire au hasard.'],
     [R`%! trace (\t,\x) [blue]`, 'Laisse une trace ; « points » pour un nuage.'],
     [R`%! fin \t>10`, 'Arrêt. Aussi : boucle 6.28, vitesse 2, depart.']]],
   ['Cadre', [
+    [R`%! vue -1:10 0:100 cadre 3:2`, 'Chaque axe prend sa propre échelle et la figure remplit un cadre 3:2.'],
     [R`%! vue -5:5 -3:3`, 'Fenêtre fixe, conseillée pour une figure qui bouge.'],
     [R`%! etiquettes fixes`, 'Le moteur écarte seul les noms des traits ; cette ligne les laisse là où vous les avez mis.'],
     [R`%! description {Cercle et tangente}`, 'Texte lu par les lecteurs d’écran.']]],

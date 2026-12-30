@@ -185,11 +185,15 @@ impl Lecteur {
             let (ligne, de) = (self.ligne(), self.est_mot("from"));
             self.avance();
             let m = self.nom()?;
-            if !matches!(&*m, "manim" | "numpy" | "math" | "random" | "itertools" | "functools" | "typing" | "manimlib" | "__future__") { return Err(self.erreur(format!("La bibliothèque « {m} » n'est pas disponible dans une scène."))); }
+            if !matches!(&*m, "manim" | "numpy" | "math" | "random" | "itertools" | "functools" | "typing" | "manimlib" | "__future__" | "sympy" | "scipy") { return Err(self.erreur(format!("La bibliothèque « {m} » n'est pas disponible dans une scène."))); }
             // « from itertools import combinations, product as croise » : chaque nom devient une variable.
             let mut noms = Vec::new();
             while self.prend(".") { self.nom()?; }
-            if de && self.prend_mot("import") && !self.prend("*") {
+            let choisis = de && self.prend_mot("import");
+            if choisis && self.prend("*") {
+                // « from sympy import * » : tous ses noms, comme en Python.
+                noms.extend(crate::objets::catalogue::etoile(&m).iter().map(|n| (Rc::from(*n), Rc::from(*n))));
+            } else if choisis {
                 let p = self.prend("(");
                 loop { let n = self.nom()?; let alias = if self.prend_mot("as") { self.nom()? } else { n.clone() }; noms.push((n, alias)); if !self.prend(",") || self.est(")") { break; } }
                 if p { self.exige(")")?; }
@@ -198,7 +202,7 @@ impl Lecteur {
                 if let Some(x) = alias { let e = Ex { e: Expr::Nom(if &*m == "numpy" { "np".into() } else { m.clone() }), ligne }; return Ok(if &*x == "np" || x == m || matches!(&*m, "manim" | "typing" | "functools" | "manimlib") { Instr::Passe } else { Instr::Affecte(vec![Cible::Nom(x)], e) }); }
             }
             while self.voir() != &Jeton::Ligne { self.avance(); }
-            if noms.is_empty() || !matches!(&*m, "numpy" | "math" | "random" | "itertools") { return Ok(Instr::Passe); }
+            if noms.is_empty() || !matches!(&*m, "numpy" | "math" | "random" | "itertools" | "sympy" | "scipy") { return Ok(Instr::Passe); }
             let module: Rc<str> = if &*m == "numpy" { "np".into() } else { m };
             let v = noms.iter().map(|(n, _)| Ex { e: Expr::Attribut(Box::new(Ex { e: Expr::Nom(module.clone()), ligne }), n.clone()), ligne }).collect();
             return Ok(Instr::Affecte(vec![Cible::Plusieurs(noms.into_iter().map(|(_, x)| Cible::Nom(x)).collect())], Ex { e: Expr::Tuple(v), ligne }));

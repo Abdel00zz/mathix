@@ -22,6 +22,7 @@ fn reelle(n: &str) -> Option<fn(f64) -> f64> {
 }
 fn gamma(x: f64) -> f64 { if x < 0.5 { return PI / ((PI * x).sin() * gamma(1.0 - x)); } let x = x - 1.0; let c = [676.520_368_121_885_1, -1_259.139_216_722_402_8, 771.323_428_777_653_1, -176.615_029_162_140_6, 12.507_343_278_686_905, -0.138_571_095_265_720_12, 9.984_369_578_019_572e-6, 1.505_632_735_149_311_6e-7]; let t = x + 7.5; TAU.sqrt() * t.powf(x + 0.5) * (-t).exp() * c.iter().enumerate().fold(0.999_999_999_999_809_9, |s, (i, c)| s + c / (x + i as f64 + 1.0)) }
 fn module(m: &'static str, n: &str) -> Option<Valeur> {
+    if matches!(m, "sympy" | "scipy") { return super::exact::module(m, n); }
     if let Some(v) = match n { "pi" => Some(PI), "e" => Some(E), "tau" => Some(TAU), "inf" | "infty" => Some(f64::INFINITY), "nan" => Some(f64::NAN), _ => None } && (m == "np" || m == "math") { return Some(Valeur::Reel(v)); }
     match (m, n) { ("np", "linalg") => return Some(Valeur::Module("np.linalg")), ("np", "random") => return Some(Valeur::Module("random")), _ => {} }
     let connus: &[&str] = match m {
@@ -58,6 +59,8 @@ impl Machine {
     fn mathematiques(&mut self, m: &'static str, n: &str, a: &mut Args) -> Res<Valeur> {
         let reel = |x: f64| Ok(Valeur::Reel(x));
         if m == "random" { return self.tirage(n, a); }
+        if m == "sympy" { return self.sympy(n, a); }
+        if m == "scipy" { return self.scipy(n, a); }
         if m == "itertools" { return self.combine(n, a); }
         if m == "np.linalg" {
             let v = a.prend("x").unwrap_or(Valeur::Rien);
@@ -285,6 +288,9 @@ impl Machine {
             (Valeur::Module("rate_functions"), _) => match allures::cherche(n) { Some(f) => Ok(Valeur::Allure(f)), None if matches!(&**n, "squish_rate_func" | "not_quite_there") => Ok(Valeur::Interne(n.clone())), None => self.faute(format!("Allure « {n} » inconnue.")) },
             (Valeur::Module("config"), k) => match k { "frame_width" => Ok(Valeur::Reel(self.cadre[0])), "frame_height" => Ok(Valeur::Reel(self.cadre[1])), "frame_x_radius" => Ok(Valeur::Reel(self.cadre[0] / 2.0)), "frame_y_radius" => Ok(Valeur::Reel(self.cadre[1] / 2.0)), "background_color" => Ok(Valeur::Couleur(self.fond)), "pixel_width" => Ok(Valeur::Ent(1920)), "pixel_height" => Ok(Valeur::Ent(1080)), "frame_rate" => Ok(Valeur::Ent(60)), _ => self.faute(format!("Le réglage « {n} » de config n'existe pas ici.")) },
             (Valeur::Module(m), _) => match module(m, n) { Some(v) => Ok(v), None => self.faute(format!("« {m}.{n} » n'est pas pris en charge.")) },
+            (Valeur::Exact(x), _) => self.attribut_exact(&x.clone(), n),
+            // Le résultat de solve_ivp : sol.t, sol.y, sol.sol.
+            (Valeur::Dict(d), "t" | "y" | "sol" | "success") if d.borrow().iter().any(|x| x.0.egal(&texte("success"))) => { let v = d.borrow().iter().find(|x| x.0.egal(&texte(&**n))).map(|x| x.1.clone()); match v { Some(v) => Ok(v), None => self.faute("Ajoutez dense_output=True à solve_ivp pour lire sol.sol(t).") } }
             (Valeur::Complexe(x, _), "real") => Ok(Valeur::Reel(*x)),
             (Valeur::Complexe(_, y), "imag") => Ok(Valeur::Reel(*y)),
             (v, "real") if v.nombre().is_some() => Ok(v.clone()),
@@ -324,6 +330,8 @@ impl Machine {
         let a = &mut a;
         match o {
             Valeur::Module(m) => return self.mathematiques(m, n, a),
+            Valeur::Exact(x) => return self.demande(&x.0.clone(), n, a),
+            Valeur::Tuple(l) if matches!(n, "__exact__" | "__suit__") => return self.compose_exact(&l.clone(), n, a),
             // « ZoomedScene.__init__(self, zoom_factor=0.3) », l'ancienne écriture de super().
             Valeur::Interne(_) => { for (k, v) in std::mem::take(&mut a.n) { self.retient(&k, v); } return Ok(Valeur::Rien); }
             Valeur::Camera => {

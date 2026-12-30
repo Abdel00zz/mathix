@@ -11,7 +11,8 @@ import { contredit, typeTikz } from './types.js';
  * MT : la bibliothèque mathix-tikz. `complet` parcourt curseurs, choix, points et rotations.
  * `tolerant` (ou « %! tolerant » dans le code) : une instruction fautive est sautée et notée dans `fautes`, le reste se dessine.
  * Renvoie { D, C, type: 'figure' | 'animation' | 'dynamique', erreurs: [{ etat, message, ligne }], fautes: [{ message, ligne }], ignores: [options inconnues], essais,
- * charge: { traits, etiquettes } de l'image la plus chargée }.
+ * charge: { traits, etiquettes } de l'image la plus chargée,
+ * simulation: { pas, coupes, erreur, ecarts } quand la figure annonce une grandeur conservée (« %! conserve »).
  * Un même défaut n'est signalé qu'une fois, dans le premier état où il apparaît.
  */
 export function verifie(MT, code, { complet = false, max = Infinity, tolerant = false } = {}) {
@@ -64,10 +65,13 @@ export function verifie(MT, code, { complet = false, max = Infinity, tolerant = 
     });
   };
 
+  const pret0 = MT.deploie ? garde('calcul', () => { code = MT.deploie(code); R.C = commentaires(code); return true; }) : true; // les lignes « exact » deviennent du TikZ
+  if (!pret0) return R;
   const D = garde('départ', () => directives(code));
   if (!D) return R;
   R.D = D;
-  it.tolerant = tolerant || !!D.tolerant;
+  it.tolerant = tolerant || !!D.tolerant; it.ey = D.ey; it.explore = D.explore;
+  if (D.explore) Object.assign(V, { xmin: D.vue[0], xmax: D.vue[1], ymin: D.vue[2] / D.ey, ymax: D.vue[3] / D.ey });
   R.type = typeTikz(D, R.C);
   const ecart = contredit(D.type, R.type);
   if (ecart) defaut('type', ecart, code.split('\n').findIndex((l) => /^\s*%!\s*type\b/.test(l)) + 1);
@@ -142,5 +146,14 @@ export function verifie(MT, code, { complet = false, max = Infinity, tolerant = 
     if (el) V[el] = v0[1];
   }
   for (const t of R.C.trou) { V[t.n] = 1; essai(`trou « ${t.rep} » trouvé`); }
+  // Ce que l'auteur dit conservé doit l'être : vingt secondes de simulation, sans affichage.
+  if (D.conserve.length && D.derive.length) garde('simulation', () => {
+    const S = new MT.Simulation(D, V, env);
+    S.init();
+    const debut = D.conserve.map(lire), ecart = debut.map(() => 0);
+    for (let t = 0; t < 20 && S.avance(0.1); t += 0.1) D.conserve.forEach((n, i) => { ecart[i] = Math.max(ecart[i], Math.abs(lire(n) - debut[i]) / Math.max(1e-9, Math.abs(debut[i]))); });
+    R.simulation = { ...S.bilan, ecarts: Object.fromEntries(D.conserve.map((n, i) => [n, ecart[i]])) };
+    D.conserve.forEach((n, i) => { if (!(ecart[i] < 1e-5)) defaut('simulation', `\\${n} devrait rester constante, mais elle varie de ${(100 * ecart[i]).toPrecision(2)} %.`); });
+  });
   return R;
 }

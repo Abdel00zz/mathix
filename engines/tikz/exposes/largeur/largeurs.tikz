@@ -1,0 +1,16 @@
+%! curseur a = 18 [0:360:0.1] {Angle en degrés}
+%! vue -0.85:9.6 -0.82:3.62
+% Une unité horizontale vaut 40 degrés. L'origine verticale est à 2.
+\draw[gray!35] (0,.75) -- (9,.75);
+\draw[gray,thin,->] (0,0) -- (9.35,0);
+\draw[gray,thin,->] (0,0) -- (0,3.48);
+\foreach \x/\n in {0/0,2.25/90,4.5/180,6.75/270,9/360}{
+  \draw[gray] (\x,.06) -- (\x,-.06) node[below] {$\n^\circ$};
+}
+\node[left] at (0,.75) {$2{,}5$};
+\node[left] at (0,3) {$4$};
+\draw[teal,line width=1.4pt] (0,3) -- (9,3);
+\draw[blue,line width=1.4pt,domain=0:9,samples=161] plot (\x,{3*(sqrt(4*sin(40*\x)^2+1.5625*cos(40*\x)^2)-1)});
+\draw[orange,dashed] ({\a/40},0) -- ({\a/40},3);
+\fill[orange] ({\a/40},3) circle (3pt);
+\fill[orange] ({\a/40},{3*(sqrt(4*sin(\a)^2+1.5625*cos(\a)^2)-1)}) circle (3pt);

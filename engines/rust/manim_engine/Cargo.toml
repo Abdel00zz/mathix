@@ -1,6 +1,6 @@
 [package]
 name = "manim_engine"
-version = "0.1.0"
+version = "0.2.0"
 edition.workspace = true
 description = "Moteur Manim de Mathix : lit une scène écrite pour Manim, la joue à tout instant et la dessine en vectoriel, en natif et en WASM"
 
@@ -10,6 +10,9 @@ crate-type = ["cdylib", "rlib"]
 [[bin]]
 name = "manim"
 path = "src/bin/manim.rs"
+
+[dependencies]
+calcul = { path = "../calcul", default-features = false }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm_abi = { path = "../shared/wasm_abi" }

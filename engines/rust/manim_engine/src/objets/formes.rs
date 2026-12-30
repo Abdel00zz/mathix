@@ -82,6 +82,14 @@ pub fn tirets(l: &[P3], n: usize, part: f64) -> Vec<Vec<P3>> {
 }
 
 impl Machine {
+    /// Angle du petit arc. Le signe du rayon détermine le sens du parcours.
+    fn angle_rayon(&self, p: P3, q: P3, rayon: f64) -> Res<f64> {
+        let d = geo::distance(p, q) / 2.0;
+        if d == 0.0 { return Ok(0.0); }
+        if rayon.abs() < d { return self.faute("Ce rayon est trop petit pour joindre les deux points."); }
+        Ok(2.0 * (d / rayon).asin())
+    }
+
     pub fn encre(&self) -> crate::couleurs::Couleur { nommee("WHITE", self.theme).unwrap_or_default() }
     pub fn teinte(&self, nom: &str) -> crate::couleurs::Couleur { nommee(nom, self.theme).unwrap_or_default() }
     pub fn vierge(&self, classe: &'static str, points: Vec<P3>) -> Objet {
@@ -284,7 +292,11 @@ impl Machine {
             "Arc" => { let (r, d, t) = (self.place_nombre(a, "radius", 1.0)?, self.place_nombre(a, "start_angle", 0.0)?, self.place_nombre(a, "angle", TAU / 4.0)?); let c = self.arg_point(a, "arc_center", O)?; self.trace("Arc", geo::arc(c, r, d, t), a)? }
             "ArcBetweenPoints" | "CurvedArrow" | "CurvedDoubleArrow" => {
                 let (p, q) = (self.place_point(a, if n == "ArcBetweenPoints" { "start" } else { "start_point" }, GAUCHE)?, self.place_point(a, if n == "ArcBetweenPoints" { "end" } else { "end_point" }, DROITE)?);
-                let t = match a.nomme("radius") { Some(v) => { let r = self.nombre(&v)?; let d = geo::distance(p, q) / 2.0; if r.abs() < d { return self.faute("Ce rayon est trop petit pour joindre les deux points."); } 2.0 * (d / r).asin() } None => self.place_nombre(a, "angle", TAU / 4.0)? };
+                let angle = self.place_nombre(a, "angle", TAU / 4.0)?;
+                let t = match a.prend("radius") {
+                    Some(Valeur::Rien) | None => angle,
+                    Some(v) => self.angle_rayon(p, q, self.nombre(&v)?)?,
+                };
                 let taille = self.arg_nombre(a, "tip_length", 0.35)?;
                 let i = self.trace(if n == "ArcBetweenPoints" { "ArcBetweenPoints" } else { "CurvedArrow" }, arc_entre(p, q, t), a)?;
                 if n != "ArcBetweenPoints" { let l = geo::longueur(&self.monde.o(i).points.clone()); self.met_pointe(i, taille.min(0.35 * l), false); if n == "CurvedDoubleArrow" { self.met_pointe(i, taille.min(0.35 * l), true); } }
@@ -415,8 +427,13 @@ impl Machine {
                 let p = std::mem::take(&mut a.p).iter().map(|v| self.point(v)).collect::<Res<Vec<_>>>()?;
                 if p.len() < 2 { return self.faute("ArcPolygon attend au moins deux points."); }
                 let t = self.arg_nombre(a, "angle", PI / 4.0)?;
-                a.nomme("radius");
-                let l = (0..p.len()).flat_map(|i| arc_entre(p[i], p[(i + 1) % p.len()], t)).collect();
+                // ArcPolygon conserve l'angle demandé quand le rayon est nul.
+                let r = self.arg_nombre(a, "radius", 0.0)?;
+                let mut l = Vec::new();
+                for (&x, &y) in p.iter().zip(p.iter().cycle().skip(1)) {
+                    let angle = if r == 0.0 { t } else { self.angle_rayon(x, y, r)? };
+                    l.extend(arc_entre(x, y, angle));
+                }
                 self.trace("ArcPolygon", l, a)?
             }
             "Union" | "Intersection" | "Difference" | "Exclusion" => {
@@ -622,4 +639,51 @@ pub fn degrade(l: &[crate::couleurs::Couleur], t: f64) -> crate::couleurs::Coule
     let x = t.clamp(0.0, 1.0) * (l.len() - 1) as f64;
     let i = (x as usize).min(l.len() - 2);
     crate::couleurs::melange(l[i], l[i + 1], (x - i as f64) as f32)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Film, couleurs::Theme};
+
+    fn contour(expression: &str) -> Res<Film> {
+        let scene = format!("from manim import *
+class Test(Scene):
+    def construct(self):
+        A = [0, 4 / np.sqrt(3), 0]
+        B = [-2, -2 / np.sqrt(3), 0]
+        C = [2, -2 / np.sqrt(3), 0]
+        self.add({expression})");
+        Film::ouvre(&scene, Theme::Clair)
+    }
+
+    #[test]
+    fn les_appuis_du_triangle_de_reuleaux_suivent_les_arcs_pendant_le_tour() {
+        for expression in [
+            "ArcPolygon(A,B,C,radius=4)",
+            "ArcPolygon(A,C,B,radius=-4)",
+            "ArcPolygon(A,B,C,radius=0,angle=PI/3)",
+            "ArcPolygonFromArcs(ArcBetweenPoints(A,B,radius=4),ArcBetweenPoints(B,C,radius=4),ArcBetweenPoints(C,A,radius=4))",
+        ] {
+            let mut f = contour(expression).unwrap();
+            assert!(f.avis().is_empty());
+            let monde = &mut f.machine.monde;
+            let i = monde.racines[0];
+            for pas in 0..720 {
+                let [w, h, _] = monde.taille(i);
+                // Trois arcs de 60° dessinés par paires de cubiques de 30°.
+                assert!((w - 4.0).abs().max((h - 4.0).abs()) < 1.6e-6, "{expression} à {pas}/2° : {w} × {h}");
+                monde.tourne(i, TAU / 720.0, DEVANT, O);
+            }
+        }
+    }
+
+    #[test]
+    fn le_rayon_est_verifie_sur_chaque_corde() {
+        assert!(contour("ArcPolygon(A,B,C,radius=1.99)").is_err());
+        assert!(contour("ArcBetweenPoints(A,B,radius=0)").is_err());
+        let f = contour("ArcBetweenPoints(A,A,radius=0)").unwrap();
+        let m = &f.machine.monde;
+        assert_eq!(m.taille(m.racines[0]), O);
+    }
 }

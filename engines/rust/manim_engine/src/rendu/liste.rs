@@ -82,7 +82,11 @@ impl Liste {
 
     /// Dessine la scène vue par `vue`, sans les objets de `sauf`.
     fn couche(&mut self, monde: &Monde, vue: &Vue, sauf: &[Id]) {
-        let ids: Vec<Id> = monde.racines.iter().flat_map(|r| monde.famille(*r)).filter(|i| { let o = monde.o(*i); !sauf.contains(i) && !o.points.is_empty() && (o.style.opacite_fond > 0.002 || o.style.opacite * o.style.epaisseur > 0.004) }).collect();
+        let mut ids: Vec<Id> = monde.racines.iter().flat_map(|r| monde.famille(*r)).filter(|i| { let o = monde.o(*i); !sauf.contains(i) && !o.points.is_empty() && (o.style.opacite_fond > 0.002 || o.style.opacite * o.style.epaisseur > 0.004) }).collect();
+        nombres_devant(monde, &mut ids);
+        // Dans l'espace, une pointe plate se verrait de profil : elle pivote autour de sa flèche pour faire face.
+        let mut tournees: std::collections::HashMap<Id, Vec<P3>> = std::collections::HashMap::new();
+        if !vue.plat { for i in &ids { let o = monde.o(*i); if o.fixe == Fixe::Monde && matches!(o.classe, "ArrowTip" | "AxisTip") && let Some(l) = de_face(vue, &o.points) { tournees.insert(*i, l); } } }
         let volumes = !vue.plat && ids.iter().any(|i| monde.o(*i).facette);
         let mut pieces: Vec<Piece> = Vec::with_capacity(ids.len());
         // Une étiquette tournée vers le lecteur garde ses lettres en place : le groupe entier a un seul centre.
@@ -113,7 +117,7 @@ impl Liste {
                 }
                 continue;
             }
-            let piece = Piece { z: o.z, profondeur, points: &o.points, coupe: None, style, fixe: o.fixe, centre, rond: false, loupe };
+            let piece = Piece { z: o.z, profondeur, points: tournees.get(&i).map_or(&o.points[..], |l| &l[..]), coupe: None, style, fixe: o.fixe, centre, rond: false, loupe };
             if let Some(l) = style.lisere {
                 pieces.push(Piece { style: Style { trait_: l.teinte, epaisseur: l.epaisseur + style.epaisseur, opacite: l.opacite * style.presence(), ..Style::default() }, ..piece });
                 attente.push(piece);
@@ -185,6 +189,38 @@ impl Liste {
         self.flux[debut + TETE - 1] = (self.flux.len() - debut - TETE) as f32;
         self.traces += 1;
     }
+}
+
+/// Les nombres d'un repère passent après ses deux axes : sinon l'axe vertical barre le zéro de l'autre.
+fn nombres_devant(monde: &Monde, ids: &mut [Id]) {
+    let axes: Vec<Id> = monde.racines.iter().flat_map(|r| monde.famille(*r)).filter(|i| matches!(monde.o(*i).donnees, Donnees::Reperes(_))).collect();
+    for a in axes {
+        let Donnees::Reperes(r) = &monde.o(a).donnees else { continue };
+        let ecrits: std::collections::HashSet<Id> = [Some(r.x), Some(r.y), r.z].into_iter().flatten().flat_map(|k| monde.o(k).attributs.iter().filter(|x| &*x.0 == "numbers").filter_map(|x| if let crate::langage::valeurs::Valeur::Objet(n) = x.1 { Some(n) } else { None }).collect::<Vec<_>>()).flat_map(|n| monde.famille(n)).collect();
+        if ecrits.is_empty() { continue; }
+        let du_repere: std::collections::HashSet<Id> = monde.famille(a).into_iter().collect();
+        let (Some(debut), Some(fin)) = (ids.iter().position(|i| du_repere.contains(i)), ids.iter().rposition(|i| du_repere.contains(i))) else { continue };
+        ids[debut..=fin].sort_by_key(|i| ecrits.contains(i));
+    }
+}
+
+/// La même pointe, tournée autour de sa flèche pour montrer sa face au lecteur. Le premier point est le bout.
+fn de_face(vue: &Vue, l: &[P3]) -> Option<Vec<P3>> {
+    let bout = *l.first()?;
+    let sens = moins(bout, milieu(l));
+    if geo::norme(sens) < 1e-9 { return None; }
+    let d = geo::unitaire(sens);
+    let ecart = |q: P3| { let v = moins(q, bout); moins(v, geo::fois(d, geo::scalaire(v, d))) };
+    let large = l.iter().map(|q| ecart(*q)).max_by(|a, b| geo::norme(*a).total_cmp(&geo::norme(*b)))?;
+    if geo::norme(large) < 1e-9 { return None; }
+    let s = geo::unitaire(large);
+    let (b, u) = (vue.tourne(bout), vue.m.map(|x| geo::scalaire(x, d)));
+    let n = geo::vectoriel(u, moins([0.0, 0.0, vue.focale], b));
+    if geo::norme(n) < 1e-6 { return None; }
+    let n = geo::unitaire(n);
+    let n = [0, 1, 2].map(|k| vue.m[0][k] * n[0] + vue.m[1][k] * n[1] + vue.m[2][k] * n[2]);
+    let n = if geo::scalaire(n, s) < 0.0 { geo::fois(n, -1.0) } else { n };
+    Some(l.iter().map(|q| { let e = geo::scalaire(ecart(*q), s); plus(*q, geo::fois(moins(n, s), e)) }).collect())
 }
 
 fn milieu(l: &[P3]) -> P3 { let n = l.len() / 4; geo::fois(l.chunks_exact(4).fold(O, |s, c| plus(s, c[0])), 1.0 / n.max(1) as f64) }

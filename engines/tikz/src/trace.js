@@ -219,6 +219,8 @@ export class Trace {
     }
     if (trait) {
       const op = s.od ?? s.op, der = S[S.length - 1];
+      // Les côtés droits déjà tracés : la marque d'un angle s'arrête à leur bord.
+      if (!s.tir && op === 1) for (const q of S) if (q.g.length < 13) { let a = q.p0; const L = this.sortie.cotes = this.sortie.cotes || []; for (const z of q.g) { if (!z.c1) L.push([a, z.p, w]); a = z.p; } if (L.length > 400) L.splice(0, L.length - 400); }
       if (der.plume && !s.tir && !s.dbl) { this.plume(S, w, trait, op); return; }
       let C = S;
       const fixe = !s.enRoute && this.immobile(S), tetes = [];

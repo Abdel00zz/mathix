@@ -8,14 +8,17 @@ const accolades = s => { const i = s.indexOf('{'); if (i < 0) return [null, s]; 
 const deuxPoints = s => { const i = coupe(s, ':'); if (i.length < 2) throw new ErreurTikz(`« : » attendu dans « ${s.trim()} »`); return [i[0].trim(), i.slice(1).join(':').trim()]; };
 
 export function directives(code) {
-  const D = { vue: null, proportions: null, curseurs: [], bascules: [], choix: [], points: [], calculs: [], affiche: [], etat: [], derive: [], evenements: [], chaque: [], traces: [], boutons: [], missions: [], fin: null, boucle: null, vitesse: 1, depart: false, pas: null, rotation: null, graine: 1, description: null, type: null, reglages: [], sansBarre: false };
+  const D = { vue: null, ey: 1, explore: false, proportions: null, curseurs: [], bascules: [], choix: [], points: [], calculs: [], affiche: [], etat: [], derive: [], evenements: [], conserve: [], chaque: [], traces: [], boutons: [], missions: [], fin: null, boucle: null, vitesse: 1, depart: false, pas: null, rotation: null, graine: 1, description: null, type: null, reglages: [], sansBarre: false };
   const lis = brut => {
     const m = /^\s*%!\s*([A-Za-zéè]+)\s*(.*)$/.exec(brut);
     if (!m) return;
     const [, mot, s] = m; if (/^(?:TEX|TeX|BIB|LTEX)$/.test(mot)) return; // « %!TEX lualatex » s'adresse à l'éditeur de texte
     const lit = re => { const q = re.exec(s); if (!q) throw new ErreurTikz(`Directive illisible : « ${brut.trim()} »`); return q; };
     switch (mot) {
-      case 'vue': { const q = s.trim().split(/\s+/).map(x => coupe(x, ':')); if (q.length < 2 || q.some(x => x.length !== 2)) throw new ErreurTikz('vue attend « xmin:xmax ymin:ymax »'); D.vue = [...q[0], ...q[1]].map(Number); if (D.vue.some(isNaN) || D.vue[1] <= D.vue[0] || D.vue[3] <= D.vue[2]) throw new ErreurTikz('Bornes de vue incorrectes.'); break; }
+      case 'vue': { const f = /\s+cadre\s+([\d.]+)\s*:\s*([\d.]+)\s*$/.exec(s), q = (f ? s.slice(0, f.index) : s).trim().split(/\s+/).map(x => coupe(x, ':')); if (q.length < 2 || q.some(x => x.length !== 2)) throw new ErreurTikz('vue attend « xmin:xmax ymin:ymax »'); D.vue = [...q[0], ...q[1]].map(Number); if (D.vue.some(isNaN) || D.vue[1] <= D.vue[0] || D.vue[3] <= D.vue[2]) throw new ErreurTikz('Bornes de vue incorrectes.');
+        // « cadre 3:2 » : chaque axe prend sa propre échelle et la figure remplit un cadre de ces proportions. La vue reste gardée en cm.
+        D.ey = 1; if (f) { if (!(f[1] > 0 && f[2] > 0)) throw new ErreurTikz('cadre attend « largeur:hauteur »'); D.ey = ((D.vue[1] - D.vue[0]) * f[2]) / (f[1] * (D.vue[3] - D.vue[2])); D.vue[2] *= D.ey; D.vue[3] *= D.ey; }
+        break; }
       case 'camera': case 'caméra': {
         if (!s.startsWith('(')) throw new ErreurTikz('Caméra attend « (x,y) zoom »');
         const fin = groupe(s, 0), xy = coupe(s.slice(1, fin), ',').map(nu);
@@ -23,6 +26,7 @@ export function directives(code) {
         D.camera = { x: xy[0], y: xy[1], zoom: nu(s.slice(fin + 1)) || '1' };
         break;
       }
+      case 'explore': D.explore = true; break; // l'élève agrandit et déplace la vue ; \xmin, \xmax, \ymin, \ymax suivent
       case 'proportions': D.proportions = lit(/^(latex|libres)?\s*$/)[1] !== 'libres'; break;
       case 'couleurs': D.couleurs = lit(/^(natives|theme)\s*$/)[1]; break;
       case 'etiquettes': D.etiquettes = lit(/^(fixes)\s*$/)[1]; break;
@@ -46,6 +50,8 @@ export function directives(code) {
         D.points.push(P); break;
       }
       case 'calcule': { const q = lit(/^\\?([A-Za-z]+)\s*=\s*([\s\S]+)$/); D.calculs.push([q[1], q[2].trim()]); break; }
+      case 'conserve': { const q = lit(/^\\?([A-Za-z]+)\s*=\s*([\s\S]+)$/); D.calculs.push([q[1], q[2].trim()]); D.conserve.push(q[1]); break; } // une énergie, une aire balayée… : le contrôle vérifie qu'elle ne bouge pas
+      case 'exact': break; // remplacée par ses réponses avant la lecture (exact.js)
       case 'affiche': { const [t, r] = accolades(s), q = /\bsi\s+([\s\S]+)$/.exec(r); D.affiche.push({ t: t ?? s, si: q ? q[1] : null }); break; }
       case 'etat': D.etat.push(...affectations(s)); break;
       case 'derive': D.derive.push(...affectations(s)); break;
@@ -80,6 +86,7 @@ export function directives(code) {
   };
   const imprime = /^[^%\n]*\\begin\{document\}/m.test(code); if (imprime) D.couleurs = 'natives'; // un document LaTeX complet garde les couleurs de LaTeX
   code.split('\n').forEach((l, i) => { if (/^\s*%!/.test(l)) try { lis(l); } catch (e) { if (e.name === 'ErreurTikz') e.ligne = i + 1; throw e; } });
+  if (D.explore && (!D.vue || D.rotation || D.camera)) throw new ErreurTikz('explore attend une vue « %! vue xmin:xmax ymin:ymax », sans rotation ni caméra.');
   D.proportions ??= imprime && D.couleurs === 'natives'; // et ses proportions, sauf s'il prend les couleurs de la page
   D.simulation = !!(D.etat.length || D.derive.length || D.chaque.length || D.boucle || D.fin || /\\t\b(?!ext)/.test(code.replace(/\\(?:def|foreach)\s*\\t\b[\s\S]*?;/g, '')) && (D.traces.length || D.depart));
   return D;

@@ -44,6 +44,7 @@ fs.writeFileSync('assets/min/app.min.css', cssMin.code, 'utf8');
   fs.copyFileSync('engines/tikz/src/style.css', 'vendor/mathix-tikz/mathix-tikz.css');
   fs.copyFileSync('engines/figure_engine.wasm', 'vendor/mathix-tikz/figure_engine.wasm'); // le cœur Rust voyage avec le moteur
   fs.copyFileSync('engines/scene_mixte.wasm', 'vendor/mathix-tikz/scene_mixte.wasm'); // chargé à la première scène Manim–TikZ
+  fs.copyFileSync('engines/calcul.wasm', 'vendor/mathix-tikz/calcul.wasm'); // le calcul exact : pour l'atelier, et pour une figure enregistrée sans ses réponses
   fs.copyFileSync('engines/rasm.wasm', 'vendor/mathix-tikz/rasm.wasm'); // le compilateur du langage Rasm, pour l'atelier du Studio seulement
 }
 

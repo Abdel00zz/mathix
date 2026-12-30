@@ -86,13 +86,13 @@ export class Interprete {
     this.pts = new Map(); this.suivi = null; this.boucle = 0; this.budget = 0; this.appels = 0; this.compteurs = new Map(); this.profondeur = 0;
     this.stats.faites = this.stats.reprises = 0;
     for (const n in points) {
-      const c = points[n], d = this.memoPoints.get(n);
+      const ey = this.ey || 1, c = ey === 1 ? points[n] : [points[n][0], points[n][1] * ey], d = this.memoPoints.get(n);
       const q = d && d.p[0] === c[0] && d.p[1] === c[1] ? d : { p: [c[0], c[1]], b: null };
       this.memoPoints.set(n, q); this.pts.set(n, q);
     }
     this.pts.set('§alea', graine >>> 0 || 1);
     const env = new Env(this, this.racine);
-    if (!this.e0 || this.e0pal !== this.pal) { this.e0pal = this.pal; const noir = this.pal.couleur('black'); this.e0 = { m: ID, x: [1, 0], y: [0, 1], z: [-0.385, -0.385], s: { ...STYLE, col: noir }, n: {}, niv: 0, ax: null }; }
+    if (!this.e0 || this.e0pal !== this.pal || this.e0.y[1] !== (this.ey || 1)) { this.e0pal = this.pal; const noir = this.pal.couleur('black'); this.e0 = { m: ID, x: [1, 0], y: [0, this.ey || 1], z: [-0.385, -0.385], s: { ...STYLE, col: noir }, n: {}, niv: 0, ax: null }; }
     this.sortie = vide();
     this.ligne = 0; this.page = null; this.nomPic = '';
     this.fautes = [];
@@ -168,7 +168,7 @@ export class Interprete {
     return r;
   }
   /** Exécute f dans une sortie neuve et la renvoie. */
-  isole(f) { const p = this.sortie; this.sortie = vide(); try { f(); return this.sortie; } finally { this.sortie = p; } }
+  isole(f) { const p = this.sortie, s = this.sortie = vide(); s.dessous = p; try { f(); return this.sortie; } finally { s.dessous = null; this.sortie = p; } }
   verse(r, sansBoite) {
     const s = this.sortie;
     if (r.g.length) s.g.push(r.noeud || (r.noeud = r.g.length === 1 ? r.g[0] : { t: 'g', a: {}, e: r.g }));
@@ -177,6 +177,7 @@ export class Interprete {
     if (r.fond.length) s.fond.push(...r.fond);
     if (!sansBoite) s.b = unionBoite(s.b, r.b);
     if (r.cadre) s.cadre = r.cadre;
+    if (r.cotes) (s.cotes = s.cotes || []).push(...r.cotes);
   }
   id(cle) { let i = this.ids.get(cle); if (!i) { i = this.ids.size + 1; this.ids.set(cle, i); } const n = (this.compteurs.get(i) || 0) + 1; this.compteurs.set(i, n); return `${this.prefixe}-${i}-${n}`; }
 
@@ -249,7 +250,7 @@ export class Interprete {
             this.sortie.g.push(n);
             this.sortie.defs.push({ t: 'clipPath', id, a: { id }, e: r.g });
             const p = this.sortie; ouverts++;
-            this.sortie = { ...vide(), g: n.e, et: p.et, defs: p.defs, fond: p.fond, parent: p, decoupe: r.b };
+            this.sortie = { ...vide(), g: n.e, et: p.et, defs: p.defs, fond: p.fond, parent: p, dessous: p, decoupe: r.b };
           } else this.verse(this.memorise(c, e, env, () => this.isole(() => this.chemin(c.p, e, env, c.cmd))));
           break;
         case 'pour': this.verse(this.memorise(c, e, env, () => this.isole(() => { this.boucle++; try { this.pour(c, env, w => this.bloc(c.corps, e, w)); } finally { this.boucle--; } }))); break;
@@ -340,7 +341,7 @@ export class Interprete {
   pour(c, env, corps) {
     if (c.elements) { const v = String(env.lire(c.elements) ?? ''); c = { ...c, liste: decoupeListe(nu(v).replace(/"/g, '')) }; }
     let l = c.liste.l;
-    if (!l) { const v = env.lire(c.liste.brut.trim().slice(1)); if (v === undefined) throw new ErreurTikz(`Variable inconnue : ${c.liste.brut}`); l = decoupeListe(String(v)).l; }
+    if (!l) { const v = env.lire(c.liste.brut.trim().slice(1)); if (v === undefined) throw new ErreurTikz(`Variable inconnue : ${c.liste.brut}`); if (!String(v).trim()) return; /* une équation sans solution : rien à dessiner */ l = decoupeListe(String(v)).l; }
     const it = this.deplie(l, env);
     let k = c.depuis === undefined || c.depuis === null ? 0 : compile(c.depuis)(env) - 1;
     const garde = c.retient.map(x => (x.i === undefined ? undefined : /^[-\d.\s\\(]/.test(x.i) ? (/\\/.test(x.i) && c.v.some(n => new RegExp(`\\\\${n}(?![A-Za-z@])`).test(x.i)) ? { tard: x.i } : compile(x.i)(env)) : x.i)); /* « initially \x/2 » attend le premier élément */

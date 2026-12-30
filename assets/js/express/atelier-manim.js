@@ -13,6 +13,10 @@ import sphere from '../../../engines/tikz/scenes/sphere.py';
 import gardien from '../../../engines/tikz/scenes/gardien.py';
 import tangente from '../../../engines/tikz/scenes/tangente.py';
 import riemann from '../../../engines/tikz/scenes/riemann.py';
+import largeur from '../../../engines/tikz/scenes/largeur.py';
+import construction from '../../../engines/tikz/scenes/reuleaux-construction.py';
+import carre from '../../../engines/tikz/scenes/reuleaux-carre.py';
+import barbier from '../../../engines/tikz/scenes/barbier.py';
 
 const NEUVE = `from manim import *
 
@@ -32,6 +36,10 @@ const SCENES = [
   { id: 'gardien', titre: 'Le gardien', code: gardien, vue: 11 },
   { id: 'tangente', titre: 'De la sécante à la tangente', code: tangente, vue: 6.5 },
   { id: 'riemann', titre: 'Sommes de Riemann', code: riemann, vue: 10.5 },
+  { id: 'largeur', titre: 'Largeur constante · Deux mesures', code: largeur, vue: 1.2 },
+  { id: 'reuleaux-construction', titre: 'Largeur constante · Le compas', code: construction, vue: 15.25 },
+  { id: 'reuleaux-carre', titre: 'Largeur constante · Le carré', code: carre, vue: 16.1 },
+  { id: 'barbier', titre: 'Largeur constante · Les périmètres', code: barbier, vue: 19 },
 ];
 const ech = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MOTS = /^(?:and|as|break|class|continue|def|elif|else|False|for|from|if|import|in|is|lambda|None|not|or|pass|return|True|while|with)$/;

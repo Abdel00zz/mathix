@@ -35,7 +35,7 @@ function charge(url) {
       l.onload = l.onerror = ok;
       document.head.prepend(l);
     }),
-  ]).then(async ([MT, { EXEMPLES }]) => { await MT.chargerCoeur(src.replace('mathix-tikz.js', 'figure_engine.wasm')); return { MT, EXEMPLES }; }).catch((e) => { moteur = null; throw e; });
+  ]).then(async ([MT, { EXEMPLES }]) => { await Promise.all([MT.chargerCoeur(src.replace('mathix-tikz.js', 'figure_engine.wasm')), MT.chargerCalcul(src.replace('mathix-tikz.js', 'calcul.wasm')).catch((e) => console.warn('[atelier]', e))]); return { MT, EXEMPLES }; }).catch((e) => { moteur = null; throw e; });
   return moteur;
 }
 async function lisFichier(url) {
@@ -416,7 +416,7 @@ export async function ouvreAtelier(o) {
     clearTimeout(delai);
     dessine();
     if (!valide) { zone.focus(); return; }
-    const code = touche() ? complet() : source.code, f = aEnregistrer(source, code, alt.value.trim());
+    const code = touche() ? MT.scelle(complet()) : source.code, f = aEnregistrer(source, code, alt.value.trim());
     garder = false;
     if (versMedia) {
       const val = JSON.stringify(enMedia(source, f, code, MT.directives(code), commentaires(code), o.origine));

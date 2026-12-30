@@ -11,6 +11,7 @@ import { verifie } from '../assets/js/express/tikz-verif.js';
 import { BUDGET, alleger, charge } from '../assets/js/express/tikz-clarte.js';
 import { relireTikz } from '../scripts/lib/figure.mjs';
 import { brancher } from './formules.mjs';
+const calcul = () => new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync(path.resolve(import.meta.dirname, '../vendor/mathix-tikz/calcul.wasm'))), {}).exports;
 import { MODELES, BLOCS, aEnregistrer, enMedia } from '../assets/js/express/atelier-modeles.js';
 
 brancher(MT);
@@ -74,12 +75,14 @@ test('textes : valeur exacte ou arrondie, complexes, radians', () => {
 });
 
 test('atelier : modèles, galerie et éléments à ajouter se dessinent', () => {
+  MT.brancherCalcul(calcul()); // l'atelier le charge ; ailleurs, une figure doit porter ses réponses
   for (const m of [...MODELES, ...EXEMPLES]) {
     const r = verifie(MT, m.code, { complet: true, max: 300 });
     assert.deepEqual(r.erreurs, [], m.titre);
   }
   const base = '\\draw (0,0) -- (1,1);';
   for (const [nom, bloc] of BLOCS) assert.deepEqual(verifie(MT, `%! point M = (1,1)\n${bloc}\n${base}`.replace(/^%! point M.*\n(?=[\s\S]*point M)/, '')).erreurs, [], nom);
+  MT.brancherCalcul(null);
 });
 
 test('budget de clarté : mesure et conseils', () => {
@@ -171,4 +174,13 @@ test('une étiquette et une phrase lisent le LaTeX du texte, pas seulement celui
   assert.deepEqual(MT.inconnues('$\\commandeinconnue$'), ['\\commandeinconnue']);
   assert.doesNotMatch(MT.ecritTexte('<img src=x onerror=alert(1)> \\textcolor{red;}{x} \\textcolor{"><img>}{x}'), /<img|red;/);
   assert.match(verifie(MT, '\\node at (0,0) {$\\commandeinconnue$};').erreurs[0].message, /Commande LaTeX inconnue/);
+});
+
+test('le papier annoncé au dessin est le fond de sa carte', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = (await readFile(new URL('../assets/css/express.css', import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  // Chaque règle qui peint une carte de figure dit la même couleur au moteur : sinon ses caches font des taches.
+  const regles = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, s, r]) => /\.fig-box\.recit(?![\w-])[^,]*$/m.test(s.trim()) && /background:var\(/.test(r));
+  assert.ok(regles.length >= 2);
+  for (const [, s, r] of regles) assert.equal(/--mt-papier:var\((--[\w-]+)\)/.exec(r)?.[1], /background:var\((--[\w-]+)\)/.exec(r)[1], s.trim());
 });

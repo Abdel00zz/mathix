@@ -13,6 +13,8 @@ export function relireTikz(code, aspect, { dessine = true } = {}) {
   if (!vue) avis.push("pas de « %! vue »");
   // Sans « aspect », la page lit elle-même la vue du code.
   else if (aspect !== undefined && !(Math.abs(aspect - a) < 0.02)) avis.push(`« aspect » attendu ${a.toFixed(3)}`);
+  // L'élève ne charge pas le moteur de calcul : les réponses sont écrites dans la figure.
+  if (MT.veutCalcul(code)) return { erreurs: ['calcul exact sans ses réponses : lancer « node scripts/exact.mjs <fichier> »'], avis };
   if (!dessine) return { erreurs: [], avis };
   const r = verifie(MT, code);
   const erreurs = r.erreurs.map((e) => `${e.ligne ? `ligne ${e.ligne} : ` : ''}${e.message}`);

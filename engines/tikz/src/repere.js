@@ -7,6 +7,7 @@ import { echantillonne } from './echantillons.js';
 import { options, coupe, nu, liste, nomCle, suite } from './lecture.js';
 import { ap, comp, inv, metre } from './geometrie.js';
 import { Chemin } from './chemin.js';
+import { largeurNombres, pasProche, pasRond } from './graduations.js';
 import { champ, dessine3, donnees3, polaire, repere3 } from './repere3.js';
 
 const PT = 0.0351460;
@@ -182,8 +183,7 @@ function entre(it, O, f, env, ax, T) {
 export function legende(it, c, e, env) { if (e.ax && e.ax.phase === 2) e.ax.legendes.push(...c.l.map(x => it.texte(x, env))); }
 export const relaxe = (it, c, e, env) => { /* rel axis cs, axis description cs */ const a = e.ax; if (!a) throw new ErreurTikz('axis description cs hors d’un repère'); return ap(a.base.m, [compile(c.x)(env) * a.W, compile(c.y)(env) * a.H]); };
 
-/** Pas « rond » : 1, 2 ou 5 fois une puissance de 10. */
-export function pasRond(etendue, n) { const b = etendue / Math.max(1, n), p = 10 ** Math.floor(Math.log10(b)), m = b / p; return (m <= 1.0001 ? 1 : m <= 2.0001 ? 2 : m <= 5.0001 ? 5 : 10) * p; }
+export { pasRond };
 
 function dessineAxes(it, ax, env) {
   const { O, x0, x1, y0, y1, W, H, base } = ax, G = (a, b) => ({ p0: ap(base.m, a), g: [{ p: ap(base.m, b) }] }), etat = o => it.applique(o, { ...base, s: { ...base.s } }, env);
@@ -201,13 +201,15 @@ function dessineAxes(it, ax, env) {
     if (k === 'x' && ax.sym) return ax.sym.map((_, i) => i);
     if (k === 'y' && ax.sya) return ax.sya.map((_, i) => i);
     if (lk) { const p = Math.max(1, Math.ceil((b - a) / Math.max(2, L / (30 * PT)))), R = []; for (let i = Math.ceil(a - 1e-6); i <= b + 1e-6 && R.length < 200; i++) if (i % p === 0) R.push(i); if (R.length < 2) { const D = []; for (let i = Math.floor(a); i <= Math.ceil(b); i++) for (const m of [1, 2, 5]) { const z = Math.log10(m * 10 ** i); if (z >= a - 1e-9 && z <= b + 1e-9) D.push(z); } return D; } return R; }
-    const d = O[`${k}tick distance`] ? compile(O[`${k}tick distance`])(env) : pasRond(b - a, L / ((parseFloat(O['max space between ticks']) || 35) * PT)), R = [];
+    let d = O[`${k}tick distance`] ? compile(O[`${k}tick distance`])(env) : pasProche(b - a, L / ((parseFloat(O['max space between ticks']) || 35) * PT)); const R = [];
+    // Des nombres longs demandent plus d'écart ; de haut en bas, une ligne suffit.
+    const place = p => (k === 'x' ? 4.8 * largeurNombres(a, b, p) + 7 : 12) * it.px / it.k; if (!O[`${k}tick distance`] && !O[`${k}ticklabels`] && !O[`${k}ticklabel`]) for (let i = 0; i < 40 && d * L / (b - a) < place(d); i++) d = pasRond(d * 1.5, 1);
     for (let i = Math.ceil(a / d - 1e-6); i * d <= b + d * 1e-6 && R.length < 200; i++) R.push(+(i * d).toPrecision(12)); return R;
   };
   const tx = grad('x', x0, x1, W).filter(x => x >= x0 - 1e-9 && x <= x1 + 1e-9), ty = grad('y', y0, y1, H).filter(y => y >= y0 - 1e-9 && y <= y1 + 1e-9);
   const gm = O.grid || (O.xmajorgrids ? 'x' : '') + (O.ymajorgrids ? 'y' : '');
   if (gm && gm !== 'none') {
-    const mn = O['minor tick num'] ? +O['minor tick num'] : 0, gs = O['grid style'] && O['grid style'] !== true ? O['grid style'] : 'gray!24', L = [], l = [];
+    const mn = O['minor tick num'] ? +O['minor tick num'] : 0, gs = O['grid style'] && O['grid style'] !== true ? O['grid style'] : 'gray!36', L = [], l = [];
     const fins = (a, b) => { const R = []; for (let i = Math.floor(a); i <= b; i++) for (let m = 2; m < 10; m++) { const z = i + Math.log10(m); if (z > a && z < b) R.push(z); } return R; };
     if ((gm === 'both' || gm === 'minor') && (ax.lg[0] || ax.lg[1])) { if (ax.lg[0]) fins(x0, x1).forEach(z => l.push(G([X(z), 0], [X(z), H]))); if (ax.lg[1]) fins(y0, y1).forEach(z => l.push(G([0, Y(z)], [W, Y(z)]))); it.trace(l, etat('gray!18,very thin'), 'draw'); }
     if ((gm === 'both' || gm === 'minor') && mn) { const f = (T, a, b, g) => { const d = T.length > 1 ? T[1] - T[0] : 0; if (d) for (let z = T[0] - d; z <= b + 1e-9; z += d / (mn + 1)) if (z >= a - 1e-9 && z <= b + 1e-9) l.push(g(z)); }; f(tx, x0, x1, z => G([X(z), 0], [X(z), H])); f(ty, y0, y1, z => G([0, Y(z)], [W, Y(z)])); it.trace(l, etat('gray!18,very thin'), 'draw'); }
@@ -215,6 +217,8 @@ function dessineAxes(it, ax, env) {
   }
   it.etend(...it.P(ap(base.m, [0, H])), ...it.P(ap(base.m, [W, 0])));
   const N = (p, o, t) => t && it.noeud({ tx: t, p: ap(base.m, p), f: it.etatNoeud(base, o, env) }, env);
+  /* Un nombre d'axe reste en face de son trait, comme ceux de \repere. */
+  const Ng = (nom, p, o, t) => { const n = it.sortie.et.length; N(p, o, t); for (const l of it.sortie.et.slice(n)) { l.repere = nom; l.mv = 0; } };
   const lab = (k, z, i) => { const L = O[`${k}ticklabels`]; if (L === '\\empty' || L === '') return ''; if (L && L !== true) { const q = coupe(L, ',').map(nu); return q[i] === undefined ? '' : it.texte(q[i], env); } if (k === 'x' && ax.sym) return ax.sym[z]; if (k === 'y' && ax.sya) return ax.sya[z]; const F = O[`${k}ticklabel`], lk = ax.lg[k === 'x' ? 0 : 1]; if (F === '\\empty' || F === '') return ''; if (F && F !== true) { const w = env.enfant(); w.v.tick = lk ? 10 ** z : +z.toPrecision(12); return it.texte(F, w); } if (lk) return Math.abs(z - Math.round(z)) < 1e-9 && !('log ticks with fixed point' in O) ? `$10^{${Math.round(z)}}$` : `$${it.nombre(10 ** z, 4)}$`; return `$${it.nombre(z, 4)}$`; };
   if (!cache) {
     const st = O['axis line style'] && O['axis line style'] !== true ? O['axis line style'] : '', sans = k => (O[`axis ${k} line*`] || O['axis lines*'] ? '-' : '->'), propre = k => reglage(`${k} axis line style`);
@@ -227,8 +231,8 @@ function dessineAxes(it, ax, env) {
     const d = Math.min(0.25, (parseFloat(O['major tick length'] ?? O.tickwidth) || 0) * PT) || 0.075, croix = milieu(mx) && milieu(my), M = [];
     const dehors = k => ({ outside: 1, center: 2 }[O[`${k}tick align`] || O['tick align']] || 0), chiffres = k => reglage('ticklabel style', 'tick label style', `${k}ticklabel style`, `${k} tick label style`);
     const loin = (z, L) => z > L - 0.12;
-    tx.forEach((x, i) => { if (croix && !ax.lg[0] && Math.abs(x) < 1e-9 && x0 < 0) return; if (mx !== 'box' && loin(X(x), W)) return; if (!muetG('x') && !ax.sym) M.push(G([X(x), py - (milieu(mx) || dehors('x') ? d : 0)], [X(x), py + (dehors('x') === 1 ? 0 : d)])); N([X(x), py], (mx === 'top' ? 'above' : 'below') + `=${dehors('x') ? 2.5 : 1}pt,inner sep=2.5pt,font=\\small` + chiffres('x'), lab('x', x, i)); });
-    ty.forEach((y, i) => { if (croix && !ax.lg[1] && Math.abs(y) < 1e-9 && y0 < 0) return; if (my !== 'box' && loin(Y(y), H)) return; if (!muetG('y')) M.push(G([px - (milieu(my) || dehors('y') ? d : 0), Y(y)], [px + (dehors('y') === 1 ? 0 : d), Y(y)])); N([px, Y(y)], (my === 'right' ? 'right' : 'left') + `=${dehors('y') ? 2.5 : 1}pt,inner sep=2.5pt,font=\\small` + chiffres('y'), lab('y', y, i)); });
+    tx.forEach((x, i) => { if (croix && !ax.lg[0] && Math.abs(x) < 1e-9 && x0 < 0) return; if (mx !== 'box' && loin(X(x), W)) return; if (!muetG('x') && !ax.sym) M.push(G([X(x), py - (milieu(mx) || dehors('x') ? d : 0)], [X(x), py + (dehors('x') === 1 ? 0 : d)])); Ng(`x:${x}`, [X(x), py], (mx === 'top' ? 'above' : 'below') + `=${dehors('x') ? 2.5 : 1}pt,inner sep=2.5pt,font=\\small` + chiffres('x'), lab('x', x, i)); });
+    ty.forEach((y, i) => { if (croix && !ax.lg[1] && Math.abs(y) < 1e-9 && y0 < 0) return; if (my !== 'box' && loin(Y(y), H)) return; if (!muetG('y')) M.push(G([px - (milieu(my) || dehors('y') ? d : 0), Y(y)], [px + (dehors('y') === 1 ? 0 : d), Y(y)])); Ng(`y:${y}`, [px, Y(y)], (my === 'right' ? 'right' : 'left') + `=${dehors('y') ? 2.5 : 1}pt,inner sep=2.5pt,font=\\small` + chiffres('y'), lab('y', y, i)); });
     /* extra x ticks, extra y ticks : une valeur remarquable, avec sa ligne au besoin */
     for (const k of ['x', 'y']) { const s = O[`extra ${k} ticks`]; if (!s || s === true) continue; const T = it.deplie(liste(it.subst(s, env)).l, env).map(z => (typeof z === 'number' ? z : compile(z)(env))), L = O[`extra ${k} tick labels`], N1 = L && L !== true ? coupe(L, ',').map(nu) : null, st = O[`extra ${k} tick style`], lig = st && st !== true && /grid/.test(st); T.forEach((t, i) => { const z = ax.lg[k === 'x' ? 0 : 1] ? Math.log10(t) : t, x = k === 'x', a = x ? X(z) : px, b = x ? py : Y(z), tx = N1 ? it.texte(N1[i] ?? '', env) : `$${it.nombre(t, 4)}$`; if (x ? z < x0 || z > x1 : z < y0 || z > y1) return; if (lig) it.trace([x ? G([a, 0], [a, H]) : G([0, b], [W, b])], etat('gray!70,densely dashed'), 'draw'); M.push(x ? G([a, b - d], [a, b + d]) : G([a - d, b], [a + d, b])); N([a, b], (x ? 'below' : 'left') + '=1pt,inner sep=2.5pt,font=\\small', tx); }); }
     if (M.length) it.trace(M, etat('line width=.4pt'), 'draw');

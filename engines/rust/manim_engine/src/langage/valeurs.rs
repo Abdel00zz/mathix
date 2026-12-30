@@ -55,6 +55,8 @@ pub enum Valeur {
     Interne(Rc<str>),
     Methode(Rc<(Valeur, Rc<str>)>),
     Module(&'static str),
+    /// Expression ou égalité de sympy, calculée exactement.
+    Exact(crate::objets::exact::Exact),
     Scene,
     Camera,
     Allure(Allure),
@@ -74,10 +76,10 @@ impl Valeur {
         match self {
             Rien => "None", Bool(_) => "un booléen", Ent(_) | Reel(_) => "un nombre", Complexe(..) => "un nombre complexe", Texte(_) => "un texte", Couleur(_) => "une couleur",
             Liste(_) => "une liste", Tuple(_) => "un tuple", Vecteur(_) => "un vecteur", Dict(_) => "un dictionnaire", Objet(_) => "un objet", Animateur(_) | Anim(_) => "une animation",
-            Fonction(_) | Interne(_) | Methode(_) => "une fonction", Module(_) => "une bibliothèque", Scene => "la scène", Camera => "la caméra", Allure(_) => "une allure", Tranche(_) => "une tranche", Classe(_) => "une classe", Case(_) => "une variable",
+            Fonction(_) | Interne(_) | Methode(_) => "une fonction", Module(_) => "une bibliothèque", Exact(_) => "une expression", Scene => "la scène", Camera => "la caméra", Allure(_) => "une allure", Tranche(_) => "une tranche", Classe(_) => "une classe", Case(_) => "une variable",
         }
     }
-    pub fn nombre(&self) -> Option<f64> { match self { Ent(n) => Some(*n as f64), Reel(x) => Some(*x), Bool(b) => Some(f64::from(u8::from(*b))), Vecteur(v) if v.len() == 1 => Some(v[0]), _ => None } }
+    pub fn nombre(&self) -> Option<f64> { match self { Ent(n) => Some(*n as f64), Reel(x) => Some(*x), Bool(b) => Some(f64::from(u8::from(*b))), Vecteur(v) if v.len() == 1 => Some(v[0]), Exact(x) if x.1.is_none() && x.0.constante() => x.0.valeur(), _ => None } }
     pub fn vrai(&self) -> bool {
         match self { Rien => false, Bool(b) => *b, Ent(n) => *n != 0, Reel(x) => *x != 0.0, Texte(s) => !s.is_empty(), Liste(l) => !l.borrow().is_empty(), Tuple(l) => !l.is_empty(), Dict(d) => !d.borrow().is_empty(), _ => true }
     }
@@ -93,6 +95,7 @@ impl Valeur {
             (Couleur(a), Couleur(b)) => a == b,
             (Complexe(a, c), Complexe(x, y)) => a == x && c == y,
             (Interne(a), Interne(b)) => a == b,
+            (Exact(a), Exact(b)) => a == b,
             (Dict(a), Dict(b)) => Rc::ptr_eq(a, b),
             (Liste(a), Liste(b)) => { let (a, b) = (a.borrow(), b.borrow()); a.len() == b.len() && a.iter().zip(b.iter()).all(|(x, y)| x.egal(y)) }
             (Tuple(a), Tuple(b)) => a.len() == b.len() && a.iter().zip(b.iter()).all(|(x, y)| x.egal(y)),
@@ -108,6 +111,7 @@ impl Valeur {
             Liste(l) => format!("[{}]", l.borrow().iter().map(Valeur::montre).collect::<Vec<_>>().join(", ")),
             Tuple(l) => format!("({})", l.iter().map(Valeur::montre).collect::<Vec<_>>().join(", ")),
             Vecteur(l) => format!("[{}]", l.iter().map(|x| reel(*x)).collect::<Vec<_>>().join(" ")),
+            Exact(x) => crate::objets::exact::python(x),
             _ => self.genre().into(),
         }
     }
@@ -174,6 +178,7 @@ pub fn calcule(op: &'static str, a: &Valeur, b: &Valeur) -> Result<Valeur, Strin
         };
         if let Some(r) = r { return Ok(Ent(r)); }
     }
+    if let Some(r) = crate::objets::exact::opere(op, a, b) { return r; }
     if let (Some(x), Some(y)) = (a.nombre(), b.nombre()) { return sur_reels(op, x, y).map(Reel); }
     match (op, a, b) {
         ("+", Texte(x), Texte(y)) => return Ok(texte(format!("{x}{y}"))),

@@ -28,8 +28,13 @@ export function appelle(E, demande) {
 /** `exports` : le `math_engine.wasm` déjà instancié. */
 export const brancherMoteur = (exports) => { moteur = exports; memo.clear(); };
 
-/** Charge le moteur si `code` en a besoin ; `tikz` : adresse du moteur de figures. Sans lui, l'étiquette reste telle quelle. */
-export function preparerMaths(code, tikz) {
+/** Le calcul exact (`%! exact`) : seulement pour une figure enregistrée sans ses réponses (engines/tikz/src/exact.js). */
+const preparerCalcul = (code, tikz) => (/^\s*%!\s*exact\b|\\(?:exact|egal)\s*\{/m.test(code)
+  ? import(/* @vite-ignore */ new URL(tikz, document.baseURI).href).then((MT) => MT.veutCalcul?.(code) && MT.chargerCalcul()).catch((e) => console.warn('[express] calcul exact', e)) : null);
+
+/** Charge ce dont `code` a besoin avant d'être dessiné ; `tikz` : adresse du moteur de figures. Sans lui, l'étiquette reste telle quelle. */
+export const preparerMaths = (code, tikz) => Promise.all([preparerFormules(code, tikz), preparerCalcul(code, tikz)]);
+function preparerFormules(code, tikz) {
   if (moteur || !aReecrire(code)) return Promise.resolve();
   pret ??= fetch(new URL(`../../engines/math_engine.wasm${V}`, new URL(tikz, document.baseURI)).href)
     .then((r) => { if (!r.ok) throw new Error(`moteur math : ${r.status}`); return r.arrayBuffer(); })

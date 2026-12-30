@@ -790,9 +790,11 @@
   flex:1 1 100%;inline-size:100%;max-inline-size:100%;margin-inline:auto;
   padding:clamp(1.35rem,2.6vw,1.9rem) var(--box-px) 1rem;
   background:var(--wash);
+  --mt-papier:var(--wash); /* les caches et les liserés du dessin ont la couleur de la carte */
   border:1px solid var(--line);
   border-radius:24px;
 }
+#xp .app .fig-box{--mt-papier:var(--surface)}
 #xp .app .fig-box.recit{margin-inline:auto;width:min(100%,640px);padding:8px 0 4px;border:0;border-radius:0;background:transparent}
 /* Tout ce qui se lit autour d'une figure est composé comme ses formules : CMU Serif, une seule graisse, une seule taille. */
 #xp .recit .legende{
@@ -816,7 +818,7 @@
 #xp .note .fig:has(.recit),#xp .app .fig:has(.stage--grille){margin:1.4rem 0 0}
 #xp .note .fig-box.recit,#xp .app .fig-box.recit:has(.stage--grille){
   width:100%;max-width:none;margin:0;padding:clamp(1rem,2vw,1.35rem) clamp(.9rem,2vw,1.35rem) .7rem;
-  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  background:var(--surface);--mt-papier:var(--surface);border:1px solid var(--line);border-radius:14px;
 }
 /* Le résultat à gauche, sa figure à droite (float: right) ; dessous quand la place manque. */
 @media print{#xp .note:has(.recit){break-inside:avoid}}

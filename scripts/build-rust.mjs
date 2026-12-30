@@ -3,7 +3,7 @@
  * scripts/build-rust.mjs — compile l'ensemble des moteurs Rust/WASM de Mathix :
  *   1. engines/math_engine.wasm  (wasm32-unknown-unknown --release)
  *   2. engines/json_engine.wasm  (wasm32-unknown-unknown --release)
- *   (+ figure_engine, scene_mixte, manim_engine et rasm : figures, scènes Manim–TikZ, moteur Manim et langage Rasm)
+ *   (+ figure_engine, scene_mixte, manim_engine, rasm et calcul : figures, scènes Manim–TikZ, moteur Manim, langage Rasm et calcul exact)
  *   3. engines/mathix_app.wasm   (SPA élève isolé)
  *   4. engines/mathix_admin.wasm (Console Admin + Studio éditorial)
  *
@@ -56,7 +56,7 @@ function runCargo(args) {
 }
 
 // 1. Moteurs WASM32 autonomes (comparaison des moteurs et intégration WASM indépendante du serveur Axum)
-const moteurs = ['math_engine', 'json_engine', 'figure_engine', 'scene_mixte', 'manim_engine', 'rasm'];
+const moteurs = ['math_engine', 'json_engine', 'figure_engine', 'scene_mixte', 'manim_engine', 'rasm', 'calcul'];
 runCargo(['build', '--release', '--target', 'wasm32-unknown-unknown', ...moteurs.flatMap(nom => ['-p', nom])]);
 
 const wasmOut = path.join(TARGET_DIR, 'wasm32-unknown-unknown', 'release');

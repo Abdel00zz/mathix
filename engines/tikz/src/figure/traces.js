@@ -11,7 +11,7 @@ export function echantillonne(figure, discret) {
       continue;
     }
     const x = t.fx(figure.env),
-      y = t.fy(figure.env);
+      y = t.fy(figure.env) * figure.D.ey;
     if (!isFinite(x + y)) {
       t.coupe = true;
       continue;
@@ -135,7 +135,7 @@ export function dessineTraces(figure) {
     c.save();
     figure.peintre(c, {
       X: (x) => x * k,
-      Y: (y) => -y * k,
+      Y: (y) => -y * figure.D.ey * k,
       k,
       V: figure.variables,
       couleur: (n) => figure.pal.couleur(n),

@@ -466,10 +466,38 @@ Les lignes `%!` commandent la figure. LaTeX les ignore : le code reste compilabl
 | `%! curseur a = 1 [0:5:0.1] {$a$}` | un curseur ; la valeur s'écrit `\a` |
 | `%! point M = (1,2) dans 0:4 0:3` | un point que l'on déplace ; `\Mx`, `\My` |
 | `%! calcule d = sqrt((\Mx)^2+(\My)^2)` | une valeur calculée |
+| `%! exact A = integre(x^2, x, 0, a)` | un calcul exact, expliqué plus bas |
 | `%! affiche {$d=\num{\d}$ \\ distance}` | une lecture sous la figure |
 | `%! etat x=0, v=3` puis `%! derive x=\v, v=-\x` | un mouvement donné par une équation différentielle |
 | `%! vue -5:5 -3:3` | un cadre fixe, à mettre dès que quelque chose bouge |
+| `%! vue 0:10 0:100 cadre 3:2` | chaque axe prend sa propre échelle, et la figure remplit un cadre 3:2 |
+| `%! explore` | l'élève agrandit et déplace la vue ; à garder pour l'exploration libre, pas pour une fiche |
 | `%! type dynamique` | le type voulu : `figure`, `animation` ou `dynamique` |
+
+### Faire calculer la figure
+
+Une dérivée recopiée à la main peut être fausse. Avec `%! exact`, le moteur la calcule, et la courbe, les points et le
+texte utilisent la même réponse.
+
+```tikz
+%! description {Une courbe et les deux points où sa tangente est horizontale}
+%! vue -3:3 -3:3 cadre 1:1
+%! exact f(x) = x^3 - 2x
+%! exact df(x) = derive(f(x), x)
+%! exact R = resous(df(x) = 0, x)
+\repere{-3:3}{-3:3}
+\draw[blue,very thick] plot[domain=-1.95:1.95] (\x,{f(\x)});
+\foreach \r in \R {
+  \draw[red,thick] ({\r-.8},{f(\r)}) -- ({\r+.8},{f(\r)});
+  \fill[red] (\r,{f(\r)}) circle (2pt);
+}
+\node[anchor=west] at (-2.9,2.6) {$f'(x)=\exact{df}$};
+```
+
+On peut demander `derive`, `primitive`, `integre`, `limite`, `resous`, `equadiff`, `taylor`, `simplifie`, `developpe` et
+`factorise`. `$A\egal{A}$` écrit « = » devant une valeur exacte et « ≈ » devant une valeur approchée. Une question sans
+réponse est refusée avec la raison. L'enregistrement garde les réponses : l'élève n'attend aucun calcul. Le détail est dans
+le [guide du moteur](../../engines/tikz/README.md#calcul-exact).
 
 ### Animer
 

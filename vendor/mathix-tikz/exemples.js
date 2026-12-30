@@ -1,4 +1,4 @@
-/* Mathix TikZ 3.12.0 */
+/* Mathix TikZ 3.13.0 */
 var h=String.raw,v=[{id:"galois-corps-fixes",groupe:"Groupes de Galois",titre:"Quel sous-groupe fixe chaque corps ?",code:h`%! description {Dans ℚ(√2, √3), σ₂ change le signe de √2 et fixe √3. Pour σ₃, les rôles sont inversés. Chaque cadre associe un corps au sous-groupe qui le fixe point par point. En montant, les corps grandissent et les sous-groupes diminuent. Au centre, le double changement de signe préserve le produit √6.}
 %! vue -4:4 -3.65:3.65
 % Les six inclusions ont toutes l’indice 2.

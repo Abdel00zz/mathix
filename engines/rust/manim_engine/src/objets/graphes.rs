@@ -97,6 +97,7 @@ impl Machine {
         let l: Vec<(f64, Option<Valeur>)> = match (textes, valeurs) { (Some(l), _) => l.into_iter().map(|(x, v)| (x, Some(v))).collect(), (None, Some(v)) => v.into_iter().map(|x| (x, None)).collect(), _ => graduations(&g, !fleche).into_iter().filter(|x| g.base > 0.0 || !exclus.iter().any(|y| (x - y).abs() < 1e-9)).map(|x| (g.valeur(x), None)).collect() };
         let puissances = g.base > 0.0 && lit(self, "_puissances", 0.0) > 0.0;
         let style = self.monde.o(i).style;
+        let liseret = crate::scene::objet::Lisere { teinte: self.fond, epaisseur: 0.32 * police, opacite: 1.0 };
         let mut e = Vec::new();
         for (x, v) in l {
             let t = match v { Some(v) => self.etiquette(&v, police)?, None if puissances => { let s = format!("{}^{{{}}}", g.base, (g.rang(x) * 1e6).round() / 1e6).replace('.', "{,}"); self.formule(&[s.into()], police, false)? } None => { let deci = if g.base > 0.0 { decimales(x) } else { deci }; let s = format!("{:.deci$}", if x.abs() < 1e-12 { 0.0 } else { x }).replace('.', "{,}"); self.formule(&[s.into()], police, false)? } };
@@ -106,6 +107,8 @@ impl Machine {
             m.style.opacite = 0.0;
             let m = self.monde.ajoute(m);
             self.a_cote(t, m, vers, marge, O);
+            // Une ligne de la grille ou l'autre axe passe derrière le nombre sans le brouiller.
+            self.monde.styles(t, |s| s.lisere = Some(liseret));
             e.push(t);
         }
         let n = self.groupe(e);
@@ -129,8 +132,15 @@ impl Machine {
         let pointes = self.arg_vrai(a, "tips", !plan);
         let tous = { let v = a.nomme("axis_config"); self.reglages(v)? };
         let base = if plan { regle(&[("include_ticks", Valeur::Bool(false)), ("line_to_number_buff", Valeur::Reel(0.1)), ("label_direction", vecteur([1.0, -1.0, 0.0])), ("font_size", Valeur::Ent(24))]) } else { Args::default() };
-        let style_fond = { let v = a.nomme("background_line_style"); self.reglages(v)? };
-        let (pales, style_pale) = (self.arg_nombre(a, "faded_line_ratio", 1.0)?.max(0.0) as usize, { let v = a.nomme("faded_line_style"); self.reglages(v)? });
+        let dit = a.nomme("background_line_style");
+        let style_fond = self.reglages(dit.clone())?;
+        let pales = self.arg_nombre(a, "faded_line_ratio", 1.0)?.max(0.0) as usize;
+        // Sans style propre, les lignes pâles suivent les autres, tous les nombres divisés par deux.
+        let style_pale = match a.nomme("faded_line_style") {
+            None | Some(Valeur::Rien) => { let mut s = self.reglages(dit)?; for (_, v) in &mut s.n { if let Ok(x) = self.nombre(v) { *v = Valeur::Reel(x / 2.0); } } s }
+            v => self.reglages(v)?,
+        };
+        let teinte_dite = style_fond.n.iter().any(|(k, _)| matches!(&**k, "stroke_color" | "color"));
         a.nomme("make_smooth_after_applying_functions");
         let copie = |x: &Args| Args { p: Vec::new(), n: x.n.clone() };
         let mut ids = Vec::new();
@@ -177,6 +187,8 @@ impl Machine {
                 }
                 let g = self.groupe(e);
                 let (w, op) = match (fin, clair) { (true, true) => (1.0, 0.13), (true, false) => (1.0, 0.5), (false, true) => (1.5, 0.32), (false, false) => (2.0, 1.0) };
+                // Une teinte choisie par la scène s'affiche pleine, comme dans Manim.
+                let op = if teinte_dite { if fin { 0.5 } else { 1.0 } } else { op };
                 self.monde.styles(g, |s| { s.trait_ = c; s.epaisseur = w; s.opacite = op; });
                 let mut style = style;
                 self.habille(g, &mut style)?;

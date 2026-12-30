@@ -9,6 +9,7 @@ import { clarteFond, lesEtats, scenes, arrange, pose, finition, lisibilite } fro
 import { mouvement, mesureCadence, manipule, marque } from './figure/cadence.js';
 import { repere, contraint, resous } from './figure/contraintes.js';
 import { vueCamera, camera, projette } from './figure/camera.js';
+import { explore, bords, agrandit, recentre } from './figure/exploration.js';
 import { anime, lance, suspend, reprend, arrete } from './figure/lecture.js';
 /* Figure interactive : relie le code TikZ, les réglages, les points mobiles et le temps. */
 import { compile, FONCTIONS, ErreurTikz } from './expression.js';
@@ -18,6 +19,7 @@ import { Rendu } from './rendu.js';
 import { directives } from './directives.js';
 import { objectif } from './camera.js';
 import { Simulation } from './simulation.js';
+import { deploie } from './exact.js';
 import { versLatex, equivalents } from './latex.js';
 
 let compteur = 0;
@@ -46,13 +48,13 @@ export class Figure {
     this.code = code; clearTimeout(this.finGeste); this.geste = false; this.pause(true); this.arrete();
     annule(this); this.aRedessiner = this.enRetard = false;
     try {
-      this.D = directives(code); this.lisTheme();
+      code = this.code = deploie(code); this.D = directives(code); this.lisTheme(); this.it.ey = this.D.ey; this.it.explore = this.D.explore;
       this.it.tolerant = !!(this.o.tolerant || this.D.tolerant); /* une faute n'efface pas toute la figure */
       this.base = null;
       this.decalages = new Map(); this.instantPose = null;
       this.objectif = this.D.camera ? objectif(this.D.camera) : null;
       this.cadrage = null;
-      this.V = Object.create(null); this.P = {}; this.calc = Object.create(null); this.actif = new Set();
+      this.V = Object.create(null); this.P = {}; bords(this); this.calc = Object.create(null); this.actif = new Set();
       this.semence = this.D.graine >>> 0; this.graineFigure = this.D.graine;
       for (const n in this.o.variables || {}) this.V[n] = this.o.variables[n];
       for (const [n, s] of this.D.calculs) this.calc[n] = compile(s);
@@ -69,7 +71,7 @@ export class Figure {
       }
       this.echantillonne();
       if (this.D.description) this.r.svg.setAttribute('aria-label', this.D.description);
-      construis(this);
+      construis(this); explore(this);
       this.boite = null;
     } catch (e) { return this.erreur(e); }
     this.taille(true);
@@ -103,6 +105,8 @@ export class Figure {
   get vueCamera() { return vueCamera(this); }
   camera(cible, ms = 800) { return camera(this, cible, ms); }
   projette() { return projette(this); }
+  /** Agrandit la vue d'une figure « %! explore » de f autour du milieu ; sans f, revient au cadrage du code. */
+  agrandit(f) { if (this.D?.explore) f ? agrandit(this, f) : recentre(this); return this; }
   repere(s) { return repere(this, s); }
   contraint(n, p, init) { return contraint(this, n, p, init); }
   resous() { return resous(this); }
@@ -130,7 +134,7 @@ export class Figure {
     const t0 = performance.now();
     try {
       this.resous();
-      this.projette();
+      this.projette(); bords(this);
       const pts = {}; for (const n in this.P) pts[n] = this.P[n].p;
       this.scene = this.finition(this.it.rend(this.code, { k: this.k, variables: this.variables, points: pts, graine: this.graineFigure }), t0);
       this.instantPose = t0;
@@ -199,8 +203,8 @@ export class Figure {
   sur(t, f) { if (!this.ecouteurs.has(t)) this.ecouteurs.set(t, new Set()); this.ecouteurs.get(t).add(f); return () => this.ecouteurs.get(t).delete(f); }
   emet(t, x) { if (t === 'change') this.touchee = true; const l = this.ecouteurs.get(t); if (l) for (const f of l) f(x, this); }
   /** Code LaTeX de la figure dans son état actuel. { document: true } pour un fichier complet. */
-  latex(o = {}) { return versLatex(this.code, this.variables, this.points, { vue: this.o.vue || (this.D && this.D.vue), ...o, traces: this.traces, equivalents: equivalents(this.code) }); }
-  detruit() { this.mort = true; clearTimeout(this.finGeste); annule(this); cancelAnimationFrame(this.at); this.geste = false; this.finOrbite?.(); this.arrete(); this.pause(true); for (const o of this.O || []) o.disconnect(); clearTimeout(this.tth); this.r.gpu?.detruit(); this.racine.remove(); }
+  latex(o = {}) { return versLatex(this.code, this.variables, this.points, { vue: this.o.vue || (this.D && this.D.vue), ey: this.D?.ey, ...o, traces: this.traces, equivalents: equivalents(this.code) }); }
+  detruit() { this.mort = true; clearTimeout(this.finGeste); annule(this); cancelAnimationFrame(this.at); this.geste = false; this.finOrbite?.(); this.finExplore?.(); this.arrete(); this.pause(true); for (const o of this.O || []) o.disconnect(); clearTimeout(this.tth); this.r.gpu?.detruit(); this.racine.remove(); }
 }
 export const creerFigure = (hote, o) => new Figure(hote, o);
 /** Noms réservés aux fonctions de calcul. */

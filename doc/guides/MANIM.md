@@ -10,6 +10,7 @@ hors ligne et sur le papier : voir [Dans une fiche](#dans-une-fiche). Deux chapi
 [Probabilités](../../public/data/2eme-bac-sc-ex/probabilites/figures/). Leurs fichiers `.py` sont de bons modèles.
 
 - [Première scène](#première-scène)
+- [Les formes de largeur constante](#les-formes-de-largeur-constante)
 - [Déclarer le type](#déclarer-le-type)
 - [Raconter par étapes](#raconter-par-étapes)
 - [Un rendu soigné](#un-rendu-soigné)
@@ -23,8 +24,7 @@ hors ligne et sur le papier : voir [Dans une fiche](#dans-une-fiche). Deux chapi
 
 ## Première scène
 
-Dans le Studio, ouvrir l'Atelier des figures, puis **Scènes Manim**. Les scènes du chapitre et cinq exemples sont prêts ;
-« Nouvelle scène » donne un modèle court.
+Dans le Studio, ouvrir l'Atelier des figures, puis **Scènes Manim**. Les scènes du chapitre et neuf exemples sont prêts. « Nouvelle scène » donne un modèle court.
 
 ```python
 from manim import *
@@ -58,6 +58,28 @@ La vidéo est calculée image par image : un ordinateur lent met plus de temps, 
 4K s'arrête à 3200 points de large, limite du format. Un navigateur qui ne sait pas coder ainsi enregistre en direct, en HD.
 
 Le brouillon reste sur l'ordinateur où il a été écrit. Il n'est pas envoyé au serveur.
+
+## Les formes de largeur constante
+
+Dans **Scènes Manim**, les quatre exemples « Largeur constante » forment un exposé. Commencez par déplacer le curseur d’angle. Les mesures sous les deux figures sont calculées par `get_height()` sur les tracés après rotation.
+
+| Exemple | Expérience | Commandes à essayer |
+|---|---|---|
+| [Deux mesures](../../engines/tikz/scenes/largeur.py) | À 90°, l’ellipse et le triangle de Reuleaux ont la même largeur. Que se passe-t-il à 45° ? | `ValueTracker`, `always_redraw`, `ArcPolygonFromArcs`, `DecimalNumber` |
+| [Le compas](../../engines/tikz/scenes/reuleaux-construction.py) | Tracer les arcs, puis faire pivoter les appuis sur un demi-tour | `TikZ`, `MovingCameraScene`, `Rotate`, `add_updater` |
+| [Le carré](../../engines/tikz/scenes/reuleaux-carre.py) | Maintenir quatre points de contact et suivre le centre à la loupe | `ZoomedScene`, `ArcPolygon`, `radius` |
+| [Les périmètres](../../engines/tikz/scenes/barbier.py) | Comparer le disque et deux polygones de Reuleaux en reportant la longueur des arcs | `Arc`, `VGroup`, `DashedLine` |
+
+Pour des sommets équilatéraux `A, B, C` de côté 4 dans le sens direct, `ArcPolygon(A, B, C, radius=4)` trace trois petits arcs de rayon 4. Dans le sens inverse, écrire `radius=-4`. Un rayon de valeur absolue inférieure à la moitié d’une corde ne permet pas de relier les extrémités. Avec `ArcPolygon`, omettre le rayon ou laisser `radius=0` pour choisir directement l’angle. La mesure tient compte des extrêmes intérieurs des courbes de Bézier, hors épaisseur du trait.
+
+Avec `#! curseur angle [0:360:0.1] lecture {Angle en degrés}`, le curseur suit la lecture. Le minimum correspond au début du film et le maximum à la fin. Ce lien est linéaire. Ici, le `ValueTracker` progresse de 15 degrés par seconde, sans pause. Régler 90° place donc le film à 6 secondes et affiche la deuxième explication. Sans `lecture`, le curseur modifie le modèle dans sa position finale.
+
+### Présenter et vérifier l’exposé
+
+Après `npm run build:rust`, lancer `node scripts/expose-largeur.mjs` à la racine puis ouvrir `dist/largeur-constante.html`. Ce fichier autonome contient les deux moteurs, les polices, le [tracé TikZ synchronisé](../../engines/tikz/exposes/largeur/largeurs.tikz) et les scènes. Les flèches à côté de l’explication passent d’une étape à l’autre. **Imprimer** prépare quatre pages A4. Le lien en pied de page exporte le film en 2K (2560 × 1440, 60 images par seconde) avec les explications sous la figure, composées en LaTeX par le moteur (`parole.js`), si le navigateur propose un encodeur H.264.
+
+- `node --test tests/largeur_constante.test.mjs` mesure les appuis sur 720 positions pour chacune des deux expériences de rotation.
+- `node scripts/verifie-largeur.mjs dist/largeur-constante.html` vérifie la lecture hors ligne dans Chrome et produit les captures et le PDF à côté de l’exposé. Ajouter `--video` pour exporter également le MP4 et `--atelier` pour contrôler les modèles du Studio.
 
 ## Déclarer le type
 
@@ -202,7 +224,10 @@ classe.
 | Suiveurs | Un suiveur avec `dt` est calculé à 60 pas par seconde, depuis le début du mouvement. |
 | Plusieurs scènes | Dans un fichier, la dernière est jouée ; un avis le rappelle. |
 | Fichiers | Une scène n'en lit aucun. `SVGMobject` reçoit le texte du dessin (`"<svg …>…</svg>"`), `ImageMobject` un tableau de pixels, `Code` le texte du programme (`code_string`). |
-| Grille | En thème clair, `NumberPlane` prend la grille des figures de fiche : une ligne fine par unité, une plus pâle à mi-chemin. |
+| Grille | En thème clair, `NumberPlane` prend la grille des figures de fiche : une ligne fine par unité, une plus pâle à mi-chemin. Un `background_line_style` qui donne une teinte la rend pleine, et les lignes pâles en prennent la moitié, comme dans Manim. |
+| Nombres d'axe | Dessinés après les deux axes, avec un liseré de la couleur du fond : ni la grille ni l'autre axe ne les barrent. |
+| Pointes | Dans une scène de l'espace, une pointe plate pivote autour de sa flèche pour montrer sa face. |
+| Matrices | Les crochets gardent un trait égal, quelle que soit la hauteur. |
 | Son | Pas pris en charge. |
 
 ## Les scènes à décor
@@ -225,10 +250,40 @@ réglages de finition (`joint_type`, `cap_style`, `use_smoothing`…) sont accep
 
 - **Oui.** Nombres, complexes, textes et `f"…"`, listes, dictionnaires, tranches, compréhensions ; `if`, `for`, `while` ; fonctions,
   `lambda`, `*args`, `**kwargs`, `nonlocal` ; classes, héritage, `super()`, `@property`, `@staticmethod` ; l'essentiel de `math`,
-  `numpy` et `random`, et une partie d'`itertools`.
+  `numpy` et `random`, une partie d'`itertools`, et l'essentiel de `sympy` et de `scipy` ([voir ci-dessous](#calculer-avec-sympy-et-scipy)).
 - **Non.** `try`, `with`, `yield`, `raise`, `assert`, `async`, et tout autre `import`. Une scène ne lit aucun fichier et n'accède pas
   au réseau.
 - Une boucle sans fin s'arrête avec un message.
+
+## Calculer avec sympy et scipy
+
+Une scène peut dériver, intégrer, résoudre et suivre une équation différentielle. Le calcul est exact et se fait dans le
+moteur, sans Python ni réseau.
+
+```python
+from manim import *
+import sympy as sp
+
+class Etude(Scene):
+    def construct(self):
+        x = sp.symbols("x")
+        f = x**3 / 3 - x
+        zeros = sp.solve(sp.diff(f, x), x)
+        axes = Axes(x_range=[-3, 3], y_range=[-2, 2])
+        self.add(axes, axes.plot(sp.lambdify(x, f), x_range=[-2.4, 2.4], color=BLUE))
+        self.play(FadeIn(VGroup(*[Dot(axes.c2p(a, f.subs(x, a)), color=RED) for a in zeros])))
+        self.play(Write(MathTex("f'(x) = " + sp.latex(sp.diff(f, x))).to_edge(UP)))
+```
+
+- **`sympy`** : `symbols`, `diff`, `integrate`, `limit`, `series`, `solve`, `simplify`, `expand`, `factor`, `subs`, `evalf`, `Eq`,
+  `Rational`, `latex`, `lambdify`, les fonctions usuelles, `pi`, `E`, `oo`.
+- **`scipy`** : `quad`, `solve_ivp`, `odeint`, `brentq`, `bisect`, `newton`, `fsolve`. `solve_ivp` accepte `t_eval` et
+  `dense_output=True`, puis `sol.sol(t)`. L'erreur visée est de 10⁻⁹ par pas, quels que soient `rtol` et `atol`.
+- **Différences avec Python.** Un nombre court devient exact : `0.5` vaut 1/2. `diff` simplifie son résultat. `series` ne montre
+  pas le terme O(…). `solve` rend les solutions d'une période, et seulement des solutions réelles. Un système doit être linéaire.
+- **Pas encore** : `dsolve`, `Function`, les matrices de `sympy`, les événements de `solve_ivp`.
+
+Pour un mouvement physique, préférer `solve_ivp` à un suiveur qui ajoute `v * dt` : cette addition dérive vite, la solution non.
 
 ## Mélanger avec TikZ
 

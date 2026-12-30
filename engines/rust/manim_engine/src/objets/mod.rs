@@ -4,6 +4,7 @@ pub mod catalogue;
 mod champs;
 mod decors;
 mod espace;
+pub mod exact;
 mod fonctions;
 pub mod formes;
 mod gestes;

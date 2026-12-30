@@ -22,7 +22,7 @@ impl Type {
 }
 
 pub enum Genre { Curseur([f64; 3]), Point { zone: Option<[f64; 4]>, pas: f64, sur: Option<Id> } }
-pub struct Reglage { pub nom: String, pub texte: String, pub objet: Id, pub genre: Genre }
+pub struct Reglage { pub nom: String, pub texte: String, pub objet: Id, pub genre: Genre, pub lecture: bool }
 
 /// Les commentaires « #! » d'une scène, avec leur ligne : le mot, puis le reste.
 pub fn consignes(source: &str) -> impl Iterator<Item = (usize, &str, &str)> {
@@ -52,6 +52,9 @@ pub fn lis(source: &str, m: &mut Machine) -> Result<Vec<Reglage>, Erreur> {
         let Some(Valeur::Objet(objet)) = v else { return m.faute(format!("Aucun objet ne s'appelle « {nom} » dans construct.")) };
         let (mut texte, mut r) = (nom.to_string(), r.trim());
         if let (Some(i), Some(j)) = (r.find('{'), r.rfind('}')) && i < j { texte = r[i + 1..j].trim().to_string(); r = r[..i].trim(); }
+        // Lecture linéaire : les bornes du curseur correspondent au début et à la fin du film.
+        let lecture = mot == "curseur" && r.ends_with(" lecture");
+        if lecture { r = r.strip_suffix(" lecture").unwrap_or(r).trim_end(); }
         let genre = if mot == "curseur" {
             let Some(b) = r.strip_prefix('[').and_then(|r| r.strip_suffix(']')) else { return m.faute("Un curseur attend ses bornes : #! curseur a [0:5:0.1] {texte}. Il part de la valeur du ValueTracker.") };
             let b = bornes(m, &p, b)?;
@@ -72,7 +75,7 @@ pub fn lis(source: &str, m: &mut Machine) -> Result<Vec<Reglage>, Erreur> {
             }
             Genre::Point { zone, pas, sur }
         };
-        l.push(Reglage { nom: nom.to_string(), texte, objet, genre });
+        l.push(Reglage { nom: nom.to_string(), texte, objet, genre, lecture });
     }
     Ok(l)
 }
@@ -104,7 +107,8 @@ impl Reglage {
     pub fn json(&self, m: &Monde, cadre: [f64; 2]) -> String {
         let [x, y] = self.valeur(m, cadre);
         let suite = match &self.genre { Genre::Curseur([a, b, p]) => format!("\"genre\":\"curseur\",\"min\":{a},\"max\":{b},\"pas\":{p},\"valeur\":{x}"), Genre::Point { .. } => format!("\"genre\":\"point\",\"x\":{x},\"y\":{y}") };
-        format!("{{\"nom\":{},\"texte\":{},{suite}}}", json(&self.nom), json(&self.texte))
+        let lecture = if self.lecture { ",\"lecture\":true" } else { "" };
+        format!("{{\"nom\":{},\"texte\":{},{suite}{lecture}}}", json(&self.nom), json(&self.texte))
     }
 }
 

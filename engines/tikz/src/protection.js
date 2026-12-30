@@ -26,11 +26,11 @@ function croise(b, x, y, t, air) {
 
 function obstacles(svg, papier) {
   const R = [];
-  for (const { L, plein, rayon } of traits(svg, papier, true)) {
+  for (const { L, plein, rayon, poids } of traits(svg, papier, true)) {
     if (plein) continue;
     for (let i = 1; i < L.length; i++) {
       const p = L[i-1], q = L[i], dx = (q[0]-p[0])/2, dy = (q[1]-p[1])/2;
-      R.push({ x: p[0]+dx, y: p[1]+dy, dx, dy, ax: Math.abs(dx), ay: Math.abs(dy), r: rayon, seul: L.length === 2 });
+      R.push({ x: p[0]+dx, y: p[1]+dy, dx, dy, ax: Math.abs(dx), ay: Math.abs(dy), r: rayon, poids, seul: L.length === 2 });
     }
   }
   return R;
@@ -126,9 +126,19 @@ function ancrage(b, e) {
   };
 }
 
+/* Les nombres d'un axe restent alignés, tous du même côté : une courbe qui les traverse passe derrière leur
+   liseré (« .mt-gradue »). Seul un autre texte posé au même endroit en écarte un peu, toujours en face de son trait. */
+function surSonTrait(b, e, poses, cadre) {
+  const [vx,vy] = e.v || [0,0], l = Math.hypot(vx,vy);
+  const libre = (u,v) => dedans(b,b.x+u,b.y+v,cadre) && !poses.some(q => touche(b,q,b.x+u,b.y+v));
+  if (!l || !poses.some(q => touche(b,q,b.x,b.y))) return;
+  for (let r = 1.5; r <= 0.8*e.h; r += 1.5) if (libre(vx/l*r, vy/l*r)) return [vx/l*r, vy/l*r];
+}
+
 /* Le côté opposé reste un dernier recours, lorsque ni le glissement
    latéral ni un léger éloignement ne laissent le texte lisible. */
 function placeLibre(b, e, poses, segments, cadre, precedent, ancre, statique) {
+  if (e.repere?.[1] === ':') return statique ? surSonTrait(b, e, poses, cadre) : undefined;
   const { x, y } = b, hauteur = Math.max(12, e.h);
   const conflit = (u, v) => poses.some(q => touche(b, q, u, v));
   const gene = conflit(x, y);

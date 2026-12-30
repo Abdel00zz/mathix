@@ -121,6 +121,13 @@ fn lettre_texte(c: char, f: u8) -> Res<Boite> {
     let espace = |w: f64| Ok(Boite { w, ..Boite::default() });
     let c = match c { ' ' | '\u{a0}' => return espace(0.25 + if f == SANS || f == SANS_GRASSE { 0.08 } else { 0.0 }), '\u{202f}' => return espace(0.167), COUPE => return espace(0.0), '\'' => '’', c => c };
     let lui = |f: u8, c: char| signe(f, c as u32, 1.0).map(|mut b| { b.w -= b.italique; b });
+    if c == '°' {
+        // Le « ° » de ces polices est un accent, petit et large : on prend le rond de `^\circ`.
+        let mut b = Boite::default();
+        b.pose(signe(MAIN, 0x2218, 0.7).unwrap_or_default(), 0.0, 0.40);
+        b.w = 0.36;
+        return Ok(b);
+    }
     if let Some(b) = lui(f, c) { return Ok(b); }
     let bases = [("aeiouyAEIOUY", [("àèìòùỳÀÈÌÒÙỲ", 0x2cb), ("áéíóúýÁÉÍÓÚÝ", 0x2ca), ("âêîôûŷÂÊÎÔÛŶ", 0x2c6), ("äëïöüÿÄËÏÖÜŸ", 0xa8)]),
         ("nNaoAO  ", [("ñÑãõÃÕ", 0x2dc), ("", 0), ("", 0), ("", 0)])];

@@ -28,7 +28,7 @@ export function poignee(figure, n, fixe = false) {
   const lit = (e) => {
     const b = figure.r.svg.getBoundingClientRect(),
       z = b.width / figure.W || 1;
-    return [((e.clientX - b.left) / z + figure.ox) / figure.k, -((e.clientY - b.top) / z + figure.oy) / figure.k];
+    return [((e.clientX - b.left) / z + figure.ox) / figure.k, -((e.clientY - b.top) / z + figure.oy) / figure.k / figure.D.ey];
   };
   g.addEventListener(
     'touchstart',
@@ -88,7 +88,7 @@ export function poseMains(figure) {
   for (const n in figure.P) {
     const { g, p } = figure.P[n];
     if (!g) continue;
-    const t = `translate(${(p[0] * figure.k).toFixed(2)} ${(-p[1] * figure.k).toFixed(2)})`;
+    const t = `translate(${(p[0] * figure.k).toFixed(2)} ${(-p[1] * figure.D.ey * figure.k).toFixed(2)})`;
     if (g._t !== t) {
       g._t = t;
       g.setAttribute('transform', t);
