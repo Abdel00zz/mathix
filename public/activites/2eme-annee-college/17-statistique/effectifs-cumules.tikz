@@ -1,0 +1,18 @@
+%! vue -.05:8.55 -.1:4.1
+%! description {Un tableau : âges 12, 13, 14, 15 ; effectifs 4, 6, 8, 2 ; effectifs cumulés et fréquences à compléter.}
+%! saisie K = (4.75,1.5) 1.42x.9 {effectif cumulé pour 13 ans} attend {10}
+%! saisie L = (6.25,1.5) 1.42x.9 {effectif cumulé pour 14 ans} attend {18}
+%! saisie G = (6.25,.5) 1.42x.9 {fréquence pour 14 ans} attend {0,4}
+%! verifie {Vérifier} si \Kn*\Ln*\Gn>0
+%! mission {Effectif cumulé, $13$ ans} : \Kjuste
+%! mission {Effectif cumulé, $14$ ans} : \Ljuste
+%! mission {Fréquence, $14$ ans} : \Gjuste
+%! conseil {Combien d’élèves ont $13$ ans ou moins ?} si \Kjuste==0
+%! conseil {Ajoutez les $8$ élèves de $14$ ans aux $10$ précédents.} si \Ljuste==0
+%! conseil {$8$ est l’effectif. La fréquence est toujours comprise entre $0$ et $1$.} si G vaut {8}
+%! conseil {La fréquence est l’effectif divisé par l’effectif total, $20$.}
+\fill[blue!7] (0,3) rectangle (8.5,4);
+\draw[black!60,semithick] (0,0) rectangle (8.5,4) (2.5,0) -- (2.5,4) (4,0) -- (4,4) (5.5,0) -- (5.5,4) (7,0) -- (7,4) (0,1) -- (8.5,1) (0,2) -- (8.5,2) (0,3) -- (8.5,3);
+\node[right] at (.05,3.5) {\small Âge}; \node[right] at (.05,2.5) {\small Effectif}; \node[right] at (.05,1.5) {\small Eff. cumulé}; \node[right] at (.05,.5) {\small Fréquence};
+\foreach \x/\a/\b in {3.25/12/4,4.75/13/6,6.25/14/8,7.75/15/2} { \node at (\x,3.5) {$\a$}; \node at (\x,2.5) {$\b$}; }
+\node at (3.25,1.5) {$4$}; \node at (7.75,1.5) {$20$}; \node at (3.25,.5) {$0{,}2$}; \node at (4.75,.5) {$0{,}3$}; \node at (7.75,.5) {$0{,}1$};

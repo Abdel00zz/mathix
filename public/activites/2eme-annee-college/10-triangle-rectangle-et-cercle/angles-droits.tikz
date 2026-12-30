@@ -1,0 +1,24 @@
+%! vue -4.2:4.2 -.75:4.75
+%! description {Un segment BC et trois points à glisser au-dessus. Chaque point est relié à B et à C, et son angle est affiché.}
+%! point P = (-2.8,1.4) dans -3.5:3.5 .7:4.2 pas .7
+%! point Q = (0,1.4) dans -3.5:3.5 .7:4.2 pas .7
+%! point R = (2.1,1.4) dans -3.5:3.5 .7:4.2 pas .7
+%! calcule dp = \Px^2+\Py^2-12.25
+%! calcule ap = round(acos(\dp/sqrt(((\Px+3.5)^2+\Py^2)*((\Px-3.5)^2+\Py^2))))
+%! calcule dq = \Qx^2+\Qy^2-12.25
+%! calcule aq = round(acos(\dq/sqrt(((\Qx+3.5)^2+\Qy^2)*((\Qx-3.5)^2+\Qy^2))))
+%! calcule dr = \Rx^2+\Ry^2-12.25
+%! calcule ar = round(acos(\dr/sqrt(((\Rx+3.5)^2+\Ry^2)*((\Rx-3.5)^2+\Ry^2))))
+%! calcule ok = (abs(\dp)<.05)*(abs(\dq)<.05)*(abs(\dr)<.05)*(abs(\Px-\Qx)>.1)*(abs(\Px-\Rx)>.1)*(abs(\Qx-\Rx)>.1)
+%! verifie
+%! mission {Trois angles droits, en trois points différents} : \ok==1
+%! conseil {Un angle est obtus. Éloignez ce point de $[BC]$.} si min(\dp,\dq,\dr)<-.05
+%! conseil {Un angle est aigu. Rapprochez ce point de $[BC]$.} si max(\dp,\dq,\dr)>.05
+%! conseil {Placez les trois points à des endroits différents.}
+\ifnum\ok=1 \filldraw[fill=blue!10,draw=blue!65,thick] (3.5,0) arc (0:180:3.5) -- cycle;\fi
+\foreach \x/\y/\d in {\Px/\Py/\dp,\Qx/\Qy/\dq,\Rx/\Ry/\dr} {
+  \def\c{black!45} \ifdim\d pt<.05pt \ifdim\d pt>-.05pt \def\c{blue!75!black}\fi\fi
+  \draw[\c,semithick] (-3.5,0) -- (\x,\y) -- (3.5,0); }
+\draw[black!85,very thick] (-3.5,0) -- (3.5,0); \fill (-3.5,0) circle (2.2pt) (3.5,0) circle (2.2pt);
+\node[below] at (-3.5,-.05) {$B$}; \node[below] at (3.5,-.05) {$C$};
+\foreach \x/\y/\a in {\Px/\Py/\ap,\Qx/\Qy/\aq,\Rx/\Ry/\ar} \node[above] at (\x,{\y+.12}) {$\a^\circ$};

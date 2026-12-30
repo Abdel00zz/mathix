@@ -1,0 +1,31 @@
+%! vue -.1:8.7 -.35:5.5
+%! description {Une balance. À gauche trois boîtes et deux boules. À droite une boîte et huit boules. On enlève un objet en le touchant.}
+%! etiquettes fixes
+%! touche g = 0 fois 3 {Boîte à gauche}
+%! touche h = 0 fois 2 {Boule à gauche}
+%! touche k = 0 {Boîte à droite}
+%! touche m = 0 fois 8 {Boule à droite}
+%! calcule na = 3-\gn
+%! calcule nb = 2-\hn
+%! calcule nc = 1-\k
+%! calcule nd = 8-\mn
+%! calcule e = 3*\na+\nb-3*\nc-\nd
+%! calcule w = max(-1,min(1,\e/3))*.5
+%! verifie {Vérifier} si \na+\nb+\nc+\nd<14
+%! mission {Balance en équilibre} : \e==0
+%! mission {Des boîtes seules à gauche, des boules seules à droite} : \nb==0 && \nc==0 && \na>0
+%! conseil {La balance penche. Enlevez la même chose des deux côtés.} si \e!=0
+%! conseil {Il reste une boîte à droite. Enlevez une boîte de chaque côté.} si \nc>0
+%! conseil {Il reste des boules à gauche. Enlevez-en autant des deux côtés.}
+\fill[black!45] (3.9,-.2) -- (4.7,-.2) -- (4.36,.35) -- (4.24,.35) -- cycle; \draw[black!70,line width=3pt] (4.3,0) -- (4.3,4.6);
+\draw[black!80,line width=3pt] (2,{4.6-\w}) -- (6.6,{4.6+\w}); \fill[black!80] (4.3,4.6) circle (3.4pt);
+\begin{scope}[shift={(2,{.9-\w})}]
+  \draw[black!55,thick] (-1.85,0) -- (-1.85,2.95) -- (1.85,2.95) -- (1.85,0) (0,2.95) -- (0,3.7); \draw[black!80,line width=2.4pt] (-1.95,0) -- (1.95,0);
+  \foreach \i in {0,1,2} { \def\s{fill=blue!30,draw=blue!80!black,thick} \ifnum\g[\i]=1 \def\s{fill=white,draw=black!28,dashed}\fi \begin{scope}[touche={g:\i}] \filldraw[\s] ({1.12*\i-1.6},.06) rectangle ++(.96,.96); \ifnum\g[\i]=0 \node at ({1.12*\i-1.12},.54) {$x$};\fi \end{scope} }
+  \foreach \i in {0,1} { \def\s{fill=orange!45,draw=orange!85!black,thick} \ifnum\h[\i]=1 \def\s{fill=white,draw=black!28,dashed}\fi \begin{scope}[touche={h:\i}] \filldraw[\s] ({.84*\i-.42},1.46) circle (.36); \ifnum\h[\i]=0 \node at ({.84*\i-.42},1.46) {\small $1$};\fi \end{scope} }
+\end{scope}
+\begin{scope}[shift={(6.6,{.9+\w})}]
+  \draw[black!55,thick] (-1.85,0) -- (-1.85,2.95) -- (1.85,2.95) -- (1.85,0) (0,2.95) -- (0,3.7); \draw[black!80,line width=2.4pt] (-1.95,0) -- (1.95,0);
+  \foreach \i in {0,...,7} { \pgfmathsetmacro{\px}{.84*mod(\i,4)-1.26} \pgfmathsetmacro{\py}{.42+.8*floor(\i/4)} \def\s{fill=orange!45,draw=orange!85!black,thick} \ifnum\m[\i]=1 \def\s{fill=white,draw=black!28,dashed}\fi \begin{scope}[touche={m:\i}] \filldraw[\s] (\px,\py) circle (.36); \ifnum\m[\i]=0 \node at (\px,\py) {\small $1$};\fi \end{scope} }
+  \def\s{fill=blue!30,draw=blue!80!black,thick} \ifnum\k=1 \def\s{fill=white,draw=black!28,dashed}\fi \begin{scope}[touche=k] \filldraw[\s] (-.48,1.68) rectangle ++(.96,.96); \ifnum\k=0 \node at (0,2.16) {$x$};\fi \end{scope}
+\end{scope}

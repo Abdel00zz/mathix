@@ -1,0 +1,17 @@
+%! vue -.3:7.3 -.45:4.35
+%! description {Une pyramide de six briques. En bas, un demi, moins un tiers et trois quarts. Les trois autres sont à trouver.}
+%! saisie G = (2.3,1.95) 2x1.3 {brique de gauche} attend {1/6}
+%! saisie D = (4.7,1.95) 2x1.3 {brique de droite} attend {5/12}
+%! saisie H = (3.5,3.45) 2x1.3 {brique du haut} attend {7/12}
+%! verifie {Vérifier} si \Gn*\Dn*\Hn>0
+%! mission {Brique de gauche} : \Gjuste && \Girreductible
+%! mission {Brique de droite} : \Djuste && \Dirreductible
+%! mission {Brique du haut} : \Hjuste && \Hirreductible
+%! conseil {$-\frac13$ est négatif. Ajouter un nombre négatif, c’est retrancher.} si G vaut {5/6} || D vaut {13/12}
+%! conseil {On n’ajoute pas les dénominateurs. Écrivez d’abord les fractions avec le même.} si G vaut {0} || D vaut {2/7} || G vaut {2/5}
+%! conseil {À gauche, comptez en sixièmes : $\frac36$ et $-\frac26$.} si \Gjuste==0
+%! conseil {À droite, comptez en douzièmes : $-\frac{4}{12}$ et $\frac{9}{12}$.} si \Djuste==0
+%! conseil {En haut, comptez en douzièmes : $\frac{2}{12}$ et $\frac{5}{12}$.} si \Hjuste==0
+%! conseil {Vos valeurs sont exactes. Simplifiez encore une fraction.}
+\foreach \x/\y in {0/0,2.4/0,4.8/0,1.2/1.5,3.6/1.5,2.4/3} \filldraw[fill=blue!6,draw=black!55,semithick] ({\x-.1},{\y-.3}) rectangle ++(2.4,1.5);
+\node at (1.1,.45) {$\dfrac12$}; \node at (3.5,.45) {$-\dfrac13$}; \node at (5.9,.45) {$\dfrac34$};

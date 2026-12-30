@@ -1,0 +1,21 @@
+%! vue -.2:7.6 -3:3.35
+%! description {Un triangle EFG rectangle en F, de côtés 5 et 12. Le carré de EG est à compléter, puis EG.}
+%! saisie K = (2.2,-1.1) 1.45x.9 {premier carré} attend {25}
+%! saisie L = (4.3,-1.1) 1.45x.9 {second carré} attend {144}
+%! saisie G = (6.4,-1.1) 1.45x.9 {somme des carrés} attend {169}
+%! saisie H = (2.2,-2.4) 1.45x.9 {longueur EG} attend {13}
+%! verifie {Vérifier} si \Kn*\Ln*\Gn*\Hn>0
+%! mission {Carrés des deux côtés} : min(\K,\L)==25 && max(\K,\L)==144
+%! mission {Carré de $EG$} : \Gjuste
+%! mission {Longueur $EG$} : \Hjuste
+%! conseil {Le carré de $5$ est $5\times5$, pas $2\times5$.} si K vaut {10} || L vaut {24}
+%! conseil {$EF^2=5\times5$ et $FG^2=12\times12$.} si min(\K,\L)!=25 || max(\K,\L)!=144
+%! conseil {Ajoutez les deux carrés.} si \Gjuste==0
+%! conseil {$5+12=17$ n’est pas la longueur de $[EG]$. On ajoute les carrés, pas les longueurs.} si H vaut {17}
+%! conseil {On cherche le nombre positif dont le carré est $169$. On ne le divise pas par $2$.} si H vaut {169/2}
+%! conseil {Quel nombre positif a pour carré $169$ ?}
+\filldraw[fill=blue!7,draw=black!85,thick] (1.2,2.7) -- (6.996,1.147) -- (.553,.285) -- cycle;
+\draw[red!80!black,very thick] (.553,.285) -- (6.996,1.147);
+\draw (1.49,2.622) -- (1.412,2.332) -- (1.122,2.41);
+\node[above] at (1.15,2.72) {$F$}; \node[right] at (7.02,1.15) {$G$}; \node[left] at (.52,.25) {$E$}; \node[left] at (.85,1.6) {$5$}; \node[above] at (4.15,1.98) {$12$};
+\node[left] at (1.42,-1.1) {$EG^2=$}; \node at (3.25,-1.1) {$+$}; \node at (5.35,-1.1) {$=$}; \node[left] at (1.42,-2.4) {$EG=$};

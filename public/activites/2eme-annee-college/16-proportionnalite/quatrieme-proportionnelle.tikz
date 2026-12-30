@@ -1,0 +1,16 @@
+%! vue -.1:7.8 -.15:2.15
+%! description {Un tableau de deux lignes et trois colonnes. Première ligne 3, 5 et une case vide. Seconde ligne 21, une case vide et 63.}
+%! saisie K = (2.85,.5) 1.7x.85 {valeur sous 5} attend {35}
+%! saisie L = (4.75,1.5) 1.7x.85 {valeur au-dessus de 63} attend {9}
+%! saisie G = (7.1,1) 1.2x.85 {coefficient} attend {7}
+%! verifie {Vérifier} si \Kn*\Ln*\Gn>0
+%! mission {Coefficient} : \Gjuste
+%! mission {Valeur sous $5$} : \Kjuste
+%! mission {Valeur au-dessus de $63$} : \Ljuste
+%! conseil {On passe de $3$ à $21$ en multipliant, pas en ajoutant $18$.} si G vaut {18} || K vaut {23} || L vaut {45}
+%! conseil {Quel nombre, multiplié par $3$, donne $21$ ?} si \Gjuste==0
+%! conseil {De haut en bas, on multiplie par $7$.} si \Kjuste==0
+%! conseil {De bas en haut, on divise par $7$.}
+\fill[blue!7] (0,1) rectangle (5.7,2); \draw[black!60,semithick] (0,0) rectangle (5.7,2) (0,1) -- (5.7,1) (1.9,0) -- (1.9,2) (3.8,0) -- (3.8,2);
+\node at (.95,1.5) {$3$}; \node at (2.85,1.5) {$5$}; \node at (.95,.5) {$21$}; \node at (4.75,.5) {$63$};
+\draw[orange!90!black,thick,->] (5.8,1.6) to[bend left=50] (5.8,.4); \node at (6.35,1) {$\times$};

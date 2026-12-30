@@ -1,0 +1,16 @@
+%! vue -.8:6.4 -.95:5.5
+%! description {Une échelle de 5 mètres posée au sol en A et appuyée en M sur un mur vertical. Le pied H du mur se glisse sur le sol.}
+%! point H = (4,0) sur axe x dans .5:4.5 pas .5
+%! calcule my = sqrt(25-(\Hx)^2)
+%! calcule an = acos(\Hx/5)
+%! verifie
+%! mission {Cosinus égal à $0{,}6$} : abs(\Hx-3)<.05
+%! conseil {Ici $\frac{AH}{AM}=\frac{\num{\Hx}}{5}=\num{\Hx/5}$ : c’est trop grand. Rapprochez le mur de $A$.} si \Hx>3
+%! conseil {Ici $\frac{AH}{AM}=\frac{\num{\Hx}}{5}=\num{\Hx/5}$ : c’est trop petit. Éloignez le mur de $A$.}
+%! affiche {$AM=5$ \quad $AH=\num{\Hx}$ \quad $\widehat{MAH}\approx\num[precision=0]{\an}^\circ$}
+\fill[black!14] (\Hx,0) rectangle ({\Hx+.35},5.3); \draw[black!75,thick] (\Hx,0) -- (\Hx,5.3);
+\draw[black!75,thick] (-.6,0) -- (6.2,0);
+\fill[blue!16] (0,0) -- (.85,0) arc (0:\an:.85) -- cycle; \draw[blue!80!black] (.85,0) arc (0:\an:.85);
+\draw (\Hx,.28) -- ({\Hx-.28},.28) -- ({\Hx-.28},0);
+\draw[orange!90!black,line width=2.6pt] (0,0) -- (\Hx,0); \draw[black!88,line width=2.6pt] (0,0) -- (\Hx,\my);
+\node[below] at (0,-.08) {$A$}; \node[below] at (\Hx,-.14) {$H$}; \node[left] at ({\Hx-.1},{\my+.15}) {$M$};

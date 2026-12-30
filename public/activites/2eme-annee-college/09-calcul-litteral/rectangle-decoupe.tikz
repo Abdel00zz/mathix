@@ -1,0 +1,20 @@
+%! vue -1.3:7.1 -2.3:5.1
+%! description {Un rectangle de côtés x plus 3 et x plus 2, découpé en quatre parties. Chaque aire est à poser.}
+%! case A = (1.6,1.6) 1.15x.85 {grande partie, x sur x}
+%! case B = (4.4,1.6) 1.15x.85 {partie de droite, 3 sur x}
+%! case C = (1.6,3.95) 1.15x.85 {partie du haut, x sur 2}
+%! case D = (4.4,3.95) 1.15x.85 {coin, 3 sur 2}
+%! tuile E = (-0.5,-1.7) {$5$}
+%! tuile F = (0.86,-1.7) {$3x$}
+%! tuile G = (2.22,-1.7) {$x^2$}
+%! tuile H = (3.58,-1.7) {$6$}
+%! tuile I = (4.94,-1.7) {$2x$}
+%! tuile J = (6.3,-1.7) {$2$}
+%! verifie {Vérifier} si \An*\Bn*\Cn*\Dn>0
+%! mission {Les quatre aires} : \A==3 && \B==2 && \C==5 && \D==4
+%! conseil {La grande partie est un carré de côté $x$.} si \A!=3
+%! conseil {Le coin mesure $3$ sur $2$. Une aire se multiplie, elle ne s’ajoute pas.} si \D!=4
+%! conseil {La partie de droite mesure $3$ sur $x$.}
+\fill[blue!20] (0,0) rectangle (3.2,3.2); \fill[orange!20] (3.2,0) rectangle (5.6,3.2) (0,3.2) rectangle (3.2,4.7); \fill[black!9] (3.2,3.2) rectangle (5.6,4.7);
+\draw[black!85,thick] (0,0) rectangle (5.6,4.7) (3.2,0) -- (3.2,4.7) (0,3.2) -- (5.6,3.2);
+\node[below] at (1.6,-.08) {$x$}; \node[below] at (4.4,-.08) {$3$}; \node[left] at (-.08,1.6) {$x$}; \node[left] at (-.08,3.95) {$2$};

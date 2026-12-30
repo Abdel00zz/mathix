@@ -1,0 +1,20 @@
+%! vue -.6:7.6 -4.3:3.5
+%! description {Un triangle EFG rectangle en F, de côtés 8, 15 et 17. Deux cosinus à compléter.}
+%! case A = (2.75,-.85) 1.1x.8 {numérateur pour l’angle E}
+%! case B = (2.75,-2.2) 1.1x.8 {dénominateur pour l’angle E}
+%! case C = (6.55,-.85) 1.1x.8 {numérateur pour l’angle G}
+%! case D = (6.55,-2.2) 1.1x.8 {dénominateur pour l’angle G}
+%! tuile H = (1.1,-3.7) {$17$} vaut 17
+%! tuile I = (2.7,-3.7) {$8$} vaut 8
+%! tuile J = (4.3,-3.7) {$15$} vaut 15
+%! tuile K = (5.9,-3.7) {$17$} vaut 17
+%! verifie {Vérifier} si \An*\Bn*\Cn*\Dn>0
+%! mission {Cosinus de $\widehat{E}$} : \A==8 && \B==17
+%! mission {Cosinus de $\widehat{G}$} : \C==15 && \D==17
+%! conseil {L’hypoténuse $[EG]$ est en face de l’angle droit. Elle va au dénominateur.} si \B!=17 || \D!=17
+%! conseil {Le côté adjacent à $\widehat{E}$ touche $E$, et ce n’est pas l’hypoténuse.}
+\filldraw[fill=blue!7,draw=black!85,thick] (1.1,.6) -- (6.35,.6) -- (1.1,3) -- cycle; \draw (1.38,.6) -- (1.38,.88) -- (1.1,.88);
+\draw[orange!90!black,semithick] (1.1,2.4) arc (-90:-65.4:.6); \draw[blue!80!black,semithick] (5.45,.6) arc (180:155.4:.9);
+\node[below left] at (1.15,.65) {$F$}; \node[right] at (6.38,.6) {$G$}; \node[above] at (1.1,3) {$E$};
+\node[left] at (1.05,1.8) {$8$}; \node[below] at (3.7,.55) {$15$}; \node[above right] at (3.65,1.8) {$17$};
+\node[left] at (1.95,-1.52) {$\cos\widehat{E}=$}; \draw[thick] (2.1,-1.52) -- (3.4,-1.52); \node[left] at (5.75,-1.52) {$\cos\widehat{G}=$}; \draw[thick] (5.9,-1.52) -- (7.2,-1.52);

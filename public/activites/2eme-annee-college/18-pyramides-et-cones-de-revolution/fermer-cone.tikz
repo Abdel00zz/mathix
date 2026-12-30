@@ -1,0 +1,14 @@
+%! vue -3.4:5.9 -3.3:3.3
+%! description {Un secteur de disque de rayon 6 centimètres dont l’angle se règle, et un disque de base de rayon 2 centimètres.}
+%! point M = (0,3) sur cercle (0,0) 3 angles 36
+%! calcule t = round(mod(atan2(\My,\Mx)+360,360))
+%! calcule arc = \t/360*37.699
+%! verifie {Vérifier} si \t>0
+%! mission {L’arc fait exactement le tour de la base} : \t==120
+%! conseil {L’arc mesure environ $\num[precision=1]{\arc}$ cm : c’est trop court. Ouvrez le secteur.} si \t<120
+%! conseil {L’arc mesure environ $\num[precision=1]{\arc}$ cm : c’est trop long. Fermez le secteur.}
+%! affiche {Angle : $\t^\circ$ \\ Arc : $\num[precision=1]{\arc}$ cm \quad Base : $12{,}6$ cm}
+\draw[black!25,dashed] (0,0) circle (3);
+\ifnum\t>0 \filldraw[fill=blue!18,draw=black!80,thick] (0,0) -- (3,0) arc (0:\t:3) -- cycle; \draw[orange!90!black,line width=2.4pt] (3,0) arc (0:\t:3); \draw[black!70] (.6,0) arc (0:\t:.6);\fi
+\filldraw[fill=orange!24,draw=orange!90!black,line width=2.4pt] (4.75,0) circle (1); \draw[black!75] (4.75,0) -- (5.75,0) node[midway,above] {\small $2$}; \fill (4.75,0) circle (1.8pt);
+\node[below] at (1.6,-.02) {\small $6$}; \fill (0,0) circle (2pt);

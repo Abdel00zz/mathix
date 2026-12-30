@@ -1,0 +1,17 @@
+%! vue -4.3:8.3 -4.3:8.3
+%! description {Un triangle rectangle et un carré construit sur chacun de ses côtés. Deux points règlent les côtés de l’angle droit.}
+%! point B = (2,0) sur axe x dans 1:4 pas 1
+%! point C = (0,2) sur axe y dans 1:4 pas 1
+%! calcule nb = round(\Bx)
+%! calcule nc = round(\Cy)
+%! calcule cb = \nb*\nb
+%! calcule cc = \nc*\nc
+%! calcule cg = \cb+\cc
+%! verifie
+%! mission {Grand carré d’aire $25$} : \cg==25
+%! conseil {Le grand carré vaut $\cb+\cc=\cg$. Quels carrés ont pour somme $25$ ?}
+\filldraw[fill=blue!18,draw=blue!80!black,thick] (0,0) rectangle (\Bx,-\Bx); \draw[blue!45,thin] (0,-\Bx) grid (\Bx,0);
+\filldraw[fill=orange!24,draw=orange!85!black,thick] (0,0) rectangle (-\Cy,\Cy); \draw[orange!55,thin] (-\Cy,0) grid (0,\Cy);
+\filldraw[fill=red!12,draw=red!75!black,thick] (\Bx,0) -- ({\Bx+\Cy},\Bx) -- (\Cy,{\Bx+\Cy}) -- (0,\Cy) -- cycle;
+\filldraw[fill=white,draw=black!85,very thick] (0,0) -- (\Bx,0) -- (0,\Cy) -- cycle; \draw (.35,0) -- (.35,.35) -- (0,.35);
+\node[blue!80!black,fill=white,inner sep=2pt,rounded corners=2pt] at ({\Bx/2},{-\Bx/2}) {$\cb$}; \node[orange!80!black,fill=white,inner sep=2pt,rounded corners=2pt] at ({-\Cy/2},{\Cy/2}) {$\cc$}; \node[red!75!black] at ({(\Bx+\Cy)/2},{(\Bx+\Cy)/2}) {$\cg$};

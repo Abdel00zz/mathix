@@ -1,0 +1,41 @@
+%! vue -.1:7.1 -7.2:1.05
+%! description {Quatre noms à gauche. À droite, quatre fois le même triangle, avec trois droites remarquables et leur point commun.}
+%! prise E = (1.25,0) 2.5x.9 {bissectrices}
+%! prise F = (1.25,-2.05) {médianes}
+%! prise G = (1.25,-4.1) {médiatrices}
+%! prise H = (1.25,-6.15) {hauteurs}
+%! cible A = (5.75,0) 2.5x1.9 nue {premier triangle}
+%! cible B = (5.75,-2.05) nue {deuxième triangle}
+%! cible C = (5.75,-4.1) nue {troisième triangle}
+%! cible D = (5.75,-6.15) nue {quatrième triangle}
+%! verifie {Vérifier} si \E*\F*\G*\H>0
+%! mission {Médianes} : \F==1
+%! mission {Médiatrices} : \G==2
+%! mission {Hauteurs} : \H==3
+%! mission {Bissectrices} : \E==4
+%! conseil {Une médiane part d’un sommet et passe par le milieu du côté opposé.} si \F!=1
+%! conseil {Une médiatrice coupe un côté en son milieu, à angle droit.} si \G!=2
+%! conseil {Une hauteur part d’un sommet, perpendiculaire au côté opposé.}
+\tikzset{tri/.style={fill=blue!9,draw=black!85,thick},rem/.style={draw=orange!90!black,semithick},carte/.style={rounded corners=7pt,draw=black!14!white,fill=white,line width=.9pt}}
+\foreach \y in {0,-2.05,-4.1,-6.15} \path[carte] (4.5,{\y-.95}) rectangle ++(2.5,1.9);
+\begin{scope}[shift={(4.85,-.72)},scale=.6]
+  \filldraw[tri] (0,0) -- (3,0) -- (1,2.4) -- cycle;
+  \draw[rem] (0,0) -- (2,1.2) (3,0) -- (.5,1.2) (1,2.4) -- (1.5,0); \fill[red!85!black] (1.333,.8) circle (2.2pt);
+  \foreach \x in {.75,2.25} \draw[thick] (\x,-.15) -- (\x,.15);
+  \foreach \x/\y in {.25/.6,.75/1.8} \foreach \e in {-.06,.06} \draw[thick] ({\x+\e*.385-.13},{\y+\e*.923+.054}) -- ({\x+\e*.385+.13},{\y+\e*.923-.054});
+\end{scope}
+\begin{scope}[shift={(4.85,-2.72)},scale=.55]
+  \draw[blue!55] (1.5,.783) circle (1.692); \filldraw[tri] (0,0) -- (3,0) -- (1,2.4) -- cycle;
+  \draw[rem] (1.5,-.5) -- (1.5,2.3) (.05,1.387) -- (2.4,.408) (2.45,1.575) -- (.9,.283); \fill[red!85!black] (1.5,.783) circle (2.2pt);
+  \foreach \x in {.75,2.25} \draw[thick] (\x,-.15) -- (\x,.15); \draw (1.5,.24) -- (1.74,.24) -- (1.74,0);
+\end{scope}
+\begin{scope}[shift={(4.85,-4.82)},scale=.6]
+  \filldraw[tri] (0,0) -- (3,0) -- (1,2.4) -- cycle;
+  \draw[rem] (0,0) -- (1.77,1.475) (3,0) -- (.444,1.065) (1,2.4) -- (1,0); \fill[red!85!black] (1,.833) circle (2.2pt);
+  \draw (1,.24) -- (1.24,.24) -- (1.24,0); \draw (1.586,1.321) -- (1.74,1.137) -- (1.924,1.291);
+\end{scope}
+\begin{scope}[shift={(4.85,-6.87)},scale=.6]
+  \filldraw[tri] (0,0) -- (3,0) -- (1,2.4) -- cycle; \draw[blue!55] (1.238,.825) circle (.825);
+  \draw[rem] (0,0) -- (1.738,1.158) (3,0) -- (.644,1.545) (1,2.4) -- (1.443,0); \fill[red!85!black] (1.238,.825) circle (2.2pt);
+  \draw (.6,0) arc (0:33.7:.6); \draw (.416,.277) ++(33.7:.08) arc (33.7:67.4:.6);
+\end{scope}

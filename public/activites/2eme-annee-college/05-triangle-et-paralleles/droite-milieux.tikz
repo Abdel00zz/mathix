@@ -1,0 +1,17 @@
+%! vue -.7:6.8 -.8:5.5
+%! description {Un triangle ABC de base 6. Le point M se glisse sur le côté AB, et la parallèle à BC passant par M coupe AC en N.}
+%! point M = (.48,.96) sur courbe {2*\x} dans .12:2.28 pas .12
+%! calcule k = 1-\Mx/2.4
+%! calcule mn = round(60*\k)/10
+%! calcule am = round(20*\k)/4
+%! verifie
+%! mission {$MN$ est la moitié de $BC$} : abs(\mn-3)<.05
+%! conseil {$[MN]$ est trop long. Rapprochez $M$ de $A$.} si \mn>3
+%! conseil {$[MN]$ est trop court. Éloignez $M$ de $A$.}
+%! affiche {$BC=6$ \quad $MN=\num{\mn}$ \quad $AB=5$ \quad $AM=\num{\am}$}
+\filldraw[fill=blue!7,draw=black!85,thick] (0,0) -- (6,0) -- (2.4,4.8) -- cycle;
+\filldraw[fill=blue!20,draw=none] (\Mx,\My) -- ({\Mx+6*\k},\My) -- (2.4,4.8) -- cycle;
+\draw[black!85,thick] (0,0) -- (6,0) -- (2.4,4.8) -- cycle;
+\draw[orange!90!black,line width=2pt] (\Mx,\My) -- ({\Mx+6*\k},\My);
+\node[below left] at (0,0) {$B$}; \node[below right] at (6,0) {$C$}; \node[above] at (2.4,4.85) {$A$};
+\node[left] at ({\Mx-.12},\My) {$M$}; \node[right] at ({\Mx+6*\k+.08},\My) {$N$};

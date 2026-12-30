@@ -1,0 +1,16 @@
+%! vue -1.05:7.4 -1:7.6
+%! description {Un graphique du prix selon la masse. Le point de 4 kilogrammes est fixé à 24 dirhams. Deux autres points se glissent.}
+%! point P = (2,3.5) dans 2:2 0:7 pas .5
+%! point Q = (6,4.5) dans 6:6 0:7 pas .5
+%! verifie
+%! mission {Prix de $2$ kg} : abs(\Py-2)<.05
+%! mission {Prix de $6$ kg} : abs(\Qy-6)<.05
+%! conseil {$2$ kg, c’est la moitié de $4$ kg. Le prix est aussi divisé par $2$.} si abs(\Py-2)>.05
+%! conseil {$6$ kg, c’est $4$ kg et $2$ kg. Ajoutez les deux prix.}
+%! affiche {$2$ kg : $\num{6*\Py}$ DH \quad $6$ kg : $\num{6*\Qy}$ DH}
+\draw[black!16,thin] (0,0) grid (7,7);
+\draw[->,darkgray!88,semithick] (-.2,0) -- (7.3,0); \draw[->,darkgray!88,semithick] (0,-.2) -- (0,7.4); \node[below left,darkgray] at (7.35,-.42) {\small kg}; \node[right,darkgray] at (.05,7.3) {\small DH};
+\foreach \x in {1,...,6} \node[below,darkgray] at (\x,-.05) {\small $\x$}; \foreach \y in {1,...,7} { \pgfmathtruncatemacro{\v}{6*\y} \node[left,darkgray] at (-.05,\y) {\small $\v$}; }
+\pgfmathsetmacro{\al}{abs(\Py-2)+abs(\Qy-6)} \ifdim\al pt<.05pt \draw[blue!70,semithick] (0,0) -- (7,7);\fi
+\draw[orange!90!black,semithick,dashed] (0,0) -- (\Px,\Py) -- (4,4) -- (\Qx,\Qy);
+\fill (4,4) circle (3.2pt); \fill (0,0) circle (2.4pt);

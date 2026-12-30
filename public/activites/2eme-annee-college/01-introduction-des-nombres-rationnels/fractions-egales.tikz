@@ -1,0 +1,13 @@
+%! vue -.1:7 -1.25:1.25
+%! description {Trois fractions égales. La première est 15 sur 27. Il manque un dénominateur et un numérateur.}
+%! saisie K = (3.15,-.62) 1.55x.9 {dénominateur de la deuxième fraction} attend {-54}
+%! saisie L = (5.95,.62) 1.55x.9 {numérateur de la troisième fraction} attend {5}
+%! verifie {Vérifier} si \Kn*\Ln>0
+%! mission {Deuxième fraction} : \Kjuste
+%! mission {Troisième fraction} : \Ljuste
+%! conseil {$\frac{-30}{54}$ est négatif, et $\frac{15}{27}$ est positif.} si K vaut {54}
+%! conseil {De $15$ à $-30$, on multiplie par $-2$. Faites de même en bas.} si \Kjuste==0
+%! conseil {$\frac{-5}{9}$ est négatif, et $\frac{15}{27}$ est positif.} si L vaut {-5}
+%! conseil {De $27$ à $9$, on divise par $3$. Faites de même en haut.}
+\draw[thick] (.1,0) -- (1.1,0) (2.35,0) -- (3.95,0) (5.15,0) -- (6.75,0);
+\node at (.6,.45) {$15$}; \node at (.6,-.45) {$27$}; \node at (1.72,0) {$=$}; \node at (3.15,.45) {$-30$}; \node at (4.55,0) {$=$}; \node at (5.95,-.45) {$9$};

@@ -1,0 +1,20 @@
+%! vue -.6:7.6 -3.7:1.8
+%! description {Un encadrement de x entre 2 et 5. Les encadrements de moins 2x et de 3 moins 2x sont à compléter.}
+%! case A = (1.7,0) 1.25x.85 {borne de gauche pour moins 2x}
+%! case B = (5.3,0) 1.25x.85 {borne de droite pour moins 2x}
+%! case C = (1.7,-1.5) 1.25x.85 {borne de gauche pour 3 moins 2x}
+%! case D = (5.3,-1.5) 1.25x.85 {borne de droite pour 3 moins 2x}
+%! tuile E = (0.05,-3.1) {$-4$} vaut -4
+%! tuile F = (1.43,-3.1) {$-1$} vaut -1
+%! tuile G = (2.81,-3.1) {$10$} vaut 10
+%! tuile H = (4.19,-3.1) {$-10$} vaut -10
+%! tuile I = (5.57,-3.1) {$4$} vaut 4
+%! tuile J = (6.95,-3.1) {$-7$} vaut -7
+%! verifie {Vérifier} si \An*\Bn*\Cn*\Dn>0
+%! mission {Encadrement de $-2x$} : \A==-10 && \B==-4
+%! mission {Encadrement de $3-2x$} : \C==-7 && \D==-1
+%! conseil {Les bornes sont justes, mais $-4$ est plus grand que $-10$. Multiplier par $-2$ renverse l’ordre.} si \A==-4 && \B==-10
+%! conseil {Calculez $-2\times5$ et $-2\times2$, puis rangez-les.} si \A!=-10 || \B!=-4
+%! conseil {Ajoutez $3$ aux deux bornes de $-2x$. L’ordre est gardé.}
+\node at (1.7,1.25) {$2$}; \node at (3.5,1.25) {$x$}; \node at (5.3,1.25) {$5$}; \node at (3.5,0) {$-2x$}; \node at (3.5,-1.5) {$3-2x$};
+\foreach \y in {1.25,0,-1.5} { \node at (2.65,\y) {$\leq$}; \node at (4.35,\y) {$\leq$}; }

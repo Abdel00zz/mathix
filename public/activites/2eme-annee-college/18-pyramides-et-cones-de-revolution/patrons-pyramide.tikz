@@ -1,0 +1,21 @@
+%! vue -.15:8.15 -.15:8.15
+%! description {Quatre dessins. Un carré entouré de quatre triangles plats, un grand triangle partagé en quatre, un carré avec trois triangles, un carré avec quatre grands triangles.}
+%! touche p = 0 fois 4 {Dessin}
+%! verifie {Vérifier} si \pn>0
+%! mission {Tous les patrons, et eux seuls} : \p[0]==0 && \p[1]==1 && \p[2]==0 && \p[3]==1
+%! conseil {Le dessin en haut à gauche a des triangles trop courts. Pliés, ils ne se rejoignent pas.} si \p[0]==1
+%! conseil {Le dessin en bas à gauche n’a que trois triangles pour quatre côtés.} si \p[2]==1
+%! conseil {La base d’une pyramide peut être un triangle.} si \p[1]==0
+%! conseil {Il reste un patron à base carrée.}
+\tikzset{base/.style={fill=orange!34,draw=black!80,thick},cote/.style={fill=blue!20,draw=black!80,thick}}
+\foreach \i in {0,...,3} {
+  \pgfmathsetmacro{\px}{4.1*mod(\i,2)} \pgfmathsetmacro{\py}{4.1-4.1*floor(\i/2)}
+  \begin{scope}[touche={p:\i},shift={(\px,\py)}]
+    \ifnum\p[\i]=1 \filldraw[fill=blue!6,draw=blue!80!black,line width=2pt,rounded corners=6pt] (0,0) rectangle (3.9,3.9);\else \filldraw[fill=white,draw=black!28,rounded corners=6pt] (0,0) rectangle (3.9,3.9);\fi
+    \begin{scope}[shift={(1.95,1.95)}]
+      \ifnum\i=0 \filldraw[base] (-.75,-.75) rectangle (.75,.75); \foreach \a in {0,90,180,270} \filldraw[cote,rotate=\a] (.75,-.75) -- (1.2,0) -- (.75,.75) -- cycle;\fi
+      \ifnum\i=1 \filldraw[cote] (90:1.8) -- (210:1.8) -- (330:1.8) -- cycle; \filldraw[base] (30:.9) -- (150:.9) -- (270:.9) -- cycle;\fi
+      \ifnum\i=2 \filldraw[base] (-.55,-.55) rectangle (.55,.55); \foreach \a in {0,90,180} \filldraw[cote,rotate=\a] (.55,-.55) -- (1.65,0) -- (.55,.55) -- cycle;\fi
+      \ifnum\i=3 \filldraw[base] (-.55,-.55) rectangle (.55,.55); \foreach \a in {0,90,180,270} \filldraw[cote,rotate=\a] (.55,-.55) -- (1.65,0) -- (.55,.55) -- cycle;\fi
+    \end{scope}
+  \end{scope} }

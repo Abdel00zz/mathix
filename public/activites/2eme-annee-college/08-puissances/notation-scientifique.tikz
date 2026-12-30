@@ -1,0 +1,17 @@
+%! vue -1:6.4 -1.1:2
+%! description {Les chiffres 0, 0, 0, 0, 4 et 2 alignés. La virgule se glisse entre deux chiffres.}
+%! point V = (.5,0) sur axe x dans .5:5.5 pas .5
+%! calcule p = floor(\Vx)
+%! verifie
+%! mission {Écriture scientifique} : \p==4
+%! conseil {Le nombre placé devant $10$ est plus petit que $1$. Avancez encore.} si \p<4
+%! conseil {$42$ est plus grand que $10$. Reculez d’un rang.}
+%! affiche {$0{,}00042=0{,}00042$} si \p==0
+%! affiche {$0{,}00042=0{,}0042\times10^{-1}$} si \p==1
+%! affiche {$0{,}00042=0{,}042\times10^{-2}$} si \p==2
+%! affiche {$0{,}00042=0{,}42\times10^{-3}$} si \p==3
+%! affiche {$0{,}00042=4{,}2\times10^{-4}$} si \p==4
+%! affiche {$0{,}00042=42\times10^{-5}$} si \p==5
+\foreach \c/\x in {0/0,0/1,0/2,0/3,4/4,2/5} { \draw[black!30,rounded corners=2pt] ({\x-.38},-.5) rectangle ({\x+.38},.75); \node[scale=1.5] at (\x,.12) {$\c$}; }
+\ifnum\p>0 \foreach \k in {1,...,\p} \draw[->,orange!90!black,semithick] ({\k-.46},.95) to[bend left=55] ({\k+.46},.95);\fi
+\draw[black!45,dashed] (.5,-.85) -- (.5,.85); \draw[blue!80!black,very thick] (\Vx,-.75) -- (\Vx,0);

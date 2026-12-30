@@ -1,0 +1,17 @@
+%! vue -.5:7.7 -2.3:1.9
+%! description {Le calcul 5 moins 3 fois la somme de un demi et un tiers, divisée par cinq sixièmes. Une case au-dessus de chaque opération.}
+%! case M = (.72,1.25) .8x.8 {soustraction}
+%! case F = (2.1,1.25) .8x.8 {multiplication}
+%! case P = (4.05,1.25) .8x.8 {addition}
+%! case V = (5.95,1.25) .8x.8 {division}
+%! tuile A = (1.2,-1.75) {$1$}
+%! tuile B = (2.8,-1.75) {$2$}
+%! tuile C = (4.4,-1.75) {$3$}
+%! tuile D = (6,-1.75) {$4$}
+%! verifie {Vérifier} si \Mn*\Fn*\Pn*\Vn>0
+%! mission {Ordre des opérations} : \P==1 && \F==2 && \V==3 && \M==4
+%! conseil {Commencez par la parenthèse.} si \P!=1
+%! conseil {La multiplication et la division passent avant la soustraction.} si \M!=4
+%! conseil {Entre $\times$ et $\div$, on calcule de gauche à droite.}
+\node at (0,0) {$5$}; \node at (.72,0) {$-$}; \node at (1.42,0) {$3$}; \node at (2.1,0) {$\times$}; \node[scale=2.1] at (2.72,0) {$($}; \node at (3.35,0) {$\dfrac12$}; \node at (4.05,0) {$+$}; \node at (4.75,0) {$\dfrac13$}; \node[scale=2.1] at (5.35,0) {$)$}; \node at (5.95,0) {$\div$}; \node at (6.75,0) {$\dfrac56$};
+\foreach \x in {.72,2.1,4.05,5.95} \draw[black!45,thin] (\x,.75) -- (\x,.3);

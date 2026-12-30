@@ -1,0 +1,15 @@
+%! vue -1.1:7.1 -.2:3.8
+%! description {Un mur de douze briques égales, en quatre rangées de trois. Chaque brique se colorie en bleu ou en orange.}
+%! touche p = 0 sur 3 fois 12 {Brique}
+%! calcule nb = (\p[0]==1)+(\p[1]==1)+(\p[2]==1)+(\p[3]==1)+(\p[4]==1)+(\p[5]==1)+(\p[6]==1)+(\p[7]==1)+(\p[8]==1)+(\p[9]==1)+(\p[10]==1)+(\p[11]==1)
+%! calcule no = (\p[0]==2)+(\p[1]==2)+(\p[2]==2)+(\p[3]==2)+(\p[4]==2)+(\p[5]==2)+(\p[6]==2)+(\p[7]==2)+(\p[8]==2)+(\p[9]==2)+(\p[10]==2)+(\p[11]==2)
+%! verifie {Vérifier} si \pn>0
+%! mission {Un quart en bleu} : \nb==3
+%! mission {Un tiers en orange} : \no==4
+%! conseil {Un quart de $12$ briques : partagez $12$ en $4$ parts égales.} si \nb!=3
+%! conseil {Un tiers de $12$ briques : partagez $12$ en $3$ parts égales.}
+%! affiche {$\frac{\nb}{12}+\frac{\no}{12}=\frac{\pn}{12}$} si \pn>0
+\foreach \i in {0,...,11} {
+  \pgfmathsetmacro{\px}{2*mod(\i,3)} \pgfmathsetmacro{\py}{.9*floor(\i/3)}
+  \def\c{black!6} \ifnum\p[\i]=1 \def\c{blue!38}\fi \ifnum\p[\i]=2 \def\c{orange!52}\fi
+  \filldraw[touche={p:\i},fill=\c,draw=black!70,thick] (\px,\py) rectangle ++(2,.9); }

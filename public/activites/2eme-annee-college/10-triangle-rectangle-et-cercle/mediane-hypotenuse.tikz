@@ -1,0 +1,20 @@
+%! vue -3.6:3.6 -2.5:3.5
+%! description {Un triangle ABC rectangle en A, son hypoténuse BC, le milieu O de BC et le segment OA.}
+%! saisie K = (-2.25,-1.95) 1.5x.85 {longueur OA} attend {5}
+%! saisie L = (.2,-1.95) 1.5x.85 {angle BAO, en degrés} attend {35}
+%! saisie G = (2.65,-1.95) 1.5x.85 {angle AOC, en degrés} attend {70}
+%! verifie {Vérifier} si \Kn*\Ln*\Gn>0
+%! mission {Longueur $OA$} : \Kjuste
+%! mission {Angle $\widehat{BAO}$} : \Ljuste
+%! mission {Angle $\widehat{AOC}$} : \Gjuste
+%! conseil {Le cercle de diamètre $[BC]$ passe par $A$. Quel est son rayon ?} si \Kjuste==0
+%! conseil {$OA=OB$ : le triangle $OAB$ est isocèle en $O$.} si \Ljuste==0
+%! conseil {$110^\circ$ est la mesure de $\widehat{AOB}$. Les points $B$, $O$ et $C$ sont alignés.} si G vaut {110}
+%! conseil {$\widehat{AOB}=180^\circ-2\times35^\circ=110^\circ$. Concluez sur la droite $(BC)$.}
+\filldraw[fill=blue!7,draw=black!85,thick] (-3,0) -- (3,0) -- (1.026,2.819) -- cycle;
+\draw[orange!90!black,line width=1.6pt] (0,0) -- (1.026,2.819); \fill (0,0) circle (2.2pt);
+\draw[blue!80!black] (-2.1,0) arc (0:25:.9); \node[blue!80!black] at (-1.56,.26) {$35^\circ$};
+\draw (.813,2.67) -- (.962,2.457) -- (1.175,2.606);
+\foreach \x in {-1.5,1.5} \draw[thick] (\x,-.13) -- (\x,.13);
+\node[left] at (-3,0) {$B$}; \node[right] at (3,0) {$C$}; \node[above] at (1.03,2.87) {$A$}; \node[below] at (0,-.08) {$O$};
+\node at (-2.25,-1.15) {$OA$}; \node at (.2,-1.1) {$\widehat{BAO}$}; \node at (2.65,-1.1) {$\widehat{AOC}$};

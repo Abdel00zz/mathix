@@ -1,0 +1,22 @@
+%! vue -.5:7.6 -.5:7.6
+%! description {Un quadrillage, une droite rouge en diagonale et un triangle ABC au-dessus. Les trois points images se glissent sur le quadrillage.}
+%! point P = (4,0) dans 0:7 0:7 pas 1
+%! point Q = (6,1) dans 0:7 0:7 pas 1
+%! point R = (6,3) dans 0:7 0:7 pas 1
+%! verifie
+%! mission {Image de $A$} : abs(\Px-4)+abs(\Py-1)<.1
+%! mission {Image de $B$} : abs(\Qx-6)+abs(\Qy-2)<.1
+%! mission {Image de $C$} : abs(\Rx-7)+abs(\Ry-4)<.1
+%! conseil {$[AA']$ doit être perpendiculaire à la droite rouge.} si abs(\Px+\Py-5)>.1
+%! conseil {$A$ et $A'$ doivent être à la même distance de la droite rouge.} si abs(\Px-4)>.1
+%! conseil {$[BB']$ doit être perpendiculaire à la droite rouge.} si abs(\Qx+\Qy-8)>.1
+%! conseil {$B$ et $B'$ doivent être à la même distance de la droite rouge.} si abs(\Qx-6)>.1
+%! conseil {$[CC']$ doit être perpendiculaire à la droite rouge.} si abs(\Rx+\Ry-11)>.1
+%! conseil {$C$ et $C'$ doivent être à la même distance de la droite rouge.} si abs(\Rx-7)>.1
+\draw[black!22,thin] (0,0) grid (7,7);
+\draw[red!85!black,very thick] (-.35,-.35) -- (7.35,7.35);
+\foreach \a/\b/\c/\d in {1/4/\Px/\Py,2/6/\Qx/\Qy,4/7/\Rx/\Ry} \draw[black!55,dashed] (\a,\b) -- (\c,\d);
+\filldraw[fill=blue!16,draw=blue!80!black,thick] (1,4) -- (2,6) -- (4,7) -- cycle;
+\filldraw[fill=orange!24,draw=orange!85!black,thick] (\Px,\Py) -- (\Qx,\Qy) -- (\Rx,\Ry) -- cycle;
+\node[left] at (1,4) {$A$}; \node[left] at (2,6) {$B$}; \node[above] at (4,7) {$C$};
+\node[below] at (\Px,{\Py-.22}) {$A'$}; \node[right] at ({\Qx+.1},\Qy) {$B'$}; \node[right] at ({\Rx+.1},\Ry) {$C'$};

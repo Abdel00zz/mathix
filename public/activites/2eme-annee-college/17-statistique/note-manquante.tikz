@@ -1,0 +1,14 @@
+%! vue -1:6 -.7:6.4
+%! description {Cinq barres, une par note. Les quatre premières valent 8, 10, 15 et 14. La cinquième se règle. Une ligne montre la moyenne.}
+%! point N = (5,1.8) dans 5:5 0:6 pas .3
+%! calcule n = round(\Ny/.3)
+%! calcule m = (47+\n)/5
+%! verifie
+%! mission {Moyenne égale à $12$} : \n==13
+%! conseil {La moyenne est $\num{\m}$. La somme des cinq notes doit être $5\times12=60$.}
+%! affiche {Cinquième note : $\n$ \quad Moyenne : $\num{\m}$}
+\foreach \y in {5,10,15,20} { \draw[black!16,thin] (.4,{.3*\y}) -- (5.7,{.3*\y}); \node[left,darkgray] at (.35,{.3*\y}) {\small $\y$}; }
+\foreach \x/\v in {1/8,2/10,3/15,4/14} { \filldraw[fill=blue!26,draw=blue!80!black,thick] ({\x-.32},0) rectangle ({\x+.32},{.3*\v}); \node[below] at (\x,-.05) {$\v$}; }
+\filldraw[fill=orange!38,draw=orange!85!black,thick] (4.68,0) rectangle (5.32,\Ny); \node[below,orange!80!black] at (5,-.05) {$\n$};
+\draw[darkgray!88,semithick] (.4,0) -- (5.8,0); \draw[black!75,dashed] (.4,3.6) -- (5.8,3.6); \node[left] at (.35,3.6) {$12$};
+\draw[red!85!black,very thick] (.4,{.3*\m}) -- (5.8,{.3*\m});

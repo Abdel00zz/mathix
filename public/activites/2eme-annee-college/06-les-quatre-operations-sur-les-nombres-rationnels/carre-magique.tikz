@@ -1,0 +1,21 @@
+%! vue -1.8:6.8 -2.05:4.8
+%! description {Un carré de neuf cases. La ligne du haut et la case du centre sont connues. Cinq nombres sont à poser.}
+%! case G = (0.8,2.3) 1.35x1.2 {milieu de la première colonne}
+%! case D = (4,2.3) 1.35x1.2 {milieu de la troisième colonne}
+%! case E = (0.8,0.75) 1.35x1.2 {en bas à gauche}
+%! case F = (2.4,0.75) 1.35x1.2 {en bas au milieu}
+%! case H = (4,0.75) 1.35x1.2 {en bas à droite}
+%! tuile A = (-1.05,-1.35) {$\dfrac{1}{2}$} vaut 3
+%! tuile B = (0.37,-1.35) {$\dfrac{3}{2}$} vaut 9
+%! tuile C = (1.79,-1.35) {$\dfrac{5}{3}$} vaut 10
+%! tuile I = (3.21,-1.35) {$\dfrac{1}{6}$} vaut 1
+%! tuile J = (4.63,-1.35) {$\dfrac{4}{3}$} vaut 8
+%! tuile K = (6.05,-1.35) {$\dfrac{2}{3}$} vaut 4
+%! verifie {Vérifier} si \Gn*\Dn*\En*\Fn*\Hn>0
+%! mission {Toutes les sommes sont égales} : \G==9 && \D==1 && \E==4 && \F==3 && \H==8
+%! conseil {Ligne du haut : la somme est $\frac52$. Cherchez ensuite la colonne du milieu.} si \F!=3
+%! conseil {Une diagonale part de $\frac13$ et passe par $\frac56$. Que manque-t-il pour $\frac52$ ?} si \H!=8
+%! conseil {L’autre diagonale part de $1$ et passe par $\frac56$.} si \E!=4
+%! conseil {Il reste la première et la troisième colonnes.}
+\foreach \c in {0,1,2} \foreach \l in {0,1,2} \draw[black!70,thick] ({1.6*\c},{1.55*\l}) rectangle ++(1.6,1.55);
+\node at (.8,3.87) {$\dfrac13$}; \node at (2.4,3.87) {$\dfrac76$}; \node at (4,3.87) {$1$}; \node at (2.4,2.3) {$\dfrac56$};

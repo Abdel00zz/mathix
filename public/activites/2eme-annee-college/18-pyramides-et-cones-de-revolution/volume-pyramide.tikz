@@ -1,0 +1,20 @@
+%! vue -.1:7.9 -2:3.4
+%! description {Une pyramide à base carrée de côté 6. Sa hauteur mesure 4 et la hauteur d’une face latérale mesure 5.}
+%! saisie K = (2.65,-1.35) 1.4x.9 {aire de la base} attend {36}
+%! saisie L = (4.75,-1.35) 1.4x.9 {hauteur} attend {4}
+%! saisie G = (6.9,-1.35) 1.5x.9 {volume} attend {48}
+%! verifie {Vérifier} si \Kn*\Ln*\Gn>0
+%! mission {Aire de la base} : \Kjuste
+%! mission {Hauteur} : \Ljuste
+%! mission {Volume} : \Gjuste
+%! conseil {$24$ est le périmètre de la base. Son aire est $6\times6$.} si K vaut {24}
+%! conseil {La base est un carré : son aire est $6\times6$.} si \Kjuste==0
+%! conseil {$5$ est la hauteur d’une face. La hauteur de la pyramide est perpendiculaire à la base.} si L vaut {5}
+%! conseil {Quelle longueur est perpendiculaire à la base ?} si \Ljuste==0
+%! conseil {N’oubliez pas le tiers : $36\times4\div3$.}
+\fill[blue!10] (1.2,-.1) -- (5.2,-.1) -- (6.7,1.1) -- (2.7,1.1) -- cycle;
+\draw[black!55,dashed] (1.2,-.1) -- (2.7,1.1) -- (6.7,1.1) (2.7,1.1) -- (3.95,3.2);
+\draw[black!85,thick] (1.2,-.1) -- (5.2,-.1) -- (6.7,1.1) -- (3.95,3.2) -- cycle (5.2,-.1) -- (3.95,3.2);
+\draw[red!85!black,very thick] (3.95,.5) -- (3.95,3.2); \draw[orange!90!black,semithick] (5.95,.5) -- (3.95,3.2); \draw[black!55,dashed] (3.95,.5) -- (5.95,.5); \draw[red!85!black] (3.95,.74) -- (4.19,.74) -- (4.19,.5);
+\node[left,red!80!black] at (3.9,1.75) {$4$}; \node[right,orange!80!black] at (5.25,1.95) {$5$}; \node[below] at (3.2,-.12) {$6$};
+\node[left] at (1.95,-1.35) {$V=\dfrac13\ \times$}; \node at (3.7,-1.35) {$\times$}; \node at (5.8,-1.35) {$=$};

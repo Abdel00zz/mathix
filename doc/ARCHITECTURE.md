@@ -52,6 +52,12 @@ L’Atelier peut aussi produire du TikZ à partir de Rasm.
 vérifie chaque résultat par un second calcul. Elle sert deux fois. `calcul.wasm` répond aux lignes `%! exact` des figures TikZ
 ([exact.js](../engines/tikz/src/exact.js)) : l'Atelier le charge, garde les réponses dans le code, et l'élève n'en a pas besoin. Le
 moteur Manim contient la même crate, sous les noms `sympy` et `scipy`. `node scripts/exact.mjs` calcule les réponses d'un fichier.
+Elle juge aussi ce que l'élève écrit ([reponse.rs](../engines/rust/calcul/src/reponse.rs)) : dans ce cas seulement, son téléphone charge `calcul.wasm`.
+
+**Activités.** Une activité est une figure `dynamique` où l'élève répond. Les fiches, exercices et quiz n'en contiennent pas.
+Elles sont dans [public/activites/2eme-annee-college](../public/activites/2eme-annee-college/liste.json) : la liste, puis un dossier par
+chapitre. L'application ne les montre pas encore. `node scripts/activites-page.mjs` en fait une page autonome dans `dist/`, avec
+son habit ([style.css](../scripts/activites/style.css)). Contrôle : `node --test tests/activites_2ac.test.mjs`.
 
 **Scènes mixtes en 3.8.0.** Le bouton « Essayer TikZ + Manim » de l’Atelier charge
 [`scene_mixte.wasm`](../engines/rust/scene_mixte/src/lib.rs) quand l’auteur ouvre l’exemple.

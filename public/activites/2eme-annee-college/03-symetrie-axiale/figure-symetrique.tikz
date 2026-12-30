@@ -1,0 +1,17 @@
+%! vue -.2:8.2 -.45:5.5
+%! description {Un quadrillage de huit colonnes et cinq lignes, coupé par un axe vertical rouge. La moitié gauche d’un dessin est coloriée.}
+%! touche p = 0 fois 20 {Case}
+%! calcule nm = (1-\p[0])+(1-\p[4])+(1-\p[5])+(1-\p[8])+(1-\p[9])+(1-\p[10])+(1-\p[12])+(1-\p[13])+(1-\p[14])+(1-\p[15])+(1-\p[17])+(1-\p[18])
+%! calcule ne = \p[1]+\p[2]+\p[3]+\p[6]+\p[7]+\p[11]+\p[16]+\p[19]
+%! calcule ng = \p[0]+\p[1]+\p[2]+(1-\p[3])+\p[4]+\p[5]+(1-\p[6])+(1-\p[7])+\p[8]+(1-\p[9])+(1-\p[10])+(1-\p[11])+(1-\p[12])+(1-\p[13])+(1-\p[14])+(1-\p[15])+\p[16]+(1-\p[17])+(1-\p[18])+\p[19]
+%! verifie {Vérifier} si \pn>0
+%! mission {Dessin symétrique} : \nm+\ne==0
+%! conseil {Vous avez recopié le dessin. Il faut le retourner, comme en pliant la feuille.} si \ng==0
+%! conseil {Cases en trop : $\ne$. Cases qui manquent : $\nm$. Comptez la distance à l’axe.}
+\foreach \c/\l in {1/4,2/4,0/3,1/3,2/3,3/3,1/2,2/2,3/2,2/1,3/1,3/0} \fill[blue!42] (\c,\l) rectangle ++(1,1);
+\foreach \i in {0,...,19} {
+  \pgfmathsetmacro{\px}{4+mod(\i,4)} \pgfmathsetmacro{\py}{floor(\i/4)}
+  \def\c{white} \ifnum\p[\i]=1 \def\c{blue!42}\fi
+  \fill[touche={p:\i},fill=\c] (\px,\py) rectangle ++(1,1); }
+\draw[black!35,thin] (0,0) grid (8,5);
+\draw[red!85!black,very thick] (4,-.35) -- (4,5.35);

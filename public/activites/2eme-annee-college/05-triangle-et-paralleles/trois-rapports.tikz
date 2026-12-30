@@ -1,0 +1,24 @@
+%! vue -.6:7.6 -4.45:3.7
+%! description {Un triangle ABC et une parallèle à BC qui coupe AB en M et AC en N. Trois rapports à compléter.}
+%! case K = (1.05,-2.35) 1.35x.85 {premier dénominateur}
+%! case L = (3.5,-1.05) 1.35x.85 {deuxième numérateur}
+%! case G = (5.95,-2.35) 1.35x.85 {troisième dénominateur}
+%! tuile D = (0.3,-3.85) {$NC$}
+%! tuile E = (1.9,-3.85) {$AB$}
+%! tuile F = (3.5,-3.85) {$BC$}
+%! tuile H = (5.1,-3.85) {$MB$}
+%! tuile J = (6.7,-3.85) {$AN$}
+%! verifie {Vérifier} si \Kn*\Ln*\Gn>0
+%! mission {Premier rapport} : \K==2
+%! mission {Deuxième rapport} : \L==5
+%! mission {Troisième rapport} : \G==3
+%! conseil {$[MB]$ n’est pas un côté du grand triangle. Partez du sommet $A$.} si \K==4
+%! conseil {Au dénominateur, prenez le côté $[AB]$ du grand triangle.} si \K!=2
+%! conseil {$[NC]$ n’est pas un côté du petit triangle. Partez du sommet $A$.} si \L==1
+%! conseil {Au numérateur, prenez un côté du petit triangle $AMN$.} si \L!=5
+%! conseil {$[MN]$ est parallèle à un côté du grand triangle. Lequel ?}
+\filldraw[fill=blue!7,draw=black!85,thick] (.8,0) -- (6.2,0) -- (2.8,3.1) -- cycle;
+\filldraw[fill=blue!22,draw=black!85,thick] (1.7,1.395) -- (4.67,1.395) -- (2.8,3.1) -- cycle;
+\node[left] at (.8,0) {$B$}; \node[right] at (6.2,0) {$C$}; \node[above] at (2.8,3.1) {$A$}; \node[left] at (1.65,1.42) {$M$}; \node[right] at (4.72,1.42) {$N$};
+\draw[thick] (.3,-1.7) -- (1.8,-1.7) (2.75,-1.7) -- (4.25,-1.7) (5.2,-1.7) -- (6.7,-1.7); \node at (2.28,-1.7) {$=$}; \node at (4.73,-1.7) {$=$};
+\node at (1.05,-1.25) {$AM$}; \node at (3.5,-2.15) {$AC$}; \node at (5.95,-1.25) {$MN$};

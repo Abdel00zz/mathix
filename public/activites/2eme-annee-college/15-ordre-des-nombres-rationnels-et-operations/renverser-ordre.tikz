@@ -1,0 +1,17 @@
+%! vue -4.3:4.3 -2.3:3.5
+%! description {Deux droites graduées de −6 à 6. En haut les nombres 1 et 3, en bas leurs images. Un point règle le nombre k.}
+%! point K = (1,-1.6) dans -3:3 -1.6:-1.6 pas .5
+%! calcule k = \Kx
+%! verifie
+%! mission {Ordre renversé} : \k<0
+%! mission {Image de $3$ égale à $-6$} : abs(\k+2)<.05
+%! conseil {Avec $k=0$, les deux images sont confondues.} si abs(\k)<.05
+%! conseil {Avec un nombre positif, l’ordre est gardé. Passez à gauche de $0$.} si \k>0
+%! conseil {L’ordre est renversé. L’image de $3$ est $\num{3*\k}$ : on veut $-6$.}
+%! affiche {$k=\num{\k}$ \quad $1\times k=\num{\k}$ \quad $3\times k=\num{3*\k}$}
+\pgfmathsetmacro{\ia}{max(-4.2,min(4.2,.62*\k))} \pgfmathsetmacro{\ib}{max(-4.2,min(4.2,.62*3*\k))}
+\foreach \y in {2.8,.9} { \draw[darkgray!85,semithick] (-4.2,\y) -- (4.2,\y); \foreach \i in {-6,...,6} \draw[darkgray!85] ({.62*\i},{\y-.09}) -- ({.62*\i},{\y+.09}); \node[below,darkgray] at (0,{\y-.1}) {\small $0$}; }
+\draw[blue!80!black,semithick,->] (.62,2.8) -- (\ia,.98); \draw[orange!90!black,semithick,->] (1.86,2.8) -- (\ib,.98);
+\fill[blue!80!black] (.62,2.8) circle (3pt); \fill[orange!90!black] (1.86,2.8) circle (3pt); \fill[blue!80!black] (\ia,.9) circle (3pt); \fill[orange!90!black] (\ib,.9) circle (3pt);
+\node[above,blue!80!black] at (.62,2.88) {$1$}; \node[above,orange!85!black] at (1.86,2.88) {$3$};
+\draw[black!70,semithick] (-3.2,-1.6) -- (3.2,-1.6); \foreach \i in {-3,...,3} { \draw[black!70] (\i,-1.7) -- (\i,-1.5); \node[below,black!75] at (\i,-1.72) {\small $\i$}; } \node[above] at (\Kx,-1.45) {$k$};

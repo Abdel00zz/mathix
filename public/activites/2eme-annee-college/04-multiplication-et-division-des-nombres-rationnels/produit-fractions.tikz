@@ -1,0 +1,15 @@
+%! vue -.6:7.6 -.6:5.4
+%! description {Un rectangle de sept colonnes et cinq lignes. Un point règle le nombre de colonnes, un autre le nombre de lignes.}
+%! point P = (3,0) dans 1:7 0:0 pas 1
+%! point Q = (0,3) dans 0:0 1:5 pas 1
+%! calcule np = round(\Px)
+%! calcule nq = round(\Qy)
+%! calcule n = \np*\nq
+%! verifie
+%! mission {Produit égal à $\frac{8}{35}$} : \n==8
+%! conseil {La zone foncée compte $\n$ cases sur $35$. On en veut $8$.}
+%! affiche {$\frac{\nq}{5}\times\frac{\np}{7}$}
+\fill[blue!16] (0,0) rectangle (\Px,5); \fill[orange!22] (0,0) rectangle (7,\Qy);
+\fill[blue!55!orange!60] (0,0) rectangle (\Px,\Qy);
+\draw[black!55,thin] (0,0) grid (7,5); \draw[black!80,thick] (0,0) rectangle (7,5);
+\draw[blue!80!black,very thick] (0,0) -- (\Px,0); \draw[orange!85!black,very thick] (0,0) -- (0,\Qy);

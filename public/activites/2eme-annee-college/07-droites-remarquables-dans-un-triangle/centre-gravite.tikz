@@ -1,0 +1,14 @@
+%! vue -3.8:3.8 -.8:6.1
+%! description {Un triangle ABC et sa médiane AI. Le point G se glisse sur la médiane et partage le triangle en trois.}
+%! point G = (1,3.6) sur courbe {3.6*\x} dans .1:1.4 pas .1
+%! calcule ab = round(10*3*\Gy)/10
+%! calcule ac = round(10*(16.2-3*\Gy)/2)/10
+%! verifie
+%! mission {Trois aires égales} : abs(\ab-\ac)<.05
+%! conseil {Le triangle $GBC$ est trop grand. Descendez $G$.} si \ab>\ac
+%! conseil {Le triangle $GBC$ est trop petit. Montez $G$.}
+\fill[blue!34] (-3,0) -- (3,0) -- (\Gx,\Gy) -- cycle; \fill[orange!32] (-3,0) -- (1.5,5.4) -- (\Gx,\Gy) -- cycle; \fill[black!12] (3,0) -- (1.5,5.4) -- (\Gx,\Gy) -- cycle;
+\draw[black!85,thick] (-3,0) -- (3,0) -- (1.5,5.4) -- cycle; \draw[black!70,dashed] (0,0) -- (1.5,5.4);
+\draw[black!75] (-3,0) -- (\Gx,\Gy) -- (3,0);
+\node[below left] at (-3,0) {$B$}; \node[below right] at (3,0) {$C$}; \node[above] at (1.5,5.45) {$A$}; \node[below] at (0,-.08) {$I$}; \node[left] at ({\Gx-.12},{\Gy+.15}) {$G$};
+\node[blue!75!black] at ({\Gx/3-.9},{\Gy/3-.1}) {$\num{\ab}$}; \node[orange!70!black] at ({(\Gx-1.5)/3-.35},{(\Gy+5.4)/3}) {$\num{\ac}$}; \node[black!80] at ({(\Gx+4.5)/3+.1},{(\Gy+5.4)/3-.3}) {$\num{\ac}$};

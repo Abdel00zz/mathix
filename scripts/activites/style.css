@@ -1,0 +1,85 @@
+/* L'habit des activités : une police, trois couleurs, beaucoup d'air. Tout est sous .act : rien ne déborde sur l'application. */
+@font-face{font-family:Jakarta;src:url(jakarta.woff2) format('woff2');font-weight:200 800;font-display:block}
+@font-face{font-family:Jakarta;src:url(jakarta-italique.woff2) format('woff2');font-weight:200 800;font-style:italic;font-display:block}
+/* La même police dans les formules, pour les chiffres et les lettres ; KaTeX garde les signes. */
+@font-face{font-family:JakartaMaths;src:url(jakarta.woff2) format('woff2');font-weight:200 800;font-display:block;size-adjust:95%;unicode-range:U+2C,U+30-39,U+41-5A,U+61-7A}
+@font-face{font-family:JakartaMaths;src:url(jakarta-italique.woff2) format('woff2');font-weight:200 800;font-style:italic;font-display:block;size-adjust:95%;unicode-range:U+41-5A,U+61-7A}
+.act{--encre:#17194a;--doux:#5d6192;--bleu:#4338f5;--violet:#8b3dff;--orange:#ff7a1a;--rouge:#d9244f;--voile:#f1f0ff;--trait:#e2e1f8;--papier:#fff;
+  --mt-police:JakartaMaths,Jakarta,KaTeX_Main,sans-serif;--mt-encre:#17194a;--mt-papier:#fff;--mt-blue:#4338f5;--mt-red:#d9244f;--mt-orange:#ff7a1a;--mt-violet:#8b3dff;--mt-cyan:#0089b8;--mt-magenta:#d02c9c;--mt-gray:#6d7199;--mt-darkgray:#3b3e72;
+  margin:0;min-height:100dvh;color:var(--encre);font:500 1.0625rem/1.6 Jakarta,system-ui,sans-serif;font-feature-settings:"calt" 0;word-spacing:.05em;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(60rem 34rem at 88% -12rem,#dcd4ff,transparent 70%),radial-gradient(46rem 30rem at -8% 4rem,#d6e4ff,transparent 70%),#f7f7ff}
+.act *,.act ::before,.act ::after{box-sizing:border-box}.act [hidden]{display:none!important}
+.act h1,.act h2,.act h3,.act p{margin:0}
+.act .katex{font-family:JakartaMaths,KaTeX_Main;font-weight:500;font-feature-settings:"calt" 0,"liga" 0;word-spacing:0;font-size:1.02em}
+.act .katex .mathnormal,.act .katex .mathit{font-family:JakartaMaths,KaTeX_Math}.act .katex .amsrm{font-family:KaTeX_AMS}
+.act button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.act h2:focus{outline:none}.act :focus-visible{outline:3px solid color-mix(in srgb,var(--violet) 60%,transparent);outline-offset:3px}
+
+/* ---------- accueil ---------- */
+.accueil{max-width:70rem;margin:auto;padding:2.6rem 1.25rem 4rem}
+.accueil h1{font-size:clamp(2.1rem,8.4vw,3.6rem);line-height:1.08;font-weight:800;letter-spacing:-.045em;text-wrap:balance}
+.accueil h1 span{background:linear-gradient(95deg,var(--bleu),var(--violet) 55%,var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+.accueil>p{margin:.9rem 0 2.2rem;max-width:34rem;color:var(--doux);font-size:1.12rem}
+.chapitres{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19.5rem),1fr));gap:1rem;list-style:none;margin:0;padding:0}
+.act .chapitre{display:grid;grid-template-columns:4.6rem 1fr;gap:1.1rem;align-items:center;width:100%;height:100%;padding:1rem;text-align:left;background:var(--papier);border:0;border-radius:24px;box-shadow:0 1px 2px #2a1f8a12,0 12px 30px -18px #3b2fb14d;transition:transform .25s cubic-bezier(.2,.9,.3,1.3),box-shadow .25s}
+.vignette{display:block;padding:.45rem;width:4.6rem;height:4.6rem;border-radius:18px;background:linear-gradient(145deg,#f4f3ff,#e9e8ff);overflow:hidden}.vignette .mt{--mt-papier:#eeedff}
+.chapitre small{display:block;color:var(--violet);font-weight:700;font-size:.8rem}.chapitre strong{display:block;font-weight:700;font-size:1.03rem;line-height:1.3;letter-spacing:-.015em;text-wrap:balance}
+.points{display:flex;gap:.3rem;margin-top:.55rem}.points i{width:1.35rem;height:.32rem;border-radius:9px;background:var(--trait)}.points i.fait{background:linear-gradient(90deg,var(--bleu),var(--violet))}
+@media (hover:hover){.chapitre:hover{transform:translateY(-3px);box-shadow:0 2px 4px #2a1f8a14,0 24px 40px -20px #3b2fb173}}
+
+/* ---------- une activité à la fois ---------- */
+.lecon{display:flex;flex-direction:column;min-height:100dvh;max-width:40rem;margin:auto;padding:0 1.1rem}
+.tete{display:grid;grid-template-columns:44px 1fr 44px;gap:.9rem;align-items:center;padding:.9rem 0 .5rem}
+.act .rond{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--papier) 80%,transparent);box-shadow:0 1px 2px #2a1f8a1a}
+.jauge{display:flex;gap:.4rem}.act .jauge button{flex:1;height:44px;padding:0;border:0;background:none}.jauge button::before{content:"";display:block;height:.5rem;border-radius:9px;background:#dddcf6;transition:background .3s}
+.jauge button.fait::before{background:linear-gradient(90deg,var(--bleu),var(--violet))}.jauge button[aria-current]:not(.fait)::before{background:#b3acf8}
+.activite{flex:1;display:flex;flex-direction:column;padding:.6rem 0 1.2rem;animation:entre .4s cubic-bezier(.2,.8,.3,1)}
+@keyframes entre{from{opacity:0;transform:translateY(14px)}}
+.sorte{align-self:flex-start;padding:.18rem .75rem;border-radius:99px;font-size:.8rem;font-weight:700;color:var(--bleu);background:#e6e4ff}.sorte.exercer{color:#a84300;background:#ffe9d8}
+.activite h2{margin:.7rem 0 .45rem;font-size:clamp(1.32rem,5.9vw,1.9rem);line-height:1.18;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+.consigne{color:#3b3e72}
+.scene{flex:1;display:flex;margin-top:1.1rem;padding:1.1rem .75rem 1.2rem;background:var(--papier);border-radius:28px;box-shadow:0 1px 2px #2a1f8a12,0 22px 50px -30px #3b2fb173}
+
+/* ---------- la figure, avec les couleurs et la police de la page ---------- */
+/* Une seule colonne : le dessin, le clavier, le bouton. Le verdict se pose par-dessus, au ras du bouton : rien ne bouge. */
+.act .mt{display:grid;flex:1;min-width:0;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr repeat(4,auto)}.act .mt>*{grid-column:1;min-width:0}.act .mt .katex{font-size:.98em}.scene .mt-figure{grid-row:1;align-self:center}
+.act .mt-erreur,.act .mt-affichage{grid-row:2}.act .mt-commandes{grid-row:3}.act .mt-pave{grid-row:4}
+.act .mt-etiquettes>span{font-weight:500}
+.act .mt-affichage{margin-top:.8rem;font-size:1.08rem;font-weight:600}
+.act .mt-point{stroke-width:2.4}.act .mt-halo{opacity:.18}
+/* Le bouton garde sa place : au bas de l'écran, large sous le pouce. */
+.act .mt-missions{grid-row:1/5;align-self:end;position:sticky;bottom:5.4rem;z-index:3;display:flex;flex-wrap:wrap;gap:.45rem;max-width:none;margin:0 -.25rem -.4rem;padding:.8rem 3.3rem .8rem .8rem;background:#fff;border-radius:24px;box-shadow:0 0 0 1px #e9e8fb,0 18px 50px -12px #2b1f9c66;animation:entre .28s cubic-bezier(.2,.8,.3,1)}
+.act .mt-missions.vu,.act .mt-missions:not(:has(.mt-fait,.mt-faux)),.act .mt-fige .mt-missions{display:none}
+.act .mt-missions li{padding:.38rem .85rem .38rem 2.15rem;font-size:.92rem;font-weight:600;line-height:1.35;color:var(--doux);background:#f5f5fd;border-radius:99px;transition:background 0s}
+.act .mt-missions li::before{left:.72rem;top:50%;width:.95rem;height:.95rem;margin-top:-.475rem;border:2px solid #c5c4ea}
+.act .mt-missions .mt-fait{color:#3126cf;background:#e8e6ff}.act .mt-missions .mt-fait::before{background:var(--bleu);border-color:var(--bleu)}
+.act .mt-missions .mt-fait::after{left:1.05rem;top:50%;width:.26rem;height:.5rem;margin-top:-.32rem;border-width:0 2px 2px 0}
+.act .mt-missions .mt-faux{color:#b0163e;background:#ffe9ee}.act .mt-missions .mt-faux::before{border-color:var(--rouge)}
+.act .mt-missions .mt-faux::after{left:.96rem;top:50%;width:.47rem;margin-top:-1px;border-width:2px 0 0;border-color:var(--rouge)}
+.act .mt-missions .mt-avis{flex-basis:100%;padding:0;border-radius:0;background:none;color:var(--encre)}
+.act .mt-missions .fermer{position:absolute;top:.35rem;right:.35rem;padding:0;background:none}.act .mt-missions .fermer::before{content:none}.fermer button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--doux)}
+.act .mt-conseil{margin:.2rem -2.5rem 0 0;padding:.85rem 1rem .85rem 3.1rem;font-size:1rem;font-weight:500;line-height:1.55;text-align:left;border-radius:18px;background:#fff3e8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e06000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.2 17.5h5.6M10.3 21h3.4M12 3a6.3 6.3 0 0 0-3.9 11.2c.7.6 1.1 1.4 1.1 2.3v1h5.6v-1c0-.9.4-1.7 1.1-2.3A6.3 6.3 0 0 0 12 3z'/%3E%3C/svg%3E") .85rem .85rem/1.6rem no-repeat;animation:entre .3s}
+.act .mt-barre{grid-row:5;position:sticky;bottom:.9rem;z-index:2;margin-top:1.1rem}
+.act .mt-verifier,.act .suite{position:relative;width:100%;max-width:24rem;min-height:58px;padding:.6rem 1.4rem;border:0;border-radius:20px;font-size:1.12rem;font-weight:700;letter-spacing:-.01em;color:#fff;background:linear-gradient(100deg,#4338f5,#7a35ff);box-shadow:0 5px 0 #2c20b8,0 18px 28px -14px #4b2fe6b3;transition:transform .12s,box-shadow .12s,filter .2s}
+.act .mt-verifier:active:not(:disabled),.act .suite:active{transform:translateY(4px);box-shadow:0 1px 0 #2c20b8,0 8px 14px -10px #4b2fe6b3}
+@media (hover:hover){.act .mt-verifier:not(:disabled):hover,.act .suite:hover{filter:brightness(1.08)}}
+.act .mt-verifier:disabled{opacity:1;color:#777aa6;background:#ebebf8;box-shadow:none}
+/* le clavier de réponse */
+.act .mt-pave{gap:.5rem;max-width:24rem;width:100%;margin-top:1rem}.act .mt-plus{gap:.5rem}
+.act .mt-cle{min-height:48px;font-size:1.25rem;font-weight:600;background:#fff;border:0;border-radius:15px;box-shadow:inset 0 0 0 1.5px var(--trait),0 3px 0 var(--trait);transition:transform .08s,box-shadow .08s}
+.act .mt-cle:active{transform:translateY(3px);box-shadow:inset 0 0 0 1.5px var(--trait);background:var(--voile)}
+.act .mt-signe{color:var(--bleu);background:var(--voile)}.act .mt-outil{color:var(--doux);background:#f5f5fd}
+
+/* ---------- réussite ---------- */
+.bilan{position:sticky;bottom:.9rem;z-index:4;margin-top:1rem;padding:1.15rem 1.2rem 1.25rem;border-radius:28px;color:#fff;background:linear-gradient(120deg,#3a2fe8,#7a35ff 70%,#a04bff);box-shadow:0 24px 44px -24px #4b2fe6;animation:monte .5s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes monte{from{opacity:0;transform:translateY(30px) scale(.97)}}
+.bilan h3{font-size:1.2rem;font-weight:800;letter-spacing:-.02em}.bilan p{margin:.35rem 0 1.1rem;line-height:1.75}.act .bilan .katex .base{padding-block:.3em}.consigne .katex,.act .mt-conseil .katex,.act .bilan .katex{display:inline-block}
+.act .suite{display:block;margin:auto;color:#3126cf;background:#fff;box-shadow:0 5px 0 #d6d0ff}.act .suite:active{box-shadow:0 1px 0 #d6d0ff}
+.act .mt-fige .mt-barre{display:none}
+.fete{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.fete i{position:absolute;left:50%;top:46%;width:.62rem;height:.62rem;border-radius:var(--b);background:var(--c);opacity:0;animation:vole 1.15s cubic-bezier(.15,.7,.3,1) var(--d) both}
+@keyframes vole{0%{opacity:1;transform:translate(0,0) scale(.3)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}}
+@media (min-height:62rem){.activite{flex:none;min-height:52rem}}
+@media (min-width:48rem){.lecon{padding:1rem 1.5rem}.scene{padding:1.6rem 1.8rem 1.8rem}}
+@media (prefers-reduced-motion:reduce){.act *{animation:none!important;transition:none!important}.fete{display:none}}
+@media print{.act{background:#fff}.tete,.act .mt-barre,.fete{display:none}}
