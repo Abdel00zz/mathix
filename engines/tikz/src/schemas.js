@@ -10,6 +10,7 @@ import { MOUVEMENT } from './mouvement.js';
 import { PHYSIQUE } from './physique.js';
 import { SURFACES } from './surfaces.js';
 import { GROUPES } from './groupes.js';
+import { FRACTALES } from './fractales.js';
 import { N, etape } from './outils-schemas.js';
 import { divise, largeurNombres, longueurNombre, nombreAxe, pasAxe, rond } from './graduations.js';
 import { analyse, options, coupe, nu, groupe, coordonnee } from './lecture.js';
@@ -48,6 +49,7 @@ const S = {
   ...PHYSIQUE,
   ...SURFACES,
   ...GROUPES,
+  ...FRACTALES,
   droitegraduee: { o: ['nom', 'sans valeurs', 'marge'], f(s) {
     const B = s.bornes(s.arg(0), 1), m = s.opt('marge', 0.5), h = N(2.6 * s.u), L = s.suite(B);
     return `\\draw[->${s.plus}] (${N(B[0] - m)},0) -- (${N(B[1] + m)},0)${s.txt('nom') ? ` node[right] {${s.txt('nom')}}` : ''};

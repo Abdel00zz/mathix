@@ -23,6 +23,7 @@ export function mouvement(figure) {
     figure.r.affiche(figure.scene);
   }
   if (!actif) {
+    if (figure.imagesFloues) figure.marque(); // l'image s'affine une fois tout arrêté
     figure.debutMesure = null;
     figure.temps.support = 'svg';
   }

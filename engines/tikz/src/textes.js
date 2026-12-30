@@ -1,7 +1,7 @@
 /* Le texte d'une étiquette : variables remplacées, nombres mis en forme, calculs.
    Méthodes de l'interprète (voir interprete.js), `this` est l'interprète. */
 import { compile, sansCsname } from './expression.js';
-import { options, groupe } from './lecture.js';
+import { options, groupe, nu } from './lecture.js';
 import { arguments_, developpe } from './macros.js';
 
 export class Textes {
@@ -17,13 +17,32 @@ export class Textes {
     return s;
   }
   nombre(v, prec = 2) { if (!isFinite(v)) return v > 0 ? '+\\infty' : v < 0 ? '-\\infty' : '?'; const s = String(+(+v).toFixed(prec)); return (s === '-0' ? '0' : s).replace('.', '{,}'); }
+  /** Un complexe sous sa forme algébrique, sans « +−1i » ni « 0 » inutile : 3 − i, 2i, −4. */
+  complexe(x, y, p, plein) {
+    const n = v => (plein ? Math.abs(v).toFixed(p).replace('.', '{,}') : this.nombre(Math.abs(v), p)), nul = v => !+Math.abs(v).toFixed(p), a = nul(x) ? '' : (x < 0 ? '-' : '') + n(x);
+    if (nul(y)) return a || '0';
+    const b = n(y), k = +Math.abs(y).toFixed(p) === 1 ? '' : b;
+    return `${a}${y < 0 ? '-' : a ? '+' : ''}${k}i`;
+  }
+  /** « = » si la valeur écrite est exacte, « ≈ » si elle est arrondie. */
+  signe(x, p) { return Math.abs(x - +x.toFixed(p)) < 1e-9 * Math.max(1, Math.abs(x)) ? '=' : '\\approx '; }
+  /** Un angle donné en degrés, écrit en radians : \dfrac{3\pi}{4} si la fraction est simple, sinon sa valeur décimale. */
+  enPi(d, f, vaut) {
+    const k = d / 180, egal = vaut ? '=' : ''; if (Math.abs(k) < 1e-9) return egal + '0';
+    for (const q of [1, 2, 3, 4, 5, 6, 8, 10, 12]) { const n = Math.round(k * q); if (n && Math.abs(k * q - n) < 1e-6) { const h = `${Math.abs(n) === 1 ? '' : Math.abs(n)}\\pi`; return egal + (n < 0 ? '-' : '') + (q === 1 ? h : `\\${f}{${h}}{${q}}`); } }
+    return (vaut ? '\\approx ' : '') + this.nombre(k * Math.PI, 2);
+  }
   texte(s, env) {
     if (!s.includes('\\')) return s;
     if (s.includes('\\csname')) s = sansCsname(s, env);
     if (/\\(?:pgfmath(?:parse|setmacro|truncatemacro)|ifnum|ifodd|numexpr)(?![A-Za-z])/.test(s)) [s, env] = this.calculs(s, env);
+    s = s.replace(/\\cplx\s*(?:\[([^\]]*)\])?\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (_, o, x, y) => { const q = Object.fromEntries(options(o || '')), p = q.precision ? +q.precision : 2, a = compile(x)(env), b = compile(y)(env); return (q.vaut ? (this.signe(a, p) === '=' && this.signe(b, p) === '=' ? '=' : '\\approx ') : '') + this.complexe(a, b, p, !!q.zerofill); });
+    s = s.replace(/\\vaut\s*(?:\[([^\]]*)\])?\s*\{([^{}]*)\}/g, (_, o, x) => { const q = Object.fromEntries(options(o || '')), p = q.precision ? +q.precision : 2, v = compile(x)(env); return this.signe(v, p) + this.nombre(v, p); });
+    s = s.replace(/\\enpi\s*(?:\[([^\]]*)\])?\s*\{([^{}]*)\}/g, (_, o, x) => this.enPi(compile(x)(env), /petit/.test(o || '') ? 'frac' : 'dfrac', /vaut/.test(o || '')));
     s = s.replace(/\\(?:pgfmathprintnumber|num)\s*(?:\[([^\]]*)\])?\s*\{([^{}]*)\}/g, (_, o, x) => {
       const q = Object.fromEntries(options(o || '')), v = compile(x)(env), p = q.precision ? +q.precision : 2;
-      return q['fixed zerofill'] || q['zerofill'] ? v.toFixed(p).replace('.', '{,}') : this.nombre(v, p);
+      const n = q['fixed zerofill'] || q['zerofill'] ? v.toFixed(p).replace('.', '{,}') : this.nombre(v, p), sep = q['1000 sep'];
+      return sep ? n.replace(/^(-?)(\d{5,})/, (_, g, c) => g + c.replace(/\B(?=(\d{3})+$)/g, nu(String(sep)))) : n; // \num[1000 sep={\,}]{25118} : 25 118
     });
     /* Une commande que TeX connaît (\sqrt, \frac, \vec…) garde son nom ; ses arguments sont développés comme le reste. */
     for (let t = 0; t < 8 && /\\[A-Za-z]/.test(s); t++) {
@@ -55,7 +74,7 @@ export class Textes {
       if (m[1]) {
         const re = /\\(if[A-Za-z@]*|else|fi)(?![A-Za-z@])/g; re.lastIndex = k; let p = 0, sinon = -1, q; while ((q = re.exec(s))) { if (q[1] === 'fi') { if (!p) break; p--; } else if (q[1] === 'else') { if (!p) sinon = q.index; } else p++; }
         if (!q) break;
-        const t = s.slice(k, q.index), c = m[1] === 'ifodd' ? /^(\\?\w+)\s*()()/.exec(t) : /^([^<>=]+)([<>=])\s*(-?[\d.]+(?:pt|cm)?|\\[A-Za-z]+)\s*/.exec(t); if (!c) break;
+        const t = s.slice(k, q.index), c = m[1] === 'ifodd' ? /^(\\?\w+)\s*()()/.exec(t) : /^([^<>=]+)([<>=])\s*(-?[\d.]+(?:pt|cm)?|\\[A-Za-z]+(?:\s*(?:pt|cm)(?![A-Za-z]))?)\s*/.exec(t); if (!c) break;
         const v = c[2] ? compile(`(${c[1]})${c[2] === '=' ? '==' : c[2]}(${c[3]})`)(w) : Math.abs(compile(c[1])(w)) % 2, d = k + c[0].length;
         s = s.slice(0, m.index) + (v ? s.slice(d, sinon < 0 ? q.index : sinon) : sinon < 0 ? '' : s.slice(sinon + 5, q.index).trimStart()) + s.slice(q.index + 3); continue;
       }

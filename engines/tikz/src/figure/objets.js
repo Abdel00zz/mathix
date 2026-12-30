@@ -109,12 +109,12 @@ export function touche(figure, n, i = null) {
 /** La page donne une case à une tuile : même règle que le geste, tout de suite, même hors écran. */
 export function fixeRang(figure, n, k) {
   const { D, V } = figure, avant = figure.rangs || ordonneRangs(D, V, null);
-  figure.rangs = range(avant, n, ordonneRangs(D, { [n]: k }, null)[n]);
+  figure.rangs = range(avant, n, ordonneRangs(D, { [n]: k }, null)[n], D);
   for (const m in figure.rangs) V[m] = figure.rangs[m];
 }
 /** Pose la tuile n dans la case k ; 0 la rend à la réserve. */
 export function posee(figure, n, k) {
-  const R = range(figure.rangs, n, k, figure.D.relie), V = figure.V;
+  const R = range(figure.rangs, n, k, figure.D), V = figure.V;
   if (!Object.keys(R).some((m) => R[m] !== V[m])) { figure.manipule(); return false; }
   for (const m in R) V[m] = R[m];
   figure.rangs = R;
@@ -189,7 +189,7 @@ function ecoute(figure, o, el, marge) {
       if (figure.D.verifie) rouvre(figure);
     }
     const p = enCm(figure, lieu(figure, e)).map((v, i) => v + d.dec[i]), n = d.c.n, k = caseSous(figure.D.cases, figure.T[n].d, p, figure.D.ey);
-    figure.tenue = { n, p, k, rangs: range(figure.rangs, n, k, figure.D.relie) };
+    figure.tenue = { n, p, k, rangs: range(figure.rangs, n, k, figure.D) };
     figure.choisie = null;
     figure.manipule();
   });

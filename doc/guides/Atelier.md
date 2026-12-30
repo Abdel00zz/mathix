@@ -463,7 +463,8 @@ Les lignes `%!` commandent la figure. LaTeX les ignore : le code reste compilabl
 
 | Ligne | Effet |
 |---|---|
-| `%! curseur a = 1 [0:5:0.1] {$a$}` | un curseur ; la valeur s'écrit `\a` |
+| `%! curseur a = 1 [0:5:0.1] {$a$}` | un curseur ; la valeur s'écrit `\a`. `lecture 4` à la fin ajoute un bouton qui le parcourt en 4 secondes |
+| `%! montre (0,0) -- (3,0)` | une main montre le geste, jusqu'au premier de l'élève |
 | `%! point M = (1,2) dans 0:4 0:3` | un point que l'on déplace ; `\Mx`, `\My` |
 | `%! calcule d = sqrt((\Mx)^2+(\My)^2)` | une valeur calculée |
 | `%! exact A = integre(x^2, x, 0, a)` | un calcul exact, expliqué plus bas |
@@ -546,7 +547,7 @@ Il relie deux objets, en tirant un trait ou en touchant l'un puis l'autre :
 | `%! case K = (0,0) 1.4x1 {nom}` | une case ; `\K` est la valeur de la tuile posée, `\Kn` son rang |
 | `%! tuile A = (0,2) {$4x$} vaut 4` | une tuile ; `\A` est le rang de sa case, 0 en réserve |
 | `%! saisie K = (3,0) 3x.9 {nom} attend {5x+4}` | une réponse à écrire ; `\Kjuste`, `\Kreduit`, `\Kfactorise`, `\Kirreductible` valent 0 ou 1 |
-| `%! prise A = (0,0) 2x1 {texte}` et `%! cible K = (4,0) 2x1 {texte}` | deux objets à relier ; `\A` est le rang de la cible |
+| `%! prise A = (0,0) 2x1 {texte}` et `%! cible K = (4,0) 2x1 {texte}` | deux objets à relier ; `\A` est le rang de la cible. Avec plus de prises que de cibles, une cible reçoit plusieurs traits |
 | `%! verifie {Vérifier} si \pn>0` | les objectifs se jugent au bouton, quand la réponse est complète |
 | `%! conseil {…} si \pn>4` | une aide après une réponse fausse |
 

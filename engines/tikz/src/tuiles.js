@@ -50,16 +50,18 @@ export function complete(code, D) {
   const i = code.lastIndexOf('\\end{tikzpicture}');
   return i < 0 ? `${code}\n${R.join('\n')}` : `${code.slice(0, i)}\n${R.join('\n')}\n${code.slice(i)}`;
 }
-/** Où va chaque tuile si l'on pose n dans la case k (0 : la réserve). L'occupante prend la place laissée libre ; un trait, lui, s'efface. */
-export function range(rangs, n, k, lien = false) {
-  const R = { ...rangs }, avant = lien ? 0 : R[n] || 0;
-  if (k) for (const m in R) if (m !== n && R[m] === k) R[m] = avant;
+/** Où va chaque tuile si l'on pose n dans la case k (0 : la réserve). L'occupante prend la place laissée libre ; un trait, lui, s'efface.
+    Plus de prises que de cibles : une même cible reçoit plusieurs traits. */
+export function range(rangs, n, k, D = null) {
+  const R = { ...rangs }, avant = D?.relie ? 0 : R[n] || 0;
+  if (k && !D?.partage) for (const m in R) if (m !== n && R[m] === k) R[m] = avant;
   R[n] = k; return R;
 }
 /** Remet de l'ordre après une affectation libre : numéros entiers, une tuile par case. La dernière arrivée garde la place. */
 export function ordonneRangs(D, rangs, avant) {
   const R = {}, pris = new Set(), N = D.cases.length;
   for (const t of D.tuiles) { const r = Math.round(+rangs[t.n]) || 0; R[t.n] = r > 0 && r <= N ? r : 0; }
+  if (D.partage) return R;
   for (const neuve of [true, false]) for (const t of D.tuiles) {
     const r = R[t.n]; if (!r || (r !== avant?.[t.n]) !== neuve) continue;
     if (pris.has(r)) R[t.n] = 0; else pris.add(r);

@@ -37,7 +37,7 @@ function solideTikz({ l, m, reperes }) {
 export function equivalents(code) {
   try { return releve(programme(code)); } catch { return new Map(); /* code illisible : il est exporté tel quel */ }
 }
-const enCode = e => (e.prog && /\\solide(?![A-Za-z])/.test(e.code) ? remplace(e.code, releve(e.prog)) : e.code);
+const enCode = e => (typeof e.code === 'function' ? e.code() : e.prog && /\\solide(?![A-Za-z])/.test(e.code) ? remplace(e.code, releve(e.prog)) : e.code); // une fractale n'écrit ses points que si on les demande
 function releve(prog) {
   const M = new Map();
   const va = (L, boucle) => {

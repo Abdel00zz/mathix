@@ -184,7 +184,8 @@ export class Rendu {
       const h = q.saute ? Math.sin(Math.PI * u) * f.taille * 1.1 : 0; e.style.left = f2(q.d[0] * (1 - u)) + 'px'; e.style.top = f2(q.d[1] * (1 - u) - h) + 'px';
     }
   }
-  /** Toile pour les traces et les dessins libres, placée derrière la figure. */
+  efface() { const c = this.toile?.getContext('2d'); if (c) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.toile.width, this.toile.height); } }
+  /** Toile pour les traces, les images et les dessins libres, placée derrière la figure. */
   canevas(w, h) {
     if (!this.toile) { this.toile = document.createElement('canvas'); this.toile.className = 'mt-toile'; this.boite.insertBefore(this.toile, this.gpu?.toile || this.svg); }
     // Conserver la densité native, avec un plafond mémoire pour les très grands écrans.

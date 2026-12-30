@@ -5,6 +5,7 @@ import { poseMains } from './figure/gestes.js';
 import { construis, majBarre, metsAJour } from './figure/commandes.js';
 import { auDessus, fixeRang, lieux, oublieObjets, poseObjets, posee, prepareObjets, touche } from './figure/objets.js';
 import { ecris, tape } from './figure/pave.js';
+import { poseGuide } from './figure/guide.js';
 import { rouvre, verifie } from './figure/verdict.js';
 import { echantillonne, ajoutePoint, dessineTraces } from './figure/traces.js';
 import { taille } from './figure/dimensions.js';
@@ -18,6 +19,7 @@ import { anime, lance, suspend, reprend, arrete } from './figure/lecture.js';
 import { compile, FONCTIONS, ErreurTikz } from './expression.js';
 import { palette, NOMS_COULEURS, NATIVES } from './couleurs.js';
 import { Interprete } from './interprete.js';
+import { Env } from './etat.js';
 import { Rendu } from './rendu.js';
 import { directives } from './directives.js';
 import { objectif } from './camera.js';
@@ -102,6 +104,11 @@ export class Figure {
   /** Fixe des variables ou des points : fig.regle({ a: 2, M: [1, 3] }). */
   regle(v) { for (const n in v) { if (Array.isArray(v[n])) { if (this.P[n]) this.contraint(n, v[n]); } else if (this.T[n]) fixeRang(this, n, v[n]); else this.V[n] = v[n]; } this.manipule(); this.emet('change', this.variables); return this; }
 
+  /** Un texte où \num{\x}, \K… prennent leur valeur du moment, encore à mettre en forme (ecritTexte). */
+  avecValeurs(t) { this.envTexte ??= new Env({ lisVar: (v, n) => this.lire(n), alea: () => this.alea() }, {}); return this.it.texte(t, this.envTexte); }
+  /** Change des variables sans que l'élève y soit pour rien : un mot survolé dans la page éclaire une partie du dessin. */
+  habille(v) { for (const n in v) this.V[n] = v[n]; return this.marque(); }
+
   anime(v, ms) { return anime(this, v, ms); }
   lance(c, cadrer) { return lance(this, c, cadrer); }
   suspend() { return suspend(this); }
@@ -118,7 +125,7 @@ export class Figure {
   mouvement() { return mouvement(this); }
   manipule() { return manipule(this); }
   planifie() { planifie(this); }
-  marque() { return marque(this); }
+  marque() { marque(this); return this; }
   clarteFond() { return clarteFond(this); }
   lesEtats() { return lesEtats(this); }
   scenes(k) { return scenes(this, k); }
@@ -143,7 +150,7 @@ export class Figure {
       this.scene = this.finition(auDessus(this, this.it.rend(this.source, { k: this.k, variables: this.variables, points: lieux(this), graine: this.graineFigure })), t0);
       this.instantPose = t0;
       this.r.affiche(this.scene);
-      this.poseMains(); poseObjets(this); dessineTraces(this); this.metsAJour();
+      this.poseMains(); poseObjets(this); poseGuide(this); dessineTraces(this); this.metsAJour();
       if (!this.message.hidden) this.message.hidden = true;
     } catch (e) { this.erreur(e); return; }
     const d = performance.now() - t0; this.temps.rendu = this.temps.images ? this.temps.rendu * 0.9 + d * 0.1 : d; this.temps.images++;

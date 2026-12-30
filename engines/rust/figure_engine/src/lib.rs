@@ -5,6 +5,7 @@
 //! - [`courbes`]    : une suite de points devient une courbe de Bézier lisse, coins gardés.
 //! - [`clarte`]     : ce qu'un élève voit : traits, étiquettes, chevauchements.
 //! - [`surface`]    : surfaces paramétrées, courbure, géodésiques, parties cachées.
+//! - [`fractales`]  : images et tracés de fractales.
 //! - [`niveaux`]    : lignes de niveau d'une fonction de deux variables.
 //! - `groupes`, `rangement` : sous-groupes d'un groupe fini, treillis sans croisement inutile.
 //!
@@ -15,6 +16,7 @@ pub mod clarte;
 pub mod courbes;
 pub mod etiquettes;
 pub mod experience;
+pub mod fractales;
 pub mod geo;
 mod graphe;
 mod groupes;
@@ -55,6 +57,7 @@ pub fn traite(q: &[f64]) -> Vec<f64> {
         Some(15) => groupes::partage(&q[1..]).unwrap_or_default(),
         Some(16) => groupes::cayley(&q[1..]).unwrap_or_default(),
         Some(17) => niveaux::trace(&q[1..]).unwrap_or_default(),
+        Some(19) => fractales::trace(&q[1..]).unwrap_or_default(),
         _ => Vec::new(),
     }
 }
@@ -67,6 +70,8 @@ pub unsafe extern "C" fn process(ptr: *const u8, len: u32) {
     // SAFETY: contrat de l'ABI hôte (voir wasm_abi::input_bytes).
     let octets = unsafe { wasm_abi::input_bytes(ptr, len) };
     let q: Vec<f64> = octets.chunks_exact(8).map(|c| f64::from_le_bytes(c.try_into().unwrap_or([0; 8]))).collect();
+    // Une image répond en octets, un par pixel ; tout le reste, en nombres.
+    if q.first() == Some(&18.0) { return wasm_abi::write_output(fractales::image(&q[1..]).unwrap_or_default()); }
     wasm_abi::write_output(traite(&q).iter().flat_map(|x| x.to_le_bytes()).collect());
 }
 
@@ -78,10 +83,10 @@ mod tests {
     fn une_demande_mal_formee_ne_panique_pas() {
         assert_eq!(traite(&[]), Vec::<f64>::new());
         assert_eq!(traite(&[0.0]), vec![VERSION]);
-        for op in 1..=17 {
+        for op in 1..=19 {
             for n in 0..40 {
                 let q: Vec<f64> = std::iter::once(op as f64).chain((0..n).map(|i| [f64::NAN, 1e9, -3.0, 0.5][i % 4])).collect();
-                let _ = traite(&q);
+                let _ = (traite(&q), fractales::image(&q));
             }
         }
     }

@@ -1,4 +1,5 @@
 import { Env } from '../etat.js';
+import { peintImages } from './images.js';
 
 /* ---------- traces ---------- */
 export function echantillonne(figure, discret) {
@@ -71,19 +72,27 @@ export function dessineTraces(figure) {
       if (q && q.p && !(t.points && n && t.p[n - 2] === q.p[0] && t.p[n - 1] === q.p[1]))
         ajoutePoint(figure, t, q.p[0], q.p[1]);
     }
-  if (!T.length && !figure.peintre) return;
+  const images = !!figure.scene?.images?.length;
+  if (!T.length && !figure.peintre && !images) {
+    if (figure.avecImages) figure.r.efface();
+    figure.avecImages = false;
+    return;
+  }
+  const neuve = images || figure.peintre || figure.avecImages; // tout se repeint, image comprise
+  figure.avecImages = images;
   if (figure.r.canevas(figure.W, figure.H)) figure.effaceToile = true;
   const c = figure.r.toile.getContext('2d'),
     ex = figure.r.toile.width / figure.W,
     ey = figure.r.toile.height / figure.H,
     k = figure.k;
-  if (figure.effaceToile || figure.peintre || T.some((t) => t.dessine < 0)) {
+  if (figure.effaceToile || neuve || T.some((t) => t.dessine < 0)) {
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, figure.r.toile.width, figure.r.toile.height);
     for (const t of T) t.dessine = 0;
     figure.effaceToile = false;
   }
   c.setTransform(ex, 0, 0, ey, -figure.ox * ex, -figure.oy * ey);
+  if (images) peintImages(figure, c);
   for (const t of T) {
     const p = t.p,
       n = p.length / 2;

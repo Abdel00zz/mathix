@@ -5,14 +5,15 @@
 const VERSION = 2;
 let E = null;
 
-function demande(T) {
+function demande(T, octets) {
   if (!E) return null;
   const o = new Uint8Array(Float64Array.from(T).buffer), p = E.alloc(o.length);
   try {
     new Uint8Array(E.memory.buffer, p, o.length).set(o);
     E.process(p, o.length);
     const n = E.out_len();
-    return n ? new Float64Array(E.memory.buffer.slice(E.out_ptr(), E.out_ptr() + n)) : null;
+    const S = n ? E.memory.buffer.slice(E.out_ptr(), E.out_ptr() + n) : null;
+    return S && (octets ? new Uint8Array(S) : new Float64Array(S));
   } catch (e) { E = null; if (typeof console !== 'undefined') console.warn('[mathix-tikz] cœur Rust arrêté', e); return null; } finally { E?.dealloc(p, o.length); }
 }
 /** exports : le module WebAssembly déjà instancié. Faux si sa version n'est pas la bonne. */
@@ -49,6 +50,9 @@ export const peintureRust = parametres => { const q = new Array(parametres.lengt
 export const partageRust = parametres => demande([15, ...parametres]);
 export const cayleyRust = parametres => demande([16, ...parametres]);
 export const niveauxRust = parametres => demande([17, ...parametres]);
+/** Un octet par pixel, puis les tracés (fractales.rs). */
+export const imageRust = parametres => demande([18, ...parametres], true);
+export const fractaleRust = parametres => demande([19, ...parametres]);
 
 /* ---------- courbes ---------- */
 const TOL = 0.12, COIN = 24; /* pixels ; degrés */

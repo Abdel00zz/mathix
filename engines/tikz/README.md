@@ -43,6 +43,11 @@ bouge et ses tirets, rouges), `appui` (tirets gris), `plage` (intervalle épais)
 `\repere[classique]` trace les axes noirs, une grille très fine, et place $x$ et $y$ au bout des flèches, hors du dessin.
 `O=above left` déplace le « O » quand une courbe passe par son coin. À l'export LaTeX, ces styles s'écrivent en entier.
 
+**Nouveautés 3.16.0.** Les [fractales](#fractales) : quatorze motifs calculés par le cœur Rust, en image ou en tracé, qui poussent
+entre deux ordres et s'agrandissent sans fin. Un curseur se lit tout seul (`lecture 4`), une main montre le geste (`montre`), un
+point prend sa couleur, et une page règle une figure (`habille`). `\cplx`, `\enpi` et `\vaut` écrivent un complexe, un angle en
+radians et une valeur exacte ou approchée. Plusieurs objets se relient à la même cible.
+
 **Nouveautés 3.15.0.** L'élève écrit sa réponse, jugée par le calcul exact, et relie des objets par un trait
 ([mode d'emploi](#toucher-poser-vérifier)). Pendant un glissement, le texte sous la figure garde sa hauteur : le dessin ne saute plus.
 
@@ -179,10 +184,13 @@ clair ; pour les demander ailleurs, écrivez `%! couleurs natives`. `%! couleurs
 | Commande | Effet |
 |---|---|
 | `%! curseur a = 1 [0:5:0.1] {$a$}` | curseur ; la valeur s'écrit `\a` |
+| `%! curseur a = 0 [0:1:.01] {Tour} lecture 4` | le même, avec un bouton qui le parcourt en 4 secondes |
+| `%! montre (0,0) -- (3,0)`, `%! montre (1,1)` | une main montre le geste, jusqu'au premier de l'élève |
 | `%! bascule v = 1 {texte}` | case à cocher, 0 ou 1 |
 | `%! choix m = 1 {un, deux, trois}` | boutons au choix, `\m` vaut 1, 2, 3 |
 | `%! bouton {Relancer} : v=0, y=3` | bouton qui change des variables |
 | `%! point A = (1,2) dans -3:3 -2:2 pas 0.5` | point mobile ; coordonnées `\Ax`, `\Ay` |
+| `… couleur orange` | couleur du point mobile, après sa zone |
 | `… sur cercle (0,0) 2 angles 12` | point sur un cercle, avec 12 crans |
 | `… sur segment A B`, `sur droite A B`, `sur axe x` | point sur une ligne |
 | `… sur courbe {(\x)^2/2} dans -3:3` | point sur une courbe, `x` entre −3 et 3 |
@@ -275,7 +283,7 @@ La forme se lit sur ce qui est écrit : `2x+3x` est juste pour `5x`, mais pas r�
 | `%! prise A = (0,0) 2x1 {médianes}` | `\A` : le rang de la cible reliée, 0 si aucune |
 | `%! cible K = (4,0) 2x1 {centre}` | `\Kn` : le rang de la prise reliée ; `nue` : sans cadre, autour de votre dessin |
 
-Une cible reçoit un seul trait. La taille d'une prise ou d'une cible vaut pour les suivantes. Les prises ne se mélangent pas
+Une cible reçoit un seul trait ; s'il y a plus de prises que de cibles, elle en reçoit plusieurs. La taille d'une prise ou d'une cible vaut pour les suivantes. Les prises ne se mélangent pas
 avec des tuiles dans une même figure.
 
 **Vérifier.** Avec `%! verifie`, les objectifs attendent le bouton. Il s'allume quand l'élève a changé quelque chose et
@@ -657,6 +665,37 @@ Une option inconnue est ignorée et signalée dans `figure.scene.ignores` ; le s
 
 Une courbe `plot` ou `\addplot` reçoit des points en plus là où elle tourne et se coupe à ses asymptotes et à ses sauts
 (`src/echantillons.js`). `samples` reste la grille de départ ; sous 20 points, la ligne brisée est gardée telle quelle.
+
+### Fractales
+
+`\fractale[options]{genre}` demande le motif au cœur Rust (`src/fractales.js`, `figure_engine/src/fractales.rs`).
+
+| Genre | Rendu | Options propres |
+|---|---|---|
+| `mandelbrot`, `julia` | image dans `dans={x0:x1,y0:y1}` | `centre={(x,y)}`, `largeur`, `iterations`, `fond` ; `c={(x,y)}` pour Julia |
+| `pascal` | image : multiples de `n`, puis les autres | `lignes`, `n` |
+| `automate` | image : règle de Wolfram | `lignes`, `regle` |
+| `chaos` | image : un point par saut | `points`, `sommets`, `rapport`, `sans repeter`, `depart`, `graine`, `epaisseur` |
+| `fougere` | image | `points`, `courbure` |
+| `koch`, `flocon`, `sierpinski`, `tapis` | tracé | `ordre` |
+| `arbre` | tracé, une couleur par niveau | `ordre`, `a={(x,y)}`, `b={(x,y)}`, `desordre`, `epaisseur` |
+| `cote`, `cases` | tracé : une île, ou les cases qu'elle traverse | `ordre`, `desordre`, `graine`, `regle` (compas), `n` |
+| `relief` | tracé plein, de (0,0) à (1,0), jusqu'à y = −1 | `ordre`, `desordre`, `graine` |
+
+- `teintes={blue,violet,orange}` donne les couleurs d'une image. `ordre=2.5` montre le motif à mi-chemin entre deux ordres.
+- Une image se peint **derrière** les traits : un `\fill` posé avant elle la cache. `\clip` la découpe.
+- `pinceau=M,rayon=.2`, avec `%! trace M`, ne découvre l'image que là où le point `M` est passé.
+- Pendant un geste, l'image du plan complexe est calculée en plus gros grain ; elle s'affine dès qu'elle ne change plus.
+- L'export LaTeX garde un cadre et un commentaire à la place d'une image, et le chemin complet d'un tracé.
+
+### Écrire un nombre
+
+| Commande | Exemple |
+|---|---|
+| `\num[precision=0,1000 sep={\,}]{25118}` | 25 118 |
+| `\vaut[precision=2]{\x}` | « = 0,5 » si la valeur est exacte, « ≈ 0,33 » sinon |
+| `\cplx[vaut]{\x}{\y}` | 3 − i, 2i, −4 |
+| `\enpi[petit]{\t}` | un angle en degrés écrit en radians : 3π/4 |
 
 ## Limites
 

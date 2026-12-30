@@ -73,6 +73,10 @@ export class Figure {
   readonly temps: { rendu: number; images: number; fps: number; support: 'svg' | 'webgl2' };
   remplace(code: string): this;
   regle(valeurs: Valeurs): this;
+  /** Valeurs données par la page pour les « \def » du code : fig.habille({ vu: 1 }). Elles ne comptent pas comme un geste de l'élève. */
+  habille(valeurs: Record<string, number>): this;
+  /** Un texte avec les valeurs du moment : fig.avecValeurs('$\\num{\\a}$'). */
+  avecValeurs(texte: string): string;
   /** Comme si l'élève touchait l'objet n ; i : son numéro dans un « touche … fois », ou la valeur d'un choix. */
   touche(n: string, i?: number): boolean;
   /** Pose la tuile n dans la case k (1 pour la première) ; 0 la rend à la réserve. */

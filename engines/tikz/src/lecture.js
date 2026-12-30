@@ -385,7 +385,7 @@ function siFi(L, c) {
   return { c: 'si', test: q.test, egal: q.egal, defini: q.defini, oui: s.slice(deb, finOui), non: sinon < 0 ? null : s.slice(sinon + 5, m.index) };
 }
 function compare(t) {
-  const q = /^([^<>=]+)([<>=])\s*([-+]?\s*(?:\\numexpr[^\\]*(?:\\(?!relax)[A-Za-z]+[^\\]*)*|[\d.]*\\(?!else(?![A-Za-z@])|fi(?![A-Za-z@])|relax)[A-Za-z@]+|[\d.]+(?:\s*(?:pt|cm|mm|ex|em)(?![A-Za-z]))?))(?:\\relax)?\s*/.exec(t);
+  const q = /^([^<>=]+)([<>=])\s*([-+]?\s*(?:\\numexpr[^\\]*(?:\\(?!relax)[A-Za-z]+[^\\]*)*|[\d.]*\\(?!else(?![A-Za-z@])|fi(?![A-Za-z@])|relax)[A-Za-z@]+(?:\s*(?:pt|cm|mm|ex|em)(?![A-Za-z]))?|[\d.]+(?:\s*(?:pt|cm|mm|ex|em)(?![A-Za-z]))?))(?:\\relax)?\s*/.exec(t);
   if (!q) throw new ErreurTikz(`Condition illisible : « ${t.slice(0, 26).trim()} »`);
   const net = z => z.replace(/\\(?:the)?numexpr|\\relax/g, ' '); return { test: `(${net(q[1])})${q[2] === '=' ? '==' : q[2]}(${net(q[3])})`, fin: q[0].length };
 }

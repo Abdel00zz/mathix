@@ -68,3 +68,11 @@
 .mt-missions .mt-faux::after{content:"";position:absolute;left:.36rem;top:1rem;width:.55rem;height:0;border:solid #c4261c;border-width:1.6px 0 0}
 .mt-missions .mt-avis{padding:0}.mt-missions .mt-avis::before{content:none}.mt-conseil{margin:.35rem 0 0}.mt-conseil:empty{display:none}
 @media print{.mt-objets,.mt-avis,.mt-pave{display:none}}
+.mt-lisible{grid-template-columns:34px minmax(2.2rem,auto) minmax(0,1fr) 3.6rem}
+.mt-joue{width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--mt-a);cursor:pointer;display:grid;place-items:center;position:relative}
+.mt-joue::after{content:"";position:absolute;inset:-5px}/* la cible fait 44 px */
+.mt-joue::before{content:"";width:12px;height:13px;background:var(--mt-lisere,#fff);clip-path:polygon(12% 0,100% 50%,12% 100%)}
+.mt-joue.mt-pause::before{clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%)}
+.mt-guide{position:absolute;left:0;top:0;width:32px;height:32px;margin:-4px 0 0 -14px;pointer-events:none;z-index:3;opacity:0}.mt-immobile{opacity:.85}
+.mt-guide svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 4px rgb(23 25 74/.3))}.mt-guide path{fill:var(--mt-lisere,#fff);stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+@media print{.mt-guide,.mt-joue{display:none}}

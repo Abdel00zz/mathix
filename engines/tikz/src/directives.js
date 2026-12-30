@@ -9,7 +9,7 @@ const accolades = s => { const i = s.indexOf('{'); if (i < 0) return [null, s]; 
 const deuxPoints = s => { const i = coupe(s, ':'); if (i.length < 2) throw new ErreurTikz(`« : » attendu dans « ${s.trim()} »`); return [i[0].trim(), i.slice(1).join(':').trim()]; };
 
 export function directives(code) {
-  const D = { vue: null, ey: 1, explore: false, proportions: null, curseurs: [], bascules: [], choix: [], points: [], calculs: [], affiche: [], etat: [], derive: [], evenements: [], conserve: [], chaque: [], traces: [], boutons: [], missions: [], touches: [], cases: [], tuiles: [], saisies: [], verifie: null, conseils: [], fin: null, boucle: null, vitesse: 1, depart: false, pas: null, rotation: null, graine: 1, description: null, type: null, reglages: [], sansBarre: false };
+  const D = { vue: null, ey: 1, explore: false, proportions: null, curseurs: [], bascules: [], choix: [], points: [], calculs: [], affiche: [], etat: [], derive: [], evenements: [], conserve: [], chaque: [], traces: [], boutons: [], missions: [], touches: [], cases: [], tuiles: [], saisies: [], verifie: null, conseils: [], montre: null, fin: null, boucle: null, vitesse: 1, depart: false, pas: null, rotation: null, graine: 1, description: null, type: null, reglages: [], sansBarre: false };
   const lis = brut => {
     const m = /^\s*%!\s*([A-Za-zéè]+)\s*(.*)$/.exec(brut);
     if (!m) return;
@@ -32,8 +32,9 @@ export function directives(code) {
       case 'couleurs': D.couleurs = lit(/^(natives|theme)\s*$/)[1]; break;
       case 'etiquettes': D.etiquettes = lit(/^(fixes)\s*$/)[1]; break;
       case 'curseur': {
-        const q = lit(/^\\?([A-Za-z]+)\s*=\s*([^[]+?)\s*\[([^\]]+)\]\s*([\s\S]*)$/), b = coupe(q[3], ':'); if (b.length < 2) throw new ErreurTikz(`Curseur ${q[1]} : écrivez [min:max:pas]`);
-        const c = { n: q[1], v: q[2], min: b[0], max: b[1], pas: b[2] || null, nom: accolades(q[4])[0] ?? `$${q[1]}$` }; D.curseurs.push(c); D.reglages.push({ t: 'curseur', ...c }); break;
+        const q = lit(/^\\?([A-Za-z]+)\s*=\s*([^[]+?)\s*\[([^\]]+)\]\s*([\s\S]*)$/), b = coupe(q[3], ':'), [nom, reste] = accolades(q[4]), l = /\blecture(?:\s+([\d.]+))?/.exec(nom === null ? '' : reste); if (b.length < 2) throw new ErreurTikz(`Curseur ${q[1]} : écrivez [min:max:pas]`);
+        const c = { n: q[1], v: q[2], min: b[0], max: b[1], pas: b[2] || null, nom: nom ?? `$${q[1]}$`, lecture: l ? +(l[1] || 4) : 0 }; // « lecture 4 » : un bouton parcourt le curseur en 4 secondes
+         D.curseurs.push(c); D.reglages.push({ t: 'curseur', ...c }); break;
       }
       case 'bascule': { const [nom, r] = accolades(s), q = /^\\?([A-Za-z]+)\s*(?:=\s*([\s\S]+))?$/.exec(r.trim()); if (!q) throw new ErreurTikz('bascule attend « nom = 0 {texte} »'); const c = { n: q[1], v: q[2] || '0', nom: nom ?? q[1] }; D.bascules.push(c); D.reglages.push({ t: 'bascule', ...c }); break; }
       case 'choix': { const [noms, r] = accolades(s), q = /^\\?([A-Za-z]+)\s*(?:=\s*([\s\S]+))?$/.exec(r.trim()); if (!q || !noms) throw new ErreurTikz('choix attend « nom = 1 {un, deux, trois} »'); const c = { n: q[1], v: q[2] || '1', noms: coupe(noms, ',').map(nu) }; D.choix.push(c); D.reglages.push({ t: 'choix', ...c }); break; }
@@ -42,6 +43,7 @@ export function directives(code) {
         let z;
         if ((z = /\bpas\s+([^\s]+)/.exec(r))) P.pas = z[1];
         if ((z = /\bangles\s+(\d+)/.exec(r))) P.angles = +z[1];
+        if ((z = /\bcouleur\s+([a-z]+)/.exec(r))) P.couleur = z[1]; // la poignée prend la couleur de l'objet dont parle le texte
         const pt = '(\\([^)]*\\)|[A-Za-z]\\w*)';
         if ((z = new RegExp(`\\bsur\\s+cercle\\s+${pt}\\s+(\\S+)`).exec(r))) P.c = { t: 'cercle', a: z[1], r: z[2] };
         else if ((z = new RegExp(`\\bsur\\s+(segment|droite)\\s+${pt}\\s+${pt}`).exec(r))) P.c = { t: z[1], a: z[2], b: z[3] };
@@ -97,6 +99,10 @@ export function directives(code) {
         const f = groupe(q[2], 0), xy = coupe(q[2].slice(1, f), ',').map(nu), t = /(\d*\.?\d+)\s*x\s*(\d*\.?\d+)/.exec(q[2].slice(f + 1)), o = q[2].slice(f + 1).replace(t ? t[0] : '', ' ').trim(); if (xy.length !== 2) throw new ErreurTikz(`saisie ${q[1]} : deux coordonnées sont attendues.`); if (o) throw new ErreurTikz(`saisie ${q[1]} : « ${o} » n’est pas compris.`);
         D.saisies.push({ n: q[1], x: xy[0], y: xy[1], w: t ? +t[1] : null, h: t ? +t[2] : null, texte, attend: a ? s.slice(a.index + a[0].length, f0).trim() : null, vaut: [] }); break;
       }
+      case 'montre': { // une main montre le geste, jusqu'au premier de l'élève : « montre (0,0) -- (3,0) », ou « montre (1,1) » pour toucher
+        const q = coupe(s.replace(/--/g, '§'), '§').map(z => z.trim()); if (!q.length || q.length > 2 || q.some(z => !/^(\([\s\S]+\)|[A-Za-z]\w*)$/.test(z))) throw new ErreurTikz('montre attend « (x,y) -- (x,y) », ou un seul point');
+        D.montre = q; break;
+      }
       case 'verifie': { const [nom, r] = accolades(s), q = /^(?:si\s+([\s\S]+))?$/.exec(r.trim()); if (!q) throw new ErreurTikz('verifie attend « {Vérifier} si condition »'); D.verifie = { nom: nom || 'Vérifier', si: q[1] || null }; break; }
       case 'conseil': { const [t, r] = accolades(s), q = /\bsi\s+([\s\S]+)$/.exec(r); if (!t) throw new ErreurTikz('conseil attend « {texte} si condition »'); D.conseils.push({ t, si: q ? q[1] : null }); break; }
       case 'fin': D.fin = s.trim(); break;
@@ -121,7 +127,7 @@ export function directives(code) {
   if (D.verifie && !D.missions.length) throw new ErreurTikz('verifie attend au moins une ligne « %! mission ».');
   if (D.conseils.length && !D.verifie) throw new ErreurTikz('conseil s’affiche après une vérification : ajoutez « %! verifie ».');
   if (D.tuiles.length && !D.cases.length) throw new ErreurTikz(D.tuiles[0].lien ? 'Des prises sans cible : ajoutez « %! cible K = (3,0) {…} ».' : 'Des tuiles sans case : ajoutez « %! case K = (0,0) ».');
-  D.relie = D.tuiles.some(t => t.lien); if ([...D.tuiles, ...D.cases].some(z => !!z.lien !== D.relie)) throw new ErreurTikz('Une figure pose des tuiles dans des cases, ou relie des prises à des cibles : pas les deux.');
+  D.relie = D.tuiles.some(t => t.lien); D.partage = D.relie && D.tuiles.length > D.cases.length; if ([...D.tuiles, ...D.cases].some(z => !!z.lien !== D.relie)) throw new ErreurTikz('Une figure pose des tuiles dans des cases, ou relie des prises à des cibles : pas les deux.');
   for (const c of [...D.missions.map(m => [m, 'c']), ...[...D.conseils, ...D.affiche, ...(D.verifie ? [D.verifie] : [])].map(c => [c, 'si'])]) c[0][c[1]] = condition(c[0][c[1]], D);
   const pris = new Set(); for (const z of [...D.curseurs, ...D.bascules, ...D.choix, ...D.points, ...D.touches, ...D.cases, ...D.tuiles, ...D.saisies]) { if (pris.has(z.n) && [...D.touches, ...D.cases, ...D.tuiles, ...D.saisies].includes(z)) throw new ErreurTikz(`Le nom « ${z.n} » sert deux fois.`); pris.add(z.n); }
   if (D.explore && (!D.vue || D.rotation || D.camera)) throw new ErreurTikz('explore attend une vue « %! vue xmin:xmax ymin:ymax », sans rotation ni caméra.');

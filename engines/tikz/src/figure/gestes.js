@@ -10,6 +10,7 @@ export function poignee(figure, n, fixe = false) {
       e.setAttribute('class', cl);
       g.appendChild(e);
     };
+  if (Q.d.couleur) g.style.setProperty('--mt-a', figure.pal.couleur(Q.d.couleur));
   figure.r.mains.appendChild(g);
   Q.g = g;
   if (fixe) {
