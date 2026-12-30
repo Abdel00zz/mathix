@@ -1,0 +1,19 @@
+%! vue -0.85:6.75 -1.7:4.35
+%! etiquettes fixes
+% largeur 500
+%! description {La construction de la courbe de x moins 4 racine de x plus 3 : quatre points exacts, une demi-tangente verticale en 0, une tangente horizontale en 4, puis la courbe d’un seul trait.}
+% etape {Aucune asymptote : on commence par les \textbf{points exacts}.} : a=0,t=0,c=0 | a=1 .9s
+% etape {En $0$, demi-tangente \textbf{verticale}. En $4$, tangente \textbf{horizontale}.} : t=1 .9s
+% etape {On plonge depuis $(0\,;3)$, puis on coupe l’axe en $1$.} : c=.36 2s
+% etape {On se pose en $(4\,;-1)$, puis on remonte par $(9\,;0)$.} : c=1 3s
+% bilan {\bleu{La courbe tourne toujours du même côté : elle est \textbf{convexe}.}} : c=1
+\usetikzlibrary{classique}
+\begin{scope}[x=.36cm,y=1cm]
+\repere[classique,sans valeurs,pas x=3,pas y=1]{-.9:17.4}{-1.4:3.85}
+\draw[appui,opacity=\a] (4,0) -- (4,-1) -- (0,-1);
+\draw[courbe,trace=\c] plot[domain=0:3.98,samples=120] ({\x*\x},{\x*\x-4*\x+3});
+\draw[->,mobile,line width=1.1pt,opacity=\t] (0,3) -- (0,1.5); \draw[mobile,line width=1.1pt,opacity=\t] (1.8,-1) -- (6.2,-1);
+\fill[encre,opacity=\a] (0,3) circle (2.5pt) (1,0) circle (2.5pt) (4,-1) circle (2.5pt) (9,0) circle (2.5pt);
+\node[left=4pt,opacity=\a] at (0,3) {$3$}; \node[left=4pt,opacity=\a] at (0,-1) {$-1$}; \node[above right=2pt,opacity=\a] at (1,0) {$1$};
+\node[above=3pt,opacity=\a] at (4,0) {$4$}; \node[below right=2pt,opacity=\a] at (9,0) {$9$};
+\end{scope}

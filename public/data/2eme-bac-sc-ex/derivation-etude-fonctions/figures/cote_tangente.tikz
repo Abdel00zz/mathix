@@ -1,0 +1,19 @@
+%! vue -3.2:3.55 -1.3:5.35
+%! etiquettes fixes
+% largeur 470
+%! description {Une tangente rouge glisse sur la courbe de x au cube moins 3x plus 2. À gauche, la courbe reste sous elle. À droite, la courbe reste au-dessus. Entre les deux, en 0, la tangente traverse la courbe.}
+% etape {À gauche, la courbe est \textbf{sous} sa tangente : elle est concave.} : x=-1.6,i=0 | x=-.6 2.6s
+% etape {En $0$, la tangente \textbf{traverse} la courbe.} : x=0 1.6s | i=1 .5s
+% etape {À droite, la courbe est \textbf{au-⁠dessus} : elle est convexe.} : i=0 .3s | x=1.6 3s
+% bilan {\bleu{$f''$ change de signe en $0$ : c’est un \textbf{point d’inflexion}.}} : x=0 2s | i=1 .5s
+\usetikzlibrary{classique}
+\begin{scope}[x=1.2cm,y=.85cm]
+\tikzset{declare function={f(\x)=\x*\x*\x-3*\x+2;}}
+\pgfmathsetmacro{\m}{3*\x*\x-3} \pgfmathsetmacro{\q}{1.8/sqrt(1.44+.7225*\m*\m)}
+\repere[classique,sans valeurs]{-2.4:2.6}{-1.2:5.7}
+\draw[courbe] plot[domain=-2.12:2.13,samples=90] (\x,{f(\x)});
+\draw[mobile,line width=1.1pt] ({\x-\q},{f(\x)-\q*\m}) -- ({\x+\q},{f(\x)+\q*\m});
+\fill[mobile] (\x,{f(\x)}) circle (2.4pt);
+\fill[encre,opacity=\i] (0,2) circle (3pt);
+\node[left=5pt] at (0,1.85) {$2$};
+\end{scope}

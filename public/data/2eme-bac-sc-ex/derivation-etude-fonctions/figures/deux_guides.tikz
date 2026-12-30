@@ -1,0 +1,18 @@
+%! vue -2.4:4.4 -1.85:4.55
+%! etiquettes fixes
+% largeur 480
+%! description {La courbe de 2 plus 1 sur x moins 1. Un point rouge la parcourt. Son écart avec la droite verticale d’abscisse 1 disparaît quand il monte ; son écart avec la droite horizontale de hauteur 2 disparaît quand il part à droite.}
+% etape {$f(x)=2+\dfrac1{x-1}$ : la courbe a deux morceaux.} : x=2.6,v=0,h=0
+% etape {$x$ s’approche de $1$ : la courbe monte le long de $x=1$.} : v=1 .8s | x=1.28 3s
+% etape {$x$ s’en va vers $+\infty$ : elle se colle à $y=2$.} : v=0 .3s | h=1 .8s | x=5.7 3.6s
+% bilan {\bleu{Ces deux droites guident la courbe : ce sont ses \textbf{asymptotes}.}} : h=0 .3s | x=2.6 2.4s
+\usetikzlibrary{classique}
+\begin{scope}[x=.65cm,y=.65cm]
+\repere[classique,sans valeurs,pas=1]{-3.2:6.3}{-2.4:6.4}
+\draw[black!85,line width=.8pt,dash pattern=on 4pt off 2.6pt] (1,-2.3) -- (1,5.9) (-3,2) -- (6,2);
+\draw[courbe] plot[domain=1.262:6,samples=90] (\x,{2+1/(\x-1)}); \draw[courbe] plot[domain=-3:.762,samples=90] (\x,{2+1/(\x-1)});
+\draw[mobile,line width=1.6pt,opacity={\v*(1-\h)}] (1,{2+1/(\x-1)}) -- (\x,{2+1/(\x-1)});
+\draw[mobile,line width=1.6pt,opacity=\h] (\x,2) -- (\x,{2+1/(\x-1)});
+\fill[mobile] (\x,{2+1/(\x-1)}) circle (2.4pt);
+\node[below right=2pt] at (1,0) {$1$}; \node[above left=2pt] at (0,2) {$2$};
+\end{scope}

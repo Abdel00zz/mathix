@@ -1,0 +1,22 @@
+%! vue -3.35:3.85 -2.35:3
+%! etiquettes fixes
+% largeur 500
+%! description {La courbe de cosinus carré x fois sinus 2x. On trace un seul morceau, de 0 à pi sur 2 ; un demi-tour autour de l’origine donne le motif entier ; puis le motif se recopie à gauche et à droite, tous les pi.}
+% etape {On travaille seulement sur $\left[0\,;\frac\pi2\right]$.} : s=0,c=0,o=0,r=0,w=0,q=0
+% etape {Le sommet en $\frac\pi6$ ; en $\frac\pi2$, la courbe \textbf{touche} l’axe.} : s=1 .9s
+% etape {On trace ce seul morceau.} : c=1 2.2s
+% etape {Elle est impaire : un \textbf{demi-tour} autour de $O$.} : o=1 .1s | r=180 3s
+% bilan {\bleu{Période $\pi$ : on recopie \textbf{le motif}, sans fin.}} : w=1 .1s | q=1 2.8s
+\usetikzlibrary{classique}
+\begin{scope}[x=.62cm,y=2.4cm]
+\tikzset{declare function={f(\x)=cos(deg(\x))^2*sin(deg(2*\x));}}
+\fill[encre,opacity=.09] (0,-.8) rectangle (1.5708,.8);
+\repere[classique,sans valeurs,pas x=1.5708,pas y=.5]{-5:5.4}{-.88:.98}
+\draw[appui,opacity=\s] (.5236,0) -- (.5236,.6495);
+\draw[courbe,opacity=\w] plot[domain=-1.5708:1.5708,samples=80] ({\x+pi*\q},{f(\x)}); \draw[courbe,opacity=\w] plot[domain=-1.5708:1.5708,samples=80] ({\x-pi*\q},{f(\x)});
+\draw[courbe,trace=\c] plot[domain=0:1.5708,samples=60] (\x,{f(\x)});
+\draw[courbe,opacity=\o] plot[domain=0:1.5708,samples=60] ({\x*cos(\r)-f(\x)*3.87097*sin(\r)},{\x*sin(\r)*.25833+f(\x)*cos(\r)});
+\draw[mobile,line width=1.1pt,opacity=\s] (-.25,.6495) -- (1.3,.6495) (.9,0) -- (2.24,0);
+\fill[encre,opacity=\s] (.5236,.6495) circle (2.5pt) (1.5708,0) circle (2.5pt);
+\node[below=3pt,opacity=\s] at (.5236,0) {$\frac\pi6$}; \node[above right=3pt,opacity=\s] at (1.5708,0) {$\frac\pi2$};
+\end{scope}

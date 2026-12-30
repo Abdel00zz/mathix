@@ -1,0 +1,22 @@
+%! vue -2.55:4.2 -2.6:3.75
+%! etiquettes fixes
+% largeur 500
+%! description {La construction de la courbe de x plus 4 sur x moins 1 : les deux asymptotes, les deux extremums et leurs tangentes horizontales, la branche de droite, puis la branche de gauche par un demi-tour autour de oméga.}
+% etape {D’abord les droites : $x=1$ sépare, $y=x$ guide.} : s=0,c=0,r=0,o=0
+% etape {Puis les extremums, avec leurs tangentes \textbf{horizontales}.} : s=1 .9s
+% etape {Près de $1$, à droite, $f(x)\to+\infty$ : on part d’en haut.} : c=.52 2s
+% etape {Après $(3\,;5)$, on remonte, toujours \textbf{au-⁠dessus} de $y=x$.} : c=1 2.2s
+% bilan {\bleu{Un demi-tour autour de $\Omega(1\,;1)$ donne \textbf{l’autre branche}.}} : o=1 .1s | r=180 3.4s
+\usetikzlibrary{classique}
+\begin{scope}[x=.6cm,y=.35cm]
+\repere[classique,sans valeurs,pas=2,O=below right]{-3.75:5.95}{-6.8:9.2}
+\draw[black!85,line width=.8pt,dash pattern=on 4pt off 2.6pt] (1,-6.7) -- (1,8.6) (-3.65,-3.65) -- (5.5,5.5);
+\draw[appui,opacity=\s] (3,0) -- (3,5) -- (0,5) (-1,0) -- (-1,-3) -- (0,-3);
+\draw[courbe,trace=\c] plot[domain=.59:4.3,samples=120] ({1+\x},{1+\x+4/\x});
+\draw[courbe,opacity=\o] plot[domain=.59:4.3,samples=120] ({1+\x*cos(\r)-(\x+4/\x)*sin(\r)*.58333},{1+\x*1.71429*sin(\r)+(\x+4/\x)*cos(\r)});
+\draw[mobile,line width=1.1pt,opacity=\s] (1.8,5) -- (4.2,5) (-2.15,-3) -- (.15,-3);
+\fill[encre,opacity=\s] (3,5) circle (2.5pt) (-1,-3) circle (2.5pt); \fill[encre] (1,1) circle (2.5pt);
+\node[encre,above left=1pt] at (1,1.1) {$\Omega$};
+\node[below right=1pt] at (1,0) {$1$}; \node[below=3pt,opacity=\s] at (3,0) {$3$}; \node[left=4pt,opacity=\s] at (0,5) {$5$};
+\node[above=2pt,opacity=\s] at (-1.1,0) {$-1$}; \node[above right=1.5pt,inner sep=0pt,scale=.82,opacity=\s] at (.08,-2.95) {$-3$};
+\end{scope}

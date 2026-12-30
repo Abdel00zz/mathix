@@ -1,0 +1,22 @@
+%! vue -0.85:6.35 -0.85:5.35
+%! etiquettes fixes
+% largeur 480
+%! description {Une droite coupe la courbe en M zéro et en M. Quand M glisse vers M zéro, la droite tourne et devient la tangente. Un petit triangle de base 1 montre sa pente.}
+% etape {Une droite coupe la courbe en $M_0$ et en $M$.} : h=2.5,t=0,p=0
+% etape {$M$ se rapproche de $M_0$ : la droite tourne.} : h=.35 3.4s
+% etape {À la limite, elle ne fait plus que toucher : c’est la \textbf{tangente}.} : h=.001 1.2s | t=1 .5s
+% bilan {\bleu{Sa pente est le nombre dérivé $f'(x_0)$.}} : p=1 .8s
+\usetikzlibrary{classique}
+\tikzset{declare function={f(\x)=.55+.17*\x*\x;}}
+\repere[classique,sans valeurs]{-.35:5.9}{-.35:4.8}
+\pgfmathsetmacro{\m}{.17*(4+\h)} \pgfmathsetmacro{\k}{sqrt(1+\m*\m)} \pgfmathsetmacro{\n}{borne((\h-.5)/.4,0,1)}
+\draw[appui] (2,0) -- (2,1.23);
+\draw[report,opacity={1-\t}] ({2+\h},0) -- ({2+\h},{f(2+\h)});
+\draw[courbe] plot[domain=-.3:4.85,samples=80] (\x,{f(\x)});
+\draw[mobile,line width={.9+.4*\t}pt] ({2-1.5/\k},{1.23-1.5*\m/\k}) -- ({2+4.1/\k},{1.23+4.1*\m/\k});
+\draw[black!80,line width=.6pt,opacity=\p] (2,1.23) -- (3,1.23) -- (3,1.91);
+\fill[mobile,opacity={1-\t}] ({2+\h},{f(2+\h)}) circle (2.4pt) ({2+\h},0) circle (1.9pt);
+\fill[encre] (2,1.23) circle (2.5pt);
+\node[encre,above left=3pt] at (2,1.23) {$M_0$}; \node[below=3pt] at (2,0) {$x_0$};
+\node[mobile,above left=2pt,opacity=\n] at ({2+\h},{f(2+\h)}) {$M$}; \node[mobile,below=3pt,opacity=\n] at ({2+\h},0) {$x$};
+\node[below=2pt,opacity=\p] at (2.5,1.23) {$1$}; \node[right=3pt,opacity=\p] at (3,1.5) {$f'(x_0)$};

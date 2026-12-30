@@ -1,0 +1,21 @@
+%! vue -3.2:3.75 -1.75:5.35
+%! etiquettes fixes
+% largeur 470
+%! description {Une droite horizontale rouge descend sur la courbe de x au cube moins 3x plus 2. Elle la coupe en un point, puis deux, trois, deux et un. Les abscisses des points communs sont marquées sur l’axe horizontal.}
+% etape {On trace la droite $y=m$. Pour $m=5$ : \textbf{une} solution.} : m=5
+% etape {$m=4$ : elle touche le maximum. \textbf{Deux} solutions.} : m=4 1.8s
+% etape {Entre $0$ et $4$ : \textbf{trois} solutions.} : m=1.2 2.8s
+% etape {$m=0$ : \textbf{deux} solutions.} : m=0 1.8s
+% bilan {\bleu{$m\lt0$ : une solution. Tout change aux \textbf{extremums}.}} : m=-1 1.6s
+\usetikzlibrary{classique}
+\begin{scope}[x=1.2cm,y=.85cm]
+\pgfmathsetmacro{\k}{(\m-2)/2} \pgfmathsetmacro{\w}{max(1.000001,abs(\k))} \pgfmathsetmacro{\e}{(\w+sqrt(\w*\w-1))^(1/3)}
+\pgfmathsetmacro{\t}{acos(borne(\k,-1,1))/3} \pgfmathsetmacro{\n}{abs(\k)<=1.0001} \pgfmathsetmacro{\R}{\n>.5 ? 2*cos(\t) : (\k>0 ? 1 : -1)*(\e+1/\e)}
+\repere[classique,sans valeurs]{-2.45:2.65}{-1.65:5.7}
+\draw[appui] (-1,4) -- (0,4);
+\draw[courbe] plot[domain=-2.2:2.13,samples=90] (\x,{\x*\x*\x-3*\x+2});
+\draw[mobile,line width=.9pt] (-2.35,\m) -- (2.45,\m);
+\draw[report] (\R,\m) -- (\R,0); \foreach \a in {120,240} \draw[report,opacity=\n] ({2*cos(\t+\a)},\m) -- ({2*cos(\t+\a)},0);
+\fill[mobile] (\R,\m) circle (2.5pt) (\R,0) circle (1.9pt); \foreach \a in {120,240} \fill[mobile,opacity=\n] ({2*cos(\t+\a)},\m) circle (2.5pt) ({2*cos(\t+\a)},0) circle (1.9pt);
+\node[mobile,right=3pt,opacity={borne((abs(\m)-.3)/.3,0,1)}] at (2.45,\m) {$m$}; \node[right=4pt] at (0,3.68) {$4$};
+\end{scope}

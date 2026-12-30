@@ -1,0 +1,29 @@
+%! vue -0.2:7.1 -4.6:2.3
+%! etiquettes fixes
+% largeur 500
+%! description {En haut, le tableau de variations de x au cube moins 3x plus 2. En bas, la courbe se trace morceau par morceau : chaque flèche du tableau donne un morceau, juste en dessous.}
+% etape {Le tableau donne deux points exacts : on les place d’abord.} : a=0,b=0,h=0,u=0,v=0,w=0 | a=1 .8s | b=1 .8s
+% etape {$f'=0$ : en ces points, la tangente est \textbf{horizontale}.} : h=1 .9s
+% etape {Première flèche : on monte jusqu’à $4$.} : u=1 2s
+% etape {Deuxième flèche : on descend jusqu’à $0$.} : v=1 2s
+% bilan {\bleu{Troisième flèche : on remonte. Une flèche, \textbf{un morceau}.}} : w=1 2s
+\usetikzlibrary{classique}
+\tikzset{declare function={f(\x)=\x*\x*\x-3*\x+2;}}
+\draw[black!80,line width=.5pt] (0,0) rectangle (6.8,2.1) (0,1.1) -- (6.8,1.1) (0,1.6) -- (6.8,1.6) (.75,0) -- (.75,2.1);
+\node at (.375,1.85) {$x$}; \node at (.375,1.35) {$f'$}; \node at (.375,.55) {$f$};
+\node at (1.27,1.85) {$-\infty$}; \node at (2.75,1.85) {$-1$}; \node at (4.5,1.85) {$1$}; \node at (6.3,1.85) {$+\infty$};
+\node at (1.95,1.35) {$+$}; \node at (2.75,1.35) {$0$}; \node at (3.625,1.35) {$-$}; \node at (4.5,1.35) {$0$}; \node at (5.35,1.35) {$+$};
+\node at (1.27,.25) {$-\infty$}; \node at (2.75,.83) {$4$}; \node at (4.5,.25) {$0$}; \node at (6.3,.83) {$+\infty$};
+\draw[->,black!80,line width=.6pt] (1.68,.32) -- (2.5,.8); \draw[->,black!80,line width=.6pt] (3,.8) -- (4.25,.32); \draw[->,black!80,line width=.6pt] (4.75,.32) -- (5.8,.8);
+\draw[->,encre,line width=1.2pt,trace=\u] (1.68,.32) -- (2.5,.8); \draw[->,encre,line width=1.2pt,trace=\v] (3,.8) -- (4.25,.32); \draw[->,encre,line width=1.2pt,trace=\w] (4.75,.32) -- (5.8,.8);
+% Chaque abscisse du dessin est juste sous la sienne dans le tableau.
+\begin{scope}[shift={(3.625,-3.8)},x=.875cm,y=.6cm]
+\repere[classique,sans valeurs,O=below right]{-2.6:2.9}{-.95:5.25}
+\draw[appui,opacity=\a] (-1,0) -- (-1,4) -- (0,4);
+\draw[courbe,trace=\u] plot[domain=-2.13:-1,samples=40] (\x,{f(\x)});
+\draw[courbe,trace=\v] plot[domain=-1:1,samples=50] (\x,{f(\x)});
+\draw[courbe,trace=\w] plot[domain=1:2.13,samples=40] (\x,{f(\x)});
+\draw[mobile,line width=1.1pt,opacity=\h] (-1.7,4) -- (-.3,4) (.3,0) -- (1.7,0);
+\fill[encre,opacity=\a] (-1,4) circle (2.5pt); \fill[encre,opacity=\b] (1,0) circle (2.5pt);
+\node[below=3pt,opacity=\a] at (-1,0) {$-1$}; \node[right=4pt,opacity=\a] at (0,4) {$4$}; \node[below=4pt,opacity=\b] at (1,0) {$1$};
+\end{scope}

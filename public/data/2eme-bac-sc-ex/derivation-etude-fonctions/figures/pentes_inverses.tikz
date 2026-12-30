@@ -1,0 +1,22 @@
+%! vue -1.05:6.25 -0.95:5.8
+%! etiquettes fixes
+% largeur 480
+%! description {La courbe de x au carré et sa symétrique, celle de racine de x. Les points M et M prime portent chacun une tangente rouge. Quand ils descendent jusqu’à l’origine, l’une devient horizontale et l’autre verticale.}
+% etape {$f(x)=x^2$ sur $[0\,;+\infty[$ : sa courbe, et la droite des points $(x\,;x)$.} : r=0,t=0,a=1.25
+% etape {On la retourne autour de cette droite : voici $f^{-1}(x)=\sqrt x$.} : r=1 2.4s
+% etape {$M$ et $M'$ se répondent : leurs tangentes ont des pentes \textbf{inverses}.} : t=1 .8s
+% bilan {\bleu{En $O$, la tangente horizontale devient \textbf{verticale}.}} : a=0 3.2s
+\usetikzlibrary{classique}
+\begin{scope}[x=2.2cm,y=2.2cm]
+\pgfmathsetmacro{\q}{.7/sqrt(1+4*\a*\a)} \pgfmathsetmacro{\z}{max(0,\a-\q)} \pgfmathsetmacro{\n}{\t*borne((\a-.8)/.2,0,1)}
+\repere[classique,pas=1]{-.18:2.6}{-.18:2.4}
+\draw[black!80,line width=.6pt] (0,0) -- (2.3,2.3);
+\draw[courbe] plot[domain=0:1.5,samples=70] (\x,{\x*\x});
+\draw[courbe,opacity={borne(8*\r,0,1)}] plot[domain=0:1.5,samples=70] ({\x*(1-\r)+\x*\x*\r},{\x*\x*(1-\r)+\x*\r});
+\draw[appui,opacity=\t] (\a,{\a*\a}) -- ({\a*\a},\a);
+\draw[mobile,line width=1.1pt,opacity=\t] (\z,{\a*\a-2*\a*(\a-\z)}) -- ({\a+\q},{\a*\a+2*\a*\q});
+\draw[mobile,line width=1.1pt,opacity=\t] ({\a*\a-2*\a*(\a-\z)},\z) -- ({\a*\a+2*\a*\q},{\a+\q});
+\fill[encre,opacity=\t] (\a,{\a*\a}) circle (2.5pt) ({\a*\a},\a) circle (2.5pt);
+\node[encre,left=3pt] at (1.42,2.13) {$\mathcal C_f$}; \node[encre,below=3pt,opacity=\r] at (2.15,1.44) {$\mathcal C_{f^{-1}}$};
+\node[encre,left=5pt,opacity=\n] at (\a,{\a*\a}) {$M$}; \node[encre,below=5pt,opacity=\n] at ({\a*\a+.03},\a) {$M'$};
+\end{scope}

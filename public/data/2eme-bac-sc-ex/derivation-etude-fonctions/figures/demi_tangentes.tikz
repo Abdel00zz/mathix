@@ -1,0 +1,16 @@
+%! vue -0.85:6.15 -0.85:4.95
+%! etiquettes fixes
+% largeur 460
+%! description {Une courbe passe par un point d’abscisse x zéro. Deux flèches rouges partent de ce point, une de chaque côté. Elles sont d’abord alignées, puis elles font un angle, puis celle de droite devient verticale.}
+% etape {Même pente des deux côtés : les deux flèches font une seule \textbf{tangente}.} : t=30,d=3.0,e=3.85
+% etape {Deux pentes différentes : c’est un \textbf{point anguleux}.} : t=-38,d=.85,e=1.35 2.4s
+% bilan {\bleu{Pente infinie à droite : une demi-tangente \textbf{verticale}.}} : t=90,d=3.95,e=4.05 2.8s
+\usetikzlibrary{classique}
+\repere[classique,sans valeurs]{-.35:5.7}{-.35:4.45}
+\draw[appui] (2.7,0) -- (2.7,2);
+\draw[courbe] (.5,1.4) .. controls (1.15,1.2) and (1.83,1.5) .. (2.7,2);
+\draw[courbe] (2.7,2) .. controls ({2.7+1.05*cos(\t)},{2+1.05*sin(\t)}) and (4.2,\d) .. (5.2,\e);
+\draw[->,mobile,line width=1.1pt] (2.7,2) -- ({2.7-1.35*cos(30)},{2-1.35*sin(30)});
+\draw[->,mobile,line width=1.1pt] (2.7,2) -- ({2.7+1.35*cos(\t)},{2+1.35*sin(\t)});
+\fill[encre] (2.7,2) circle (2.5pt);
+\node[below=3pt] at (2.7,0) {$x_0$};

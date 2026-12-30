@@ -1,0 +1,20 @@
+%! vue -3.35:3.75 -1.85:3.2
+%! etiquettes fixes
+% largeur 480
+%! description {Une courbe et une droite oblique en pointillés. L’écart entre elles, en rouge, rétrécit au loin. À droite de l’axe vertical la courbe est au-dessus de la droite, à gauche elle est en dessous, et elle la coupe en 0.}
+% etape {La courbe de $f$, et la droite $y=\frac x2+1$ en pointillés.} : x=1,s=0,a=0,b=0,i=0
+% etape {L’\textbf{écart} rétrécit au loin : la droite est asymptote.} : s=1 .6s | x=6.3 3.4s
+% etape {Écart positif : la courbe est \textbf{au-⁠dessus}. Écart négatif : \textbf{en dessous}.} : s=0 .3s | a=1 1s | b=1 1s
+% bilan {\bleu{Écart nul en $0$ : la courbe \textbf{coupe} son asymptote.}} : i=1 .7s
+\usetikzlibrary{classique}
+\begin{scope}[x=.44cm,y=.5cm]
+\tikzset{declare function={f(\x)=\x/2+1+3*\x/(\x*\x+1);}}
+\repere[classique,sans valeurs,pas=2,O=below right]{-6.9:7.4}{-3.1:5.5}
+\fill[encre,opacity={.13*\a}] plot[domain=0:6.6,samples=70] (\x,{f(\x)}) -- (6.6,4.3) -- (0,1) -- cycle;
+\fill[encre,opacity={.13*\b}] plot[domain=-6.6:0,samples=70] (\x,{f(\x)}) -- (-6.6,-2.3) -- cycle;
+\draw[black!85,line width=.8pt,dash pattern=on 4pt off 2.6pt] (-6.7,-2.35) -- (6.7,4.35);
+\draw[courbe] plot[domain=-6.6:6.6,samples=130] (\x,{f(\x)});
+\draw[mobile,line width=2.2pt,opacity=\s] (\x,{\x/2+1}) -- (\x,{f(\x)});
+\node[encre,opacity=\a] at (2.7,4.3) {$+$}; \node[encre,opacity=\b] at (-2.7,-2.2) {$-$};
+\fill[mobile,opacity=\i] (0,1) circle (2.6pt);
+\end{scope}

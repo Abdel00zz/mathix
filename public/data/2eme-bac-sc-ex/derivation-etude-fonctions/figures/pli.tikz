@@ -1,0 +1,18 @@
+%! vue -0.85:6.75 -0.85:4.6
+%! etiquettes fixes
+% largeur 480
+%! description {La partie droite d’une courbe, à partir de l’abscisse 3. Elle se replie autour de la droite verticale d’abscisse 3 et donne la partie gauche. Les points M et M prime sont à la même hauteur, à la même distance de l’axe.}
+% etape {La courbe pour $x\geq3$, et la droite $x=3$.} : r=1,m=0
+% etape {On plie la feuille le long de cette droite.} : r=-1 3.2s
+% etape {$M$ et $M'$ ont \textbf{la même hauteur}.} : m=1 .8s
+% bilan {\bleu{$f(6-x)=f(x)$ : la droite $x=3$ est un \textbf{axe de symétrie}.}} : m=1
+\usetikzlibrary{classique}
+\tikzset{declare function={g(\t)=(\t*\t-2.6)^2/3+.5;}}
+\repere[classique,sans valeurs]{-.35:6.3}{-.35:4.1}
+\draw[black!85,line width=.8pt,dash pattern=on 4pt off 2.6pt] (3,0) -- (3,3.75);
+\draw[report,opacity=\m] (.9,0) -- (.9,{g(2.1)}) -- (5.1,{g(2.1)}) -- (5.1,0);
+\draw[courbe] plot[domain=0:2.35,samples=70] ({3+\x},{g(\x)});
+\draw[courbe,opacity={\r<.995}] plot[domain=0:2.35,samples=70] ({3+\r*\x},{g(\x)});
+\fill[mobile,opacity=\m] (.9,{g(2.1)}) circle (2.5pt) (5.1,{g(2.1)}) circle (2.5pt) (.9,0) circle (1.9pt) (5.1,0) circle (1.9pt);
+\node[below=3pt] at (3,0) {$3$}; \node[mobile,left=4pt,opacity=\m] at (.86,1.72) {$M'$}; \node[mobile,right=4pt,opacity=\m] at (5.14,1.72) {$M$};
+\node[mobile,below=3pt,opacity=\m] at (.9,0) {$6-x$}; \node[mobile,below=3pt,opacity=\m] at (5.1,0) {$x$};

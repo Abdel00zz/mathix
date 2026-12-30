@@ -1,0 +1,29 @@
+%! vue -1.05:6.35 -3.05:4.2
+%! etiquettes fixes
+% largeur 480
+%! description {Une tangente rouge glisse sur une courbe qui monte, descend, puis remonte. Sous la courbe, un tableau se remplit : le signe de la pente, puis une flèche qui monte ou qui descend.}
+% etape {La tangente monte : on note $+$, et $f$ est croissante.} : x=.85,z=0,w=0,k=1 | x=2 2.4s
+% etape {En $2$ elle est horizontale ; puis elle descend : on note $-$.} : z=1 .6s | x=5 3.2s
+% etape {En $5$ elle est encore horizontale ; puis elle remonte.} : w=1 .6s | x=6.3 2s
+% bilan {\bleu{Un extremum : $f'$ s’annule \textbf{en changeant de signe}.}} : k=0 .5s
+\usetikzlibrary{classique}
+\begin{scope}[x=.8cm,y=.72cm]
+\tikzset{declare function={f(\x)=.2*(\x^3-10.5*\x^2+30*\x)-1;}}
+\pgfmathsetmacro{\m}{.6*(\x-2)*(\x-5)} \pgfmathsetmacro{\q}{.8/sqrt(.64+.5184*\m*\m)}
+\repere[classique,sans valeurs]{-.3:7.35}{-.4:5.2}
+\draw[appui,opacity=\z] (2,4.2) -- (2,-3.8); \draw[appui,opacity=\w] (5,1.5) -- (5,-3.8);
+\draw[courbe] plot[domain=.62:6.5,samples=90] (\x,{f(\x)});
+% Le tableau : la pente au-dessus, la fonction en dessous, sous les mêmes abscisses.
+\draw[black!80,line width=.5pt] (-1.1,-1.3) rectangle (6.9,-3.9) (-1.1,-2.15) -- (6.9,-2.15) (.3,-1.3) -- (.3,-3.9);
+\node at (-.4,-1.72) {$f'$}; \node at (-.4,-3.02) {$f$};
+\node[opacity={borne(4*(\x-1.1),0,1)}] at (1.2,-1.72) {$+$}; \node[opacity={borne(2*(\x-3),0,1)}] at (3.5,-1.72) {$-$}; \node[opacity={borne(3*(\x-5.5),0,1)}] at (5.95,-1.72) {$+$};
+\node[fill=white,inner sep=1.5pt,opacity=\z] at (2,-1.72) {$0$}; \node[fill=white,inner sep=1.5pt,opacity=\w] at (5,-1.72) {$0$};
+\draw[->,encre,line width=.9pt,trace={borne((\x-.85)/1.15,0,1)}] (.6,-3.6) -- (1.75,-2.45);
+\draw[->,encre,line width=.9pt,trace={borne((\x-2)/3,0,1)}] (2.25,-2.45) -- (4.75,-3.6);
+\draw[->,encre,line width=.9pt,trace={borne((\x-5)/1.3,0,1)}] (5.25,-3.6) -- (6.6,-2.45);
+\draw[mobile,line width=1.1pt,opacity=\k] ({\x-\q},{f(\x)-\q*\m}) -- ({\x+\q},{f(\x)+\q*\m});
+\draw[mobile,line width=1.1pt,opacity=\z] (1,4.2) -- (3,4.2); \draw[mobile,line width=1.1pt,opacity=\w] (4,1.5) -- (6,1.5);
+\fill[mobile,opacity=\k] (\x,{f(\x)}) circle (2.4pt);
+\fill[encre,opacity=\z] (2,4.2) circle (2.5pt); \fill[encre,opacity=\w] (5,1.5) circle (2.5pt);
+\node[below right=1pt] at (2,0) {\small $2$}; \node[below right=1pt] at (5,0) {\small $5$};
+\end{scope}
