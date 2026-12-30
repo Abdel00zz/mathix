@@ -50,9 +50,10 @@
 .mt-objets rect.mt-objet,.mt-zone *{pointer-events:all;fill:transparent;stroke:transparent}
 .mt-touche{touch-action:manipulation}.mt-tuile{cursor:grab;touch-action:none}.mt-tuile.mt-tenu{cursor:grabbing}
 .mt-cerne{fill:none;stroke:none;pointer-events:none}.mt-objet:focus-visible .mt-cerne{stroke:var(--mt-a);stroke-width:2}
-@media (hover:hover){.mt-objet:hover .mt-zone *{fill:var(--mt-a);fill-opacity:.07}.mt-zone,.mt-zone *{transition:fill-opacity .15s}}
-.mt-objet.mt-tenu .mt-zone *{fill:var(--mt-a);fill-opacity:.1}.mt-zone .mt-mot{fill:transparent!important}
-.mt-cible{fill:var(--mt-a);fill-opacity:.1;stroke:var(--mt-a);stroke-width:1.6;pointer-events:none}
+/* La teinte se pose une fois sur l'objet entier : un dessin de vingt pièces ne se couvre pas de vingt voiles. */
+.mt-zone{opacity:.07}.mt-zone .mt-mot{fill:transparent!important}
+@media (hover:hover){.mt-objet:not(.mt-tenu):hover .mt-zone *{fill:var(--mt-a)}}
+.mt-cible{fill:none;stroke:var(--mt-a);stroke-width:1.6;pointer-events:none}
 .mt-fige .mt-objet,.mt-fige .mt-zone *{pointer-events:none}
 .mt-verifier:not(:disabled){background:var(--mt-a);border-color:var(--mt-a);color:#fff}.mt[data-theme=sombre] .mt-verifier:not(:disabled){color:#10131c}.mt-verifier{min-width:7rem}
 .mt-missions .mt-faux::before,.mt-missions .mt-faux::after{border-color:#c4261c}
