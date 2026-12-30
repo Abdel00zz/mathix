@@ -346,13 +346,13 @@ qu'à lire l'énoncé ou la correction d'une application. Le test `figures_racon
 
 - les axes portent $x$ et $y$ ; une courbe porte un nom court, $\mathcal C_f$, et seulement s'il y en a deux ;
 - **aucune équation sur le dessin** : ni $y=x^2$, ni $f(x)=x^2-2x$. L'expression s'écrit dans la première phrase, dessous :
-  « $f(x)=x^2-2x$ : on lâche la bille en $a=-1$. » ;
+  « $f(x)=x^2-2x$ : en $a=-1$, la valeur est $M=3$. » ;
 - les valeurs utiles se lisent sur les axes, au bout de tirets : $x_0$, $f(x_0)$, $a$, $b$, $\lambda$, $c$ ;
 - un point plein appartient à la courbe, un point vide ne lui appartient pas ;
 - aucun mot dans le dessin : ni « trop haut », ni « une seule solution ». La phrase le dit, dessous ;
 - un seul grand dessin, aéré : on change de cas en le transformant, plutôt qu'en serrant (a), (b), (c) côte à côte ;
-- un objet concret aide à voir : une bille qui roule sur la courbe, un marcheur, un niveau d'eau, un sol hachuré sous la
-  piste, une cote fine à deux pointes pour une longueur.
+- le trait est classique, à la manière de [tikz.net](https://tikz.net) : un point qui parcourt la courbe, ses deux tirets vers
+  les axes, une cote fine à deux pointes pour une longueur. Pas de décor : ni bille, ni marcheur, ni sol hachuré.
 
 **La figure va dans le cadre de son résultat**, Définition ou Propriété, et reprend ses lettres ($a$, $b$, $m$, $M$, $\lambda$, $c$).
 Elle s'ajoute à la fin du `body` comme un média : `{ "t": "figure", "kind": "media", "src": "figures/image_segment.tikz", … }`.
@@ -360,9 +360,12 @@ Avec `"float": "right"`, elle se place à côté du texte sur un ordinateur, et 
 `float`, elle est dessous partout : c'est le bon choix quand le cadre est long ou le dessin large. Les phrases du récit sont
 composées en CMU Serif, comme les formules ; il n'y a rien à régler.
 
-**Une seule grille par leçon.** `\repere[fine]{…}{…}` donne un repère gradué moderne : une ligne nette à chaque unité, une
-ligne pâle à mi-chemin. `valeurs x={…}` et `valeurs y={…}` choisissent les nombres écrits ; toutes les graduations restent.
-On enlève un nombre quand une courbe ou un tiret passe dessus.
+**Un seul style par leçon : le classique.** Deux lignes suffisent en tête du dessin : `\usetikzlibrary{classique}`, puis
+`\repere[classique]{…}{…}`. Les axes sont noirs, la grille très fine, $x$ et $y$ au bout des flèches. La courbe étudiée est
+`courbe` (bleue) ; le point qui bouge est `mobile` et ses tirets `report` (rouges) ; les tirets fixes sont `appui` (gris).
+Un rouge de trop fait perdre l'idée : il ne sert qu'à ce que l'élève doit suivre des yeux.
+`valeurs x={…}` et `valeurs y={…}` choisissent les nombres écrits ; toutes les graduations restent.
+On enlève un nombre quand une courbe ou un tiret passe dessus, et `O=above left` déplace le « O ».
 
 **Le mot « étape » ne s'écrit pas.** Ni dans les phrases, ni dans le titre, ni sur le dessin : l'élève voit un geste après
 l'autre. La ligne `% etape` du code n'est jamais affichée.
@@ -371,7 +374,7 @@ Modèles, dans la leçon Continuité (2e bac Sciences expérimentales) :
 [limite_point](../../public/data/2eme-bac-sc-ex/continuite/figures/limite_point.tikz),
 [image_segment](../../public/data/2eme-bac-sc-ex/continuite/figures/image_segment.tikz) et
 [valeur_intermediaire](../../public/data/2eme-bac-sc-ex/continuite/figures/valeur_intermediaire.tikz). Le test `figures_racontees`
-contrôle leur grille, leur place dans un cadre, et l'absence de mots et d'équations.
+contrôle leur style, leur place dans un cadre, et l'absence de mots et d'équations.
 
 | On avait envie d'écrire | On raconte plutôt |
 |---|---|

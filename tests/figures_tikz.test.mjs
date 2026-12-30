@@ -181,6 +181,12 @@ test('le papier annoncé au dessin est le fond de sa carte', async () => {
   const css = (await readFile(new URL('../assets/css/express.css', import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
   // Chaque règle qui peint une carte de figure dit la même couleur au moteur : sinon ses caches font des taches.
   const regles = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, s, r]) => /\.fig-box\.recit(?![\w-])[^,]*$/m.test(s.trim()) && /background:var\(/.test(r));
-  assert.ok(regles.length >= 2);
+  assert.ok(regles.length >= 1);
+  // Aucune règle ne repeint une carte sans le dire au moteur, même en couleur directe ou par un autre chemin (dans un bloc, une application).
+  const muettes = [...css.replace(/@media print\s*\{(?:[^{}]|\{[^{}]*\})*\}/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, s, r]) => /\.fig-box(?:\.recit)?(?:\[[^\]]*\])?$/m.test(s.trim()) && /background(?:-color)?:(?!none|transparent)/.test(r) && !/--mt-papier:/.test(r));
+  assert.deepEqual(muettes.map(([, s]) => s.trim()), []);
+  // Une application est blanche comme la carte : le dessin nu qu'elle porte prend sa couleur.
+  const peint = (sel, prop) => new RegExp(`(?:^|\\})\\s*${sel.replace(/[.#]/g, '\\$&')}\\{[^}]*${prop}:var\\((--[\\w-]+)\\)`).exec(css)?.[1];
+  assert.equal(peint('#xp .app .fig-box', '--mt-papier'), peint('#xp .app', 'background'));
   for (const [, s, r] of regles) assert.equal(/--mt-papier:var\((--[\w-]+)\)/.exec(r)?.[1], /background:var\((--[\w-]+)\)/.exec(r)[1], s.trim());
 });

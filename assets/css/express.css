@@ -8,31 +8,26 @@
 @font-face{font-family:'Latin Modern';font-weight:700;font-style:normal;font-display:swap;src:url(/assets/fonts/lm-roman-bold.woff2) format('woff2'),url(../fonts/lm-roman-bold.woff2) format('woff2')}
 @font-face{font-family:'Latin Modern';font-weight:700;font-style:italic;font-display:swap;src:url(/assets/fonts/lm-roman-bolditalic.woff2) format('woff2'),url(../fonts/lm-roman-bolditalic.woff2) format('woff2')}
 /* ==========================================================================
-   Révision express — Thème Zellige :
-   « Fraunces pour structurer, Figtree pour lire, quatre pigments de zellige
-     (bleu de Fès --s1, safran --s2, émeraude --s3, garance --s4) et un rôle
-     distinct par encadré. »
-   - Colonne unique centrée (~68 caractères dans le cours, 640 px pour les visuels).
-   - Titres : Fraunces variable (600–800), corps : Figtree (400/600/700), arabe : IBM Plex Sans Arabic / Amiri (RTL).
-   - Définitions : lavis bleu de Fès (--blue-bg), barre haute 4 px bleu de Fès (--s1), coins inférieurs arrondis.
-   - Propriétés : lavis garance (--orange-bg), barre haute 4 px garance (--s4), coins inférieurs arrondis.
-   - Remarques : bordure émeraude (--s3) sur fond transparent.
-   - Attention : lavis safran (--gold-wash), coins arrondis.
-   - Applications : cahier quadrillé 24×24 px, bordure encre 2 px, ombre portée franche --blue-bg, étoile safran.
-   - Tableaux à filets horizontaux uniquement ; trous interactifs sur fond safran souligné.
+   Révision express : une page calme, où l'on lit d'abord les mathématiques.
+   - Trois écritures : Marcellus pour tous les titres (400, jamais en gras, comme le reste de l'application),
+     Figtree pour lire, CMU Serif pour les formules et les phrases sous les figures.
+   - Un accent, le bleu. Les blocs ont la même forme (coins 14 px, bord fin, mêmes marges) et une teinte pâle :
+     Définition bleue, Propriété rose, Attention rouge ; Remarque grise, Exemple mauve, sans fond ; Application blanche.
+   - Trous : case bleu pâle, réponse bleue. Formule à retenir : cartouche blanc au filet bleu.
+   - Figure racontée : le dessin, puis un bandeau avec la phrase, la lecture et « Figure 3 ».
+   - Dans un bloc, tout s'aligne à gauche ; seules les formules isolées et les figures sont centrées.
    Tout est cantonné à #xp : aucune règle ne touche le reste de l'application.
    ========================================================================== */
 
 :root{--in-oklab:}
 @supports (background:linear-gradient(in oklab,white,black)){:root{--in-oklab:in oklab}}
 #xp{
-  /* Mode clair — Zellige (quatre pigments : bleu de Fès s1, safran s2, émeraude s3, garance s4) */
   --papier:#ffffff;
   --bg:#ffffff;
   --blanc:#ffffff;
   --surface:#ffffff;
   --flottant:#ffffff;
-  --wash:#f4f6fc;
+  --wash:#f6f8fd;
   --encre:#142044;
   --ink:#142044;
   --texte:#142044;
@@ -42,38 +37,35 @@
   --fil:#e2e6f2;
   --bord:#e2e6f2;
   --line:#e2e6f2;
-  --grid:#eef1f9;
   --filet:#2456c8;
   --filet-tab:#142044;
-  /* Pigments Zellige (accents graphiques et filets) */
+  /* Accents : bleu ; or réservé aux figures ; mauve des exemples ; rose des propriétés */
   --s1:#2456c8;
   --s2:#e9a100;
-  --s3:#0e8f6e;
-  --s4:#d2452f;
+  --s3:#7a55a8;
+  --s4:#b5456b;
   /* Couleurs de texte accessibles */
   --blue:#2456c8;
   --teal:#0a7458;
-  --orange:#b23a27;
+  --mauve:#6d4a99;
+  --rose:#a03a5e;
+  --orange:#b8322f;
   /* Lavis de fond */
-  --blue-bg:#eef3fd;
-  --teal-bg:#e6f5ef;
-  --gold-wash:#fff5d6;
-  --orange-bg:#fdede9;
+  --blue-bg:#f2f6fe;
+  --rose-bg:#fdf5f8;
+  --orange-bg:#fdf3f2;
+  /* Trous à compléter */
+  --trou:#e3ecfd;
+  --trou-vif:#d3e1fb;
+  --trou-bord:#b7caf2;
   --slate-bg:#f3f5fa;
-  --rep-hl:rgba(233,161,0,.38);
   --star-clip:polygon(100% 50%,85.4% 64.6%,85.4% 85.4%,64.6% 85.4%,50% 100%,35.4% 85.4%,14.6% 85.4%,14.6% 64.6%,0 50%,14.6% 35.4%,14.6% 14.6%,35.4% 14.6%,50% 0,64.6% 14.6%,85.4% 14.6%,85.4% 35.4%);
-  /* Rôles sémantiques mappés sur Zellige */
-  --titre-sec:var(--orange);
+  /* Rôles */
+  --titre-sec:var(--ink);
   --titre-par:var(--ink);
   --filet-orange:var(--s1);
   --app-c:var(--blue);
-  --lien:var(--teal);
-  --encadre-fond:var(--blue-bg);
-  --encadre-bord:var(--s1);
-  --prop-fond:var(--orange-bg);
-  --prop-bord:var(--s4);
-  --prop-lien:var(--teal);
-  --prop-doux:var(--muted);
+  --lien:var(--blue);
   --rouge:var(--orange);
   --rouge-fond:var(--orange-bg);
   --vert:var(--teal);
@@ -83,30 +75,29 @@
   --accent-p:var(--blue-bg);
   --accent-ph:#dfe9fc;
   --accent-l:#9bb6f0;
-  --rad:12px;
+  --rad:14px;
+  --rad-2:10px;
   --cadre-box:var(--line);
   /* Couleurs harmonisées pour le moteur mathix-tikz */
   --mt-encre:#142044;
   --mt-papier:#ffffff;
   --mt-blue:#2456c8;
   --mt-orange:#e9a100;
-  --mt-red:#d2452f;
+  --mt-red:#c9252d;
   --mt-green:#0e8f6e;
   --mt-teal:#0a7458;
   /* Rythme vertical : respiration éditoriale */
-  --e1:clamp(1rem,0.9rem + 0.35vw,1.25rem);
-  --e2:clamp(1.75rem,1.45rem + 0.9vw,2.35rem);
-  --e3:clamp(2.6rem,2.1rem + 1.6vw,3.5rem);
-  --e4:clamp(4rem,3.1rem + 2.8vw,5.4rem);
-  /* Polices Zellige : Fraunces pour les titres et repères, Figtree pour le corps */
-  --display:'Fraunces',Georgia,serif;
+  --e1:clamp(0.9rem,0.84rem + 0.25vw,1.05rem);
+  --e2:clamp(1.5rem,1.35rem + 0.55vw,1.9rem);
+  --e3:clamp(2rem,1.75rem + 0.9vw,2.6rem);
+  --e4:clamp(3.4rem,2.9rem + 1.9vw,4.6rem);
+  /* Trois écritures : titres, lecture, mathématiques */
+  --display:'Marcellus','Newsreader',Georgia,serif;
   --body:'Figtree','Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
   --sans:var(--body);
   --ui:var(--body);
   --titre:var(--display);
   --monument:var(--display);
-  --label:Optima,'Belleza','Figtree',sans-serif;
-  --app-nb:'Cormorant Garamond','Newsreader',Georgia,serif;
   --signe:var(--body);
   --livre:var(--body);
   --cm:KaTeX_Main,'Latin Modern',Georgia,serif;
@@ -131,7 +122,7 @@
   font-kerning:normal;font-variant-ligatures:common-ligatures;
 }
 
-/* Mode sombre — Zellige nuit profonde (#0e1322 / #151c2f / #eef1fb) */
+/* Mode sombre (#0e1322 / #151c2f / #eef1fb) */
 :root[data-theme="dark"] #xp,
 .atl-scene.nuit #xp{
   --papier:#0e1322;
@@ -149,33 +140,29 @@
   --fil:#2a3352;
   --bord:#2a3352;
   --line:#2a3352;
-  --grid:#1d263f;
   --filet:#4f82ea;
   --filet-tab:#eef1fb;
   --s1:#4f82ea;
   --s2:#efac1a;
-  --s3:#1fa27f;
-  --s4:#e4604a;
+  --s3:#a98bd0;
+  --s4:#c9728f;
   --blue:#9ab9ff;
   --teal:#63d6b3;
-  --orange:#ffa08d;
-  --blue-bg:#17234a;
-  --teal-bg:#0f322a;
-  --gold-wash:#312810;
-  --orange-bg:#3a1d19;
+  --mauve:#c5aee6;
+  --rose:#f0a5bd;
+  --orange:#ff9d94;
+  --blue-bg:#141d38;
+  --rose-bg:#241a2b;
+  --orange-bg:#2c1a22;
+  --trou:#233566;
+  --trou-vif:#2c4280;
+  --trou-bord:#3f5da6;
   --slate-bg:#1a2238;
-  --rep-hl:rgba(239,172,26,.34);
-  --titre-sec:var(--orange);
+  --titre-sec:var(--ink);
   --titre-par:var(--ink);
   --filet-orange:var(--s1);
   --app-c:var(--blue);
-  --lien:var(--teal);
-  --encadre-fond:var(--blue-bg);
-  --encadre-bord:var(--s1);
-  --prop-fond:var(--orange-bg);
-  --prop-bord:var(--s4);
-  --prop-lien:var(--teal);
-  --prop-doux:var(--muted);
+  --lien:var(--blue);
   --rouge:var(--orange);
   --rouge-fond:var(--orange-bg);
   --vert:var(--teal);
@@ -188,7 +175,7 @@
   --mt-papier:#0e1322;
   --mt-blue:#9ab9ff;
   --mt-orange:#efac1a;
-  --mt-red:#e4604a;
+  --mt-red:#ff827a;
   --mt-green:#1fa27f;
   --mt-teal:#63d6b3;
   --fleche:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'%3E%3Cpath d='M24 13C18 14.500 9 13 4 5M3 11.500 3.600 4.400 10 6.800' fill='none' stroke='%23a8b2cf' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -211,33 +198,29 @@
     --fil:#2a3352;
     --bord:#2a3352;
     --line:#2a3352;
-    --grid:#1d263f;
     --filet:#4f82ea;
     --filet-tab:#eef1fb;
     --s1:#4f82ea;
     --s2:#efac1a;
-    --s3:#1fa27f;
-    --s4:#e4604a;
+    --s3:#a98bd0;
+    --s4:#c9728f;
     --blue:#9ab9ff;
     --teal:#63d6b3;
-    --orange:#ffa08d;
-    --blue-bg:#17234a;
-    --teal-bg:#0f322a;
-    --gold-wash:#312810;
-    --orange-bg:#3a1d19;
+    --mauve:#c5aee6;
+    --rose:#f0a5bd;
+    --orange:#ff9d94;
+    --blue-bg:#141d38;
+    --rose-bg:#241a2b;
+    --orange-bg:#2c1a22;
+    --trou:#233566;
+    --trou-vif:#2c4280;
+    --trou-bord:#3f5da6;
     --slate-bg:#1a2238;
-    --rep-hl:rgba(239,172,26,.34);
-    --titre-sec:var(--orange);
+    --titre-sec:var(--ink);
     --titre-par:var(--ink);
     --filet-orange:var(--s1);
     --app-c:var(--blue);
-    --lien:var(--teal);
-    --encadre-fond:var(--blue-bg);
-    --encadre-bord:var(--s1);
-    --prop-fond:var(--orange-bg);
-    --prop-bord:var(--s4);
-    --prop-lien:var(--teal);
-    --prop-doux:var(--muted);
+    --lien:var(--blue);
     --rouge:var(--orange);
     --rouge-fond:var(--orange-bg);
     --vert:var(--teal);
@@ -250,7 +233,7 @@
     --mt-papier:#0e1322;
     --mt-blue:#9ab9ff;
     --mt-orange:#efac1a;
-    --mt-red:#e4604a;
+    --mt-red:#ff827a;
     --mt-green:#1fa27f;
     --mt-teal:#63d6b3;
     --fleche:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'%3E%3Cpath d='M24 13C18 14.500 9 13 4 5M3 11.500 3.600 4.400 10 6.800' fill='none' stroke='%23a8b2cf' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -263,13 +246,14 @@
 #xp :is(p,ul,ol,h1,h2,h3,h4,figure,blockquote){margin:0;padding:0}
 #xp :is(h1,h2,h3,h4){font-family:var(--display);letter-spacing:0;color:var(--ink)}
 #xp button{font:700 1em/1.4 var(--body);color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-/* Liens : émeraude Zellige (#0a7458 clair / #63d6b3 sombre), soulignés pour l'accessibilité */
+/* Liens : bleus, soulignés pour l'accessibilité */
 #xp a{color:var(--lien);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 #xp .barre a{color:inherit;text-decoration:none}
-#xp .katex .fbox{border:1px solid var(--s1)!important;border-radius:8px!important;background:var(--blue-bg)!important}
-/* Calibration optique maths / Figtree & Fraunces */
+#xp .katex .fbox{border:1px solid var(--trou-bord)!important;border-radius:8px!important;background:var(--blue-bg)!important}
+/* Calibration optique : formules et texte de même hauteur */
 #xp .katex{font-size:1.02em;font-weight:400;font-style:normal;line-height:1.2;letter-spacing:normal;word-spacing:normal;text-rendering:geometricPrecision}
 #xp :is(.eq,.seule,.calc,.resultat,.tab,.tvar) .katex{font-size:1.04em}
+#xp :is(p,li) .haute .katex .base:has(.mfrac,.sqrt,.delimsizing){padding-block:.2em}
 #xp :is(.une h1,.ouverture h2,.titre :is(h3,h4),.bilan h3) .katex{font-size:.94em}
 #xp :is(.barre,.plan,.xp-picker,.bulle.def) .katex{font-size:1.02em}
 #xp :focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
@@ -287,7 +271,7 @@
 #xp .seule>span{font-size:clamp(.72em,100cqi / var(--w),1em)}
 #xp.sans-ar .ar:not(.bulle .ar){display:none!important}
 
-/* ── Barre de lecture (Figtree & Fraunces, filet de progression bleu de Fès) ── */
+/* ── Barre de lecture ── */
 #xp .barre{
   position:sticky;top:0;z-index:20;
   display:grid;grid-template-columns:minmax(96px,1fr) auto minmax(96px,1fr);align-items:center;gap:12px;
@@ -297,14 +281,14 @@
   font-family:var(--body);font-weight:700;
 }
 #xp .barre::after{
-  content:"";position:absolute;left:0;right:0;bottom:-1px;height:2.5px;background:var(--s1);
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--s1);
   transform:scaleX(var(--p,0));transform-origin:0 50%;transition:transform 300ms ease;
 }
 #xp .barre :is(.retour,.plus,.sommaire){display:grid;place-items:center;width:44px;height:44px;flex:none}
 #xp .barre :is(a,button):hover{color:var(--blue)}
 #xp .titre-b{display:flex;align-items:baseline;justify-content:center;gap:.6em;min-width:0;line-height:1.3;white-space:nowrap}
-#xp .barre .marque{font-family:var(--display);font-weight:800;font-size:calc(1.02rem*var(--t));color:var(--ink);min-block-size:44px;overflow:hidden;text-overflow:ellipsis}
-#xp .barre .ou{font-family:var(--body);font-weight:700;font-style:normal;font-size:calc(0.9rem*var(--t));color:var(--blue);overflow:hidden;text-overflow:ellipsis}
+#xp .barre .marque{font-family:var(--display);font-weight:400;font-size:calc(1.12rem*var(--t));color:var(--ink);min-block-size:44px;overflow:hidden;text-overflow:ellipsis}
+#xp .barre .ou{font-family:var(--body);font-weight:600;font-style:normal;font-size:calc(0.9rem*var(--t));color:var(--blue);overflow:hidden;text-overflow:ellipsis}
 #xp .barre .ou:not(:empty)::before{content:"— ";font-style:normal;color:var(--muted)}
 #xp .barre-d{display:flex;align-items:center;justify-self:end;min-width:0}
 #xp .barre .pct{margin-inline-end:8px;font-family:var(--body);font-weight:700;font-size:calc(0.88rem*var(--t));font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
@@ -319,7 +303,7 @@
   border-radius:10px;transition:background-color .18s,color .18s;
 }
 #xp .plan small{font-size:.86em;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-#xp .plan .let{display:inline-block;min-width:1.7em;font-family:var(--display);font-style:normal;font-weight:800;color:var(--s1)}
+#xp .plan .let{display:inline-block;min-width:1.7em;font-family:var(--display);font-style:normal;font-weight:400;color:var(--blue)}
 #xp .plan button:hover{color:var(--blue);background:var(--blue-bg)}
 #xp .plan button[aria-current="true"]{background:var(--blue-bg);color:var(--blue)}
 #xp dialog{
@@ -329,7 +313,7 @@
   background:var(--flottant);color:var(--ink);overflow:auto;scrollbar-gutter:stable;
 }
 #xp dialog::backdrop{background:rgba(14,19,34,.42);-webkit-backdrop-filter:none;backdrop-filter:none}
-#xp dialog>p{padding:4px 10px 8px;font:800 calc(1.12rem*var(--t))/1.35 var(--display);color:var(--ink);letter-spacing:0}
+#xp dialog>p{padding:4px 10px 8px;font:400 calc(1.2rem*var(--t))/1.35 var(--display);color:var(--ink);letter-spacing:0}
 #xp dialog .plan button{padding:9px 12px;min-block-size:44px}
 #xp dialog.xp-menu{
   inset:calc(var(--barre) + env(safe-area-inset-top,0px) + 8px) 14px auto auto;margin:0;
@@ -357,53 +341,54 @@
 #xp:not(.xp-papier):not(.xp--apercu):not(.xp-prepare) .chap[data-k]:not([data-k=""]){content-visibility:auto;contain-intrinsic-size:auto 2400px}
 #xp.xp--apercu .chap:not(.vue){display:none}
 
-/* ── Titre de page : Fraunces 800 à gauche, numéro du chapitre majestueux à droite, arabe en RTL ── */
+/* ── Titre de page : le titre à gauche, le numéro à droite ; l'arabe tient au bord droit, sous le numéro ── */
 #xp .une{
-  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0.5rem clamp(1rem,4vw,2.5rem);
-  padding-block:clamp(2.4rem,5vw,3.8rem) 1.2rem;
-  border-bottom:2.5px solid var(--s1);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0.35rem clamp(1rem,4vw,2.5rem);
+  padding-block:clamp(2.2rem,4.4vw,3.2rem) 0.9rem;
+  border-bottom:1px solid var(--line);
   text-align:left;
 }
-#xp .une-t{min-width:0;display:flex;flex-direction:column;gap:0.55rem}
+#xp .une-t{display:contents}
 #xp .une h1{
-  font-family:var(--display);font-weight:800;
-  font-size:calc(clamp(2.15rem,1.45rem + 2.4vw,3.15rem)*var(--t));
-  line-height:1.08;letter-spacing:-.018em;color:var(--ink);text-wrap:balance;
+  grid-area:1/1;
+  font-family:var(--display);font-weight:400;
+  font-size:calc(clamp(2.05rem,1.5rem + 2.1vw,2.95rem)*var(--t));
+  line-height:1.14;letter-spacing:0;color:var(--ink);text-wrap:balance;
 }
-#xp .une h1 :is(em,i){font-style:italic;font-weight:500;color:var(--s1)}
-#xp .une .sous{font-family:var(--body);font-weight:700;font-size:calc(1rem*var(--t));color:var(--orange)}
+#xp .une h1 :is(em,i){font-style:normal;color:var(--blue)}
+#xp .une .sous{grid-column:1;font-family:var(--body);font-weight:600;font-size:calc(1rem*var(--t));color:var(--muted)}
 #xp .une .badge{
-  display:block;align-self:stretch;direction:rtl;unicode-bidi:isolate;text-align:right;
+  grid-column:1/-1;display:block;direction:rtl;unicode-bidi:isolate;text-align:right;
   font-family:var(--arabe-sans);font-weight:500;letter-spacing:0;
   font-size:calc(clamp(1.08rem,1rem + 0.3vw,1.26rem)*var(--t));line-height:1.65;color:var(--muted);
 }
 #xp .une-n{
-  display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;line-height:1;
-  font-family:var(--display);color:var(--s1);user-select:none;
+  grid-area:1/2;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;line-height:1;
+  font-family:var(--display);color:var(--blue);user-select:none;
 }
-#xp .une-n small{font:700 calc(0.78rem*var(--t))/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--orange);margin-bottom:.25rem}
+#xp .une-n small{font:400 calc(0.98rem*var(--t))/1 var(--display);letter-spacing:.01em;color:var(--muted);margin-bottom:.4rem}
 #xp .une-n b{
-  font-family:var(--display);font-weight:800;font-variant-numeric:lining-nums;
-  font-size:calc(clamp(4.2rem,2.8rem + 5.2vw,7rem)*var(--t));line-height:.84;letter-spacing:-.04em;color:var(--s1);
+  font-family:var(--display);font-weight:400;font-variant-numeric:lining-nums;
+  font-size:calc(clamp(3.1rem,2.4rem + 2.6vw,4.4rem)*var(--t));line-height:.8;letter-spacing:0;color:var(--blue);
 }
 
 /* Introduction et portrait / photo */
 #xp .savant{display:flow-root;margin-block-start:clamp(1.75rem,3.5vw,2.5rem)}
-#xp .gauss{float:right;box-sizing:border-box;width:196px;margin:4px 0 18px 32px;padding:8px 8px 12px;text-align:center;line-height:1.4;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+#xp .gauss{float:right;box-sizing:border-box;width:196px;margin:4px 0 18px 32px;padding:0 0 10px;text-align:center;line-height:1.4;background:var(--surface);border:1px solid var(--line);border-radius:var(--rad);overflow:hidden}
 #xp .savant.seul .gauss{float:none;display:block;margin:0 auto}
 #xp .intro p+p{margin-block-start:0.95em}
-#xp .cliche{display:block;aspect-ratio:4/5;overflow:hidden;border-radius:10px;background:var(--blue-bg)}
+#xp .cliche{display:block;aspect-ratio:4/5;overflow:hidden;background:var(--blue-bg)}
 #xp .cliche img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 22%;filter:grayscale(1)}
 #xp .gauss.photo{width:276px}
 #xp .photo .cliche{aspect-ratio:4/3}
 #xp .photo .cliche img{object-position:50% 35%;filter:none}
-#xp .initiale{display:grid;place-items:center;height:100%;font:800 calc(3.8rem*var(--t))/1 var(--display);color:var(--s1)}
-#xp .gauss .nom{display:block;margin-top:10px;font:700 calc(0.92rem*var(--t))/1.35 var(--body);color:var(--ink)}
+#xp .initiale{display:grid;place-items:center;height:100%;font:400 calc(3.8rem*var(--t))/1 var(--display);color:var(--blue)}
+#xp .gauss .nom{display:block;margin-top:9px;font:600 calc(0.92rem*var(--t))/1.35 var(--body);color:var(--ink)}
 #xp .gauss small{display:block;margin-top:2px;font:400 calc(0.82rem*var(--t))/1.3 var(--body);color:var(--muted)}
-#xp .cite-ind{display:inline-block;margin-top:4px;font:700 calc(0.86rem*var(--t))/1.3 var(--body);color:var(--lien);text-decoration:underline;text-underline-offset:3px}
-#xp blockquote{margin-block-start:1.15rem;padding-inline-start:1.1rem;border-inline-start:4px solid var(--s3);font-style:italic}
+#xp .cite-ind{display:inline-block;margin-top:4px;font:600 calc(0.86rem*var(--t))/1.3 var(--body);color:var(--lien);text-decoration:underline;text-underline-offset:3px}
+#xp blockquote{margin-block-start:1.15rem;padding-inline-start:1.1rem;border-inline-start:2px solid var(--trou-bord);font-style:italic}
 
-/* ── Sections (Fraunces 800, bleu nuit profond, sans soulignement, grand blanc avant) ── */
+/* ── Sections : le titre à gauche, l'arabe à droite sur la même ligne quand il tient ── */
 #xp .ouverture{
   container-type:inline-size;
   display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px;
@@ -412,47 +397,47 @@
   border-bottom:0;
 }
 #xp .ouverture h2{
-  display:flex;align-items:baseline;gap:0.45em;
+  display:flex;align-items:baseline;gap:0.42em;
   font-family:var(--display);
-  font-weight:800;
-  font-size:calc(clamp(1.55rem,1.42rem + 0.38vw,1.82rem)*var(--t));
-  line-height:1.18;
-  letter-spacing:-.012em;
+  font-weight:400;
+  font-size:calc(clamp(1.5rem,1.36rem + 0.5vw,1.84rem)*var(--t));
+  line-height:1.24;
+  letter-spacing:0;
   color:var(--ink);
   text-wrap:balance;
 }
-#xp .ouverture h2 :is(b,strong,.q-cible,.q-lead){font-weight:800;color:inherit}
-#xp .let{font-family:var(--display);font-style:normal;font-weight:800;font-variant-numeric:lining-nums;color:var(--s1)}
+#xp .ouverture h2 :is(b,strong,.q-cible,.q-lead){font-weight:400;color:inherit}
+#xp .let{font-family:var(--display);font-style:normal;font-weight:400;font-variant-numeric:lining-nums;color:var(--blue)}
 #xp h2 .let{flex:none}
 #xp h2 .q-cible{background:none;padding-bottom:0}
-#xp .ouverture .badge{flex:1 0 100%;inline-size:100%;margin-block-start:0.15rem;direction:rtl;unicode-bidi:isolate;text-align:right;font-family:var(--arabe-sans);font-weight:500;letter-spacing:0;font-size:calc(clamp(0.98rem,0.93rem + 0.18vw,1.08rem)*var(--t));line-height:1.62;color:var(--muted)}
-#xp .chapeau{margin-block-start:var(--e2)}
+#xp .ouverture .badge{flex:0 1 auto;margin-inline-start:0;margin-left:auto;direction:rtl;unicode-bidi:isolate;text-align:right;font-family:var(--arabe-sans);font-weight:500;letter-spacing:0;font-size:calc(clamp(0.98rem,0.93rem + 0.18vw,1.08rem)*var(--t));line-height:1.62;color:var(--muted)}
+#xp .chapeau{margin-block-start:var(--e1)}
 #xp .idee,#xp .cadre{margin-block-start:var(--e2)}
 
-/* Sous-sections (Fraunces 700, garance #b23a27 / #ffa08d) */
+/* Sous-sections */
 #xp .titre{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 18px;margin-block-start:var(--e3)}
 #xp .titre :is(h3,h4):not(.et){
   font-family:var(--display);
-  font-weight:700;
+  font-weight:400;
   font-size:calc(clamp(1.24rem,1.16rem + 0.25vw,1.42rem)*var(--t));
-  line-height:1.28;
-  color:var(--orange);
+  line-height:1.3;
+  color:var(--ink);
   text-wrap:balance;
 }
 #xp .titre :is(h3,h4):has(>.num){display:flex;align-items:baseline;gap:.42em}
-#xp :is(.num,.nb){font-family:var(--display);font-style:normal;font-weight:800;font-variant-numeric:lining-nums tabular-nums}
-#xp .titre .num{flex:none;color:var(--orange)}
+#xp :is(.num,.nb){font-family:var(--display);font-style:normal;font-weight:400;font-variant-numeric:lining-nums tabular-nums}
+#xp .titre .num{flex:none;color:var(--blue)}
 #xp .titre.n3{margin-block-start:clamp(1.75rem,2.8vw,2.3rem)}
 #xp .titre.n3 :is(h3,h4):not(.et){font-size:calc(clamp(1.12rem,1.05rem + 0.18vw,1.24rem)*var(--t));line-height:1.34}
 #xp .titre.n3+*{margin-block-start:0.75rem!important}
-#xp .titre .badge{flex:1 0 100%;inline-size:100%;margin-block-start:0.15rem;direction:rtl;unicode-bidi:isolate;text-align:right;font-family:var(--arabe-sans);font-weight:500;letter-spacing:0;font-size:calc(clamp(0.95rem,0.91rem + 0.16vw,1.03rem)*var(--t));line-height:1.62;color:var(--muted)}
+#xp .titre .badge{flex:0 1 auto;margin-inline-start:0;margin-left:auto;direction:rtl;unicode-bidi:isolate;text-align:right;font-family:var(--arabe-sans);font-weight:500;letter-spacing:0;font-size:calc(clamp(0.95rem,0.91rem + 0.16vw,1.03rem)*var(--t));line-height:1.62;color:var(--muted)}
 #xp .q-corps,#xp .q-lead,#xp .q-cible{font:inherit;color:inherit}
 #xp .q-pt{display:inline;margin-left:.06em;color:inherit;font:inherit}
 
 #xp :is(.idee,.cadre)>*+:is(p,ul,ol){margin-top:var(--e1)}
 #xp :is(.idee,.cadre)>.titre+*{margin-top:0.7rem}
 #xp b,#xp strong{font-weight:700}
-/* Couleurs doublées du sens dans les corrigés : vigilance (#C32F3C) et vérification (#1C4688) */
+/* Couleurs doublées du sens dans les corrigés : vigilance en rouge, vérification en bleu */
 #xp .note-r{color:var(--rouge);font-weight:700}
 #xp .note-b{color:var(--app-c);font-weight:400}
 
@@ -465,80 +450,63 @@
 #xp li::marker{color:var(--texte);font-family:var(--sans);font-weight:700;font-variant-numeric:lining-nums tabular-nums}
 #xp .app .enonce ol:not(.recit-t)>li::marker{color:var(--app-c)}
 
-/* Termes du lexique et mots de consigne : couleur lien (#1F706A / #6CC7BD) + soulignement pointillé */
-#xp :is(.terme,.mot-ar){color:var(--lien);border-bottom:1px dotted var(--lien);text-decoration:none;cursor:help}
-#xp :is(.terme,.mot-ar):is(:hover,:focus-visible){border-bottom-style:solid}
+/* Termes du lexique et mots de consigne : le mot reste du texte, un pointillé bleu dit qu'on peut le toucher */
+#xp :is(.terme,.mot-ar){color:inherit;border-bottom:1.5px dotted color-mix(in oklab,var(--blue) 62%,transparent);text-decoration:none;cursor:help}
+#xp :is(.terme,.mot-ar):is(:hover,:focus-visible){color:var(--blue);border-bottom-style:solid}
 
-/* ── Libellés & Encadrés de cours — Palette Zellige & cadres francs ─────────
-   Libellés (Définition, Propriété, Remarque) : Fraunces 800, sans puce.
-   Définition (.note) : lavis bleu de Fès (--blue-bg), cadre 1 px (--s1), angles droits.
-   Propriété (.note.prop) : lavis garance (--orange-bg), cadre 2 px (--s4), angles droits.
-   Remarque (.note.rem/.neu/.ex) : bordure gauche 4 px émeraude (--s3), fond transparent.
-   Attention (.note.att) : lavis safran (--gold-wash), coins arrondis 16 px. */
+/* ── Blocs du cours : une seule forme, une teinte par rôle ─────────────────
+   Définition bleue, Propriété rose, Attention rouge : fond pâle, bord fin, coins de 14 px.
+   Remarque grise et Exemple mauve : un filet à gauche, sans fond. */
 #xp .et.et{
   display:inline-block;padding:0;
-  font-family:var(--display);font-style:normal;font-weight:800;font-size:1.02em;line-height:1.35;
+  font-family:var(--display);font-style:normal;font-weight:400;font-size:1.12em;line-height:1.3;
   letter-spacing:0;text-transform:none;font-variant-numeric:lining-nums;
-  color:var(--tag-c,var(--ink));white-space:nowrap;vertical-align:baseline;
+  color:var(--tag-c,var(--blue));white-space:nowrap;vertical-align:baseline;
 }
 #xp .att.et.et{color:var(--orange)}
 #xp .avec-et>.et{margin-inline-end:.5em}
 #xp .avec-et>.et::after{content:" :";font-style:normal}
 #xp .titre h3.et{
   display:block;width:auto;padding:0;
-  font-family:var(--display);font-style:normal;font-weight:800;font-size:1.04em;line-height:1.35;
-  letter-spacing:0;text-transform:none;color:var(--tag-c,var(--ink));
+  font-family:var(--display);font-style:normal;font-weight:400;font-size:calc(clamp(1.2rem,1.12rem + 0.26vw,1.36rem)*var(--t));line-height:1.3;
+  letter-spacing:0;text-transform:none;color:var(--tag-c,var(--blue));
 }
 #xp .titre h3.et.att{color:var(--orange)}
-#xp .titre h3>.et{margin-inline-end:.45em;padding-inline-end:.45em;border-inline-end:2px solid var(--box-bord,var(--s1));font-size:1em;letter-spacing:0;text-transform:none;vertical-align:baseline}
+#xp .titre h3>.et{margin-inline-end:.45em;padding-inline-end:.45em;border-inline-end:1px solid var(--box-l,var(--line));font-size:1em;letter-spacing:0;text-transform:none;vertical-align:baseline}
 
 #xp .note{
   --box-fond:var(--blue-bg);
   --box-bord:var(--s1);
   --tag-c:var(--blue);
+  --box-l:color-mix(in oklab,var(--box-bord) 30%,var(--line));
+  --note-y:clamp(1.15rem,2.1vw,1.5rem);
   inline-size:100%;
-  padding:clamp(1.25rem,2.4vw,1.65rem) var(--box-px);
-  border:1px solid var(--box-bord);
-  border-radius:0;
+  padding:var(--note-y) var(--box-px);
+  border:1px solid var(--box-l);
+  border-radius:var(--rad);
   background:var(--box-fond);
-  box-shadow:none;
 }
-#xp .note.prop{
-  --box-fond:var(--orange-bg);
-  --box-bord:var(--s4);
-  --tag-c:var(--orange);
-  --lien:var(--teal);
-  --doux:var(--muted);
-  border:2px solid var(--prop-bord);
-  border-radius:0;
-  background:var(--orange-bg);
-}
+#xp .note.prop{--box-fond:var(--rose-bg);--box-bord:var(--s4);--tag-c:var(--rose)}
+#xp .note.att{--box-fond:var(--orange-bg);--box-bord:var(--orange);--tag-c:var(--orange)}
 #xp .note:is(.rem,.neu,.ex){
   --box-fond:transparent;
-  --box-bord:var(--s3);
-  --tag-c:var(--teal);
-  padding:0.2rem 0 0.2rem 1.45rem;
-  border:0;border-inline-start:4px solid var(--s3);
+  --box-bord:var(--muted);
+  --tag-c:var(--muted);
+  --note-y:0.15rem;
+  padding:var(--note-y) 0 var(--note-y) 1.25rem;
+  border:0;border-inline-start:2px solid var(--box-l);
   border-radius:0;
-  background:transparent;
 }
-#xp .note.att{
-  --box-fond:var(--gold-wash);
-  --box-bord:var(--s2);
-  --tag-c:var(--orange);
-  border:0;
-  border-radius:16px;
-  background:var(--gold-wash);
-}
-#xp .note>.titre{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.35rem 1.2rem;inline-size:100%;margin-block:0 0.75rem}
+#xp .note.ex{--box-bord:var(--s3);--tag-c:var(--mauve)}
+#xp .note>.titre{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.2rem 1.2rem;inline-size:100%;margin-block:0 0.6rem}
 #xp .note>.titre .badge{
-  flex:0 1 auto;inline-size:auto;margin-left:auto;margin-right:0;margin-block-start:0;
+  flex:0 1 auto;inline-size:auto;margin-left:auto;margin-right:0;
   direction:rtl;unicode-bidi:isolate;text-align:right;
-  font-family:var(--arabe-sans);font-weight:600;letter-spacing:0;
-  font-size:calc(clamp(0.98rem,0.94rem + 0.16vw,1.06rem)*var(--t));line-height:1.6;
-  color:var(--ink);opacity:.82;
+  font-family:var(--arabe-sans);font-weight:500;letter-spacing:0;
+  font-size:calc(clamp(0.95rem,0.91rem + 0.16vw,1.03rem)*var(--t));line-height:1.6;
+  color:var(--muted);
 }
-#xp p.avec-et:has(>.att){padding:1rem 1.25rem;border:0;border-radius:16px;background:var(--gold-wash)}
+#xp p.avec-et:has(>.att){padding:0.9rem var(--box-px);border:1px solid color-mix(in oklab,var(--orange) 30%,var(--line));border-radius:var(--rad);background:var(--orange-bg)}
 
 /* ── Formules ───────────────────────────────────────────────────────────── */
 #xp .formule{margin-block:clamp(1.2rem,2.1vw,1.65rem);break-inside:avoid}
@@ -553,14 +521,13 @@
 /* La marge d'une formule encadrée est celle qui sert à calculer sa largeur : sinon elle passe à la ligne sans raison. */
 #xp .cle .eq{--cx:clamp(16px,2.2vw,24px)}
 
-/* Formule essentielle hors encadré : cartouche doux bleu de Fès */
+/* Formule à retenir : cartouche blanc au filet bleu, le même partout */
 #xp .cle .eq>div{
   padding:0.5em var(--cx);
   line-height:1.45;
-  border:1px solid color-mix(in oklab,var(--s1) 34%,var(--line));
-  border-radius:12px;
-  background:var(--blue-bg);
-  box-shadow:none;
+  border:1px solid var(--trou-bord);
+  border-radius:var(--rad-2);
+  background:var(--surface);
 }
 #xp .nommee:not(.cle) .eq>div{
   padding:0.22em var(--cx);
@@ -569,38 +536,28 @@
   border-radius:0;
   background:transparent;
 }
-/* À l'intérieur d'un encadré (.note : Définition ou Propriété), surface claire sur le lavis */
-#xp .note .cle .eq>div{
-  background:var(--surface);
-  border:1px solid color-mix(in oklab,var(--box-bord) 32%,var(--line));
-  border-radius:10px;
-}
+#xp .note.prop .cle .eq>div{border-color:var(--box-l)}
 #xp .note .nommee:not(.cle) .eq>div{
   background:transparent;
   border:0;
   padding-inline:0.35em;
 }
-/* Dans une solution d'application, une formule encadrée reste dans le bleu de Fès */
-#xp .solution .cle .eq>div{
-  background:var(--blue-bg);
-  border-color:color-mix(in oklab,var(--s1) 40%,var(--line));
-  border-radius:10px;
-}
+/* Dans une liste, la formule reste sous son nom, alignée à gauche */
+#xp .puces .formule .eq>div{text-align:left}
+#xp .puces .cle:not(.nommee) .eq{margin-inline:0}
 
 #xp ul.puces.puces{margin-block:clamp(1rem,1.8vw,1.45rem);padding:0;list-style:none}
 #xp ul.puces.puces:last-child{margin-block-end:0}
 #xp .puces>li{position:relative;margin:0;padding-left:var(--pu,24px);break-inside:avoid}
 #xp .puces>li+li{margin-block-start:0.85rem}
 #xp .puces .formule{margin:0}
-/* Puce losange Zellige */
+/* Puce ronde, de la couleur du bloc */
 #xp .puces .nom-f::before,#xp :is(.idee,.cadre,.app) ul:not(.puces)>li>div:first-child::before{
-  content:"";display:inline-block;width:var(--pd);height:var(--pd);border-radius:1.5px;
-  background:var(--box-bord,var(--s1));
-  transform:rotate(45deg);
+  content:"";display:inline-block;width:var(--pd);height:var(--pd);border-radius:50%;
+  background:color-mix(in oklab,var(--box-bord,var(--s1)) 72%,var(--surface));
   margin-left:calc(2px - var(--pu,24px));margin-right:calc(var(--pu,24px) - var(--pd) - 2px);
   vertical-align:calc(.24em - var(--pd)/2);
 }
-#xp .app ul:not(.puces)>li>div:first-child::before{background:var(--s2)}
 #xp .eq>div>span{
   --k:calc(100cqi / var(--w,1));
   display:inline-block;max-width:100%;
@@ -611,35 +568,33 @@
 #xp :is(.calc,.xp-tkz,.tvar,.triangle)::-webkit-scrollbar{display:none;width:0;height:0}
 #xp .lot{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 44px;margin-top:var(--e2);text-align:center}
 #xp .lot>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0}
-#xp .lot small{font-family:var(--body);font-weight:700;font-size:.88em;color:var(--muted)}
+#xp .lot small{font-family:var(--body);font-weight:600;font-size:.88em;color:var(--muted)}
 
-/* ── Trous & réponses révélées — Style Zellige (lavis safran + surlignage) ─ */
+/* ── Trous : une case bleu pâle, trois points ; la réponse s'écrit en bleu ── */
 #xp .blank-wrap{display:inline-block;margin:0 .14em;vertical-align:baseline}
 #xp .blank-wrap:has([data-tex]){margin:0 .08em}
 #xp .blank-input{
-  position:relative;display:inline-block;width:calc(var(--l,5.4)*1em);height:1.58em;
-  font:700 0.96em/1.5 var(--body);color:var(--ink);text-align:center;vertical-align:baseline;white-space:nowrap;
-  border:0;border-bottom:3px solid var(--s2);border-radius:8px 8px 2px 2px;background:var(--gold-wash);letter-spacing:.02em;
+  position:relative;display:inline-block;width:calc(var(--l,5.4)*1em);height:1.42em;
+  font:600 0.96em/1.3 var(--body);color:var(--blue);text-align:center;vertical-align:baseline;white-space:nowrap;
+  border:1px solid var(--trou-bord);border-radius:7px;background:var(--trou);
   transition:background-color .16s,border-color .16s;
 }
-#xp .blank-input[data-tex="1"]{font-family:var(--cm);font-weight:400}
-#xp .note .blank-input{background:var(--gold-wash);border-bottom-color:var(--s2)}
+#xp .blank-input[data-tex="1"]{font-family:var(--body);font-weight:600}
 #xp .blank-input::after{content:"";position:absolute;inset:-6px 0}
 #xp .blank-input.haut{height:calc(var(--h)*1em);line-height:calc(var(--h)*1em);vertical-align:middle}
-#xp .blank-input:is(:hover,:focus-visible,[aria-expanded="true"]){outline:0;background:color-mix(in oklab,var(--gold-wash) 80%,var(--s2) 20%);border-bottom-color:var(--s1)}
-#xp .blank-input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-#xp .blank-input:is(.faux,[data-state="retry"]){color:var(--orange);border-bottom-color:var(--s4);background:var(--orange-bg)}
-#xp .rep{color:var(--ink);font-weight:700;padding:0 .16em;border-radius:3px;background:linear-gradient(transparent 56%,var(--rep-hl) 0)}
-#xp .rep .katex{color:var(--ink);font-weight:400}
+#xp .blank-input:is(:hover,:focus-visible,[aria-expanded="true"]){outline:0;background:var(--trou-vif);border-color:var(--s1)}
+#xp .blank-input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#xp .blank-input:is(.faux,[data-state="retry"]){color:var(--orange);border-color:color-mix(in oklab,var(--orange) 55%,var(--line));background:var(--orange-bg)}
+#xp .rep{color:var(--blue);font-weight:600;padding:0 .1em}
+#xp .rep .katex{color:inherit;font-weight:400}
 #xp .rep .katex,#xp .choix .katex{font-size:1.02em}
-#xp .repliable{cursor:pointer;border-bottom:1px dotted var(--s2)}
-#xp .repliable:hover{background:var(--gold-wash)}
+#xp .repliable{cursor:pointer;border-bottom:1.5px dotted var(--trou-bord)}
+#xp .repliable:hover{background:var(--blue-bg)}
 #xp .xp-mf>.blank-wrap{display:none}
 #xp .xp-mk [data-xps]{cursor:pointer}
-#xp .xp-mk :is([data-xps="q"],[data-xps="c"]){position:relative;isolation:isolate;display:inline-block;min-width:2.8em;text-align:center;color:var(--ink);--fond:var(--gold-wash)}
-#xp .note .xp-mk :is([data-xps="q"],[data-xps="c"]){--fond:var(--gold-wash)}
-#xp .xp-mk :is([data-xps="q"],[data-xps="c"])::before{content:"";position:absolute;z-index:-1;inset:.34em 0 0;border:0;border-bottom:3px solid var(--s2);border-radius:8px 8px 2px 2px;background:var(--fond)}
-#xp .xp-mk :is([data-xps="q"],[data-xps="c"]):is(:hover,:focus-visible){outline:0;--fond:color-mix(in oklab,var(--gold-wash) 80%,var(--s2) 20%)}
+#xp .xp-mk :is([data-xps="q"],[data-xps="c"]){position:relative;isolation:isolate;display:inline-block;min-width:2.8em;text-align:center;color:var(--blue);--fond:var(--trou);--filet-t:var(--trou-bord)}
+#xp .xp-mk :is([data-xps="q"],[data-xps="c"])::before{content:"";position:absolute;z-index:-1;inset:.18em 0 -.12em;border:1px solid var(--filet-t);border-radius:7px;background:var(--fond)}
+#xp .xp-mk :is([data-xps="q"],[data-xps="c"]):is(:hover,:focus-visible){outline:0;--fond:var(--trou-vif);--filet-t:var(--s1)}
 #xp .xp-mk [data-xps^="r"]{color:var(--blue)}
 
 /* ── Bulles : choix de réponse, définitions, traductions ────────────────── */
@@ -658,20 +613,20 @@
   max-width:min(560px,calc(100vw - 20px));margin:0 auto;max-height:min(52dvh,340px);padding:16px;
 }
 #xp .xp-picker{display:flex;flex-wrap:wrap;flex-wrap:balance;justify-content:center;gap:8px;font-family:var(--body)}
-#xp .choix{min-height:44px;padding:6px 18px;border:2px solid var(--line);border-radius:99px;background:var(--surface);font:700 0.98rem/1.4 var(--body);transition:background-color .15s,border-color .15s}
-#xp .choix:is(:hover,:focus-visible){background:var(--blue-bg);border-color:var(--ink)}
+#xp .choix{min-height:44px;padding:6px 18px;border:1px solid var(--trou-bord);border-radius:var(--rad-2);background:var(--surface);font:600 0.98rem/1.4 var(--body);transition:background-color .15s,border-color .15s}
+#xp .choix:is(:hover,:focus-visible){background:var(--trou);border-color:var(--s1)}
 #xp .choix.non{opacity:.5;text-decoration:line-through;cursor:default}
 #xp .indice{flex-basis:100%;text-align:center;font:400 calc(0.96rem*var(--t))/1.55 var(--body);color:var(--ink)}
 #xp .indice button{min-height:36px;padding:0 4px;font:700 0.95rem/1.4 var(--body);color:var(--lien);text-decoration:underline;text-underline-offset:3px}
 #xp .bulle.def{padding:16px 20px 18px;font-size:calc(0.98rem*var(--t));line-height:1.6}
-#xp .bulle.def h4{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 20px;font:800 calc(1.06rem*var(--t))/1.35 var(--display);color:var(--ink)}
+#xp .bulle.def h4{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 20px;font:400 calc(1.16rem*var(--t))/1.35 var(--display);color:var(--ink)}
 #xp .bulle.def .ar{display:block;direction:rtl;unicode-bidi:isolate;text-align:right;letter-spacing:0;font-size:calc(1.06rem*var(--t));line-height:1.75}
 #xp .bulle.def h4 .ar{margin-left:auto;margin-right:0;white-space:nowrap;font-family:var(--arabe-sans);font-weight:600}
 #xp .bulle.def p{margin-top:6px}
 #xp .bulle.def .sens{font-size:calc(1.22rem*var(--t));font-weight:400}
 #xp .bulle.def .sens bdi{font:italic 400 calc(0.95rem*var(--t))/1.4 var(--body);color:var(--muted)}
 
-/* ── Tableaux : filets horizontaux uniquement, en-tête 2 px encre ───────── */
+/* ── Tableaux : filets horizontaux uniquement ───────────────────────────── */
 #xp .tab{margin-block:clamp(1.4rem,2.4vw,2rem);overflow-x:auto}
 #xp .tab:last-child{margin-block-end:0}
 #xp .tab table{
@@ -682,19 +637,21 @@
   font-variant-numeric:tabular-nums;
 }
 #xp .tab :is(th,td){
-  padding:12px 14px;
+  padding:11px 14px;
   border:0;
-  border-bottom:1px solid var(--line);
+  border-bottom:1px solid color-mix(in oklab,var(--box-l,var(--line)) 55%,transparent);
   text-align:left;
   vertical-align:middle;
   font-weight:400;
   line-height:1.55;
 }
 #xp .tab tbody tr+tr>*{border-top:0}
+#xp .tab tbody tr:last-child>*{border-bottom:0}
+#xp .tab tr>:first-child{padding-inline-start:0}
 #xp .tab thead th{
-  border-bottom:2px solid var(--ink);
+  border-bottom:1.5px solid var(--box-l,var(--trou-bord));
   font-family:var(--body);
-  font-weight:700;
+  font-weight:600;
   background:transparent;
   color:var(--ink);
 }
@@ -747,8 +704,9 @@
   #xp .fig--float-left .fig-box,#xp .fig--float-right .fig-box{width:100%}
   #xp .idee::after,#xp .cadre::after{content:"";display:table;clear:both}
 }
-#xp .legende>b{color:var(--doux)}
-#xp .legende{margin-top:10px;font:600 calc(clamp(0.95rem,0.92rem + 0.14vw,1.02rem)*var(--t))/1.5 var(--sans);text-align:center;text-wrap:balance}
+/* « Figure 3 » : le numéro seul. Ce que montre la figure se lit dans sa phrase et dans le texte. */
+#xp .legende{margin-top:8px;font:400 calc(1rem*var(--t))/1.4 var(--cmu);color:var(--muted);text-align:center}
+#xp .legende>b{font-weight:400}
 
 /* Moteur mathix-tikz */
 #xp .xp-tikz,#xp .xp-cmd{--mt-a:var(--app-c);--mt-accent:var(--app-c)}
@@ -781,55 +739,69 @@
 #xp .xp-cmd .mt-choix button:hover,#xp .xp-cmd .mt-bouton:hover{background:var(--blue-bg);border-color:var(--ink)}
 #xp .xp-cmd .mt-choix button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 
-/* Figure racontée (îlot Zellige .lab : fond --wash, coins généreux, titre Fraunces) */
-#xp .fig:has(.recit){margin:clamp(2rem,3.6vw,2.8rem) 0}
+/* ── Figure racontée : une seule carte. En haut le dessin, sur fond blanc ;
+   en bas un bandeau pâle : la phrase, puis la lecture, ses traits et « Figure 3 ». ── */
+#xp .fig:has(.recit){margin:var(--e2) 0}
 #xp .idee--intro>.fig:first-child:has(.recit){margin-block-start:0}
 #xp .idee--intro>.fig:last-child:has(.recit){margin-block-end:0}
-#xp .heros.recit{margin:36px auto 0}
+#xp .heros.recit{margin:var(--e2) auto 0}
+#xp .recit{
+  --phrase:4.1rem;--lecture:3rem;--bord-fig:clamp(.9rem,2.4vw,1.5rem);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto auto minmax(var(--phrase),auto) minmax(var(--lecture),auto);
+  align-items:stretch;justify-items:stretch;
+}
 #xp .fig-box.recit{
-  flex:1 1 100%;inline-size:100%;max-inline-size:100%;margin-inline:auto;
-  padding:clamp(1.35rem,2.6vw,1.9rem) var(--box-px) 1rem;
-  background:var(--wash);
-  --mt-papier:var(--wash); /* les caches et les liserés du dessin ont la couleur de la carte */
+  flex:1 1 100%;inline-size:100%;max-inline-size:100%;margin-inline:auto;overflow:clip;
+  background:var(--surface);
+  --mt-papier:var(--surface); /* les caches et les liserés du dessin ont la couleur de la carte */
   border:1px solid var(--line);
-  border-radius:24px;
+  border-radius:var(--rad);
 }
-#xp .app .fig-box{--mt-papier:var(--surface)}
-#xp .app .fig-box.recit{margin-inline:auto;width:min(100%,640px);padding:8px 0 4px;border:0;border-radius:0;background:transparent}
-/* Tout ce qui se lit autour d'une figure est composé comme ses formules : CMU Serif, une seule graisse, une seule taille. */
-#xp .recit .legende{
-  order:-1;align-self:stretch;margin:0 0 16px;text-align:left;
-  font:400 calc(clamp(1.08rem,1.04rem + 0.16vw,1.18rem)*var(--t))/1.4 var(--cmu);
-  color:var(--ink);
-}
-#xp .recit .legende>b{font:700 1em/1.4 var(--cmu);color:inherit}
-#xp .recit .legende em{font:inherit;font-style:normal}
-#xp .recit :is(.legende,.recit-t) .katex{font-size:1em}
-#xp .recit .stage{max-width:640px}
-#xp .fig-box .recit-t{
-  list-style:none;display:grid;width:100%;max-width:36em;min-height:3.7em;margin:18px 0 0;padding:0;
-  font:400 calc(clamp(1.12rem,1.08rem + 0.16vw,1.22rem)*var(--t))/1.5 var(--cmu);
+#xp .recit>*{grid-column:1/-1}
+#xp .recit .stage{grid-row:1;justify-self:center;width:calc(100% - 2*var(--bord-fig));max-width:600px;margin-block:clamp(.8rem,2vw,1.2rem)}
+#xp .recit .xp-cmd{grid-row:2;margin:0 0 .6rem;padding-inline:var(--bord-fig)}
+/* Le bandeau : peint d'avance, il ne bouge pas quand la figure arrive. */
+#xp .recit::after{content:"";grid-area:3/1/5/-1;z-index:0;background:var(--wash);border-block-start:1px solid var(--line)}
+#xp .recit :is(.recit-t,.recit-p,.legende){position:relative;z-index:1}
+/* Ce qui se lit autour d'une figure est composé comme ses formules, en CMU Serif. */
+#xp .recit .recit-t{
+  grid-row:3;align-self:center;justify-self:center;
+  list-style:none;display:grid;width:100%;max-width:36em;margin:0;padding:.8rem var(--bord-fig) .1rem;
+  font:400 calc(clamp(1.08rem,1.04rem + 0.16vw,1.18rem)*var(--t))/1.45 var(--cmu);
   color:var(--texte);text-align:center;
 }
+#xp .recit .recit-p{grid-row:4;grid-column:1;align-self:center;justify-content:flex-start;flex-wrap:nowrap;margin:0;padding-inline-start:calc(var(--bord-fig) - 10px);min-width:0}
+#xp .recit .legende{grid-row:4;grid-column:2;align-self:center;margin:0;padding-inline:.6rem var(--bord-fig);font:400 calc(1rem*var(--t))/1.3 var(--cmu);color:var(--muted);white-space:nowrap}
+#xp .recit .legende>b{font-weight:400;color:inherit}
+#xp .recit .pied{grid-row:5;position:relative;z-index:1}
+#xp .recit .recit-t .katex{font-size:1em}
 #xp .recit-t li{grid-area:1/1;align-self:center;margin:0;padding:0;opacity:0;visibility:hidden;transition:opacity .18s ease,visibility 0s .18s}
 #xp .recit-t li.ici{opacity:1;visibility:visible;transition:opacity .26s ease .15s,visibility 0s}
-#xp .fig-box.recit:not(:has(.recit-t))::after{content:"";height:calc(19px*3.7 + 18px + 46px)}
-/* Dans un cadre ou une application, la figure est une carte blanche : le fond du cadre ne se mêle pas au dessin. */
-#xp .note .fig:has(.recit),#xp .app .fig:has(.stage--grille){margin:1.4rem 0 0}
-#xp .note .fig-box.recit,#xp .app .fig-box.recit:has(.stage--grille){
-  width:100%;max-width:none;margin:0;padding:clamp(1rem,2vw,1.35rem) clamp(.9rem,2vw,1.35rem) .7rem;
-  background:var(--surface);--mt-papier:var(--surface);border:1px solid var(--line);border-radius:14px;
-}
+/* Dans un bloc, la figure va d'un bord à l'autre : pas de boîte dans la boîte. */
+#xp .note:has(.recit){overflow:clip}
+#xp .note>.fig:has(.recit){margin:var(--e1) calc(-1*var(--box-px))}
+#xp .note>.fig:last-child:has(.recit){margin-block-end:calc(-1*var(--note-y))}
+#xp .note .fig-box.recit{border:0;border-block:1px solid var(--box-l);border-radius:0}
+#xp .note>.fig:last-child .fig-box.recit{border-block-end:0}
+/* Dans une application, déjà blanche, le dessin se pose sur la carte et garde son bandeau. */
+#xp .app .fig-box{--mt-papier:var(--surface)}
+#xp .app .fig:has(.recit){margin:var(--e1) 0}
 /* Le résultat à gauche, sa figure à droite (float: right) ; dessous quand la place manque. */
 @media print{#xp .note:has(.recit){break-inside:avoid}}
 @media print,(min-width:900px){
   #xp .note:has(>.fig--float-right .recit){
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);column-gap:clamp(20px,2.2vw,30px);
-    grid-template-rows:repeat(10,auto) 1fr;align-items:start;
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);column-gap:var(--box-px);
+    grid-template-rows:repeat(11,auto) 1fr;align-items:start;
   }
   #xp .note:has(>.fig--float-right .recit)>*{grid-column:1;min-width:0}
-  #xp .note:has(>.fig--float-right .recit)>.titre{grid-column:1/-1}
-  #xp .note:has(>.fig--float-right .recit)>.fig{grid-column:2;grid-row:2/span 10;float:none;width:auto;margin:0}
+  #xp .note:has(>.fig--float-right .recit)>.fig{
+    grid-column:2;grid-row:1/-1;float:none;width:auto;align-self:stretch;
+    margin:calc(-1*var(--note-y)) calc(-1*var(--box-px)) calc(-1*var(--note-y)) 0;
+  }
+  #xp .note:has(>.fig--float-right .recit)>.fig .rang{height:100%}
+  #xp .note:has(>.fig--float-right .recit)>.fig .fig-box.recit{border:0;border-inline-start:1px solid var(--box-l);grid-template-rows:1fr auto minmax(var(--phrase),auto) minmax(var(--lecture),auto)}
+  #xp .note:has(>.fig--float-right .recit)>.fig .stage{align-self:center}
   #xp .note:has(>.fig--float-right .recit)::after{display:none}
 }
 #xp .recit .mt-figure{animation:xp-fondu .5s ease both}
@@ -842,7 +814,7 @@
 #xp .recit-t .plie .katex{white-space:normal}
 /* Couleurs de texte dans les récits : orange lisible (#BD3A14 / #FF8F6C), bleu (#1C4688 / #8FB4F0), vert (#1F7A54 / #5CD19C) */
 #xp .t-bleu{color:var(--app-c)}
-#xp .t-orange{color:var(--titre-sec)}
+#xp .t-orange{color:var(--orange)}
 #xp .t-viol{color:var(--lien)}
 #xp .t-vrai{color:var(--vert)}
 #xp .fig-box[data-kind]{color:var(--texte)}
@@ -850,14 +822,16 @@
 #xp .xp-planche{display:none}
 #xp .xp-planche svg{display:block;width:100%;height:auto}
 @media (scripting:none){#xp .xp-planche{display:block;width:100%}}
-#xp .recit-p{display:flex;align-items:center;justify-content:center;max-width:100%;flex-wrap:wrap;margin-top:6px;font-family:var(--sans);font-weight:600}
-#xp .recit-p button{display:grid;place-items:center;width:34px;height:36px}
-#xp .recit-p button:where(:not(.jouer))::before{content:"";width:24px;height:2.5px;border-radius:0;background:var(--bord);transition:background-color .3s}
+#xp .recit-p{display:flex;align-items:center;max-width:100%}
+#xp .recit-p button:not(.jouer){display:grid;place-items:center;flex:0 1 34px;min-width:20px;height:44px;padding-inline:3px}
+#xp .recit-p button:not(.jouer)::before{content:"";width:100%;height:3px;border-radius:2px;background:var(--trou-vif);transition:background-color .3s}
 #xp .recit-p button:not(.jouer):hover::before{background:var(--accent-l)}
-#xp .recit-p .vu::before{background:var(--accent-l)}
-#xp .recit-p .ici::before{background:var(--app-c)}
-#xp .recit-p .jouer{width:44px;height:44px;flex:none;color:var(--app-c);border-radius:0;transition:background-color .18s}
-#xp .recit-p .jouer:is(:hover,:focus-visible){background:var(--accent-p)}
+#xp .recit-p .vu:not(.jouer)::before{background:var(--accent-l)}
+#xp .recit-p .ici:not(.jouer)::before{background:var(--s1)}
+#xp .recit-p .jouer{display:grid;place-items:center;position:relative;isolation:isolate;width:48px;height:48px;flex:none;margin-inline-end:4px;color:var(--app-c)}
+#xp .recit-p .jouer::before{content:"";position:absolute;z-index:-1;inset:7px;border:1px solid var(--trou-bord);border-radius:50%;background:var(--surface);transition:background-color .18s,border-color .18s}
+#xp .recit-p .jouer:is(:hover,:focus-visible)::before{background:var(--trou);border-color:var(--s1)}
+#xp .recit-p .jouer .ic{width:18px;height:18px}
 #xp .fig-box .mt-missions{list-style:none}
 #xp .pied .mt-missions{width:fit-content;max-width:32em;margin:10px auto 0;padding:0;font:600 calc(16.5px*var(--t))/1.5 var(--sans);text-align:left}
 #xp .pied .mt-missions:empty{display:none}
@@ -874,37 +848,21 @@
 #xp :is(.no,.cqfd){display:none}
 #xp .reflexe>b:first-child:not([class])::after{content:" : "}
 
-/* ── Applications / Exercices : cahier quadrillé Zellige (.toi), corrigé repliable et ▲ ── */
+/* ── Applications : une carte blanche de la même forme que les blocs ── */
 #xp .app{
   position:relative;isolation:isolate;
   inline-size:100%;
-  margin-block-start:var(--e3);
-  padding:clamp(1.5rem,2.8vw,2.1rem) var(--box-px);
-  background-color:var(--surface);
-  background-image:
-    linear-gradient(var(--grid) 1px,transparent 1px),
-    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:24px 24px;
-  border:2px solid var(--ink);
-  border-radius:8px;
-  box-shadow:10px 10px 0 var(--blue-bg);
-  line-height:1.68;
+  margin-block-start:var(--e2);
+  padding:clamp(1.15rem,2.1vw,1.5rem) var(--box-px) clamp(.7rem,1.2vw,.9rem);
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--rad);
 }
-#xp .app+.app{margin-block-start:var(--e3)}
 #xp .app .app-n.et{
   display:block;
-  font:400 calc(clamp(1.18rem,1.06rem + 0.45vw,1.38rem)*var(--t))/1.3 var(--label);
-  letter-spacing:.005em;
-  text-transform:none;
+  font:400 calc(clamp(1.2rem,1.12rem + 0.26vw,1.36rem)*var(--t))/1.3 var(--display);
   color:var(--app-c);
   text-box:normal;
-}
-#xp .app .app-n .nb{
-  font-family:var(--app-nb);
-  font-style:normal;
-  font-weight:700;
-  font-variant-numeric:lining-nums tabular-nums;
-  font-feature-settings:"lnum" 1,"tnum" 1;
 }
 #xp .enonce{margin-block-start:0.55rem;color:var(--texte)}
 #xp .app .enonce ol:not(.recit-t),#xp .app .enonce ul{margin-block-start:0.75rem}
@@ -912,7 +870,7 @@
 #xp .but-ar{display:block;inline-size:100%;margin-block-start:0.85rem;direction:rtl;unicode-bidi:isolate;text-align:right;font-family:var(--arabe-sans);letter-spacing:0;font-size:calc(clamp(0.95rem,0.91rem + 0.16vw,1.03rem)*var(--t));line-height:1.8;color:var(--doux)}
 #xp .but-ar b{margin-inline-end:.4em;margin-left:0;color:var(--app-c)}
 #xp .prelim{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px;margin-block-start:0.9rem}
-#xp .prelim b{font-family:var(--sans);font-weight:700;font-style:normal;color:var(--app-c)}
+#xp .prelim b{font-family:var(--sans);font-weight:600;font-style:normal;color:var(--app-c)}
 
 /* Déclencheur du corrigé repliable */
 @supports (animation-timing-function:linear(0,1)){
@@ -1015,14 +973,14 @@
 #xp .aidee>.exo-hint{grid-column:1/-1;font-family:inherit}
 #xp :is(.exo-idx,.exo-hint){--accent-soft:var(--accent-p);--accent-border:var(--accent-l);--on-accent:var(--papier);--surface:var(--papier);--ink:var(--encre);--line:var(--bord)}
 
-/* Corrigé repliable : filet pointillé Zellige + ▲ pour marquer la fin */
+/* Corrigé repliable : un filet fin, puis ▲ pour marquer la fin */
 #xp .solution{
   position:relative;
   margin-block:0.45rem 0;
-  padding-block:1.35rem 0.25rem;
-  padding-inline:0.45rem 0;
+  padding-block:1.25rem 0.6rem;
+  padding-inline:0;
   border:0;
-  border-top:2px dashed var(--line);
+  border-top:1px solid var(--line);
   border-radius:0;
   background:transparent;
 }
@@ -1103,8 +1061,8 @@
 #xp .etape .resultat{
   display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 12px;
   width:fit-content;max-width:100%;margin:clamp(1.4rem,2.4vw,1.95rem) auto clamp(0.85rem,1.6vw,1.25rem);padding:0.5rem clamp(1.1rem,2.2vw,1.5rem);
-  border:0;border-left:5px solid var(--s2);border-radius:4px 14px 14px 4px;
-  background:var(--surface);box-shadow:0 0 0 1px var(--line);
+  border:1px solid var(--trou-bord);border-radius:var(--rad-2);
+  background:var(--blue-bg);
   text-align:center;
 }
 #xp .etape .resultat:last-child{margin-block-end:0.25rem}
@@ -1116,22 +1074,22 @@
 #xp .score button{min-height:36px;font:700 0.95rem/1.4 var(--body);color:var(--lien);text-decoration:underline;text-underline-offset:3px}
 
 /* ── Auto-évaluation ────────────────────────────────────────────────────── */
-#xp .bilan{margin-block-start:var(--e4);padding-block-start:1.5rem;border-top:2px solid var(--line)}
+#xp .bilan{margin-block-start:var(--e4);padding-block-start:1.5rem;border-top:1px solid var(--line)}
 #xp .bilan h3{
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;
   margin-block-end:1.15rem;
-  font-family:var(--display);font-weight:800;
-  font-size:calc(clamp(1.4rem,1.28rem + 0.32vw,1.6rem)*var(--t));line-height:1.25;
+  font-family:var(--display);font-weight:400;
+  font-size:calc(clamp(1.5rem,1.36rem + 0.5vw,1.84rem)*var(--t));line-height:1.25;
   color:var(--ink);
 }
 #xp .bilan .badge{flex:0 1 auto;inline-size:auto;margin-left:auto;margin-right:0;margin-block-start:0;direction:rtl;unicode-bidi:isolate;text-align:right;font-family:var(--arabe-sans);font-weight:600;letter-spacing:0;font-size:calc(clamp(0.98rem,0.94rem + 0.16vw,1.06rem)*var(--t));color:var(--muted)}
-#xp .bilan em{margin-left:.45em;font:700 calc(0.92rem*var(--t))/1.3 var(--body);font-style:normal;color:var(--teal)}
+#xp .bilan em{margin-left:.45em;font:600 calc(0.92rem*var(--t))/1.3 var(--body);font-style:normal;color:var(--blue)}
 #xp .acquis{display:flex;align-items:flex-start;justify-content:space-between;gap:4px 20px;border-bottom:1px solid var(--line);padding-block:4px}
 #xp .bilan label{position:relative;display:flex;flex:1;align-items:flex-start;gap:12px;min-height:44px;padding:7px 0;cursor:pointer}
 #xp .bilan input{position:absolute;opacity:0;pointer-events:none}
-#xp .case{flex:none;display:grid;place-items:center;width:20px;height:20px;margin-top:5px;border:2px solid var(--muted);border-radius:6px;transition:background-color .18s,border-color .18s}
-#xp .case svg{width:14px;height:14px;fill:none;stroke:var(--s3);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
-#xp .bilan input:checked+.case{border-color:var(--s3);background:var(--s3)}
+#xp .case{flex:none;display:grid;place-items:center;width:20px;height:20px;margin-top:5px;border:1.5px solid var(--muted);border-radius:6px;transition:background-color .18s,border-color .18s}
+#xp .case svg{width:14px;height:14px;fill:none;stroke:var(--s1);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+#xp .bilan input:checked+.case{border-color:var(--s1);background:var(--s1)}
 #xp .bilan input:checked+.case svg{visibility:visible;stroke:#fff;stroke-dasharray:16;animation:xp-coche .24s ease-out}
 #xp .bilan input:focus-visible+.case{outline:3px solid var(--blue);outline-offset:2px}
 #xp .revoir{flex:none;min-height:44px;padding:7px 2px;font:700 calc(0.94rem*var(--t))/1.4 var(--body);color:var(--lien);white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
@@ -1187,23 +1145,16 @@
   #xp .chap{padding-inline:1.05rem}
   #xp .une{padding-block-start:2rem}
   #xp .une{grid-template-columns:minmax(0,1fr) auto;align-items:start}
-  #xp .une-n b{font-size:3.6rem}
-  #xp .gauss{width:136px;margin:4px 0 14px 16px;padding:6px 6px 10px}
+  #xp .une-n b{font-size:3rem}
+  #xp .gauss{width:136px;margin:4px 0 14px 16px}
   #xp .gauss.photo{float:none;width:100%;margin:0 0 18px}
   #xp .photo .cliche{aspect-ratio:16/9}
   #xp .gauss .nom{font-size:calc(0.88rem*var(--t))}
   #xp .gauss small{font-size:0.8rem}
   #xp .initiale{font-size:calc(3rem*var(--t))}
-  #xp .ouverture h2{gap:8px;font-size:clamp(1.22rem,calc((100cqi - 36px)/var(--lg)/1.02),1.45rem);line-height:1.28}
-  #xp .ouverture h2[data-long]{font-size:1.28rem}
-  #xp .note{padding:1.15rem var(--box-px)}
-  #xp .note>.titre .badge{flex:0 1 auto;inline-size:auto;margin-left:auto;margin-right:0;margin-block-start:0;text-align:right}
-  #xp .app{padding:1.25rem var(--box-px);box-shadow:6px 6px 0 var(--blue-bg)}
-  #xp .solution{padding-inline-start:0.25rem}
-  #xp .fig-box.recit{padding:1.1rem .95rem .85rem;margin-inline:0;width:100%;max-width:640px;border-radius:18px}
-  #xp .fig-box .recit-t{margin-top:14px;font-size:calc(1.1rem*var(--t))}
-  #xp .fig-box.recit:not(:has(.recit-t))::after{height:calc(18px*var(--t)*3.7 + 14px + 46px)}
-  #xp .recit .legende{font-size:calc(1.08rem*var(--t))}
+  #xp .ouverture h2{gap:8px;font-size:clamp(1.3rem,calc((100cqi - 36px)/var(--lg)/.98),1.52rem);line-height:1.26}
+  #xp .ouverture h2[data-long]{font-size:1.36rem}
+  #xp .recit{--phrase:4.6rem;--bord-fig:.95rem}
   #xp .lot:not(.live){flex-direction:column;align-items:center;gap:12px}
   #xp .nommee{gap:8px 12px}
   #xp .nom-f{min-width:0}
@@ -1213,7 +1164,6 @@
   #xp .etape .resultat{margin-left:auto}
   #xp .etape :is(.fig,.xp-tkz){margin-inline:calc(-1.9em - 8px) 0}
   #xp .sansq .etape :is(.fig,.xp-tkz){margin-inline:0}
-  #xp .app .etape .recit :is(.legende,.recit-t){padding-inline:8px}
   #xp .sansq .etape .calc,#xp .etape:has(.q b)>div>.calc:first-child{margin-left:0}
   #xp .resultat:has(.mot){flex-direction:column;align-items:center}
   #xp .tab{font-size:calc(0.95rem*var(--t))}
@@ -1250,11 +1200,10 @@
   html,body.static-xp{background:#fff!important}
   #xp{
     --encre:#142044;--ink:#142044;--texte:#142044;--doux:#586286;--muted:#586286;--fil:#d4d9e8;--line:#d4d9e8;--papier:#fff;--bg:#fff;--blanc:#fff;--surface:#fff;
-    --s1:#2456c8;--s2:#e9a100;--s3:#0e8f6e;--s4:#d2452f;
-    --blue:#2456c8;--teal:#0a7458;--orange:#b23a27;
-    --blue-bg:#eef3fd;--orange-bg:#fdede9;--gold-wash:#fff5d6;
-    --titre-sec:#b23a27;--filet-orange:#2456c8;--app-c:#2456c8;--lien:#0a7458;
-    --encadre-fond:#eef3fd;--encadre-bord:#2456c8;
+    --s1:#2456c8;--s2:#e9a100;--s3:#7a55a8;--s4:#b5456b;
+    --blue:#2456c8;--teal:#0a7458;--mauve:#6d4a99;--rose:#a03a5e;--orange:#b8322f;
+    --wash:#f6f8fd;--blue-bg:#f2f6fe;--rose-bg:#fdf5f8;--orange-bg:#fdf3f2;--trou:#e3ecfd;--trou-bord:#b7caf2;
+    --filet-orange:#2456c8;--app-c:#2456c8;--lien:#2456c8;
     --e1:2.4mm;--e2:3.4mm;--e3:5mm;--e4:8mm;
     color-scheme:light;
     min-height:0;padding:0;background:#fff!important;--t:1;font-size:10.8pt;line-height:1.54;
@@ -1263,11 +1212,11 @@
   #xp :is(.barre,.raz,.xp-options,.bulle,.crayon,.score,.cite-ind,.pied,.jouer,.xp-cmd,.mt-halo,dialog,.xp-charge){display:none!important}
   #xp .chap{display:block!important;content-visibility:visible!important;zoom:1;max-width:none;padding:0}
   #xp :is(p,li){orphans:3;widows:3}
-  #xp .une{padding:0 0 2.5mm;border-bottom:1.2pt solid var(--filet-orange)}
+  #xp .une{padding:0 0 2.5mm;border-bottom:.75pt solid #b7caf2}
   #xp .une h1{font-size:22pt}
   #xp .une .badge{font-size:12.5pt}
   #xp .savant{margin-top:5mm}
-  #xp .gauss{width:34mm;margin:0 0 3mm 7mm;padding:1.6mm 1.6mm 2.4mm}
+  #xp .gauss{width:34mm;margin:0 0 3mm 7mm;padding:0 0 2.4mm}
   #xp .gauss.photo{width:52mm}
   #xp :is(.ouverture,.bilan){margin-top:8mm;padding-top:2mm}
   #xp :is(.ouverture h2,.bilan h3){font-size:15pt;break-after:avoid}
@@ -1281,9 +1230,7 @@
   #xp .app .app-n.et{font-size:11.8pt}
   #xp :is(.idee,.cadre)>*+:is(p,ul,ol){margin-top:2.4mm}
   #xp :is(.idee,.cadre)>p:has(+:is(.tab,.formule,.lot,ul,ol,.xp-tkz,.tvar)){break-after:avoid}
-  #xp .note{padding:3mm 4mm;border:.75pt solid #2456c8;border-radius:0;background:#eef3fd!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #xp .note.prop{border:1.25pt solid #d2452f;border-radius:0;background:#fdede9!important}
-  #xp .note.att{border:0;border-radius:8pt;background:#fff5d6!important}
+  #xp .note{--note-y:3mm;--box-px:4mm;border-width:.75pt;border-radius:7pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #xp .note>.titre{margin:0 0 1.8mm}
   #xp .enonce{margin-top:1.2mm}
   #xp .formule{margin-top:2mm;break-inside:avoid}
@@ -1293,7 +1240,7 @@
   #xp .nommee{gap:1.2mm 3.5mm}
   #xp :is(.nommee,.cle) .eq{--cx:2.5mm;flex:0 1 auto!important;width:fit-content!important}
   #xp .nommee .eq>div{container-type:normal}
-  #xp .cle .eq>div{container-type:normal;padding:1.2mm var(--cx) 1.6mm!important;border:.7pt solid #2456c8;border-radius:4pt;background:#fff}
+  #xp .cle .eq>div{container-type:normal;padding:1.2mm var(--cx) 1.6mm!important;border:.7pt solid #b7caf2;border-radius:5pt;background:#fff}
   #xp :is(.nommee,.cle) .eq>div>span{font-size:1em}
   #xp .eq>div{padding:.6mm 0;line-height:1.55;overflow:visible}
   #xp .lot{margin-top:3mm;gap:2mm 9mm;break-inside:avoid}
@@ -1311,8 +1258,15 @@
   #xp .xp-planche{display:block;width:100%}
   #xp .anime canvas{display:none!important}
   #xp .stage--media img{max-height:75mm;width:auto;max-width:100%}
-  #xp .fig-box.recit{border:0;padding:0;background:none}
-  #xp .fig-box .recit-t{display:block;min-height:0;margin-top:10px}
+  #xp .recit{display:flex;flex-direction:column;align-items:center}
+  #xp .fig-box.recit{border:0!important;padding:0}
+  /* La figure est réduite, son panneau blanc va quand même d'un bord à l'autre du bloc. */
+  #xp .note>.fig:has(.recit){padding-block:2.4mm;border-block-start:.75pt solid var(--box-l);background:var(--surface);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #xp .note:has(>.fig--float-right .recit)>.fig{border-block-start:0;border-inline-start:.75pt solid var(--box-l)}
+  #xp .recit::after{display:none}
+  #xp .recit .stage{width:100%;margin:0}
+  #xp .recit .recit-t{display:block;margin:10px 0 0;padding:0}
+  #xp .recit .legende{order:9;padding:0}
   #xp .recit-t{--dit-rouge:#b02a37;--dit-bleu:#163970}
   #xp .recit-t li{opacity:1!important;visibility:visible!important;transform:none!important}
   #xp .recit-t .fin{margin-top:6px}
@@ -1320,7 +1274,7 @@
   #xp .legende{margin-top:1mm;font-size:9.8pt;line-height:1.4}
   #xp .fig-box:not(.recit) .legende{font-size:calc(9.8pt / var(--fig-k,.6))}
 
-  #xp .app{margin:4.4mm 0 0!important;padding:3mm 4mm;border:1pt solid #142044;border-radius:4pt;background:#fff!important;background-image:none!important;break-inside:avoid}
+  #xp .app{margin:4.4mm 0 0!important;padding:3mm 4mm;border:.75pt solid #c9d3ea;border-radius:7pt;background:#fff!important;break-inside:avoid}
   #xp .app.ouverte{break-inside:auto}
   #xp .but-ar{margin-top:.6mm;font-size:11.5pt;line-height:1.6}
   #xp .prelim{margin-top:1.4mm}
@@ -1332,7 +1286,7 @@
   #xp .calc{margin:1mm 0;padding:0;overflow:visible;break-inside:avoid}
   #xp .seule{margin:1.5mm 0}
   #xp .eqs{row-gap:1.4mm}
-  #xp .etape .resultat{margin-top:2mm;padding:1.1mm 3.2mm;border:.7pt solid #d4d9e8;border-left:2pt solid #e9a100;background:#fff;break-inside:avoid}
+  #xp .etape .resultat{margin-top:2mm;padding:1.1mm 3.2mm;border:.7pt solid #b7caf2;background:#fff;break-inside:avoid}
 
   #xp .blank-wrap{margin:0 .8mm}
   #xp .blank-input,#xp .xp-mk :is([data-xps="q"],[data-xps="c"]){

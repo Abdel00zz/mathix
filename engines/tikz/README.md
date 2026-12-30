@@ -37,6 +37,12 @@ Ce contrôle compare les catégories, recherche les erreurs KaTeX et signale les
 étiquettes dépassant de plus de 2 px. Une lecture réussie ne garantit pas la fidélité
 à PGF. Les codes des tutoriels externes restent hors du dépôt.
 
+**Style classique (3.13.0).** `\usetikzlibrary{classique}` donne à toute une leçon le trait des figures de manuel et de
+[tikz.net](https://tikz.net) : pointes de flèche LaTeX, `courbe` (bleue), `seconde` (rouge), `mobile` et `report` (le point qui
+bouge et ses tirets, rouges), `appui` (tirets gris), `plage` (intervalle épais), `cote` (longueur), `vide` (point ouvert).
+`\repere[classique]` trace les axes noirs, une grille très fine, et place $x$ et $y$ au bout des flèches, hors du dessin.
+`O=above left` déplace le « O » quand une courbe passe par son coin. À l'export LaTeX, ces styles s'écrivent en entier.
+
 **Nouveautés 3.13.0.**
 
 - **Calcul exact** : `%! exact` dérive, intègre, résout ou cherche une limite, et la figure s'en sert ([voir plus bas](#calcul-exact)).
@@ -484,7 +490,7 @@ Un sous-groupe se désigne par son rang, par `centre`, par `derive` ou par ses g
 
 ## Schémas
 
-`\repere[complexe]{-1:5}{-1:4}` (repère gradué ; options `x=`, `y=`, `pas=`, `sans grille`, `sans valeurs`, `fine` pour une ligne pâle à mi-chemin ou `fine=5` pour quatre, `valeurs x={…}` et `valeurs y={…}` pour choisir les nombres écrits), `\droitegraduee[nom=$x$]{-4:4}`, `\intervalle{]-2;3]}`, `\accolade{(A)}{(B)}{texte}`, `\cote{(A)}{(B)}{texte}`,
+`\repere[complexe]{-1:5}{-1:4}` (repère gradué ; options `x=`, `y=`, `pas=`, `sans grille`, `sans valeurs`, `fine` pour une ligne pâle à mi-chemin ou `fine=5` pour quatre, `valeurs x={…}` et `valeurs y={…}` pour choisir les nombres écrits, `classique` pour le repère d'un manuel, `O=above left` pour déplacer le « O »), `\droitegraduee[nom=$x$]{-4:4}`, `\intervalle{]-2;3]}`, `\accolade{(A)}{(B)}{texte}`, `\cote{(A)}{(B)}{texte}`,
 `\arbre{$A$:$0{,}3$ {…},…}` (nœuds `N-1`, `N-1-2` ; `avance=\u` le fait pousser étape par étape),
 `\chaine{$x$/aller/retour,$3x$}`, `\venn[region=inter]{$A$}{$B$}`, `\cercletrigo[valeurs]{60}`,
 `\champ{P,Q}{x0:x1:pas}{y0:y1:pas}` (`pente` pour y′ = f(x ; y)), `\pie{45/Maths,55/Autres}`,

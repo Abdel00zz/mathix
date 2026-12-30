@@ -1,5 +1,6 @@
 /* Lecture du code TikZ : le texte devient un arbre d'instructions et de chemins.
    Cette étape ne dépend d'aucune valeur : elle n'a lieu qu'une fois par figure. */
+import { CLASSIQUE, estClassique } from './classique.js';
 import { ErreurTikz } from './expression.js';
 import { SCHEMAS } from './schemas.js';
 import { graphe } from './diagrammes.js';
@@ -362,6 +363,7 @@ function lisInstruction(L, c, debut) {
   }
   if (Object.hasOwn(PGF, c)) { const a = []; for (let i = 0; i < PGF[c]; i++) { L.blancs(); if (L.c === '\\') a.push('\\' + L.commande()); else a.push(L.argument()); } return { c: 'pgf', n: c, a }; }
   if (c.startsWith('tdplot')) return tdplot(L, c, sousProgramme);
+  if (c === 'usetikzlibrary') { L.option(); const n = L.blancs().c === '{' ? L.argument() : ''; return estClassique(n) ? { c: 'styles', v: CLASSIQUE } : null; }
   if (IGNOREES.has(c)) { L.option(); if (L.blancs().c === '{') L.groupe(); return null; }
   /* appel d'une macro à arguments, définie par \newcommand */
   const d0 = L.i, a = [], o = L.blancs().c === '[' ? L.option() : undefined;

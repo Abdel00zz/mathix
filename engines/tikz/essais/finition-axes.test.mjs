@@ -36,3 +36,15 @@ test('« explore » demande une vue, et donne les bords visibles', () => {
   const D = directives('%! vue -3:3 -2:2\n%! explore\n\\draw[blue] plot[domain=\\xmin:\\xmax] (\\x,{sin(deg(\\x))});');
   assert.equal(D.explore, true);
 });
+
+test('le style classique : axes noirs, x et y au bout des flèches, « O » déplaçable, export LaTeX complet', () => {
+  const noms = c => Object.fromEntries(lit(c).etiquettes.filter(e => ['O', 'x', 'y'].includes(e.repere)).map(e => [e.repere, e]));
+  const N = noms('\\repere[classique]{-1:3}{-1:3}'), D = noms('\\repere[classique,O=above left]{-1:3}{-1:3}');
+  // x est à droite de la pointe, y au-dessus : jamais sur le dessin.
+  assert.ok(N.x.x >= 3 * 40 && Math.abs(N.x.y) < 1, JSON.stringify(N.x)); assert.ok(Math.abs(N.y.x) < 1 && Math.abs(N.y.y) >= 3 * 40);
+  assert.ok(Math.sign(N.O.y) !== Math.sign(D.O.y) && Math.sign(N.O.x) === Math.sign(D.O.x));
+  const code = '\\usetikzlibrary{classique}\n\\draw[courbe] (0,0) -- (1,1);\n\\fill[mobile] (1,1) circle (2pt);';
+  assert.equal(lit(code).ignores?.length ?? 0, 0);
+  const tex = versLatex(code, { document: true });
+  assert.match(tex, /\\tikzset\{>=latex/); assert.match(tex, /courbe\/\.style=/); assert.doesNotMatch(tex, /\\usetikzlibrary\{classique\}/);
+});

@@ -284,7 +284,7 @@ Six commentaires de plus, propres aux fiches (`tikz-kit.js`) :
 | `% bilan {Donc $i^2=-1{.}$}` | la formule ou la phrase à retenir, en dernier, un peu plus grande |
 
 **Figures racontées.** Une figure explique ; elle ne demande rien à l'élève : ni défi, ni curseur, ni
-point à déplacer. Son titre (`legend`) est une question, ses étapes y répondent une idée à la fois, et
+point à déplacer. Son nom (`legend`) sert au Studio et à la recherche ; l'élève lit seulement « Figure 3 ». Ses étapes avancent une idée à la fois, et
 le `% bilan` donne la réponse avec la formule du cours. Deux à quatre étapes suffisent : ce qu'on
 regarde, ce qui change, pourquoi ; puis le bilan. Une figure simple se retient ; une figure chargée se
 regarde sans être comprise : les tests refusent plus de 5 étapes, 6 mouvements par étape, 80 tracés ou une
@@ -316,14 +316,14 @@ des `choix`.
 `idee` avec `"niveau": 3`, qui précise celle d'avant). Les numéros sont automatiques ; un titre seul à son
 niveau n'en prend pas.
 
-**Le « ? ».** Les titres du cours n'en ont pas. Seul celui d'une figure racontée (`legend`) peut être une
-question ; son « ? » est mauve, seul, sans fond.
+**Le « ? ».** Les titres du cours n'en ont pas. Une donnée utile à l'élève ne se met jamais dans `legend`, qui ne s'affiche
+pas : elle va dans l'énoncé ou dans la phrase de la figure.
 
 **Tailles.** Sur téléphone et tablette, les textes sont 10 % plus petits que sur ordinateur (`--t` dans `express.css`).
 
 **Calme.** Quatre espaces seulement (`--e1` à `--e4` : dans un bloc, entre deux blocs, entre deux idées,
 entre deux paragraphes), une seule carte (blanche, trait fin, sans ombre), un seul trou (le cadre
-bleu pâle), un seul mauve (le « ? » des figures), un seul signe pour un mot à toucher (pointillé gris). Les mouvements finissent en douceur
+bleu pâle), un seul signe pour un mot à toucher (pointillé bleu). Les mouvements finissent en douceur
 (`~pose`) ; `~rebond` attire l'œil, on l'évite dans une leçon.
 
 **Repère gradué.** Une figure de coordonnées commence par `\repere[complexe]{-0.8:5}{-0.8:4}` : quadrillage léger, axes,

@@ -867,7 +867,7 @@ mouvement. La légende sous la figure donne le raisonnement et le calcul.
 
 | On écrit | On obtient |
 |---|---|
-| `\repere[complexe]{-1:5}{-1:4}` | repère gradué ; sans `complexe`, axes $x$ et $y$ ; options `pas=2`, `sans grille`, `sans valeurs` ; `fine` ajoute une ligne pâle à mi-chemin, `valeurs x={-2,2}` et `valeurs y={1,3}` choisissent les nombres écrits |
+| `\repere[complexe]{-1:5}{-1:4}` | repère gradué ; sans `complexe`, axes $x$ et $y$ ; options `pas=2`, `sans grille`, `sans valeurs` ; `fine` ajoute une ligne pâle à mi-chemin, `valeurs x={-2,2}` et `valeurs y={1,3}` choisissent les nombres écrits ; `classique` donne le repère d'un manuel (axes noirs, $x$ et $y$ au bout des flèches), à accompagner de `\usetikzlibrary{classique}` ; `O=above left` déplace le « O » |
 | `\droitegraduee[nom=$x$]{-4:4} \intervalle[blue]{[-2;3[}` | droite graduée et intervalle |
 | `\arbre{$A$:$0{,}3$ {…},$\bar A$:$0{,}7$}` | arbre de probabilités |
 | `\venn[region=inter]{$A$}{$B$}` | diagramme d'ensembles |

@@ -600,13 +600,14 @@ impl<'a> Figs<'a> {
     fn new(page: &'a ExpressPage<'a>) -> Self {
         Figs { page, figures: Cell::new(0), indices: Cell::new(0) }
     }
-    /// Légende numérotée : « Figure 3 : … ».
-    fn legende(&self, tag: &str, texte: &str) -> String {
-        if texte.trim().is_empty() {
+    /// « Figure 3 » : une figure nommée dans la fiche est numérotée. Son nom sert au Studio (catalogue, recherche) ;
+    /// l'élève lit le numéro seul, la phrase de la figure et le texte disent le reste.
+    fn legende(&self, tag: &str, nom: &str) -> String {
+        if nom.trim().is_empty() {
             return String::new();
         }
         self.figures.set(self.figures.get() + 1);
-        format!(r#"<{tag} class="legende"><b>Figure {}<span class="dp">&#8239;:</span></b> <em>{}</em></{tag}>"#, self.figures.get(), mk(&inversion_liee(texte), &Ctx::plain()))
+        format!(r#"<{tag} class="legende"><b>Figure {}</b></{tag}>"#, self.figures.get())
     }
     fn chapter_dir(&self) -> String {
         format!("data/{}/{}", self.page.class_id, self.page.chapter_id)

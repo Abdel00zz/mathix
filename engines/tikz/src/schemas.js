@@ -56,8 +56,10 @@ const S = {
   /* Repère gradué : quadrillage léger, axes, unités. `complexe` nomme les axes Re et Im.
      Sans `pas` (ni {début:fin:pas}), chaque axe choisit le sien : 1 tant que les nombres ont la place, sinon 2, 5, 10, 20…
      `fine` : la grille des figures racontées, avec une ligne pâle à mi-chemin des unités (`fine=5` en met quatre).
-     `valeurs x={1,2}` : seuls ces nombres s'écrivent ; les graduations restent toutes. */
-  repere: { o: ['complexe', 'x', 'y', 'pas', 'pas x', 'pas y', 'sans grille', 'sans valeurs', 'valeurs au bord', 'valeurs x', 'valeurs y', 'fine'], f(s) {
+     `valeurs x={1,2}` : seuls ces nombres s'écrivent ; les graduations restent toutes.
+     `classique` : le repère d'un manuel. Axes noirs, filets très fins, x et y au bout des flèches, hors du dessin.
+     `O=above left` : la place du « O », quand une courbe passe par son coin habituel. */
+  repere: { o: ['complexe', 'x', 'y', 'pas', 'pas x', 'pas y', 'sans grille', 'sans valeurs', 'valeurs au bord', 'valeurs x', 'valeurs y', 'fine', 'classique', 'O'], f(s) {
     const [a, b, qx] = s.bornes(s.arg(0), Infinity), [c, d, qy] = s.bornes(s.arg(1), Infinity), C = 'complexe' in s.O, V = !('sans valeurs' in s.O);
     // 1 pt de texte, compté dans l'unité de chaque axe : les deux peuvent avoir leur propre échelle.
     const { x: vx, y: vy, m } = s.e, long = ([p, q]) => Math.hypot(m[0] * p + m[2] * q, m[1] * p + m[3] * q) || 1, zx = s.u / long(vx), zy = s.u / long(vy);
@@ -66,6 +68,7 @@ const S = {
     const px = libre[0] ?? pasAxe(a, b, s.it.explore, (p, l) => (V ? 4.6 * largeurNombres(a, b, p) + (l ? 16 : 7) : 9) * zx), py = libre[1] ?? pasAxe(c, d, s.it.explore, (p, l) => (V ? (l ? 21 : 12.5) : 9) * zy);
     const L = (u, v, q, p) => { const R = []; for (let i = Math.ceil(u / p - 1e-9); i * p <= v - q + p * 1e-9; i++) if (i) R.push(rond(i * p)); return R; };
     const X = L(a, b, 14 * zx, px), Y = L(c, d, 14 * zy, py), nx = s.txt('x', C ? '$\\mathrm{Re}$' : '$x$'), ny = s.txt('y', C ? '$\\mathrm{Im}$' : '$y$'), un = k => `\\scriptsize $${nombreAxe(k)}$`, R = [], P = (x, y) => `(${rond(x)},${rond(y)})`;
+    const K = 'classique' in s.O, axe = K ? 'black!88,line width=.6pt' : 'darkgray!88,semithick', encre = K ? 'black!78' : 'gray', fb = K ? b - 9 * zx : b, fd = K ? d - 9 * zy : d; // la grille s'arrête avant la pointe des flèches
     const F = 'fine' in s.O, sous = F ? Math.round(s.opt('fine', 2)) || 2 : 1, G = [], choisis = (cle, T) => (cle in s.O ? T.filter(t => coupe(s.txt(cle), ',').some(z => z.trim() && Math.abs(s.num(z) - t) < 1e-9)) : T), bord = V && 'valeurs au bord' in s.O,
       // Le premier nombre négatif s'efface s'il tombe sur le « O » : déplacé, il ne dirait plus la bonne valeur.
       loinDeO = (p, z) => t => bord || +t > 0 || Math.abs(+t + p) > p * 1e-6 || p > 17 * z, VX = V ? choisis('valeurs x', X).filter(loinDeO(px, zx)) : []; let VY = V ? choisis('valeurs y', Y).filter(loinDeO(py, zy)) : [];
@@ -78,19 +81,19 @@ const S = {
     const filet = (u, v, t, z, T, o) => (!t || bord || u >= o || v < o ? [T(u, v)] : [...(u < o - t[1] - 3 * z ? [T(u, o - t[1])] : []), ...(v > o - t[0] ? [T(o - t[0], v)] : [])]);
     if (F && !(sous >= 1 && sous <= 10)) throw new ErreurTikz('\\repere : « fine » va de 1 à 10');
     // Les lignes pâles vont d'un bord à l'autre ; celles des unités passent dessus.
-    if (F) for (const [u, v, p, T] of [[a, b, px, t => `${P(t, c)} -- ${P(t, d)}`], [c, d, py, t => `${P(a, t)} -- ${P(b, t)}`]]) for (let i = Math.ceil(u / p * sous - 1e-9); i * p / sous <= v + p * 1e-9; i++) if (i % sous) G.push(T(i * p / sous));
+    if (F) for (const [u, v, p, T] of [[a, b, px, t => `${P(t, c)} -- ${P(t, fd)}`], [c, d, py, t => `${P(a, t)} -- ${P(fb, t)}`]]) for (let i = Math.ceil(u / p * sous - 1e-9); i * p / sous <= v + p * 1e-9; i++) if (i % sous) G.push(T(i * p / sous));
     if (G.length && !('sans grille' in s.O)) R.push(`\\draw[lightgray!90,very thin] ${G.join(' ')};`);
-    if (!('sans grille' in s.O)) R.push(`\\draw[${F ? 'lightgray!86!gray' : 'lightgray!84'},thin] ${[...X.flatMap(x => filet(c, d, VX.includes(x) && haut, zy, (u, v) => `${P(x, u)} -- ${P(x, v)}`, oy)), ...Y.flatMap(y => filet(a, b, VY.includes(y) && large(y), zx, (u, v) => `${P(u, y)} -- ${P(v, y)}`, ox))].join(' ')};`);
+    if (!('sans grille' in s.O)) R.push(`\\draw[${K ? 'black!13,line width=.35pt' : `${F ? 'lightgray!86!gray' : 'lightgray!84'},thin`}] ${[...X.flatMap(x => filet(c, fd, VX.includes(x) && haut, zy, (u, v) => `${P(x, u)} -- ${P(x, v)}`, oy)), ...Y.flatMap(y => filet(a, fb, VY.includes(y) && large(y), zx, (u, v) => `${P(u, y)} -- ${P(v, y)}`, ox))].join(' ')};`);
     // Une graduation posée sur le bout de l'axe ferait un « T » : l'axe la dépasse un peu.
     const debut = (u, T, z) => (T.some(t => Math.abs(t - u) < 4 * z) ? u - 6 * z : u);
-    if (axeX) R.push(`\\draw[->,darkgray!88,semithick${s.plus}] ${P(debut(a, X, zx), 0)} -- ${P(b, 0)};`);
-    if (axeY) R.push(`\\draw[->,darkgray!88,semithick${s.plus}] ${P(0, debut(c, Y, zy))} -- ${P(0, d)};`);
+    if (axeX) R.push(`\\draw[->,${axe}${s.plus}] ${P(debut(a, X, zx), 0)} -- ${P(b, 0)};`);
+    if (axeY) R.push(`\\draw[->,${axe}${s.plus}] ${P(0, debut(c, Y, zy))} -- ${P(0, d)};`);
     // Entre deux nombres éloignés, de petits traits redonnent l'unité.
     const fins = (u, v, p, z) => { const n = !F && libre[0] === null && p !== 1 ? divise(p) : 0, T = []; if (n && p / n > 4 * z) for (let i = Math.ceil((u + 2 * z) / p * n); i * p / n <= v - 14 * z; i++) if (i % n) T.push(i * p / n); return T; };
     const petits = [...(axeX ? fins(a, b, px, zx) : []).map(x => `${P(x, zy)} -- ${P(x, -zy)}`), ...(axeY ? fins(c, d, py, zy) : []).map(y => `${P(zx, y)} -- ${P(-zx, y)}`)];
     if (petits.length) R.push(`\\draw[gray!70,very thin] ${petits.join(' ')};`);
     const TX = axeX ? X : [], TY = axeY ? Y : [];
-    if (TX.length + TY.length) R.push(`\\draw[gray] ${[...TX.map(x => `${P(x, 1.6 * zy)} -- ${P(x, -1.6 * zy)}`), ...TY.map(y => `${P(1.6 * zx, y)} -- ${P(-1.6 * zx, y)}`)].join(' ')};`);
+    if (TX.length + TY.length) R.push(`\\draw[${K ? 'black!88,line width=.5pt' : 'gray'}] ${[...TX.map(x => `${P(x, 1.6 * zy)} -- ${P(x, -1.6 * zy)}`), ...TY.map(y => `${P(1.6 * zx, y)} -- ${P(-1.6 * zx, y)}`)].join(' ')};`);
     // Les lignes du programme généré se décalent quand un zoom révèle
     // une graduation. Identifier chaque nombre par sa valeur et son axe.
     // Dans un graphique animé, les courbes peuvent balayer les deux axes.
@@ -98,9 +101,10 @@ const S = {
     const bas = rond(oy), gauche = rond(ox), origine = bord || (axeX && axeY && !oy && !ox);
     s.reperes = [...VX.map(x => 'x:'+x), ...VY.map(y => 'y:'+y)];
     s.reperes.push(...(origine ? ['O'] : []), ...(axeX ? ['x'] : []), ...(axeY ? ['y'] : []));
-    R.push(...VX.map(x => `\\node[gray,below=2pt] at (${x},${bas}) {${un(x)}};`), ...VY.map(y => `\\node[gray,left=2pt] at (${gauche},${y}) {${un(y)}};`));
+    R.push(...VX.map(x => `\\node[${encre},below=2pt] at (${x},${bas}) {${un(x)}};`), ...VY.map(y => `\\node[${encre},left=2pt] at (${gauche},${y}) {${un(y)}};`));
     if (origine) R.push(bord ? `\\node[gray,below=2pt] at (0,${bas}) {\\scriptsize $0$};`
-      : `\\node[darkgray,below left=1pt] at (0,0) {\\small $O$};`);
+      : `\\node[${K ? 'black!88' : 'darkgray'},${s.txt('O', 'below left')}=1pt] at (0,0) {\\small $O$};`);
+    if (K) { if (axeX && nx) R.push(`\\node[black!88,right=1pt] at ${P(b, 0)} {\\small ${nx}};`); if (axeY && ny) R.push(`\\node[black!88,above=1pt] at ${P(0, d)} {\\small ${ny}};`); return R.join('\n'); }
     if (axeX) R.push(`\\node[darkgray,above left=2pt,yshift=${F ? -1.5 : -4}pt] at ${P(b, 0)} {\\small ${nx}};`);
     if (axeY) R.push(`\\node[darkgray,below right=2pt] at ${P(0, d)} {\\small ${ny}};`);
     return R.join('\n');

@@ -90,7 +90,7 @@ test('dans le cours d’une fiche, chaque figure est racontée et porte une ques
   assert.deepEqual(fautes, []);
 });
 
-test('Continuité : la même grille graduée partout, aucun mot dans le dessin, jamais le mot « étape »', () => {
+test('Continuité : le même style classique partout, aucun mot dans le dessin, jamais le mot « étape »', () => {
   const c = '2eme-bac-sc-ex/continuite';
   const siens = docs.filter(({ f }) => nom(f).startsWith(c + path.sep)).flatMap(({ f, d, figs }) => figs.map(({ f: g }) => ({ f, g, fiche: d.format === 'express' })));
   const id = (g) => g.ref || path.basename(g.src, '.tikz');
@@ -99,8 +99,9 @@ test('Continuité : la même grille graduée partout, aucun mot dans le dessin, 
   const mal = (raison, garde) => assert.deepEqual(lecon.filter(garde).map(({ g }) => id(g)), [], raison);
   mal('deux à quatre moments et un bilan', ({ g, C }) => !(g.recit && C.etape.length >= 3 && C.etape.length <= 5 && C.etape.at(-1).bilan));
   mal('la figure dit sa largeur, et la fiche annonce la même', ({ g, C }) => !(C.largeur >= 400 && C.largeur <= 600 && C.largeur === g.width));
-  // La dichotomie place ses barres sous un seul axe : elle dessine elle-même sa grille.
-  mal('la grille fine et graduée', ({ g, s }) => id(g) !== 'moities' && !/\\repere\[fine/.test(s));
+  mal('la bibliothèque classique : mêmes traits, mêmes flèches, mêmes couleurs', ({ s }) => !/\\usetikzlibrary\{classique\}/.test(s));
+  // La dichotomie place ses intervalles sous un seul axe : elle dessine elle-même sa grille.
+  mal('le repère classique', ({ g, s }) => id(g) !== 'moities' && !/\\repere\[classique/.test(s));
   // Les proportions annoncées pendant l'attente sont celles du dessin : la page ne saute pas quand il arrive.
   mal('les proportions du dessin', ({ g, s }) => { const v = /%!\s*vue\s+(\S+):(\S+)\s+(\S+):(\S+)/.exec(s).slice(1).map(Number); return Math.abs(g.aspect - (v[1] - v[0]) / (v[3] - v[2])) > 0.002; });
   // L'expression de la fonction se lit dans la phrase : aucune équation n'est écrite sur le dessin.

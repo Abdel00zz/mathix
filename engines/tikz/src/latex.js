@@ -1,4 +1,5 @@
 /* Export LaTeX : le même code, avec les valeurs actuelles et les bibliothèques utiles. */
+import { CLASSIQUE, estClassique } from './classique.js';
 import { palette, NOMS_DVIPS } from './couleurs.js';
 import { groupe, programme } from './lecture.js';
 import { SCHEMAS } from './schemas.js';
@@ -83,6 +84,7 @@ export function versLatex(code, valeurs = {}, points = {}, o = {}) {
   c = c.split(/(\$(?!\()(?:\\.|[^$\\])*\$)/).map((s, i) => (i % 2 ? s : s.replace(/(^|[^(])\\([A-Za-z]+)\s*\^/g, (_, a, n) => (/^(?:pi|theta|circ)$/.test(n) ? `${a}\\${n}^` : `${a}(\\${n})^`)))).join('');
   c = c.replace(/\\num(?=\s*[[{])/g, '\\pgfmathprintnumber'); /* \num : raccourci du moteur */
   c = c.replace(/\\pgfmathprintnumber\s*(\[[^\]]*\])?\s*\{([^{}]*)\}/g, (m, o, x) => (/^\s*(?:\\[A-Za-z]+|-?[\d.]+)\s*$/.test(x) ? m : `\\pgfmathparse{${x}}\\pgfmathprintnumber${o || ''}{\\pgfmathresult}`));
+  c = c.replace(/\\usetikzlibrary\s*\{([^{}]*)\}/g, (m, n) => (estClassique(n) ? `\\tikzset{${CLASSIQUE}}` : m)); // LaTeX ne connaît pas notre bibliothèque : ses styles s'écrivent en entier
   const env = /\\begin\{tikzpicture\}/.test(c), tab = /\\tkzTab/.test(c), fct = TKZ_FCT.test(c), euc = /\\tkz(?!Tab)/.test(c), axe = REPERES.test(c), nuCd = c.trim().replace(/^\\\[\s*|\s*\\\]$|^\$|\$$/g, ''), xy = /\\xymatrix/.test(c), seul = /^\\begin\{tikzcd\}[\s\S]*\\end\{tikzcd\}$/.test(nuCd) || /^\\xymatrix[\s\S]*\}$/.test(nuCd);
   /* les options de \begin{tikzpicture}[…] sont gardées, crochets imbriqués compris */
   let opts = ''; const bt = /\\begin\{tikzpicture\}\s*/.exec(c);
