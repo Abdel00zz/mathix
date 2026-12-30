@@ -1,30 +1,23 @@
-%! vue -3.1:4.15 -2.75:4.4
+%! vue -3.35:4.45 -3:5.05
 %! etiquettes fixes
 % largeur 460
-%! description {Deux pistes s’arrêtent à l’abscisse 1. Celle de droite arrive au point plein, à la hauteur 2. Celle de gauche arrive au point vide, à la hauteur moins 2.}
-% etape {$g(x)=x+1$ si $x\gt1$ : la bille de droite arrive à la hauteur $2$.} : d=1.8,g=-3.4,v=0,w=0 | v=1 .6s | d=0 2.6s
-% etape {$g(x)=-(x+1)$ si $x\lt1$ : celle de gauche arrive à $-2$.} : w=1 .6s | g=-.2 3s
-% bilan {\bleu{$g(1)=2$ : $g$ est continue à droite en $1$, mais pas à gauche.}} : s=1 .8s
-\colorlet{nuit}{blue!50!black}
-\tikzset{>=latex,
-  sol/.style={preaction={fill,top color=black!16,bottom color=black!4},pattern=north east lines,pattern color=black!36,draw=none},
-  piste/.style={blue,line width=1.5pt,line cap=round},
-  bille/.style={draw=orange!55!black,line width=.6pt,top color=orange!30,bottom color=orange!92!black,shading angle=20},
-  mesure/.style={{Latex[length=5pt,width=4pt]}-{Latex[length=5pt,width=4pt]},line width=.55pt,nuit}}
-% Une bille de rayon .2 posée au point (#1,#2) d'une pente d'angle #3 ; un point clair montre qu'elle roule.
-\newcommand{\bille}[4]{\begin{scope}[shift={(#1,#2)},rotate=#3]
-  \draw[bille,opacity=#4] (0,.21) circle (.2);
-  \fill[white,opacity={.85*#4}] ({.11*cos(-287*#1)},{.21+.11*sin(-287*#1)}) circle (.035);
-\end{scope}}
-\repere[fine,valeurs x={-2,2,3},valeurs y={-2,1,2,3}]{-2.95:3.95}{-2.6:4.25}
-\draw[gray,densely dashed] (1,0) -- (1,2) -- (0,2) (1,0) -- (1,-2) -- (0,-2);
-\fill[sol] plot[domain=1:3,samples=4] (\x,{\x+1}) -- plot[domain=3:1,samples=4] ({\x+.24*sin(atan(1))},{\x+1-.24*cos(atan(1))}) -- cycle;
-\fill[sol] plot[domain=-2.8:1,samples=4] (\x,{-\x-1}) -- plot[domain=1:-2.8,samples=4] ({\x+.24*sin(atan(-1))},{-\x-1-.24*cos(atan(-1))}) -- cycle;
-\draw[piste] (1,2) -- (3,4) (-2.8,1.8) -- (1,-2);
-\bille{1+\d}{2+\d}{45}{\v}
-\bille{1+\g}{-2-\g}{-45}{\w}
-\fill[blue] (1,2) circle (2.9pt);
-\filldraw[draw=blue,fill=white,very thick] (1,-2) circle (2.6pt);
-\draw[mesure,opacity=\s] (1.55,-2) -- (1.55,2);
-\draw[nuit,line width=.4pt,opacity=\s] (1.1,-2) -- (1.7,-2) (1.1,2) -- (1.7,2);
-\node[gray,below right=1pt] at (1,0) {\scriptsize $1$};
+%! description {Deux demi-droites s’arrêtent à l’abscisse 1. Celle de droite arrive au point plein, à la hauteur 2. Celle de gauche arrive au point vide, à la hauteur moins 2.}
+% etape {$g(x)=x+1$ si $x\gt1$ : par la droite, $g(x)$ se rapproche de $2$.} : d=1.7,g=-3.2,v=1,w=0,s=0 | d=0 2.8s
+% etape {$g(x)=-(x+1)$ si $x\lt1$ : par la gauche, $g(x)$ se rapproche de $-2$.} : w=1 .4s | g=0 3.2s
+% bilan {\bleu{$g(1)=2$ : $g$ est continue à droite en $1$, mais pas à gauche.}} : s=1 .7s
+\usetikzlibrary{classique}
+\repere[classique,O=above left,valeurs x={-3,-2,2,3},valeurs y={-1,1,3}]{-3.15:3.95}{-2.8:4.35}
+\draw[appui] (1,-2) -- (1,2) -- (0,2) (1,-2) -- (0,-2);
+\draw[report,opacity={\v*(\d>.03)}] ({1+\d},0) -- ({1+\d},{2+\d}) -- (0,{2+\d});
+\draw[report,opacity={\w*(\g<-.03)}] ({1+\g},0) -- ({1+\g},{-2-\g}) -- (0,{-2-\g});
+\draw[courbe] (1,2) -- (3.2,4.2) (-2.9,1.9) -- (1,-2);
+\draw[cote,opacity=\s] (1.55,-2) -- (1.55,2);
+\draw[black!80,line width=.4pt,opacity=\s] (1.1,-2) -- (1.7,-2) (1.1,2) -- (1.7,2);
+\fill[mobile,opacity={\v*(\d>.03)}] (0,{2+\d}) circle (1.9pt) ({1+\d},0) circle (1.9pt);
+\fill[mobile,opacity={\w*(\g<-.03)}] (0,{-2-\g}) circle (1.9pt) ({1+\g},0) circle (1.9pt);
+\fill[mobile,opacity=\w] ({1+\g},{-2-\g}) circle (2.3pt);
+\filldraw[vide,draw=blue!82!black] (1,-2) circle (2.5pt);
+\fill[encre] (1,2) circle (2.4pt);
+\fill[mobile,opacity={\v*(\d>.03)}] ({1+\d},{2+\d}) circle (2.3pt);
+\node[black!78,below right=2pt] at (1,0) {\scriptsize $1$};
+\node[black!78,left=3pt] at (0,2) {\scriptsize $2$}; \node[black!78,left=3pt] at (0,-2) {\scriptsize $-2$};

@@ -1,32 +1,19 @@
-%! vue -2.6:4.75 -2.8:4.35
+%! vue -2.85:5.2 -2.95:5.1
 %! etiquettes fixes
 % largeur 480
-%! description {Une piste en creux s’arrête au point plein d’abscisse 2. À droite, une rampe monte et descend, puis se raccorde à ce point. La bille passe alors d’une piste à l’autre.}
-% etape {$f(x)=x^2-2$ si $x\le2$ : la piste s’arrête à la hauteur $f(2)$.} : h=3,q=0,u=2,v=1
-% etape {$f(x)=a-x$ si $x\gt2$ : la rampe part de la hauteur $a-2$.} : q=1 1.2s
-% etape {Quand $a$ change, la rampe monte ou descend.} : h=.8 1.8s | h=2.9 1.6s
-% bilan {\bleu{Même hauteur en $2$ : la bille passe, $f$ est continue.}} : h=2 1.6s | u=3.2 1.6s
-\colorlet{nuit}{blue!50!black}
-\tikzset{>=latex,
-  sol/.style={preaction={fill,top color=black!16,bottom color=black!4},pattern=north east lines,pattern color=black!36,draw=none},
-  piste/.style={blue,line width=1.5pt,line cap=round},
-  bille/.style={draw=orange!55!black,line width=.6pt,top color=orange!30,bottom color=orange!92!black,shading angle=20},
-  mesure/.style={{Latex[length=5pt,width=4pt]}-{Latex[length=5pt,width=4pt]},line width=.55pt,nuit}}
-% Une bille de rayon .2 posée au point (#1,#2) d'une pente d'angle #3 ; un point clair montre qu'elle roule.
-\newcommand{\bille}[4]{\begin{scope}[shift={(#1,#2)},rotate=#3]
-  \draw[bille,opacity=#4] (0,.21) circle (.2);
-  \fill[white,opacity={.85*#4}] ({.11*cos(-287*#1)},{.21+.11*sin(-287*#1)}) circle (.035);
-\end{scope}}
-\repere[fine,valeurs x={-2,1,2,3,4},valeurs y={-1,1,3}]{-2.35:4.55}{-2.6:4.2}
-\draw[gray,densely dashed] (0,2) -- (2,2) -- (2,0);
-\draw[orange,densely dashed,opacity={\q*(abs(\h-2)>.05)}] (0,\h) -- (2,\h);
-\fill[sol] plot[domain=-2.05:2,samples=60] (\x,{\x*\x-2}) -- plot[domain=2:-2.05,samples=60] ({\x+.24*sin(atan(2*\x))},{\x*\x-2-.24*cos(atan(2*\x))}) -- cycle;
-\fill[sol,opacity=\q] (2,\h) -- (3.9,{\h-1.9}) -- (3.73,{\h-2.07}) -- (1.83,{\h-.17}) -- cycle;
-\draw[piste] plot[domain=-2.05:2,samples=80] (\x,{\x*\x-2});
-\draw[piste,orange,opacity=\q] (2,\h) -- (3.9,{\h-1.9});
-\bille{\u}{4-\u}{\u>2.03 ? -45 : 0}{\v}
-\filldraw[draw=orange,fill=white,very thick,opacity={\q*(abs(\h-2)>.02)}] (2,\h) circle (2.6pt);
-\fill[blue] (2,2) circle (2.9pt);
-\node[blue,left=3pt] at (0,2) {$f(2)$};
-\pgfmathsetmacro{\n}{\q*borne((abs(\h-2)-.3)/.25,0,1)}
-\node[orange,right=3pt,fill=white,inner sep=1.5pt,opacity=\n] at (.12,{\h+.27}) {$a-2$};
+%! description {Une parabole s’arrête au point plein d’abscisse 2. À droite, une demi-droite rouge monte et descend, puis se raccorde à ce point.}
+% etape {$f(x)=x^2-2$ si $x\le2$ : la courbe s’arrête à la hauteur $f(2)$.} : h=3,q=0,u=-1.9,v=0
+% etape {$f(x)=a-x$ si $x\gt2$ : la droite part de la hauteur $a-2$.} : q=1 1.2s
+% etape {Quand $a$ change, la droite monte ou descend.} : h=.8 1.8s | h=2.9 1.6s
+% bilan {\bleu{Même hauteur en $2$ : les morceaux se raccordent, $f$ est continue.}} : h=2 1.6s | v=1 .3s | u=3.3 3.2s
+\usetikzlibrary{classique}
+\repere[classique,valeurs x={-2,1,2,3,4},valeurs y={-1,1,3}]{-2.6:4.65}{-2.7:4.4}
+\draw[appui] (0,2) -- (2,2) -- (2,0);
+\draw[report,opacity={\q*(abs(\h-2)>.04)}] (0,\h) -- (2,\h);
+\draw[courbe] plot[domain=-2.1:2,samples=80] (\x,{\x*\x-2});
+\draw[seconde,opacity=\q] (2,\h) -- (4.2,{\h-2.2});
+\filldraw[vide,draw=red!94!black,opacity={\q*(abs(\h-2)>.02)}] (2,\h) circle (2.4pt);
+\fill[encre] (2,2) circle (2.4pt);
+\fill[black,opacity=\v] (\u,{\u<2 ? \u*\u-2 : 4-\u}) circle (2.7pt);
+\node[encre,left=4pt] at (0,2) {$f(2)$};
+\node[mobile,right=4pt,opacity={\q*borne((abs(\h-2)-.3)/.25,0,1)}] at (0,{\h+.27}) {$a-2$};

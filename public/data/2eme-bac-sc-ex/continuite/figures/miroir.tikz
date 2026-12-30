@@ -1,35 +1,29 @@
-%! vue -1.7:6.1 -1.8:6
+%! vue -1.9:6.45 -1.9:6.45
 %! etiquettes fixes
 % largeur 500
-%! description {Dans un repère orthonormé, une droite hachurée joue le rôle d’un miroir. Le point M de coordonnées 4 et 3 a pour reflet le point M prime de coordonnées 3 et 4. La courbe de f a pour reflet celle de sa réciproque.}
-% etape {$f(4)=3$ : le point $M(4\,;3)$ est sur la courbe de $f$.} : m=4,v=0 | a=1 1.2s
+%! description {Dans un repère orthonormé, la première bissectrice. Le point M de coordonnées 4 et 3 a pour symétrique le point M prime de coordonnées 3 et 4. Quand M parcourt la courbe de f, M prime trace celle de sa réciproque.}
+% etape {$f(4)=3$ : le point $M(4\,;3)$ est sur la courbe de $f$.} : a=0,b=0,c=0,m=4,w=2 | a=1 1s
 % etape {$f^{-1}(3)=4$ : on échange les coordonnées, d’où $M'(3\,;4)$.} : b=1 1.4s
-% etape {Tous les points de la courbe traversent le miroir.} : c=1 .1s | v=1 2.8s
-% bilan {\bleu{Les courbes de $f$ et de $f^{-1}$ sont le reflet l’une de l’autre.}} : m=2.6 1.8s | m=4 1.8s
-\colorlet{nuit}{blue!50!black}
-\tikzset{>=latex,
-  sol/.style={preaction={fill,top color=black!16,bottom color=black!4},pattern=north east lines,pattern color=black!36,draw=none},
-  piste/.style={blue,line width=1.5pt,line cap=round},
-  bille/.style={draw=orange!55!black,line width=.6pt,top color=orange!30,bottom color=orange!92!black,shading angle=20},
-  mesure/.style={{Latex[length=5pt,width=4pt]}-{Latex[length=5pt,width=4pt]},line width=.55pt,nuit}}
+% etape {$M$ parcourt la courbe de $f$ : $M'$ trace celle de $f^{-1}$.} : m=2 1.2s | c=1 .1s | m=4.42,w=4.42 3.4s
+% bilan {\bleu{Les deux courbes sont symétriques l’une de l’autre.}} : m=4 1.2s
+\usetikzlibrary{classique}
 \tikzset{declare function={f(\x)=\x*\x-4*\x+3;}}
-\repere[fine,sans valeurs]{-1.5:5.9}{-1.6:5.85}
-\pgfmathsetmacro{\n}{f(\m)}
-\begin{scope}[rotate=45]
-\fill[sol] (-1.95,0) rectangle (-.8,-.17) (0,0) rectangle (7.7,-.17);
-\draw[nuit,line width=1.1pt] (-1.95,0) -- (-.8,0) (0,0) -- (7.7,0);
-\end{scope}
-\draw[gray,densely dashed,opacity=\a] (\m,0) -- (\m,\n) -- (0,\n);
-\draw[gray,densely dashed,opacity=\b] (0,\m) -- (\n,\m) -- (\n,0);
-\draw[mesure,opacity=\b] (\m,\n) -- (\n,\m);
-\draw[piste] plot[domain=2:4.42,samples=80] (\x,{f(\x)});
-\draw[piste,orange,opacity=\c] plot[domain=2:4.42,samples=80] ({\x+\v*(f(\x)-\x)},{f(\x)+\v*(\x-f(\x))});
-\fill[blue] (2,-1) circle (2.7pt); \fill[orange,opacity={borne(4*\v-3,0,1)}] (-1,2) circle (2.7pt);
-\fill[blue,opacity=\a] (\m,\n) circle (3.1pt); \fill[orange,opacity=\b] (\n,\m) circle (3.1pt);
-\pgfmathsetmacro{\t}{abs(\m-4)<.03}
-\node[below=2pt,blue,opacity={\a*\t}] at (4,0) {$4$}; \node[below right=2pt,blue,opacity={\a*\t}] at (0,3) {$3$};
-\node[above left=2pt,orange,opacity={\b*\t}] at (3,0) {$3$}; \node[left=2pt,orange,opacity={\b*\t}] at (0,4) {$4$};
-\node[blue,right=5pt,opacity=\a] at (\m,{\n-.05}) {$M$};
-\node[orange,above left=2pt,opacity=\b] at ({\n+.1},\m) {$M'$};
-\node[blue,right=4pt] at (2.55,-1.05) {$\mathcal C_f$};
-\node[orange,opacity={borne(4*\v-3,0,1)}] at (-.55,3.35) {$\mathcal C_{f^{-1}}$};
+\repere[classique,sans valeurs,O=below right]{-1.6:5.85}{-1.6:5.85}
+\pgfmathsetmacro{\n}{f(\m)} \pgfmathsetmacro{\t}{abs(\m-4)<.03} \pgfmathsetmacro{\i}{(\m+\n)/2}
+\pgfmathsetmacro{\o}{\b*borne((abs(\m-\n)-.7)/.2,0,1)} \pgfmathsetmacro{\j}{borne((abs(\m-\n)-.6)/.3,0,1)}
+\draw[black!80,line width=.7pt] (-1.45,-1.45) -- (5.65,5.65);
+\draw[appui,opacity=\a] (\m,0) -- (\m,\n) -- (0,\n);
+\draw[appui,opacity=\b] (0,\m) -- (\n,\m) -- (\n,0);
+\draw[black!80,line width=.6pt,opacity=\b] (\m,\n) -- (\n,\m);
+% Angle droit au milieu de [MM'], et deux moitiés égales.
+\draw[black!80,line width=.5pt,opacity=\o] ({\i+.14},{\i+.14}) -- ({\i},{\i+.28}) -- ({\i-.14},{\i+.14});
+\draw[courbe] plot[domain=2:4.42,samples=80] (\x,{f(\x)});
+\draw[seconde,opacity=\c] plot[domain=2:\w,samples=80] ({f(\x)},\x);
+\fill[encre] (2,-1) circle (2.3pt); \fill[mobile,opacity=\c] (-1,2) circle (2.3pt);
+\fill[encre,opacity=\a] (\m,\n) circle (2.6pt); \fill[mobile,opacity=\b] (\n,\m) circle (2.6pt);
+\node[encre,below=3pt,opacity={\a*\t}] at (4,0) {$4$}; \node[encre,below right=2pt,opacity={\a*\t}] at (0,3) {$3$};
+\node[mobile,below right=2pt,opacity={\b*\t}] at (3,0) {$3$}; \node[mobile,left=4pt,opacity={\b*\t}] at (0,4) {$4$};
+\node[encre,right=5pt,opacity={\a*\j}] at (\m,{\n-.05}) {$M$};
+\node[mobile,above=4pt,opacity={\b*\j}] at (\n,\m) {$M'$};
+\node[encre,right=4pt] at (2.5,-1.05) {$\mathcal C_f$};
+\node[mobile,opacity={\c*borne(\w-3.4,0,1)}] at (-1.05,2.75) {$\mathcal C_{f^{-1}}$};
