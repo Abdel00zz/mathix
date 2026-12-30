@@ -518,6 +518,19 @@ export const BLOCS = [
 %! tuile B = (1,1.8) {$4$}
 %! tuile C = (2.4,1.8) {$4x$}
 \node at (1,0) {$+$};`, 'dessin', 'Gestes de l’élève'],
+  ['Réponse à écrire', R`%! saisie K = (3,0) 3x.9 {forme développée} attend {x^2+6x+9}
+%! verifie {Vérifier} si \Kn
+%! mission {Forme développée} : \Kjuste && \Kreduit
+%! conseil {Il manque le double produit.} si K vaut {x^2+9}
+%! conseil {Utilisez $(a+b)^2=a^2+2ab+b^2$.}
+\node[left] at (1.4,0) {$(x+3)^2=$};`, 'dessin', 'Gestes de l’élève'],
+  ['Paires à relier', R`%! prise A = (0,1.2) 1.6x.9 {$\frac12$}
+%! prise B = (0,0) {$\frac34$}
+%! cible K = (4,1.2) 1.6x.9 {$0{,}75$}
+%! cible L = (4,0) {$0{,}5$}
+%! verifie {Vérifier} si \A*\B>0
+%! mission {Écritures décimales} : \A==2 && \B==1
+%! conseil {Un demi, c’est la moitié de $1$.}`, 'dessin', 'Gestes de l’élève'],
   ['Bouton Vérifier', R`%! touche m = 0 {réponse 7, réponse 8}
 %! verifie {Vérifier} si \m>0
 %! mission {C’est la bonne réponse.} : \m==2
@@ -615,7 +628,7 @@ export const AIDE = [
     [R`… sur courbe {sin(deg(\x))} dans 0:6`, 'Glisse sur une courbe.'],
     [R`% guide A : Déplacez $A$.`, 'Phrase montrée quand on vise le point.'],
     [R`% aimant A : \p \q si \n`, R`Le point saute en (\p,\q) quand \n est vrai.`]]],
-  ['Toucher, poser, vérifier', [
+  ['Toucher, poser, écrire, relier, vérifier', [
     [R`%! touche a = 0 {Voyant}`, R`Un objet à toucher : \a passe de 0 à 1, puis revient. « sur 3 » : trois états, de 0 à 2.`],
     [R`\fill[touche=a] (0,0) circle (.4);`, 'L’objet dessiné qui répond au doigt : un tracé, un nœud ou tout un scope.'],
     [R`%! touche p = 0 fois 8 {Part}`, R`Huit objets, numérotés de 0 à 7. \p[3] est l’état du quatrième, \pn compte les objets allumés.`],
@@ -624,6 +637,11 @@ export const AIDE = [
     [R`%! case K = (0,0) 1.2x.9 {nom}`, R`Une case vide. \K : la valeur de la tuile posée ; \Kn : son rang, 0 si la case est vide.`],
     [R`%! tuile A = (0,2) {$4x$} vaut 4`, R`Une tuile et sa place en réserve. \A : le rang de sa case, 0 en réserve.`],
     [R`\node[tuile=A,draw] at (A) {…};`, 'Votre propre dessin de la tuile, à la place du dessin prévu.'],
+    [R`%! saisie K = (2,0) 3x.9 {nom} attend {5x+4}`, R`Une réponse à écrire. \Kjuste : elle est égale à 5x+4 ; \Kn : elle est lisible ; \K : sa valeur.`],
+    [R`\Kreduit, \Kfactorise, \Kirreductible, \Kscientifique`, 'La forme de ce qui est écrit : 1 si elle convient, 0 sinon.'],
+    [R`%! conseil {…} si K vaut {5x-4}`, 'Une erreur prévue et son conseil.'],
+    [R`%! prise A = (0,0) 2x1 {médianes}`, R`Le départ d’un trait. \A : le rang de la cible reliée, 0 si aucune.`],
+    [R`%! cible K = (4,0) 2x1 {centre}`, 'L’arrivée d’un trait ; « nue » : sans cadre, autour de votre dessin.'],
     [R`%! verifie {Vérifier} si \pn>0`, 'Les objectifs se jugent au bouton. La condition dit quand la réponse est complète.'],
     [R`%! conseil {Comptez les parts.} si \pn>4`, 'Montré après une réponse fausse : le premier conseil dont la condition est vraie.']]],
   ['Lectures et textes', [

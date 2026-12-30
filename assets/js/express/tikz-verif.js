@@ -28,7 +28,7 @@ export function verifie(MT, code, { complet = false, max = Infinity, tolerant = 
     }
   };
 
-  const V = { t: 0 }, pts = {}, calc = {}, actif = new Set(), pris = new Set(); // pris : les objets que l'élève peut toucher
+  const V = { t: 0 }, pts = {}, calc = {}, actif = new Set(), pris = new Set(); let maison = null; // pris : les objets que l'élève peut toucher
   const lire = (n) => {
     if (n in V) return V[n];
     if (!calc[n]) return undefined;
@@ -88,7 +88,11 @@ export function verifie(MT, code, { complet = false, max = Infinity, tolerant = 
       V[c.n] = c.fois ? MT.tableau(c.v.length > 1 ? c.v.map(ev) : Array(c.fois).fill(ev(c.v[0]))) : ev(c.v[0]);
       if (c.fois) calc[`${c.n}n`] = () => V[c.n].split(/[{},]/).filter((x) => +x).length;
     }
-    for (const t of D.tuiles || []) { V[t.n] = 0; place(t.n, [ev(t.x), ev(t.y)]); }
+    if (MT.complete) MT.complete(code, D); // donne leur taille aux cases
+    const liens = D.relie ? MT.ancres(D) : null;
+    maison = (t, k) => (liens ? (k ? liens.arr[k - 1] : liens.dep[D.tuiles.indexOf(t)]) : k ? pts[D.cases[k - 1].n] : [ev(t.x), ev(t.y)]);
+    for (const t of D.tuiles || []) { V[t.n] = 0; place(t.n, maison(t, 0)); }
+    for (const z of D.saisies || []) { V[`${z.n}ecrit`] = ''; Object.assign(calc, MT.calculsDe(z, () => V[`${z.n}ecrit`])); }
     (D.cases || []).forEach((c, i) => {
       const j = () => D.tuiles.findIndex((t) => V[t.n] === i + 1);
       pts[c.n] = [ev(c.x), ev(c.y)];
@@ -103,7 +107,7 @@ export function verifie(MT, code, { complet = false, max = Infinity, tolerant = 
   for (const m of D.missions) ecrit(m.t, 'mission');
   for (const c of [...D.curseurs, ...D.bascules]) ecrit(c.nom || '', 'réglage');
   for (const c of D.choix) for (const n of c.noms) ecrit(n, 'réglage');
-  for (const c of [...(D.cases || []), ...(D.tuiles || [])]) ecrit(c.texte || '', 'tuile');
+  for (const c of [...(D.cases || []), ...(D.tuiles || []), ...(D.saisies || [])]) ecrit(c.texte || '', 'tuile');
   if (D.verifie) {
     ecrit(D.verifie.nom, 'bouton');
     for (const c of D.conseils) ecrit(c.t, 'conseil');
@@ -156,7 +160,16 @@ export function verifie(MT, code, { complet = false, max = Infinity, tolerant = 
     for (const x of L) { V[c.n] = x; essai(`${c.n} = ${x}`); }
     V[c.n] = r0;
   }
-  const poser = (t, k) => { V[t.n] = k; place(t.n, k ? pts[D.cases[k - 1].n] : [ev(t.x), ev(t.y)]); };
+  // Une réponse à écrire : la réponse attendue et chaque erreur prévue doivent se lire ; la première est jugée juste.
+  for (const z of D.saisies || []) {
+    const n = `${z.n}ecrit`;
+    for (const [i, s] of [z.attend, ...z.vaut].entries()) if (s) {
+      V[n] = s; essai(`${z.n} écrit « ${s} »`);
+      garde(`${z.n} écrit « ${s} »`, () => { if (MT.calculPret() || !MT.veutJuge(z)) { if (!lire(`${z.n}n`)) defaut('réponse', `saisie ${z.n} : « ${s} » ne se lit pas.`); else if (i && lire(`${z.n}juste`)) defaut('réponse', `saisie ${z.n} : l’erreur prévue « ${s} » est égale à la réponse attendue.`); } });
+    }
+    V[n] = '';
+  }
+  const poser = (t, k) => { V[t.n] = k; place(t.n, maison(t, k)); };
   for (const t of D.tuiles || []) for (let k = 1; k <= D.cases.length; k++) { poser(t, k); essai(`${t.n} dans la case ${k}`); poser(t, 0); }
   if (D.tuiles?.length) { D.tuiles.forEach((t, i) => poser(t, i < D.cases.length ? i + 1 : 0)); essai('toutes les cases remplies'); D.tuiles.forEach((t) => poser(t, 0)); }
   for (const p of D.points) {

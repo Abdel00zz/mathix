@@ -10,7 +10,7 @@ export const TYPES = {
 };
 /** Type d'une figure TikZ lue : `D`, ses directives ; `C`, ses commentaires d'étapes. */
 export function typeTikz(D, C) {
-  if (D.reglages.length || D.points.length || D.missions.length || D.touches?.length || D.tuiles?.length || D.rotation || D.explore) return 'dynamique';
+  if (D.reglages.length || D.points.length || D.missions.length || D.touches?.length || D.tuiles?.length || D.saisies?.length || D.rotation || D.explore) return 'dynamique';
   return C.etape.length || D.simulation ? 'animation' : 'figure';
 }
 /** Phrase d'une contradiction entre le type écrit et la figure, ou `null`. */

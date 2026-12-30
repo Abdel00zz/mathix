@@ -77,6 +77,10 @@ export class Figure {
   touche(n: string, i?: number): boolean;
   /** Pose la tuile n dans la case k (1 pour la première) ; 0 la rend à la réserve. */
   posee(n: string, k: number): boolean;
+  /** Tape un signe dans une réponse à écrire ; « efface » retire le dernier. Sans n : la case active. */
+  tape(k: string, n?: string): boolean;
+  /** Écrit toute la réponse n d'un coup : fig.ecris('K', '5/3'). */
+  ecris(n: string, s: string): boolean;
   /** Juge la réponse affichée d'une figure « %! verifie » ; null pour une autre figure. */
   verifie(): Verdict | null;
   /** Valeurs, ou suite de temps : « u=1, v=1 ~cascade | k=2 ~rebond 0.8s ». */

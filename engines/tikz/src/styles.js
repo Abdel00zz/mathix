@@ -131,7 +131,7 @@ export class Styles {
         return;
       }
       /* l'objet dessiné devient une zone à toucher ou une tuile à glisser (figure/objets.js) */
-      case 'touche': case 'tuile': {
+      case 'touche': case 'tuile': case 'cible': case 'saisie': {
         const q = coupe(x === true ? '' : String(x), ':'), nom = this.subst(nu(q[0]), env).trim().replace(/^\\/, '');
         if (!/^[A-Za-z]+$/.test(nom)) throw new ErreurTikz(`${k} attend un nom : « ${k}=a »`);
         s.prise = { genre: k, n: nom, i: q.length > 1 ? Math.round(this.num(nu(q[1]), env)) : null, ligne: this.ligne }; return;

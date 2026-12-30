@@ -2,13 +2,14 @@
    Le même texte est donc une figure LaTeX et une figure interactive. */
 import { ErreurTikz } from './expression.js';
 import { coupe, groupe, nu } from './lecture.js';
+import { condition } from './saisie.js';
 
 const affectations = s => coupe(s, ',').map(x => x.trim()).filter(Boolean).map(x => { const m = /^\\?([A-Za-z]+)\s*=(?!=)\s*([\s\S]+)$/.exec(x); if (!m) throw new ErreurTikz(`Affectation illisible : « ${x} »`); return [m[1], m[2].trim()]; });
 const accolades = s => { const i = s.indexOf('{'); if (i < 0) return [null, s]; const f = groupe(s, i); return [s.slice(i + 1, f).trim(), (s.slice(0, i) + ' ' + s.slice(f + 1)).trim()]; };
 const deuxPoints = s => { const i = coupe(s, ':'); if (i.length < 2) throw new ErreurTikz(`« : » attendu dans « ${s.trim()} »`); return [i[0].trim(), i.slice(1).join(':').trim()]; };
 
 export function directives(code) {
-  const D = { vue: null, ey: 1, explore: false, proportions: null, curseurs: [], bascules: [], choix: [], points: [], calculs: [], affiche: [], etat: [], derive: [], evenements: [], conserve: [], chaque: [], traces: [], boutons: [], missions: [], touches: [], cases: [], tuiles: [], verifie: null, conseils: [], fin: null, boucle: null, vitesse: 1, depart: false, pas: null, rotation: null, graine: 1, description: null, type: null, reglages: [], sansBarre: false };
+  const D = { vue: null, ey: 1, explore: false, proportions: null, curseurs: [], bascules: [], choix: [], points: [], calculs: [], affiche: [], etat: [], derive: [], evenements: [], conserve: [], chaque: [], traces: [], boutons: [], missions: [], touches: [], cases: [], tuiles: [], saisies: [], verifie: null, conseils: [], fin: null, boucle: null, vitesse: 1, depart: false, pas: null, rotation: null, graine: 1, description: null, type: null, reglages: [], sansBarre: false };
   const lis = brut => {
     const m = /^\s*%!\s*([A-Za-zéè]+)\s*(.*)$/.exec(brut);
     if (!m) return;
@@ -78,15 +79,23 @@ export function directives(code) {
         if (T.fois > 200 || (v.length > 1 && T.fois !== v.length)) throw new ErreurTikz(v.length > 1 ? `touche : ${v.length} valeurs écrites pour ${T.fois} objets.` : 'touche : 200 objets au plus.');
         D.touches.push(T); break;
       }
-      case 'case': case 'tuile': {
-        const [texte, r] = accolades(s), q = /^\\?([A-Za-z]+)\s*=?\s*(\([\s\S]*)$/.exec(r.trim()); if (!q) throw new ErreurTikz(`${mot} attend « ${mot === 'case' ? 'K = (0,0)' : 'A = (0,2) {$x$}'} »`);
+      /* « prise » et « cible » : la même règle, mais la prise reste en place et l'élève tire un trait jusqu'à la cible. */
+      case 'case': case 'tuile': case 'prise': case 'cible': {
+        const [texte, r] = accolades(s), q = /^\\?([A-Za-z]+)\s*=?\s*(\([\s\S]*)$/.exec(r.trim()); if (!q) throw new ErreurTikz(`${mot} attend « ${mot === 'case' || mot === 'cible' ? 'K = (0,0)' : 'A = (0,2) {$x$}'} »`);
         const f = groupe(q[2], 0), xy = coupe(q[2].slice(1, f), ',').map(nu), t = /(\d*\.?\d+)\s*x\s*(\d*\.?\d+)/.exec(q[2].slice(f + 1)), o = q[2].slice(f + 1).replace(t ? t[0] : '', ' ').trim(); if (xy.length !== 2) throw new ErreurTikz(`${mot} ${q[1]} : deux coordonnées sont attendues.`);
-        const z = { n: q[1], x: xy[0], y: xy[1], w: t ? +t[1] : null, h: t ? +t[2] : null, texte };
-        if (mot === 'case') { if (o && o !== 'nue') throw new ErreurTikz(`case ${q[1]} : « ${o} » n’est pas compris.`); D.cases.push({ ...z, nue: !!o }); } else {
-          const u = /^vaut\s+([\s\S]+)$/.exec(o); if (o && !u) throw new ErreurTikz(`tuile ${q[1]} : « ${o} » n’est pas compris.`); if (texte === null) throw new ErreurTikz(`tuile ${q[1]} : écrivez son texte entre accolades.`);
+        const z = { n: q[1], x: xy[0], y: xy[1], w: t ? +t[1] : null, h: t ? +t[2] : null, texte }, lien = mot === 'prise' || mot === 'cible';
+        if (lien) { if (![z.x, z.y].every(x => /^-?\d*\.?\d+$/.test(x))) throw new ErreurTikz(`${mot} ${q[1]} : sa place s’écrit avec deux nombres.`); z.lien = true; }
+        if (mot === 'case' || mot === 'cible') { if (o && o !== 'nue') throw new ErreurTikz(`${mot} ${q[1]} : « ${o} » n’est pas compris.`); D.cases.push({ ...z, nue: !!o }); } else {
+          const u = /^vaut\s+([\s\S]+)$/.exec(o); if (o && !u) throw new ErreurTikz(`${mot} ${q[1]} : « ${o} » n’est pas compris.`); if (texte === null) throw new ErreurTikz(`${mot} ${q[1]} : écrivez son texte entre accolades.`);
           D.tuiles.push({ ...z, vaut: u ? u[1] : String(D.tuiles.length + 1) });
         }
         break;
+      }
+      /* L'élève écrit sa réponse : « %! saisie K = (0,0) 2x.9 {nom} attend {x^2+5x+6} » */
+      case 'saisie': {
+        const a = /\battend\s*\{/.exec(s), f0 = a && groupe(s, a.index + a[0].length - 1), [texte, r] = accolades(a ? s.slice(0, a.index) + s.slice(f0 + 1) : s), q = /^\\?([A-Za-z]+)\s*=?\s*(\([\s\S]*)$/.exec(r.trim()); if (!q) throw new ErreurTikz('saisie attend « K = (0,0) {nom} attend {5/3} »');
+        const f = groupe(q[2], 0), xy = coupe(q[2].slice(1, f), ',').map(nu), t = /(\d*\.?\d+)\s*x\s*(\d*\.?\d+)/.exec(q[2].slice(f + 1)), o = q[2].slice(f + 1).replace(t ? t[0] : '', ' ').trim(); if (xy.length !== 2) throw new ErreurTikz(`saisie ${q[1]} : deux coordonnées sont attendues.`); if (o) throw new ErreurTikz(`saisie ${q[1]} : « ${o} » n’est pas compris.`);
+        D.saisies.push({ n: q[1], x: xy[0], y: xy[1], w: t ? +t[1] : null, h: t ? +t[2] : null, texte, attend: a ? s.slice(a.index + a[0].length, f0).trim() : null, vaut: [] }); break;
       }
       case 'verifie': { const [nom, r] = accolades(s), q = /^(?:si\s+([\s\S]+))?$/.exec(r.trim()); if (!q) throw new ErreurTikz('verifie attend « {Vérifier} si condition »'); D.verifie = { nom: nom || 'Vérifier', si: q[1] || null }; break; }
       case 'conseil': { const [t, r] = accolades(s), q = /\bsi\s+([\s\S]+)$/.exec(r); if (!t) throw new ErreurTikz('conseil attend « {texte} si condition »'); D.conseils.push({ t, si: q ? q[1] : null }); break; }
@@ -111,8 +120,10 @@ export function directives(code) {
   code.split('\n').forEach((l, i) => { if (/^\s*%!/.test(l)) try { lis(l); } catch (e) { if (e.name === 'ErreurTikz') e.ligne = i + 1; throw e; } });
   if (D.verifie && !D.missions.length) throw new ErreurTikz('verifie attend au moins une ligne « %! mission ».');
   if (D.conseils.length && !D.verifie) throw new ErreurTikz('conseil s’affiche après une vérification : ajoutez « %! verifie ».');
-  if (D.tuiles.length && !D.cases.length) throw new ErreurTikz('Des tuiles sans case : ajoutez « %! case K = (0,0) ».');
-  const pris = new Set(); for (const z of [...D.curseurs, ...D.bascules, ...D.choix, ...D.points, ...D.touches, ...D.cases, ...D.tuiles]) { if (pris.has(z.n) && [...D.touches, ...D.cases, ...D.tuiles].includes(z)) throw new ErreurTikz(`Le nom « ${z.n} » sert deux fois.`); pris.add(z.n); }
+  if (D.tuiles.length && !D.cases.length) throw new ErreurTikz(D.tuiles[0].lien ? 'Des prises sans cible : ajoutez « %! cible K = (3,0) {…} ».' : 'Des tuiles sans case : ajoutez « %! case K = (0,0) ».');
+  D.relie = D.tuiles.some(t => t.lien); if ([...D.tuiles, ...D.cases].some(z => !!z.lien !== D.relie)) throw new ErreurTikz('Une figure pose des tuiles dans des cases, ou relie des prises à des cibles : pas les deux.');
+  for (const c of [...D.missions.map(m => [m, 'c']), ...[...D.conseils, ...D.affiche, ...(D.verifie ? [D.verifie] : [])].map(c => [c, 'si'])]) c[0][c[1]] = condition(c[0][c[1]], D);
+  const pris = new Set(); for (const z of [...D.curseurs, ...D.bascules, ...D.choix, ...D.points, ...D.touches, ...D.cases, ...D.tuiles, ...D.saisies]) { if (pris.has(z.n) && [...D.touches, ...D.cases, ...D.tuiles, ...D.saisies].includes(z)) throw new ErreurTikz(`Le nom « ${z.n} » sert deux fois.`); pris.add(z.n); }
   if (D.explore && (!D.vue || D.rotation || D.camera)) throw new ErreurTikz('explore attend une vue « %! vue xmin:xmax ymin:ymax », sans rotation ni caméra.');
   D.proportions ??= imprime && D.couleurs === 'natives'; // et ses proportions, sauf s'il prend les couleurs de la page
   D.simulation = !!(D.etat.length || D.derive.length || D.chaque.length || D.boucle || D.fin || /\\t\b(?!ext)/.test(code.replace(/\\(?:def|foreach)\s*\\t\b[\s\S]*?;/g, '')) && (D.traces.length || D.depart));

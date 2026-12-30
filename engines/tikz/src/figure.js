@@ -4,6 +4,7 @@ import { observe } from './figure/observation.js';
 import { poseMains } from './figure/gestes.js';
 import { construis, majBarre, metsAJour } from './figure/commandes.js';
 import { auDessus, fixeRang, lieux, oublieObjets, poseObjets, posee, prepareObjets, touche } from './figure/objets.js';
+import { ecris, tape } from './figure/pave.js';
 import { rouvre, verifie } from './figure/verdict.js';
 import { echantillonne, ajoutePoint, dessineTraces } from './figure/traces.js';
 import { taille } from './figure/dimensions.js';
@@ -208,6 +209,10 @@ export class Figure {
   touche(n, i) { return touche(this, n, i); }
   /** Pose la tuile n dans la case k (1 pour la première) ; 0 la rend à la réserve. */
   posee(n, k) { return posee(this, n, k); }
+  /** Tape un signe dans une réponse à écrire : '5', '/', 'x', 'efface'… ; sans n, dans la case active. */
+  tape(k, n) { return tape(this, k, n); }
+  /** Écrit toute la réponse n d'un coup : fig.ecris('K', '5/3'). */
+  ecris(n, s) { return ecris(this, n, s); }
   /** Juge la réponse affichée d'une figure « %! verifie » : { juste, essais, missions }. */
   verifie() { return verifie(this); }
 

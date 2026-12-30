@@ -98,6 +98,7 @@ fn chaine(s: &str, r: &mut String) { r.push('"'); for c in s.chars() { match c {
 fn nombre(x: Option<f64>) -> String { match x { Some(x) if x.is_finite() => format!("{x:?}"), _ => "null".into() } }
 /// Le programme et ses réponses, en JSON.
 pub fn programme(p: &str) -> String {
+    if p.starts_with("juge\t") { return crate::reponse::programme(p); } // la réponse d'un élève
     let mut r = String::from("[");
     for (i, (nom, args, v)) in lignes(p).into_iter().enumerate() {
         if i > 0 { r.push(','); } r.push('{'); if let Some(n) = &nom { r.push_str("\"nom\":"); chaine(n, &mut r); r.push_str(",\"args\":["); for (i, a) in args.iter().enumerate() { if i > 0 { r.push(','); } chaine(a, &mut r); } r.push_str("],"); }

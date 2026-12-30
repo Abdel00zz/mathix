@@ -21,7 +21,10 @@ export function chargerCalcul(source) {
     .then(b => WebAssembly.instantiate(b, {})).then(({ instance }) => { brancherCalcul(instance.exports); return true; }).catch(e => { charge = null; throw e; }));
 }
 /** Un programme, une ligne par question → [{ nom, args, genre, exact, valeur, erreur, note, latex, texte, figure, liste, faute }] */
-export function calcule(programme) {
+export const calcule = programme => passe(programme);
+/** Juge une réponse écrite par l'élève : { lisible, valeur, juste, vaut, reduit, factorise, irreductible, scientifique, faute }. */
+export const juge = (reponse, attendu = '', erreurs = []) => passe(['juge', reponse, attendu, ...erreurs].map(s => s.replace(/[\t\n]/g, ' ')).join('\t'));
+function passe(programme) {
   if (!C) throw new ErreurTikz('Le calcul exact n’est pas chargé.');
   const o = new TextEncoder().encode(programme), p = C.alloc(o.length);
   new Uint8Array(C.memory.buffer, p, o.length).set(o);
@@ -66,7 +69,7 @@ export function deploie(code) {
   if (memo.has(code)) return memo.get(code);
   const Q = questions(code), p = programmeDe(Q), R = sceau(code, empreinte(p)) || calcule(p), L = lignesDe(sansSceau(code)), rep = new Map();
   // Un réglage de la figure reste un réglage ; toute autre lettre est l'inconnue d'une fonction.
-  const reglages = new Set(); for (const l of L) { const m = /^\s*%!\s*(?:curseur|bascule|choix|touche|case|tuile|etat|calcule|derive)\s+(.*)$/.exec(l); if (m) for (const x of m[1].replace(/\{[^{}]*\}/g, ' ').matchAll(/(?:^|,|\s)\\?([A-Za-z]+)\s*(?:=|$)/g)) reglages.add(x[1]); }
+  const reglages = new Set(); for (const l of L) { const m = /^\s*%!\s*(?:curseur|bascule|choix|touche|case|tuile|prise|cible|saisie|etat|calcule|derive)\s+(.*)$/.exec(l); if (m) for (const x of m[1].replace(/\{[^{}]*\}/g, ' ').matchAll(/(?:^|,|\s)\\?([A-Za-z]+)\s*(?:=|$)/g)) reglages.add(x[1]); }
   const vue = /^\s*%!\s*vue\s+(-?[\d.]+)\s*:\s*(-?[\d.]+)/m.exec(code), [a, b] = vue ? [+vue[1], +vue[2]] : [-20, 20];
   Q.forEach((q, k) => {
     const r = R[k]; if (!r || r.faute) throw Object.assign(new ErreurTikz(`Calcul : ${r?.faute || 'réponse absente'}`), { ligne: q.i + 1 });

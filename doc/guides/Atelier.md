@@ -110,7 +110,7 @@ Dans le Studio, ouvrez la fiche, puis l'atelier de la figure. Trois colonnes :
 Chaque vignette porte son type sous son titre. La liste **Tous les types** ne garde que les figures, les animations ou les figures
 dynamiques. L'Atelier trouve le type tout seul :
 
-- un curseur, un point à déplacer, un choix, un bouton, un objet à toucher ou une tuile : `dynamique` ;
+- un curseur, un point à déplacer, un choix, un bouton, un objet à toucher, une tuile, une réponse à écrire ou un trait à tirer : `dynamique` ;
 - des étapes ou un mouvement : `animation` ;
 - rien de tout cela : `figure`.
 
@@ -474,9 +474,9 @@ Les lignes `%!` commandent la figure. LaTeX les ignore : le code reste compilabl
 | `%! explore` | l'élève agrandit et déplace la vue ; à garder pour l'exploration libre, pas pour une fiche |
 | `%! type dynamique` | le type voulu : `figure`, `animation` ou `dynamique` |
 
-### Faire toucher, poser et vérifier
+### Faire toucher, poser, écrire, relier et vérifier
 
-Ces trois gestes font répondre l'élève dans le dessin. Ils ne vont ni dans une fiche express ni dans un quiz, où aucune
+Ces gestes font répondre l'élève dans le dessin. Ils ne vont ni dans une fiche express ni dans un quiz, où aucune
 figure ne se règle. Les blocs **Gestes de l'élève** de l'Atelier donnent un départ.
 
 L'élève touche des parts, puis demande la correction :
@@ -511,16 +511,46 @@ Il glisse des tuiles dans des cases :
 \node at (1.1,0) {$+$}; \node[right] at (3.1,0) {$=x(x+4)$};
 ```
 
+Il écrit sa réponse avec un petit clavier. Toute écriture égale à la réponse attendue est juste, et vous pouvez exiger une forme :
+
+```tikz
+%! vue -1.4:4.9 -.8:.8
+%! description {Une forme développée à écrire}
+%! saisie K = (3,0) 3x.95 {forme développée} attend {x^2+6x+9}
+%! verifie {Vérifier} si \Kn
+%! mission {Forme développée} : \Kjuste && \Kreduit
+%! conseil {Il manque le double produit : $2\times x\times3$.} si K vaut {x^2+9}
+%! conseil {La réponse est exacte. Développez-la et réduisez-la.} si \Kjuste
+%! conseil {Utilisez $(a+b)^2=a^2+2ab+b^2$.}
+\node[left] at (1.4,0) {$(x+3)^2=$};
+```
+
+Il relie deux objets, en tirant un trait ou en touchant l'un puis l'autre :
+
+```tikz
+%! vue -1:5.2 -.7:2
+%! description {Deux fractions à relier à leur écriture décimale}
+%! prise A = (0,1.3) 1.6x.9 {$\frac12$}
+%! prise B = (0,0) {$\frac34$}
+%! cible K = (4.2,1.3) 1.6x.9 {$0{,}75$}
+%! cible L = (4.2,0) {$0{,}5$}
+%! verifie {Vérifier} si \A*\B>0
+%! mission {Écritures décimales} : \A==2 && \B==1
+%! conseil {Un demi, c'est la moitié de $1$.}
+```
+
 | Ligne | Effet |
 |---|---|
 | `%! touche a = 0 {Voyant}` et `touche=a` sur l'objet | `\a` passe de 0 à 1 à chaque toucher |
 | `%! touche m = 0 {carte A, carte B}` et `touche={m:2}` | un seul choix : `\m` vaut 2 |
 | `%! case K = (0,0) 1.4x1 {nom}` | une case ; `\K` est la valeur de la tuile posée, `\Kn` son rang |
 | `%! tuile A = (0,2) {$4x$} vaut 4` | une tuile ; `\A` est le rang de sa case, 0 en réserve |
+| `%! saisie K = (3,0) 3x.9 {nom} attend {5x+4}` | une réponse à écrire ; `\Kjuste`, `\Kreduit`, `\Kfactorise`, `\Kirreductible` valent 0 ou 1 |
+| `%! prise A = (0,0) 2x1 {texte}` et `%! cible K = (4,0) 2x1 {texte}` | deux objets à relier ; `\A` est le rang de la cible |
 | `%! verifie {Vérifier} si \pn>0` | les objectifs se jugent au bouton, quand la réponse est complète |
 | `%! conseil {…} si \pn>4` | une aide après une réponse fausse |
 
-Comptez une question par figure, et des objets d'au moins un centimètre. Toutes les valeurs sont dans le
+Une ligne `si K vaut {x^2+9}` prévoit une erreur courante et lui répond. Comptez une question par figure, et des objets d'au moins un centimètre. Toutes les valeurs sont dans le
 [guide du moteur](../../engines/tikz/README.md#toucher-poser-vérifier).
 
 ### Faire calculer la figure

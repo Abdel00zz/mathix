@@ -43,6 +43,9 @@ bouge et ses tirets, rouges), `appui` (tirets gris), `plage` (intervalle épais)
 `\repere[classique]` trace les axes noirs, une grille très fine, et place $x$ et $y$ au bout des flèches, hors du dessin.
 `O=above left` déplace le « O » quand une courbe passe par son coin. À l'export LaTeX, ces styles s'écrivent en entier.
 
+**Nouveautés 3.15.0.** L'élève écrit sa réponse, jugée par le calcul exact, et relie des objets par un trait
+([mode d'emploi](#toucher-poser-vérifier)). Pendant un glissement, le texte sous la figure garde sa hauteur : le dessin ne saute plus.
+
 **Nouveautés 3.14.0.** L'élève touche un objet du dessin, pose des tuiles dans des cases, et demande la correction
 ([mode d'emploi](#toucher-poser-vérifier)).
 
@@ -189,6 +192,8 @@ clair ; pour les demander ailleurs, écrivez `%! couleurs natives`. `%! couleurs
 | `%! mission {texte} : abs(\d-2)<0.05` | objectif, validé quand la condition devient vraie |
 | `%! touche a = 0 {Voyant}` | [objet à toucher](#toucher-poser-vérifier) : `\a` passe de 0 à 1 |
 | `%! case K = (0,0) 1.2x.9 {nom}`, `%! tuile A = (0,2) {$4x$}` | [tuiles à poser](#toucher-poser-vérifier) dans des cases |
+| `%! saisie K = (0,0) 3x.9 {nom} attend {5x+4}` | [réponse à écrire](#toucher-poser-vérifier), jugée sans arrondi |
+| `%! prise A = (0,0) 2x1 {texte}`, `%! cible K = (4,0) 2x1 {texte}` | [objets à relier](#toucher-poser-vérifier) par un trait |
 | `%! verifie {Vérifier} si \pn>0` | [les objectifs se jugent au bouton](#toucher-poser-vérifier), pas au passage |
 | `%! conseil {texte} si \pn>4` | phrase montrée après une réponse fausse |
 | `%! etat x=0, v=3` | valeurs de départ d'une simulation |
@@ -240,6 +245,38 @@ invisible ; entre deux voisins, le plus proche du doigt répond. Au clavier : ta
 Une case n'a qu'une tuile : l'occupante prend la place laissée libre. Lâchée ailleurs, une tuile revient en réserve ;
 touchée sans glisser, elle va dans la première case libre. Au clavier, les flèches changent de case et Échap rend la tuile.
 `nue` après une case retire son cadre. `\node[tuile=A,…] at (A) {…};` remplace le dessin d'une tuile ; `(A)` et `(K)` sont des points.
+
+**Écrire.** `%! saisie` dessine une case. Un clavier s'ouvre sous la figure, avec les seules touches utiles : elles se
+déduisent de la réponse attendue et des erreurs prévues. Le clavier de l'ordinateur marche aussi.
+
+```tex
+%! saisie K = (3,0) 3x.9 {forme développée} attend {x^2+6x+9}
+%! verifie {Vérifier} si \Kn
+%! mission {Forme développée} : \Kjuste && \Kreduit
+%! conseil {Il manque le double produit.} si K vaut {x^2+9}
+```
+
+| Valeur | Sens |
+|---|---|
+| `\K`, `\Kn` | la valeur si c'est un nombre ; 1 dès que l'écriture est lisible |
+| `\Kjuste` | égale à `attend`, sous n'importe quelle écriture : `9+6x+x²` convient |
+| `\Kreduit`, `\Kfactorise` | développée et réduite ; produit dont aucun facteur ne se factorise encore |
+| `\Kirreductible`, `\Kscientifique` | fraction simplifiée ; $a\times10^n$ avec $1\le a<10$ |
+| `K vaut {x^2+9}` | dans une condition : la réponse est égale à cette erreur prévue |
+
+La forme se lit sur ce qui est écrit : `2x+3x` est juste pour `5x`, mais pas réduit. Une condition ne connaît pas la négation :
+écrivez `\Kreduit==0`. Un nombre simple se juge en JavaScript. Une formule charge `calcul.wasm`, qui compare sans arrondi
+([reponse.rs](../rust/calcul/src/reponse.rs)). Le contrôle de la figure signale une réponse attendue illisible.
+
+**Relier.** L'élève tire un trait d'une `prise` à une `cible`, ou touche l'une puis l'autre.
+
+| Déclaration | Valeurs |
+|---|---|
+| `%! prise A = (0,0) 2x1 {médianes}` | `\A` : le rang de la cible reliée, 0 si aucune |
+| `%! cible K = (4,0) 2x1 {centre}` | `\Kn` : le rang de la prise reliée ; `nue` : sans cadre, autour de votre dessin |
+
+Une cible reçoit un seul trait. La taille d'une prise ou d'une cible vaut pour les suivantes. Les prises ne se mélangent pas
+avec des tuiles dans une même figure.
 
 **Vérifier.** Avec `%! verifie`, les objectifs attendent le bouton. Il s'allume quand l'élève a changé quelque chose et
 que la condition est vraie. Le verdict s'efface à la première modification. Un seul conseil s'affiche : le premier qui convient.
@@ -590,7 +627,7 @@ Solides et schémas ne sont pas des commandes LaTeX : l'export les remplace par 
 | `suspend()`, `reprend()`, `arrete()` | arrête le mouvement à l'instant près, le reprend, l'abandonne |
 | `joue()`, `pause()`, `avance(0.05)`, `recommence()` | temps |
 | `remplace(code)` | change le code, garde curseurs et points de même nom |
-| `touche('p', 3)`, `posee('A', 2)` | fait le geste à la place de l'élève |
+| `touche('p', 3)`, `posee('A', 2)`, `ecris('K', '5/3')`, `tape('5', 'K')` | fait le geste à la place de l'élève |
 | `verifie()` | juge la réponse : `{ juste, essais, missions: [{ texte, ok }] }` |
 | `fige(true)` | bloque les manipulations, pour corriger un exercice |
 | `peint((ctx, { X, Y, V }) => …)` | dessin libre sur une toile |

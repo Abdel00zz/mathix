@@ -3,6 +3,7 @@ import { compile } from '../expression.js';
 import { Env } from '../etat.js';
 import { html } from '../texte.js';
 import { h, borne } from './outils.js';
+import { construisPave } from './pave.js';
 import { construisVerdict, metsAJourVerdict } from './verdict.js';
 
 /* ---------- commandes ---------- */
@@ -141,6 +142,7 @@ export function construis(figure) {
     return { ...m, f: compile(m.c), l, ok: false };
   });
   construisVerdict(figure);
+  construisPave(figure);
   /* poignées */
   figure.r.mains.innerHTML = '';
   if (figure.o.fixe) {

@@ -165,6 +165,7 @@ export function monterFigure(box, cible, code, { MT, tex = () => null, fait = ()
   const depart = () => {
     const v = {};
     for (const r of [...D().reglages, ...(D().touches || []), ...(D().tuiles || [])]) if (r.n) v[r.n] = fig.variables[r.n];
+    for (const z of D().saisies || []) v[`${z.n}ecrit`] = fig.variables[`${z.n}ecrit`];
     if (D().rotation) for (const n of [D().rotation.az, D().rotation.el]) if (n) v[n] = fig.variables[n];
     return { ...v, ...fig.points };
   };

@@ -47,6 +47,8 @@ export function poignee(figure, n, fixe = false) {
       /* pointeur déjà relâché */
     }
     g.classList.add('mt-tenu');
+    // Le texte sous la figure garde sa hauteur : une ligne de moins ne fait pas sauter le dessin sous le doigt.
+    figure.lignes.style.minHeight = `${figure.lignes.offsetHeight}px`;
     figure.arrete();
     e.preventDefault();
     g.focus({ preventScroll: true });

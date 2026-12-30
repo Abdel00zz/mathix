@@ -12,6 +12,7 @@ pub mod limite;
 pub mod nombre;
 pub mod numerique;
 pub mod poly;
+pub mod reponse;
 pub mod resous;
 
 #[cfg(all(target_arch = "wasm32", feature = "wasm-entry"))]
