@@ -1,0 +1,20 @@
+/* L'habit commun des pages autonomes (activités, leçons) : une police, trois couleurs, beaucoup d'air.
+   Tout est sous .act : rien ne déborde sur l'application. */
+@font-face{font-family:Jakarta;src:url(jakarta.woff2) format('woff2');font-weight:200 800;font-display:block}
+@font-face{font-family:Jakarta;src:url(jakarta-italique.woff2) format('woff2');font-weight:200 800;font-style:italic;font-display:block}
+/* La même police dans les formules, pour les chiffres et les lettres ; KaTeX garde les signes. */
+@font-face{font-family:JakartaMaths;src:url(jakarta.woff2) format('woff2');font-weight:200 800;font-display:block;size-adjust:95%;unicode-range:U+2C,U+30-39,U+41-5A,U+61-7A}
+@font-face{font-family:JakartaMaths;src:url(jakarta-italique.woff2) format('woff2');font-weight:200 800;font-style:italic;font-display:block;size-adjust:95%;unicode-range:U+41-5A,U+61-7A}
+.act{--encre:#17194a;--doux:#5d6192;--bleu:#4338f5;--violet:#8b3dff;--orange:#ff7a1a;--rouge:#d9244f;--voile:#f1f0ff;--trait:#e2e1f8;--papier:#fff;
+  --mt-police:JakartaMaths,Jakarta,KaTeX_Main,sans-serif;--mt-encre:#17194a;--mt-papier:#fff;--mt-blue:#4338f5;--mt-red:#d9244f;--mt-orange:#ff7a1a;--mt-violet:#8b3dff;--mt-cyan:#0089b8;--mt-magenta:#d02c9c;--mt-gray:#6d7199;--mt-darkgray:#3b3e72;
+  margin:0;min-height:100dvh;color:var(--encre);font:500 1.0625rem/1.6 Jakarta,system-ui,sans-serif;font-feature-settings:"calt" 0;word-spacing:.05em;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(60rem 34rem at 88% -12rem,#dcd4ff,transparent 70%),radial-gradient(46rem 30rem at -8% 4rem,#d6e4ff,transparent 70%),#f7f7ff}
+.act *,.act ::before,.act ::after{box-sizing:border-box}.act [hidden]{display:none!important}
+.act h1,.act h2,.act h3,.act p{margin:0}
+.act .katex{font-family:JakartaMaths,KaTeX_Main;font-weight:500;font-feature-settings:"calt" 0,"liga" 0;word-spacing:0;font-size:1.02em}
+.act .katex .mathnormal,.act .katex .mathit{font-family:JakartaMaths,KaTeX_Math}.act .katex .amsrm{font-family:KaTeX_AMS}
+.act button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.act h2:focus{outline:none}.act :focus-visible{outline:3px solid color-mix(in srgb,var(--violet) 60%,transparent);outline-offset:3px}
+.act .mt-main:focus-visible{outline:none} /* le moteur cerne déjà le halo du point tenu */
+/* KaTeX empile des boîtes invisibles bien plus hautes que la formule : elles ne doivent pas prendre le doigt à la ligne voisine. */
+.katex *{pointer-events:none}

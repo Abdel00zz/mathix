@@ -59,6 +59,13 @@ Elles sont dans [public/activites/2eme-annee-college](../public/activites/2eme-a
 chapitre. L'application ne les montre pas encore. `node scripts/activites-page.mjs` en fait une page autonome dans `dist/`, avec
 son habit ([style.css](../scripts/activites/style.css)). Contrôle : `node --test tests/activites_2ac.test.mjs`.
 
+**Leçons interactives.** Une leçon se lit et se joue de haut en bas : du texte à trous, et des figures `dynamique` que le texte
+commande. Elles sont dans [public/lecons](../public/lecons/) : `lecon.json` (titre, couleurs, chapitres), `art.tikz` (le dessin du
+sommaire) et un fichier Markdown par chapitre. L'application ne les montre pas encore, et elles ne remplacent aucune fiche.
+`node scripts/lecons-page.mjs [cercle]` en fait une page autonome dans `dist/`. [lis.mjs](../scripts/lecons/lis.mjs) lit le format,
+[page.mjs](../scripts/lecons/page.mjs) l'anime. Les activités et les leçons partagent [scripts/pages](../scripts/pages/).
+Contrôle : `node --test tests/lecons.test.mjs` ; `LECON=cercle` devant la commande n'en contrôle qu'une.
+
 **Scènes mixtes en 3.8.0.** Le bouton « Essayer TikZ + Manim » de l’Atelier charge
 [`scene_mixte.wasm`](../engines/rust/scene_mixte/src/lib.rs) quand l’auteur ouvre l’exemple.
 Le cœur Rust résout la liaison du point, le temps et les gestes. Le [lecteur](../engines/tikz/src/mixte/lecteur.js)
