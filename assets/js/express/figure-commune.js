@@ -90,7 +90,7 @@ export function tempsDeLire(t) {
 }
 
 /**
- * Le récit sous le dessin : une phrase à la fois, un trait par étape, un bouton lecture/pause.
+ * Le récit d'une figure : sous le dessin, une phrase à la fois et un trait par étape ; en haut à droite, lecture/pause.
  * `phrases` : une fonction par étape, qui écrit la phrase dans l'élément reçu ; la dernière est le bilan si `bilan`.
  */
 export function monterRecit(stage, phrases, { bilan = () => false, surEtape } = {}) {
@@ -125,10 +125,9 @@ export function monterRecit(stage, phrases, { bilan = () => false, surEtape } = 
   let largeurs = null;
   return {
     bouton,
-    /** Pose le récit sous le dessin. Le bouton et les étapes restent hors du dessin, même sur les petits écrans. */
+    /** Pose le récit. Le bouton tient dans la marge au-dessus du dessin, les étapes dessous : rien ne le recouvre. */
     poser() {
-      pts.prepend(bouton);
-      stage.after(...(T.length ? [pas] : []), pts);
+      stage.after(bouton, ...(T.length ? [pas] : []), pts);
       tenir();
       largeurs = new ResizeObserver(tenir);
       largeurs.observe(pas);
@@ -141,6 +140,6 @@ export function monterRecit(stage, phrases, { bilan = () => false, surEtape } = 
         if (i === ici) Q[i].setAttribute('aria-current', 'step'); else Q[i].removeAttribute('aria-current');
       });
     },
-    detruis() { largeurs?.disconnect(); pas.remove(); pts.remove(); },
+    detruis() { largeurs?.disconnect(); bouton.remove(); pas.remove(); pts.remove(); },
   };
 }

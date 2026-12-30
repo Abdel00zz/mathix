@@ -118,3 +118,19 @@ test('Continuité : le même style classique partout, aucun mot dans le dessin, 
   const servies = new Set([...siens.map(({ g }) => id(g)), ...PUBLIEE]);
   assert.deepEqual(fs.readdirSync(path.join(DATA, c, 'figures')).filter((x) => !servies.has(path.parse(x).name)), []);
 });
+
+test('Dérivation : le même style classique que Continuité, sans mot ni équation dans le dessin', () => {
+  const c = '2eme-bac-sc-ex/derivation-etude-fonctions';
+  const lecon = docs.filter(({ f, d }) => nom(f).startsWith(c + path.sep) && d.format === 'express').flatMap(({ f, figs }) => figs.map(({ f: g }) => ({ g, s: code(f, g), C: commentaires(code(f, g)) }))).filter(({ g }) => g.recit);
+  assert.equal(lecon.length, 17, 'les animations de la leçon ont été trouvées');
+  const mal = (raison, garde) => assert.deepEqual(lecon.filter(garde).map(({ g }) => g.ref), [], raison);
+  mal('deux à cinq moments et un bilan', ({ C }) => !(C.etape.length >= 3 && C.etape.length <= 5 && C.etape.at(-1).bilan));
+  mal('la figure dit sa largeur, et la fiche annonce la même', ({ g, C }) => !(C.largeur >= 400 && C.largeur <= 600 && C.largeur === g.width));
+  mal('la bibliothèque classique', ({ s }) => !/\\usetikzlibrary\{classique\}/.test(s));
+  // « recul » change d'échelle à chaque instant : une grille fixe y serait fausse.
+  mal('le repère classique', ({ g, s }) => g.ref !== 'recul' && !/\\repere\[classique/.test(s));
+  mal('les proportions du dessin', ({ g, s }) => { const v = /%!\s*vue\s+(\S+):(\S+)\s+(\S+):(\S+)/.exec(s).slice(1).map(Number); return Math.abs(g.aspect - (v[1] - v[0]) / (v[3] - v[2])) > 0.002; });
+  mal('une équation sur le dessin', ({ s }) => /\{\$[^$}]*(?:y|f\(x\)|g\(x\))\s*=[^$]*\$\}/.test(s.replace(/^\s*%.*$/gm, '')));
+  mal('un mot dans le dessin', ({ s }) => [...s.matchAll(/\)\s*\{((?:[^{};]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}\s*;/g)].some((m) => /\p{L}{3,}/u.test(m[1].replace(/\$[^$]*\$/g, '').replace(/\\[a-z]+/g, ''))));
+  mal('le mot « étape »', ({ g, C }) => /étape/i.test([g.legend, g.alt, ...C.etape.map((e) => e.t)].join(' ')));
+});
