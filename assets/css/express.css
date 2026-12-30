@@ -756,6 +756,9 @@
 #xp .xp-tikz svg{shape-rendering:geometricPrecision}
 #xp .stage:not(.stage--libre) .xp-tikz{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr);place-items:center}
 #xp .stage--libre{aspect-ratio:auto!important}
+/* Récit : la place est celle du dessin, et elle grandit avec lui s'il s'étend pour ne pas couper une étiquette. */
+#xp .recit .stage:not(.stage--libre){display:grid;grid-template-columns:minmax(0,1fr)}
+#xp .recit .stage:not(.stage--libre) .xp-tikz{position:static}
 #xp .xp-tikz .katex{color:inherit}
 #xp .mt-figure:focus-visible{outline:1.5px solid var(--app-c);outline-offset:-3px}
 #xp .xp-tikz .mt-erreur{margin:12px;text-align:left}
@@ -816,7 +819,8 @@
   background:var(--surface);border:1px solid var(--line);border-radius:14px;
 }
 /* Le résultat à gauche, sa figure à droite (float: right) ; dessous quand la place manque. */
-@media screen and (min-width:900px){
+@media print{#xp .note:has(.recit){break-inside:avoid}}
+@media print,(min-width:900px){
   #xp .note:has(>.fig--float-right .recit){
     display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);column-gap:clamp(20px,2.2vw,30px);
     grid-template-rows:repeat(10,auto) 1fr;align-items:start;
@@ -1286,6 +1290,7 @@
   #xp .puces>li+li{margin-top:2mm}
   #xp .nommee{gap:1.2mm 3.5mm}
   #xp :is(.nommee,.cle) .eq{--cx:2.5mm;flex:0 1 auto!important;width:fit-content!important}
+  #xp .nommee .eq>div{container-type:normal}
   #xp .cle .eq>div{container-type:normal;padding:1.2mm var(--cx) 1.6mm!important;border:.7pt solid #2456c8;border-radius:4pt;background:#fff}
   #xp :is(.nommee,.cle) .eq>div>span{font-size:1em}
   #xp .eq>div{padding:.6mm 0;line-height:1.55;overflow:visible}

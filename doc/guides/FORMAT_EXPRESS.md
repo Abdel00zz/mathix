@@ -215,7 +215,10 @@ Réglages communs (Studio) :
 | `instant` | scène Manim seulement : l'image du papier et de la page statique, en secondes | la dernière image |
 
 Une figure racontée donne toujours `recit: true` et `aspect` (largeur ÷ hauteur de sa ligne `%! vue`) :
-la page ne bouge pas pendant qu'on lit.
+la page ne bouge pas pendant qu'on lit. Quand le dessin arrive, ce sont ses propres proportions qui comptent.
+
+Dans un cadre (Définition, Propriété), `"float": "right"` met une figure racontée à côté du texte à partir de 900 px, et sur le
+papier ; en dessous, elle passe sous le texte. Une formule encadrée peut dire où se couper : `{A,}\\quad\\allowbreak\\quad{B}`.
 
 ### 4.1 Figures TikZ : code et manifeste
 

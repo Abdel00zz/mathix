@@ -344,11 +344,21 @@ qu'à lire l'énoncé ou la correction d'une application. Le test `figures_racon
 
 **Une figure racontée reste une figure de manuel**, pas un schéma d'explication :
 
-- les axes portent $x$ et $y$ ; la courbe porte son nom, $y=f(x)$ ;
+- les axes portent $x$ et $y$ ; une courbe porte un nom court, $\mathcal C_f$, et seulement s'il y en a deux ;
+- **aucune équation sur le dessin** : ni $y=x^2$, ni $f(x)=x^2-2x$. L'expression s'écrit dans la première phrase, dessous :
+  « $f(x)=x^2-2x$ : on lâche la bille en $a=-1$. » ;
 - les valeurs utiles se lisent sur les axes, au bout de tirets : $x_0$, $f(x_0)$, $a$, $b$, $\lambda$, $c$ ;
 - un point plein appartient à la courbe, un point vide ne lui appartient pas ;
 - aucun mot dans le dessin : ni « trop haut », ni « une seule solution ». La phrase le dit, dessous ;
-- plusieurs cas se dessinent côte à côte, marqués (a), (b), (c), et chaque phrase nomme le sien.
+- un seul grand dessin, aéré : on change de cas en le transformant, plutôt qu'en serrant (a), (b), (c) côte à côte ;
+- un objet concret aide à voir : une bille qui roule sur la courbe, un marcheur, un niveau d'eau, un sol hachuré sous la
+  piste, une cote fine à deux pointes pour une longueur.
+
+**La figure va dans le cadre de son résultat**, Définition ou Propriété, et reprend ses lettres ($a$, $b$, $m$, $M$, $\lambda$, $c$).
+Elle s'ajoute à la fin du `body` comme un média : `{ "t": "figure", "kind": "media", "src": "figures/image_segment.tikz", … }`.
+Avec `"float": "right"`, elle se place à côté du texte sur un ordinateur, et dessous sur un téléphone ou une tablette. Sans
+`float`, elle est dessous partout : c'est le bon choix quand le cadre est long ou le dessin large. Les phrases du récit sont
+composées en CMU Serif, comme les formules ; il n'y a rien à régler.
 
 **Une seule grille par leçon.** `\repere[fine]{…}{…}` donne un repère gradué moderne : une ligne nette à chaque unité, une
 ligne pâle à mi-chemin. `valeurs x={…}` et `valeurs y={…}` choisissent les nombres écrits ; toutes les graduations restent.
@@ -358,10 +368,10 @@ On enlève un nombre quand une courbe ou un tiret passe dessus.
 l'autre. La ligne `% etape` du code n'est jamais affichée.
 
 Modèles, dans la leçon Continuité (2e bac Sciences expérimentales) :
-[approche](../../public/data/2eme-bac-sc-ex/continuite/figures/approche.tikz),
-[trois](../../public/data/2eme-bac-sc-ex/continuite/figures/trois.tikz) et
-[tvi](../../public/data/2eme-bac-sc-ex/continuite/figures/tvi.tikz). Le test `figures_racontees` contrôle leur grille et l'absence
-de mots.
+[limite_point](../../public/data/2eme-bac-sc-ex/continuite/figures/limite_point.tikz),
+[image_segment](../../public/data/2eme-bac-sc-ex/continuite/figures/image_segment.tikz) et
+[valeur_intermediaire](../../public/data/2eme-bac-sc-ex/continuite/figures/valeur_intermediaire.tikz). Le test `figures_racontees`
+contrôle leur grille, leur place dans un cadre, et l'absence de mots et d'équations.
 
 | On avait envie d'écrire | On raconte plutôt |
 |---|---|
@@ -508,7 +518,7 @@ Chercher ici avant d'inventer. Les liens mènent à des figures déjà publiées
 
 | Chapitre | Résultat | Idée d'exercice | Piège |
 |---|---|---|---|
-| **Continuité** | la courbe ne peut pas sauter la hauteur $k$ : [tvi](../../public/data/2eme-bac-sc-ex/continuite/figures/tvi.tikz) | strictement monotone, elle coupe une seule fois ; puis [dichotomie](../../public/data/2eme-bac-sc-ex/continuite/figures/dichotomie.tikz) | la partie entière [saute](../../public/data/2eme-bac-sc-ex/continuite/figures/escalier.tikz) par-dessus $k$ |
+| **Continuité** | la courbe ne peut pas sauter la hauteur $k$ : [valeur_intermediaire](../../public/data/2eme-bac-sc-ex/continuite/figures/valeur_intermediaire.tikz) | strictement monotone, elle coupe une seule fois ; puis [moitiés](../../public/data/2eme-bac-sc-ex/continuite/figures/moities.tikz) | la partie entière [saute](../../public/data/2eme-bac-sc-ex/continuite/figures/partie_entiere.tikz) par-dessus $k$ |
 | **Dérivation** | la corde glisse et devient tangente : [accroissements](../../public/data/2eme-bac-sc-math/derivation-etude/figures/accroissements.tikz) | l'extremum se lit sur le problème : [boîte](../../public/data/2eme-bac-sc-ex/derivation-etude-fonctions/figures/boite.tikz) | $x^3$ : tangente horizontale sans extremum |
 | **Suites** | croissante sous un plafond, elle se tasse | l'escalier entre la courbe et $y=x$ : `\escalier` | $(-1)^n$ est bornée et ne converge pas |
 | **Primitives** | des courbes décalées vers le haut : [famille](../../public/data/2eme-bac-sc-ex/equations-diff/figures/famille.tikz) | la condition $F(a)=b$ choisit une seule courbe | la constante oubliée |
