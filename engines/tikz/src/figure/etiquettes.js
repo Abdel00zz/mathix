@@ -30,7 +30,7 @@ export function scenes(figure, k) {
     P = {},
     g = figure.semence,
     R = [];
-  for (const n in figure.P) P[n] = { p: figure.P[n].p, u: figure.P[n].u };
+  for (const n in figure.P) P[n] = { p: figure.P[n].p, u: figure.P[n].u, q: figure.P[n].q };
   try {
     for (const e of lesEtats(figure)) {
       figure.V = Object.assign(Object.create(null), V);

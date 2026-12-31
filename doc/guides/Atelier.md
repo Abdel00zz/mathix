@@ -872,7 +872,8 @@ en degrés. L’exemple part d’une vue basse et s’élève pour révéler la 
 Pour une section de sphère, ralentissez au contact avec le plan. Élevez ensuite
 le regard pour ouvrir l’ellipse et terminez dans une vue où le triangle rectangle
 se lit en entier. Pour une orbite libre dans l’Atelier, utilisez `%! rotation az el`
-avec `3d view={\az}{\el}`. Dans une fiche, pilotez les angles par les étapes.
+avec `3d view={\az}{\el}`. L’élève peut aussi y
+[tirer un point sur un plan, une droite ou une sphère](../../engines/tikz/README.md#tirer-un-point-dans-lespace). Dans une fiche, pilotez les angles par les étapes.
 L’[API de la caméra](../../engines/tikz/README.md#caméra-et-haute-définition) permet aussi de
 relier plusieurs vues sans arrêt intermédiaire.
 

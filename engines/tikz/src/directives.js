@@ -1,5 +1,6 @@
 /* Directives : des commentaires « %! » dans le code TikZ, que LaTeX ignore.
    Le même texte est donc une figure LaTeX et une figure interactive. */
+import { support } from './point-espace.js';
 import { ErreurTikz } from './expression.js';
 import { coupe, groupe, nu } from './lecture.js';
 import { condition } from './saisie.js';
@@ -39,8 +40,8 @@ export function directives(code) {
       case 'bascule': { const [nom, r] = accolades(s), q = /^\\?([A-Za-z]+)\s*(?:=\s*([\s\S]+))?$/.exec(r.trim()); if (!q) throw new ErreurTikz('bascule attend « nom = 0 {texte} »'); const c = { n: q[1], v: q[2] || '0', nom: nom ?? q[1] }; D.bascules.push(c); D.reglages.push({ t: 'bascule', ...c }); break; }
       case 'choix': { const [noms, r] = accolades(s), q = /^\\?([A-Za-z]+)\s*(?:=\s*([\s\S]+))?$/.exec(r.trim()); if (!q || !noms) throw new ErreurTikz('choix attend « nom = 1 {un, deux, trois} »'); const c = { n: q[1], v: q[2] || '1', noms: coupe(noms, ',').map(nu) }; D.choix.push(c); D.reglages.push({ t: 'choix', ...c }); break; }
       case 'point': {
-        const q = lit(/^([A-Za-z]\w*)\s*=?\s*(\([\s\S]*)$/), f = groupe(q[2], 0), c = coupe(q[2].slice(1, f), ','), r = q[2].slice(f + 1).trim(), P = { n: q[1], x: nu(c[0]), y: nu(c[1] || '0'), c: null };
-        let z;
+        const q = lit(/^([A-Za-z]\w*)\s*=?\s*(\([\s\S]*)$/), f = groupe(q[2], 0), c = coupe(q[2].slice(1, f), ','), P = { n: q[1], x: nu(c[0]), y: nu(c[1] || '0'), c: null };
+        let z, r = q[2].slice(f + 1).trim();
         if ((z = /\bpas\s+([^\s]+)/.exec(r))) P.pas = z[1];
         if ((z = /\bangles\s+(\d+)/.exec(r))) P.angles = +z[1];
         if ((z = /\bcouleur\s+([a-z]+)/.exec(r))) P.couleur = z[1]; // la poignée prend la couleur de l'objet dont parle le texte
@@ -49,6 +50,7 @@ export function directives(code) {
         else if ((z = new RegExp(`\\bsur\\s+(segment|droite)\\s+${pt}\\s+${pt}`).exec(r))) P.c = { t: z[1], a: z[2], b: z[3] };
         else if (/\bsur\s+courbe\b/.test(r)) P.c = { t: 'courbe', f: accolades(r)[0] };
         else if ((z = /\bsur\s+axe\s+([xy])/.exec(r))) P.c = { t: 'axe', a: z[1] };
+        if ((z = /\bespace\s+([\s\S]+)$/.exec(r))) { P.c = support(z[1]); P.espace = true; r = r.slice(0, z.index); }
         if ((z = /\bdans\s+(\S+:\S+)(?:\s+(\S+:\S+))?/.exec(r))) P.dans = [...z[1].split(':'), ...(z[2] ? z[2].split(':') : [])];
         D.points.push(P); break;
       }
@@ -115,7 +117,17 @@ export function directives(code) {
         if (!Number.isFinite(D.pas) || D.pas <= 1e-12) throw new ErreurTikz('Le pas de simulation doit être positif et fini.');
         break;
       }
-      case 'rotation': { const q = s.trim().split(/\s+/); D.rotation = { az: q[0].replace('\\', ''), el: (q[1] || '').replace('\\', '') }; break; }
+      case 'rotation': {
+        const [, r, , c] = lit(/^([\s\S]*?)(\s+autour\s+(\([\s\S]*\)))?$/), [a, e] = r.trim().split(/\s+/).map(z => /^\\?([A-Za-z]\w*)(?:=(-?[\d.]+))?$/.exec(z));
+        if (!a) throw new ErreurTikz('rotation attend « az el », ou « az=30 el=20 autour (x,y,z) »');
+        D.rotation = { az: a[1], el: e?.[1] || '', az0: +(a[2] ?? 30), el0: +(e?.[2] ?? 20) };
+        if (c) { // la vue garde ce point de l'espace en son milieu, quel que soit le tour
+          const q = coupe(c.slice(1, -1), ',').map(nu), [A, E] = [`\\${a[1]}`, `\\${e?.[1]}`];
+          if (q.length !== 3 || !e) throw new ErreurTikz('rotation … autour attend un point (x,y,z) et deux angles.');
+          D.camera = { x: `(${q[0]})*cos(${A})+(${q[1]})*sin(${A})`, y: `((${q[1]})*cos(${A})-(${q[0]})*sin(${A}))*sin(${E})+(${q[2]})*cos(${E})`, zoom: '1' };
+        }
+        break;
+      }
       case 'graine': D.graine = parseInt(s, 10) || 1; break;
       case 'type': D.type = s.trim(); if (!/^(?:figure|animation|dynamique)$/.test(D.type)) throw new ErreurTikz(`Type « ${D.type} » inconnu. Écrivez figure, animation ou dynamique.`); break;
       case 'description': D.description = accolades(s)[0] ?? s.trim(); break;
@@ -130,6 +142,7 @@ export function directives(code) {
   D.relie = D.tuiles.some(t => t.lien); D.partage = D.relie && D.tuiles.length > D.cases.length; if ([...D.tuiles, ...D.cases].some(z => !!z.lien !== D.relie)) throw new ErreurTikz('Une figure pose des tuiles dans des cases, ou relie des prises à des cibles : pas les deux.');
   for (const c of [...D.missions.map(m => [m, 'c']), ...[...D.conseils, ...D.affiche, ...(D.verifie ? [D.verifie] : [])].map(c => [c, 'si'])]) c[0][c[1]] = condition(c[0][c[1]], D);
   const pris = new Set(); for (const z of [...D.curseurs, ...D.bascules, ...D.choix, ...D.points, ...D.touches, ...D.cases, ...D.tuiles, ...D.saisies]) { if (pris.has(z.n) && [...D.touches, ...D.cases, ...D.tuiles, ...D.saisies].includes(z)) throw new ErreurTikz(`Le nom « ${z.n} » sert deux fois.`); pris.add(z.n); }
+  if (D.points.some(p => p.espace) && !D.rotation?.el) throw new ErreurTikz('Un point de l’espace attend « %! rotation az el » et un dessin en « 3d view={\\az}{\\el} ».');
   if (D.explore && (!D.vue || D.rotation || D.camera)) throw new ErreurTikz('explore attend une vue « %! vue xmin:xmax ymin:ymax », sans rotation ni caméra.');
   D.proportions ??= imprime && D.couleurs === 'natives'; // et ses proportions, sauf s'il prend les couleurs de la page
   D.simulation = !!(D.etat.length || D.derive.length || D.chaque.length || D.boucle || D.fin || /\\t\b(?!ext)/.test(code.replace(/\\(?:def|foreach)\s*\\t\b[\s\S]*?;/g, '')) && (D.traces.length || D.depart));

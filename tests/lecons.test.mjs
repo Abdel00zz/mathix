@@ -7,6 +7,7 @@ import path from 'node:path';
 import { lisLecon } from '../scripts/lecons-page.mjs';
 import { verifie } from '../assets/js/express/tikz-verif.js';
 import * as MT from '../engines/tikz/src/index.js';
+import { chargerManim, ouvrirManim } from '../engines/tikz/src/manim/moteur.js';
 
 const DIR = path.resolve(import.meta.dirname, '../public/lecons');
 const lecons = fs.readdirSync(DIR).filter((d) => fs.existsSync(path.join(DIR, d, 'lecon.json')) && (!process.env.LECON || d === process.env.LECON)).map(lisLecon);
@@ -60,4 +61,19 @@ test('chaque figure se dessine dans tous ses réglages, sans vert', () => {
     if (ignores.length) mal.push(`${ou} : options ignorées ${ignores}`);
   }
   assert.deepEqual(mal, []);
+});
+
+test('le film d’une leçon se joue en entier, sans avis, et parle en phrases courtes', async () => {
+  const films = lecons.filter((L) => fs.existsSync(path.join(DIR, L.id, 'film.py')));
+  if (films.length) await chargerManim(fs.readFileSync(path.resolve(import.meta.dirname, '../engines/manim_engine.wasm')));
+  for (const L of films) {
+    const film = await ouvrirManim(fs.readFileSync(path.join(DIR, L.id, 'film.py'), 'utf8'));
+    assert.deepEqual(film.avis, [], L.id);
+    for (let t = 0; t <= film.duree; t += 0.5) assert.ok(film.image(t, 780).every(Number.isFinite), `${L.id} à ${t} s`);
+    for (const e of film.etapes) {
+      assert.doesNotMatch(e.texte, INTERDIT, L.id);
+      for (const p of e.texte.split(/(?<=[.?!]) /)) assert.ok(enMots(p) <= 20, `${L.id} : ${p}`);
+    }
+    film.ferme();
+  }
 });

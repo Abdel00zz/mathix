@@ -64,6 +64,8 @@ commande. Elles sont dans [public/lecons](../public/lecons/) : `lecon.json` (tit
 sommaire) et un fichier Markdown par chapitre. L'application ne les montre pas encore, et elles ne remplacent aucune fiche.
 `node scripts/lecons-page.mjs [cercle]` en fait une page autonome dans `dist/`. [lis.mjs](../scripts/lecons/lis.mjs) lit le format,
 [page.mjs](../scripts/lecons/page.mjs) l'anime. Les activités et les leçons partagent [scripts/pages](../scripts/pages/).
+Une leçon peut avoir son film : une scène Manim, `film.py`. `node scripts/lecons/film.mjs continuite-uniforme` en fait un MP4 en 2K dans
+`dist/`, avec les phrases de la scène écrites comme dans la leçon ; `--images 3,12.5` donne seulement ces instants.
 Contrôle : `node --test tests/lecons.test.mjs` ; `LECON=cercle` devant la commande n'en contrôle qu'une.
 
 **Scènes mixtes en 3.8.0.** Le bouton « Essayer TikZ + Manim » de l’Atelier charge

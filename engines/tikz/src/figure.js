@@ -66,7 +66,8 @@ export class Figure {
       for (const [n, s] of this.D.calculs) this.calc[n] = compile(s);
       for (const c of [...this.D.bascules, ...this.D.choix, ...this.D.curseurs]) { this.V[c.n] = compile(c.v)(this.env); this.defaut = this.defaut || {}; if (!premier && typeof avant.V[c.n] === 'number' && this.dernieres && this.dernieres.includes(c.n)) this.V[c.n] = avant.V[c.n]; }
       this.dernieres = [...this.D.bascules, ...this.D.choix, ...this.D.curseurs].map(c => c.n);
-      for (const p of this.D.points) { this.P[p.n] = { d: p, p: [0, 0] }; const v = !premier && avant.P[p.n] ? avant.P[p.n].p : [compile(p.x)(this.env), compile(p.y)(this.env)]; this.contraint(p.n, v, true); }
+      if (this.D.rotation) { const { az, el, az0, el0 } = this.D.rotation; this.V[az] ??= (premier ? undefined : avant.V[az]) ?? az0; if (el) this.V[el] ??= (premier ? undefined : avant.V[el]) ?? el0; }
+      for (const p of this.D.points) { this.P[p.n] = { d: p, p: [0, 0] }; const v = !premier && avant.P[p.n] ? avant.P[p.n].q || avant.P[p.n].p : [compile(p.x)(this.env), compile(p.y)(this.env)]; this.contraint(p.n, v, true); }
       prepareObjets(this, premier ? null : avant.V);
       this.sim = this.D.simulation ? new Simulation(this.D, this.V, this.env) : null;
       if (this.sim) { this.sim.init(); this.sim.surDiscret = () => this.echantillonne(true); }

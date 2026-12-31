@@ -1,6 +1,7 @@
 import { compile } from '../expression.js';
 import { borne } from './outils.js';
 import { placeObjets } from './objets.js';
+import { lieu, vu } from '../point-espace.js';
 
 /* ---------- points contraints ---------- */
 export function repere(figure, s) {
@@ -14,10 +15,24 @@ export function repere(figure, s) {
   if (q) return [q.p[0], q.p[1] / figure.D.ey];
   return [0, 0];
 }
+/** Un point de l'espace : p donne ses réglages sur son support (x et y, un paramètre, ou deux angles). */
+function dansEspace(figure, Q, n, p) {
+  const R = figure.D.rotation,
+    { M, q, plus } = lieu(Q.d, p, figure.env);
+  if (!M.every(isFinite)) return false;
+  const s = vu(M, figure.V[R.az], figure.V[R.el]),
+    change = !Q.q || q.some((v, i) => v !== Q.q[i]) || s[0] !== Q.p[0] || s[1] !== Q.p[1];
+  Q.q = q;
+  Q.p = s;
+  ['x', 'y', 'z'].forEach((k, i) => (figure.V[n + k] = M[i]));
+  for (const k in plus) figure.V[n + k] = plus[k];
+  return change;
+}
 export function contraint(figure, n, p, init) {
   const Q = figure.P[n],
     d = Q.d,
     c = d.c;
+  if (d.espace) return dansEspace(figure, Q, n, p);
   let [x, y] = p;
   const pas = d.pas ? compile(d.pas)(figure.env) : 0,
     cran = (v) => (pas ? Math.round(v / pas) * pas : v);
@@ -93,6 +108,10 @@ export function resous(figure) {
   for (const n in figure.P) {
     const Q = figure.P[n],
       c = Q.d.c;
+    if (Q.d.espace) {
+      contraint(figure, n, Q.q, true);
+      continue;
+    }
     if (!c || Q.u === undefined) continue;
     let p = Q.p;
     if (c.t === 'cercle') {

@@ -1,5 +1,15 @@
 import { compile } from '../expression.js';
 import { NS, borne } from './outils.js';
+import { vise } from '../point-espace.js';
+
+/** Le point n suit le doigt, arrivé en p sur la feuille. */
+function tire(figure, n, p) {
+  const Q = figure.P[n],
+    R = figure.D.rotation;
+  if (!Q.d.espace) return figure.contraint(n, p);
+  const q = vise(Q.d, p, Q.q, figure.env, figure.V[R.az], figure.V[R.el]);
+  return !!q && figure.contraint(n, q);
+}
 
 export function poignee(figure, n, fixe = false) {
   const Q = figure.P[n],
@@ -57,7 +67,7 @@ export function poignee(figure, n, fixe = false) {
   g.addEventListener('pointermove', (e) => {
     if (!dec) return;
     const p = lit(e);
-    if (figure.contraint(n, [p[0] + dec[0], p[1] + dec[1]])) {
+    if (tire(figure, n, [p[0] + dec[0], p[1] + dec[1]])) {
       figure.touchee = true;
       figure.manipule();
       figure.emet('change', figure.variables);
@@ -80,7 +90,7 @@ export function poignee(figure, n, fixe = false) {
         a = Q.u + (u[0] ? -u[0] : u[1]) * (d.angles ? (2 * Math.PI) / d.angles : 0.05);
       p = [o[0] + Math.cos(a), o[1] + Math.sin(a)];
     }
-    if (figure.contraint(n, p)) {
+    if (tire(figure, n, p)) {
       figure.touchee = true;
       figure.manipule();
       figure.emet('change', figure.variables);
@@ -109,8 +119,6 @@ export function orbite(figure, R) {
     figure.finOrbite = null;
   }
   if (!R) return;
-  if (figure.V[R.az] === undefined) figure.V[R.az] = 30;
-  if (R.el && figure.V[R.el] === undefined) figure.V[R.el] = 20;
   let d = null;
   const bas = (e) => {
     if (figure.fige_ || d || e.button || e.target.closest('.mt-main,.mt-objet')) return;

@@ -39,6 +39,14 @@ export function verifie(MT, code, { complet = false, max = Infinity, tolerant = 
   const env = { lire, fonction: () => undefined, alea: () => 0.5, radians: false };
   const ev = (s) => compile(s)(env);
   const place = (n, [x, y]) => { pts[n] = [x, y]; V[`${n}x`] = x; V[`${n}y`] = y; };
+  /* Un point de l'espace se place sur son support, puis se projette avec la vue du moment. */
+  const pose = (p, q) => {
+    if (!p.espace) return place(p.n, q);
+    const { M, plus } = MT.lieu(p, q, env);
+    pts[p.n] = MT.vu(M, V[D.rotation.az], V[D.rotation.el]);
+    ['x', 'y', 'z'].forEach((k, i) => (V[p.n + k] = M[i]));
+    for (const k in plus) V[p.n + k] = plus[k];
+  };
   const it = new Interprete({ palette: palette('clair'), mesure: (t) => ({ w: t.length * 7, h: 14 }) });
 
   const net = (t, etat) => {
@@ -81,9 +89,9 @@ export function verifie(MT, code, { complet = false, max = Infinity, tolerant = 
     Object.assign(V, valeursEtape({ v: R.C.depart }));
     for (const [i, e] of R.C.etape.entries()) if (MT.scenario) try { MT.scenario(e.brut); } catch (x) { throw Object.assign(x, { message: `étape ${i + 1} : ${x.message}` }); }
     for (const [n, s] of D.calculs) calc[n] = compile(s);
-    if (D.rotation) { V[D.rotation.az] = 30; if (D.rotation.el) V[D.rotation.el] = 20; }
+    if (D.rotation) { V[D.rotation.az] = D.rotation.az0 ?? 30; if (D.rotation.el) V[D.rotation.el] = D.rotation.el0 ?? 20; }
     for (const c of [...D.bascules, ...D.choix, ...D.curseurs]) V[c.n] = ev(c.v);
-    for (const p of D.points) place(p.n, [ev(p.x), ev(p.y)]);
+    for (const p of D.points) pose(p, [ev(p.x), ev(p.y)]);
     for (const c of D.touches || []) {
       V[c.n] = c.fois ? MT.tableau(c.v.length > 1 ? c.v.map(ev) : Array(c.fois).fill(ev(c.v[0]))) : ev(c.v[0]);
       if (c.fois) calc[`${c.n}n`] = () => V[c.n].split(/[{},]/).filter((x) => +x).length;
@@ -172,7 +180,14 @@ export function verifie(MT, code, { complet = false, max = Infinity, tolerant = 
   const poser = (t, k) => { V[t.n] = k; place(t.n, maison(t, k)); };
   for (const t of D.tuiles || []) for (let k = 1; k <= D.cases.length; k++) { poser(t, k); essai(`${t.n} dans la case ${k}`); poser(t, 0); }
   if (D.tuiles?.length) { D.tuiles.forEach((t, i) => poser(t, i < D.cases.length ? i + 1 : 0)); essai('toutes les cases remplies'); D.tuiles.forEach((t) => poser(t, 0)); }
+  for (const p of D.points.filter((p) => p.espace)) {
+    const b = p.dans?.map(ev), q0 = [ev(p.x), ev(p.y)];
+    const l = p.c.t === 'sphere' ? [[0, 0], [90, 40], [180, -40], [270, 80]] : !b ? [] : b.length === 4 ? [[b[0], b[2]], [b[0], b[3]], [b[1], b[2]], [b[1], b[3]]] : [[b[0]], [(b[0] + b[1]) / 2], [b[1]]];
+    for (const q of l) { pose(p, q); essai(`${p.n} = (${q.map((x) => +x.toFixed(2)).join(' ; ')})`); }
+    pose(p, q0);
+  }
   for (const p of D.points) {
+    if (p.espace) continue;
     if (p.c && p.c.t !== 'cercle') continue; // lié à une ligne : sa place dépend du dessin
     const p0 = pts[p.n], b = p.dans?.length === 4 ? p.dans.map(ev) : null;
     let o = [0, 0], r = 1;
@@ -184,9 +199,10 @@ export function verifie(MT, code, { complet = false, max = Infinity, tolerant = 
   }
   if (D.rotation) {
     const { az, el } = D.rotation, v0 = [V[az], V[el]];
-    for (const a of [-150, -60, 0, 75, 160]) for (const e of [-30, 5, 40, 85]) { V[az] = a; if (el) V[el] = e; essai(`vue tournée (${a}°, ${e}°)`); }
+    for (const a of [-150, -60, 0, 75, 160]) for (const e of [-30, 5, 40, 85]) { V[az] = a; if (el) V[el] = e; for (const p of D.points) if (p.espace) pose(p, [ev(p.x), ev(p.y)]); essai(`vue tournée (${a}°, ${e}°)`); }
     V[az] = v0[0];
     if (el) V[el] = v0[1];
+    for (const p of D.points) if (p.espace) pose(p, [ev(p.x), ev(p.y)]);
   }
   for (const t of R.C.trou) { V[t.n] = 1; essai(`trou « ${t.rep} » trouvé`); }
   // Ce que l'auteur dit conservé doit l'être : vingt secondes de simulation, sans affichage.

@@ -43,6 +43,9 @@ bouge et ses tirets, rouges), `appui` (tirets gris), `plage` (intervalle épais)
 `\repere[classique]` trace les axes noirs, une grille très fine, et place $x$ et $y$ au bout des flèches, hors du dessin.
 `O=above left` déplace le « O » quand une courbe passe par son coin. À l'export LaTeX, ces styles s'écrivent en entier.
 
+**Nouveautés 3.17.0.** L'élève tire un point [dans l'espace](#tirer-un-point-dans-lespace) : sur un plan, une droite ou une sphère. Il fait
+tourner la figure en glissant le fond. `%! rotation` reçoit ses angles de départ et le point gardé au milieu de la vue.
+
 **Nouveautés 3.16.0.** Les [fractales](#fractales) : quatorze motifs calculés par le cœur Rust, en image ou en tracé, qui poussent
 entre deux ordres et s'agrandissent sans fin. Un curseur se lit tout seul (`lecture 4`), une main montre le geste (`montre`), un
 point prend sa couleur, et une page règle une figure (`habille`). `\cplx`, `\enpi` et `\vaut` écrivent un complexe, un angle en
@@ -194,6 +197,7 @@ clair ; pour les demander ailleurs, écrivez `%! couleurs natives`. `%! couleurs
 | `… sur cercle (0,0) 2 angles 12` | point sur un cercle, avec 12 crans |
 | `… sur segment A B`, `sur droite A B`, `sur axe x` | point sur une ligne |
 | `… sur courbe {(\x)^2/2} dans -3:3` | point sur une courbe, `x` entre −3 et 3 |
+| `… espace {3-\x+\y}`, `… espace sphere (0,0,0) 2` | [point de l'espace](#tirer-un-point-dans-lespace) ; `\Az` en plus |
 | `%! calcule d = sqrt((\Ax)^2+(\Ay)^2)` | valeur calculée |
 | `%! exact A = integre(x^2, x, 0, 1)` | [calcul exact](#calcul-exact) : dérivée, intégrale, solutions, limite |
 | `%! affiche {$d=\d$} si \d>1` | ligne sous la figure |
@@ -213,13 +217,39 @@ clair ; pour les demander ailleurs, écrivez `%! couleurs natives`. `%! couleurs
 | `%! trace (\t,\x) [blue]` | trace ; ajoutez `points` pour un nuage, un nombre pour la longueur, `si …` pour une condition |
 | `%! fin \t>10` | arrêt |
 | `%! boucle 6.28`, `vitesse 2`, `depart`, `pas 0.002` | réglages du temps |
-| `%! rotation az el` | glisser sur la figure change deux angles |
+| `%! rotation az el` | glisser sur la figure change deux angles, 30° et 20° au départ |
+| `%! rotation az=118 el=22 autour (1,1,0)` | angles choisis ; le point `(1,1,0)` reste au milieu de la vue |
 | `%! vue -5:5 -3:3` | fenêtre fixe, conseillée pour ce qui bouge |
 | `%! vue 0:10 0:100 cadre 3:2` | même fenêtre dans un cadre 3:2 : chaque axe a sa propre échelle |
 | `%! explore` | la vue s'agrandit et se déplace (deux doigts, ou Ctrl et molette) ; `\xmin`, `\xmax`, `\ymin`, `\ymax` donnent les bords |
 | `%! graine 7`, `%! description {…}` | hasard reproductible, texte pour lecteur d'écran |
 | `%! type animation` | ce que voit l'élève : `figure`, `animation` ou `dynamique` ; contrôlé par l'Atelier et les tests |
 | `%! etiquettes fixes` | garde chaque étiquette exactement où le code la pose |
+
+### Tirer un point dans l'espace
+
+Le doigt ne donne que deux nombres. Le mot `espace` nomme le support du point, qui donne le troisième.
+
+```latex
+%! rotation az=118 el=22 autour (1,1,1)
+%! vue -3:3 -2.5:2.5
+%! point M = (1,1) dans 0:3 0:3 pas .5 couleur orange espace {3-\x}
+\begin{scope}[3d view={\az}{\el}]
+\draw[->] (0,0,0) -- (3,0,0); \draw[->] (0,0,0) -- (0,3,0); \draw[->] (0,0,0) -- (0,0,3);
+\draw[dashed] (\Mx,\My,0) -- (\Mx,\My,\Mz);
+\end{scope}
+```
+
+| Support | Réglages entre parenthèses et dans `dans` | Variables |
+|---|---|---|
+| `espace {z}`, avec `\x` et `\y` | abscisse et ordonnée ; `z` doit être affine, donc un plan | `\Mx`, `\My`, `\Mz` |
+| `espace {x}{y}{z}`, avec `\t` | le paramètre de la droite | les mêmes et `\Mt` |
+| `espace sphere (a,b,c) R` | longitude et latitude, en degrés ; `pas` aussi | les mêmes, `\Mlon` et `\Mlat` |
+
+- Le support peut dépendre d'un curseur : `espace {\h}` donne un plan horizontal à la hauteur `\h`.
+- La figure doit déclarer `%! rotation az el` et se dessiner dans `3d view={\az}{\el}`, sans échelle ni décalage.
+- Avec `autour`, seules les dimensions de `%! vue` comptent : son centre est le point nommé.
+- Un plan vu par la tranche ne suit plus le doigt. Choisissez un angle de départ qui le montre de face.
 
 ### Toucher, poser, vérifier
 
