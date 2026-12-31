@@ -103,8 +103,7 @@ impl Film {
         let cadre = self.machine.cadre;
         std::mem::swap(&mut self.machine.monde, &mut self.regle);
         r.pose(&mut self.machine.monde, cadre, v);
-        // Deux passes : un objet peut suivre un autre placé après lui dans la scène.
-        let suite = self.machine.suiveurs(None).and_then(|()| self.machine.suiveurs(None));
+        let suite = self.machine.suiveurs(None).and_then(|()| self.machine.rappels(1)).map(|_| ());
         std::mem::swap(&mut self.machine.monde, &mut self.regle);
         suite
     }

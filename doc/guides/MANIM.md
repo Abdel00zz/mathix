@@ -221,7 +221,7 @@ classe.
 | Polices | Celles des formules de Mathix. `font=` est accepté, sans effet. |
 | Formules | Les commandes courantes de LaTeX, sans paquet supplémentaire. Une commande inconnue est signalée. |
 | Hasard | Les tirages (`random`, `np.random`) sont les mêmes à chaque lecture. |
-| Suiveurs | Un suiveur avec `dt` est calculé à 60 pas par seconde, depuis le début du mouvement. |
+| Suiveurs | Un suiveur avec `dt` est calculé à 60 pas par seconde, depuis le début du mouvement. Les autres voient toujours la dernière place de ce qu'ils suivent, quel que soit l'ordre d'entrée dans la scène. |
 | Plusieurs scènes | Dans un fichier, la dernière est jouée ; un avis le rappelle. |
 | Fichiers | Une scène n'en lit aucun. `SVGMobject` reçoit le texte du dessin (`"<svg …>…</svg>"`), `ImageMobject` un tableau de pixels, `Code` le texte du programme (`code_string`). |
 | Grille | En thème clair, `NumberPlane` prend la grille des figures de fiche : une ligne fine par unité, une plus pâle à mi-chemin. Un `background_line_style` qui donne une teinte la rend pleine, et les lignes pâles en prennent la moitié, comme dans Manim. |

@@ -32,7 +32,8 @@ impl Args {
 enum Suite { Va, Casse, Continue, Rend(Valeur) }
 
 /// Un moment de la scène : l'état au départ et ce qui bouge jusqu'à la fin.
-pub struct Plan { pub debut: f64, pub duree: f64, pub avant: Monde, pub anims: Vec<Preparee>, pub vivant: bool, pub pas: bool }
+/// `tours` : combien de fois rappeler les suiveurs pour que chacun voie la place finale de ceux qu'il suit.
+pub struct Plan { pub debut: f64, pub duree: f64, pub avant: Monde, pub anims: Vec<Preparee>, pub vivant: bool, pub pas: bool, pub tours: usize }
 
 pub struct Machine {
     pub monde: Monde,

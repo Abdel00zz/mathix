@@ -192,3 +192,56 @@ fn les_fichiers_sont_refuses_avec_une_phrase_utile() {
         assert!(e.ligne == 4 && e.message.contains(mot), "{c} : {e}");
     }
 }
+
+/// Ce que montre une scène faite d'un seul trait horizontal : sa longueur à ces instants, et les avis.
+fn bout(corps: &str, instants: &[f64]) -> (Vec<f32>, Vec<(usize, String)>) {
+    let mut f = Film::ouvre(&format!("from manim import *\nclass A(Scene):\n    def construct(self):\n{corps}"), Theme::Clair).unwrap();
+    let l = instants.iter().map(|t| longueur(&f.pose(*t, 1422.0).unwrap().flux)).collect();
+    (l, f.avis().to_vec())
+}
+/// Le trait est le seul dessin : son début est en 12 et 13, son bout en 15 et 16, à cent pixels par unité.
+fn longueur(x: &[f32]) -> f32 { (x[15] - x[12]) / 100.0 }
+fn proches(a: &[f32], b: &[f32]) { assert!(a.len() == b.len() && a.iter().zip(b).all(|(x, y)| (x - y).abs() < 0.02), "{a:?} au lieu de {b:?}"); }
+
+#[test]
+fn un_suiveur_voit_ceux_qui_le_suivent_dans_la_scene() {
+    let mene = "        p, d, e = ValueTracker(1), ValueTracker(0), ValueTracker(0)\n        r = always_redraw(lambda: Line([0, 0, 0], [e.get_value(), 0, 0]))\n        d.add_updater(lambda m: m.set_value(p.get_value() / 2))\n        e.add_updater(lambda m: m.set_value(4 * d.get_value()))\n";
+    let joue = "        self.play(p.animate(rate_func=linear).set_value(2), run_time=1)\n        self.play(p.animate(rate_func=linear).set_value(1), run_time=1)\n        self.wait(1)\n";
+    // Le trait suit e, qui suit d, qui suit p : quel que soit l'ordre d'entrée, l'image est la même.
+    for ordre in ["d, e, r", "r, d, e", "r, e, d", "e, r, d"] {
+        let (vu, avis) = bout(&format!("{mene}        self.add({ordre})\n{joue}"), &[0.0, 0.5, 1.0, 1.25, 2.0, 2.5]);
+        proches(&vu, &[2.0, 3.0, 4.0, 3.5, 2.0, 2.0]);
+        assert!(avis.is_empty(), "{ordre} : {avis:?}");
+    }
+}
+#[test]
+fn un_aller_retour_accorde_aussi_les_suiveurs() {
+    // Au début et à la fin tout est à sa place : l'écart ne se voit qu'en chemin.
+    let (vu, avis) = bout("        p, d = ValueTracker(1), ValueTracker(1)\n        d.add_updater(lambda m: m.set_value(p.get_value()))\n        self.add(always_redraw(lambda: Line([0, 0, 0], [d.get_value(), 0, 0])), d)\n        self.play(p.animate.set_value(3), rate_func=there_and_back, run_time=2)\n", &[0.0, 1.0, 2.0]);
+    proches(&vu, &[1.0, 3.0, 1.0]);
+    assert!(avis.is_empty(), "{avis:?}");
+}
+#[test]
+fn une_teinte_et_un_groupe_suivent_aussi() {
+    // Rien ne bouge que la couleur, ou le nombre de traits : le retard se verrait pareillement.
+    for (dessin, traits) in [("Line([0, 0, 0], [2, 0, 0], color=RED if d.get_value() > 1.5 else BLUE)", 1), ("VGroup(*[Line([0, k, 0], [1, k, 0]) for k in range(int(d.get_value() + 0.5))])", 2)] {
+        let film = |ordre: &str| {
+            let mut f = Film::ouvre(&format!("from manim import *\nclass A(Scene):\n    def construct(self):\n        p, d = ValueTracker(1), ValueTracker(1)\n        d.add_updater(lambda m: m.set_value(p.get_value()))\n        r = always_redraw(lambda: {dessin})\n        self.add({ordre})\n        self.play(p.animate.set_value(3), run_time=2)\n"), Theme::Clair).unwrap();
+            [0.0, 1.0, 2.0].map(|t| svg(f.pose(t, 960.0).unwrap()))
+        };
+        let (bon, inverse) = (film("d, r"), film("r, d"));
+        assert_eq!(bon, inverse, "{dessin}");
+        assert!(bon[0] != bon[1] && bon[1].matches("<path").count() == traits, "{dessin} : {}", bon[1]);
+    }
+}
+#[test]
+fn un_reglage_accorde_toute_la_chaine() {
+    let mut f = Film::ouvre("from manim import *\n#! curseur p [0:4]\nclass A(Scene):\n    def construct(self):\n        p, d, e = ValueTracker(1), ValueTracker(1), ValueTracker(1)\n        d.add_updater(lambda m: m.set_value(p.get_value()))\n        e.add_updater(lambda m: m.set_value(d.get_value()))\n        self.add(always_redraw(lambda: Line([0, 0, 0], [e.get_value(), 0, 0])), e, d)\n", Theme::Clair).unwrap();
+    for v in [3.0, 2.0] { f.regle(0, [v, 0.0]).unwrap(); proches(&[longueur(&f.pose_reglee(1422.0).flux)], &[v as f32]); }
+}
+#[test]
+fn un_suiveur_qui_avance_a_chaque_image_reste_joue_pas_a_pas() {
+    let (vu, avis) = bout("        r = Line([0, 0, 0], [1, 0, 0])\n        r.add_updater(lambda m: m.put_start_and_end_on([0, 0, 0], [m.get_end()[0] + 0.01, 0, 0]))\n        self.add(r)\n        self.wait(2)\n", &[1.0, 2.0]);
+    assert!((vu[1] - vu[0] - 0.6).abs() < 0.02, "{vu:?}");
+    assert!(avis.iter().any(|a| a.1.contains("60 images par seconde")), "{avis:?}");
+}

@@ -8,6 +8,8 @@ use std::rc::Rc;
 /// Pas de la simulation, pour ce qui dépend du temps écoulé : toujours le même, donc toujours la même image.
 pub const PAS: f64 = 1.0 / 60.0;
 const DUREE_MAX: f64 = 1800.0;
+/// Rappels au plus pour accorder des suiveurs qui se suivent l'un l'autre.
+const TOURS: usize = 6;
 const METHODES: &[&str] = &["play", "wait", "pause", "wait_until", "add", "remove", "clear", "bring_to_front", "bring_to_back", "add_foreground_mobject", "add_foreground_mobjects", "remove_foreground_mobject", "remove_foreground_mobjects", "replace", "next_section", "add_subcaption", "add_sound", "add_updater", "remove_updater", "get_mobject_family_members", "is_in_frame",
     "set_camera_orientation", "move_camera", "begin_ambient_camera_rotation", "stop_ambient_camera_rotation", "add_fixed_in_frame_mobjects", "add_fixed_orientation_mobjects", "remove_fixed_in_frame_mobjects", "remove_fixed_orientation_mobjects", "set_to_default_angled_camera_orientation", "interactive_embed", "setup", "tear_down", "get_moving_mobjects"];
 
@@ -107,34 +109,60 @@ impl Machine {
         self.occupes.clear();
         for x in &l { self.fait_entrer(x); }
         self.suiveurs(None)?;
+        let scene: Vec<Id> = (0..=FOCALE).chain(self.monde.racines.iter().flat_map(|r| self.monde.famille(*r))).collect();
+        let suit = |m: &Monde, dt: bool| scene.iter().filter(|i| m.o(**i).suiveurs.iter().any(|s| s.1 == dt)).count();
+        let (libres, reguliers) = (suit(&self.monde, false), suit(&self.monde, true));
+        let pas = reguliers > 0 || (libres > 0 && !self.accorde()?);
         let mut anims = Vec::with_capacity(l.len());
         for x in &l { anims.push(self.prepare(x)?); }
         let duree = attente.unwrap_or_else(|| l.iter().map(|x| x.duree).fold(0.0, f64::max));
         if self.temps + duree > DUREE_MAX { return self.faute("Cette scène dure plus de trente minutes."); }
-        let scene: Vec<Id> = (0..=FOCALE).chain(self.monde.racines.iter().flat_map(|r| self.monde.famille(*r))).collect();
-        let suit = |m: &Monde, dt: bool| scene.iter().any(|i| m.o(*i).suiveurs.iter().any(|s| s.1 == dt));
-        let pas = suit(&self.monde, true) || (suit(&self.monde, false) && !self.stable()?);
         let vivant = !l.is_empty() || pas || !self.monde.orbite.is_empty();
-        let plan = Plan { debut: self.temps, duree, avant: self.monde.clone(), anims, vivant, pas };
+        let mut plan = Plan { debut: self.temps, duree, avant: self.monde.clone(), anims, vivant, pas, tours: 1 };
         let mut cours = None;
+        // Le nombre de rappels se mesure une fois, en cours de route et à la fin : chaque image le reprend ensuite.
+        let mesure = vivant && !pas && libres > 1;
+        if mesure { self.image(&plan, 0.38 * duree, &mut cours)?; plan.tours = self.rappels(1)?; }
         self.image(&plan, duree, &mut cours)?;
+        if mesure { plan.tours = self.rappels(plan.tours)?; }
         for p in &plan.anims { self.acheve(p); }
         self.occupes.clear();
-        self.suiveurs(None)?;
+        for _ in 0..plan.tours { self.suiveurs(None)?; }
         self.temps += duree;
         if duree > 0.0 { self.plans.push(plan); }
         Ok(())
     }
-    /// Un suiveur sans `dt` doit donner deux fois le même dessin. Sinon il avance à chaque image : on le joue pas à pas.
-    fn stable(&mut self) -> Res<bool> {
+    /// Vrai si la scène a les mêmes objets qu'en `avant`, avec la même valeur, le même style et le même tracé.
+    fn inchange(&self, avant: &Monde) -> bool {
+        let famille = |m: &Monde| -> Vec<Id> { (0..=FOCALE).chain(m.racines.iter().flat_map(|r| m.famille(*r))).collect() };
+        let l = famille(avant);
+        l == famille(&self.monde) && l.iter().all(|i| {
+            let (x, y) = (avant.o(*i), self.monde.o(*i));
+            (x.valeur - y.valeur).abs() < 1e-9 && x.style == y.style && x.points.len() == y.points.len() && x.points.iter().zip(y.points.iter()).all(|(p, q)| crate::scene::geometrie::distance(*p, *q) < 1e-7)
+        })
+    }
+    /// Les suiveurs viennent d'être rappelés `tours` fois. Rend le nombre de rappels au bout duquel plus rien ne bouge.
+    /// Il en faut plus d'un quand un objet en suit un autre placé après lui dans la scène.
+    pub fn rappels(&mut self, tours: usize) -> Res<usize> {
+        for n in tours..TOURS {
+            let avant = self.monde.clone();
+            self.suiveurs(None)?;
+            if self.inchange(&avant) { return Ok(n); }
+        }
+        Ok(TOURS)
+    }
+    /// Met les suiveurs d'accord avant un moment. Un suiveur sans `dt` doit finir par donner deux fois le même dessin.
+    /// Sinon il avance à chaque image : la scène revient à son départ, et on la joue pas à pas.
+    fn accorde(&mut self) -> Res<bool> {
         let depart = self.monde.clone();
-        self.suiveurs(None)?;
-        let un = self.monde.clone();
-        self.suiveurs(None)?;
-        let pareil = un.racines.iter().flat_map(|r| un.famille(*r)).filter(|i| *i < depart.objets.len()).all(|i| { let (x, y) = (un.o(i), self.monde.o(i)); (x.valeur - y.valeur).abs() < 1e-9 && x.points.len() == y.points.len() && x.points.iter().zip(y.points.iter()).all(|(p, q)| crate::scene::geometrie::distance(*p, *q) < 1e-7) });
-        self.monde = depart;
-        if !pareil { self.avise("Un suiveur change l'objet à chaque image : il est joué à 60 images par seconde. Préférez une fonction de dt."); }
-        Ok(pareil)
+        let n = self.rappels(1)?;
+        if n == TOURS {
+            self.monde = depart;
+            self.avise("Un suiveur change l'objet à chaque image : il est joué à 60 images par seconde. Préférez une fonction de dt.");
+            return Ok(false);
+        }
+        if n == 1 { self.monde = depart; }
+        Ok(true)
     }
 
     fn pose_anims(&mut self, anims: &[Preparee], t: f64) -> Res<()> { for p in anims { let d = p.anim.duree; self.joue(p, if d > 0.0 { (t / d).min(1.0) } else { 1.0 })?; } Ok(()) }
@@ -148,7 +176,8 @@ impl Machine {
             self.monde = plan.avant.clone();
             self.pose_anims(&plan.anims, t)?;
             for (i, v) in plan.avant.orbite.clone() { self.monde.m(i).valeur += v * t; }
-            return self.suiveurs(None);
+            for _ in 0..plan.tours { self.suiveurs(None)?; }
+            return Ok(());
         }
         // Simulation : des pas égaux depuis le début du plan, quel que soit l'instant demandé.
         let but = (t / PAS + 1e-6).floor() as u64;
