@@ -1,16 +1,20 @@
-% multiplier par i, c'est tourner d'un quart de tour : quatre fois, et l'on revient en 1
-%! vue -1.75:1.8 -1.5:1.7
-% etape {On part de $1{.}$ Multiplier par $i$ : un quart de tour.} : a=0 | e=1 | a=90 1.3s
-% etape {Encore une fois : $i^2=\bleu{-1}{.}$} : a=180 1.3s
-% etape {Puis $i^3=\bleu{-i}{.}$} : a=270 1.3s
-% bilan {$i^4=\bleu{1}$ : on est revenu au départ.} : a=360 1.3s | c=1 1.4s
-\draw[gray!55] (0,0) circle (1);
-\draw[->,gray] (-1.7,0) -- (1.75,0) node[above left=2pt,font=\small,darkgray] {$\mathrm{Re}$};
-\draw[->,gray] (0,-1.45) -- (0,1.65) node[below right=2pt,font=\small,darkgray] {$\mathrm{Im}$};
-\ifdim\a pt>1pt \fill[blue,opacity=.09] (0,0) -- (0:.42) arc (0:\a:.42) -- cycle;\fi
-\fill[darkgray] (1,0) circle (1pt) (0,1) circle (1pt) (-1,0) circle (1pt) (0,-1) circle (1pt);
-\node[below right=1pt,pulse=\c] at (1,0) {$1$};
-\node[above right=1pt] at (0,1) {$i$};
-\node[above left=1pt] at (-1,0) {$-1$};
-\node[below right=1pt] at (0,-1) {$-i$};
-\draw[->,blue,very thick,trace=\e] (0,0) -- (\a:1);
+%! vue -3:3.5 -2.75:3.35
+%! etiquettes fixes
+% largeur 440
+%! description {Une flèche part du nombre 1 et fait un quart de tour à chaque multiplication par i : elle passe par i, −1, −i et revient en 1.}
+% etape {On multiplie $1$ par $i$ : un quart de tour mène à $i$.} : a=0 | a=90 1.8s
+% etape {Encore un quart de tour : $i^2=-1$.} : a=180 1.8s
+% etape {Encore un : $i^3=-i$.} : a=270 1.8s
+% bilan {\bleu{$i^4=1$ : quatre quarts de tour ramènent au départ.}} : a=360 1.8s
+\usetikzlibrary{classique}
+\repere[classique,complexe,sans valeurs]{-2.7:2.7}{-2.5:2.65}
+\draw[appui] (0,0) circle (2);
+\draw[courbe,opacity={\a>.5}] (2,0) arc (0:\a:2);
+\fill[mobile,opacity={.12*(\a>.5)}] (0,0) -- (.62,0) arc (0:{min(359.9,\a)}:.62) -- cycle;
+\draw[mobile,line width=.7pt,opacity={\a>.5}] (.62,0) arc (0:{min(359.9,\a)}:.62);
+\draw[->,seconde] (0,0) -- (\a:2);
+\foreach \t in {0,90,180,270} \fill[encre,opacity={\a>=\t-.5}] (\t:2) circle (2.4pt);
+\node[encre,below right=1pt] at (2,0) {$1$};
+\node[encre,above right=1pt,opacity={\a>=89.5}] at (0,2) {$i$};
+\node[encre,above left=1pt,opacity={\a>=179.5}] at (-2,0) {$-1$};
+\node[encre,below right=1pt,opacity={\a>=269.5}] at (0,-2) {$-i$};

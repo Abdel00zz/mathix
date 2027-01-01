@@ -6,9 +6,9 @@
 
 **Dans les fiches.** Une fiche express joue une scène Manim, en ligne, hors ligne et sur le papier ([mode d’emploi](guides/MANIM.md#dans-une-fiche)). Elle prend le fond de l’application, clair ou sombre. En 2e bac sciences expérimentales, 14 exercices de Calcul intégral et de Probabilités montrent une scène. Le cours de ces deux chapitres utilise 19 figures TikZ racontées. **Prochaine étape :** les lire sur un vrai téléphone. Le premier prototype, « Essayer TikZ + Manim », garde le [point lié](contrats/scene-mixte-v1.json) que l’on tire au doigt. [Architecture, jalons et critères de validation](TIKZ_DYNA_ULTIMATE.md)
 
-**Chantier en cours, relevé du 1er janvier 2027.** Le moteur simule, lit 48 scènes publiques sur 48 et se pose dans n’importe quelle page avec une balise. Les leçons s’écrivent et se disent depuis l’admin. L’avancement, les mesures et ce qui manque sont au [§ 2 bis](#2-bis-le-chantier-en-cours). La version 3.19 est en ligne. La 3.20, les photos dans une scène et la nouvelle page des leçons sont prêtes sur ce poste, pas encore en ligne.
+**Chantier en cours, relevé du 1er janvier 2027.** Le moteur simule, lit 48 scènes publiques sur 48 et se pose dans n’importe quelle page avec une balise. Les leçons s’écrivent et se disent depuis l’admin. L’avancement, les mesures et ce qui manque sont au [§ 2 bis](#2-bis-le-chantier-en-cours). La version 3.20, les photos dans une scène et la nouvelle page des leçons sont en ligne depuis le 1er janvier 2027 au soir.
 
-**Base de travail** — TikZ-Dyna 3.19.0 ([nouveautés](../engines/tikz/README.md)). Les sections 1, 2 et 5 donnent les priorités de développement. Les recherches et le banc d’essai IA servent à la préparation des contenus. Revue [trimestrielle](#9-la-revue-trimestrielle).
+**Base de travail** — TikZ-Dyna 3.20.0 ([nouveautés](../engines/tikz/README.md)). Les sections 1, 2 et 5 donnent les priorités de développement. Les recherches et le banc d’essai IA servent à la préparation des contenus. Revue [trimestrielle](#9-la-revue-trimestrielle).
 
 - [1. L'idée en une page](#1-lidée-en-une-page)
 - [2. Où nous en sommes](#2-où-nous-en-sommes)
@@ -67,16 +67,16 @@ tenu à jour à chaque point terminé. « Fait » veut dire écrit, compilé et 
 | Étiquettes à taille fixe | **fait** | méthode `etiquette()` : une lettre de 21 px reste à 21 px quand l’image grandit de 18 % |
 | Feuille quadrillée des leçons | **fait** | leçon « Argument d’un nombre complexe » ; les autres leçons ne l’ont pas encore |
 | Leçons animées | **13 livrées** | nombres complexes, probabilités et produit scalaire dans l’espace (24 questions chacune, écrites d’après [leur scénario](README.md#documents-à-jour)), argument, infini, Fourier, fonctions, géométrie, pliage, polyèdres, nœuds, quatre couleurs, Riemann. L’analyse complexe est mise de côté |
-| Photos dans une scène | **fait**, à mettre en ligne | `ImageMobject("livre.webp")` montre une photo confiée par la page : elle se déplace, tourne et pâlit comme un autre objet, à l’écran et dans l’image SVG |
-| Ouverture en récit | **fait**, à mettre en ligne | un premier chapitre sans question (`recit`) : pour les nombres complexes, de Cardan aux antennes, à l’IRM et à la centrale Noor, en 38 s |
-| Une seule mise en page | **fait**, à mettre en ligne | une question et une pause se posent à côté de l’image, comme une définition ; les 24 questions et 20 pauses des nombres complexes sont parcourues par un contrôle |
-| Passages d’un chapitre à l’autre | **fait**, à mettre en ligne | la caméra traverse l’image qui finit, le titre se lit seul, la suivante sort du fond ; rien ne bouge si l’appareil demande moins de mouvement |
+| Photos dans une scène | **fait**, en ligne | `ImageMobject("livre.webp")` montre une photo confiée par la page : elle se déplace, tourne et pâlit comme un autre objet, à l’écran et dans l’image SVG |
+| Ouverture en récit | **fait**, en ligne | un premier chapitre sans question (`recit`) : pour les nombres complexes, de Cardan aux antennes, à l’IRM et à la centrale Noor, en 38 s |
+| Une seule mise en page | **fait**, en ligne | une question et une pause se posent à côté de l’image, comme une définition ; les 24 questions et 20 pauses des nombres complexes sont parcourues par un contrôle |
+| Passages d’un chapitre à l’autre | **fait**, en ligne | la caméra traverse l’image qui finit, le titre se lit seul, la suivante sort du fond ; rien ne bouge si l’appareil demande moins de mouvement |
 | Contrôle d’une leçon | **fait** | `scripts/lecon.mjs` : durées, images phrase par phrase, cadres mesurés, questions résolues ([mode d’emploi](guides/VIDEO.md#contrôler)) |
 | Cartes des leçons | **fait** | une formule plus longue que sa carte rapetisse au lieu de déborder ; 219 phrases mesurées dans deux leçons, rien ne dépasse |
 | TikZ-Dyna 3.19 : traits et couleurs | **en ligne** | angles vifs, bouts, pointes, tirets, boules, grilles et traits fins ; 20 essais nouveaux |
 | TikZ-Dyna 3.19 : calculs | **en ligne** | arrondis, angles remarquables, tangentes, courbes qui oscillent, sauts, `-- \foreach`, messages d’erreur ; 26 essais nouveaux, aucune figure publiée ne change à l’œil |
 | TikZ-Dyna 3.19 : étiquettes, fonds Manim | **en ligne** | les deux chantiers sont réunis |
-| TikZ-Dyna 3.20 : dictionnaire du langage | **fait**, à mettre en ligne | [TIKZ.md](guides/TIKZ.md), plus de mille écritures, chaque ligne essayée par un test ; les défauts trouvés ainsi sont corrigés ([liste](../engines/tikz/README.md)) |
+| TikZ-Dyna 3.20 : dictionnaire du langage | **fait**, en ligne | [TIKZ.md](guides/TIKZ.md), plus de mille écritures, chaque ligne essayée par un test ; les défauts trouvés ainsi sont corrigés ([liste](../engines/tikz/README.md)) |
 | Guides | **fait** | simulations, maillages, calcul long, voix, onglet, branchement ; [la méthode pour créer une leçon](guides/VIDEO.md#la-méthode-en-huit-temps), de la page blanche au contrôle |
 | Tests, d’un seul bloc | **fait** le 1er janvier 2027 | 780 essais de l’application, du serveur et des leçons, 552 essais Rust : tous réussis. Restent les essais sur Safari, Firefox et de vrais téléphones |
 

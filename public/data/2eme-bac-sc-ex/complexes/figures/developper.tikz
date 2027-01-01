@@ -1,21 +1,22 @@
-% développer (2 + i)(1 − 3i) comme une aire : quatre cases, deux diagonales
-%! vue -0.95:4.5 -2.75:0.75
-% etape {Les deux facteurs se placent au bord d’un rectangle.} : | g=1 1.4s
-% etape {Chaque case est un produit.} : a=1, b=1, c=1, d=1 ~cascade 2.2s
-% etape {Comme $i^2=-1$, la dernière case vaut $\bleu{3}{.}$} : k=1
-% etape {Une diagonale est \bleu{réelle}, l’autre est imaginaire.} : r=1 | s=1
-% bilan {$(2+i)(1-3i)=\bleu{5}-5i$} : p=1, q=1 ~cascade 1.4s
-\fill[blue,opacity={.13*\r}] (0,0) rectangle (1.8,-1.25) (1.8,-1.25) rectangle (4.3,-2.5);
-\fill[gray,opacity={.12*\s}] (1.8,0) rectangle (4.3,-1.25) (0,-1.25) rectangle (1.8,-2.5);
-\draw[thick,trace=\g] (0,0) rectangle (4.3,-2.5);
-\draw[gray,trace=\g] (1.8,0) -- (1.8,-2.5);
-\draw[gray,trace=\g] (0,-1.25) -- (4.3,-1.25);
-\node[above=4pt] at (.9,0) {$1$};
-\node[above=4pt] at (3.05,0) {$-3i$};
-\node[left=6pt] at (0,-.625) {$2$};
-\node[left=6pt] at (0,-1.875) {$i$};
-\node[ecris=\a,pulse=\p] at (.9,-.625) {$2$};
-\node[ecris=\b] at (3.05,-.625) {$-6i$};
-\node[ecris=\c] at (.9,-1.875) {$i$};
-\node[ecris=\d,opacity={1-min(1,2*\k)}] at (3.05,-1.875) {$-3i^2$};
-\node[blue,pousse={max(0,2*\k-1)},pulse=\q] at (3.05,-1.875) {$3$};
+%! vue -1.05:4.75 -2.85:0.85
+%! etiquettes fixes
+% largeur 460
+%! description {Un rectangle de quatre cases pour développer 2 + i par 1 − 3i. Les cases 2 et 3 sont réelles, les cases −6i et i sont imaginaires.}
+% etape {On place les deux facteurs au bord d’un rectangle.} : g=0,a=0,k=0,r=0,s=0 | g=1 1.3s
+% etape {Chaque case est un produit.} : a=1 3s
+% etape {Comme $i^2=-1$, la dernière case vaut $+3$.} : k=1 1.2s
+% etape {\bleu{Réels : $2+3=5$.} Imaginaires : $-6i+i=-5i$.} : r=1 .7s | s=1 .7s
+% bilan {\bleu{$(2+i)(1-3i)=5-5i$}} : r=1,s=1
+\usetikzlibrary{classique}
+\fill[encre,opacity={.14*\r}] (0,0) rectangle (1.8,-1.25) (1.8,-1.25) rectangle (4.3,-2.5);
+\fill[mobile,opacity={.09*\s}] (1.8,0) rectangle (4.3,-1.25) (0,-1.25) rectangle (1.8,-2.5);
+\draw[black!85,line width=.8pt,trace=\g] (0,0) rectangle (4.3,-2.5);
+\draw[black!60,line width=.5pt,trace=\g] (1.8,0) -- (1.8,-2.5);
+\draw[black!60,line width=.5pt,trace=\g] (0,-1.25) -- (4.3,-1.25);
+\node[above=4pt] at (.9,0) {$1$}; \node[above=4pt] at (3.05,0) {$-3i$};
+\node[left=6pt] at (0,-.625) {$2$}; \node[left=6pt] at (0,-1.875) {$i$};
+\node[ecris={etale(\a,0,4)},opacity={1-\r}] at (.9,-.625) {$2$}; \node[encre,opacity=\r] at (.9,-.625) {$2$};
+\node[ecris={etale(\a,1,4)},opacity={1-\s}] at (3.05,-.625) {$-6i$}; \node[mobile,opacity=\s] at (3.05,-.625) {$-6i$};
+\node[ecris={etale(\a,2,4)},opacity={1-\s}] at (.9,-1.875) {$i$}; \node[mobile,opacity=\s] at (.9,-1.875) {$i$};
+\node[ecris={etale(\a,3,4)},opacity={1-min(1,2*\k)}] at (3.05,-1.875) {$-3i^2$};
+\node[encre,pousse={max(0,2*\k-1)}] at (3.05,-1.875) {$+3$};

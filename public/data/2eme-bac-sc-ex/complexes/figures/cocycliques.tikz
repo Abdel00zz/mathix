@@ -1,29 +1,28 @@
-% angle inscrit : du même côté de [BC], tous les points du cercle voient [BC] sous le même angle
-%! vue -2.2:2.2 -1.75:2.05
-% etape {Depuis $A$, on voit $[BC]$ sous l’angle $\bleu{\theta}{.}$} : t=125 | e=1 | a=1 0.6s
-% etape {$D$ avance sur le cercle : l’angle ne change pas.} : o=1 0.4s | t=48 3s
-% bilan {Du même côté de $[BC]$, l’angle est le même.} : p=1, q=1 ~cascade 1.4s
-%! calcule x = 1.6*cos(\t)
-%! calcule y = 1.6*sin(\t)
-%! calcule m = 125/2+90+205/2
-%! calcule b = \t/2+205/2+90
-%! calcule c = \t/2+335/2+90
-\coordinate (A) at (125:1.6);
-\coordinate (B) at (205:1.6);
-\coordinate (C) at (335:1.6);
-\coordinate (D) at (\x,\y);
-\draw[gray!70] (0,0) circle (1.6);
-\fill[blue,opacity={.13*\a}] (A) -- ($(A)+(255:.5)$) arc (255:320:.5) -- cycle;
-\draw[thick,trace=\e] (A) -- (B);
-\draw[thick,trace=\e] (A) -- (C);
-\draw[gray] (B) -- (C);
-\fill[blue,opacity={.13*\o}] (D) -- ({\x+.5*cos(\b)},{\y+.5*sin(\b)}) arc (\b:\c:.5) -- cycle;
-\draw[blue,thick,opacity=\o] (B) -- (D) -- (C);
-\node[blue,ecris=\a,pulse=\p] at ($(A)+(287:.74)$) {$\theta$};
-\node[blue,opacity=\o,pulse=\q] at ({\x+.74*cos((\b+\c)/2)},{\y+.74*sin((\b+\c)/2)}) {$\theta$};
-\fill (A) circle (1.3pt) (B) circle (1.3pt) (C) circle (1.3pt);
-\fill[blue,opacity=\o] (D) circle (1.5pt);
-\node at (125:1.85) {$A$};
-\node at (205:1.87) {$B$};
-\node at (335:1.87) {$C$};
-\node[blue,opacity={max(0,min(1,(112-\t)/15))}] at (\t:1.87) {$D$};
+%! vue -3.35:3.35 -3.05:3.05
+%! etiquettes fixes
+% largeur 420
+%! description {Quatre points sur un cercle. Depuis A, on voit le segment BD sous l’angle θ. Depuis C, l’angle est le même du même côté de la droite BD, et il vaut θ − π de l’autre côté.}
+% etape {Depuis $A$, on voit $[BD]$ sous l’angle $\theta$.} : c=82,g=0,n=0 | g=0 .6s
+% etape {$C$ avance sur le même arc : l’angle reste $\theta$.} : g=1 .5s | c=32 2.6s
+% etape {De l’autre côté de $(BD)$, l’angle devient $\theta-\pi$.} : c=-80 3.4s
+% bilan {\bleu{$(\overrightarrow{AB}\,;\overrightarrow{AD})\equiv(\overrightarrow{CB}\,;\overrightarrow{CD})\ [\pi]$}} : c=-80
+\usetikzlibrary{classique}
+\coordinate (A) at (118:2.5); \coordinate (B) at (205:2.5); \coordinate (D) at (-25:2.5); \coordinate (C) at (\c:2.5);
+\pgfmathsetmacro{\v}{borne((abs(\c+25)-22)/10,0,1)*\g} \pgfmathsetmacro{\h}{\c>-25}
+\pgfmathsetmacro{\b}{atan2(2.5*sin(205)-2.5*sin(\c),2.5*cos(205)-2.5*cos(\c))} \pgfmathsetmacro{\w}{\h>.5 ? 65 : -115}
+\draw[black!60,line width=.7pt] (0,0) circle (2.5);
+\draw[courbe,line width=.9pt] (B) -- (D);
+\pgfmathsetmacro{\a}{atan2(2.5*sin(205)-2.5*sin(118),2.5*cos(205)-2.5*cos(118))}
+\fill[encre,opacity=.13] (A) -- ++(\a:.72) arc (\a:{\a+65}:.72) -- cycle;
+\draw[encre,line width=.7pt] ($(A)+(\a:.72)$) arc (\a:{\a+65}:.72);
+\fill[mobile,opacity={.13*\v}] (C) -- ++(\b:.72) arc (\b:{\b+\w}:.72) -- cycle;
+\draw[mobile,line width=.7pt,opacity=\v] ($(C)+(\b:.72)$) arc (\b:{\b+\w}:.72);
+\draw[courbe,line width=.9pt] (B) -- (A) -- (D);
+\draw[mobile,line width=.9pt,opacity=\g] (B) -- (C) -- (D);
+\fill[encre] (A) circle (2.5pt) (B) circle (2.5pt) (D) circle (2.5pt);
+\fill[mobile,opacity=\g] (C) circle (2.5pt);
+\node[encre] at (118:2.84) {$A$}; \node[encre] at (205:2.84) {$B$}; \node[encre] at (-25:2.84) {$D$};
+\node[mobile,opacity={\g*borne((abs(\c+25)-6)/5,0,1)}] at (\c:2.84) {$C$};
+\node[encre] at ($(A)+({\a+32.5}:1.02)$) {$\theta$};
+\node[mobile,opacity={\v*(\h>.5)}] at ($(C)+({\b+32.5}:1.02)$) {$\theta$};
+\node[mobile,opacity={\v*(\h<.5)}] at ($(C)+({\b-57.5}:1.02)$) {$\theta-\pi$};

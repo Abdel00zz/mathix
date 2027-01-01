@@ -1,15 +1,18 @@
-% |z − 3 − 3i| = 2 : les points à la distance 2 du point A d'affixe 3+3i
-%! vue -0.8:6 -0.8:6
-% etape {$|z-(3+3i)|=2$ : $M$ est à la distance $2$ de $A(3+3i){.}$} : w=0 | e=1 | a=1 0.6s
-% etape {Il se déplace en gardant cette distance.} : w=360 3.4s
-% bilan {Un cercle de centre $A$, de rayon $2$} : p=1 1.4s
-%! calcule t = 37+\w
-\repere[complexe]{-0.8:5.9}{-0.8:5.9}
-\draw[gray!70,dashed] (3,3) circle (2);
-\ifdim\w pt>1pt \draw[blue,very thick] ({3+2*cos(37)},{3+2*sin(37)}) arc (37:\t:2);\fi
-\draw[thick,trace=\e] (3,3) -- ({3+2*cos(\t)},{3+2*sin(\t)});
-\fill (3,3) circle (1.8pt);
-\node[below right=1pt] at (3,3) {$A$};
-\fill ({3+2*cos(\t)},{3+2*sin(\t)}) circle (1.8pt);
-\node at ({3+2.36*cos(\t)},{3+2.36*sin(\t)}) {$M$};
-\node[ecris=\a,pulse=\p] at ({3+1.05*cos(\t)-.3*sin(\t)},{3+1.05*sin(\t)+.3*cos(\t)}) {$2$};
+%! vue -0.9:6.5 -0.95:6.25
+%! etiquettes fixes
+% largeur 460
+%! description {Le point M s’éloigne de A(3 + 3i) jusqu’à la distance 2, puis tourne en gardant cette distance : il trace un cercle.}
+% etape {$|z-(3+3i)|$ est la distance $AM$.} : d=1.1,t=0,n=0 | d=1.1 .6s
+% etape {On veut $AM=2$ : $M$ s’éloigne jusque-là.} : d=2 1.4s | n=1 .5s
+% etape {$M$ tourne en gardant cette distance.} : t=360 4.2s
+% bilan {\bleu{$|z-3-3i|=2$ : le cercle de centre $A$, de rayon $2$.}} : t=360
+\usetikzlibrary{classique}
+\repere[classique,complexe]{-.5:5.65}{-.5:5.55}
+\pgfmathsetmacro{\k}{35+\t}
+\draw[courbe,opacity={\t>.5}] ({3+2*cos(35)},{3+2*sin(35)}) arc (35:\k:2);
+\draw[mobile,line width=.9pt] (3,3) -- ++(\k:\d);
+\fill[encre] (3,3) circle (2.5pt);
+\fill[mobile] ({3+\d*cos(\k)},{3+\d*sin(\k)}) circle (2.5pt);
+\node[encre] at ({3-.33*cos(\k)},{3-.33*sin(\k)}) {$A$};
+\node[mobile] at ({3+(\d+.4)*cos(\k)},{3+(\d+.4)*sin(\k)}) {$M$};
+\node[mobile,opacity=\n] at ({3+cos(\k)-.27*sin(\k)},{3+sin(\k)+.27*cos(\k)}) {$2$};

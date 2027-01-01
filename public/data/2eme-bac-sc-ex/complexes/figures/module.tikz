@@ -1,18 +1,26 @@
-% module : |z| = OM, l'hypoténuse d'un triangle rectangle
-%! vue -0.8:5.5 -0.8:4.2
-% etape {À quelle distance de $O$ se trouve $M(4+3i)$ ?} : | e=1 | q=1 0.6s
-% etape {Un triangle rectangle apparaît, de côtés $4$ et $3{.}$} : u=1 0.9s | v=1 0.9s | f=1 0.8s
-% etape {Pythagore : $\sqrt{4^2+3^2}=\bleu{5}{.}$} : r=1 ~pose 0.8s
-% bilan {$|4+3i|=5$} : c=1 1.6s
-\repere[complexe]{-0.8:5.4}{-0.8:4.1}
-\fill[blue,opacity={.07*\f}] (0,0) -- (4,0) -- (4,3) -- cycle;
-\draw[darkgray,trace=\f] (3.74,0) -- (3.74,.26) -- (4,.26);
-\draw[thick,trace=\u] (0,0) -- (4,0);
-\draw[thick,trace=\v] (4,0) -- (4,3);
-\draw[blue,very thick,trace=\e] (0,0) -- (4,3);
-\fill (4,3) circle (1.8pt);
-\node[above=3pt,ecris=\f] at (2.3,0) {$4$};
-\node[right=3pt,ecris=\f] at (4,1.5) {$3$};
-\node[blue,ecris=\q,opacity={1-\r}] at (1.7,1.85) {$?$};
-\node[blue,pousse=\r,pulse=\c] at (1.7,1.85) {$5$};
-\node[above right=1pt] at (4,3) {$M$};
+%! vue -0.9:6.75 -0.95:4.6
+%! etiquettes fixes
+% largeur 480
+%! description {Le point M d’affixe 4 + 3i. Le triangle rectangle de côtés 4 et 3 donne OM = 5. Reportée au compas sur l’axe des réels, la longueur OM arrive à 5.}
+% etape {On cherche la distance de $O$ à $M(4+3i)$.} : e=0,c=0,d=0,l=0,a=0,n=0 | e=1 1.1s
+% etape {Un triangle rectangle apparaît, de côtés $4$ et $3$.} : c=1 1s | d=1 .9s
+% etape {Pythagore : $OM=\sqrt{4^2+3^2}=5$.} : l=1 .7s
+% etape {Au compas, on vérifie : $OM$ se reporte sur $5$.} : a=1 2.4s | n=1 .5s
+% bilan {\bleu{$|4+3i|=OM=5$}} : n=1
+\usetikzlibrary{classique}
+\repere[classique,complexe,valeurs x={1,2,3,4}]{-.5:5.9}{-.5:3.9}
+\fill[encre,opacity={.07*\d}] (0,0) -- (4,0) -- (4,3) -- cycle;
+\draw[courbe,line width=.9pt,trace=\c] (0,0) -- (4,0);
+\draw[courbe,line width=.9pt,trace=\d] (4,0) -- (4,3);
+\draw[black!70,line width=.5pt,opacity=\d] (3.78,0) -- (3.78,.22) -- (4,.22);
+\draw[appui,opacity={\a>0}] (4,3) arc (36.87:{36.87*(1-\a)}:5);
+\draw[seconde,opacity={min(1,10*\a)}] (0,0) -- ({36.87*(1-\a)}:5);
+\draw[seconde,trace=\e] (0,0) -- (4,3);
+\fill[mobile,opacity={\a>0}] ({36.87*(1-\a)}:5) circle (2.3pt);
+\fill[encre] (4,3) circle (2.5pt);
+\node[encre,above right=1pt] at (4,3) {$M$};
+\node[encre,above=2pt,opacity=\c] at (2.45,0) {$4$};
+\node[encre,right=3pt,opacity={\d*(1-.0*\a)}] at (4,1.35) {$3$};
+\node[mobile,above left=1pt,opacity=\l] at (2,1.5) {$5$};
+\node[black!78,below=2pt,opacity={1-\n}] at (5,0) {\scriptsize $5$};
+\node[mobile,below=3pt,opacity=\n] at (5,0) {$5$};

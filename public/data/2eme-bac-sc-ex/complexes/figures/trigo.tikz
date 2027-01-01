@@ -1,23 +1,27 @@
-% forme trigonométrique : une distance r et un angle θ suffisent pour trouver M
-%! vue -2.9:3.4 -2.6:3
-% etape {La distance $r$ : $M$ est sur ce cercle.} : | u=1 | c=1 1.6s
-% etape {L’angle $\theta$ : $M$ est sur cette demi-droite.} : v=1 | t=1 0.6s
-% etape {Un seul point convient.} : m=1 ~pose 0.9s
-% etape {On retrouve $x=\bleu{r\cos\theta}$ et $y=\bleu{r\sin\theta}{.}$} : p=1 | q=1
-% bilan {$z=r(\cos\theta+i\sin\theta)$} : a=1, b=1 ~cascade 1.4s
-%! calcule k = 55*\v
-\draw[->,gray] (-2.9,0) -- (3.3,0) node[below left,font=\small,darkgray] {$\mathrm{Re}$};
-\draw[->,gray] (0,-2.6) -- (0,2.9) node[below right,font=\small,darkgray] {$\mathrm{Im}$};
-\node[below left,font=\small,darkgray] at (0,0) {$O$};
-\ifdim\k pt>1pt \fill[blue,opacity=.1] (0,0) -- (0:.85) arc (0:\k:.85) -- cycle;\fi
-\draw[gray!70,trace=\c] (0,0) circle (2.3);
-\draw[gray,dashed,opacity={min(1,5*\v)}] (0,0) -- (\k:3.1);
-\draw[->,very thick,trace=\u] (0,0) -- (\k:2.3);
-\draw[blue,very thick,trace=\p] (0,0) -- (1.3192,0);
-\draw[blue,very thick,trace=\q] (1.3192,0) -- (1.3192,1.884);
-\fill[pousse=\m] (55:2.3) circle (1.9pt);
-\node[ecris=\t,pulse=\b] at (27:1.12) {$\theta$};
-\node[blue,below=3pt,ecris=\p] at (.72,0) {$r\cos\theta$};
-\node[blue,right=4pt,ecris=\q] at (1.3192,.72) {$r\sin\theta$};
-\node[ecris=\u,pulse=\a] at ({\k+13}:1.45) {$r$};
-\node[right=6pt,opacity=\m] at (55:2.3) {$M$};
+%! vue -3.05:3.75 -2.75:3.45
+%! etiquettes fixes
+% largeur 460
+%! description {Le cercle de rayon r et la demi-droite d’angle θ se coupent en un seul point M. Ses coordonnées sont r cos θ et r sin θ.}
+% etape {$|z|=r$ : $M$ est sur ce cercle.} : t=0,a=0,m=0,c=0,d=0,h=0 | t=360 2.2s
+% etape {$\arg(z)=\theta$ : $M$ est sur cette demi-droite.} : h=1 .3s | a=55 1.8s
+% etape {Un seul point convient : c’est $M$.} : m=1 .8s ~pose
+% etape {Sur les axes, on lit $r\cos\theta$ et $r\sin\theta$.} : c=1 1.2s | d=1 1.2s
+% bilan {\bleu{$z=r(\cos\theta+i\sin\theta)$}} : c=1,d=1
+\usetikzlibrary{classique}
+\repere[classique,complexe,sans valeurs]{-2.75:2.95}{-2.55:2.75}
+\draw[courbe,line width=.9pt,opacity={\t>.5}] (2.2,0) arc (0:\t:2.2);
+\fill[mobile,opacity={(\t>.5)*(\t<359)}] (\t:2.2) circle (2.3pt);
+\fill[mobile,opacity={.13*(\a>.5)}] (0,0) -- (.62,0) arc (0:\a:.62) -- cycle;
+\draw[mobile,line width=.7pt,opacity={\a>.5}] (.62,0) arc (0:\a:.62);
+\draw[mobile,line width=.9pt,opacity=\h] (0,0) -- (\a:2.85);
+\draw[report,trace=\c] (55:2.2) -- ({2.2*cos(55)},0);
+\draw[report,trace=\d] (55:2.2) -- (0,{2.2*sin(55)});
+\draw[plage,trace=\c] (0,0) -- ({2.2*cos(55)},0);
+\draw[plage,trace=\d] (0,0) -- (0,{2.2*sin(55)});
+\draw[appui,encre] (0,0) -- (205:2.2);
+\node[encre] at (192:1.25) {$r$};
+\node[mobile,opacity={borne(\a/12-3,0,1)}] at (27:.9) {$\theta$};
+\fill[encre,pousse=\m] (55:2.2) circle (2.7pt);
+\node[encre,right=4pt,opacity=\m] at (55:2.2) {$M$};
+\node[mobile,below=3pt,opacity=\c] at ({1.1*cos(55)+.25},0) {$r\cos\theta$};
+\node[mobile,left=3pt,opacity=\d] at (0,{1.1*sin(55)}) {$r\sin\theta$};

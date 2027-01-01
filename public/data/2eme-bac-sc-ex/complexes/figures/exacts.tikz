@@ -1,26 +1,31 @@
-% valeurs à connaître : √1/2, √2/2, √3/2, lues sur le quart de cercle
-%! vue -0.42:1.4 -0.36:1.24
-% etape {À $\dfrac\pi3$, le cosinus vaut $\dfrac{\sqrt1}2$, c’est-à-dire $\dfrac12{.}$} : a=60 | e=1 | p=1
-% etape {À $\dfrac\pi4$, il vaut $\dfrac{\sqrt2}2{.}$} : a=45 | q=1
-% etape {À $\dfrac\pi6$, il vaut $\dfrac{\sqrt3}2{.}$} : a=30 | r=1
-% bilan {Sous la racine : $1$, $2$, $3{.}$ Pour le sinus, l’ordre inverse.} : s=1, t=1, u=1 ~cascade 2s
-\draw[->,gray] (-.1,0) -- (1.36,0) node[below left,font=\small,darkgray] {$\cos$};
-\draw[->,gray] (0,-.1) -- (0,1.2) node[right=4pt,font=\small,darkgray] {$\sin$};
-\draw[gray!70] (1,0) arc (0:90:1);
-\foreach \b/\w/\z in {60/\p/\u,45/\q/\t,30/\r/\s} {
-  \draw[gray!70,dashed,opacity=\w] (\b:1) -- ({cos(\b)},0);
-  \draw[gray!70,dashed,trace=\z] (\b:1) -- (0,{sin(\b)});
-  \fill[darkgray,opacity=\w] (\b:1) circle (.6pt);
+%! vue -1.05:5.15 -1.3:4.95
+%! etiquettes fixes
+% largeur 440
+%! description {Un point descend sur le quart de cercle et s’arrête à π sur 3, π sur 4 et π sur 6. Ses cosinus sont racine de 1, racine de 2 et racine de 3, divisées par 2.}
+% etape {À $\dfrac\pi3$, le cosinus vaut $\dfrac{\sqrt1}2$, c’est-à-dire $\dfrac12$.} : a=90,u=0,v=0,w=0,s=0 | a=60 1.6s | u=1 .6s
+% etape {À $\dfrac\pi4$, il vaut $\dfrac{\sqrt2}2$.} : a=45 1.4s | v=1 .6s
+% etape {À $\dfrac\pi6$, il vaut $\dfrac{\sqrt3}2$.} : a=30 1.4s | w=1 .6s
+% bilan {\bleu{Sous la racine : $1$, $2$, $3$. Pour le sinus, l’ordre s’inverse.}} : s=1 1.4s
+\usetikzlibrary{classique}
+\begin{scope}[x=3.6cm,y=3.6cm]
+\repere[classique,sans valeurs,pas=.5,x=$\cos$,y=$\sin$]{-.1:1.2}{-.1:1.2}
+\draw[courbe] (1,0) arc (0:90:1);
+\foreach \t/\o in {60/\u,45/\v,30/\w} {
+  \draw[appui,opacity={\o*(abs(\a-\t)>.5)}] (\t:1) -- ({cos(\t)},0);
+  \draw[appui,trace=\s] (\t:1) -- (0,{sin(\t)});
 }
-\draw[blue,very thick,trace=\e] (0,0) -- ({cos(\a)},0);
-\draw[blue,dashed,trace=\e] ({cos(\a)},0) -- (\a:1);
-\draw[->,very thick,trace=\e] (0,0) -- (\a:1);
-\node [font=\small] at (60:1.15) {$\dfrac\pi3$};
-\node [font=\small] at (45:1.15) {$\dfrac\pi4$};
-\node [font=\small] at (30:1.15) {$\dfrac\pi6$};
-\node[blue,font=\small,ecris=\p] at (.49,-.17) {$\dfrac{\sqrt1}2$};
-\node[blue,font=\small,ecris=\q] at (.69,-.17) {$\dfrac{\sqrt2}2$};
-\node[blue,font=\small,ecris=\r] at (.89,-.17) {$\dfrac{\sqrt3}2$};
-\node[font=\small,ecris=\s] at (-.15,.47) {$\dfrac{\sqrt1}2$};
-\node[font=\small,ecris=\t] at (-.15,.69) {$\dfrac{\sqrt2}2$};
-\node[font=\small,ecris=\u] at (-.15,.91) {$\dfrac{\sqrt3}2$};
+\draw[report] (\a:1) -- ({cos(\a)},0);
+\draw[plage] (0,0) -- ({cos(\a)},0);
+\draw[->,seconde] (0,0) -- (\a:1);
+\foreach \t/\o in {60/\u,45/\v,30/\w} \fill[encre,opacity={\o*(abs(\a-\t)>.5)}] (\t:1) circle (2.3pt);
+\fill[mobile] (\a:1) circle (2.5pt);
+\node[encre,opacity=\u] at (60:1.19) {$\dfrac\pi3$};
+\node[encre,opacity=\v] at (45:1.17) {$\dfrac\pi4$};
+\node[encre,opacity=\w] at (30:1.15) {$\dfrac\pi6$};
+\node[mobile,below=4pt,opacity=\u] at (.5,0) {\small $\dfrac{\sqrt1}2$};
+\node[mobile,below=4pt,opacity=\v] at (.7,0) {\small $\dfrac{\sqrt2}2$};
+\node[mobile,below=4pt,opacity=\w] at (.875,0) {\small $\dfrac{\sqrt3}2$};
+\node[left=3pt,opacity=\s] at (0,.866) {$\frac{\sqrt3}2$};
+\node[left=3pt,opacity=\s] at (0,.695) {$\frac{\sqrt2}2$};
+\node[left=3pt,opacity=\s] at (0,.5) {$\frac{\sqrt1}2$};
+\end{scope}

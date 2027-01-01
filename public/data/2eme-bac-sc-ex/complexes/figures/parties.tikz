@@ -1,15 +1,22 @@
-% partie réelle et partie imaginaire : lues sur les deux axes gradués
-%! vue -0.7:4.9 -0.8:3.4
-% etape {Voici le point $M$, d’affixe $z=3+2i{.}$} : | m=1 ~pose 0.8s
-% etape {Sur l’axe horizontal, on lit $\operatorname{Re}(z)=\bleu{3}{.}$} : p=1 | u=1 | a=1 0.6s
-% etape {Sur l’axe vertical, on lit $\operatorname{Im}(z)=\bleu{2}{.}$} : q=1 | v=1 | b=1 0.6s
-% bilan {$z=\operatorname{Re}(z)+i\operatorname{Im}(z)$} : c=1, d=1 ~cascade 1.4s
-\repere[complexe]{-0.7:4.8}{-0.8:3.3}
-\draw[gray,dashed,trace=\p] (3,2) -- (3,0);
-\draw[gray,dashed,trace=\q] (3,2) -- (0,2);
-\draw[->,blue,very thick,trace=\u] (0,0) -- (3,0);
-\draw[->,blue,very thick,trace=\v] (0,0) -- (0,2);
-\node[blue,above=3pt,ecris=\a,pulse=\c] at (1.5,0) {$3$};
-\node[blue,right=4pt,ecris=\b,pulse=\d] at (0,1) {$2$};
-\fill[pousse=\m] (3,2) circle (1.9pt);
-\node[above right=1pt,opacity=\m] at (3,2) {$M(z)$};
+%! vue -0.9:5.75 -0.95:3.9
+%! etiquettes fixes
+% largeur 480
+%! description {Le point M d’affixe 3 + 2i. À sa verticale, on lit la partie réelle 3 ; à l’horizontale, on lit la partie imaginaire 2.}
+% etape {Le point $M$ est l’image de $z=3+2i$.} : p=0,q=0,a=0,b=0,m=0 | m=1 .6s ~pose
+% etape {À la verticale de $M$, on lit la \textbf{partie réelle} : $3$.} : p=1 1.6s | a=1 1s
+% etape {À l’horizontale, la \textbf{partie imaginaire} : $2$, sans le $i$.} : q=1 1.8s | b=1 1s
+% bilan {\bleu{$z=\operatorname{Re}(z)+i\operatorname{Im}(z)$}} : a=1,b=1
+\usetikzlibrary{classique}
+\repere[classique,complexe,valeurs x={1,2,4},valeurs y={1,3}]{-.5:4.9}{-.5:3.2}
+\draw[plage,trace=\a] (0,0) -- (3,0);
+\draw[plage,trace=\b] (0,0) -- (0,2);
+\draw[report,trace=\p] (3,2) -- (3,0);
+\draw[report,trace=\q] (3,2) -- (0,2);
+\fill[mobile,opacity={\p>0}] (3,{2-2*\p}) circle (2.1pt);
+\fill[mobile,opacity={\q>0}] ({3-3*\q},2) circle (2.1pt);
+\fill[encre,pousse=\m] (3,2) circle (2.6pt);
+\node[encre,above right=2pt,opacity=\m] at (3,2) {$M(z)$};
+\node[black!78,below=2pt,opacity={1-\a}] at (3,0) {\scriptsize $3$};
+\node[mobile,below=3pt,opacity=\a] at (3,0) {$3$};
+\node[black!78,left=2pt,opacity={1-\b}] at (0,2) {\scriptsize $2$};
+\node[mobile,left=3pt,opacity=\b] at (0,2) {$2$};

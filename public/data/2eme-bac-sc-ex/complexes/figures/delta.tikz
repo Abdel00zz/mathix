@@ -1,25 +1,23 @@
-% équation z² − 4z + c = 0 : en haut la parabole, dessous les solutions dans le plan
-%! vue -0.75:4.85 -1.6:4.75
-% etape {$z^2-4z+3=0$, $\Delta=4$ : la courbe coupe l’axe en $1$ et $3{.}$} : d=4 | z=1 1.4s | e=1
-% etape {$z^2-4z+4=0$, $\Delta=0$ : elle touche l’axe en $2{.}$} : d=0 1.8s
-% etape {$z^2-4z+5=0$, $\Delta=-4$ : elle quitte l’axe, les solutions aussi.} : d=-4 2s
-% bilan {$z_1=2+i$ et $z_2=2-i$ : deux nombres conjugués} : p=1 1.2s
-%! calcule h = sqrt(abs(\d))/2
-%! calcule w = sqrt(2+\d/4)
-\pgfmathsetmacro{\g}{\d<0 ? 0 : \h}
-\pgfmathsetmacro{\v}{\d<0 ? \h : 0}
-\pgfmathsetmacro{\k}{min(1,max(0,(\h-.25)*4))}
-\draw[->,gray] (-.35,3.15) -- (4.8,3.15) node[below left,font=\small,darkgray] {$x$};
-\repere[complexe]{-.6:4.8}{-1.55:1.75}
-\draw[gray!70,dashed,opacity=\e] ({2-\g},3.15) -- ({2-\g},{-\v}) ({2+\g},3.15) -- ({2+\g},{-\v});
-\draw[thick,domain={2-\w}:{2+\w},samples=50,trace=\z] plot (\x,{3.15+.7*((\x-2)^2-\d/4)});
-\fill[opacity={\d<-.02 ? 0 : \e}] ({2-\g},3.15) circle (1.5pt) ({2+\g},3.15) circle (1.5pt);
-\fill[blue,pousse=\e,pulse=\p] ({2-\g},{\v}) circle (2pt);
-\fill[blue,pousse=\e,pulse=\p] ({2+\g},{-\v}) circle (2pt);
-\ifdim\d pt<0pt
-  \node[blue,right=6pt,opacity=\k] at (2,\v) {$z_1$};
-  \node[blue,right=6pt,opacity=\k] at (2,-\v) {$z_2$};
-\else
-  \node[blue,above=5pt,opacity={\k*\e}] at ({2-\g},0) {$z_1$};
-  \node[blue,above=5pt,opacity={\k*\e}] at ({2+\g},0) {$z_2$};
-\fi
+%! vue -0.9:5.75 -1.95:6.45
+%! etiquettes fixes
+% largeur 440
+%! description {En haut, une parabole coupe l’axe en 1 et 3, le touche en 2, puis le quitte. Dessous, dans le plan complexe, les deux solutions se rejoignent en 2, puis s’écartent à la verticale : 2 + i et 2 − i.}
+% etape {$z^2-4z+3=0$, $\Delta=4$ : deux solutions réelles, $1$ et $3$.} : c=3,n=1 | c=3 .5s
+% etape {$z^2-4z+4=0$, $\Delta=0$ : elles se rejoignent en $2$.} : n=0 .3s | c=4 2s
+% etape {$z^2-4z+5=0$, $\Delta=-4$ : elles quittent l’axe des réels.} : c=5 2s | n=1 .4s
+% bilan {\bleu{$z_1=2+i$ et $z_2=2-i$ : deux nombres \textbf{conjugués}.}} : n=1
+\usetikzlibrary{classique}
+\pgfmathsetmacro{\r}{sqrt(max(0,4-\c))} \pgfmathsetmacro{\j}{sqrt(max(0,\c-4))}
+\begin{scope}[yshift=3.75cm]
+\repere[classique,sans valeurs]{-.5:4.9}{-1.05:2}
+\draw[courbe] plot[domain={2-sqrt(1.75/.75+4-\c)}:{2+sqrt(1.75/.75+4-\c)},samples=60] (\x,{.75*(\x*\x-4*\x+\c)});
+\fill[encre,opacity={\c<=4.02}] ({2-\r},0) circle (2.4pt) ({2+\r},0) circle (2.4pt);
+\end{scope}
+\repere[classique,complexe,valeurs y={-1,1}]{-.5:4.9}{-1.6:1.75}
+\draw[appui] ({2-\r},3.75) -- ({2-\r},\j) ({2+\r},3.75) -- ({2+\r},\j);
+\draw[report] (2,\j) -- (2,-\j);
+\fill[mobile] ({2-\r},\j) circle (2.7pt) ({2+\r},-\j) circle (2.7pt);
+\node[mobile,above left=1pt,opacity={\n*(\c<3.9)}] at (1,0) {$z_1$};
+\node[mobile,above right=1pt,opacity={\n*(\c<3.9)}] at (3,0) {$z_2$};
+\node[mobile,right=4pt,opacity={\n*(\c>4.5)}] at (2,1) {$z_1$};
+\node[mobile,right=4pt,opacity={\n*(\c>4.5)}] at (2,-1) {$z_2$};

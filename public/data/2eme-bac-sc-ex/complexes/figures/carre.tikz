@@ -1,15 +1,22 @@
-% linéariser : cos² x est une vague deux fois plus rapide, centrée sur 1/2
-%! vue -0.6:6.9 -1.75:2.05
-% etape {$\cos x$ oscille entre $-1$ et $1{.}$} : | e=1 2s ~lisse
-% etape {Au carré, plus rien n’est négatif.} : o=1 0.4s | t=1 2s
-% etape {C’est encore une vague, deux fois plus rapide, autour de $\bleu{\frac12}{.}$} : h=1 1.2s | a=1 0.6s
-% bilan {$\cos^2x=\dfrac12+\dfrac12\cos(2x)$} : p=1 1.4s
-\draw[->,gray] (-.2,0) -- (6.8,0) node[below left,font=\small,darkgray] {$x$};
-\draw[->,gray] (0,-1.7) -- (0,1.95);
-\draw[gray] (-.06,1.4) -- (.06,1.4) (-.06,-1.4) -- (.06,-1.4);
-\node[left=3pt,font=\small] at (0,1.4) {$1$};
-\node[left=3pt,font=\small] at (0,-1.4) {$-1$};
-\draw[blue,dashed,trace=\h] (0,.7) -- (6.5,.7);
-\node[blue,left=3pt,ecris=\a,pulse=\p] at (0,.7) {$\frac12$};
-\draw[thick,opacity={1-.65*\o},trace=\e,domain=0:6.4,samples=80] plot (\x,{1.4*cos(\x r)});
-\draw[blue,very thick,opacity=\o,domain=0:6.4,samples=80] plot (\x,{1.4*((1-\t)*cos(\x r)+\t*cos(\x r)^2)});
+%! vue -0.95:6.75 -1.8:2.75
+%! etiquettes fixes
+% largeur 500
+%! description {La courbe de cos x, puis celle de son carré : une vague deux fois plus rapide, qui oscille autour de un demi.}
+% etape {$\cos x$ oscille entre $-1$ et $1$.} : t=0,u=0,p=0,h=0 | t=1 2s
+% etape {On élève au carré : plus rien n’est négatif.} : u=1 2.2s
+% etape {La vague revient tous les $\pi$ : elle va deux fois plus vite.} : p=1 .9s
+% etape {Elle oscille autour de $\dfrac12$.} : h=1 1.2s
+% bilan {\bleu{$\cos^2x=\dfrac12+\dfrac12\cos(2x)$}} : h=1
+\usetikzlibrary{classique}
+\begin{scope}[x=.86cm,y=1.3cm]
+\repere[classique,pas x=1.5708,pas y=1,sans valeurs]{-.35:7}{-1.2:1.72}
+\draw[appui,opacity={\u>0}] plot[domain=0:6.5,samples=90] (\x,{cos(\x r)});
+\draw[courbe,trace=\t,opacity={1-borne(8*\u,0,1)}] plot[domain=0:6.5,samples=90] (\x,{cos(\x r)});
+\draw[seconde,opacity={borne(8*\u,0,1)}] plot[domain=0:6.5,samples=110] (\x,{(1-\u)*cos(\x r)+\u*cos(\x r)*cos(\x r)});
+\draw[mobile,line width=.6pt,dash pattern=on 2.6pt off 2.2pt,trace=\h] (0,.5) -- (6.5,.5);
+\draw[cote,opacity=\p] (0,1.25) -- (3.1416,1.25);
+\node[above=1pt,opacity=\p] at (1.5708,1.25) {$\pi$};
+\node[left=2pt] at (0,1) {$1$}; \node[left=2pt] at (0,-1) {$-1$};
+\node[mobile,left=2pt,opacity=\h] at (0,.5) {$\frac12$};
+\node[below=2pt] at (3.1416,0) {$\pi$}; \node[below=2pt] at (6.2832,0) {$2\pi$};
+\end{scope}

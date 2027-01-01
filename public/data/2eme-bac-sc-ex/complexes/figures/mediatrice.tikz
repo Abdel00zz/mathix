@@ -1,27 +1,22 @@
-% |z − a| = |z − b| : les points à égale distance de A(1+i) et de B(3+3i)
-%! vue -0.8:5 -0.8:4.9
-% etape {$M$ est aussi loin de $A$ que de $B{.}$} : w=0 | e=1, f=1 ~cascade | g=1 0.6s
-% etape {Il se déplace en gardant $AM=BM{.}$} : w=1 2.8s | h=1 0.7s
-% bilan {$|z-a|=|z-b|$ : la médiatrice de $[AB]$}
-%! calcule p = 3.7-3.2*\w
-%! calcule q = 4-\p
-%! calcule L = veclen(\p-1,\q-1)
-\coordinate (A) at (1,1);
-\coordinate (B) at (3,3);
-\coordinate (I) at (2,2);
-\coordinate (M) at (\p,\q);
-\coordinate (H) at (3.7,.3);
-\repere[complexe]{-0.8:4.9}{-0.8:4.8}
-\draw[gray!80,dashed] (4.6,-.6) -- (-.6,4.6);
-\draw[gray] (A) -- (B);
-\draw[blue,very thick] (H) -- (M);
-\pic[draw=darkgray,angle radius=3mm,opacity=\h] {right angle=B--I--H};
-\draw[thick,trace=\e] (A) -- (M);
-\draw[thick,trace=\f] (B) -- (M);
-\draw[thick,trace=\g] ({(1+\p)/2-.11*(\q-1)/\L},{(1+\q)/2+.11*(\p-1)/\L}) -- ({(1+\p)/2+.11*(\q-1)/\L},{(1+\q)/2-.11*(\p-1)/\L});
-\draw[thick,trace=\g] ({(3+\p)/2-.11*(\q-3)/\L},{(3+\q)/2+.11*(\p-3)/\L}) -- ({(3+\p)/2+.11*(\q-3)/\L},{(3+\q)/2-.11*(\p-3)/\L});
-\fill (A) circle (1.7pt) (B) circle (1.7pt);
-\node[below left=1pt] at (A) {$A$};
-\node[above right=1pt] at (B) {$B$};
-\fill (M) circle (1.9pt);
-\node[above right=2pt] at (M) {$M$};
+%! vue -0.9:5.75 -0.95:5.25
+%! etiquettes fixes
+% largeur 460
+%! description {Le point M se place à égale distance de A et de B, puis se déplace en gardant cette égalité : il trace la médiatrice du segment AB.}
+% etape {$|z-a|$ est la distance $AM$, et $|z-b|$ la distance $BM$.} : x=.95,y=3.75,e=0,t=0,f=0 | e=0 .6s
+% etape {On veut $AM=BM$ : $M$ se met à égale distance.} : x=.65,y=3.35 1.4s | e=1 .5s
+% etape {$M$ se déplace en gardant $AM=BM$.} : t=1 3.8s
+% bilan {\bleu{$|z-a|=|z-b|$ : la \textbf{médiatrice} de $[AB]$.}} : f=1 .9s
+\usetikzlibrary{classique}
+\repere[classique,complexe,valeurs x={1,2,3},valeurs y={1,2,3}]{-.5:4.9}{-.5:4.55}
+\pgfmathsetmacro{\p}{\x+2.7*\t} \pgfmathsetmacro{\q}{\y-2.7*\t}
+\draw[appui] (1,1) -- (3,3);
+\draw[courbe,opacity={\t>0}] (.65,3.35) -- (\p,\q);
+\draw[courbe,opacity=\f] (4.4,-.4) -- (-.35,4.35);
+\draw[black!70,line width=.5pt,opacity=\f] (2.16,2.16) -- (2.32,2) -- (2.16,1.84);
+\draw[mobile,line width=.9pt] (1,1) -- (\p,\q) -- (3,3);
+\begin{scope}[opacity=\e] \tkzDefPoints{1/1/A,3/3/B} \tkzDefPoint(\p,\q){M} \tkzMarkSegments[mark=|,color=red!94!black,size=3.4](A,M B,M) \end{scope}
+\fill[encre] (1,1) circle (2.5pt) (3,3) circle (2.5pt);
+\fill[mobile] (\p,\q) circle (2.5pt);
+\node[encre,below left=1pt] at (1,1) {$A$};
+\node[encre,above right=1pt] at (3,3) {$B$};
+\node[mobile] at ({\p+.3+.07*\f},{\q-.36+.49*\f}) {$M$};

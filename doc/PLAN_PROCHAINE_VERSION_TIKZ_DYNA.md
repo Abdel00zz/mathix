@@ -10,8 +10,8 @@ on le contrôle. La direction générale est dans la [feuille de route](FEUILLE_
 3. Un moteur qui lit les codes Manim les plus avancés, sans jamais se bloquer.
 4. Une vidéo interactive : le film s’arrête, interroge, sonne et se recompose sur chaque écran ([VIDEO.md](guides/VIDEO.md)).
 
-**Où on en est.** Le nouveau noyau est en ligne depuis le 1er janvier 2027, avec TikZ-Dyna 3.19. La version 3.20 est prête sur ce
-poste : le langage TikZ a son [dictionnaire](guides/TIKZ.md), dont chaque écriture est essayée par un test.
+**Où on en est.** TikZ-Dyna 3.20 est en ligne depuis le 1er janvier 2027 au soir, avec le nouveau noyau. Le langage TikZ a son
+[dictionnaire](guides/TIKZ.md), dont chaque écriture est essayée par un test.
 
 - [1. En cours](#1-en-cours)
 - [2. À améliorer](#2-à-améliorer)

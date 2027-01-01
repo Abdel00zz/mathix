@@ -1,15 +1,20 @@
-% OABC parallélogramme : le vecteur AB ramené en O arrive en C
-%! vue -0.8:5.3 -0.8:5.1
-% etape {Où placer $C$ pour que $OABC$ soit un parallélogramme ?} : | h=1
-% etape {On ramène $\overrightarrow{AB}$ en $O{.}$ Il arrive en $\bleu{C}{.}$} : s=1 1.8s | c=1 ~pose 0.7s | r=1
-% bilan {$z_C=z_B-z_A=1+3i$} : p=1 1.4s
-\repere[complexe]{-0.8:5.2}{-0.8:5}
-\fill[blue,opacity={.07*\r}] (0,0) -- (3,1) -- (4,4) -- (1,3) -- cycle;
-\draw[gray,trace=\r] (1,3) -- (4,4);
-\draw[darkgray] (0,0) -- (3,1);
-\draw[->,very thick,trace=\h] (3,1) -- (4,4);
-\draw[->,blue,very thick,opacity={min(1,6*\s)}] ({3*(1-\s)},{1-\s}) -- ({4-3*\s},{4-\s});
-\fill (3,1) circle (1.7pt) (4,4) circle (1.7pt);
-\node[below right=1pt] at (3,1) {$A$};
-\node[above right=1pt] at (4,4) {$B$};
-\node[blue,above=4pt,pousse=\c,pulse=\p] at (1,3) {$C$};
+%! vue -0.9:5.9 -0.95:5.5
+%! etiquettes fixes
+% largeur 460
+%! description {Le vecteur AB glisse jusqu’à l’origine : son extrémité arrive au point C d’affixe 1 + 3i. Le quadrilatère OABC est un parallélogramme.}
+% etape {On donne $O$, $A(3+i)$ et $B(4+4i)$.} : e=0,s=0,f=0 | e=1 1.1s
+% etape {$\overrightarrow{AB}$ glisse jusqu’en $O$ : il arrive en $C$.} : s=1 2.8s
+% etape {Comme $\overrightarrow{OC}=\overrightarrow{AB}$, $OABC$ est un parallélogramme.} : f=1 .9s
+% bilan {\bleu{$z_C=z_B-z_A=1+3i$}} : f=1
+\usetikzlibrary{classique}
+\repere[classique,complexe]{-.5:5.05}{-.5:4.8}
+\fill[encre,opacity={.08*\f}] (0,0) -- (3,1) -- (4,4) -- (1,3) -- cycle;
+\draw[appui] (3,1) -- ({3-3*\s},{1-\s});
+\draw[appui] (4,4) -- ({4-3*\s},{4-\s});
+\draw[courbe,line width=.9pt,opacity=\f] (0,0) -- (3,1) (1,3) -- (4,4);
+\draw[->,courbe,trace=\e] (3,1) -- (4,4);
+\draw[->,seconde,opacity={min(1,8*\s)}] ({3-3*\s},{1-\s}) -- ({4-3*\s},{4-\s});
+\fill[encre] (3,1) circle (2.4pt) (4,4) circle (2.4pt);
+\node[encre,below right=1pt] at (3,1) {$A$};
+\node[encre,above right=1pt] at (4,4) {$B$};
+\node[mobile,above left=1pt,opacity={borne(8*\s-7,0,1)}] at (1,3) {$C$};
