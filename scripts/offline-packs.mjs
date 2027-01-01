@@ -186,7 +186,10 @@ export function buildOfflinePacks(options = {}) {
     }
 
     if ([...requiredSet].some((u) => inspectFile(u) && joueUneScene(u))) for (const u of moteurScenes) requiredSet.add(u);
-    if ([...requiredSet].some((u) => /\/animations\/[^/]+\.json$/.test(u))) for (const u of lecteurAnimations) requiredSet.add(u);
+    const animations = [...requiredSet].filter((u) => /\/animations\/[^/]+\.json$/.test(u));
+    if (animations.length) for (const u of lecteurAnimations) requiredSet.add(u);
+    // Les photos d'une leçon font partie de ses scènes : sans elles, le chapitre ne s'ouvre pas hors ligne.
+    for (const a of animations) for (const u of Object.values(readJsonSafe(urlToDiskPath(root, a)).data?.photos ?? {})) requiredSet.add(u);
 
     const requiredFiles = [];
     let totalBytes = 0;

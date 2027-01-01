@@ -5,6 +5,8 @@ import fs from 'node:fs';
 
 const lis = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const fiches = fs.readdirSync('public/data', { recursive: true }).map((f) => String(f).replaceAll('\\', '/')).filter((f) => /\/revisions\/.*\.json$/.test(f)).map((f) => `data/${f}`);
+/** Chapitres dont une leçon animée tient lieu de cours : leur fiche est gardée, sans être proposée. */
+const enLecon = fs.readdirSync('public/data/classes').flatMap((c) => lis(`public/data/classes/${c}`).chapters.filter((ch) => ch.animations?.length && !ch.revisions?.length).map((ch) => ch.manifestPath.replace('manifest.json', 'revisions/')));
 const proposees = fs.readdirSync('public/data/classes').flatMap((c) => lis(`public/data/classes/${c}`).chapters.flatMap((ch) => (ch.revisions || []).map((r) => r.path)));
 
 test('aucune fiche de l’ancien format ne subsiste', () => {
@@ -13,7 +15,7 @@ test('aucune fiche de l’ancien format ne subsiste', () => {
 });
 
 test('chaque fiche est proposée dans une classe, et chaque fiche proposée existe', () => {
-  assert.deepEqual(fiches.filter((f) => !proposees.includes(f)), [], 'fiches que personne ne peut ouvrir');
+  assert.deepEqual(fiches.filter((f) => !proposees.includes(f) && !enLecon.some((d) => f.startsWith(d))), [], 'fiches que personne ne peut ouvrir');
   assert.deepEqual(proposees.filter((f) => !fiches.includes(f)), [], 'fiches annoncées mais absentes');
 });
 

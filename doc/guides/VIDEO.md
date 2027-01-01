@@ -423,8 +423,14 @@ La ligne « Animation » paraît alors dans le chapitre, entre la fiche et le qu
 corriger la source, puis reconstruire (`node scripts/animations.mjs` suffit pour lui seul). Une voix ou un son enregistrés restent dans la
 leçon ; ils se chargent au moment de se faire entendre. Pour ôter une animation, retirer sa ligne du manifeste.
 
-L'animation ne compte pas dans le pourcentage du chapitre. Les réponses de l'élève restent sur son appareil.
-Hors ligne, le paquet de la classe emporte le moteur, le lecteur et l'animation. La voix enregistrée n'y est pas : elle se garde après la première
+À côté d'une fiche, l'animation ne compte pas dans le pourcentage du chapitre. Les réponses de l'élève restent sur son appareil.
+
+**Remplacer la fiche par la leçon.** Dans le manifeste, vider la liste des fiches (`"revisions": []`) et citer la leçon. La première animation devient
+alors le cours du chapitre : la ligne « Leçon animée » prend la première place, compte dans le pourcentage et ouvre le quiz à 10 %. L'avancée est la part
+des questions faites ; elle suit le compte de l'élève. Exemple : les [nombres complexes](../../public/data/2eme-bac-sc-ex/complexes/manifest.json).
+Si la liste de la classe a été publiée depuis le Studio, c'est elle que l'élève voit : la publier à nouveau.
+
+Hors ligne, le paquet de la classe emporte le moteur, le lecteur, l'animation et ses photos. La voix enregistrée n'y est pas : elle se garde après la première
 écoute, et la musique la remplace en attendant. Contrôle : `node --test tests/animations.test.mjs`.
 
 ## La page

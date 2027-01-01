@@ -2608,7 +2608,7 @@ function monteOngletLecons() {
 function hydrateMath(root) {
   if (!root) return;
   if (IS_ADMIN) monteOngletLecons();
-  monteAnimation(root, (url) => jsonCache.get(url));
+  monteAnimation(root, (url) => jsonCache.get(url), (path, pct) => send({ op: 'event', action: 'lesson-progress', data: { path, pct } }));
   enhanceLessonUI(root);
   highlightLessonLexicon(root);
   fitMedia(root);

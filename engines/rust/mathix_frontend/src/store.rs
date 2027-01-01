@@ -641,6 +641,11 @@ impl Store {
         self.is_guest_allowed_item(class_id, class_doc, chapter_id, "revisions", sheet_path)
     }
 
+    /// Le cours du chapitre offert : sa fiche, ou la leçon animée qui en tient lieu.
+    pub fn is_guest_allowed_course(&self, class_id: &str, class_doc: &Value, chapter_id: &str, path: &str) -> bool {
+        ["revisions", "animations"].iter().any(|f| self.is_guest_allowed_item(class_id, class_doc, chapter_id, f, path))
+    }
+
     pub fn is_guest_allowed_quiz(&self, class_id: &str, class_doc: &Value, chapter_id: &str, quiz_path: &str) -> bool {
         self.is_guest_allowed_item(class_id, class_doc, chapter_id, "quizzes", quiz_path)
     }

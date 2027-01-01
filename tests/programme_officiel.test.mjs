@@ -28,7 +28,14 @@ for (const [classe, parties] of Object.entries(classes)) {
 
   test(`${classe} : chaque fiche de la carte est proposée aux élèves, dans l'ordre du programme`, () => {
     const vues = chapitres.flatMap((c) => c.revisions.map((r) => r.path));
-    for (const p of parties) assert.ok(vues.includes(`data/${classe}/${p.fiche}`), p.fiche);
+    for (const p of parties) {
+      if (vues.includes(`data/${classe}/${p.fiche}`)) continue;
+      // Une leçon animée peut remplacer la fiche, à condition de porter les mêmes attendus.
+      const c = chapitres.find((x) => x.id === p.fiche.split('/')[0]);
+      assert.ok(!c.revisions.length && c.animations?.length, p.fiche);
+      const lecon = texte(lis(`public/${c.animations[0].path}`)).toLowerCase();
+      assert.deepEqual(p.attendus.filter((a) => !lecon.includes(a.preuve.toLowerCase())).map((a) => a.attendu), [], `${c.animations[0].id} : attendus absents de la leçon`);
+    }
     assert.equal(chapitres[0].id, 'mise-a-niveau');
     const ch = chapitres.slice(1).map((c) => c.id);
     assert.deepEqual([...ch].sort(), [...new Set(parties.map((p) => p.fiche.split('/')[0]))].sort());

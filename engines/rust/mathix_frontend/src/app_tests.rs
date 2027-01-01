@@ -2686,3 +2686,48 @@ fn view_state_survives_a_silent_update() {
     // État illisible : démarrage normal.
     assert_eq!(init(json!("?")).dash_state, init(Value::Null).dash_state);
 }
+
+#[test]
+fn une_lecon_animee_tient_lieu_de_cours_dans_un_chapitre_sans_fiche() {
+    const LECON: &str = "data/2eme-bac-sc-ex/complexes/animations/nombres-complexes.json";
+    let ouvre = |revisions: Value| {
+        let mut app = App::new();
+        app.handle("init", &json!({
+            "hash": "#/eleve/2eme-bac-sc-ex",
+            "storage": { "mathplus:profile": r#"{"classId":"2eme-bac-sc-ex","loginSkipped":true,"lang":"fr"}"# },
+            "session": {}, "now": 1000
+        }));
+        app.handle("fetch-result", &json!({ "id": "data/classes/2eme-bac-sc-ex.json", "ok": true, "now": 1001, "data": { "chapters": [{
+            "id": "complexes", "title": "Les nombres complexes", "hasExercises": false, "revisions": revisions,
+            "animations": [{ "id": "nombres-complexes", "title": "Les nombres complexes", "path": LECON, "duree": 484, "questionsCount": 24 }],
+            "quizzes": [{ "id": "q", "path": "data/2eme-bac-sc-ex/complexes/quiz/complexes_quiz.json" }]
+        }] } }));
+        app
+    };
+    let avance = |app: &mut App, pct: u64| {
+        app.handle("hashchange", &json!({ "hash": format!("#/eleve/2eme-bac-sc-ex/animation/complexes/{LECON}"), "now": 2000 }));
+        app.handle("event", &json!({ "action": "lesson-progress", "data": { "path": format!("/public/{LECON}?v=1"), "pct": pct }, "now": 2001 }));
+    };
+    let pct = |app: &App| app.store.revision_pct("2eme-bac-sc-ex", "complexes", None);
+
+    // Sans fiche : la leçon est l'étape conseillée, et son avancée ouvre le quiz comme le ferait une lecture.
+    let mut app = ouvre(json!([]));
+    avance(&mut app, 0);
+    assert_eq!((pct(&app), app.store.unlock_state("2eme-bac-sc-ex", "complexes", "").0), (3, false), "ouvrir la leçon ne suffit pas");
+    avance(&mut app, 13);
+    assert_eq!((pct(&app), app.store.unlock_state("2eme-bac-sc-ex", "complexes", "").0), (13, true));
+    avance(&mut app, 4);
+    assert_eq!(pct(&app), 13, "recommencer ne fait rien perdre");
+    let html = app.handle("hashchange", &json!({ "hash": "#/eleve/2eme-bac-sc-ex", "now": 3000 })).to_string();
+    assert!(html.contains("Leçon animée") && html.contains("En cours · 13"), "la ligne montre l'avancée");
+    assert!(!html.contains("Fiche de cours"));
+    let plan = app.handle("nudge-plan", &json!({ "now": 4000, "month": 11, "day": 3 })).to_string();
+    assert!(plan.contains(&format!("/animation/complexes/{LECON}")) && !plan.contains("/revision/complexes/"), "{plan}");
+
+    // À côté d'une fiche, une animation reste un plus.
+    let mut app = ouvre(json!([{ "id": "r", "path": "data/2eme-bac-sc-ex/complexes/revisions/f.json" }]));
+    avance(&mut app, 60);
+    assert_eq!(pct(&app), 0);
+    let html = app.handle("hashchange", &json!({ "hash": "#/eleve/2eme-bac-sc-ex", "now": 3000 })).to_string();
+    assert!(html.contains("Fiche de cours") && !html.contains("Leçon animée"));
+}

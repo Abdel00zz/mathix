@@ -666,10 +666,9 @@ impl App {
                 effs.push(json!({ "type": "timer", "active": true }));
             }
             Route::Animation { class_id, path, .. } => {
-                if !self.is_admin && !self.store.is_authenticated() {
-                    let mp = self.class_manifest_path(class_id);
-                    self.queue_fetch(effs, &mp, true);
-                }
+                // La classe dit si cette leçon tient lieu de cours : son avancée compte alors comme celle d'une fiche.
+                let mp = self.class_manifest_path(class_id);
+                self.queue_fetch(effs, &mp, true);
                 self.failed_paths.remove(&Self::canonical_path(path));
                 self.queue_fetch(effs, path, false);
                 effs.push(json!({ "type": "timer", "active": false }));

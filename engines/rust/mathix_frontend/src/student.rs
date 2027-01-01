@@ -823,6 +823,26 @@ impl App {
         effs.push(json!({ "type": "set-style", "selector": ".rp", "prop": "--rev-blanks", "value": blanks_num }));
     }
 
+    /// Avancée de la leçon animée ouverte. Elle compte comme celle d'une fiche quand la leçon tient lieu de cours au chapitre,
+    /// et ouvre le quiz au même seuil ; à côté d'une fiche, une animation reste un plus et ne compte pas.
+    pub(crate) fn note_lesson_progress(&mut self, src: &str, pct: u64) -> Vec<Value> {
+        let Route::Animation { ref class_id, ref chapter_id, ref path } = self.current_route.clone() else {
+            return Vec::new();
+        };
+        let tient_lieu_de_cours = self.get_doc(&self.class_manifest_path(class_id)).is_some_and(|doc| {
+            Store::find_chapter(&doc, chapter_id)
+                .and_then(json_engine::catalogue::lecon_animee)
+                .and_then(|a| a.get("path"))
+                .and_then(Value::as_str)
+                == Some(path.as_str())
+        });
+        if self.is_admin || !tient_lieu_de_cours || (!src.is_empty() && !src.contains(path.as_str())) {
+            return Vec::new();
+        }
+        // Comme une fiche, une leçon ouverte vaut déjà 3 %.
+        self.store.set_revision_pct(class_id, chapter_id, path, pct.max(3), self.now_ms)
+    }
+
     pub(crate) fn recompute_revision_progress(
         &mut self,
         effs: &mut Vec<Value>,
@@ -1945,6 +1965,11 @@ impl App {
                             }
                             let _ = self.recompute_revision_progress(&mut effs, true, false);
                         }
+            }
+            Action::LessonProgress => {
+                // Le film continue : rien n'est redessiné, seule l'avancée s'enregistre.
+                let pct = data["pct"].as_u64().unwrap_or(0);
+                effs.append(&mut self.note_lesson_progress(data["path"].as_str().unwrap_or(""), pct));
             }
             Action::FocusNavBlock => {
                 let blk_idx = data["blkIdx"].as_str().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);

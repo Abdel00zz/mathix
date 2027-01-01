@@ -46,10 +46,10 @@ impl App {
                     .unwrap_or("")
                     .to_string()
             };
-            let rev_path = first_path("revisions");
+            let rev_path = json_engine::catalogue::cours(ch).first().and_then(|r| r.get("path")).and_then(Value::as_str).unwrap_or("").to_string();
             let quiz_path = first_path("quizzes");
             let allowed = self.store.is_guest_chapter_allowed(&class_id, Some(&class_doc), id)
-                && (rev_path.is_empty() || self.store.is_authenticated() || self.store.is_guest_allowed_revision(&class_id, &class_doc, id, &rev_path));
+                && (rev_path.is_empty() || self.store.is_authenticated() || self.store.is_guest_allowed_course(&class_id, &class_doc, id, &rev_path));
             let rev_pct = self.store.revision_pct(&class_id, id, None);
             let quiz_best = self.store.quiz_best_pct(&class_id, id);
             let ex_done = self.store.count_exercises_done(&class_id, id) as u64;

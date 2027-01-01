@@ -29,8 +29,8 @@ function leve(c) {
   c.voile = null;
 }
 
-/** Appelé après chaque rendu de l'hôte. `garde(url)` : un document déjà reçu. */
-export function monteAnimation(portee, garde) {
+/** Appelé après chaque rendu de l'hôte. `garde(url)` : un document déjà reçu ; `avance(src, pct)` : l'élève en est là. */
+export function monteAnimation(portee, garde, avance) {
   const page = portee.querySelector?.('#anim');
   if (page && cur?.src === page.dataset.src) { // la même page, redessinée par une synchronisation : le film continue
     if (page !== cur.page) { cur.page = page; if (cur.film) voileDe(page)?.remove(); else cur.voile = voileDe(page); }
@@ -39,11 +39,11 @@ export function monteAnimation(portee, garde) {
   if (cur && (page || !cur.page.isConnected)) ferme();
   if (!page) return;
   cur = { page, src: page.dataset.src, voile: voileDe(page), film: null, partie: false };
-  ouvre(cur, garde).catch((e) => echoue(cur?.src === page.dataset.src ? cur : null, e));
+  ouvre(cur, garde, avance).catch((e) => echoue(cur?.src === page.dataset.src ? cur : null, e));
 }
 const voileDe = (page) => { const v = page.previousElementSibling; return v?.matches('.mx-voile') ? v : null; };
 
-async function ouvre(c, garde) {
+async function ouvre(c, garde, avance) {
   document.documentElement.dataset.animation = ''; // plus de barre de défilement : l'attente et le film vont d'un bord à l'autre
   if (c.voile) { monteQalam(c.voile); avanceQalam(c.voile, 0.12); }
   let arrives = 0;
@@ -59,6 +59,7 @@ async function ouvre(c, garde) {
     calcul: __CALCUL__,
     cle: `mathix-video-${lireProfilId()}-${animation.id}`,
     sortie: { nom: retour.textContent, va: () => retour.click() },
+    surAvancee: (pct) => { if (!c.partie) avance(c.src, pct); },
   };
   // Un moteur gardé d'une visite passée peut ne pas lire la scène d'aujourd'hui : on demande le bon, une fois.
   const film = await L.ouvre(options).catch((e) => relireMoteurScenes().then(() => L.ouvre(options), () => { throw e; }));

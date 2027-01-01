@@ -98,6 +98,21 @@ fn problemes(index_path: &str, docs: &Docs, fichiers: &BTreeSet<&str>, erreurs: 
     Some(index)
 }
 
+/// Le cours d'un chapitre : ses fiches de révision ; s'il n'en a pas, sa première leçon animée en tient lieu.
+pub fn cours(ch: &Value) -> &[Value] {
+    let liste = |k: &str| ch.get(k).and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+    match liste("revisions") {
+        [] => liste("animations").get(..1).unwrap_or_default(),
+        fiches => fiches,
+    }
+}
+
+/// La leçon animée qui tient lieu de cours au chapitre ; `None` s'il a une fiche.
+pub fn lecon_animee(ch: &Value) -> Option<&Value> {
+    let sans_fiche = ch.get("revisions").and_then(Value::as_array).is_none_or(Vec::is_empty);
+    sans_fiche.then(|| cours(ch).first()).flatten()
+}
+
 fn chapitre(ch: &mut Value, docs: &Docs, fichiers: &BTreeSet<&str>, erreurs: &mut Vec<String>) -> Option<(String, Value)> {
     let path = txt(ch, "manifestPath").to_string();
     let Some(mut m) = docs.get(&path).cloned() else {

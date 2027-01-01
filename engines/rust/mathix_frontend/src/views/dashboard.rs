@@ -394,7 +394,7 @@ fn render_learn_tab(
             .filter(|r| matches!(r.status, "a-revoir" | "fragile"));
 
         let pct_res = json_engine::domain::op_chapter_pct(&json!({
-            "hasRevision": !revisions.is_empty(),
+            "hasRevision": !json_engine::catalogue::cours(ch).is_empty(),
             "hasQuiz": !quizzes.is_empty(),
             "exerciseTotal": ex_total_est,
             "revPct": rev_pct,
@@ -478,8 +478,41 @@ fn render_learn_tab(
             }
         }
 
-        // Animations : un plus, jamais « à faire » ; `data-libre` les tient hors de l'étape conseillée (mark_next_step).
-        for a in ch.get("animations").and_then(Value::as_array).into_iter().flatten() {
+        // Sans fiche, la première leçon animée est le cours du chapitre : elle a son avancée et peut être l'étape conseillée.
+        let lecon = json_engine::catalogue::lecon_animee(ch);
+        if let Some(a) = lecon {
+            let a_path = a.get("path").and_then(Value::as_str).unwrap_or("");
+            let lbl_lecon = if is_ar { "درس متحرّك" } else { "Leçon animée" };
+            if store.is_guest_allowed_item(class_id, class_doc, ch_id, "animations", a_path) {
+                let pct = store.revision_pct(class_id, ch_id, Some(a_path));
+                let duree = fmt_time(a.get("duree").and_then(Value::as_u64).unwrap_or(0));
+                let (st_attr, si_cls, cta_lbl, sub_txt) = if pct >= 80 {
+                    ("d", "si u d", if is_ar { "إعادة" } else { "Revoir" }, format!("{} · {}", if is_ar { "مكتمل" } else { "Suivie" }, fmt_pct(pct as f64)))
+                } else if pct > 0 {
+                    ("p", "si u p", if is_ar { "متابعة" } else { "Continuer" }, format!("{} · {}", if is_ar { "قيد المشاهدة" } else { "En cours" }, fmt_pct(pct as f64)))
+                } else if !is_auth {
+                    ("", "si u", if is_ar { "مشاهدة" } else { "Regarder" }, format!("{duree} · {}", if is_ar { "مجاني" } else { "Offert" }))
+                } else {
+                    ("", "si u", if is_ar { "مشاهدة" } else { "Regarder" }, duree)
+                };
+                steps_html.push_str(&format!(
+                    r##"<li data-kind="lecon" class="stp" data-state="{st_attr}">
+                      <span class="{si_cls}" aria-hidden="true">{ico}</span>
+                      <span class="tx"><b class="ar-auto">{lbl_lecon}</b><small class="ar-auto">{sub_txt}</small></span>
+                      <a class="stp-btn ar-auto" data-cta="{st_attr}" href="#/eleve/{cid}/animation/{chid}/{p}">{cta_lbl}</a>
+                    </li>"##,
+                    ico = icon("film", 22, ""),
+                    cid = esc_attr(class_id),
+                    chid = esc_attr(ch_id),
+                    p = esc_attr(a_path),
+                ));
+            } else {
+                steps_html.push_str(&account_lock_row(lbl_lecon, acct_req, "animation"));
+            }
+        }
+
+        // Les autres animations : un plus, jamais « à faire » ; `data-libre` les tient hors de l'étape conseillée (mark_next_step).
+        for a in ch.get("animations").and_then(Value::as_array).into_iter().flatten().skip(usize::from(lecon.is_some())) {
             let a_path = a.get("path").and_then(Value::as_str).unwrap_or("");
             let lbl_anim = if is_ar { "رسوم متحركة" } else { "Animation" };
             if !store.is_guest_allowed_item(class_id, class_doc, ch_id, "animations", a_path) {

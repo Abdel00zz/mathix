@@ -129,7 +129,7 @@ pub fn chapter_scope(meta: Option<&Value>, sheet_activity: bool, quiz_activity: 
             .and_then(Value::as_array)
             .is_some_and(|a| !a.is_empty())
     };
-    let has_rev = non_empty("revisions") || sheet_activity;
+    let has_rev = meta.is_some_and(|m| !crate::catalogue::cours(m).is_empty()) || sheet_activity;
     let has_quiz = match meta {
         Some(m) => non_empty("quizzes") || m.get("quizCount").and_then(Value::as_u64).unwrap_or(0) > 0,
         None => true,
@@ -571,9 +571,7 @@ pub fn op_student_portfolio(req: &Value) -> Value {
 
         let manifest_revs = ch_meta_opt
             .as_ref()
-            .and_then(|m| m.get("revisions"))
-            .and_then(Value::as_array)
-            .map(Vec::as_slice)
+            .map(|m| crate::catalogue::cours(m))
             .unwrap_or_default();
 
         let mut sheet_rows: Vec<Value> = Vec::new();

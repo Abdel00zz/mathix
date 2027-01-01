@@ -109,7 +109,7 @@ function main() {
       for (const ch of chapters) {
         stats.chapters += 1;
         const ctx = `${c.id}/${ch.id || ch.slug}`;
-        const hasSheet = Array.isArray(ch.revisions) && ch.revisions.length > 0;
+        const hasSheet = [ch.revisions, ch.animations].some((l) => Array.isArray(l) && l.length > 0); // une leçon animée tient lieu de fiche
         if (!hasSheet) {
           stats.chaptersWithoutSheet += 1;
           warnings.push(`Chapitre sans fiche de révision [${ctx}]`);
@@ -119,7 +119,7 @@ function main() {
           stats.chaptersWithoutExercises += 1;
           warnings.push(`Chapitre sans exercices [${ctx}]`);
         }
-        for (const arrKey of ['revisions', 'quizzes', 'exercises', 'lessons', 'fiches', 'problemes']) {
+        for (const arrKey of ['revisions', 'animations', 'quizzes', 'exercises', 'lessons', 'fiches', 'problemes']) {
           if (Array.isArray(ch[arrKey])) {
             for (const item of ch[arrKey]) checkRef(errors, `${ctx}.${arrKey}`, item?.path || item?.url || item?.file);
           }

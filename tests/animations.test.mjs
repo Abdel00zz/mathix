@@ -15,7 +15,8 @@ test('chaque animation citée par un chapitre suit sa source', async () => {
 });
 test('une animation ne pèse que son propre code', () => {
   for (const { id, fichier, A } of animations) {
-    assert.ok(fs.statSync(fichier).size < 64 * 1024, `${id} : ${fs.statSync(fichier).size} octets`);
+    // 64 Ko pour cinq chapitres, la première animation : la limite suit le nombre de chapitres.
+    assert.ok(fs.statSync(fichier).size < (64 * 1024 * A.chapitres.length) / 5, `${id} : ${fs.statSync(fichier).size} octets pour ${A.chapitres.length} chapitres`);
     assert.doesNotMatch(lis(fichier), /data:|base64/, `${id} : un son ou une image se nomme par son adresse`);
     for (const c of A.chapitres) assert.ok(!c.scene.includes(A.commun.trim()), `${id}/${c.id} : la partie commune est répétée`);
     for (const u of [...Object.values(A.fichiers ?? {}), ...A.chapitres.flatMap((c) => c.narration?.src ?? [])]) assert.ok(fs.existsSync(u.slice(1)), u);
@@ -44,5 +45,14 @@ test('hors ligne, une classe qui a une animation emporte le moteur et le lecteur
     const p = Object.values(classes).find((c) => c.requiredFiles.includes(`/${fichier}`));
     assert.ok(p, `${id} : absente des paquets`);
     for (const n of ['manim.js', 'manim_engine.wasm', 'animation.js', 'animation.css', 'jakarta.woff2', 'arabe.woff2']) assert.ok(p.requiredFiles.includes(`/vendor/mathix-tikz/${n}`), n);
+  }
+});
+test('une leçon qui tient lieu de cours a des questions, et le hors ligne emporte ses photos', () => {
+  const classes = fs.readdirSync('public/data/classes').map((f) => JSON.parse(lis(`public/data/classes/${f}`)));
+  const cours = classes.flatMap((c) => c.chapters.filter((ch) => !ch.revisions?.length && ch.animations?.length).map((ch) => [c.id, ch.animations[0]]));
+  const { classes: paquets } = JSON.parse(lis('public/data/offline-packs.json'));
+  for (const [classe, { id, path, questionsCount }] of cours) {
+    assert.ok(questionsCount > 0, `${id} : sans question, l'avancée resterait à zéro et le quiz fermé`);
+    for (const u of Object.values(JSON.parse(lis(`public/${path}`)).photos ?? {})) assert.ok(paquets[classe].requiredFiles.includes(u), u);
   }
 });

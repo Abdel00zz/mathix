@@ -29,8 +29,9 @@ function resolution(haut, large) {
 }
 const SONS = ['Voix', 'Musique', 'Silence'], ENCADRE = new Set(['definition', 'propriete']); // ce que l'élève doit retenir, et rien d'autre
 /** Monte la vidéo et rend { quitte }, qui arrête tout. `manim` et `calcul` : les modules Rust, ou null s'ils sont déjà là ou inutiles.
-    Dans l'application : `hote`, l'élément qui reçoit la page ; `cle`, où ranger l'avancée ; `sortie` : { nom, va }, le retour au chapitre. */
-export async function demarre({ video, katex, manim, calcul, fichiers, hote, sortie, cle: CLE = `mathix-video-${video.id}` }) {
+    Dans l'application : `hote`, l'élément qui reçoit la page ; `cle`, où ranger l'avancée ; `sortie` : { nom, va }, le retour au chapitre ;
+    `surAvancee(pct)` : la part des questions faites, dite à l'ouverture puis à chaque réponse. */
+export async function demarre({ video, katex, manim, calcul, fichiers, hote, sortie, surAvancee, cle: CLE = `mathix-video-${video.id}` }) {
   const C = video.chapitres, N = C.length, debut = [], TOTAL = C.reduce((s, c) => (debut.push(s), s + c.duree), 0), fin = new AbortController(), { signal } = fin;
   let prof;
   const formule = (e, tex) => {
@@ -591,7 +592,8 @@ export async function demarre({ video, katex, manim, calcul, fichiers, hote, sor
     memorise();
   }
   const finis = () => C.map((c, n) => c.questions.length > 0 && attend(n) < 0);
-  const etoiles = () => { F.finis(finis()); const m = premiere(); F.borne(debut[m] + C[m].duree); };
+  const QUESTIONS = C.reduce((s, c) => s + c.questions.length, 0);
+  const etoiles = () => { F.finis(finis()); const m = premiere(); F.borne(debut[m] + C[m].duree); if (QUESTIONS) surAvancee?.(Math.round(100 * Object.keys(avancee.faits).length / QUESTIONS)); };
   const eclat = () => { page.classList.remove('eclat'); void page.offsetWidth; page.classList.add('eclat'); };
 
   /* ---------- la fin ---------- */

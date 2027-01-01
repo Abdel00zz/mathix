@@ -8,8 +8,8 @@ import { STYLE, DOCUMENT } from 'style:animation'; // l'adresse du style de la p
 const feuille = (href, ombre, faute) => new Promise((ok, non) => { const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href }); l.onload = ok; l.onerror = faute ? () => non(Error(faute)) : ok; ombre.append(l); });
 
 /** animation : le fichier écrit par scripts/animations.mjs ; formules : l'adresse de la feuille de KaTeX ; calcul : celle de calcul.wasm ;
-    cle : où ranger l'avancée de l'élève ; sortie : { nom, va }. Rend { boite, quitte } : la boîte reste invisible, à qui l'ouvre de la montrer. */
-export async function ouvre({ animation, katex, formules, calcul, cle, sortie }) {
+    cle : où ranger l'avancée de l'élève ; sortie : { nom, va } ; surAvancee(pct) : où il en est. Rend { boite, quitte } : la boîte reste invisible, à qui l'ouvre de la montrer. */
+export async function ouvre({ animation, katex, formules, calcul, cle, sortie, surAvancee }) {
   if (!document.getElementById('anim-regles')) Object.assign(cree('style', '', document.head), { id: 'anim-regles', textContent: DOCUMENT });
   const boite = cree('div', 'anim-boite'), ombre = boite.attachShadow({ mode: 'open' }); boite.tabIndex = -1; boite.style.cssText = 'opacity:0;outline:none;border-radius:0'; // le contour de l'application ne la cerne pas
   const habit = Promise.all([feuille(STYLE, ombre, 'Le style de l’animation ne se charge pas.'), feuille(formules, ombre)]), hote = cree('main', '', cree('div', 'act', ombre)); document.body.append(boite);
@@ -18,7 +18,7 @@ export async function ouvre({ animation, katex, formules, calcul, cle, sortie })
     const avec = s => `${animation.commun}\n${s}`, { experience, chapitres, ...V } = animation;
     const video = { ...V, chapitres: chapitres.map(c => ({ ...c, scene: avec(c.scene) })), experience: experience && { ...experience, scene: avec(experience.scene) } };
     const ecrit = chapitres.some(c => c.questions.some(q => q.type === 'ecrire')); // seule question qui demande le calcul exact
-    const page = await demarre({ video, katex, manim: null, calcul: ecrit ? calcul : null, fichiers: animation.fichiers, hote, sortie, cle });
+    const page = await demarre({ video, katex, manim: null, calcul: ecrit ? calcul : null, fichiers: animation.fichiers, hote, sortie, surAvancee, cle });
     return { boite, quitte() { page.quitte(); boite.remove(); } };
   } catch (e) { boite.remove(); throw e; }
 }

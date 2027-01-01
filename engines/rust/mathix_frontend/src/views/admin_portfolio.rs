@@ -1626,9 +1626,7 @@ pub fn render_admin_pilot_panel(
     let prescribed_csv = prescribed_ids.join(", ");
     let selected_chapter = chapters.iter().find(|ch| ch["id"].as_str() == Some(sel_chid));
     let has_revision = selected_chapter
-        .and_then(|ch| ch["revisions"].as_array())
-        .map(|a| !a.is_empty())
-        .unwrap_or(false);
+        .is_some_and(|ch| !json_engine::catalogue::cours(ch).is_empty());
     let has_quiz = selected_chapter
         .and_then(|ch| ch["quizzes"].as_array())
         .map(|a| !a.is_empty())

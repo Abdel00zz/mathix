@@ -67,6 +67,10 @@ impl Chapter {
     fn started(&self) -> bool {
         self.rev_pct > 0 || self.quiz_best.is_some() || self.ex_done > 0 || self.last_at > 0
     }
+    /// Son cours est une leçon animée, et non une fiche.
+    fn lecon_animee(&self) -> bool {
+        self.rev_path.contains("/animations/")
+    }
     fn has_quiz(&self) -> bool {
         !self.quiz_path.is_empty() && self.quiz_open
     }
@@ -89,6 +93,23 @@ fn short_title(t: &str) -> String {
     format!("{}…", cut.trim_end_matches([' ', ',', ';', ':', '-']))
 }
 
+/// Ce que dit un rappel quand le cours du chapitre est une leçon animée : on la regarde, on n'y remplit pas de trous.
+const LECON_ANIMEE: [(&str, &str); 13] = [
+    ("Relis la fiche 5 minutes", "Revois un passage de la leçon"),
+    ("Ta fiche «", "Ta leçon «"),
+    ("Encore un quart d’heure pour la terminer, puis le quiz", "Le film reprend là où tu l’as laissé, puis le quiz"),
+    ("Fiche lue", "Leçon suivie"),
+    ("points clés de la fiche", "points clés de la leçon"),
+    ("Commence par la fiche de cours : 15 minutes de lecture active, en complétant les trous au fil du texte.", "Commence par la leçon animée : le film s’arrête pour te poser ses questions."),
+    ("Ouvre la fiche de cours : 15 minutes suffisent", "Ouvre la leçon animée : 10 minutes suffisent"),
+    ("أعد قراءة الملخص 5 دقائق", "أعد مشاهدة مقطع من الدرس"),
+    ("ربع ساعة أخرى لإنهائه، ثم", "يستأنف الفيلم من حيث توقفت، ثم"),
+    ("قرأت الملخص", "شاهدت الدرس"),
+    ("ابدأ بملخص الدرس: 15 دقيقة من القراءة النشطة مع ملء الفراغات.", "ابدأ بالدرس المتحرّك: يتوقف الفيلم ليطرح عليك أسئلته."),
+    ("افتح ملخص الدرس: 15 دقيقة تكفي", "افتح الدرس المتحرّك: 10 دقائق تكفي"),
+    ("الملخص", "الدرس"),
+];
+
 struct Urls<'a> {
     class_id: &'a str,
 }
@@ -101,7 +122,8 @@ impl Urls<'_> {
         if c.rev_path.is_empty() {
             self.home()
         } else {
-            format!("#/eleve/{}/revision/{}/{}", self.class_id, c.id, c.rev_path)
+            let page = if c.lecon_animee() { "animation" } else { "revision" };
+            format!("#/eleve/{}/{page}/{}/{}", self.class_id, c.id, c.rev_path)
         }
     }
     fn quiz(&self, c: &Chapter) -> String {
@@ -208,7 +230,16 @@ pub fn plan(input: &Value) -> Value {
     let mut out: Vec<Value> = Vec::new();
     let mut push = |kind: &str, c: Option<&Chapter>, url: String, not_before: u64, priority: u64, cooldown_h: u64, a: u64, b: u64| {
         let t = c.map(|c| short_title(&c.title)).unwrap_or_default();
-        let (title, body) = text(kind, ar, &t, a, b);
+        let (mut title, mut body) = text(kind, ar, &t, a, b);
+        if c.is_some_and(Chapter::lecon_animee) {
+            for (fiche, lecon) in LECON_ANIMEE {
+                title = title.replace(fiche, lecon);
+                body = body.replace(fiche, lecon);
+            }
+            if ar && kind == "sheet" {
+                title = title.replacen("ملخص", "درس", 1);
+            }
+        }
         let id = match c {
             Some(c) => format!("{kind}:{}", c.id),
             None => kind.to_string(),
@@ -323,6 +354,22 @@ mod tests {
 
     fn kinds(c: &[Value]) -> Vec<String> {
         c.iter().map(|v| v["kind"].as_str().unwrap().to_string()).collect()
+    }
+
+    #[test]
+    fn un_rappel_ne_parle_pas_de_fiche_quand_le_cours_est_une_lecon_animee() {
+        for lang in ["fr", "ar"] {
+            for kind in ["fragile", "due", "comeback", "sheet", "quiz-first", "quiz-retry", "ex-start", "ex-continue", "next", "first"] {
+                let (titre, corps) = text(kind, lang == "ar", "T", 20, 4);
+                let dit = |s: String| LECON_ANIMEE.iter().fold(s, |s, (f, l)| s.replace(f, l));
+                let d = format!("{} {}", dit(titre), dit(corps));
+                assert!(!d.contains("iche") && !d.contains("relire »") && !d.contains("الملخص"), "{lang} {kind} : {d}");
+            }
+        }
+        let c = run(vec![ch("a", json!({ "revPath": "data/c/a/animations/l.json", "revPct": 20, "lastAt": NOW - 30 * HOUR_MS }))]);
+        let s = c.iter().find(|v| v["kind"] == "sheet").expect("leçon en cours");
+        assert_eq!(s["url"], "#/eleve/c/animation/a/data/c/a/animations/l.json");
+        assert_eq!(s["title"], "Ta leçon « Chapitre a » t’attend");
     }
 
     #[test]
