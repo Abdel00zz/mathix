@@ -75,7 +75,8 @@ export function champ(it, { P }, f, env, T) {
 /** Repère de l'espace : trois faces du fond, graduations sur les arêtes, puis les courbes. */
 export function repere3(it, c, e, env, ax, outils) {
   const { O } = ax, { v, bornes, base, W, H, reste } = outils;
-  const [vue, ele] = (() => { const s = O.view; if (!s || s === true) return [25, 30]; const m = /^\{?\s*([^{}]+?)\s*\}?\s*(?:\{\s*([^{}]+?)\s*\}|,\s*(.+))$/.exec(s.replace(/^\{([^{}]*)\}\{([^{}]*)\}$/, '$1}{$2')) || []; return m[1] === undefined ? [25, 30] : [compile(m[1])(env), compile(m[2] ?? m[3])(env)]; })();
+  /* « {60}{30} », « 60,30 » ou « {60,30} » */
+  const [vue, ele] = (() => { const s = O.view; if (!s || s === true) return [25, 30]; const q = (/\}\s*\{/.test(s) ? s.split(/\}\s*\{/) : s.split(',')).map(z => z.replace(/[{}]/g, '').trim()); if (q.length !== 2 || !q.every(Boolean)) throw new ErreurTikz('view attend deux angles : view={60}{30}.'); return q.map(z => compile(z)(env)); })();
   const a = vue * DEG, h = ele * DEG, R = [Math.cos(a), Math.sin(a), 0], U = [Math.sin(a) * Math.sin(h), -Math.cos(a) * Math.sin(h), Math.cos(h)].map((x, i) => (i < 2 ? -x : x)), D = [Math.sin(a) * Math.cos(h), -Math.cos(a) * Math.cos(h), Math.sin(h)];
   const [x0, x1, y0, y1, z0, z1] = bornes, E = [x1 - x0, y1 - y0, z1 - z0], egal = 'axis equal' in O || 'axis equal image' in O || O['unit vector ratio'] === '1 1 1', mx = Math.max(...E), B = (egal ? E.map(x => x / mx) : (O['plot box ratio'] ? coupe(O['plot box ratio'], ' ').filter(Boolean).map(Number) : [1, 1, 1])).slice();
   const larg = [0, 1, 2].reduce((s, i) => s + Math.abs(R[i]) * B[i], 0), haut = [0, 1, 2].reduce((s, i) => s + Math.abs(U[i]) * B[i], 0), k = Math.min(W / larg, H / haut), u = B.map((b, i) => (k * b) / E[i]), pr = (q, i) => [R[i] * q, U[i] * q];

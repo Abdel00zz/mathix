@@ -58,7 +58,9 @@ class Appel {
   constructor(it, c, e, env) {
     this.it = it; this.c = c; this.e = e; this.env = env; it.envC = env;
     this.par = c.a.filter(x => x[0] === '(').map(x => x[1]); this.acc = c.a.filter(x => x[0] === '{').map(x => x[1]);
-    this.brut = c.a.filter(x => x[0] === '[').map(x => x[1]).join(','); this.O = {};
+    // Les réglages de \tkzSetUpPoint et \tkzSetUpLine passent avant les options de la commande, qui l'emportent.
+    const regle = /^tkzDrawPoints?$/.test(c.n) ? env.lire('§tkz point') : /^tkzDraw(?:Segment|Line|Polygon|PolySeg|Circle|SemiCircle|Ellipse|Arc)/.test(c.n) ? env.lire('§tkz trait') : '';
+    this.brut = [regle, ...c.a.filter(x => x[0] === '[').map(x => x[1])].filter(Boolean).join(','); this.O = {};
     for (const [k, x] of options(it.subst(this.brut, env))) this.O[k] = x;
   }
   p(n) { return this.it.pointNomme(n, this.e, this.env).p; }
@@ -222,7 +224,10 @@ const C = {
   tkzLabelSegments(A) { const o = A.optNoeud(['pos']); A.groupes().forEach(([a, b]) => { const p = A.p(a), q = A.p(b); etiquette(A, p, q, A.opt('pos', 0.5), o); }); },
   tkzLabelAngles(A) { const o = A.optNoeud(['pos', 'dist', 'angle']), r = A.opt('pos', A.opt('dist', 1)) * A.ech; A.groupes().forEach(([a, b, c]) => { const q = A.p(b), [x, y] = secteurDe(A.p(a), q, A.p(c)), m = ((x + y) / 2) * DEG; A.texte(A.acc[0] || '', plus(q, [Math.cos(m), Math.sin(m)], r), o); }); },
   tkzLabelCircle(A) { const [o, r] = A.cercle(0), t = A.num(A.par[1] || '0') * DEG; A.texte(A.acc[0] || '', [o[0] + r * Math.cos(t), o[1] + r * Math.sin(t)], A.optNoeud(['R'])); },
-  tkzSetUpPoint() {}, tkzSetUpLine() {}, tkzSetUpStyle() {}, tkzInit() {}, tkzClip() {},
+  tkzSetUpPoint(A) { A.it.ecrisVar(A.env, '§tkz point', A.brut); },
+  tkzSetUpLine(A) { A.it.ecrisVar(A.env, '§tkz trait', A.brut); },
+  tkzSetUpStyle(A) { const n = A.acc[0]?.trim(); if (!n) throw new ErreurTikz('\\tkzSetUpStyle attend un nom : \\tkzSetUpStyle[red]{rouge}'); A.it.ecrisVar(A.env, '/' + n, A.brut); },
+  tkzInit() {}, tkzClip() {},
 };
 for (const n of ['Point', 'Segment', 'Line', 'Polygon', 'Circle', 'SemiCircle']) C['tkzDraw' + n] = C['tkzDraw' + n + 's'];
 C.tkzFillPolygons = C.tkzFillPolygon; C.tkzFillCircles = C.tkzFillCircle; C.tkzFillAngle = C.tkzFillAngles; C.tkzMarkAngle = C.tkzMarkAngles; C.tkzMarkRightAngle = C.tkzMarkRightAngles; C.tkzMarkSegment = C.tkzMarkSegments; C.tkzLabelSegment = C.tkzLabelSegments; C.tkzLabelAngle = C.tkzLabelAngles; C.tkzLabelLine = C.tkzLabelSegment;

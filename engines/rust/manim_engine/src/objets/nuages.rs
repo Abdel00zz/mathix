@@ -13,7 +13,7 @@ use std::rc::Rc;
 pub const GRAINS_MAX: usize = 500_000;
 /// Au-delà, une image devient une texture ; en deçà, chaque pixel est un carré net.
 const PIXELS_NETS: usize = 2500;
-const PIXELS_MAX: usize = 4_000_000;
+pub(super) const PIXELS_MAX: usize = 4_000_000;
 /// Rayon d'un point pour une épaisseur de 1.
 const RAYON: f64 = 0.006;
 
@@ -183,17 +183,23 @@ impl Machine {
         if pixels.is_empty() { return self.faute("Cette image est vide."); }
         Ok(Image::new(large, lignes.len(), pixels))
     }
+    /// `ImageMobject` : une photo confiée par l'hôte, désignée par son nom, ou un tableau de pixels écrit par la scène.
     pub fn photo(&mut self, a: &mut Args) -> Res<Id> {
         let v = a.prend("filename_or_array").unwrap_or(Valeur::Rien);
-        if matches!(v, Valeur::Texte(_)) { return self.faute("Une scène ne lit aucun fichier : ImageMobject accepte ici un tableau de pixels, par exemple [[0, 255], [255, 0]]."); }
         let hauteur = self.arg_nombre(a, "scale_to_resolution", 1080.0)?;
         for k in ["invert", "image_mode"] { a.nomme(k); }
-        let p = self.lit_image(&v)?;
         let c = self.cadre[1] / hauteur.max(1.0);
-        if p.l * p.h <= PIXELS_NETS && p.pixels.chunks_exact(4).all(|x| x[3] == 255) { return self.pixels_nets(&p, c, a); }
+        let p = if let Valeur::Texte(nom) = &v {
+            let Some(p) = super::photos::trouve(nom) else { return self.faute(format!("Une scène ne lit aucun fichier : la page doit lui confier la photo « {nom} ». ImageMobject accepte aussi un tableau de pixels, par exemple [[0, 255], [255, 0]].")); };
+            p
+        } else {
+            let p = self.lit_image(&v)?;
+            if p.l * p.h <= PIXELS_NETS && p.pixels.chunks_exact(4).all(|x| x[3] == 255) { return self.pixels_nets(&p, c, a); }
+            Rc::new(p)
+        };
         let (x, y) = (p.l as f64 * c / 2.0, p.h as f64 * c / 2.0);
         let mut o = self.vierge("ImageMobject", vec![[-x, y, 0.0], [x, y, 0.0], [-x, -y, 0.0], [x, -y, 0.0]]);
-        (o.style.epaisseur, o.style.opacite_fond, o.donnees) = (0.0, 1.0, Donnees::Image(Rc::new(p)));
+        (o.style.epaisseur, o.style.opacite_fond, o.donnees) = (0.0, 1.0, Donnees::Image(p));
         let i = self.monde.ajoute(o);
         self.habille(i, a)?;
         Ok(i)

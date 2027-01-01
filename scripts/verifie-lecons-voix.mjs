@@ -1,7 +1,7 @@
 // Contrôle hors connexion des pages autonomes et du marque-page local.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 
 const dossier = 'dist/controle-lecteur';
 mkdirSync(dossier, { recursive: true });
@@ -80,7 +80,19 @@ try {
       await p.waitForFunction(() => window.voix.length>1);
       const t = await p.locator('.piste').boundingBox();
       await p.mouse.click(t.x+t.width-4,t.y+t.height/2);
-      await p.locator('.question').waitFor();
+      const premier = JSON.parse(readFileSync(`public/lecons/${id}/video.json`, 'utf8')).chapitres[0];
+      for (const q of premier.reflexions ?? []) {
+        const zone=p.locator('.question.reflexion');
+        await zone.waitFor();
+        if (q.type==='ecrire') {
+          await zone.locator('.saisie').fill(q.attend);
+          await zone.locator('.va').click();
+        } else await zone.locator('.option').nth(q.type==='pari' ? 0 : q.options.findIndex(x=>x.ok)).click();
+        await zone.locator('.suite').click();
+        await p.locator('#page[data-mode=film] .lecture[data-icone=pause]').waitFor();
+        await p.mouse.click(t.x+t.width-4,t.y+t.height/2);
+      }
+      await p.locator('.question:not(.reflexion)').waitFor();
       await p.locator('.lecture[data-icone=pause]').waitFor();
       await p.waitForTimeout(280);
       await lecture.click();
@@ -100,7 +112,7 @@ try {
         await p.locator('.arreter').click();
         await accueil.waitFor();
         await p.evaluate(({id,pause}) => localStorage.setItem(`mathix-video-${id}-position`,
-          JSON.stringify({...pause,temps:5.1999,voix:{numero:0,lu:4.2}})), {id,pause});
+          JSON.stringify({...pause,temps:4.2499,voix:{numero:0,lu:4.2}})), {id,pause});
         await p.reload(); await pret(); await accueil.click();
         await p.waitForFunction(() => window.voix.length>0);
         await p.waitForTimeout(520);

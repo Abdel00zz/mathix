@@ -6,7 +6,7 @@
    un brouillon, que l'on exporte : rien ne s'écrit sur le site.
    Chargé à la demande par l'hôte ; la vue Rust ne pose que le cadre (views/admin.rs).
    ========================================================================== */
-import { chargerManim, ouvrirManim } from '../../../engines/tikz/src/manim/moteur.js';
+import { chargerManim, ouvrirManim, photosDe } from '../../../engines/tikz/src/manim/moteur.js';
 import { decoupe, genre, GENRES, simple } from '../../../engines/tikz/src/manim/phrase.js';
 import { ouvreParole } from '../../../engines/tikz/src/manim/parole.js';
 import { DEBIT, HZ, mots, nomDePrise, PROFIL, prononce, textePrise, wav } from '../../../engines/tikz/src/manim/prises.js';
@@ -112,6 +112,8 @@ export function monteLecons(hote, o) {
   }
   const chapitre = () => ouvrage.L.J.chapitres[ouvrage.k];
   const codeDe = (c) => { const { L } = ouvrage, tete = L.J.commun ? `${L.fichiers[L.J.commun] ?? ''}\n` : ''; return { tete, code: `${tete}${L.fichiers[c.scene] ?? ''}` }; };
+  /** Les photos que nomme une scène : elles sont posées à côté d'elle. */
+  const photosDuCode = (code) => Object.fromEntries(photosDe(code).map((n) => [n, `/public/lecons/${ouvrage.L.id}/${n}`]));
   /** La ligne d'une faute, dans le fichier où elle se trouve. */
   function situe(e, c) {
     const avant = codeDe(c).tete.split('\n').length - 1;
@@ -121,7 +123,7 @@ export function monteLecons(hote, o) {
   async function film(c) {
     const { code } = codeDe(c); let f = films.get(code);
     if (!f) {
-      try { const x = await ouvrirManim(code, { sombre: true }); f = { duree: x.duree, etapes: x.etapes, avis: x.avis }; x.ferme(); } catch (e) { f = { faute: e, duree: 0, etapes: [], avis: [] }; }
+      try { const x = await ouvrirManim(code, { sombre: true, photos: photosDuCode(code) }); f = { duree: x.duree, etapes: x.etapes, avis: x.avis }; x.ferme(); } catch (e) { f = { faute: e, duree: 0, etapes: [], avis: [] }; }
       if (films.size > 200) films.clear();
       films.set(code, f);
     }
@@ -146,7 +148,7 @@ export function monteLecons(hote, o) {
     const lisait = !lecteur || lecteur.joue || debut, depart = debut || !lecteur ? 0 : lecteur.temps;
     const faux = (e) => { const [l, m] = situe(e, c); if (editeur) { editeur.faute = l; } controle(m); };
     let neuf;
-    try { neuf = await monterManim(boite, code, { sombre: true, nu: true, auto: false, depart, surFaute: faux }); } catch (e) { if (n === jeton) { if (debut) { lecteur?.ferme(); lecteur = null; q('.lec-film').replaceChildren(); } faux(e); } return; }
+    try { neuf = await monterManim(boite, code, { sombre: true, nu: true, auto: false, depart, photos: photosDuCode(code), surFaute: faux }); } catch (e) { if (n === jeton) { if (debut) { lecteur?.ferme(); lecteur = null; q('.lec-film').replaceChildren(); } faux(e); } return; }
     if (n !== jeton) { neuf.ferme(); return; }
     lecteur?.ferme(); lecteur = neuf;
     q('.lec-film').replaceChildren(boite);

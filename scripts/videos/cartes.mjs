@@ -1,8 +1,8 @@
-/* Les mots qui se traduisent. Un mot du lexique porte un pointillé ; touché, il tourne comme une carte et montre l'arabe.
+/* Les mots qui se traduisent. Un mot du lexique porte un filet de lumière ; touché, il tourne comme une carte et montre l'arabe.
    Il revient seul après quelques secondes, et le film attend qu'il soit revenu. Le lexique : `mots` dans video.json. */
 import { cree } from './outils.mjs';
 
-const REVIENT = 6500, PAR_PHRASE = 3; // au-delà de trois, la phrase n'est plus que pointillés
+const REVIENT = 6500, PAR_PHRASE = 3; // au-delà de trois, la phrase n'est plus que filets
 
 /** lexique : [[mot ou $formule$, traduction]] ; dis(el, s) écrit un texte et ses formules ; surTour(ouverte) : une carte vient de tourner. */
 export function monteCartes(lexique, { dis, surTour }) {
@@ -18,8 +18,11 @@ export function monteCartes(lexique, { dis, surTour }) {
     let attente = 0;
     const tourne = oui => {
       clearTimeout(attente); if (oui === b.classList.contains('tournee')) return;
-      // La carte prend la largeur du mot qu'elle montre ; la phrase ne bouge que si l'arabe est plus long.
-      const l = recto.offsetWidth; b.style.width = `${l}px`; void b.offsetWidth; b.style.width = `${oui ? Math.max(l, verso.offsetWidth) : l}px`;
+      // La carte prend la largeur du mot qu'elle montre. Si l'arabe, plus long, chasse un mot à la ligne, il se resserre un peu quand cela suffit.
+      const l = recto.offsetWidth, bloc = b.closest('p,h2,li,div'), pose = x => { b.style.width = `${x}px`; return bloc?.offsetHeight ?? 0; }, large = () => Math.max(l, verso.offsetWidth);
+      if (oui) { b.style.transition = 'none'; verso.style.fontSize = ''; const h = pose(l); if (pose(large()) > h) { verso.style.fontSize = '.84em'; if (pose(large()) > h) verso.style.fontSize = ''; } pose(l); b.style.transition = ''; }
+      else pose(l);
+      void b.offsetWidth; pose(oui ? large() : l);
       b.classList.toggle('tournee', oui); b.setAttribute('aria-pressed', oui); recto.setAttribute('aria-hidden', oui); verso.setAttribute('aria-hidden', !oui);
       ouvertes = ouvertes.filter(x => x !== tourne); if (oui) { ouvertes.push(tourne); attente = setTimeout(() => tourne(false), REVIENT); } surTour(oui);
     };

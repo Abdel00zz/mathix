@@ -77,10 +77,11 @@ export function tkzFonctions(it, c, env) {
     return `\\begin{scope}\\clip (${N(x0)},${N(y0)}) rectangle (${N(x1)},${N(y1)});\\draw[thick,${reste(['domain', 'samples', 'id'])}] plot[domain=${N(a)}:${N(b)},samples=${n},variable=\\mtx] ({\\mtx/${E.px}},{(${f})/${E.py}});\\end{scope}`;
   }
   if (!der) throw new ErreurTikz(`\\${nom} : tracez d’abord une courbe avec \\tkzFct.`);
-  if (nom === 'tkzDefPointByFct') { const x = it.num(arg('('), env), y = val(der, x); return `\\coordinate (${O.with || 'tkzPointResult'}) at (${X(x)},${N(y)});${'draw' in O ? `\\fill (${X(x)},${N(y)}) circle (1.6pt);` : ''}`; }
+  if (nom === 'tkzDefPointByFct') { const x = it.num(arg('('), env), y = val(der, x); return `\\coordinate (${O.with || 'tkzPointResult'}) at (${X(x)},${N(y)});\\coordinate (tkzFirstPointResult) at (${X(x)},${N(y)});${'draw' in O ? `\\fill (${X(x)},${N(y)}) circle (1.6pt);` : ''}`; }
   if (nom === 'tkzDrawTangentLine') { const x = it.num(arg('('), env), h = 1e-4, m = (val(der, x + h) - val(der, x - h)) / (2 * h) * E.px, y = val(der, x), g = v('kl', 1), d = v('kr', 1), z = 1 / Math.hypot(1, m), X0 = x / E.px; return `\\draw[<->,semithick,${reste(['kl', 'kr', 'draw'])}] (${N(X0 - g * z)},${N(y - g * z * m)}) -- (${N(X0 + d * z)},${N(y + d * z * m)});${'draw' in O ? `\\fill (${N(X0)},${N(y)}) circle (1.6pt);` : ''}`; }
   /* tkzDrawArea, tkzArea : aire entre la courbe et l'axe */
   const [a, b] = coupe(O.domain && O.domain !== true ? O.domain : `${E.a}:${E.b}`, ':').map(z => compile(nu(z))(env));
-  return `\\path[${/fill|pattern|color/.test(S) ? '' : 'fill=blue!30,fill opacity=.5,'}${reste(['domain'])}] (${X(a)},0) -- plot[domain=${N(a)}:${N(b)},samples=120,variable=\\mtx] ({\\mtx/${E.px}},{(${der})/${E.py}}) -- (${X(b)},0) -- cycle;`;
+  const teinte = typeof O.color === 'string' && !/fill|pattern/.test(S) ? `fill={${O.color}},` : /fill|pattern/.test(S) ? '' : 'fill=blue!30,fill opacity=.5,'; // « color= » est la couleur de l'aire
+  return `\\path[${teinte}${reste(['domain', 'color'])}] (${X(a)},0) -- plot[domain=${N(a)}:${N(b)},samples=120,variable=\\mtx] ({\\mtx/${E.px}},{(${der})/${E.py}}) -- (${X(b)},0) -- cycle;`;
 }
 const suite = (a, b) => Array.from({ length: Math.max(0, Math.min(60, b - a + 1)) }, (_, i) => a + i).filter(i => i).join(',');

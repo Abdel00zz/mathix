@@ -16,6 +16,7 @@ mod scene;
 pub mod maillages;
 pub mod nuages;
 pub mod peinture;
+pub mod photos;
 pub mod simulations;
 mod svg;
 mod textes;

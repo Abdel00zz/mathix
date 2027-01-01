@@ -91,8 +91,9 @@ export class Chemin {
         }
         case 'to': this.vers(o, env); break;
         case 'arete': { /* edge : chemin séparé, avec ses propres options */
-          const C = new Chemin(it, it.applique(o.o, { ...this.e, n: {}, s: { ...this.e.s } }, env), env, 'draw');
-          C.nouv(this.dernier ? this.dernier.p : this.cu, this.dernier || this.cuN); C.vers({ o: o.o, a: o.a, n: o.n }, env); this.aretes.push(C); break;
+          const tous = env.lire('/every edge'), propre = tous ? [tous, o.o].filter(z => z && z !== true).join(',') : o.o;
+          const C = new Chemin(it, it.applique(propre, { ...this.e, n: {}, s: { ...this.e.s } }, env), env, 'draw');
+          C.nouv(this.dernier ? this.dernier.p : this.cu, this.dernier || this.cuN); C.vers({ o: propre, a: o.a, n: o.n }, env); this.aretes.push(C); break;
         }
         case 'rectangle': {
           const a = this.cu, q = this.cible(o.a, env).p, M = inv([this.e.m[0], this.e.m[1], this.e.m[2], this.e.m[3], 0, 0]), d = lin(M, [q[0] - a[0], q[1] - a[1]]), P = (x, y) => { const v = lin(this.e.m, [x, y]); return [a[0] + v[0], a[1] + v[1]]; };
@@ -209,7 +210,7 @@ export class Chemin {
     const e = /^([^=]+?)(?:\s*=\s*([\s\S]+))?$/.exec(c), code = e && env.lire('/' + e[1].trim() + '§pic');
     if (!code) throw new ErreurTikz(`Dessin inconnu : ${c}`);
     const p = o.at ? it.coord(o.at, this.e, env).p : this.cu, g = { ...f, n: {}, s: { ...f.s, trait: null, fond: null }, m: comp(tr(p[0], p[1]), [f.m[0], f.m[1], f.m[2], f.m[3], 0, 0]) };
-    this.sousPics = this.sousPics || []; this.sousPics.push(() => { const S = this.e.s, w = env.enfant(); it.ecrisVar(w, '§actions', [S.trait || this.cmd === 'draw' || this.cmd === 'filldraw' ? 'draw' : '', S.fond || /^fill/.test(this.cmd) ? `fill${S.fond ? `={${S.fond}}` : ''}` : ''].filter(Boolean).join(',') + (o.o ? ',' + o.o : '')); const n = '/' + e[1].trim() + '§pic', M = env.lire(n + '§m'), a = e[2] || env.lire(n + '§d') || '', avant = it.nomPic; it.nomPic = avant + (o.nom ? it.texte(o.nom, env) : ''); try { it.bloc(suite(it.rempli(code, M, M && M.l.length > 1 && /^\{[^]*\}\s*\{/.test(a) ? a : nu(String(a)), e[1])), g, w); } finally { it.nomPic = avant; } });
+    this.sousPics = this.sousPics || []; this.sousPics.push(() => { const S = this.e.s, w = env.enfant(); it.ecrisVar(w, '§actions', [S.trait || this.cmd === 'draw' || this.cmd === 'filldraw' ? 'draw' : '', S.fond || /^fill/.test(this.cmd) ? `fill${S.fond ? `={${S.fond}}` : ''}` : ''].filter(Boolean).join(',') + (o.o ? ',' + o.o : '')); it.ecrisVar(w, 'tikzpictext', it.texte(f.n.lib || '', env)); const n = '/' + e[1].trim() + '§pic', M = env.lire(n + '§m'), a = e[2] || env.lire(n + '§d') || '', avant = it.nomPic; it.nomPic = avant + (o.nom ? it.texte(o.nom, env) : ''); try { it.bloc(suite(it.rempli(code, M, M && M.l.length > 1 && /^\{[^]*\}\s*\{/.test(a) ? a : nu(String(a)), e[1])), g, w); } finally { it.nomPic = avant; } });
   }
   /* arbres : \node {A} child {…} child {…} */
   enfants() {

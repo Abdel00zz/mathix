@@ -6,7 +6,7 @@ import { ErreurTikz } from './expression.js';
 
 let numero = 0;
 /** Les commandes connues d'une figure. Chaque table a son numéro : il entre dans les clés de mémoire. */
-export const nouvelleTable = () => ({ n: ++numero, L: new Map(), si: new Set() });
+export const nouvelleTable = () => ({ n: ++numero, L: new Map(), si: new Set(), registres: new Map() });
 
 /** « [#1](#2)!#3 » → { debut: '[', l: [{ fin: '](' }, { fin: ')!' }, { fin: '' }] }. */
 export function motif(s) {

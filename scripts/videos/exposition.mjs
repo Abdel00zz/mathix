@@ -31,7 +31,7 @@ export function expose(b, { genre = '', attend = 0, ecoule = 0, duree = Infinity
     t += 460;
   }
   // La phrase se lit : chaque idée attend le temps qu'il faut pour dire la précédente, sans dépasser la moitié de la phrase.
-  const G = Q('.dit .lie,.dit .vedette,.bilan li,li .lie').filter(e => !e.closest('.question')), lu = G.map(e => 90 + 15 * e.textContent.length * (e.querySelector('.katex') ? .5 : 1)), tout = lu.reduce((s, x) => s + x, 0);
+  const G = Q('.dit .lie,.dit .vedette,.bilan li,li .lie'), lu = G.map(e => 90 + 15 * e.textContent.length * (e.querySelector('.katex') ? .5 : 1)), tout = lu.reduce((s, x) => s + x, 0);
   const vite = Math.min(1, Math.max(300, Math.min(2600, .5 * duree - (t - attend))) / Math.max(tout, 1)) * lent;
   G.forEach((e, i) => {
     const mis = e.matches('.vedette');
@@ -40,6 +40,9 @@ export function expose(b, { genre = '', attend = 0, ecoule = 0, duree = Infinity
     for (const m of e.querySelectorAll('b')) joue(m, [{ color: '#fff6e2' }, { color: getComputedStyle(m).color }], t + 520, 950, 'ease-in-out');
     t += lu[i] * vite;
   });
+  // D'une question, l'énoncé se lit d'abord ; puis viennent les réponses : les cartes l'une après l'autre (style.css), ou la ligne à remplir.
+  const jeu = genre === 'question' && q('.jeu');
+  if (jeu) { b.style.setProperty('--attente', `${Math.round(t)}ms`); if (!q('.option')) joue(jeu, flou('.6rem', 5), t + 120, 820); }
   const fin = Math.max(0, ...L.map(([, , o]) => o.delay + o.duration * (o.iterations ?? 1)));
   if (ecoule < fin) for (const [e, images, o] of L) e.animate(images, o).currentTime = ecoule;
   return fin;

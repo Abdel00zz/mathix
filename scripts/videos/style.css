@@ -1,5 +1,7 @@
 /* La page d'une vidéo interactive : une seule pièce. La nuit du film est le papier. Deux voix, et deux seulement : Jakarta pour les
    phrases, les lettres des manuels pour les formules, les mêmes que sur les figures. Un seul trait porte le temps, le son et les chapitres. Le seul cadre est celui d'une définition ou d'une propriété : ce qu'il faut retenir. */
+/* L'arabe des mots traduits : Readex Pro, ronde et ouverte comme Jakarta. */
+@font-face{font-family:Arabe;src:url(arabe.woff2) format('woff2');font-weight:160 700;font-display:block;unicode-range:U+600-6FF,U+750-77F,U+FB50-FDFF,U+FE70-FEFF}
 @property --teinte{syntax:'<color>';inherits:true;initial-value:#17356b}
 @property --aube{syntax:'<color>';inherits:true;initial-value:#3b2a6e}
 @property --lu{syntax:'<percentage>';inherits:false;initial-value:120%}
@@ -32,13 +34,13 @@ html{background:#0a1230;font-size:clamp(16px,min(1.05vw,1.9vh),34px)}
 .eclat .lueur{animation:eclat 1.5s ease-out}@keyframes eclat{18%{filter:brightness(1.7)}}
 
 /* ---------- l'image : ses bords se perdent dans la nuit ---------- */
-.scene{position:relative;flex:none;width:100%;transition:height .62s var(--glisse),--coupe 1.15s cubic-bezier(.62,.02,.12,1);mask:linear-gradient(90deg,#000 calc(var(--coupe) - 4.5%),#0000 var(--coupe)) no-clip}.cote .scene{--coupe:50.5%} /* une droite qui traverse l'image s'éteint avant le texte posé à côté */
+.scene{position:relative;flex:none;width:100%;transition:height .62s var(--glisse),--coupe 1.15s cubic-bezier(.62,.02,.12,1);mask:linear-gradient(90deg,#000 calc(var(--coupe) - 4.5%),#0000 var(--coupe)) no-clip}.cote .scene{--coupe:var(--fin,50.5%)} /* une droite qui traverse l'image s'éteint avant le texte posé à côté */
 .toile{--e:1;--x:0px;--y:0px;position:absolute;left:50%;top:0;transform-origin:50% 0;transform:translate(calc(-50% + var(--x)),var(--y)) scale(var(--e));transition:transform .62s var(--glisse),opacity .6s}
 .film{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility .5s;--m:linear-gradient(90deg,#0000 0,#000 var(--bord),#000 calc(100% - var(--bord)),#0000 100%) intersect,linear-gradient(#0000 0,#000 4%,#000 95%,#0000 100%);-webkit-mask:var(--m);mask:var(--m)}
 .film.la{opacity:1;visibility:visible}.film canvas{cursor:pointer}[data-mode=question] .film canvas{cursor:default}.act .film :focus-visible{outline:none}
 .toile::after{content:"";position:absolute;inset:0 0 -70%;z-index:2;opacity:0;pointer-events:none;background:linear-gradient(#0a123000 24%,#0c1738b3 40%,#0b1533f2 55%,#0a1230 82%);transition:opacity .6s}
 /* En pleine page, l'image touche les deux bords ; réduite au-dessus d'une question, elle s'y fond. */
-.toile{transition:transform .62s var(--glisse),opacity .6s,--bord .62s}[data-mode=question] .toile,.act:has([data-mode=question]) .toile{--bord:9%}
+.toile{transition:transform .62s var(--glisse),opacity .6s,--bord .62s}.nuit[data-mode=question]:not(.cote) .toile{--bord:9%}
 [data-mode=bilan] .toile{opacity:.05}.sans-image .toile{opacity:0;pointer-events:none}
 /* Le point à saisir respire, tant que personne n'y a touché. */
 .halo,.onde{position:absolute;z-index:3;width:0;height:0;pointer-events:none}
@@ -52,7 +54,7 @@ html{background:#0a1230;font-size:clamp(16px,min(1.05vw,1.9vh),34px)}
 .act .dit{max-width:52rem;margin:0 auto;font-size:clamp(1.22rem,1.92vw,1.84rem);line-height:1.42;font-weight:440;letter-spacing:-.014em}
 .act .phrase .dit{max-width:min(88vw,66rem)}
 /* Ce qui ne se sépare pas : un petit mot et le suivant, une formule et le mot qui l'amène (redaction.mjs). */
-.lie{display:inline-block;white-space:nowrap}
+.lie{display:inline-block;white-space:nowrap}.dit .lie:has(.mfrac){padding-block:.16em} /* une fraction dans une phrase garde de l'air */
 /* La formule qui conclut une définition a sa ligne, comme dans un manuel. */
 .vedette{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;margin:.5em 0 .15em;font-size:1.1em;white-space:nowrap}.expose:not(:has(.encadre)) .vedette{justify-content:flex-start}
 /* Le mot clé, en rouge. */
@@ -74,14 +76,22 @@ html{background:#0a1230;font-size:clamp(16px,min(1.05vw,1.9vh),34px)}
 .cadre .pointe{opacity:0;stroke:color-mix(in srgb,var(--encre) 60%,#fff);stroke-width:2.2px;stroke-linecap:round;stroke-dasharray:.03 2;filter:drop-shadow(0 0 .35rem var(--encre))}
 
 /* ---------- à côté de l'image : la caméra glisse à gauche, le résultat se pose à droite ---------- */
-.cote .toile,.toile{will-change:transform}.nuit:not([data-mode=affiche]) .toile{transition:transform 1.15s cubic-bezier(.62,.02,.12,1),opacity .6s,--bord .62s}[data-mode=question] .toile{transition-duration:.72s,.6s,.62s}
+.cote .toile,.toile{will-change:transform}.nuit:not([data-mode=affiche]) .toile{transition:transform 1.15s cubic-bezier(.62,.02,.12,1),opacity .6s,--bord .62s}[data-mode=question]:not(.cote) .toile{transition-duration:.72s,.6s,.62s}
 /* Le ciel et la lumière suivent la caméra, de plus loin : l'image prend de la profondeur. */
-.ciel{translate:0 0;transition:translate 1.5s cubic-bezier(.62,.02,.12,1)}.cote .ciel{translate:-1.8% 0}
+.ciel{translate:0 0;scale:1;transition:translate 1.5s cubic-bezier(.62,.02,.12,1),scale 2.4s cubic-bezier(.3,.1,.2,1)}.cote .ciel{translate:-1.8% 0}
 .lueur{translate:0 0;left:-30%;right:-30%;transition:--teinte 1.4s ease,--aube 1.4s ease,translate 1.15s cubic-bezier(.62,.02,.12,1)}.cote .lueur{translate:-15.5% 0}
 .act .expose>.encadre{margin:0;padding:2.3rem 2.6rem 1.9rem;max-width:100%}.act .expose .encadre .badge{margin:0}
 .act .expose:not(.application) .dit{font-size:clamp(1.3rem,1.86vw,1.98rem);line-height:1.5;max-width:none}
+/* Entre deux chapitres, la caméra traverse l'image et le ciel défile ; le titre du suivant se lit, seul, puis la nouvelle image en sort. */
+.voyage .ciel{scale:1.22;transition-timing-function:cubic-bezier(.62,.02,.12,1),cubic-bezier(.5,0,.3,1)}
+.act .carton{position:absolute;z-index:4;inset:0 6vw 6.6rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;text-align:center;pointer-events:none}
+.act .carton p{margin:0;max-width:24em;font:560 clamp(1.9rem,min(4vw,7vh),4.4rem)/1.14 var(--net);letter-spacing:-.035em;text-wrap:balance;animation:titre-vient 1.15s .5s cubic-bezier(.16,.8,.24,1) backwards}
+@keyframes titre-vient{from{opacity:0;letter-spacing:.06em;transform:scale(.94);filter:blur(16px)}}
+.carton i{width:min(15rem,40vw);height:1.5px;background:linear-gradient(90deg,#ffca5c00,#ffdf9f 50%,#ffca5c00);animation:trait-vient 1.25s .7s cubic-bezier(.3,0,.15,1) backwards}
+@keyframes trait-vient{from{transform:scaleX(0);opacity:0}}
 /* Un calcul, ligne par ligne : les signes restent sur une verticale. */
-.act .expose{position:absolute;z-index:2;left:50vw;right:4.5vw;top:0;bottom:6.6rem;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left}
+/* La colonne va de l'image au bord de l'écran ; la page y centre ce qu'elle écrit (installe). */
+.act .expose{position:absolute;z-index:2;left:48.5vw;right:4.5vw;top:0;bottom:6.6rem;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left}
 .act .expose .badge{margin:0 0 1rem}.act .expose .dit{margin:0;max-width:41rem;font-size:clamp(1.12rem,1.5vw,1.58rem);line-height:1.58}
 .expose:has(>.lignes){font-size:clamp(1.25rem,1.72vw,1.95rem)}
 .lignes{display:grid;justify-content:start;row-gap:clamp(1rem,3.3vh,2.1rem);margin-top:clamp(1.5rem,4.6vh,3rem);line-height:1.5}
@@ -102,16 +112,32 @@ html{background:#0a1230;font-size:clamp(16px,min(1.05vw,1.9vh),34px)}
 /* Ce que la voix explique ne s'écrit que si elle se tait. */
 .act .glose{min-height:1.5em;margin:1.1rem 0 0 var(--retrait,0px);color:var(--brume);font-size:clamp(.98rem,1.16vw,1.22rem);line-height:1.5;transition:transform .5s var(--glisse)}[data-voix=oui] .glose{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
-/* ---------- un mot qui se traduit : il tourne comme une carte ---------- */
-.act .carte{position:relative;display:inline-block;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;text-align:center;white-space:nowrap;vertical-align:baseline;perspective:26rem;transition:width .5s var(--glisse)}
-.carte::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:.11em;background:radial-gradient(circle,currentColor 38%,#0000 46%) 0 0/.27em .11em repeat-x;opacity:.6;transition:opacity .25s,color .25s}
-.carte:hover::after,.carte:focus-visible::after{opacity:1;color:var(--ciel);animation:file .7s linear infinite}@keyframes file{to{background-position:.27em 0}}
+/* ---------- un mot qui se traduit ---------- */
+/* Un filet de lumière court sous le mot. Touché, il s'ouvre en carte ; le mot tourne, et l'arabe s'écrit de droite à gauche. */
+.act .carte{position:relative;isolation:isolate;display:inline-block;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;text-align:center;white-space:nowrap;vertical-align:baseline;perspective:26rem;transition:width .6s var(--glisse)}
+.carte::before,.carte::after{content:"";position:absolute;z-index:-1;inset:-.1em 0 -.14em;border-radius:.5em;clip-path:inset(calc(100% - .21em) 0 .13em round .1em);transition:clip-path .62s var(--glisse),opacity .4s}
+.carte::before{background:linear-gradient(270deg,#75ddff,#a9a4ff 55%,#e3a5ff)}
+.carte::after{inset:calc(-.1em + 1.5px) 1.5px calc(-.14em + 1.5px);border-radius:calc(.5em - 1.5px);background:radial-gradient(120% 140% at 100% 0,#2f6aa8,#0000 62%),linear-gradient(270deg,#1d3a7c,#37286f);opacity:0}
+.carte:hover::before,.carte:focus-visible::before{clip-path:inset(calc(100% - .25em) 0 .1em round .1em)}
 .act .carte:focus-visible{outline:none}
-.tour{display:inline-grid;justify-content:center;transform-style:preserve-3d;transition:transform .68s cubic-bezier(.35,1.25,.4,1)}
+.act .tournee::before,.act .tournee::after{clip-path:inset(0 round .5em);opacity:1}
+.tour{display:inline-grid;justify-content:center;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.14,.36,1)}
 .recto,.verso{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.verso{position:absolute;left:50%;top:50%;min-width:calc(100% + .5em);padding:0 .45em .06em;border-radius:.36em;background:linear-gradient(160deg,#2a4a8c,#1b2f66);box-shadow:0 0 0 1px #75ddff59,0 .35em 1.1em #050a1f80;color:var(--ivoire);font-family:'Geeza Pro','Sakkal Majalla','Noto Naskh Arabic','Traditional Arabic','Segoe UI',serif;font-size:1em;line-height:1.42;transform:translate(-50%,-50%) rotateX(180deg)}
+.verso{position:absolute;left:50%;top:50%;padding:.1em .42em .34em;color:#fff;font:400 1em/1.4 Arabe,var(--net);letter-spacing:0;word-spacing:.06em;transform:translate(-50%,-50%) rotateX(180deg)}
 .verso .katex{direction:ltr;unicode-bidi:isolate}
-.tournee .tour{transform:rotateX(180deg)}.act .tournee::after{opacity:0;animation:none}
+.tournee .tour{transform:rotateX(180deg)}
+.tournee .verso{-webkit-mask:linear-gradient(270deg,#000 calc(var(--lu) - 22%),#0000 var(--lu));mask:linear-gradient(270deg,#000 calc(var(--lu) - 22%),#0000 var(--lu));animation:lit .7s cubic-bezier(.2,.5,.3,1) backwards}
+
+/* ---------- les signes du ciel : lettres, coche, croix et « ? » ---------- */
+.constellation{display:block;width:1em;height:1em;overflow:visible}
+.constellation circle,.constellation .phare{fill:#fff}
+.fil-ciel{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1}
+.phare{transform-box:fill-box;transform-origin:center}
+.interro{display:inline-block;white-space:nowrap;margin-left:.14em}
+.signe-question{width:.8em;height:1.28em;margin:-.4em 0 -.14em;vertical-align:-.16em;overflow:visible;fill:#ffdf9f}
+@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes scintille{0%,100%{transform:none}50%{transform:scale(.62) rotate(45deg)}}
+@keyframes paraphe{from{clip-path:inset(-4% -6% 104% -6%)}to{clip-path:inset(-4% -6% -4% -6%)}}
 .question{padding:.6rem 0 .4rem;width:100%}
 .mots{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.35rem clamp(1.5rem,3.4vw,3.4rem);margin-top:clamp(.7rem,1.8vh,1.3rem)}
 /* Un mot à toucher porte un bout du fil ; il s'allume quand il est juste. */
@@ -145,7 +171,7 @@ html{background:#0a1230;font-size:clamp(16px,min(1.05vw,1.9vh),34px)}
 [data-mode=affiche] .toile::after{display:none}
 .lancement{display:flex;align-items:center;justify-content:center;gap:.85rem;margin-top:clamp(.7rem,2.4vh,1.7rem)}
 .act .affiche .mot.petit{font:550 .92rem/1.3 var(--net)}
-.bilan{padding:2rem 0 1rem}.bilan .encadre{width:fit-content;margin:0 auto 1.2rem}.bilan ul{list-style:none;margin:0;padding:0}.bilan li{max-width:46rem;margin:0 auto;padding:.42rem 0;font-size:clamp(1.06rem,1.45vw,1.36rem);line-height:1.5;text-wrap:balance}.act .compte{margin:1.2rem 0 .5rem;color:var(--brume)}
+.bilan{padding:2rem 0 1rem}.bilan .encadre{width:fit-content;margin:0 auto 1.2rem}.bilan ul{list-style:none;margin:0;padding:0}.bilan li{max-width:46rem;margin:0 auto;padding:.42rem 0;font-size:clamp(1.06rem,1.45vw,1.36rem);line-height:1.5;text-wrap:balance}.act .compte{margin:1.2rem 0 .5rem;color:var(--brume)}.act .credits{max-width:52rem;margin:1.6rem auto 0;font-size:.82rem;line-height:1.45;color:var(--brume)}
 
 /* ---------- le fil ---------- */
 .bas{flex:none;padding-bottom:max(.35rem,env(safe-area-inset-bottom))}
@@ -222,7 +248,7 @@ html{background:#0a1230;font-size:clamp(16px,min(1.05vw,1.9vh),34px)}
 /* Les commandes sont gravées dans la nuit : un creux, son ombre en haut, un filet de lumière sur la lèvre du bas. Les lettres sont
    celles de la leçon. Aucune flèche : le mot suffit. */
 .nuit{--creux:linear-gradient(#030818d9,#091534b3 52%,#0f1f4899);--entaille:inset 0 .17rem .4rem #01030cd9,inset 0 .02rem .06rem #01030c,0 .07rem 0 #bcd6ff2e;--incise:0 -.055em .03em #01030cbf,0 .045em 0 #ffffff29}
-.act .nuit .action,.act .question .actes .petit,.act .jeu .option,.act .completer .jeu .mot{
+.act .nuit .action,.act .question .actes .petit{
   position:relative;border:0;border-radius:.9rem;background:var(--creux);box-shadow:var(--entaille);text-shadow:var(--incise);
   transition:color .25s,box-shadow .3s,opacity .25s
 }
@@ -231,12 +257,12 @@ html{background:#0a1230;font-size:clamp(16px,min(1.05vw,1.9vh),34px)}
   color:#dce8fb;font:580 1.08rem/1.3 var(--net);letter-spacing:-.006em
 }
 /* La lumière entre dans le creux quand on s'approche. */
-.act .nuit .action::after,.act .question .actes .petit::after,.act .jeu .option::after,.act .completer .jeu .mot::after{content:"";position:absolute;inset:0;bottom:0;width:auto;height:auto;border-radius:inherit;background:radial-gradient(75% 130% at 50% 125%,#8fd8ff3d,#8fd8ff00);opacity:0;transform:none;animation:none;transition:opacity .3s;pointer-events:none}
+.act .nuit .action::after,.act .question .actes .petit::after{content:"";position:absolute;inset:0;bottom:0;width:auto;height:auto;border-radius:inherit;background:radial-gradient(75% 130% at 50% 125%,#8fd8ff3d,#8fd8ff00);opacity:0;transform:none;animation:none;transition:opacity .3s;pointer-events:none}
 .act .nuit .principale{--entaille:inset 0 .17rem .4rem #01030cd9,inset 0 .02rem .06rem #01030c,0 .07rem 0 #ffca5c6b;color:#ffd98c}
 .act .nuit .principale::after{background:radial-gradient(75% 130% at 50% 125%,#ffca5c5c,#ffca5c00)}
 .act .lancement .principale{min-width:10em}
-.act .nuit .action:enabled:active,.act .question .actes .petit:active,.act .jeu .option:enabled:active{box-shadow:inset 0 .26rem .6rem #01030cf2,inset 0 .02rem .06rem #01030c,0 .07rem 0 #bcd6ff1a}
-.act .nuit .action:focus-visible,.act .question .actes .petit:focus-visible,.act .jeu .option:focus-visible{outline:1.5px solid var(--ciel);outline-offset:4px;color:inherit}.act .nuit .principale:focus-visible{color:#ffd98c}
+.act .nuit .action:enabled:active,.act .question .actes .petit:active{box-shadow:inset 0 .26rem .6rem #01030cf2,inset 0 .02rem .06rem #01030c,0 .07rem 0 #bcd6ff1a}
+.act .nuit .action:focus-visible,.act .question .actes .petit:focus-visible,.act .jeu .option:focus-visible,.act .completer .jeu .mot:focus-visible{outline:1.5px solid var(--ciel);outline-offset:4px;color:inherit}.act .nuit .principale:focus-visible{color:#ffd98c}
 .act .nuit .pied .ouvrir-plan{padding:.34em 1.1em .4em;min-height:2.2rem;border-radius:.65rem;font:550 .88rem/1.3 var(--net);color:#c3d3ee}
 .act .nuit[data-mode=affiche] .pied .ouvrir-plan{display:none}
 .act .question .actes .petit{min-height:2.75rem;padding:.4em 1.35em .48em;font-size:.95rem;color:#b9cbe9}
@@ -245,38 +271,80 @@ html{background:#0a1230;font-size:clamp(16px,min(1.05vw,1.9vh),34px)}
 .act .question .actes .principale{animation:grave .8s .12s cubic-bezier(.4,.1,.3,1) backwards}@keyframes grave{from{clip-path:inset(-.3rem 100% -.3rem 0 round .9rem);opacity:.3}to{clip-path:inset(-.3rem -.3rem -.3rem -.3rem round .9rem);opacity:1}}
 .act .nuit .va{position:absolute;left:calc(100% + 1.4rem);bottom:0;width:auto;height:auto;min-height:0;padding:.45em 1.25em .5em;font-size:1rem;color:#ffd98c;align-self:center}.act .nuit .va:disabled{opacity:0;transform:none}
 .question .actes{margin-top:.75rem;gap:.9rem;align-items:center;flex-wrap:wrap}
-.act .rang-question{display:flex;gap:.85rem;align-items:center;justify-content:center;margin:0 auto .6rem;text-transform:uppercase;font:650 .71rem/1.4 var(--net);letter-spacing:.145em;color:var(--ciel)}
-.rang-question::before,.rang-question::after{content:"";width:2rem;height:1px;background:#75ddff55}
 .texte,.question{min-width:0}
+/* La question prend la place d'un résultat : même colonne, mêmes lettres, tout part du même bord. Sans image, elle se pose au milieu. */
+.act .question.expose{width:auto;padding:0}.act .question.seule{left:14vw;right:14vw}
+.act .question.expose .dit{font-size:clamp(1.3rem,1.78vw,1.9rem);line-height:1.46;max-width:min(100%,41rem)}.act .question.seule .dit{max-width:min(100%,54rem)}
+.act .expose .jeu .option{font-size:clamp(1.12rem,1.42vw,1.5rem)}
+.expose .jeu{width:fit-content;max-width:100%;margin-top:clamp(1.3rem,3.6vh,2.3rem)}
+.act .expose .jeu.mots{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem;margin:clamp(1.3rem,3.6vh,2.3rem) 0 0;min-width:min(26rem,100%);width:fit-content;max-width:min(100%,38rem)}
+.act .expose .jeu.mots:is([data-n="5"],[data-n="6"]){grid-template-columns:repeat(2,minmax(0,1fr))}
+.act .expose .jeu .option{min-height:3.7rem}
+.expose :is(.ligne,.calcul){margin:0}.expose .calcul{justify-content:start}.expose .ligne{justify-content:start}.expose.completer .jeu .mots{justify-content:start;margin-top:clamp(1.4rem,3.8vh,2.3rem)}
+.act .expose .retour{margin:1.15rem 0 0;text-align:left;max-width:38rem}.expose .actes{justify-content:flex-start;margin-top:1.1rem}
 /* Même agrandie, une illustration ne peut pas recouvrir les commandes du jeu.
    Les points à manipuler, eux, restent accessibles au doigt et au clavier. */
-[data-mode=question]:not(:has(.question.image)) .scene{overflow:clip;pointer-events:none}
+[data-mode=question]:not(:has(.question.image:not(.part))) .scene{pointer-events:none}[data-mode=question]:not(.cote,:has(.question.image:not(.part))) .scene{overflow:clip}
 .jeu.mots{display:grid;align-items:stretch;justify-items:stretch;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;width:min(100%,64rem);margin:clamp(1rem,2.6vh,1.8rem) auto 0}
 .jeu.mots:is([data-n="2"],[data-n="4"]){grid-template-columns:repeat(2,minmax(0,1fr));max-width:45rem}
 .jeu.mots[data-n="6"]{max-width:46rem}
-.act .jeu .option{
-  display:flex;gap:.75em;align-items:center;min-height:4rem;padding:.6em 1.15em .68em;
-  white-space:normal;text-align:left;overflow-wrap:anywhere;color:#eef3ff;font:480 clamp(1.02rem,1.28vw,1.2rem)/1.42 var(--net)
+/* Une carte de verre, éclairée par son hublot. Chaque lettre a sa teinte ; l'or dit « juste », le corail « non ». */
+.act .jeu .option,.act .completer .jeu .mot{
+  --l:#75ddff;--l1:#75ddff40;--l2:#75ddff1c;--bord-carte:#9db8ff2e;
+  position:relative;border:1px solid #0000;box-shadow:0 .55rem 1.5rem -.5rem #01041299,inset 0 1px 0 #ffffff12;text-shadow:none;
+  background:linear-gradient(100deg,var(--l2),#0000 46%) padding-box,linear-gradient(#121f52,#0c1740) padding-box,linear-gradient(100deg,var(--l),var(--bord-carte) 42%) border-box;
+  transition:color .25s,opacity .3s,transform .3s var(--glisse),box-shadow .3s
 }
-.act .option .katex{font-size:1.06em}
-/* La lettre devient une coche ou une croix : un seul signe à la fois. */
-.option .lettre{display:grid;place-items:center;flex:none;width:1.15em;color:#8fb4e6}.option .lettre svg{width:1.05em;height:1.05em}
-.option .juste,.option .fausse,.option:is(.bon,.non) .lettre>span:first-child{display:none}
+.act .jeu .option:nth-child(6n+2){--l:#b9a2ff;--l1:#b9a2ff40;--l2:#b9a2ff1f}
+.act .jeu .option:nth-child(6n+3){--l:#ff9fd4;--l1:#ff9fd43d;--l2:#ff9fd41a}
+.act .jeu .option:nth-child(6n+4){--l:#8fb2ff;--l1:#8fb2ff42;--l2:#8fb2ff21}
+.act .jeu .option:nth-child(6n+5){--l:#dca8ff;--l1:#dca8ff3d;--l2:#dca8ff1c}
+.act .jeu .option:nth-child(6n){--l:#9ce9ff;--l1:#9ce9ff3d;--l2:#9ce9ff1a}
+.act .jeu .option{
+  --hublot:2.85rem;display:flex;gap:.8em;align-items:center;min-height:4.1rem;padding:.55rem 1.2rem .55rem .6rem;border-radius:2.05rem 1.15rem 1.15rem 2.05rem;
+  white-space:normal;text-align:left;overflow-wrap:anywhere;color:#f3f6ff;font:500 clamp(1.05rem,1.3vw,1.22rem)/1.42 var(--net)
+}
+.act .jeu .option::after,.act .completer .jeu .mot::after{content:"";position:absolute;inset:-1px;bottom:-1px;width:auto;height:auto;border-radius:inherit;background:radial-gradient(15rem 9rem at 2.05rem 50%,var(--l1),#0000);opacity:0;transition:opacity .35s;pointer-events:none}
+.act .completer .jeu .mot::after{background:radial-gradient(75% 110% at 50% 120%,var(--l1),#0000)}
+.act :is(.jeu .option,.completer .jeu .mot):enabled:active{transform:scale(.98)}
+.act .option .katex{font-size:1.2em}
+/* Sous les cartes, les boutons sont du même verre ; celui qui fait avancer porte l'or. */
+.act .question .actes .mot{--l:#9db8ff8c;--l2:#9db8ff14;border:1px solid #0000;border-radius:2rem;text-shadow:none;box-shadow:0 .45rem 1.2rem -.5rem #01041299,inset 0 1px 0 #ffffff12;background:linear-gradient(100deg,var(--l2),#0000 60%) padding-box,linear-gradient(#121f52,#0c1740) padding-box,linear-gradient(100deg,var(--l),#9db8ff2e 70%) border-box}
+.act .question .actes .principale{--l:var(--or);--l2:#ffca5c2e;box-shadow:0 0 1.6rem -.5rem #ffca5c80,inset 0 1px 0 #ffffff1f}
+/* Le hublot : un cercle de nuit, et une planète sur son bord. Quand plusieurs réponses sont justes, il est carré. */
+.option .lettre{position:relative;display:grid;place-items:center;flex:none;width:var(--hublot);height:var(--hublot);border-radius:50%;color:var(--l);font-size:calc(var(--hublot)*.64);
+  background:radial-gradient(circle at 50% 115%,var(--l1),#0000 68%),#060d29;box-shadow:inset 0 0 0 1.5px var(--l1),0 0 0 .2rem var(--l2),inset 0 .2rem .5rem #01030c}
+.option .lettre::before{content:"";position:absolute;left:50%;top:50%;width:.36rem;height:.36rem;margin:-.18rem;border-radius:50%;background:#fff;box-shadow:0 0 0 .07rem var(--l),0 0 .5rem .08rem var(--l);transform:rotate(calc(-360deg*var(--i,0)/var(--n,1))) translateX(calc(var(--hublot)/2 - .75px));transition:transform 1s var(--glisse),opacity .3s}
+.act .toucher .jeu .option{border-radius:1.15rem}.toucher .option .lettre{border-radius:.85rem}.toucher .option .lettre::before{display:none}
+.option .juste,.option .fausse,.option:is(.bon,.non) .la{display:none}
 .option.bon .juste,.option.non .fausse{display:block}
-.act .jeu .option.bon{color:#ffe0a0;box-shadow:inset 0 .17rem .4rem #01030cd9,inset 0 .02rem .06rem #01030c,0 .07rem 0 #ffca5c8c}.option.bon .lettre{color:var(--or)}
-.act .jeu .option.bon::after{opacity:1;background:radial-gradient(75% 130% at 50% 125%,#ffca5c57,#ffca5c00)}
-.act .jeu .option.non{color:#ffb9ab;opacity:.72}.option.non .lettre{color:var(--corail)}
-.act .gagne .jeu .option:not(.bon){opacity:.5}
+.option .la .phare{animation:scintille 3.2s calc(1.1s + var(--i)*.35s) ease-in-out 3}
+/* Les cartes arrivent l'une après l'autre, et chaque lettre se trace d'étoile en étoile. */
+.act .question:not(.gagne) .jeu .option{animation:arrive-carte .7s calc(var(--attente,0s) + .1s + var(--i,0)*.09s) var(--glisse) backwards}@keyframes arrive-carte{from{opacity:0;transform:translateX(1.4rem);filter:blur(5px)}}
+.question:not(.gagne) .option .la .fil-ciel{animation:trace .9s calc(var(--attente,0s) + .3s + var(--i)*.1s) cubic-bezier(.4,.1,.3,1) backwards}
+/* Le « ? » se trace de haut en bas, d'un seul geste, et se tait. */
+.question .dit .signe-question{animation:paraphe 1.1s calc(var(--attente,0s) + .1s) cubic-bezier(.5,.05,.2,1) backwards}
+/* La bonne réponse s'allume : le hublot devient un soleil, et la coche s'y trace. */
+.act .jeu .option.bon{--l:var(--or);--l1:#ffca5c59;--l2:#ffca5c2e;--bord-carte:#ffca5c94;color:#ffe9bd;box-shadow:0 0 2.2rem -.5rem #ffca5c80,inset 0 1px 0 #ffffff1f}
+.option.bon .lettre{color:#3a2506;background:radial-gradient(circle at 36% 26%,#fff0c4,#ffca5c 46%,#f2a13a);box-shadow:0 0 1.3rem #ffca5c73}
+.option.bon .lettre::before{opacity:0}.option.bon .constellation :is(circle,.phare){fill:#3a2506}.option.bon .fil-ciel{stroke-width:2}
+.act .jeu .option.bon::after{opacity:1}
+.act .jeu .option.non{--l:var(--corail);--l1:#ff866d3d;--l2:#ff866d1a;--bord-carte:#ff866d33;color:#ffc2b5;opacity:.66}
+.option.non .lettre::before{opacity:0}.option:is(.bon,.non) .fil-ciel{animation:trace .5s cubic-bezier(.4,.1,.3,1) backwards}
+.act .gagne .jeu .option:not(.bon){opacity:.42}
 .act .question .retour{margin-top:.9rem}
 @media (hover:hover){
   .act :is(.nuit .action,.question .actes .petit,.jeu .option,.completer .jeu .mot):enabled:hover::after{opacity:1}
+  .act :is(.jeu .option,.completer .jeu .mot):enabled:hover{--bord-carte:var(--l);transform:translateY(-2px)}
+  .option:enabled:hover .lettre::before{transform:rotate(calc(-360deg*var(--i,0)/var(--n,1) - 360deg)) translateX(calc(var(--hublot)/2 - .75px))}
+  .option:enabled:hover .la .fil-ciel{animation:trace .8s cubic-bezier(.4,.1,.3,1)}
   .act .nuit .action:enabled:hover,.act .question .actes .petit:hover{color:#fff}.act .nuit .principale:enabled:hover{color:#ffeab8}
 }
 @media (max-width:48rem){
   .jeu.mots:not([data-n="6"]){grid-template-columns:minmax(0,1fr);max-width:32rem}
   .jeu.mots[data-n="6"]{grid-template-columns:repeat(2,minmax(0,1fr))}
   .jeu.mots{gap:.5rem;margin-top:.9rem}
-  .act .jeu .option{min-height:3.25rem;padding:.5em .9em;gap:.65em;font-size:1.12rem}
+  .act .jeu .option{--hublot:2.6rem;min-height:3.6rem;padding:.42rem 1rem .42rem .48rem;gap:.75em;font-size:1.14rem}
   .act .nuit .action{font-size:1.16rem;min-height:3.05rem;padding:.5em 1.2em}
   .act .lancement .principale{min-width:0}
 }
@@ -299,10 +367,10 @@ html{background:#0a1230;font-size:clamp(16px,min(1.05vw,1.9vh),34px)}
   .act .affiche .sous{font-size:1rem}
   .act .nuit .action{font-size:1.06rem;min-height:2.4rem}
   .lancement{margin-top:.4rem}
-  .act .rang-question{margin-bottom:.25rem;font-size:.64rem}
+  .act .question .badge{margin-bottom:.25rem;font-size:.8rem}
   .jeu.mots{gap:.45rem;margin-top:.6rem}
   .jeu.mots:is([data-n="3"],[data-n="6"]){grid-template-columns:repeat(3,minmax(0,1fr));max-width:100%}
-  .act .jeu .option{font-size:1rem;padding:.4em .7em;gap:.5em;min-height:2.7rem}
+  .act .jeu .option{--hublot:2rem;font-size:1rem;padding:.3rem .8rem .3rem .36rem;gap:.55em;min-height:2.7rem}
   .act .question .retour,.question .actes{margin-top:.3rem}
 }
 
@@ -391,9 +459,9 @@ html{background:#0a1230;font-size:clamp(16px,min(1.05vw,1.9vh),34px)}
 @media(max-height:39rem) and (max-width:38rem){
   .act .question .dit{font-size:1.16rem}
   .act .question .retour{margin-top:.4rem;font-size:1rem}
-  .act .jeu .option{padding-block:.55em;min-height:2.85rem}
+  .act .jeu .option{--hublot:2.15rem;padding-block:.32rem;min-height:2.85rem}
   .question .actes,.jeu.mots{margin-top:.5rem}
-  .act .rang-question{margin-bottom:.4rem}
+  .act .question .badge{margin-bottom:.4rem}
   .act .nuit .pied .ouvrir-plan{min-height:2.25rem}
   .fil{height:3rem}
 }
@@ -401,7 +469,48 @@ html{background:#0a1230;font-size:clamp(16px,min(1.05vw,1.9vh),34px)}
 /* Les tuiles de calcul gardent l'alignement mathématique des fractions. */
 .completer .jeu .mots{display:flex;align-items:stretch;gap:clamp(.35rem,1.5vw,.8rem)}
 .act .completer .jeu .mot{
-  display:grid;place-items:center;min-width:clamp(3.4rem,14vw,5rem);min-height:3.5rem;padding:.4em .6em .46em;font-size:clamp(1.2rem,1.75vw,1.6rem)
+  display:grid;place-items:center;min-width:clamp(3.4rem,14vw,5rem);min-height:3.5rem;padding:.4em .6em .46em;border-radius:1rem;font-size:clamp(1.2rem,1.75vw,1.6rem)
 }
 .act .completer .jeu .mot.non{color:var(--corail)}
 
+
+.labo-urne .boules-stock,.labo-urne .boules-sortie,.regles-urne{display:flex;justify-content:center;align-items:center;gap:.65rem;flex-wrap:wrap}
+.labo-urne .numero{display:grid;place-items:center;width:2.7rem;aspect-ratio:1;border-radius:50%;font-size:1.3rem;color:#0b1838;font-weight:650;background:radial-gradient(circle at 32% 18%,#9cdbff,#4598dc 68%,#327cbf)}
+.labo-urne .rouge{background:radial-gradient(circle at 32% 18%,#ffbaa5,#ff8165 64%,#d65941)}
+.labo-urne .boules-sortie{height:5.3rem;color:var(--or);font-size:1.8rem;gap:1.8rem;white-space:pre}
+.labo-urne .boules-sortie .numero{width:3.5rem;font-size:1.6rem;animation:parait .24s ease-out}
+.labo-urne svg{width:100%;display:block}
+.labo-urne .regles-urne {justify-content:flex-start;margin-top:1.15rem;gap:.4rem}
+.act .labo-urne .mot{min-width:0;padding:.55em .8em;font-size:1.02rem}
+.act .labo-urne .regles-urne .mot{font-size:.94rem;padding:.5em .65em}
+.act .labo-urne [aria-pressed=true]{color:var(--or);box-shadow:inset 0 0 0 1px var(--or)}
+.act .labo-urne .comparer{color:var(--ciel);margin:.65rem 0;font-size:1rem}
+.labo-urne .solution-urne{color:var(--or);padding:.35rem 0 .9rem;font-size:1.18rem}
+.act .reflexion .ligne .saisie{min-width:3.5em}
+@media(max-width:38rem){
+ .act .labo-urne .experience-grille{padding:1.2rem;gap:.5rem}
+ .act .labo-urne .experience-image{width:min(100%,38vh)}
+ .act .labo-urne .experience-choix{max-width:100%}
+ .act .labo-urne .numero{width:2.25rem;font-size:1.12rem}
+ .act .labo-urne .boules-sortie{height:3.6rem}
+ .act .labo-urne h2{font-size:1.52rem}
+ .act .labo-urne p{font-size:1rem}
+ .act .labo-urne .regles-urne .mot{font-size:.8rem;padding:.48em}
+ .act .labo-urne .actes{margin-top:.5rem;gap:.45rem}
+}
+
+.act .reflexion.pari .option{justify-content:center;text-align:center;padding-inline:1.1rem;border-radius:1.15rem}
+.act .reflexion.pari .option[aria-pressed=true]{color:var(--or);border:1px solid currentColor;opacity:1}
+.act .reflexion .ligne{max-width:100%;flex-wrap:wrap}
+@media(max-width:30rem){
+  .act .reflexion .ligne{font-size:clamp(1.15rem,5.6vw,1.5rem)}
+  .act .reflexion .ligne .avant{flex-basis:100%;text-align:center}
+  .act .reflexion .ligne.courte .avant{flex-basis:auto} /* « x = » reste devant sa case */
+  .act .reflexion .ligne.courte{width:100%}
+  .act.nuit .reflexion .ligne.courte .va,.act .nuit .reflexion .ligne.courte .va{position:static;flex:1 0 auto;margin:.3rem calc(50% - 3.1rem) 0} /* le bouton passe dessous, dans l'écran */
+  .act .reflexion .ligne .saisie{min-width:4.5em}
+}
+.act .labo-urne .mot{border-radius:.7em;background:#d9e6ff0d;border:1px solid #d9e6ff28}
+.act .labo-urne .actes:first-of-type .mot,.act .labo-urne .mot:hover{background:#d9e6ff1c}
+.act .labo-urne .mot[aria-pressed=true]{background:#ffd07512}
+.act .labo-urne .mot:disabled{opacity:.5}

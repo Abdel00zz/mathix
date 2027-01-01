@@ -43,6 +43,20 @@ bouge et ses tirets, rouges), `appui` (tirets gris), `plage` (intervalle épais)
 `\repere[classique]` trace les axes noirs, une grille très fine, et place $x$ et $y$ au bout des flèches, hors du dessin.
 `O=above left` déplace le « O » quand une courbe passe par son coin. À l'export LaTeX, ces styles s'écrivent en entier.
 
+**Nouveautés 3.20.0.** Le langage a son dictionnaire : [TIKZ.md](../../doc/guides/TIKZ.md) donne plus de mille écritures avec leur effet.
+Il est produit par `npm run reference:tikz` depuis [catalogue.js](catalogue.js), et `tests/reference_tikz.test.mjs` essaie chaque
+ligne : elle se lit, et une option doit changer le dessin. Une commande ajoutée au moteur sans entrée au catalogue fait échouer ce test.
+Cet examen a fait corriger ce qui était accepté sans rien dessiner, ou mal dessiné :
+
+- ombres : `drop shadow` sans valeur, `copy shadow`, `double copy shadow`, `circular glow`, `shadow scale` ;
+- formes, nœuds et liens : `signal`, `every edge`, `cap=`, `pic text`, `\pgfnode`, l'inverseur `spdt` ;
+- barres de TikZ : `ybar`, `xbar` et `xcomb` dans un `plot` ;
+- pgfplots : `view={60}{30}`, `minor tick num` sans quadrillage, `scale only axis`, `error bars/…` et `error bar style` ;
+- TeX : les registres `\newcount`, `\newdimen`, `\advance`, `\multiply`, `\divide` ; `\pgfdeclareradialshading` et ses trois arguments ;
+- géométrie : `\tkzSetUpPoint`, `\tkzSetUpLine`, `\tkzSetUpStyle` ; `\tkzGetPoint` après `\tkzDefPointByFct` ; `color=` d'une aire de `tkz-fct` ;
+- scènes Manim : un point à déplacer répond même si le film s'est arrêté à un arrondi de sa fin ;
+- scènes Manim : `ImageMobject("nom.webp")` montre une photo confiée par la page (options `photos`, ou `images` dans le paquet).
+
 **Nouveautés 3.19.0.** Une version de finition : aucune commande à apprendre, des figures plus justes.
 
 - **Traits.** Les angles restent vifs (`miter limit=` est lu). Un trait de plus de 1,6 pt finit droit : un bâton s'arrête sur l'axe, à sa
@@ -116,6 +130,8 @@ await chargerManim('/vendor/mathix-tikz/manim_engine.wasm');
 const vue = await monterManim(hote, sourcePython, { sombre: false });
 vue.va(3.5);        // secondes ; aussi lis(), pause(), video(), ferme()
 ```
+
+Une scène ne lit aucun fichier. Pour qu'elle montre une photo avec `ImageMobject("livre.webp")`, la lui confier par son nom : `photos: { 'livre.webp': adresse }`. `photosDe(source)` donne les noms que la scène attend.
 
 `ouvrirManim(source)` rend le film seul : `duree`, `etapes`, `avis`, `image(t, largeur)`, `dessine(ctx, t)`, `svg(t)`. Une faute porte `ligne` et `message`. `planche(t)` donne la même image pour le papier, sur fond blanc. Ces deux modules ne sont pas dans `mathix-tikz.js` : l’Atelier les livre avec sa fenêtre, et une fiche charge `manim.js`, qui n’a que l’image et son horloge (`monterImage`). Mode d’emploi et référence : [MANIM.md](../../doc/guides/MANIM.md).
 
@@ -743,7 +759,7 @@ Une courbe qui oscille trop vite pour sa grille en reçoit une plus fine, jusqu'
 
 ## Limites
 
-- De `circuitikz`, les dipôles, les sources, les amplificateurs et les portes logiques courants seulement : ni `muxdemux`, ni bascules à broches. Pas de bibliothèque `turtle`, de données lues dans un fichier, ni de TeX de bas niveau (`\expandafter`, `\csname`).
+- De `circuitikz`, les dipôles, les sources, les amplificateurs et les portes logiques courants seulement : ni `muxdemux`, ni bascules à broches. Pas de bibliothèque `turtle` ni de données lues dans un fichier. De TeX, le moteur lit les macros, `\csname`, les registres, les tests et les boucles ; `\expandafter` est accepté, mais l'ordre de développement n'est pas celui de TeX.
 - Deux surfaces `\addplot3` qui se croisent se dessinent l'une après l'autre, dans l'ordre du code.
 - Les faces et arêtes cachées sont traitées solide par solide : deux solides qui se croisent, ou un trait qui en traverse un, se dessinent dans l'ordre du code.
 - `coupe` et `garde` demandent un solide convexe ; la sphère accepte `coupe` seulement.

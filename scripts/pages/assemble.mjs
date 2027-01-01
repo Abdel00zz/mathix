@@ -22,7 +22,7 @@ demarre({ ...${JSON.stringify(options)}, katex: globalThis.katex, ${Object.entri
     texte('vendor/katex/katex.min.css').replace(/url\((fonts\/[^)]+\.woff2)\)/g, (_, f) => `url(${donnee('font/woff2', `vendor/katex/${f}`)})`).replace(/,url\(fonts\/[^)]+\) format\("(?:woff|truetype)"\)/g, ''),
     texte('engines/tikz/src/style.css'),
     texte('scripts/pages/base.css').replace(/url\((jakarta[^)]*\.woff2)\)/g, (_, f) => `url(${donnee('font/woff2', `scripts/pages/${f}`)})`),
-    ...styles.map(f => texte(f).replace(/url\((romain[\w-]*)\.woff2\)/g, (_, n) => `url(${donnee('font/woff2', `assets/fonts/${ROMAINES[n]}.woff2`)})`)),
+    ...styles.map(f => texte(f).replace(/url\((romain[\w-]*)\.woff2\)/g, (_, n) => `url(${donnee('font/woff2', `assets/fonts/${ROMAINES[n]}.woff2`)})`).replace('url(arabe.woff2)', () => `url(${donnee('font/woff2', 'scripts/pages/arabe.woff2')})`)),
   ];
   const page = `<!doctype html>
 <html lang="fr">

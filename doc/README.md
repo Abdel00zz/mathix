@@ -14,8 +14,9 @@ Ils décrivent le projet tel qu'il est. Un changement qui les contredit les met 
 | [programme/](programme/2eme-bac.json) | le programme officiel, attendu par attendu, et le paragraphe qui traite chacun : [2e bac](programme/2eme-bac.json), [1re bac Sc. Math](programme/1ere-bac-sc-math.json) |
 | [CONFIGURATION_VERCEL_FIREBASE.md](CONFIGURATION_VERCEL_FIREBASE.md) | hébergement, base de données, comptes, règles de sécurité |
 | [TIKZ_DYNA_ULTIMATE.md](TIKZ_DYNA_ULTIMATE.md) | architecture cible du moteur interne Manim–TikZ en Rust et WASM, scène mixte et critères de migration |
+| [guides/TIKZ.md](guides/TIKZ.md) | retrouver une commande, une option ou une ligne `%!` de TikZ, et ce qu’elle fait |
 | [guides/MANIM.md](guides/MANIM.md) | écrire une scène Manim, la mettre dans une fiche, et la liste exacte de ce que le moteur reconnaît |
-| [guides/VIDEO.md](guides/VIDEO.md) | faire une vidéo interactive : scènes, sons, définitions, questions |
+| [guides/VIDEO.md](guides/VIDEO.md) | créer une leçon filmée : la méthode, où va le code, scènes, photos, questions, contrôles |
 | [FEUILLE_DE_ROUTE_MOTEUR.md](FEUILLE_DE_ROUTE_MOTEUR.md) | la suite prévue pour le moteur de figures |
 | [PLAN_PROCHAINE_VERSION_TIKZ_DYNA.md](PLAN_PROCHAINE_VERSION_TIKZ_DYNA.md) | la prochaine version du moteur : ce qui est en cours, ce qui reste à améliorer ou à corriger, les tests |
 | [engines/tikz/README.md](../engines/tikz/README.md) | la liste complète des commandes du moteur de figures |

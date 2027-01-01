@@ -79,7 +79,11 @@ export function monteCalcul(hote, lignes, { formule, dis }) {
   }
   let vue = -1; mesure();
   return {
-    mesure,
+    mesure, nombre: lignes.length,
+    /** Le bord droit de la plus longue ligne, en pixels de l'écran. */
+    bout: () => Math.max(0, ...R.map(r => r.suite.getBoundingClientRect().left + r.suite.scrollWidth)),
+    /** La place que demande la plus longue explication, retrait compris. */
+    dit: () => { const s = note.cloneNode(false), h = hote.getBoundingClientRect().left; s.style.cssText = 'width:max-content;max-width:none;visibility:hidden;position:absolute;transform:none'; hote.append(s); const w = Math.max(0, ...lignes.map(l => { dis(s, l.voix ?? ''); return s.textContent ? s.getBoundingClientRect().right - h : 0; })); s.remove(); return w; },
     /** Montre les passages jusqu'au `n`-ième, de 0 au dernier ; -1 les cache tous. */
     va(n) {
       if (n === vue) return; const suit = n === vue + 1, fini = n === lignes.length - 1; vue = n;

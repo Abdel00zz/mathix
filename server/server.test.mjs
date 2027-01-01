@@ -310,7 +310,9 @@ async function checkAccounts(base, passcode) {
   assert.equal((await ask({ ...other, action: 'login' })).status, 200);
 
   // Un robot ne peut pas sonder les numéros ; se connecter reste possible.
-  const probes = await Promise.all(Array.from({ length: 210 }, (_, i) => ask({ action: 'lookup', phone: `06${20000000 + i}` })));
+  // Par paquets de 70 : macOS refuse au-delà de 128 connexions en attente, avant que le serveur les voie.
+  const probes = [];
+  for (let d = 0; d < 210; d += 70) probes.push(...await Promise.all(Array.from({ length: 70 }, (_, i) => ask({ action: 'lookup', phone: `06${20000000 + d + i}` }))));
   assert.ok(probes.some((r) => r.status === 200) && probes.some((r) => r.code === 'locked'));
   assert.equal((await ask({ ...other, action: 'login' })).status, 200);
 

@@ -1,6 +1,6 @@
 /* Tracés de chemins TikZ. Les marques, escaliers et cycles restent
    attachés aux abscisses choisies par l'auteur. */
-import { ap, inv, metre } from './geometrie.js';
+import { ap, inv, metre, PT } from './geometrie.js';
 import { compile, ErreurTikz } from './expression.js';
 import { coupe, nu, liste as decoupeListe } from './lecture.js';
 import { echantillonne } from './echantillons.js';
@@ -10,7 +10,7 @@ import { lisGnuplot, niveauxExacts, niveauxGrille } from './niveaux.js';
 
 function discret(n) {
   return n.en || n.smooth || n['smooth cycle'] || n['sharp cycle'] || n['only marks']
-    || n.ycomb || n.ybar || n['const plot'] || (n.marque && n.marque !== 'none');
+    || n.ycomb || n.xcomb || n.ybar || n.xbar || n['const plot'] || (n.marque && n.marque !== 'none');
 }
 
 function abscisses(a, b, n) {
@@ -125,7 +125,12 @@ export class Traces {
   courbePoints(L, n, relie, fine) {
     if (n['only marks']) return;
     const V = L.filter(Boolean);
-    if (n.ycomb || n.ybar) { V.forEach(p => { const q = ap(inv(this.e.m), p), b = ap(this.e.m, [q[0], 0]); this.nouv(b); this.seg({ p }); }); return; }
+    if (n.ycomb || n.xcomb) { V.forEach(p => { const q = ap(inv(this.e.m), p); this.nouv(ap(this.e.m, n.xcomb ? [0, q[1]] : [q[0], 0])); this.seg({ p }); }); return; }
+    if (n.ybar || n.xbar) { /* une barre de 10 pt, centrée sur sa valeur */
+      const l = (n['bar width'] && n['bar width'] !== true ? this.it.lon(n['bar width'], this.env, PT) : 10 * PT) / 2, o = n['bar shift'] && n['bar shift'] !== true ? this.it.lon(n['bar shift'], this.env, PT) : 0;
+      for (const p of V) { const q = ap(inv(this.e.m), p), C = n.ybar ? [[q[0] + o - l, 0], [q[0] + o - l, q[1]], [q[0] + o + l, q[1]], [q[0] + o + l, 0]] : [[0, q[1] + o - l], [q[0], q[1] + o - l], [q[0], q[1] + o + l], [0, q[1] + o + l]], [a, ...r] = C.map(z => ap(this.e.m, z)); this.nouv(a); for (const z of r) this.seg({ p: z }); this.sp.ferme = 1; }
+      return;
+    }
     let deb = !relie;
     if (n.smooth && !n['smooth cycle'] && V.length >= 12 && V.length === L.length && this.arcs(V, relie, 50)) return;
     if (fine) {

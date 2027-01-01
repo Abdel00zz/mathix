@@ -1,6 +1,6 @@
 # Plan de la prochaine version de TikZ-Dyna
 
-État au 31 décembre 2026. Ce plan suit le travail en cours sur le moteur : ce qui est fait, ce qui reste, et comment
+État au 1er janvier 2027. Ce plan suit le travail en cours sur le moteur : ce qui est fait, ce qui reste, et comment
 on le contrôle. La direction générale est dans la [feuille de route](FEUILLE_DE_ROUTE_MOTEUR.md).
 
 **Quatre buts, demandés par le propriétaire**
@@ -10,8 +10,8 @@ on le contrôle. La direction générale est dans la [feuille de route](FEUILLE_
 3. Un moteur qui lit les codes Manim les plus avancés, sans jamais se bloquer.
 4. Une vidéo interactive : le film s’arrête, interroge, sonne et se recompose sur chaque écran ([VIDEO.md](guides/VIDEO.md)).
 
-**Où on en est.** Le nouveau noyau est écrit et fonctionne sur la branche `gestes-figures`. Il n'est pas encore dans
-l'application : les élèves ont toujours la version d'avant.
+**Où on en est.** Le nouveau noyau est en ligne depuis le 1er janvier 2027, avec TikZ-Dyna 3.19. La version 3.20 est prête sur ce
+poste : le langage TikZ a son [dictionnaire](guides/TIKZ.md), dont chaque écriture est essayée par un test.
 
 - [1. En cours](#1-en-cours)
 - [2. À améliorer](#2-à-améliorer)
@@ -43,6 +43,8 @@ l'application : les élèves ont toujours la version d'avant.
 | Pastilles pleines et numérotées, sans icône ni italique | faites | |
 | Image à la forme de l’écran, nette jusqu’à la 5K | faite : 60 images par seconde en 2560 × 1440 et en 4K sur un Mac M1 | l’essayer sur un PC ordinaire |
 | Mots qui se traduisent en arabe | faits, avec le lexique de l’application | faire relire l’arabe |
+| Photos dans une scène : `ImageMobject("nom.webp")` | faites, à l’écran et en SVG | les lire sur Safari et Firefox |
+| Passages de chapitre, questions à côté de l’image, ouverture en récit | faits | les regarder sur un téléphone |
 
 **Premières mesures de la compilation à part**, sur ordinateur, avec cinq scènes faites pour être lourdes :
 
@@ -119,7 +121,7 @@ Dans l'ordre prévu.
 | Deux surfaces confondues se mélangent en stries | surfaces lisses | à faire : les assembler bord à bord en attendant |
 | `\foreach` avec des coordonnées après `--` est mal lu | figures TikZ | corrigé en 3.19 |
 | Le langage Rasm ne connaît pas les gestes : toucher, poser, tirer | Rasm | à faire, sur demande |
-| Deux essais du serveur local échouent, déjà avant ce travail | `server/server.test.mjs` | à comprendre, sur demande |
+| Deux essais du serveur local échouaient sur Mac | `server/server.test.mjs` | **corrigé** : l’essai ouvrait 210 connexions d’un coup, macOS n’en garde que 128 en attente ; elles partent par paquets de 70 |
 | La liste publiée au Studio pointe vers les anciennes fiches Continuité et Dérivation | Studio | au propriétaire de la publier de nouveau |
 
 ## 4. Les tests
@@ -167,14 +169,14 @@ npm run lint && npm run audit && npm test
 npm run test:rust
 ```
 
-Dernier passage le 31 décembre 2026 : les 496 essais Rust passent, ainsi que 607 essais JavaScript sur 609. Les deux restants sont
-l’essai « Comptes élèves » du serveur local et le groupe qui le contient ; il échoue aussi sur la version d’avant ce travail.
+Dernier passage le 1er janvier 2027 : les 552 essais Rust et les 780 essais JavaScript passent tous. Les deux essais du serveur local
+qui échouaient sur Mac sont corrigés.
 
 ## 5. Avant de livrer
 
 La version est prête quand tout ceci est vrai :
 
-- [ ] tous les tests du § 4 passent, sauf les deux échecs du serveur local déjà connus ;
+- [x] tous les tests du § 4 passent, le serveur local compris ;
 - [ ] aucune figure publiée n'a changé d'aspect ;
 - [ ] une scène s'ouvre au moins aussi vite qu'avant au téléphone ;
 - [ ] le code et les fichiers construits sont validés, chacun dans son commit, puis poussés sur `gestes-figures`.

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { chargerManim, ouvrirManim } from '../engines/tikz/src/manim/moteur.js';
+import { monterReglages } from '../engines/tikz/src/manim/lecteur.js';
 
 const racine = new URL('../', import.meta.url);
 const octets = await readFile(new URL('engines/manim_engine.wasm', racine));
@@ -89,6 +90,14 @@ test('le signe « ° » est un vrai degré, et une grille prend la teinte que la
   assert.ok(!donnee.has(0.32) && !donnee.has(0.13) && donnee.has(0.5), `opacités ${[...donnee]}`);
 });
 
+test('une partie colorée par \\textcolor garde sa teinte quand la formule a la sienne', async () => {
+  for (const [f, teintes] of [[String.raw`MathTex(r"2+\textcolor{#C9B6FF}{\sqrt{-1}}", color="#FFF6E2")`, ['#fff6e2', '#c9b6ff']], [String.raw`Title(r"$x+\textcolor{#C9B6FF}{y}$", color="#FFF6E2")`, ['#fff6e2', '#c9b6ff']]]) {
+    const film = await ouvrirManim(scene(`self.add(${f})\nself.wait(0.1)`)), svg = film.svg(0.05);
+    for (const c of teintes) assert.ok(svg.includes(c), `${f} : ${c}`);
+    film.ferme();
+  }
+});
+
 test('le lecteur reçoit les sons d’une scène et le pas d’un point', async () => {
   const film = await ouvrirManim('#! point M dans -2:2 -1:1 pas 0.5\n' + scene('M = Dot()\nself.play(FadeIn(M), run_time=1)\nself.add_sound("cloche 3")\nself.wait()'));
   assert.deepEqual(film.avis, []);
@@ -102,4 +111,18 @@ test('une boucle sans fin s’arrête avec sa ligne, et le moteur ouvre la scèn
     await assert.rejects(ouvrirManim(scene(`l, m, t = list(range(9000)), list(range(9000)), "a" * 90000\nwhile True:\n    x = ${op}`)), (e) => /trop de calculs/.test(e.message) && e.ligne >= 5, op);
   }
   (await ouvrirManim(scene('self.add(Dot())\nself.wait()'))).ferme();
+});
+
+test('un point se déplace dès que le film est fini, même à un arrondi près, et jamais avant', () => {
+  const film = { duree: 31.5, cadre: [8, 8.6], reglages: [{ nom: 'M', genre: 'point', x: 0.5, y: 0.5 }], valeurs: () => [[0.5, 0.5]] };
+  const essaie = (temps, joue = false) => {
+    const mains = {}, pris = [], toile = { style: {}, addEventListener(n, f) { mains[n] = f; }, setPointerCapture() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 419 }) };
+    const C = monterReglages({ film, toile, temps, joue, change: (k, x, y) => pris.push([x, y]) }, {});
+    mains.pointerdown({ clientX: 195, clientY: 209, pointerId: 1, preventDefault() {} }); mains.pointermove({ clientX: 195, clientY: 306 });
+    return [pris.length, C.deplace('ArrowDown')];
+  };
+  assert.deepEqual(essaie(31.5), [1, true]);
+  assert.deepEqual(essaie(31.5 - 3.6e-15), [1, true]);
+  assert.deepEqual(essaie(31), [0, false]);
+  assert.deepEqual(essaie(31.5, true), [0, false]);
 });

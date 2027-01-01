@@ -76,7 +76,7 @@ page autonome dans `dist/`. Le guide est [VIDEO.md](guides/VIDEO.md) ; contrôle
 
 **Animations de l'application.** La même vidéo, citée par un chapitre (`animations` dans son `manifest.json`), s'ouvre dans l'application. Tout
 ce qui est commun n'y est chargé qu'une fois : le moteur (`manim.js` et `manim_engine.wasm`, à l'adresse des fiches, donc un seul module dans la page)
-et le lecteur (`vendor/mathix-tikz/animation.js`, construit par [lecteur-animations.mjs](../scripts/lib/lecteur-animations.mjs)). Une animation n'est plus
+et le lecteur (`vendor/mathix-tikz/animation.js` et son style `animation.css`, construits par [lecteur-animations.mjs](../scripts/lib/lecteur-animations.mjs)). Une animation n'est plus
 qu'un JSON écrit par [animations.mjs](../scripts/animations.mjs). La [vue Rust](../engines/rust/mathix_frontend/src/views/animation.rs) pose une page vide sous
 l'écran d'attente ; [animation.js](../assets/js/animation.js) y ouvre le lecteur dans une ombre (Shadow DOM) : aucun style ne passe d'un côté à l'autre.
 Contrôle : `node --test tests/animations.test.mjs`.

@@ -69,10 +69,10 @@ const __MANIM__ = JSON.stringify(`/vendor/mathix-tikz/manim.js?v=${empreinteDe('
 const __MANIM_WASM__ = JSON.stringify(`/vendor/mathix-tikz/manim_engine.wasm?v=${empreinteDe('vendor/mathix-tikz/manim_engine.wasm')}`);
 
 // Animations d'un chapitre : le lecteur commun, chargé à la première ; il prend le moteur des fiches, à la même adresse.
-fs.copyFileSync('scripts/pages/jakarta.woff2', 'vendor/mathix-tikz/jakarta.woff2');
+for (const f of ['jakarta.woff2', 'arabe.woff2']) fs.copyFileSync(`scripts/pages/${f}`, `vendor/mathix-tikz/${f}`);
 await construisLecteur({
   moteur: JSON.parse(__MANIM__),
-  polices: { romain: '/assets/fonts/lm-roman-regular.woff2', jakarta: `/vendor/mathix-tikz/jakarta.woff2?v=${empreinteDe('vendor/mathix-tikz/jakarta.woff2')}` },
+  polices: { romain: '/assets/fonts/lm-roman-regular.woff2', jakarta: `/vendor/mathix-tikz/jakarta.woff2?v=${empreinteDe('vendor/mathix-tikz/jakarta.woff2')}`, arabe: `/vendor/mathix-tikz/arabe.woff2?v=${empreinteDe('vendor/mathix-tikz/arabe.woff2')}` },
   sortie: 'vendor/mathix-tikz/animation.js',
 });
 const __ANIMATION__ = JSON.stringify(`/vendor/mathix-tikz/animation.js?v=${empreinteDe('vendor/mathix-tikz/animation.js')}`);

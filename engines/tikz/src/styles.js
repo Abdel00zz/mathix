@@ -78,6 +78,7 @@ export class Styles {
     if (prof > 12) throw new ErreurTikz('Styles imbriqués sans fin.');
     let dossier = '';
     for (let [k, x] of options(brut)) {
+      if (/^(?:\/?pgfplots\/)?error bars\//.test(k)) { r.n['error bars/.cd'] = true; if (k.endsWith('/.cd')) continue; k = k.replace(/^.*error bars\//, ''); } /* « error bars/.cd, y dir=both » ou « error bars/y dir=both » */
       if (k.endsWith('/.cd')) { dossier = k.slice(0, -3).replace(/^\/?tikz\//, ''); continue; }
       if (dossier || k.includes('/')) { const c = nomCle(dossier + k); if (env.lire(c) !== undefined) { this.ecrisVar(env, c, x === true ? '' : this.reduit(x, env)); continue; } if (dossier) k = dossier + k; }
       if (!/\/\./.test(k) && /\\if(?:num|odd|dim|x)(?![A-Za-z])/.test(k + x)) { const t = this.calculs(x === true ? k : `${k}={${x}}`, env)[0]; if (t !== (x === true ? k : `${k}={${x}}`)) { this.pose_(t, r, env, noeud, prof + 1); continue; } }
@@ -150,7 +151,7 @@ export class Styles {
       case 'initial': case 'initial above': case 'initial below': case 'initial left': case 'initial right': n.initial = k.slice(8) || (x === true ? 'left' : x); return;
       case 'initial text': n.initTexte = x === true ? '' : x; return;
       case 'initial where': case 'initial distance': if (k === 'initial where') n.initial = x; return;
-      case 'drop shadow': case 'circular drop shadow': case 'blur shadow': case 'copy shadow': case 'general shadow': n.ombre = (k[0] === 'b' ? 'flou,' : '') + (x === true ? '' : x); return;
+      case 'drop shadow': case 'circular drop shadow': case 'circular glow': case 'blur shadow': case 'copy shadow': case 'double copy shadow': case 'general shadow': n.ombre = `genre=${k}${x === true ? '' : ',' + x}`; return;
       case 'rectangle callout': case 'ellipse callout': case 'cloud callout': n.forme = k[0] === 'r' ? 'rectangle' : 'ellipse'; n.bulle = n.bulle || { r: [1, 0.6] }; return;
       case 'callout absolute pointer': n.bulle = { a: this.coord(coordonnee(nu(x).replace(/^\(|\)$/g, '')), { ...r, n: {} }, env).p }; return;
       case 'callout relative pointer': n.bulle = { r: this.coord(coordonnee(nu(x).replace(/^\(|\)$/g, '')), { ...r, m: ID, n: {} }, env).p }; return;
@@ -173,7 +174,7 @@ export class Styles {
       case 'l-system': case 'lindenmayer system': r.lsys = (r.lsys ? r.lsys + ',' : '') + x; return;
       case 'line width': { const v = V(); s.ep = porteUnite(x, env) ? v / PT : v; return; }
       case 'dash pattern': { const l = []; const re = /(on|off)\s+([^\s]+(?:\s*(?:pt|cm|mm))?)/g; let m; while ((m = re.exec(x))) { const v = compile(m[2])(env); l.push(porteUnite(m[2], env) ? v / PT : v); } s.tir = l.length ? l : null; return; }
-      case 'line cap': s.cap = x === 'rect' ? 'square' : x; return;
+      case 'line cap': case 'cap': s.cap = x === 'rect' ? 'square' : x; return;
       case 'line join': s.join = x; return;
       case 'miter limit': s.ml = Math.max(1, V()); return;
       case 'rounded corners': s.rc = x === true ? 4 * this.px : this.lpx(x, env); return;
@@ -236,6 +237,9 @@ export class Styles {
       case 'shape border rotate': n.rotForme = V(); return;
       case 'isosceles triangle apex angle': n.sommet = V(); return;
       case 'trapezium left angle': n.gauche = V(); return;
+      case 'signal to': n.signalVers = x; return;
+      case 'signal from': n.signalDe = x; return;
+      case 'signal pointer angle': n.signalAngle = V(); return;
       case 'trapezium right angle': n.droite = V(); return;
       case 'trapezium stretches': n.etire = x !== 'false'; return;
       case 'cloud puffs': n.ondes = V(); return;
@@ -312,6 +316,7 @@ export class Styles {
       case 'star point height': n.etoile = { h: this.lpx(x, env) }; return;
       case 'execute at begin node': n.avant = x === true ? '' : x.replace(/\\strut(?![A-Za-z])/g, ''); return;
       case 'execute at end node': n.apres = x === true ? '' : x.replace(/\\strut(?![A-Za-z])/g, ''); return;
+      case 'pic text': n.lib = nu(x === true ? '' : x); return;
       case 'pic text options': n.libo2 = x; return;
       case 'pic actions': { const a = env.lire('§actions'); if (a) this.pose_(a, r, env, noeud, prof + 1); return; }
       case 'shadow opacity': case 'shadow xshift': case 'shadow yshift': case 'shadow scale': case 'shadow blur steps': case 'shadow blur radius': n.ombre = `${n.ombre === undefined || n.ombre === true ? '' : n.ombre + ','}${k}={${x}}`; return;

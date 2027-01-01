@@ -56,6 +56,9 @@ const player = await mount(element, code, { theme: 'dark', autoplay: true });
 const svg = await renderSVG(code, { time: 2 }); // works in Node too
 ```
 
+A scene reads no file. To let it show a picture with `ImageMobject("cat.webp")`, hand it over by name:
+`mount(element, code, { images: { 'cat.webp': '/img/cat.webp' } })`.
+
 ## What it reads
 
 The Python of Manim Community scenes, a large part of numpy, `math`, `random`, `itertools`, and symbolic calculation.

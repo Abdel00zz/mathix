@@ -21,6 +21,20 @@ pub unsafe extern "C" fn manim_parole(ptr: *const u8, len: u32) {
     write_output(crate::parole::analyse(tex).json().into_bytes());
 }
 
+/// Confie une photo à la prochaine scène : les `nom` premiers octets sont son nom, puis viennent `4 * l * h` octets, rouge, vert, bleu et
+/// opacité, ligne par ligne. Rend 0 si la photo est refusée. Sans nom, oublie toutes les photos.
+///
+/// # Safety
+/// L'hôte a rempli `len` octets à partir du pointeur renvoyé par `alloc(len)`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn manim_photo(ptr: *const u8, len: u32, nom: u32, l: u32, h: u32) -> u32 {
+    use crate::objets::photos;
+    // SAFETY: l'hôte garantit le contrat d'entrée décrit ci-dessus.
+    let Some((n, pixels)) = unsafe { input_bytes(ptr, len) }.split_at_checked(nom as usize) else { return 0 };
+    if n.is_empty() { photos::oublie(); return 1; }
+    u32::from(photos::confie(&String::from_utf8_lossy(n), l as usize, h as usize, pixels.to_vec()))
+}
+
 /// Ouvre une scène ; `mode` : 1 pour un fond sombre, plus 2 pour des traits aux bouts ronds. La réponse JSON décrit le film, ou la faute et sa ligne si le retour est 0.
 ///
 /// # Safety

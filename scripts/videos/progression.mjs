@@ -31,20 +31,21 @@ export function ouvreProgression(cle, chapitres, { signal, surReponses } = {}) {
 export function retrouvePosition(chapitres, point, attend) {
   const premier = chapitres.findIndex((_, n) => attend(n) >= 0);
   const termine = premier < 0;
-  const debut = n => ({ n, temps: 0, mode: 'film' });
+  const debut = n => ({ n, temps: 0, mode: 'film' }), voix = v => (v ? { voix: v } : {});
   const suite = n => n < chapitres.length ? debut(n) : { ...debut(0), mode: 'bilan' };
   const n = chapitres.findIndex(c => c.id === point?.chapitre);
   if (n >= 0 && (termine || n <= premier)) {
     const { mode, temps, duree } = point, meme = duree === undefined || Math.abs(duree - chapitres[n].duree) < .01;
-    if (mode === 'film' && Number.isFinite(temps)) return meme && temps >= 0 && temps <= chapitres[n].duree ? { n, temps, mode, voix: point.voix } : debut(n);
+    if (mode === 'film' && Number.isFinite(temps)) return meme && temps >= 0 && temps <= chapitres[n].duree ? { n, temps, mode, ...voix(point.voix) } : debut(n);
     if (mode === 'reflexion' && meme && Number.isFinite(temps) && temps >= 0 && temps < chapitres[n].duree) return { n, temps, mode };
     if (mode === 'question') {
       const question = meme && Number.isInteger(point.question) && chapitres[n].questions[point.question] ? point.question : attend(n);
-      return question < 0 ? suite(n + 1) : { n, mode, temps: chapitres[n].duree, question, voix: meme ? point.voix : undefined };
+      return question < 0 ? suite(n + 1) : { n, mode, temps: chapitres[n].duree, question, ...voix(meme && point.voix) };
     }
     if (mode === 'bilan' && termine) return suite(chapitres.length);
   }
   if (termine && chapitres.some(c => c.questions.length)) return suite(chapitres.length);
-  if (premier > 0) return debut(premier);
+  // Une ouverture sans question ne se saute pas : rien ne dit qu'elle a été vue.
+  if (chapitres.slice(0, Math.max(0, premier)).some(c => c.questions.length)) return debut(premier);
   return null;
 }

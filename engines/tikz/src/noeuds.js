@@ -95,7 +95,7 @@ export class Noeuds {
       const c = Math.min(200, Math.max(3, Math.round(n.cotes || 5))), E = forme === 'star' && n.etoile, r0 = Math.hypot(w, h) / 2 + sx, R = E ? Math.max(E.q ? r0 * E.q : r0 + E.h * ech, (n.minw || 0) * ech / 2) : Math.max(Math.hypot(w, h) / 2 + sx * 1.3, (n.minw || 0) / 2), creux = E ? (E.q ? 1 / E.q : Math.max(0.05, 1 - (E.h * ech) / R)) : 0.45, a0 = c % 2 ? 90 : 90 + 180 / c; pg = [];
       for (let i = 0; i < c; i++) { const a = (a0 + (i * 360) / c) * DEG; pg.push([R * Math.cos(a), R * Math.sin(a)]); if (forme === 'star') { const b = a + (180 / c) * DEG; pg.push([R * creux * Math.cos(b), R * creux * Math.sin(b)]); } }
       bw = bh = 2 * R;
-    } else if (['trapezium', 'isosceles triangle', 'diamond', 'cloud', 'cylinder'].includes(forme)) {
+    } else if (['trapezium', 'isosceles triangle', 'diamond', 'cloud', 'cylinder', 'signal'].includes(forme)) {
       [bw, bh, pg] = dimensionsForme(forme, n, w + 2 * sx * ech, h + 2 * sy * ech, (n.minw || 0) * ech, (n.minh || 0) * ech);
     }
     const angleBord = rotation + (n.rotForme || 0);
@@ -127,7 +127,7 @@ export class Noeuds {
         forme === 'cloud' ? this.ajoute('path', { d: contourNuage(c, bw, bh, n), ...q }) :
         forme === 'circle' ? this.ajoute('circle', { cx: f2(c[0]), cy: f2(c[1]), r: f2(bw / 2), ...q }) : forme === 'ellipse' ? this.ajoute('ellipse', { cx: f2(c[0]), cy: f2(c[1]), rx: f2(bw / 2), ry: f2(bh / 2), ...q }) : forme === 'cross out' ? this.ajoute('path', { d: `M${a2([c[0] - bw / 2, c[1] - bh / 2])}L${a2([c[0] + bw / 2, c[1] + bh / 2])}M${a2([c[0] - bw / 2, c[1] + bh / 2])}L${a2([c[0] + bw / 2, c[1] - bh / 2])}`, ...q, fill: 'none' }) : pg ? this.ajoute('path', { d: 'M' + pg.map(v => a2([c[0] + v[0], c[1] - v[1]])).join('L') + 'Z', ...q }) : this.ajoute('rect', { x: f2(c[0] - bw / 2), y: f2(c[1] - bh / 2), width: f2(bw), height: f2(bh), rx: forme === 'rounded rectangle' ? f2(bh / 2) : s.rc ? f2(s.rc) : null, ...q }));
       const contour = () => { if (s.dbl && a.stroke) { const d = s.dbl.d * u1; forme1({ ...a, 'stroke-width': f2(2 * ew + d) }); forme1({ ...a, fill: 'none', stroke: s.dbl.c, 'stroke-width': f2(d) }, true); } else forme1(a); };
-      if (n.ombre) this.ombre(n.ombre, o, a => forme1({ ...a, transform: tour }), env);
+      if (n.ombre) this.ombre(n.ombre, o, q => forme1({ ...q, transform: tour }), env, a);
       const bulle = n.bulle && (() => { const b = n.bulle, v = b.a ? this.P(b.a) : [c[0] + Math.sign(b.r[0]) * bw / 2 + b.r[0] * k, c[1] - Math.sign(b.r[1]) * bh / 2 - b.r[1] * k], z = Math.hypot(v[0] - c[0], v[1] - c[1]) || 1, u = [-(v[1] - c[1]) / z, (v[0] - c[0]) / z], e = Math.min(bw, bh) * 0.24, X = m => `M${a2([c[0] + u[0] * e * m, c[1] + u[1] * e * m])}L${a2(v)}L${a2([c[0] - u[0] * e * m, c[1] - u[1] * e * m])}Z`; this.etend(v[0], v[1], v[0], v[1]); return [X(1), X(0.9)]; })();
       if (bulle) this.ajoute('path', { ...a, d: bulle[0], 'stroke-linejoin': 'round' });
       if (q) this.deplace(q, c, contour); else contour();

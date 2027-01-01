@@ -37,10 +37,10 @@ const mn = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2
  * Options : sombre, soin (bouts et angles ronds pour les traits dont la scène n'a rien dit), depart (secondes), nu (le fond ordinaire laisse voir la page), tenue(n) (secondes où la phrase `n` reste
  * au moins à l'écran avant l'étape suivante ; Infinity : tant qu'une voix parle), surSon(nom, force) (un `self.add_sound` que la lecture vient d'atteindre), densite (points du dessin par point de la page, au moins : 2 adoucit les courbes sur un écran ordinaire ; la lecture y renonce si l'appareil peine),
  * largeurMin (largeur de calcul en pixels à conserver en mouvement, dans les limites de la toile),
- * carte (faux : sans la carte graphique), surEtat() (à chaque changement), surFin() (la lecture est arrivée au bout), surFaute(e).
+ * photos ({ nom: adresse } des images que la scène montre avec ImageMobject), carte (faux : sans la carte graphique), surEtat() (à chaque changement), surFin() (la lecture est arrivée au bout), surFaute(e).
  */
-export async function monterImage(hote, source, { sombre = false, soin = false, depart = 0, nu = false, carte = true, densite = 1, largeurMin = 0, module, tenue, surSon, surEtat, surFin, surFaute } = {}) {
-  const [film, gpu] = await Promise.all([ouvrirManim(source, { sombre, soin, ...(module && { module }) }), carte ? ouvrirCarte() : null]);
+export async function monterImage(hote, source, { sombre = false, soin = false, depart = 0, nu = false, carte = true, densite = 1, largeurMin = 0, module, photos, tenue, surSon, surEtat, surFin, surFaute } = {}) {
+  const [film, gpu] = await Promise.all([ouvrirManim(source, { sombre, soin, photos, ...(module && { module }) }), carte ? ouvrirCarte() : null]);
   const toile = document.createElement('canvas');
   const { duree, cadre, etapes } = film;
   const fixe = film.type === 'figure'; // rien ne bouge : l'image finale, sans lecture
@@ -221,9 +221,11 @@ export function monterReglages(V, hote) {
   }
   actualise();
   let tire = null, tenu = false;
+  // Un point se déplace quand le film est fini. Un film amené à sa fin par un calcul peut s'arrêter à un arrondi près.
+  const fini = () => !V.joue && V.temps >= film.duree - 1e-6;
   function deplace(touche) {
     const d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[touche], [p] = points;
-    if (!d || !p || V.joue || V.temps < film.duree) return false;
+    if (!d || !p || !fini()) return false;
     const u = Math.max(0.02, (p.pas || 0) / film.cadre[0]);
     change(p.k, p.x + d[0] * u, p.y + (d[1] * u * film.cadre[0]) / film.cadre[1]);
     return true;
@@ -232,7 +234,7 @@ export function monterReglages(V, hote) {
     const place = (e) => { const b = toile.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height, b]; };
     /** Point le plus proche du doigt, à portée d'un pouce ; pendant le film, rien ne s'attrape. */
     const attrape = (e) => {
-      if (V.joue || V.temps < film.duree) return null;
+      if (!fini()) return null;
       const [x, y, b] = place(e);
       return points.map((p) => [Math.hypot((p.x - x) * b.width, (p.y - y) * b.height), p]).filter(([d]) => d < 28).sort((a, c) => a[0] - c[0])[0]?.[1] ?? null;
     };
@@ -271,9 +273,9 @@ export function habille(ombre, css) {
 
 /**
  * Monte le lecteur dans `hote`. Options : sombre, auto (lecture dès l'ouverture), depart (secondes), langue (fr, en, ar),
- * commandes (faux : l'image seule), nu (fond transparent), surEtat(), surFin(), surFaute(e).
+ * commandes (faux : l'image seule), nu (fond transparent), photos ({ nom: adresse }), surEtat(), surFin(), surFaute(e).
  */
-export async function monterManim(hote, source, { sombre = false, auto = true, depart = 0, langue = 'fr', commandes: montre = true, nu = false, module, surEtat, surFin, surFaute } = {}) {
+export async function monterManim(hote, source, { sombre = false, auto = true, depart = 0, langue = 'fr', commandes: montre = true, nu = false, module, photos, surEtat, surFin, surFaute } = {}) {
   const mots = MOTS[langue] ?? MOTS.fr;
   const boite = document.createElement('div'), ombre = boite.attachShadow({ mode: 'open' });
   habille(ombre, STYLE);
@@ -282,7 +284,7 @@ export async function monterManim(hote, source, { sombre = false, auto = true, d
 <div class="piste" role="slider" tabindex="0" aria-label="${mots.moment}" aria-valuemin="0"><div class="rail"><div class="fait"></div></div></div><span class="temps"></span></div>`;
   const q = (s) => ombre.querySelector(s), bouton = q('.joue'), piste = q('.piste'), fait = q('.fait'), phrase = q('.phrase span'), temps = q('.temps');
   let V = null; // une faute dès la première image arrive avant les commandes
-  V = await monterImage(q('.image'), source, { sombre, depart, nu, module, surFaute, surFin, surEtat: () => { if (V) { commandes(); surEtat?.(); } } });
+  V = await monterImage(q('.image'), source, { sombre, depart, nu, module, photos, surFaute, surFin, surEtat: () => { if (V) { commandes(); surEtat?.(); } } });
   const { film, toile, pause, va, rang } = V, { duree, cadre, etapes } = film, fin = Math.max(duree, 0.001), lis = () => V.lis();
   toile.setAttribute('role', 'img');
   piste.setAttribute('aria-valuemax', duree.toFixed(1));

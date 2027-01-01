@@ -173,17 +173,38 @@ function trace(ctx, f, i, fin, pixels) {
 /** Le décor (axes, courbes, textes) ne bouge pas : il est peint une fois à part, puis recopié d'un bloc. */
 const DECOR_MIN = 900, DECOR_IMAGES = 3;
 
-/** Lit une scène Manim. Rend le film, ou jette une erreur avec `ligne` et `message`. */
-export async function ouvrirManim(scene, { sombre = false, soin = false, module = partage } = {}) {
+/** Les photos qu'une scène nomme : `ImageMobject("euler.webp")`, ou le même nom confié à une fonction de la scène. */
+export const photosDe = (scene) => [...new Set([...scene.matchAll(/["']([\w./-]+\.(?:webp|png|jpe?g|avif))["']/gi)].map((x) => x[1]))];
+const lues = new WeakMap(); // les photos déjà lues, oubliées avec la liste qui les nomme
+/** Une photo prête pour le moteur : sa taille, et ses points en rouge, vert, bleu et opacité. `de` : son adresse, ou { l, h, pixels }. */
+async function photo(de) {
+  if (typeof de !== 'string') return { ...de, pixels: de.pixels ?? new Uint8Array(4 * de.l * de.h).fill(128) }; // sans ses points, sa place suffit à mesurer la scène
+  const i = new Image(); i.crossOrigin = 'anonymous'; i.src = de; await i.decode();
+  const c = Object.assign(document.createElement('canvas'), { width: i.naturalWidth, height: i.naturalHeight }).getContext('2d', { willReadFrequently: true });
+  c.drawImage(i, 0, 0);
+  return { l: c.canvas.width, h: c.canvas.height, pixels: c.getImageData(0, 0, c.canvas.width, c.canvas.height).data };
+}
+/** Lit une scène Manim. `photos` : { nom: adresse } des images que la scène peut montrer. Rend le film, ou jette une erreur avec `ligne` et `message`. */
+export async function ouvrirManim(scene, { sombre = false, soin = false, photos, module = partage } = {}) {
   if (!module) throw new Error('Chargez d’abord le moteur Manim.');
-  return lireManim((await WebAssembly.instantiate(await module, {})).exports, scene, { sombre, soin });
+  const noms = photos ? photosDe(scene).filter((n) => photos[n]) : [], deja = noms.length ? (lues.get(photos) ?? lues.set(photos, new Map()).get(photos)) : null;
+  for (const n of noms) if (!deja.has(n)) { const p = photo(photos[n]); deja.set(n, p); p.catch(() => deja.delete(n)); }
+  const [{ exports }, ...images] = await Promise.all([WebAssembly.instantiate(await module, {}), ...noms.map((n) => deja.get(n).catch(() => { throw new Error(`La photo « ${n} » ne se charge pas.`); }))]);
+  return lireManim(exports, scene, { sombre, soin, photos: Object.fromEntries(noms.map((n, k) => [n, images[k]])) });
 }
 /** La même lecture dans une instance déjà prête, sans attente (contrôle d'une fiche). Une instance ne tient qu'un film. */
-export function lireManim(exports, scene, { sombre = false, soin = false } = {}) {
+export function lireManim(exports, scene, { sombre = false, soin = false, photos = {} } = {}) {
   let e = exports;
   if (e.manim_version?.() !== 8) throw new Error('Version du moteur Manim incompatible.');
   const texte = () => { const t = new TextDecoder().decode(new Uint8Array(e.memory.buffer, e.out_ptr(), e.out_len())); e.out_free(); return t; };
   const octets = new TextEncoder().encode(scene);
+  for (const [nom, { l, h, pixels }] of Object.entries(photos)) {
+    const n = new TextEncoder().encode(nom), taille = n.length + pixels.length, p = e.alloc(taille);
+    const m = new Uint8Array(e.memory.buffer, p, taille); m.set(n); m.set(pixels, n.length);
+    const ok = e.manim_photo(p, taille, n.length, l, h);
+    e.dealloc(p, taille);
+    if (!ok) throw new Error(`La photo « ${nom} » est trop grande, ou incomplète.`);
+  }
   const ouvre = (nuit) => {
     const p = e.alloc(octets.length);
     new Uint8Array(e.memory.buffer, p, octets.length).set(octets);

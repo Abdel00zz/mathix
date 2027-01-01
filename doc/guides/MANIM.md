@@ -13,10 +13,14 @@ hors ligne et sur le papier : voir [Dans une fiche](#dans-une-fiche). Deux chapi
 - [Les formes de largeur constante](#les-formes-de-largeur-constante)
 - [Déclarer le type](#déclarer-le-type)
 - [Raconter par étapes](#raconter-par-étapes)
-- [Les commandes essentielles](#les-commandes-essentielles)
-- [Un rendu soigné](#un-rendu-soigné)
+- [Les commandes essentielles](#les-commandes-essentielles) : [des surfaces lisses](#des-surfaces-lisses)
+- [Un rendu soigné](#un-rendu-soigné) : [la finition des traits](#la-finition-des-traits), [un repère quadrillé](#un-repère-quadrillé), [l'ordre des couches](#lordre-des-couches)
 - [Dans une fiche](#dans-une-fiche)
 - [Ce qui change par rapport à Manim](#ce-qui-change-par-rapport-à-manim)
+- [Les scènes à décor](#les-scènes-à-décor)
+- [Simuler un phénomène](#simuler-un-phénomène)
+- [Maillages, nuages de points et images](#maillages-nuages-de-points-et-images)
+- [Un calcul long](#un-calcul-long)
 - [Ce que le moteur lit de Python](#ce-que-le-moteur-lit-de-python) : [numpy](#calculer-avec-numpy), [une scène avancée](#une-scène-avancée)
 - [Calculer avec sympy et scipy](#calculer-avec-sympy-et-scipy)
 - [Mélanger avec TikZ](#mélanger-avec-tikz)
@@ -352,7 +356,7 @@ classe.
 | Hasard | Une graine (`random.seed(7)`, `np.random.seed(7)`, `np.random.default_rng(7)`) donne les mêmes nombres que Python et numpy. Sans graine, les tirages sont les mêmes à chaque lecture. |
 | Suiveurs | Un suiveur avec `dt` est calculé à 60 pas par seconde, depuis le début du mouvement. Les autres voient toujours la dernière place de ce qu'ils suivent, quel que soit l'ordre d'entrée dans la scène. |
 | Plusieurs scènes | Dans un fichier, la dernière est jouée ; un avis le rappelle. |
-| Fichiers | Une scène n'en lit aucun. `SVGMobject` reçoit le texte du dessin (`"<svg …>…</svg>"`), `ImageMobject` un tableau de pixels, `Code` le texte du programme (`code_string`). |
+| Fichiers | Une scène n'en lit aucun. `SVGMobject` reçoit le texte du dessin (`"<svg …>…</svg>"`), `ImageMobject` un tableau de pixels ou le nom d'une photo que la page lui a confiée, `Code` le texte du programme (`code_string`). |
 | Grille | En thème clair, `NumberPlane` prend la grille des figures de fiche : une ligne fine par unité, une plus pâle à mi-chemin. Un `background_line_style` qui donne une teinte la rend pleine, et les lignes pâles en prennent la moitié, comme dans Manim. |
 | Nombres d'axe | Dessinés après les deux axes, avec un liseré de la couleur du fond : ni la grille ni l'autre axe ne les barrent. |
 | Pointes | Dans une scène de l'espace, une pointe plate pivote autour de sa flèche pour montrer sa face. |
@@ -424,6 +428,7 @@ Chaque calcul est rejoué à l'identique : on saute à n'importe quel instant du
 | `Mesh(sommets, triangles)` | un tableau de points et un tableau de triplets d'indices, jusqu'à 300 000 triangles. `flat=True` garde les facettes, `edges=True` montre les arêtes |
 | `PMobject().add_points(points, rgbas)` | un nuage, jusqu'à 500 000 points |
 | `ImageMobject(tableau)` | une image calculée : lignes, colonnes, puis une, trois ou quatre valeurs par pixel |
+| `ImageMobject("livre.webp")` | une photo confiée par la page, jusqu'à 4 millions de pixels. Elle se déplace, tourne, grandit et pâlit comme un autre objet. Dans une leçon, la poser à côté de la scène ([mode d'emploi](VIDEO.md#écrire-une-scène)) ; ailleurs, la donner avec l'option `photos` de `monterManim`, ou `images` de `mount` |
 
 Les surfaces, les maillages et les nuages se cachent l'un l'autre au pixel près. Deux surfaces qui se traversent montrent leur ligne commune.
 
@@ -434,6 +439,11 @@ que l'auteur sait long, écrire en tête :
 
 ```python
 #! calcul long
+from manim import *
+
+class Film(Scene):
+    def construct(self):
+        self.play(Create(Circle()), run_time=2)
 ```
 
 L'ouverture peut alors durer plusieurs secondes. À garder pour une vidéo enregistrée, jamais pour une fiche.
@@ -455,7 +465,7 @@ La scène est traduite une fois en un code compact, que le moteur exécute dans 
 | Modèles de classes | `@dataclass`, `Enum`, `NamedTuple`, `ABC` |
 | Bibliothèques | `numpy`, `math`, `cmath`, `random`, `itertools`, `functools`, `collections`, `dataclasses`, `enum`, `operator`, `heapq`, `bisect`, `statistics`, `fractions`, `textwrap`, `datetime` (durées et dates), une partie de `sympy` et de `scipy` |
 
-**Ce qui n'est pas lu.** `async` et `await`, et tout autre `import`. Une scène ne lit aucun fichier et n'accède pas au réseau.
+**Ce qui n'est pas lu.** `async` et `await`, et tout autre `import`. Une scène ne lit aucun fichier et n'accède pas au réseau : elle ne voit que les photos que la page lui confie. Quatre classes de Manim manquent : `ManimBanner`, `Typst`, `MathTypst` et `ImageMobjectFromCamera`.
 
 **Quand la scène se trompe.** Le message donne la ligne et la faute. Une boucle sans fin, un appel sans fin ou une liste
 géante s'arrêtent aussi avec un message : la page ne se bloque pas.

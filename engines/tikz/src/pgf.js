@@ -68,6 +68,10 @@ export function anglePgf(it, c, e, env) {
       if (/stroke|draw/.test(q)) o.push(l('trait') ? `draw=${l('trait')}` : 'draw'); if (/fill/.test(q)) o.push(l('fond') ? `fill=${l('fond')}` : 'fill'); if (l('ep')) o.push(`line width=${l('ep')}`);
       it.bloc(it.suitePgf(`\\${/clip/.test(q) ? 'clip' : 'path'}[reset cm,${o.join(',')}]${d};`), e, env); return;
     }
+    case 'pgfnode': { // forme, ancre, texte, nom, tracé du contour ; le nœud se pose à l'origine du moment
+      const o = [`shape=${A[0].trim()}`, `anchor=${A[1].trim()}`]; if (/stroke|draw/.test(A[4])) o.push('draw'); if (/fill/.test(A[4])) o.push('fill');
+      it.bloc(it.suitePgf(`\\node[${o.join(',')}]${A[3].trim() ? ` (${A[3].trim()})` : ''} at (0,0) {${A[2]}};`), e, env); return;
+    }
     default: it.ignores.add('\\' + c.n);
   }
 }

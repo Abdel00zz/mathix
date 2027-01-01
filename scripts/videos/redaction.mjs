@@ -7,7 +7,21 @@ const COMPLEMENT = /^(?:de|du|des|d’|à|au|aux|en|chez|vers|entre)/iu;
 const PROPOSITION = /^(?:car|comme|donc|dont|et|mais|ou|où|par|pour|puis|quand|qu[’e]|qui|sans|si|lorsqu|avec|dans|sur)/iu;
 const VERBE = /^(?:a|donne|est|et|fait|font|ou|sont|vaut)$/iu, GRANDE = /\\(?:d?frac|int|sum|sqrt|cdots)|=|\\equiv/;
 const taille = tex => tex.replace(/\\[a-zA-Z]+|[{}\\,;:! ^_]/g, '').length + 2 * (tex.match(/\\[a-zA-Z]+/g)?.length ?? 0) / 3;
+/** Deux formules reliées par « et » ou « ou », l'une sous l'autre, signes alignés. Rend null si `tex` n'en porte pas deux. */
+export function empile(tex) {
+  const R = [], egal = s => { let n = 0; for (let i = 0; i < s.length; i++) { if (s[i] === '{') n++; else if (s[i] === '}') n--; else if (!n) { const m = s.slice(i).match(/^(?:=|\\(?:equiv|leqslant|geqslant|leq|geq|approx|Leftrightarrow|iff)(?![a-zA-Z]))/); if (m) return `${s.slice(0, i)}&${s.slice(i)}`; } } return null; };
+  let n = 0, d = 0, mot = ''; const pousse = z => { const l = egal(tex.slice(d, z).replace(/^(?:\\q?quad|\\[ ,;:]|\s|~)+|(?:\\q?quad|\\[ ,;:]|\s|~)+$/g, '')); R.push(l && `${mot && `\\text{${mot}}\\quad `}${l}`); };
+  for (let i = 0; i < tex.length; i++) {
+    const m = !n && tex.slice(i).match(/^\\text\{\s*(et|ou)\s*\}/); if (m) { pousse(i); mot = m[1]; i += m[0].length - 1; d = i + 1; continue; }
+    if (tex[i] === '{') n++; else if (tex[i] === '}') n--;
+  }
+  pousse(tex.length);
+  return R.length > 1 && R.every(Boolean) ? `\\begin{aligned}${R.join('\\\\[.35em]')}\\end{aligned}` : null;
+}
+
 const LU = new WeakMap(); // e : [{ el, coupe, forcee }], pour remettre en lignes quand la place change
+const RANGS = new WeakMap(); // une formule mise à part : comment l'écrire sur deux rangs
+const dresse = (c, haut) => { const r = RANGS.get(c); if (!r || r.haut === haut || (haut && !r.deux)) return; const t = c.dataset.tex; r.formule(c, haut ? r.deux : `\\displaystyle ${t}`); c.dataset.tex = t; r.haut = haut; };
 
 /** Les mots de `e` : { M : ses morceaux { n, b }, s : son texte, tex : sa formule }. Seule une espace ordinaire sépare deux mots. */
 function mots(e) {
@@ -52,7 +66,7 @@ export function redige(e, formule) {
       const s = g.at(-1).s, suivant = groupes[i + 1]?.[0].s ?? '', dernier = i === groupes.length - 1;
       G.push({ el, phrase: dernier && k < unites.length - 1, coupe: dernier ? -.16 : /[,;:]$/.test(s) ? 0 : PROPOSITION.test(suivant) ? .035 : COMPLEMENT.test(suivant) ? .06 : .11, seule: dernier && vedette });
     });
-    if (vedette) { const v = cree('span', 'vedette', e); for (const m of fin) for (const { n: f, b } of m.M) { if (f.nodeType === 3) continue; const c = f.matches('[data-tex]') ? f : f.querySelector('.recto [data-tex]'); if (!/displaystyle/.test(c.dataset.tex)) { const t = c.dataset.tex; formule(c, `\\displaystyle ${t}`); c.dataset.tex = t; } const h = b ? b.cloneNode(false) : v; h.append(f); if (b) v.append(h); } }
+    if (vedette) { const v = cree('span', 'vedette', e); for (const m of fin) for (const { n: f, b } of m.M) { if (f.nodeType === 3) continue; const c = f.matches('[data-tex]') ? f : f.querySelector('.recto [data-tex]'); if (!/displaystyle/.test(c.dataset.tex)) { const t = c.dataset.tex; formule(c, `\\displaystyle ${t}`); c.dataset.tex = t; RANGS.set(c, { formule, deux: empile(t), haut: false }); } const h = b ? b.cloneNode(false) : v; h.append(f); if (b) v.append(h); } }
   });
   LU.set(e, G);
   return e;
@@ -60,37 +74,62 @@ export function redige(e, formule) {
 
 /** La largeur d'une espace dans `e`, mesurée : elle change avec la police. */
 function largeurEspace(e) { const s = cree('span', '', e); s.textContent = '\u00a0'; const w = s.getBoundingClientRect().width; s.remove(); return w; }
-/** Met `e` en lignes dans la largeur `large`. `idees` : chaque phrase commence une ligne. À rappeler quand la place change. */
-export function metEnLignes(e, { large, idees = false } = {}) {
+/** La forme d'un cadre : ni une bande, ni une colonne. */
+const FORME = 2.5;
+/** Met `e` en lignes dans la largeur `large`. `idees` : chaque phrase commence une ligne. `cadre` : { x, y }, les marges d'un cadre qui choisit
+    lui-même d'être plus large ou plus haut. À rappeler quand la place change. */
+export function metEnLignes(e, { large, idees = false, cadre = null } = {}) {
   const G = LU.get(e); if (!G || !e.isConnected) return;
   for (const b of e.querySelectorAll(':scope>br')) b.remove();
-  const W = large ?? e.clientWidth, espace = largeurEspace(e), l = G.map(g => g.el.offsetWidth);
-  const tout = l.reduce((a, b) => a + b, 0) + espace * (G.length - 1);
+  for (const g of G) g.el.style.whiteSpace = '';
+  const W = large ?? e.clientWidth, espace = largeurEspace(e);
+  // « Comme » et sa formule se tiennent, sauf si l'écran est trop étroit pour les deux.
+  const l = G.map(g => { const w = g.el.offsetWidth; if (w <= W + 1.5) return w; g.el.style.whiteSpace = 'normal'; return W; });
+  const tout = l.reduce((a, b) => a + b, 0) + espace * (G.length - 1), V = [...e.querySelectorAll('.vedette')];
   const reste = 1.5; // l'arrondi des mesures
-  if (tout <= W + reste && !e.querySelector('.vedette') && !(idees && G.some(g => g.phrase))) return;
-  // Une formule mise à part, plus longue que sa carte, rapetisse un peu : elle ne se coupe pas et ne sort jamais du cadre.
-  for (const v of e.querySelectorAll('.vedette')) {
-    v.style.fontSize = '';
-    const f = [...v.children].reduce((s, c) => s + c.offsetWidth, 0);
-    if (f > W + reste) v.style.fontSize = `${(1.1 * Math.max(.78, W / f)).toFixed(3)}em`;
+  if (tout <= W + reste && !V.length && !cadre && !(idees && G.some(g => g.phrase))) return;
+  // Une formule mise à part, plus longue que sa carte, passe sur deux rangs si elle en porte deux ; sinon elle rapetisse un peu : elle ne sort jamais du cadre.
+  const mesure = v => [...v.children].reduce((s, c) => s + c.offsetWidth, 0), rangs = (v, haut) => { for (const c of v.querySelectorAll('[data-tex]')) dresse(c, haut); };
+  let formule = 0;
+  for (const v of V) {
+    v.style.fontSize = ''; rangs(v, false);
+    let f = mesure(v); if (f > W + reste) { rangs(v, true); f = mesure(v); }
+    if (f > W + reste) { const x = Math.max(.78, W / f); v.style.fontSize = `${(1.1 * x).toFixed(3)}em`; f *= x; }
+    formule = Math.max(formule, f);
   }
   // Des blocs à couper à part : entre deux phrases si chacune doit commencer sa ligne, et autour d'une formule mise à part.
   const blocs = []; let d = 0; G.forEach((g, i) => { if (i === G.length - 1 || g.seule || (idees && g.phrase)) { blocs.push([d, i]); d = i + 1; } });
-  const saut = i => G[i].el.after(document.createElement('br'));
-  blocs.forEach(([a, z], k) => {
-    if (k && !G[a - 1].seule) saut(a - 1);
-    const w = (i, j) => { let s = (j - i) * espace; for (let x = i; x <= j; x++) s += l[x]; return s; };
-    let lignes = 1; for (let i = a, c = -espace; i <= z; i++) { c += espace + l[i]; if (c > W + reste && i > a) { lignes++; c = l[i]; } }
-    if (lignes < 2) return;
-    // Le meilleur découpage en `n` lignes : égales si possible, mais coupées au bon endroit d'abord.
-    const moyenne = Math.min(W, w(a, z) / lignes), vu = new Map();
-    const mieux = (i, n) => {
-      const cle = i * 9 + n; if (vu.has(cle)) return vu.get(cle);
-      let r = { cout: Infinity, c: [] };
-      if (n === 1) { const x = w(i, z); r = { cout: (x > W ? 40 : 0) + ((x - moyenne) / W) ** 2, c: [] }; }
-      else for (let j = i; j < z; j++) { const x = w(i, j); if (x > W && j > i) break; const s = mieux(j + 1, n - 1), cout = ((x - moyenne) / W) ** 2 + G[j].coupe + s.cout; if (cout < r.cout) r = { cout, c: [j, ...s.c] }; }
-      vu.set(cle, r); return r;
+  const w = (i, j) => { let s = (j - i) * espace; for (let x = i; x <= j; x++) s += l[x]; return s; };
+  /** Le meilleur découpage de chaque bloc dans la largeur `W` : { sauts, L : les largeurs des lignes, bloc par bloc, coupe : ce que coûtent les sauts }. */
+  const decoupe = W => {
+    const sauts = [], L = []; let prix = 0;
+    for (const [a, z] of blocs) {
+      let lignes = 1; for (let i = a, c = -espace; i <= z; i++) { c += espace + l[i]; if (c > W + reste && i > a) { lignes++; c = l[i]; } }
+      // En `n` lignes égales si possible, mais coupées au bon endroit d'abord.
+      const moyenne = Math.min(W, w(a, z) / lignes), vu = new Map();
+      const mieux = (i, n) => {
+        const cle = i * 9 + n; if (vu.has(cle)) return vu.get(cle);
+        let r = { cout: Infinity, c: [] };
+        if (n === 1) { const x = w(i, z); r = { cout: (x > W ? 40 : 0) + ((x - moyenne) / W) ** 2, c: [] }; }
+        else for (let j = i; j < z; j++) { const x = w(i, j); if (x > W && j > i) break; const s = mieux(j + 1, n - 1), cout = ((x - moyenne) / W) ** 2 + G[j].coupe + s.cout; if (cout < r.cout) r = { cout, c: [j, ...s.c] }; }
+        vu.set(cle, r); return r;
+      };
+      const c = lignes < 2 ? [] : mieux(a, lignes).c, bouts = [...c, z]; sauts.push(...c); prix += c.reduce((s, j) => s + G[j].coupe, 0);
+      L.push(bouts.map((j, n) => w(n ? bouts[n - 1] + 1 : a, j)));
+    }
+    return { sauts, L, prix };
+  };
+  let choix = decoupe(W);
+  if (cadre) {
+    // Plus large, ou plus haut : on essaie des largeurs de plus en plus serrées, et on garde la plus belle forme parmi les bonnes coupes.
+    const interligne = parseFloat(getComputedStyle(e).lineHeight), haute = V.reduce((s, v) => { const c = getComputedStyle(v); return s + v.offsetHeight + parseFloat(c.marginTop) + parseFloat(c.marginBottom); }, 0), moins = Math.max(formule, ...l, .34 * W);
+    const note = ({ L, prix }) => {
+      const T = L.flat(), x = Math.max(formule, ...T), vide = T.reduce((s, t) => s + ((x - t) / x) ** 2, 0) / T.length, seul = L.some(b => b.length > 1 && b.at(-1) < .3 * Math.max(...b));
+      return .5 * Math.log((x + cadre.x) / (T.length * interligne + haute + cadre.y) / FORME) ** 2 + 1.5 * prix + .35 * vide + (seul ? .2 : 0);
     };
-    for (const j of mieux(a, lignes).c) saut(j);
-  });
+    let n = note(choix); for (let c = .96 * W; c >= moins - reste; c -= .04 * W) { const d = decoupe(c), x = note(d); if (x < n - 1e-6) { n = x; choix = d; } }
+  }
+  const saut = i => G[i].el.after(document.createElement('br'));
+  blocs.forEach(([a], k) => { if (k && !G[a - 1].seule) saut(a - 1); });
+  for (const j of choix.sauts) saut(j);
 }

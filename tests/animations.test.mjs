@@ -36,12 +36,13 @@ test('les fiches et les animations chargent le même moteur, à la même adresse
   const [seule, ...autres] = new Set(['assets/min/host.min.js', 'assets/min/express-static.min.js', 'vendor/mathix-tikz/animation.js'].flatMap((f) => { const a = [...adresses(f)]; assert.equal(a.length, 1, `${f} : ${a.length} adresse(s) du moteur`); return a; }));
   assert.ok(seule && !autres.length, `${[seule, ...autres]}`);
   assert.ok(fs.statSync('vendor/mathix-tikz/animation.js').size < 96 * 1024, 'le lecteur emporte autre chose que lui-même');
+  assert.ok(fs.statSync('vendor/mathix-tikz/animation.css').size < 64 * 1024, 'le style du lecteur grossit');
 });
 test('hors ligne, une classe qui a une animation emporte le moteur et le lecteur', () => {
   const { classes } = JSON.parse(lis('public/data/offline-packs.json'));
   for (const { id, fichier } of animations) {
     const p = Object.values(classes).find((c) => c.requiredFiles.includes(`/${fichier}`));
     assert.ok(p, `${id} : absente des paquets`);
-    for (const n of ['manim.js', 'manim_engine.wasm', 'animation.js', 'jakarta.woff2']) assert.ok(p.requiredFiles.includes(`/vendor/mathix-tikz/${n}`), n);
+    for (const n of ['manim.js', 'manim_engine.wasm', 'animation.js', 'animation.css', 'jakarta.woff2', 'arabe.woff2']) assert.ok(p.requiredFiles.includes(`/vendor/mathix-tikz/${n}`), n);
   }
 });

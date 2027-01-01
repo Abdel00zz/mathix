@@ -160,7 +160,7 @@ impl Machine {
                 isole.extend(teintes.iter().map(|x| x.0.clone()));
                 if !isole.is_empty() { l = l.iter().flat_map(|s| isole_dans(s, &isole)).collect(); }
                 let i = self.formule(&l, police.unwrap_or(48.0), n == "Tex")?;
-                self.habille(i, a)?;
+                self.habille_formule(i, a)?;
                 for (s, c) in teintes { let c = self.couleur(&c)?; self.teinte_tex(i, &s, c); }
                 self.retient_corps(i, police.unwrap_or(48.0));
                 i
@@ -180,7 +180,7 @@ impl Machine {
                 let juste = a.nomme("match_underline_width_to_text").is_some_and(|v| v.vrai());
                 let sous = self.arg_nombre(a, "underline_buff", 0.25)?;
                 let i = self.formule(&l, police.unwrap_or(48.0), true)?;
-                self.habille(i, a)?;
+                self.habille_formule(i, a)?;
                 let h = self.monde.taille(i)[1];
                 self.monde.va(i, [0.0, self.cadre[1] / 2.0 - 0.5 - h / 2.0, 0.0]);
                 if trait_ { let (c, l) = (self.monde.critique(i, [0.0, -1.0, 0.0]), if juste { self.monde.taille(i)[0] / 2.0 } else { self.cadre[0] / 2.0 - 1.0 }); let mut o = self.vierge("Line", crate::scene::geometrie::segment([-l, c[1] - sous, 0.0], [l, c[1] - sous, 0.0]).to_vec()); o.style.epaisseur = 2.0; let t = self.monde.ajoute(o); self.monde.m(i).enfants.push(t); }
@@ -196,7 +196,7 @@ impl Machine {
                 let i = self.groupe(e);
                 self.aligne_suite(i, [0.0, -1.0, 0.0], b, GAUCHE);
                 self.monde.va(i, O);
-                self.habille(i, a)?;
+                self.habille_formule(i, a)?;
                 i
             }
             "DecimalNumber" | "Integer" => {
@@ -234,6 +234,15 @@ impl Machine {
             _ => return Ok(None),
         };
         Ok(Some(Valeur::Objet(i)))
+    }
+
+    /// Habille une formule. Comme dans Manim, `color=` teinte l'encre seulement : ce que `\textcolor` a coloré garde sa teinte.
+    fn habille_formule(&mut self, i: Id, a: &mut Args) -> Res<()> {
+        let (encre, seule) = (self.encre(), a.n.iter().any(|(k, _)| &**k == "color") && !a.n.iter().any(|(k, _)| &**k == "fill_color"));
+        let gardes: Vec<(Id, crate::couleurs::Couleur)> = if seule { self.monde.traces(i).into_iter().map(|j| (j, self.monde.o(j).style.fond)).filter(|(_, c)| *c != encre).collect() } else { Vec::new() };
+        self.habille(i, a)?;
+        for (j, c) in gardes { let s = &mut self.monde.m(j).style; (s.trait_, s.fond, s.degrade) = (c, c, None); }
+        Ok(())
     }
 
     /// `Text`, `MarkupText` et `Paragraph` : chaque lettre garde sa graisse, sa pente, sa couleur et sa taille.

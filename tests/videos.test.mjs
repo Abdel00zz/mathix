@@ -20,7 +20,8 @@ test('chaque scène se lit sans avis, et une pause vient toutes les 25 à 40 sec
   assert.ok(toutes.length);
   for (const V of toutes) for (const [k, c] of V.chapitres.entries()) {
     assert.deepEqual([...c.avis, ...c.debout.avis, ...c.etendu.avis], [], `${V.id}/${c.scene}`);
-    if (k < V.chapitres.length - 1) { assert.ok(c.questions.length, `${V.id}/${c.id} : pas de question`); assert.ok(c.duree >= 25 && c.duree <= 40, `${V.id}/${c.id} : ${c.duree} s`); }
+    // Seule l'ouverture peut être un récit : elle le dit (`recit`), et ne demande rien à l'élève.
+    if (k < V.chapitres.length - 1) { assert.ok(c.questions.length || (k === 0 && c.recit), `${V.id}/${c.id} : pas de question`); assert.ok(c.duree >= 25 && c.duree <= 40, `${V.id}/${c.id} : ${c.duree} s`); }
   }
 });
 test('phrases de vingt mots au plus, sans mot interdit ni tiret long', () => {

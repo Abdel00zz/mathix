@@ -25,7 +25,7 @@ export class MathixScene extends HTMLElement {
   toSVG(time?: number, width?: number): Promise<string>;
   toVideo(options?: { width?: number; onprogress?: (part: number) => void }): Promise<Video>;
 }
-export interface MountOptions { theme?: 'light' | 'dark'; autoplay?: boolean; lang?: 'en' | 'fr' | 'ar'; start?: number; controls?: boolean; transparent?: boolean; wasm?: EngineSource }
+export interface MountOptions { theme?: 'light' | 'dark'; autoplay?: boolean; lang?: 'en' | 'fr' | 'ar'; start?: number; controls?: boolean; transparent?: boolean; /** Pictures the scene shows with `ImageMobject("name.webp")`: name to address. */ images?: Record<string, string>; wasm?: EngineSource }
 export interface Player { lis(): void; pause(): void; va(time: number): void; readonly temps: number; readonly joue: boolean; ferme(): void }
 /** Mounts a player in `element`, without the tag. */
 export function mount(element: Element, code: string, options?: MountOptions): Promise<Player>;

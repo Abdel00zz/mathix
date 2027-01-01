@@ -34,6 +34,17 @@ export function dimensionsForme(forme, n, w, h, minW, minH) {
       const bw = Math.max(w + h / pente, minW, minH / (2 * pente)), demi = bw * pente;
       return [bw, 2 * demi, [[bw/2,0],[-bw/2,demi],[-bw/2,-demi]]];
     }
+    case 'signal': { /* un panneau : pointu vers « signal to », creusé du côté de « signal from » ; le texte reste au milieu du rectangle */
+      const a = (n.signalAngle ?? 90) / 2, bw = Math.max(w, minW), bh = Math.max(h, minH), lx = bh / 2 / tangente(a), ly = bw / 2 / tangente(a), x = bw / 2, y = bh / 2;
+      if (!(a > 0 && a < 90)) throw new ErreurTikz('signal pointer angle attend un angle entre 0° et 180°.');
+      const cotes = (s, d) => new Set(String(s ?? d).replace(/above/g, 'north').replace(/below/g, 'south').replace(/right/g, 'east').replace(/left/g, 'west').match(/north|south|east|west/g) || []), V = cotes(n.signalVers, 'east'), D = cotes(n.signalDe, 'nowhere');
+      const de = (c, l) => (D.has(c) && !V.has(c) ? l : 0), e = de('east', lx), o = de('west', lx), N = de('north', ly), S = de('south', ly), P = [];
+      P.push([x + e, y + N]); if (V.has('north')) P.push([0, y + ly]); else if (N) P.push([0, y]);
+      P.push([-x - o, y + N]); if (V.has('west')) P.push([-x - lx, 0]); else if (o) P.push([-x, 0]);
+      P.push([-x - o, -y - S]); if (V.has('south')) P.push([0, -y - ly]); else if (S) P.push([0, -y]);
+      P.push([x + e, -y - S]); if (V.has('east')) P.push([x + lx, 0]); else if (e) P.push([x, 0]);
+      return [2 * Math.max(...P.map(p => Math.abs(p[0]))), 2 * Math.max(...P.map(p => Math.abs(p[1]))), P];
+    }
     case 'trapezium': {
       let bh = Math.max(h, minH);
       const g = 1 / tangente(n.gauche ?? 60), d = 1 / tangente(n.droite ?? 60);

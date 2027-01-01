@@ -110,3 +110,21 @@ fn un_degrade_suit_son_objet() {
     assert!(debout[0].abs() < 0.01 && debout[1] < -100.0, "{debout:?}");
     assert!(couche[1].abs() < 0.01 && couche[0] < -100.0, "{couche:?}");
 }
+#[test]
+fn une_photo_confiee_se_montre_sous_son_nom() {
+    use manim_engine::objets::photos;
+    let s = "from manim import *\nclass S(Scene):\n    def construct(self):\n        a = ImageMobject('euler.webp')\n        a.height = 4\n        self.add(a)\n        self.wait()\n";
+    photos::oublie();
+    let e = Film::ouvre(s, Theme::Sombre).err().unwrap();
+    assert!(e.ligne == 4 && e.message.contains("euler.webp"), "{e}");
+    // Une taille qui ne va pas avec les pixels est refusée.
+    assert!(!photos::confie("euler.webp", 3, 4, vec![255; 4]));
+    assert!(photos::confie("euler.webp", 3, 4, [200, 100, 50, 255].repeat(12)));
+    let mut f = Film::ouvre(s, Theme::Sombre).unwrap();
+    let l = f.pose(0.5, 1422.0).unwrap();
+    // Une seule image de trois points sur quatre, haute de quatre unités, large de trois : jamais découpée en carrés.
+    assert_eq!((l.flux[0], l.flux[2], l.flux[3], l.pixels.len()), (-4.0, 3.0, 4.0, 48));
+    let (x0, x1) = (l.flux[TETE], l.flux[TETE + 3]);
+    assert!((x1 - x0 - 300.0).abs() < 1.0, "{x0} {x1}");
+    photos::oublie();
+}

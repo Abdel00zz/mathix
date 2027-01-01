@@ -1,25 +1,28 @@
-/* Les cinq façons de répondre : choisir, toucher toutes les bonnes, écrire, compléter un calcul, tirer un point dans l'image.
+/* Les façons de répondre : choisir, toucher toutes les bonnes, écrire, compléter un calcul, tirer un point dans l'image.
    Pas de bouton « Vérifier » : chaque geste reçoit sa réponse aussitôt.
    Chaque jeu reçoit { q, V, dis, son, juste, faux, note, onde } et rend { montre, fige }. */
 import { juge } from '../../engines/tikz/src/exact.js';
-import { cree, bouton, calme, dessin } from './outils.mjs';
+import { cree, bouton, calme } from './outils.mjs';
+import { constellation } from './signes.mjs';
 
 const secoue = e => { if (!calme()) e.animate([{ transform: 'none' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-2px)' }, { transform: 'none' }], { duration: 320 }); };
 const rate = (b, faux, avis) => { b.classList.add('non'); secoue(b); faux(avis); };
 
 /* ---------- choisir ---------- */
-function option(hote, dis, texte, i, repond) {
+/** Une carte de réponse. Sa lettre est une constellation dans un hublot ; une petite planète y tient la place i parmi n, comme une racine de l'unité. */
+function option(hote, dis, texte, i, n, repond) {
   const b = bouton('mot option', hote, '', () => repond(b));
-  const badge = cree('span', 'lettre', b);
-  cree('span', '', badge, String.fromCharCode(65 + i)).setAttribute('aria-hidden', 'true');
-  cree('span', 'juste', badge, dessin('<path d="m5 12 5 5L20 7"/>') + '<span class="sr">Correct. </span>');
-  cree('span', 'fausse', badge, dessin('<path d="m6 6 12 12M6 18 18 6"/>') + '<span class="sr">Incorrect. </span>');
+  b.style.setProperty('--i', i); b.style.setProperty('--n', n);
+  const hublot = cree('span', 'lettre', b);
+  cree('span', 'la', hublot, constellation(String.fromCharCode(65 + i))).setAttribute('aria-hidden', 'true');
+  cree('span', 'juste', hublot, constellation('juste') + '<span class="sr">Correct. </span>');
+  cree('span', 'fausse', hublot, constellation('faux') + '<span class="sr">Incorrect. </span>');
   dis(cree('span', 'proposition', b), texte);
   return b;
 }
 
 function choix({ q, dis, juste, faux }, hote) {
-  const B = q.options.map((o, i) => option(hote, dis, o.x, i, b => {
+  const B = q.options.map((o, i) => option(hote, dis, o.x, i, q.options.length, b => {
     if (o.ok) { b.classList.add('bon'); juste(); }
     else { b.disabled = true; rate(b, faux, o.avis); }
   }));
@@ -31,7 +34,7 @@ function toucher({ q, dis, son, juste, faux, note }, hote) {
   let reste = q.options.filter(o => o.ok).length;
   const allume = b => { b.classList.add('bon'); b.disabled = true; b.setAttribute('aria-pressed', 'true'); };
   const B = q.options.map((o, i) => {
-    const b = option(hote, dis, o.x, i, bouton => {
+    const b = option(hote, dis, o.x, i, q.options.length, bouton => {
       if (!o.ok) { bouton.disabled = true; rate(bouton, faux, o.avis); return; }
       allume(bouton);
       if (--reste) { son.joue(`cloche ${6 + i % 3}`); note(o.avis ?? (reste > 1 ? `Encore ${reste}.` : 'Encore une.')); }
@@ -45,7 +48,7 @@ function toucher({ q, dis, son, juste, faux, note }, hote) {
 
 /* ---------- écrire ---------- */
 function ecrire({ q, dis, juste, faux, note }, hote) {
-  const L = cree('div', 'ligne', hote); dis(cree('span', 'avant', L), q.avant);
+  const L = cree('div', q.avant.length <= 16 ? 'ligne courte' : 'ligne', hote); dis(cree('span', 'avant', L), q.avant);
   const c = cree('input', 'saisie', L); Object.assign(c, { type: 'text', autocomplete: 'off', spellcheck: false, maxLength: 16, enterKeyHint: 'done' }); c.setAttribute('autocapitalize', 'off'); c.setAttribute('aria-label', 'Votre réponse'); c.style.width = `${Math.max(2.4, 1.3 + 0.62 * q.attend.length)}em`;
   const va = bouton('va action', L, 'Valider', () => verifie()); va.disabled = true;
   // Un signe moins ou un i se cherchent sur un clavier de téléphone : ils sont là, sous le pouce.
@@ -66,7 +69,7 @@ function ecrire({ q, dis, juste, faux, note }, hote) {
 /* ---------- compléter un calcul : les trous se remplissent l'un après l'autre ; « & » aligne les signes égal ---------- */
 function completer({ q, dis, son, juste, faux }, hote) {
   const S = cree('div', 'calcul', hote), trous = [];
-  for (const l of q.lignes) for (const c of l.split(' & ')) { const d = cree('p', '', S); for (const m of c.trim().split(/(\[\[\d+\]\])/)) { const n = /^\[\[(\d+)\]\]$/.exec(m); if (n) trous[+n[1]] = cree('span', 'trou', d); else if (m) dis(cree('span', '', d), m); } }
+  for (const l of q.lignes) for (const c of l.split(/\s*(?<!\\)&\s*/)) { const d = cree('p', '', S); for (const m of c.trim().split(/(\[\[\d+\]\])/)) { const n = /^\[\[(\d+)\]\]$/.exec(m); if (n) trous[+n[1]] = cree('span', 'trou', d); else if (m) dis(cree('span', '', d), m); } }
   const R = cree('div', 'mots', hote); R.dataset.n = q.tuiles.length; let ici = 0;
   const pose = (t, b) => { dis(trous[t], q.juste[t]); trous[t].classList.add('bon'); b?.classList.add('pris'); if (b) b.disabled = true; }, montreIci = () => trous.forEach((t, i) => t.classList.toggle('ici', i === ici));
   const B = q.tuiles.map(x => { const b = bouton('mot', R, '', () => { if (x !== q.juste[ici]) { rate(b, faux, q.avis[ici]); setTimeout(() => b.classList.remove('non'), 900); return; } pose(ici, b); ici++; montreIci(); if (ici === trous.length) juste(); else son.joue(`cloche ${5 + ici}`); }); dis(b, x); return b; });

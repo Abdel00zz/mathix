@@ -425,7 +425,8 @@ tel quel. Une figure de chapitre est un fichier
 
 - `$(A)!.5!(B)$` est le milieu de `[AB]` ; `$(A)!(C)!(B)$` est le projeté de `C` sur `(AB)` ;
 - `(60:2)` est un point en coordonnées polaires ;
-- `node[above] {$f$}` écrit une formule au-dessus d'un point ou d'un trait.
+- `node[above] {$f$}` écrit une formule au-dessus d'un point ou d'un trait ;
+- toute autre écriture se retrouve dans [TIKZ.md](TIKZ.md), avec son effet.
 
 ## 7. Rendre une figure vivante
 
@@ -1488,8 +1489,8 @@ node scripts/rasm.mjs figure.rasm --verifie
 npm test
 ```
 
-La liste complète des commandes du moteur est dans
-[engines/tikz/README.md](../../engines/tikz/README.md).
+La liste complète des commandes, des options et des lignes `%!` est dans [TIKZ.md](TIKZ.md). Le fonctionnement du moteur est
+décrit dans [engines/tikz/README.md](../../engines/tikz/README.md).
 
 ## 16. Travailler avec un modèle d'IA
 

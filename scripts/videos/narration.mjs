@@ -1,5 +1,6 @@
 // Un seul enregistrement décodé à la fois. Chaque phrase et chaque question
 // ont leur propre intervalle dans la piste du chapitre, en secondes.
+// Une phrase sans prise a null pour intervalle : elle se lit, sans voix.
 export function ouvreNarration(son, surChange) {
   let cache, actif, reprise, fin, disponible = !!(globalThis.AudioContext || globalThis.webkitAudioContext);
   function charge(piste, contexte) {
@@ -46,7 +47,7 @@ export function ouvreNarration(son, surChange) {
       const lu = reprise?.piste === piste && reprise.numero === numero ? reprise.lu : 0;
       voix.tais();
       const c = son.contexte;
-      if (!disponible || !c) return;
+      if (!disponible || !c || !piste.reperes[numero]) return;
       const [debut, duree] = piste.reperes[numero];
       if (lu >= duree) { reprise = { piste, numero, lu: duree }; return; }
       const lecture = actif = { piste, numero, lu };

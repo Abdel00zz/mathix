@@ -48,7 +48,7 @@ export function repere(it, c, e, env) {
   if (!(x1 > x0) || !(y1 > y0)) throw new ErreurTikz('Bornes du repère incorrectes.');
   publie('xmin', 0, x0); publie('xmax', 0, x1); publie('ymin', 1, y0); publie('ymax', 1, y1);
   /* dimensions */
-  const seul = 'scale only axis' in O, ech = v('scale') || 1, dim = (k, d) => (O[k] ? it.lon(O[k], env) - (seul ? 0 : 45 * PT) : (d - 45) * PT) * ech;
+  const seul = 'scale only axis' in O, ech = v('scale') || 1, dim = (k, d) => ((O[k] ? it.lon(O[k], env) : d * PT) - (seul ? 0 : 45 * PT)) * ech;
   let W = Math.max(0.5, dim('width', 240)), H = Math.max(0.5, dim('height', 207)), sx = O.x ? it.lon(O.x, env) : W / (x1 - x0), sy = O.y ? it.lon(O.y, env) : H / (y1 - y0);
   if ('axis equal image' in O || c.polaire) { sx = sy = Math.min(sx, sy); } else if ('axis equal' in O) { const s = Math.min(sx, sy); if (sx > s) { const m = (x0 + x1) / 2, h = W / s / 2; x0 = m - h; x1 = m + h; } else { const m = (y0 + y1) / 2, h = H / s / 2; y0 = m - h; y1 = m + h; } sx = sy = s; }
   W = (x1 - x0) * sx; H = (y1 - y0) * sy;
@@ -166,7 +166,8 @@ export function courbe(it, c, e, env) {
 function erreurs(it, P, f, T, dec) {
   const n = f.n, S = [], h = 3 * it.px / it.k, v = (k, p, i) => { if (n[`${k} dir`] === undefined || n[`${k} dir`] === 'none') return 0; const x = n[`${k} fixed`], r = n[`${k} fixed relative`]; return x !== undefined ? it.num(x, it.envC) : r !== undefined ? Math.abs(p[i]) * it.num(r, it.envC) : p.err ? p.err[i] || 0 : 0; };
   for (const p of P) for (const [k, i] of [['x', 0], ['y', 1]]) { const d = v(k, p, i); if (!d) continue; const s = n[`${k} dir`], q = [...p], r = [...p]; if (s !== 'plus') q[i] -= d; if (s !== 'minus') r[i] += d; const A = T(q), B = T(r), z = i ? [h, 0] : [0, h]; A[0] += dec; B[0] += dec; S.push({ p0: A, g: [{ p: B }] }, ...[A, B].map(c => ({ p0: [c[0] - z[0], c[1] - z[1]], g: [{ p: [c[0] + z[0], c[1] + z[1]] }] }))); }
-  if (S.length) it.trace(S, { ...f, n: {}, s: { ...f.s, trait: f.s.trait && f.s.trait !== 'none' ? f.s.trait : f.s.col, fond: null, fl: null } }, 'draw');
+  const g = { ...f, n: {}, s: { ...f.s, trait: f.s.trait && f.s.trait !== 'none' ? f.s.trait : f.s.col, fond: null, fl: null } }, st = n['error bar style'];
+  if (S.length) it.trace(S, st && st !== true ? it.applique(st, g, it.envC) : g, 'draw');
 }
 function entre(it, O, f, env, ax, T) {
   const o = Object.fromEntries(O), m = /^([\s\S]+?)\s+and\s+([\s\S]+)$/.exec(o.of || '');
@@ -207,12 +208,15 @@ function dessineAxes(it, ax, env) {
     for (let i = Math.ceil(a / d - 1e-6); i * d <= b + d * 1e-6 && R.length < 200; i++) R.push(+(i * d).toPrecision(12)); return R;
   };
   const tx = grad('x', x0, x1, W).filter(x => x >= x0 - 1e-9 && x <= x1 + 1e-9), ty = grad('y', y0, y1, H).filter(y => y >= y0 - 1e-9 && y <= y1 + 1e-9);
+  /* entre deux graduations : n petites, pour les deux axes ou pour un seul */
+  const entreDeux = (k, T, a, b) => { const n = +(O[`minor ${k} tick num`] ?? O['minor tick num']) || 0, d = T.length > 1 ? T[1] - T[0] : 0, R = []; if (!n || !d || ax.lg[k === 'x' ? 0 : 1]) return R; for (let i = -n; T[0] + (i * d) / (n + 1) <= b + 1e-9 && R.length < 1000; i++) { const z = T[0] + (i * d) / (n + 1); if (i % (n + 1) && z >= a - 1e-9) R.push(z); } return R; };
+  const px_ = entreDeux('x', tx, x0, x1), py_ = entreDeux('y', ty, y0, y1);
   const gm = O.grid || (O.xmajorgrids ? 'x' : '') + (O.ymajorgrids ? 'y' : '');
   if (gm && gm !== 'none') {
-    const mn = O['minor tick num'] ? +O['minor tick num'] : 0, gs = O['grid style'] && O['grid style'] !== true ? O['grid style'] : 'gray!36', L = [], l = [];
+    const gs = O['grid style'] && O['grid style'] !== true ? O['grid style'] : 'gray!36', L = [], l = [];
     const fins = (a, b) => { const R = []; for (let i = Math.floor(a); i <= b; i++) for (let m = 2; m < 10; m++) { const z = i + Math.log10(m); if (z > a && z < b) R.push(z); } return R; };
     if ((gm === 'both' || gm === 'minor') && (ax.lg[0] || ax.lg[1])) { if (ax.lg[0]) fins(x0, x1).forEach(z => l.push(G([X(z), 0], [X(z), H]))); if (ax.lg[1]) fins(y0, y1).forEach(z => l.push(G([0, Y(z)], [W, Y(z)]))); it.trace(l, etat('gray!18,very thin'), 'draw'); }
-    if ((gm === 'both' || gm === 'minor') && mn) { const f = (T, a, b, g) => { const d = T.length > 1 ? T[1] - T[0] : 0; if (d) for (let z = T[0] - d; z <= b + 1e-9; z += d / (mn + 1)) if (z >= a - 1e-9 && z <= b + 1e-9) l.push(g(z)); }; f(tx, x0, x1, z => G([X(z), 0], [X(z), H])); f(ty, y0, y1, z => G([0, Y(z)], [W, Y(z)])); it.trace(l, etat('gray!18,very thin'), 'draw'); }
+    if ((gm === 'both' || gm === 'minor') && (px_.length || py_.length)) { px_.forEach(z => l.push(G([X(z), 0], [X(z), H]))); py_.forEach(z => l.push(G([0, Y(z)], [W, Y(z)]))); it.trace(l, etat('gray!18,very thin'), 'draw'); }
     if (gm !== 'minor') { if (gm !== 'y') tx.forEach(x => L.push(G([X(x), 0], [X(x), H]))); if (gm !== 'x') ty.forEach(y => L.push(G([0, Y(y)], [W, Y(y)]))); it.trace(L, etat('very thin,' + gs), 'draw'); }
   }
   it.etend(...it.P(ap(base.m, [0, H])), ...it.P(ap(base.m, [W, 0])));
@@ -233,6 +237,9 @@ function dessineAxes(it, ax, env) {
     const loin = (z, L) => z > L - 0.12;
     tx.forEach((x, i) => { if (croix && !ax.lg[0] && Math.abs(x) < 1e-9 && x0 < 0) return; if (mx !== 'box' && loin(X(x), W)) return; if (!muetG('x') && !ax.sym) M.push(G([X(x), py - (milieu(mx) || dehors('x') ? d : 0)], [X(x), py + (dehors('x') === 1 ? 0 : d)])); Ng(`x:${x}`, [X(x), py], (mx === 'top' ? 'above' : 'below') + `=${dehors('x') ? 2.5 : 1}pt,inner sep=2.5pt,font=\\small` + chiffres('x'), lab('x', x, i)); });
     ty.forEach((y, i) => { if (croix && !ax.lg[1] && Math.abs(y) < 1e-9 && y0 < 0) return; if (my !== 'box' && loin(Y(y), H)) return; if (!muetG('y')) M.push(G([px - (milieu(my) || dehors('y') ? d : 0), Y(y)], [px + (dehors('y') === 1 ? 0 : d), Y(y)])); Ng(`y:${y}`, [px, Y(y)], (my === 'right' ? 'right' : 'left') + `=${dehors('y') ? 2.5 : 1}pt,inner sep=2.5pt,font=\\small` + chiffres('y'), lab('y', y, i)); });
+    const bref = d * 0.62; /* les petites graduations, sans nombre */
+    if (!muetG('x')) px_.forEach(x => { if (mx === 'box' || !loin(X(x), W)) M.push(G([X(x), py - (milieu(mx) || dehors('x') ? bref : 0)], [X(x), py + (dehors('x') === 1 ? 0 : bref)])); });
+    if (!muetG('y')) py_.forEach(y => { if (my === 'box' || !loin(Y(y), H)) M.push(G([px - (milieu(my) || dehors('y') ? bref : 0), Y(y)], [px + (dehors('y') === 1 ? 0 : bref), Y(y)])); });
     /* extra x ticks, extra y ticks : une valeur remarquable, avec sa ligne au besoin */
     for (const k of ['x', 'y']) { const s = O[`extra ${k} ticks`]; if (!s || s === true) continue; const T = it.deplie(liste(it.subst(s, env)).l, env).map(z => (typeof z === 'number' ? z : compile(z)(env))), L = O[`extra ${k} tick labels`], N1 = L && L !== true ? coupe(L, ',').map(nu) : null, st = O[`extra ${k} tick style`], lig = st && st !== true && /grid/.test(st); T.forEach((t, i) => { const z = ax.lg[k === 'x' ? 0 : 1] ? Math.log10(t) : t, x = k === 'x', a = x ? X(z) : px, b = x ? py : Y(z), tx = N1 ? it.texte(N1[i] ?? '', env) : `$${it.nombre(t, 4)}$`; if (x ? z < x0 || z > x1 : z < y0 || z > y1) return; if (lig) it.trace([x ? G([a, 0], [a, H]) : G([0, b], [W, b])], etat('gray!70,densely dashed'), 'draw'); M.push(x ? G([a, b - d], [a, b + d]) : G([a - d, b], [a + d, b])); N([a, b], (x ? 'below' : 'left') + '=1pt,inner sep=2.5pt,font=\\small', tx); }); }
     if (M.length) it.trace(M, etat('line width=.4pt'), 'draw');

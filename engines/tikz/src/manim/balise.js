@@ -129,10 +129,10 @@ export class MathixScene extends Base {
 }
 if (globalThis.customElements && !customElements.get('mathix-scene')) customElements.define('mathix-scene', MathixScene);
 
-/** La même scène sans balise : `mount(element, code, options)`. */
-export async function mount(el, code, { theme = 'light', autoplay = false, lang = 'en', start = 0, controls = true, transparent = false, wasm = MathixScene.wasm } = {}) {
+/** La même scène sans balise : `mount(element, code, options)`. `images` : { nom: adresse } des photos que montre ImageMobject. */
+export async function mount(el, code, { theme = 'light', autoplay = false, lang = 'en', start = 0, controls = true, transparent = false, images, wasm = MathixScene.wasm } = {}) {
   await chargerManim(wasm);
-  return monterManim(el, code, { sombre: theme === 'dark', auto: autoplay, langue: lang, depart: start, commandes: controls, nu: transparent });
+  return monterManim(el, code, { sombre: theme === 'dark', auto: autoplay, langue: lang, depart: start, commandes: controls, nu: transparent, photos: images });
 }
 /** Une image en SVG, dans un navigateur ou dans Node : aucun écran n'est nécessaire. */
 export async function renderSVG(code, { time = Infinity, width = 1280, theme = 'light', wasm = MathixScene.wasm } = {}) {

@@ -101,9 +101,9 @@ class Lecteur {
 }
 
 const TRACES = new Set(['draw', 'fill', 'filldraw', 'path', 'clip', 'shade', 'shadedraw', 'pattern', 'useasboundingbox']);
-const IGNOREES = new Set(['centering', 'message', 'typeout', 'clearpage', 'newpage', 'usetikzlibrary', 'usepgfplotslibrary', 'pgfplotsset', 'small', 'footnotesize', 'normalsize', 'large', 'noindent', 'protect', 'relax', 'leavevmode', 'pgfresetboundingbox', 'hfill', 'quad', 'qquad', 'usepackage', 'documentclass', 'caption', 'label', 'par', 'pgfdeclarelayer', 'pgfsetlayers', 'bigskip', 'medskip', 'smallskip', 'vspace', 'hspace', 'indent', 'usetkzobj', 'usetkztool', 'pagestyle', 'thispagestyle', 'maketitle', 'usepgflibrary', 'usepgfmodule', 'usegdlibrary', 'makeatletter', 'makeatother', 'contourlength', 'contournumber', 'normalfont', 'bfseries', 'mdseries', 'itshape', 'upshape', 'sffamily', 'rmfamily', 'ttfamily', 'tiny', 'scriptsize', 'Large', 'LARGE', 'huge', 'Huge', 'selectfont', 'sisetup', 'hypersetup', 'geometry', 'setmainfont', 'setsansfont', 'raggedright', 'boldmath', 'nopagecolor', 'pagecolor', 'pgfkeyssetvalue', 'breakforeach', 'pgftransformreset', 'ignorespaces', 'unskip', 'null', 'strut', 'newline', 'linebreak', 'break', 'begingroup', 'endgroup', 'bgroup', 'egroup', 'pgfinterruptpicture', 'endpgfinterruptpicture', 'color', 'setstretch', 'phantom', 'input', 'includegraphics', 'graphicspath', 'tdplotresetpolarplotrange', 'pgfmathsetseedglobal', 'pgfplots@draw@axis']);
+export const IGNOREES = new Set(['centering', 'message', 'typeout', 'clearpage', 'newpage', 'usetikzlibrary', 'usepgfplotslibrary', 'pgfplotsset', 'small', 'footnotesize', 'normalsize', 'large', 'noindent', 'protect', 'relax', 'leavevmode', 'pgfresetboundingbox', 'hfill', 'quad', 'qquad', 'usepackage', 'documentclass', 'caption', 'label', 'par', 'pgfdeclarelayer', 'pgfsetlayers', 'bigskip', 'medskip', 'smallskip', 'vspace', 'hspace', 'indent', 'usetkzobj', 'usetkztool', 'pagestyle', 'thispagestyle', 'maketitle', 'usepgflibrary', 'usepgfmodule', 'usegdlibrary', 'makeatletter', 'makeatother', 'contourlength', 'contournumber', 'normalfont', 'bfseries', 'mdseries', 'itshape', 'upshape', 'sffamily', 'rmfamily', 'ttfamily', 'tiny', 'scriptsize', 'Large', 'LARGE', 'huge', 'Huge', 'selectfont', 'sisetup', 'hypersetup', 'geometry', 'setmainfont', 'setsansfont', 'raggedright', 'boldmath', 'nopagecolor', 'pagecolor', 'pgfkeyssetvalue', 'breakforeach', 'pgftransformreset', 'ignorespaces', 'unskip', 'null', 'strut', 'newline', 'linebreak', 'break', 'begingroup', 'endgroup', 'bgroup', 'egroup', 'pgfinterruptpicture', 'endpgfinterruptpicture', 'color', 'setstretch', 'phantom', 'input', 'includegraphics', 'graphicspath', 'tdplotresetpolarplotrange', 'pgfmathsetseedglobal', 'pgfplots@draw@axis']);
 /* une dimension suit la commande, sans accolades */
-const ESPACES = new Set(['hskip', 'vskip', 'kern', 'hsize', 'vsize', 'baselineskip', 'parindent', 'parskip', 'advance', 'fboxsep', 'fboxrule', 'tabcolsep', 'arraystretch']);
+export const ESPACES = new Set(['hskip', 'vskip', 'kern', 'hsize', 'vsize', 'baselineskip', 'parindent', 'parskip', 'advance', 'multiply', 'divide', 'fboxsep', 'fboxrule', 'tabcolsep', 'arraystretch']);
 /* ce que ces environnements contiennent ne se dessine pas */
 const MUETS = new Set(['comment', 'lstlisting', 'verbatim', 'abstract', 'filecontents', 'filecontents*']);
 /* enveloppes d'un document LaTeX : on lit ce qu'elles contiennent */
@@ -115,6 +115,8 @@ export const sansCommentaires = src => src.replace(/(^|[^\\])%[^\n]*/g, '$1');
 const compteurs = s => {
   if (s.includes('\\pgfkeysvalueof')) s = s.replace(/\\pgfkeysvalueof\s*\{([^{}]*)\}/g, (_, k) => `\\${nomCle(k)} `);
   if (/\\(?:value|arabic)\s*\{/.test(s)) s = s.replace(/(?:\\the)?\\(?:value|arabic)\s*\{\s*([A-Za-z]+)\s*\}/g, '\\the$1 ');
+  /* \the\a, \number\a : la valeur d'un compteur de TeX */
+  for (const [, n] of s.matchAll(/\\newcount\s*\\([A-Za-z@]+)/g)) s = s.replace(new RegExp(`\\\\(?:the|number)\\s*\\\\${n}(?![A-Za-z@])`, 'g'), `\\${n}`);
   /* left delimiter=( : une parenthèse seule n'ouvre pas de groupe */
   return /delimiter\s*=/.test(s) ? s.replace(/(delimiter\s*=\s*)\{?([()[\]])\}?/g, (_, a, b) => a + { '(': '\\lparen', ')': '\\rparen', '[': '\\lbrack', ']': '\\rbrack' }[b]) : s;
 };
@@ -124,7 +126,7 @@ let preambule = false, planche = false;
 let table = nouvelleTable();
 const apprend = (n, m, v) => { table.L.set(n, { ...m, v, ouvert: ouverte(v, table) }); for (const [, k, q, w] of v.matchAll(/\\def\s*\\([A-Za-z@]+)((?:[^{}#]*##\d)*[^{}#]*)\{([^{}]*)/g)) if (!table.L.has(k)) table.L.set(k, { ...motif(q.replace(/##/g, '#')), v: w, ouvert: ouverte(w, table) }); };
 
-const DEFINITIONS = /^(?:[egx]?def|global|let|(?:re|provide)?newcommand|renewcommand|providecommand|(?:New|Renew|Provide|Declare)DocumentCommand|DeclareRobustCommand|newif|(?:new|set|provide)boolean|(?:new|provide)(?:toggle|bool)|readlist|DeclareMathOperator|(?:pgfmath|tkz|tikz).+|definecolor|colorlet|pgfkeys|pgfkeyssetvalue|pgfplotsset|tdplotsetmaincoords|(?:new|set|addto|step|refstep)counter|(?:new|set|addto)length|newdimen|foreach|if.+)$/;
+const DEFINITIONS = /^(?:[egx]?def|global|let|(?:re|provide)?newcommand|renewcommand|providecommand|(?:New|Renew|Provide|Declare)DocumentCommand|DeclareRobustCommand|newif|(?:new|set|provide)boolean|(?:new|provide)(?:toggle|bool)|readlist|DeclareMathOperator|(?:pgfmath|tkz|tikz).+|definecolor|colorlet|pgfkeys|pgfkeyssetvalue|pgfplotsset|tdplotsetmaincoords|(?:new|set|addto|step|refstep)counter|(?:new|set|addto)length|newdimen|newcount|foreach|if.+)$/;
 /** \tikzmath : affectations, fonctions, « if … then {…} else {…}; », « for \x in {…} {…}; ». */
 /* Un calcul finit au point-virgule, même quand l'auteur a oublié de fermer une parenthèse. */
 function jusquePoint(s) { let p = 0; for (let i = 0; i < s.length; i++) { const c = s[i]; if (c === '\\') i++; else if (c === '{') p++; else if (c === '}') p--; else if (c === ';' && p <= 0) return s.slice(0, i); } return s; }
@@ -251,7 +253,19 @@ function lisBloc(L, fermeture, P) {
 }
 const instruction = L => { L.blancs(); const d = L.extrait(); return lisInstruction(L, L.commande(), d); };
 
+/** Registres de TeX : \newcount\a et \newdimen\l, puis \a=3, \l=2cm, \advance\a by 1, \multiply et \divide. */
+function registre(L, c) {
+  if (c === 'newcount') { L.blancs(); const n = L.commande(); table.registres.set(n, 'nombre'); return { c: 'calcul', n, v: '0', entier: true }; }
+  const op = { advance: '+', multiply: '*', divide: '/' }[c], s = L.s.slice(L.i), m = op ? /^\s*\\([A-Za-z@]+)\s*(?:by(?![A-Za-z]))?/.exec(s) : /^\s*=/.exec(s), n = op ? m?.[1] : c;
+  if (!m || !table.registres.has(n)) return null;
+  const q = /^\s*([-+]?)\s*(?:([\d.]*)(\\[A-Za-z@]+)|([\d.]+)\s*(pt|cm|mm|ex|em|in|bp|sp|pc)?(?![A-Za-z]))\s?/.exec(s.slice(m[0].length));
+  if (!q) throw new ErreurTikz(`\\${n} attend un nombre ou une longueur.`);
+  L.i += m[0].length + q[0].length;
+  const x = q[1] + (q[3] ? (q[2] ? `${q[2]}*` : '') + q[3] : q[4] + (q[5] || '')), v = op ? `(\\${n}${op}(${x}))` : `(${x})`;
+  return table.registres.get(n) === 'nombre' ? { c: 'calcul', n, v, entier: true } : { c: 'def', n, v };
+}
 function lisInstruction(L, c, debut) {
+  const reg = registre(L, c); if (reg) return reg;
   if (ESPACES.has(c)) { const m = /^\s*(?:\\[A-Za-z@]+\s*(?:by\b)?)?\s*=?\s*[-+]?\s*(?:[\d.]+|\\[A-Za-z@]+)?\s*(?:pt|cm|mm|ex|em|in|bp|sp)?/.exec(L.s.slice(L.i)); L.i += m[0].length; return null; }
   if (c === 'ctikzset') return { c: 'circuit', v: L.argument() };
   if (c === 'DeclareMathOperator') { if (L.blancs().c === '*') L.i++; const n = L.argument().trim().slice(1), v = `\\operatorname{${L.argument()}}`; apprend(n, simple(0), v); return { c: 'def', n, v }; }
@@ -282,7 +296,7 @@ function lisInstruction(L, c, debut) {
     return { c: 'calcul', n, v: L.argument(), entier: c[7] === 't' };
   }
   if (c === 'pgfmathsetlength' || c === 'setlength' || c === 'addtolength' || c === 'newlength' || c === 'newdimen') {
-    L.blancs(); const n = L.c === '{' ? L.groupe().trim().slice(1) : L.commande(); if (c[0] === 'n') return { c: 'def', n, v: '0pt' };
+    L.blancs(); const n = L.c === '{' ? L.groupe().trim().slice(1) : L.commande(); if (c[0] === 'n') { table.registres.set(n, 'longueur'); return { c: 'def', n, v: '0pt' }; }
     const v = L.argument(); return { c: 'def', n, v: c[0] === 'a' ? `(\\${n}+(${v}))` : `(${v})` };
   }
   if (c === 'newcounter' || c === 'setcounter' || c === 'addtocounter' || c === 'stepcounter' || c === 'refstepcounter') {
@@ -312,7 +326,7 @@ function lisInstruction(L, c, debut) {
   if (c === 'pgfmathsetseed') return { c: 'graine', v: L.argument() };
   if (c === 'definecolor') return { c: 'couleur', n: L.argument().trim(), m: L.argument().trim(), v: L.argument() };
   if (c === 'colorlet') { const n = L.argument().trim(); L.option(); return { c: 'alias', n, v: L.argument().trim() }; }
-  if (/^pgfdeclare(?:vertical|horizontal|radial)shading$/.test(c)) { const n = L.argument().trim(); L.option(); return { c: 'nuancier', n, genre: c[10], t: L.argument(), ...(c[10] === 'r' ? (L.argument(), {}) : {}), v: L.argument() }; }
+  if (/^pgfdeclare(?:vertical|horizontal|radial)shading$/.test(c)) { const n = L.argument().trim(); L.option(); return { c: 'nuancier', n, genre: c[10], t: L.argument(), v: L.argument() }; }
   if (c === 'pgfdeclarelindenmayersystem') return { c: 'systeme', n: L.argument().trim(), v: L.argument() };
   if (c === 'pgfkeyssetvalue') { const k = L.argument(); return { c: 'styles', v: `${k}/.initial={${L.argument()}}` }; }
   if (c === 'pgfkeys') {

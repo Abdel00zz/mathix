@@ -6,16 +6,31 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { assemble, texte, RACINE } from './pages/assemble.mjs';
-import { chargerManim, ouvrirManim } from '../engines/tikz/src/manim/moteur.js';
+import { chargerManim, ouvrirManim, photosDe } from '../engines/tikz/src/manim/moteur.js';
 import { genre, GENRES, ligne } from '../engines/tikz/src/manim/phrase.js';
 
 const FICHIER = /\.(mp3|m4a|ogg|wav)$/i, GENRE = { mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', wav: 'audio/wav' };
+/** La taille d'une photo WebP, lue dans son en-tête : { l, h }. */
+function tailleWebp(b, nom) {
+  const genre = b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 12, 16);
+  if (genre === 'VP8X') return { l: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+  if (genre === 'VP8L') { const n = b.readUInt32LE(21); return { l: 1 + (n & 0x3fff), h: 1 + (n >> 14 & 0x3fff) }; }
+  if (genre === 'VP8 ') return { l: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+  throw Error(`${nom} n'est pas une photo WebP.`);
+}
+/** Les photos que nomme une scène, lues dans le dossier de sa leçon : leur contenu pour une page, leur taille pour mesurer la scène sans écran. */
+export function photosDuDossier(dossier, scene) {
+  const photos = {}, mesures = {};
+  for (const n of photosDe(scene)) { const b = fs.readFileSync(path.join(RACINE, dossier, n)); mesures[n] = tailleWebp(b, `${dossier}/${n}`); photos[n] = `data:image/webp;base64,${b.toString('base64')}`; }
+  return { photos, mesures };
+}
 /** Le rectangle qu'occupe le dessin d'une image, en unités de la scène : [gauche, droite, bas, haut]. */
 function boite(suite, l, [L, H]) {
   let a = [Infinity, Infinity], b = [-Infinity, -Infinity]; const N = { 1: 1, 2: 1, 3: 3, 4: 0 }, u = l / L, vu = (x, y) => { a = [Math.min(a[0], x), Math.min(a[1], y)]; b = [Math.max(b[0], x), Math.max(b[1], y)]; };
   for (let i = 0; i < suite.length;) {
     const fin = i + 11 + suite[i + 10]; let j = i + 11;
     if (suite[i] === -3) for (let q = 0; q < 4; q++) vu(suite[j + 4 * q], suite[j + 4 * q + 1]);
+    else if (suite[i] === -4) { if (suite[i + 1] > 0.02) for (let q = 0; q < 4; q++) vu(suite[j + 3 * q], suite[j + 3 * q + 1]); }
     else if (suite[i] >= 0) while (j < fin) { const c = suite[j++]; if (c === 5) { j += 14; continue; } if (c === 6) { j += 2; continue; } if (c === 7 || c === 8) { j += 1 + (c === 7 ? 6 : 4) * suite[j]; continue; } for (let q = 0; q < N[c]; q++, j += 2) vu(suite[j], suite[j + 1]); }
     i = fin;
   }
@@ -27,10 +42,12 @@ function boite(suite, l, [L, H]) {
 export async function lisVideo(id) {
   const D = `public/lecons/${id}`, L = JSON.parse(texte(`${D}/video.json`)), commun = L.commun ? texte(`${D}/${L.commun}`) : '';
   await chargerManim(fs.readFileSync(path.join(RACINE, 'engines/manim_engine.wasm')));
+  const photos = {}, mesures = {}; // ce que la page affichera, et la place que chaque photo prend ici
+  const regarde = scene => { const p = photosDuDossier(D, scene); Object.assign(photos, p.photos); Object.assign(mesures, p.mesures); };
   const chapitres = await Promise.all(L.chapitres.map(async c => {
-    const scene = `${commun}\n${texte(`${D}/${c.scene}`)}`;
+    const scene = `${commun}\n${texte(`${D}/${c.scene}`)}`; regarde(scene);
     const lit = async forme => {
-      const film = await ouvrirManim(Object.entries(forme).reduce((s, [n, v]) => s.replace(new RegExp(`^${n} = .+$`, 'm'), `${n} = ${v}`), scene), { sombre: true }).catch(e => { throw new Error(`${id}/${c.scene} ${JSON.stringify(forme)}, ligne ${e.ligne - commun.split('\n').length} : ${e.message}`); });
+      const film = await ouvrirManim(Object.entries(forme).reduce((s, [n, v]) => s.replace(new RegExp(`^${n} = .+$`, 'm'), `${n} = ${v}`), scene), { sombre: true, photos: mesures }).catch(e => { throw new Error(`${id}/${c.scene} ${JSON.stringify(forme)}, ligne ${e.ligne - commun.split('\n').length} : ${e.message}`); });
       const { duree, etapes, sons, avis, reglages, cadre } = film;
       // Ce que l'image occupe, demi-seconde par demi-seconde : la caméra de la page s'y règle.
       const boites = forme.HAUT || forme.LARGE ? [] : Array.from({ length: Math.ceil(2 * duree) + 1 }, (_, i) => boite(film.image(Math.min(duree, i / 2), 640), 640, cadre));
@@ -40,13 +57,14 @@ export async function lisVideo(id) {
     let narration;
     if (c.narration) {
       const { fichier, reperes } = c.narration;
-      const type = GENRE[FICHIER.exec(fichier)?.[1].toLowerCase()];
+      // null : une phrase nouvelle, dont la prise manque encore. Un chapitre sans aucune prise n'a pas de fichier.
+      const prises = reperes.filter(Boolean), type = prises.length ? GENRE[FICHIER.exec(fichier)?.[1].toLowerCase()] : 'aucun';
       const nombre = couche.etapes.length + c.questions.length;
-      if (!type || reperes.length !== nombre || reperes.some(([a, d], i) =>
-        !Number.isFinite(a + d) || a < 0 || d <= 0 || (i && a < reperes[i - 1][0] + reperes[i - 1][1] - 1e-6))) {
+      if (!type || reperes.length !== nombre || prises.some(([a, d], i) =>
+        !Number.isFinite(a + d) || a < 0 || d <= 0 || (i && a < prises[i - 1][0] + prises[i - 1][1] - 1e-6))) {
         throw Error(`${id}/${c.id} attend une piste sonore et ${nombre} intervalles distincts.`);
       }
-      narration = { reperes, src: `data:${type};base64,${fs.readFileSync(path.join(RACINE, D, fichier)).toString('base64')}` };
+      narration = { reperes, src: prises.length ? `data:${type};base64,${fs.readFileSync(path.join(RACINE, D, fichier)).toString('base64')}` : undefined };
     }
     return { ...c, narration, scene, ...couche, debout: await lit({ HAUT: 'True' }), etendu: await lit({ LARGE: 21 }) };
   }));
@@ -68,7 +86,8 @@ export async function lisVideo(id) {
   let experience;
   if (L.experience) {
     const scene = commun + '\n' + texte(`${D}/${L.experience.scene}`);
-    const essai = await ouvrirManim(scene, { sombre: true });
+    regarde(scene);
+    const essai = await ouvrirManim(scene, { sombre: true, photos: mesures });
     try {
       for (const nom of [L.experience.mesure, L.experience.animation]) {
         if (!essai.reglages.some(r => r.genre === 'curseur' && r.nom === nom)) throw Error(`Curseur manquant dans ${id} : ${nom}`);
@@ -77,7 +96,7 @@ export async function lisVideo(id) {
     } finally { essai.ferme(); }
     experience = { ...L.experience, scene };
   }
-  return { ...L, id, chapitres, fichiers, mots, experience };
+  return { ...L, id, chapitres, fichiers, photos, mots, experience };
 }
 /** Ce que la page reçoit d'une vidéo lue : la scène de chaque chapitre, ses questions, et le nom de chaque annonce. */
 export function pourLaPage({ commun, fichiers, ...V }) {
@@ -90,7 +109,7 @@ export function pourLaPage({ commun, fichiers, ...V }) {
     compte[g] = (compte[g] ?? 0) + 1;
     return `${libelle} ${compte[g]}`;
   };
-  return { ...V, chapitres: V.chapitres.map(({ id, titre, detail, scene, duree, questions, reflexions, etapes, boites, narration }) => ({ id, titre, detail, scene, duree, questions, reflexions, boites, narration, noms: etapes.map(e => (ligne(e.texte) ? '' : nom(e.texte))) })) };
+  return { ...V, chapitres: V.chapitres.map(({ id, titre, detail, recit, scene, duree, questions, reflexions, etapes, boites, narration }) => ({ id, titre, detail, recit, scene, duree, questions, reflexions, boites, narration, noms: etapes.map(e => (ligne(e.texte) ? '' : nom(e.texte))) })) };
 }
 export const videos = () => fs.readdirSync(path.join(RACINE, 'public/lecons')).filter(d => fs.existsSync(path.join(RACINE, 'public/lecons', d, 'video.json')));
 

@@ -83,14 +83,23 @@ export function ouvreSon(fichiers = {}) {
 /* ---------- la voix ---------- */
 const SIGNES = [[/\\operatorname\{Re\}\s*\(([^()]*)\)/g, ' partie réelle de $1 '], [/\\operatorname\{Im\}\s*\(([^()]*)\)/g, ' partie imaginaire de $1 '], [/\{,\}/g, ' virgule '], [/\\(?:math(?:bb|rm)|text)\s*\{?([^{}\\]+)\}?/g, ' $1 '], [/\\(?:iff|(?:Long)?[lL]eftrightarrow)(?![a-z])/g, ' équivaut à '], [/\\(?:implies|(?:Long)?[rR]ightarrow)(?![a-z])/g, ' donc '], [/\\approx(?![a-z])/g, ' environ '], [/\^\s*\{?\\circ\}?/g, ' degrés '], [/\\div(?![a-z])/g, ' divisé par '], [/\\cdot(?![a-z])/g, ' fois '], [/\\in(?![a-z])/g, ' appartient à '], [/\\(?:left|right|displaystyle|[,;:! ])/g, ' '],
   [/\\times/g, ' fois '], [/\\geq?(?:slant)?(?![a-z])/g, ' supérieur ou égal à '], [/\\leq?(?:slant)?(?![a-z])/g, ' inférieur ou égal à '], [/\\neq?(?![a-z])/g, ' différent de '], [/=/g, ' égale '], [/>/g, ' supérieur à '], [/</g, ' inférieur à '], [/\+/g, ' plus '], [/[-−]/g, ' moins ']];
+/** Ce qui se dit avant de lire les puissances : indices, vecteurs, bornes, fonctions. Un sommet « z_A » se dit « z A ». */
+const TOURNURES = [[/\\(?:displaystyle|limits|left|right|quad|qquad)(?![a-z])/g, ' '], [/\\(?:begin|end)\{cases\}|\\\\|&/g, ' , '], [/\\text\s*\{([^{}]*)\}/g, ' $1 '],
+  [/\\(?:overrightarrow|vec)\s*(?:\{([^{}]*)\}|(\w))/g, (_, a, b) => ` vecteur ${[...(a ?? b)].join(' ')} `], [/\\(?:bar|overline)\s*(?:\{([^{}]*)\}|(\w)(_\w)?)/g, (_, a, b, c = '') => ` ${a ?? b + c} barre `],
+  [/\\int_(?:\{([^{}]*)\}|(\w))\^(?:\{([^{}]*)\}|(\w))/g, (_, a, b, c, d) => ` intégrale de ${a ?? b} à ${c ?? d} de `], [/\\sum_(?:\{([^{}]*)\}|(\w))\^(?:\{([^{}]*)\}|(\w))/g, (_, a, b, c, d) => ` somme de ${a ?? b} à ${c ?? d} de `], [/\\sum_(?:\{([^{}]*)\}|(\w))/g, (_, a, b) => ` somme sur ${a ?? b} de `],
+  [/([AC])_(\w)\^(\w)/g, ' $1 $2 $3 '], [/_\s*(?:\{([^{}]*)\}|(\w))/g, (_, a, b) => ` ${a ?? b} `],
+  [/\\equiv(?![a-z])/g, ' congru à '], [/\[\s*2\s*(?:\\pi|π)\s*\]/g, ' modulo 2 π '], [/\\cap(?![a-z])/g, ' inter '], [/\\cup(?![a-z])/g, ' union '], [/\\cdots(?![a-z])/g, ' et ainsi de suite '], [/\\l?dots(?![a-z])/g, ' pointillés '], [/\\[lr]vert(?![a-z])/g, '|'],
+  [/\\arg(?![a-z])/g, ' argument de '], [/\\Delta(?![a-z])/g, ' delta '], [/(?<![\p{L}\\])([fghEP](?: [A-Z] )?|π)\s*(?=\()/gu, '$1 de ']];
 /** Une formule dite en mots : `(2i)^2=-4` devient « 2 i , le tout au carré, égale moins 4 ». */
 export function enMots(tex) {
-  let s = tex.replace(/^\^(\d)/, ' ^$1').replace(/\\pi(?![a-zA-Z])/g, ' π ');
+  let s = tex.replace(/^\^(\d)/, ' ^$1').replace(/\\pi(?![a-zA-Z])/g, 'π');
+  for (const [r, m] of TOURNURES) s = s.replace(r, m);
+  s = s.replace(/π/g, ' π ');
   for (let k = 0; k < 6 && /\\(?:sqrt|d?frac)/.test(s); k++) s = s.replace(/\\sqrt\s*\{([^{}]*)\}/g, ' racine carrée de $1 ').replace(/\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, ' $1 sur $2 ');
   const puissance = (_, avant, n) => `${avant === ')' ? ', le tout ' : `${avant} `}${n === '2' ? 'au carré' : n === '3' ? 'au cube' : `puissance ${n}`} `;
   s = s.replace(/(.)\^\s*\{([^{}]*)\}/g, puissance).replace(/(.)\^\s*(\w)/g, puissance);
   for (const [r, m] of SIGNES) s = s.replace(r, m);
-  s = s.replace(/\)\s*\(/g, ' fois ').replace(/([\p{L}\d])\s*\(/gu, '$1 facteur de ').replace(/[(){}]/g, ' ').replace(/\\/g, ' ');
+  s = s.replace(/\)\s*\(/g, ' fois ').replace(/(?<= de)\s*\(/g, ' ').replace(/([\p{L}\d])\s*\(/gu, '$1 facteur de ').replace(/[(){}]/g, ' ').replace(/\\/g, ' ');
   // Deux lettres qui se suivent sont un produit : elles se disent l'une après l'autre.
   return s.replace(/(\d)(?=[a-z])/g, '$1 ').replace(/(?<![\p{L}])([a-z])([a-z])(?![\p{L}])/gu, (m, a, b) => (/^(?:de|le|la|en|un|au|du|et|ou)$/.test(m) ? m : `${a} ${b}`)).replace(/π/g, 'pi').replace(/\s+/g, ' ').replace(/ ,/g, ',').trim();
 }

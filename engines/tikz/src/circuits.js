@@ -15,7 +15,7 @@ const fleches = (z, dedans) => [0, 0.14].map(d => { const a = [(-0.02 + d) * z, 
 const triangle = (z, plein) => `\\draw${plein ? '[fill]' : ''} ${ligne([[-0.18 * z, 0.21 * z], [-0.18 * z, -0.21 * z], [0.18 * z, 0]])} -- cycle;` + trait([0.18 * z, 0.21 * z], [0.18 * z, -0.21 * z]);
 const zigzag = z => trait(...[[-0.4, 0], [-0.333, 0.15], [-0.2, -0.15], [-0.067, 0.15], [0.067, -0.15], [0.2, 0.15], [0.333, -0.15], [0.4, 0]].map(p => [p[0] * z, p[1] * z]));
 const biais = z => `\\draw[-{Stealth[length=4pt]}] ${P(-0.28 * z, -0.28 * z)} -- ${P(0.28 * z, 0.28 * z)};`;
-const DIPOLES = {
+export const DIPOLES = {
   short: { a: 0, h: 0 }, open: { a: 0, h: 0, ouvert: true },
   R: { a: 0.4, h: 0.15, d: zigzag }, generic: { a: 0.4, h: 0.15, d: z => rect(0.4 * z, 0.15 * z) },
   vR: { a: 0.4, h: 0.28, d: z => zigzag(z) + biais(z) }, vRe: { a: 0.4, h: 0.28, d: z => rect(0.4 * z, 0.15 * z) + biais(z) },
@@ -150,6 +150,8 @@ export const SYMBOLES = {
   antenna: { w: 0.5, h: 1.1, haut: true, A: { south: [0, 0], bottom: [0, 0] }, d: trait([0, 0], [0, 1]) + trait([0, 0.55], [-0.28, 1]) + trait([0, 0.55], [0.28, 1]) },
   ground: { w: 0.56, h: 0.5, haut: true, A: {}, d: trait([0, 0], [0, -0.35]) + terre }, rground: { w: 0.56, h: 0.3, haut: true, A: {}, d: trait([0, 0], [0, -0.28]) + '\\draw[very thick] (-0.26,-0.28) -- (0.26,-0.28);' }, sground: { w: 0.5, h: 0.5, haut: true, A: {}, d: trait([0, 0], [0, -0.28]) + '\\draw (-0.24,-0.28) -- (0.24,-0.28) -- (0,-0.52) -- cycle;' }, cground: { w: 0.56, h: 0.4, haut: true, A: {}, d: trait([0, 0], [0, -0.28], [-0.26, -0.28]) + trait([0, -0.28], [0.26, -0.28]) + [-0.26, 0, 0.26].map(x => trait([x, -0.28], [x - 0.12, -0.45])).join('') },
   circ: { w: 0.11, h: 0.11, A: {}, d: '\\draw[fill] (0,0) circle (0.055);' }, ocirc: { w: 0.13, h: 0.13, A: {}, d: '\\draw[fill=white] (0,0) circle (0.065);' }, vcc: { w: 0.3, h: 0.4, A: {}, texte: [0, 0.6], d: '\\draw[-{Stealth[length=5pt]}] (0,0) -- (0,0.4);' }, vee: { w: 0.3, h: 0.4, A: {}, texte: [0, -0.6], d: '\\draw[-{Stealth[length=5pt]}] (0,0) -- (0,-0.4);' },
+  /* l'inverseur : une entrée, deux sorties ; le bras touche la première */
+  spdt: { w: 0.7, h: 0.7, A: { in: [-0.35, 0], 'out 1': [0.35, 0.28], 'out 2': [0.35, -0.28] }, d: trait([-0.35, 0], [-0.2, 0]) + trait([-0.2, 0], [0.19, 0.25]) + trait([0.2, 0.28], [0.35, 0.28]) + trait([0.2, -0.28], [0.35, -0.28]) + [[-0.2, 0], [0.2, 0.28], [0.2, -0.28]].map(p => `\\draw[fill=white,line width=0.5pt] ${P(...p)} circle (0.05);`).join('') },
   'op amp': ampli(false), 'op amp§haut': ampli(true), npn: transistor('n'), pnp: transistor('p'), nigbt: transistor('n', true), pigbt: transistor('p', true), nmos: transistor('n', true), pmos: transistor('p', true),
   'and port': porte(ET), 'nand port': porte(ET, true), 'or port': porte(OU), 'nor port': porte(OU, true), 'xor port': porte(OU + '\\draw (-0.62,-0.45) .. controls (-0.46,-0.2) and (-0.46,0.2) .. (-0.62,0.45);'), 'xnor port': porte(OU + '\\draw (-0.62,-0.45) .. controls (-0.46,-0.2) and (-0.46,0.2) .. (-0.62,0.45);', true), 'not port': porte(TRI, true, 1), 'buffer port': porte(TRI, false, 1),
 };

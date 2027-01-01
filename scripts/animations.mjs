@@ -23,13 +23,13 @@ export function citees() {
 export async function compile(id) {
   const lue = await lisVideo(id), D = path.join(RACINE, 'public/lecons', id), adresse = f => `/public/lecons/${id}/${f}`, sons = Object.keys(lue.fichiers).map(n => [n, adresse(n)]), avis = lue.chapitres.flatMap(c => [...c.avis, ...c.debout.avis, ...c.etendu.avis].map(a => `${id}/${c.scene} : ${a.message ?? a}`));
   if (avis.length) throw new Error(avis.join('\n'));
-  const source = JSON.parse(fs.readFileSync(path.join(D, 'video.json'), 'utf8')).chapitres, voix = k => source[k].narration && { ...source[k].narration, fichier: undefined, src: adresse(source[k].narration.fichier) };
+  const source = JSON.parse(fs.readFileSync(path.join(D, 'video.json'), 'utf8')).chapitres, voix = k => source[k].narration && { ...source[k].narration, fichier: undefined, src: source[k].narration.fichier && adresse(source[k].narration.fichier) };
   const tete = lue.commun ? fs.readFileSync(path.join(D, lue.commun), 'utf8') : '', sans = s => s.slice(tete.length + 1);
-  const { chapitres, experience, titre, sous, affiche, retenir, mots, libelles } = pourLaPage(lue);
+  const { chapitres, experience, titre, sous, affiche, retenir, credits, mots, libelles, photos } = pourLaPage(lue), images = Object.keys(photos).map(n => [n, adresse(n)]);
   return `${JSON.stringify({
     id, titre, sous, duree: Math.round(chapitres.reduce((s, c) => s + c.duree, 0)), questionsCount: chapitres.reduce((s, c) => s + c.questions.length, 0),
-    affiche, retenir, mots, libelles, commun: tete, chapitres: chapitres.map((c, k) => ({ ...c, scene: sans(c.scene), narration: voix(k) })),
-    experience: experience && { ...experience, scene: sans(experience.scene) }, fichiers: sons.length ? Object.fromEntries(sons) : undefined,
+    affiche, retenir, credits, mots, libelles, commun: tete, chapitres: chapitres.map((c, k) => ({ ...c, scene: sans(c.scene), narration: voix(k) })),
+    experience: experience && { ...experience, scene: sans(experience.scene) }, fichiers: sons.length ? Object.fromEntries(sons) : undefined, photos: images.length ? Object.fromEntries(images) : undefined,
   })}\n`;
 }
 

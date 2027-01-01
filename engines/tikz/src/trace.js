@@ -92,12 +92,18 @@ export class Trace {
       return { t: 'linearGradient', a: { id, x1: 0, y1: 0, x2: h ? 1 : 0, y2: h ? 0 : 1, ...(s.ga ? { gradientTransform: `rotate(${-s.ga} .5 .5)` } : {}) }, e: st };
     });
   }
-  /** Une ombre portée, nette ou floue : la même forme, en noir pâle, un peu décalée. */
-  ombre(brut, o, dessin, env) {
-    const u = this.px, O = Object.fromEntries(options(brut === true ? '' : brut)), d = (j, v) => (O[j] ? this.lon(O[j], env, PT) * this.k : v), flou = 'flou' in O, q = O['shadow opacity'] ? this.num(O['shadow opacity'], env) / 100 : O.opacity ? this.num(O.opacity, env) : flou ? 0.3 : 0.16, r = this.isole(() => dessin({ fill: '#000', 'fill-opacity': f2(q * o), stroke: null }));
-    const x = d('shadow xshift', (flou ? 1.4 : 1.8) * u), y = -d('shadow yshift', (flou ? -1.4 : -1.8) * u), a = { transform: `translate(${f2(x)} ${f2(y)})` };
-    if (flou) { const s = f2(Math.max(0.6, (O['shadow blur radius'] ? this.lon(O['shadow blur radius'], env, PT) * this.k : 2.2 * u) * 0.6)); a.filter = this.def('flou' + s, id => ({ t: 'filter', a: { id, x: '-30%', y: '-30%', width: '160%', height: '160%' }, e: [{ t: 'feGaussianBlur', a: { stdDeviation: s } }] })); }
-    this.ajoute('g', a, r.g); if (r.b) this.etend(r.b[0] + x, r.b[1] + y, r.b[2] + x, r.b[3] + y);
+  /** Une ombre portée, nette ou floue : la même forme, en noir pâle, un peu décalée. Une copie garde le fond et le trait de l'objet, `soi`. */
+  ombre(brut, o, dessin, env, soi = {}) {
+    const u = this.px, O = Object.fromEntries(options(brut === true ? '' : brut)), g = String(O.genre || ''), copie = g.endsWith('copy shadow'), rond = g.startsWith('circular'), flou = g === 'blur shadow' || rond;
+    const d = (j, v) => (O[j] ? this.lon(O[j], env, PT) * this.k : v), loin = g === 'general shadow' || g === 'circular glow' ? 0 : copie ? 2.15 * u : flou ? 1.4 * u : 1.8 * u;
+    const q = O['shadow opacity'] ? this.num(O['shadow opacity'], env) / 100 : O.opacity ? this.num(O.opacity, env) : copie ? 1 : flou ? 0.3 : 0.16, x = d('shadow xshift', loin), y = -d('shadow yshift', copie ? loin : -loin), z = O['shadow scale'] ? this.num(O['shadow scale'], env) : g === 'circular glow' ? 1.25 : rond ? 1.1 : 1;
+    const teinte = (c, v) => (c && c !== true && c !== 'none' ? this.couleur(c, env) || (this.ignores.add(`ombre ${c}`), v) : c === 'none' ? 'none' : v), fond = teinte(O.fill, copie ? soi.fill ?? 'none' : '#000'), trait = teinte(O.draw, copie ? soi.stroke : null);
+    const r = this.isole(() => dessin({ fill: fond, 'fill-opacity': f2(q * o), stroke: trait, ...(trait ? { 'stroke-width': soi['stroke-width'] ?? f2(0.9) } : {}) })), m = r.b ? [(r.b[0] + r.b[2]) / 2, (r.b[1] + r.b[3]) / 2] : [0, 0];
+    for (const fois of g.startsWith('double') ? [2, 1] : [1]) {
+      const a = { transform: `translate(${f2(x * fois)} ${f2(y * fois)})${z === 1 ? '' : ` translate(${a2(m)}) scale(${f2(z)}) translate(${a2([-m[0], -m[1]])})`}` };
+      if (flou) { const s = f2(Math.max(0.6, (O['shadow blur radius'] ? this.lon(O['shadow blur radius'], env, PT) * this.k : 2.2 * u) * 0.6)); a.filter = this.def('flou' + s, id => ({ t: 'filter', a: { id, x: '-30%', y: '-30%', width: '160%', height: '160%' }, e: [{ t: 'feGaussianBlur', a: { stdDeviation: s } }] })); }
+      this.ajoute('g', a, r.g); if (r.b) { const e = [(r.b[2] - r.b[0]) * z / 2, (r.b[3] - r.b[1]) * z / 2]; this.etend(m[0] - e[0] + x * fois, m[1] - e[1] + y * fois, m[0] + e[0] + x * fois, m[1] + e[1] + y * fois); }
+    }
   }
   remplissage(s) { return s.g2 ? this.degrade(s) : s.motif ? this.motif(s.motif, s.mcol || (s.trait && s.trait !== 'none' ? s.trait : s.col)) : s.fond; }
   /** Motif des tirets. Pour un tracé immobile, `S` : un tiret plein à chaque bout et à chaque coin, un tour fermé sans reprise. */
@@ -237,7 +243,7 @@ export class Trace {
     this.etendChemin(S, trait ? large : 0);
     if (trait && !courbe && !s.rc && (s.join || 'miter') === 'miter') this.etendAngles(S, large, s.ml ?? 10);
     let surface;
-    if (n.ombre) this.ombre(n.ombre, s.of ?? s.op, a => this.ajoute('path', { ...a, d: this.d(S, s), 'fill-rule': s.er ? 'evenodd' : null }), this.envC);
+    if (n.ombre) this.ombre(n.ombre, s.of ?? s.op, a => this.ajoute('path', { ...a, d: this.d(S, s), 'fill-rule': s.er ? 'evenodd' : null }), this.envC, { fill: plein || 'none', stroke: trait, 'stroke-width': f2(large) });
     if (plein && plein !== 'none') {
       if (s.motif && s.fond) this.ajoute('path', { d: this.d(S, s), fill: s.fond, 'fill-opacity': s.of ?? s.op });
       surface = this.ajoute('path', { d: this.d(S, s), fill: plein, 'fill-opacity': s.of ?? s.op, 'fill-rule': s.er ? 'evenodd' : null, 'shape-rendering': !s.rc && !s.enRoute && S.length < 40 && carre(S, true) && this.immobile(S) ? 'crispEdges' : null }); /* une barre, une bande : des bords nets */
