@@ -64,15 +64,16 @@ test('chaque figure se dessine dans tous ses réglages, sans vert', () => {
 });
 
 test('le film d’une leçon se joue en entier, sans avis, et parle en phrases courtes', async () => {
-  const films = lecons.filter((L) => fs.existsSync(path.join(DIR, L.id, 'film.py')));
+  const films = lecons.flatMap(({ id }) => fs.readdirSync(path.join(DIR, id))
+    .filter(nom => nom.endsWith('.py')).map(nom => path.join(id, nom)));
   if (films.length) await chargerManim(fs.readFileSync(path.resolve(import.meta.dirname, '../engines/manim_engine.wasm')));
-  for (const L of films) {
-    const film = await ouvrirManim(fs.readFileSync(path.join(DIR, L.id, 'film.py'), 'utf8'));
-    assert.deepEqual(film.avis, [], L.id);
-    for (let t = 0; t <= film.duree; t += 0.5) assert.ok(film.image(t, 780).every(Number.isFinite), `${L.id} à ${t} s`);
+  for (const fichier of films) {
+    const film = await ouvrirManim(fs.readFileSync(path.join(DIR, fichier), 'utf8'));
+    assert.deepEqual(film.avis, [], fichier);
+    for (let t = 0; t <= film.duree; t += 0.5) assert.ok(film.image(t, 780).every(Number.isFinite), `${fichier} à ${t} s`);
     for (const e of film.etapes) {
-      assert.doesNotMatch(e.texte, INTERDIT, L.id);
-      for (const p of e.texte.split(/(?<=[.?!]) /)) assert.ok(enMots(p) <= 20, `${L.id} : ${p}`);
+      assert.doesNotMatch(e.texte, INTERDIT, fichier);
+      for (const p of e.texte.split(/(?<=[.?!]) /)) assert.ok(enMots(p) <= 20, `${fichier} : ${p}`);
     }
     film.ferme();
   }

@@ -235,7 +235,7 @@ function inter(A, L) {
   A.resultat(...L);
 }
 const ajout = (A, d) => (A.O.add && A.O.add !== true ? A.O.add.split(/\s+and\s+/).map(z => A.num(z)) : [d, d]);
-function etiquette(A, p, q, t, o) { const N = A.it.etatNoeud({ ...A.e, n: {} }, o || 'above', A.env); A.it.noeud({ tx: A.it.texte(A.acc[0] || '', A.env), p: mel(p, q, t), f: N, inc: N.n.inc ? angle(p, q) : null }, A.env); }
+function etiquette(A, p, q, t, o) { const N = A.it.etatNoeud({ ...A.e, n: {} }, o || 'above', A.env); A.it.noeud({ tx: A.it.texte(A.acc[0] || '', A.env), p: mel(p, q, t), f: N, inc: N.n.inc ? angle(p, q) : null, trait: t > 0.02 && t < 0.98 ? [p, q] : null }, A.env); }
 /** Arc de centre O : de A vers B, de l'angle « rotate », ou entre deux « angles ». */
 function arcDe(A, secteur, cmd) {
   const f = A.etat('', ['delta']), O = A.O, L = A.noms(0), o = A.p(L[0]); let r, a, b;

@@ -1,0 +1,435 @@
+{
+ "titre": "Polyèdres et formule d’Euler",
+ "sous": "Compter les sommets, les arêtes et les faces",
+ "commun": "commun.py",
+ "definition": "4K",
+ "lexiqueMathematique": true,
+ "affiche": [
+  3,
+  5.5
+ ],
+ "chapitres": [
+  {
+   "id": "polyedre",
+   "titre": "Reconnaître un polyèdre",
+   "scene": "1-polyedre.py",
+   "retenir": [
+    "Un \\textbf{polyèdre} n’a que des faces planes, et ce sont des polygones.",
+    "$S$ sommets, $A$ arêtes, $F$ faces."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Combien ce prisme a-t-il d’arêtes ?",
+     "avant": "$A=$",
+     "attend": "9",
+     "revoir": 5,
+     "erreurs": [
+      {
+       "vaut": "6",
+       "avis": "C’est le nombre de sommets. Une arête joint deux sommets."
+      },
+      {
+       "vaut": "5",
+       "avis": "C’est le nombre de faces. Une arête borde deux faces."
+      },
+      {
+       "vaut": "3",
+       "avis": "Vous avez compté une seule sorte d’arêtes. Ajoutez celles des deux triangles."
+      }
+     ],
+     "sinon": "Comptez trois arêtes en haut, puis en bas, puis debout.",
+     "bravo": "Exact : $3+3+3=9$."
+    },
+    {
+     "type": "toucher",
+     "texte": "Touchez les deux polyèdres.",
+     "revoir": 4,
+     "options": [
+      {
+       "x": "Un pavé droit",
+       "ok": true
+      },
+      {
+       "x": "Un cône",
+       "avis": "Sa paroi est courbe, et sa base est un disque."
+      },
+      {
+       "x": "Une pyramide à base carrée",
+       "ok": true
+      },
+      {
+       "x": "Une boule",
+       "avis": "Elle n’a aucune face plane."
+      }
+     ],
+     "bravo": "Oui : toutes leurs faces sont des polygones."
+    }
+   ]
+  },
+  {
+   "id": "formule",
+   "titre": "La formule d’Euler",
+   "scene": "2-formule.py",
+   "retenir": [
+    "Pour tout polyèdre \\textbf{convexe} : \\textbf{$S-A+F=2$}.",
+    "Deux des trois nombres suffisent pour trouver le troisième."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Un polyèdre convexe a $7$ sommets et $7$ faces. Combien a-t-il d’arêtes ?",
+     "avant": "$A=$",
+     "attend": "12",
+     "revoir": 7,
+     "erreurs": [
+      {
+       "vaut": "14",
+       "avis": "C’est $S+F$. La formule donne $A=S+F-2$."
+      },
+      {
+       "vaut": "16",
+       "avis": "Vous avez ajouté $2$. La formule donne $A=S+F-2$."
+      },
+      {
+       "vaut": "2",
+       "avis": "$2$ est la valeur de $S-A+F$, pas celle de $A$."
+      }
+     ],
+     "sinon": "Remplacez $S$ et $F$ par $7$ dans $S-A+F=2$.",
+     "bravo": "Exact. Une pyramide à base hexagonale convient."
+    },
+    {
+     "type": "completer",
+     "texte": "On coupe un petit coin d’un cube. Comptez le nouveau solide.",
+     "revoir": 1,
+     "lignes": [
+      "$S$ & $=$[[0]]",
+      "$A$ & $=$[[1]]",
+      "$F$ & $=$[[2]]"
+     ],
+     "tuiles": [
+      "$7$",
+      "$11$",
+      "$15$",
+      "$10$",
+      "$13$"
+     ],
+     "juste": [
+      "$10$",
+      "$15$",
+      "$7$"
+     ],
+     "avis": [
+      "Un sommet part, et trois sommets arrivent : partez de $8$.",
+      "Les $12$ arêtes restent. Le petit triangle en ajoute trois.",
+      "Les $6$ faces restent. La coupe en ajoute une."
+     ],
+     "bravo": "Exact, et $10-15+7=2$ : la formule tient toujours."
+    }
+   ]
+  },
+  {
+   "id": "preuve",
+   "titre": "Démontrer la formule",
+   "scene": "3-preuve.py",
+   "retenir": [
+    "Une face enlevée, le solide s’aplatit : il faut trouver \\textbf{$1$}.",
+    "Chaque arête effacée part avec une face, ou avec un sommet. Le compte ne change pas."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "On efface une arête du bord. Que deviennent $A$ et $F$ ?",
+     "revoir": 2,
+     "options": [
+      {
+       "x": "Seul $A$ baisse de $1$",
+       "avis": "La face voisine n’est plus fermée : elle disparaît aussi."
+      },
+      {
+       "x": "$A$ et $F$ baissent de $1$",
+       "ok": true
+      },
+      {
+       "x": "$A$ baisse de $1$ et $F$ monte de $1$",
+       "avis": "Aucune face n’est créée : une face s’ouvre et disparaît."
+      }
+     ],
+     "bravo": "Oui : dans $S-A+F$, ces deux changements se compensent."
+    },
+    {
+     "type": "choix",
+     "texte": "À plat on trouve $1$, et sur le cube $2$. D’où vient l’écart ?",
+     "revoir": 5,
+     "options": [
+      {
+       "x": "Des arêtes effacées",
+       "avis": "Chaque arête est partie avec une face ou un sommet : le total n’a pas bougé."
+      },
+      {
+       "x": "Du dernier point",
+       "avis": "Il est déjà compté : c’est lui qui donne $S=1$."
+      },
+      {
+       "x": "De la face enlevée au début",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : on la remet, et le total gagne $1$."
+    }
+   ]
+  },
+  {
+   "id": "ballon",
+   "titre": "Compter un ballon de football",
+   "scene": "4-ballon.py",
+   "retenir": [
+    "Chaque arête borde \\textbf{deux} faces : le total des côtés vaut $2A$.",
+    "Le ballon : $60$ sommets, $90$ arêtes, $32$ faces."
+   ],
+   "questions": [
+    {
+     "type": "completer",
+     "texte": "Un polyèdre convexe a $8$ faces, toutes triangulaires. Trouvez $A$, puis $S$.",
+     "revoir": 2,
+     "lignes": [
+      "$2A$ & $=8\\times 3=$[[0]]",
+      "$A$ & $=$[[1]]",
+      "$S$ & $=A-F+2=$[[2]]"
+     ],
+     "tuiles": [
+      "$6$",
+      "$12$",
+      "$20$",
+      "$24$",
+      "$8$"
+     ],
+     "juste": [
+      "$24$",
+      "$12$",
+      "$6$"
+     ],
+     "avis": [
+      "Comptez trois côtés pour chacune des huit faces.",
+      "Chaque arête est comptée deux fois : divisez par deux.",
+      "Remplacez : $12-8+2$."
+     ],
+     "bravo": "Exact : c’est l’octaèdre."
+    },
+    {
+     "type": "ecrire",
+     "texte": "Le ballon a $90$ arêtes et $60$ sommets. Combien d’arêtes partent de chaque sommet ?",
+     "avant": "",
+     "attend": "3",
+     "revoir": 0,
+     "erreurs": [
+      {
+       "vaut": "1.5",
+       "avis": "Une arête a deux bouts. Comptez-la une fois à chaque bout."
+      },
+      {
+       "vaut": "2",
+       "avis": "Il en part davantage : regardez un coin du ballon."
+      },
+      {
+       "vaut": "6",
+       "avis": "Vous avez doublé une fois de trop."
+      }
+     ],
+     "sinon": "$90$ arêtes ont $180$ bouts, partagés entre $60$ sommets.",
+     "bravo": "Exact : $180\\div 60=3$."
+    }
+   ]
+  },
+  {
+   "id": "reguliers",
+   "titre": "Les polyèdres réguliers",
+   "scene": "5-reguliers.py",
+   "retenir": [
+    "Autour d’un sommet, les angles font moins de \\textbf{$360^\\circ$}.",
+    "Il existe \\textbf{cinq} polyèdres réguliers."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Trois pentagones réguliers font $324^\\circ$ autour d’un sommet. Combien mesure un angle du pentagone, en degrés ?",
+     "avant": "",
+     "attend": "108",
+     "revoir": 3,
+     "erreurs": [
+      {
+       "vaut": "72",
+       "avis": "$72^\\circ$ est l’angle au centre, $360\\div 5$."
+      },
+      {
+       "vaut": "36",
+       "avis": "$36^\\circ$ est ce qui manque pour faire le tour complet."
+      },
+      {
+       "vaut": "120",
+       "avis": "$120^\\circ$ est l’angle de l’hexagone."
+      }
+     ],
+     "sinon": "Les trois angles sont égaux : partagez $324^\\circ$ en trois.",
+     "bravo": "Exact : $324\\div 3=108$."
+    },
+    {
+     "type": "choix",
+     "texte": "Pourquoi aucun polyèdre régulier n’a-t-il des faces hexagonales ?",
+     "revoir": 3,
+     "options": [
+      {
+       "x": "Un hexagone a trop peu de côtés",
+       "avis": "Le triangle en a moins, et il convient."
+      },
+      {
+       "x": "Trois hexagones font déjà le tour",
+       "ok": true
+      },
+      {
+       "x": "Il faudrait quatre hexagones par sommet",
+       "avis": "Quatre angles de $120^\\circ$ dépassent un tour complet."
+      }
+     ],
+     "bravo": "Oui : $3\\times 120=360$. Les faces restent à plat."
+    }
+   ]
+  },
+  {
+   "id": "trou",
+   "titre": "Compter les trous",
+   "scene": "6-trou.py",
+   "retenir": [
+    "Sans trou, $S-A+F=2$. Chaque trou enlève \\textbf{$2$}.",
+    "Ce nombre dépend des trous, pas de la forme."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Un solide est percé : $S-A+F=-2$. Combien a-t-il de trous ?",
+     "avant": "$t=$",
+     "attend": "2",
+     "revoir": 4,
+     "erreurs": [
+      {
+       "vaut": "1",
+       "avis": "Un seul trou donne $0$."
+      },
+      {
+       "vaut": "4",
+       "avis": "Quatre trous donnent $2-8=-6$."
+      },
+      {
+       "vaut": "0",
+       "avis": "Sans trou, on trouve $2$."
+      }
+     ],
+     "sinon": "Résolvez $2-2t=-2$.",
+     "bravo": "Exact : $2-2\\times 2=-2$."
+    },
+    {
+     "type": "toucher",
+     "texte": "Touchez les deux solides où $S-A+F$ vaut $2$.",
+     "revoir": 2,
+     "options": [
+      {
+       "x": "Un ballon de football",
+       "ok": true
+      },
+      {
+       "x": "Un cadre de tableau",
+       "avis": "Il a un trou : on trouve $0$."
+      },
+      {
+       "x": "Un écrou à six côtés",
+       "avis": "Il est percé : on trouve $0$."
+      },
+      {
+       "x": "Un cube",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : ces deux solides n’ont pas de trou."
+    }
+   ]
+  }
+ ],
+ "mots": [
+  [
+   "polyèdres?",
+   "متعدد السطوح"
+  ],
+  [
+   "polygones?",
+   "مضلع"
+  ],
+  [
+   "faces?",
+   "وجه"
+  ],
+  [
+   "arêtes?",
+   "حرف"
+  ],
+  [
+   "sommets?",
+   "رأس"
+  ],
+  [
+   "convexe",
+   "محدب"
+  ],
+  [
+   "cylindre",
+   "أسطوانة"
+  ],
+  [
+   "prisme",
+   "موشور"
+  ],
+  [
+   "pyramide",
+   "هرم"
+  ],
+  [
+   "cube",
+   "مكعب"
+  ],
+  [
+   "pentagones?",
+   "خماسي الأضلاع"
+  ],
+  [
+   "hexagones?",
+   "سداسي الأضلاع"
+  ],
+  [
+   "régulier",
+   "منتظم"
+  ],
+  [
+   "segment",
+   "قطعة"
+  ],
+  [
+   "trous?",
+   "ثقب"
+  ],
+  [
+   "cadre",
+   "إطار"
+  ],
+  [
+   "atome",
+   "ذرة"
+  ]
+ ],
+ "retenir": [
+  "Un \\textbf{polyèdre} n’a que des faces planes, et ce sont des polygones.",
+  "Pour tout polyèdre \\textbf{convexe} : \\textbf{$S-A+F=2$}.",
+  "Chaque arête borde deux faces : le total des côtés vaut $2A$.",
+  "Il existe \\textbf{cinq} polyèdres réguliers.",
+  "Chaque trou enlève \\textbf{$2$} au compte."
+ ]
+}

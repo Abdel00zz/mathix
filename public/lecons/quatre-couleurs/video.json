@@ -1,0 +1,429 @@
+{
+ "titre": "Théorème des quatre couleurs",
+ "sous": "D’une carte à colorier jusqu’à la preuve par ordinateur",
+ "commun": "commun.py",
+ "definition": "4K",
+ "lexiqueMathematique": true,
+ "affiche": [
+  0,
+  8
+ ],
+ "chapitres": [
+  {
+   "id": "colorier",
+   "titre": "Colorier une carte",
+   "scene": "1-colorier.py",
+   "retenir": [
+    "Deux régions \\textbf{voisines} partagent un bout de frontière, et pas seulement un point.",
+    "Deux voisines ont toujours deux couleurs différentes."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "Quelle couleur convient à la région vide ?",
+     "revoir": 4,
+     "options": [
+      {
+       "x": "Le bleu",
+       "avis": "Une voisine est déjà bleue, à droite."
+      },
+      {
+       "x": "Le jaune",
+       "avis": "Deux voisines sont déjà jaunes."
+      },
+      {
+       "x": "Le corail",
+       "avis": "Deux voisines sont déjà corail."
+      },
+      {
+       "x": "Le violet",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : ses voisines sont bleues, jaunes ou corail."
+    },
+    {
+     "type": "ecrire",
+     "texte": "Combien de couleurs suffisent pour un damier ?",
+     "avant": "",
+     "attend": "2",
+     "revoir": 3,
+     "erreurs": [
+      {
+       "vaut": "4",
+       "avis": "Les cases en diagonale n’ont qu’un point commun : elles peuvent avoir la même couleur."
+      },
+      {
+       "vaut": "3",
+       "avis": "Regardez une case : ses quatre voisines ne se touchent pas entre elles."
+      },
+      {
+       "vaut": "1",
+       "avis": "Deux cases qui partagent un côté doivent différer."
+      }
+     ],
+     "sinon": "Coloriez une case, puis ses voisines, puis les voisines de celles-ci.",
+     "bravo": "Exact : le damier alterne deux couleurs."
+    }
+   ]
+  },
+  {
+   "id": "couronnes",
+   "titre": "Trois couleurs ne suffisent pas",
+   "scene": "2-couronnes.py",
+   "retenir": [
+    "En couronne, un nombre \\textbf{impair} de voisines demande quatre couleurs. Un nombre pair en demande trois.",
+    "Le nombre de voisines n’est pas le nombre de couleurs."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Une région est entourée d’une couronne de $8$ voisines. Combien de couleurs faut-il ?",
+     "avant": "",
+     "attend": "3",
+     "revoir": 1,
+     "erreurs": [
+      {
+       "vaut": "4",
+       "avis": "$8$ est pair : deux couleurs peuvent alterner autour."
+      },
+      {
+       "vaut": "2",
+       "avis": "Il faut aussi une couleur pour la région du centre."
+      },
+      {
+       "vaut": "9",
+       "avis": "Des voisines éloignées peuvent partager la même couleur."
+      },
+      {
+       "vaut": "8",
+       "avis": "Des voisines éloignées peuvent partager la même couleur."
+      }
+     ],
+     "sinon": "Faites alterner deux couleurs autour, puis ajoutez celle du centre.",
+     "bravo": "Exact : deux couleurs autour, une au centre."
+    },
+    {
+     "type": "choix",
+     "texte": "Une couronne de $9$ voisines est coloriée avec cinq couleurs en tout. Peut-on faire mieux ?",
+     "revoir": 2,
+     "options": [
+      {
+       "x": "Non",
+       "avis": "Autour, trois couleurs suffisent. Ajoutez celle du centre."
+      },
+      {
+       "x": "Oui, avec trois couleurs",
+       "avis": "$9$ est impair : l’alternance de deux couleurs se bloque."
+      },
+      {
+       "x": "Oui, avec quatre couleurs",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : trois couleurs autour, et une au centre."
+    }
+   ]
+  },
+  {
+   "id": "graphe",
+   "titre": "De la carte au graphe",
+   "scene": "3-graphe.py",
+   "retenir": [
+    "Un \\textbf{sommet} par région, une \\textbf{arête} entre deux voisines.",
+    "Une carte donne un graphe \\textbf{planaire} : ses arêtes ne se croisent pas."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "Deux régions ne se touchent qu’en un point. Que dessine-t-on dans le graphe ?",
+     "revoir": 0,
+     "options": [
+      {
+       "x": "Une arête entre leurs sommets",
+       "avis": "Une arête relie deux voisines. Un point commun ne suffit pas."
+      },
+      {
+       "x": "Un seul sommet pour les deux",
+       "avis": "Chaque région garde son propre sommet."
+      },
+      {
+       "x": "Deux sommets, sans arête",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : elles peuvent même avoir la même couleur."
+    },
+    {
+     "type": "ecrire",
+     "texte": "Quatre examens : maths, physique, chimie, anglais. Des élèves passent maths, physique et chimie. D’autres passent maths et anglais. Combien d’horaires faut-il ?",
+     "avant": "",
+     "attend": "3",
+     "revoir": 4,
+     "erreurs": [
+      {
+       "vaut": "4",
+       "avis": "L’anglais peut avoir lieu en même temps que la physique."
+      },
+      {
+       "vaut": "2",
+       "avis": "Maths, physique et chimie se gênent deux à deux."
+      },
+      {
+       "vaut": "1",
+       "avis": "Un élève ne peut pas passer deux examens à la fois."
+      }
+     ],
+     "sinon": "Un sommet par examen, une arête si des élèves passent les deux.",
+     "bravo": "Exact : une couleur par horaire, et trois suffisent."
+    }
+   ]
+  },
+  {
+   "id": "cinq",
+   "titre": "Cinq voisines ou moins",
+   "scene": "4-cinq.py",
+   "retenir": [
+    "Dans un graphe planaire : \\textbf{$A\\leq 3S-6$}.",
+    "Toute carte a une région qui a \\textbf{cinq} voisines ou moins."
+   ],
+   "questions": [
+    {
+     "type": "completer",
+     "texte": "Cinq régions peuvent-elles se toucher toutes, deux à deux ? Comptez les arêtes.",
+     "revoir": 3,
+     "lignes": [
+      "Il en faudrait & $5\\times 4\\div 2=$[[0]]",
+      "Au plus & $3\\times 5-6=$[[1]]"
+     ],
+     "tuiles": [
+      "$9$",
+      "$20$",
+      "$10$",
+      "$15$",
+      "$11$"
+     ],
+     "juste": [
+      "$10$",
+      "$9$"
+     ],
+     "avis": [
+      "Chaque région en touche quatre, et chaque arête est comptée deux fois.",
+      "Calculez $15-6$."
+     ],
+     "bravo": "Dix arêtes ne tiennent pas : cinq régions ne peuvent pas se toucher toutes."
+    },
+    {
+     "type": "choix",
+     "texte": "Cinq régions ne se touchent jamais toutes. Cela prouve-t-il que quatre couleurs suffisent ?",
+     "revoir": 7,
+     "options": [
+      {
+       "x": "Oui, sans autre argument",
+       "avis": "Pensez à la couronne de cinq : elle demande quatre couleurs, sans quatre régions qui se touchent toutes."
+      },
+      {
+       "x": "Non, l’argument est insuffisant",
+       "ok": true
+      },
+      {
+       "x": "Non, car le théorème est faux",
+       "avis": "Le théorème est vrai. C’est cet argument qui ne suffit pas."
+      }
+     ],
+     "bravo": "Oui : une carte peut demander des couleurs pour une autre raison."
+    }
+   ]
+  },
+  {
+   "id": "kempe",
+   "titre": "Échanger deux couleurs",
+   "scene": "5-kempe.py",
+   "retenir": [
+    "Dans une \\textbf{chaîne de Kempe}, on peut échanger les deux couleurs.",
+    "Cette idée prouve que \\textbf{cinq} couleurs suffisent toujours."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "Pourquoi la carte reste-t-elle bien coloriée après l’échange ?",
+     "revoir": 2,
+     "options": [
+      {
+       "x": "La chaîne est courte",
+       "avis": "La longueur ne compte pas : l’échange marche pour toute chaîne."
+      },
+      {
+       "x": "Les régions de la chaîne ne se touchent pas",
+       "avis": "Elles se touchent, au contraire : elles forment une chaîne."
+      },
+      {
+       "x": "Autour de la chaîne, il n’y a que les deux autres couleurs",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : aucune voisine de la chaîne n’est bleue ni corail."
+    },
+    {
+     "type": "choix",
+     "texte": "Si la chaîne atteignait aussi la voisine bleue du bas, que ferait-on ?",
+     "revoir": 3,
+     "options": [
+      {
+       "x": "On échangerait quand même ces deux couleurs",
+       "avis": "La voisine du haut deviendrait bleue, celle du bas corail : rien ne se libère."
+      },
+      {
+       "x": "On échangerait le jaune et le violet, d’un seul côté",
+       "ok": true
+      },
+      {
+       "x": "On prendrait une cinquième couleur",
+       "avis": "Pas encore : la chaîne forme un mur entre le jaune et le violet."
+      }
+     ],
+     "bravo": "Oui : la chaîne sépare la gauche de la droite."
+    }
+   ]
+  },
+  {
+   "id": "ordinateur",
+   "titre": "Prouver avec un ordinateur",
+   "scene": "6-ordinateur.py",
+   "retenir": [
+    "\\textbf{Quatre} couleurs suffisent pour toute carte plane.",
+    "Sur un anneau, il en faut parfois \\textbf{sept}."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "Que dit exactement le théorème des quatre couleurs ?",
+     "revoir": 2,
+     "options": [
+      {
+       "x": "Toute carte plane demande quatre couleurs",
+       "avis": "Un damier se contente de deux."
+      },
+      {
+       "x": "Quatre couleurs suffisent pour toute carte plane",
+       "ok": true
+      },
+      {
+       "x": "Une région a quatre voisines au plus",
+       "avis": "Une région peut avoir beaucoup de voisines : sept, sur notre carte."
+      }
+     ],
+     "bravo": "Oui : quatre au plus, et parfois moins."
+    },
+    {
+     "type": "completer",
+     "texte": "Sept régions couvrent un anneau, et se touchent toutes. Trois frontières partent de chaque sommet. Comptez.",
+     "revoir": 4,
+     "lignes": [
+      "$A$ & $=7\\times 6\\div 2=$[[0]]",
+      "$S$ & $=2A\\div 3=$[[1]]",
+      "$S-A+F$ & $=$[[2]]"
+     ],
+     "tuiles": [
+      "$14$",
+      "$2$",
+      "$21$",
+      "$0$",
+      "$42$"
+     ],
+     "juste": [
+      "$21$",
+      "$14$",
+      "$0$"
+     ],
+     "avis": [
+      "Chaque frontière est partagée par deux régions : divisez par deux.",
+      "Chaque frontière a deux bouts, et trois se rejoignent à chaque sommet.",
+      "Remplacez, avec $F=7$."
+     ],
+     "bravo": "Exact : sur un anneau, le compte d’Euler donne $0$, et non $2$."
+    }
+   ]
+  }
+ ],
+ "mots": [
+  [
+   "cartes?",
+   "خريطة"
+  ],
+  [
+   "régions?",
+   "منطقة"
+  ],
+  [
+   "voisines?",
+   "مجاورة"
+  ],
+  [
+   "frontière",
+   "حد"
+  ],
+  [
+   "couleurs?",
+   "لون"
+  ],
+  [
+   "graphe",
+   "مبيان"
+  ],
+  [
+   "sommets?",
+   "رأس"
+  ],
+  [
+   "arêtes?",
+   "حرف"
+  ],
+  [
+   "planaire",
+   "مستو"
+  ],
+  [
+   "impair",
+   "فردي"
+  ],
+  [
+   "face",
+   "وجه"
+  ],
+  [
+   "en moyenne",
+   "في المتوسط"
+  ],
+  [
+   "chaîne de Kempe",
+   "سلسلة كيمب"
+  ],
+  [
+   "preuve",
+   "برهان"
+  ],
+  [
+   "ordinateur",
+   "حاسوب"
+  ],
+  [
+   "Théorème",
+   "مبرهنة"
+  ],
+  [
+   "anneau",
+   "حلقة"
+  ],
+  [
+   "fréquence",
+   "تردد"
+  ]
+ ],
+ "retenir": [
+  "Deux régions \\textbf{voisines} n’ont jamais la même couleur.",
+  "Une carte devient un \\textbf{graphe planaire} : une arête entre deux voisines.",
+  "\\textbf{Quatre} couleurs suffisent pour toute carte plane.",
+  "La preuve de $1976$ a demandé un \\textbf{ordinateur}."
+ ]
+}

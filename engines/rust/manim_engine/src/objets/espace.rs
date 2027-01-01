@@ -2,9 +2,11 @@
 use super::formes::DEVANT;
 use crate::couleurs::Couleur;
 use crate::langage::interprete::{Args, Machine, Res};
+use crate::langage::rapide::{Entree, Releve, Sortie};
 use crate::langage::valeurs::{Valeur, vecteur};
 use crate::scene::geometrie::{self as geo, O, P3, brisee, distance, fois, moins, norme, plus, unitaire, vectoriel};
-use crate::scene::objet::{Id, Style};
+use crate::scene::objet::{Donnees, Id, Maille, Style};
+use std::rc::Rc;
 use std::f64::consts::{PI, TAU};
 
 const OR: f64 = 1.618_033_988_749_895;
@@ -42,14 +44,18 @@ impl Machine {
         o.facette = true;
         self.monde.ajoute(o)
     }
+    /// Nombre de carrés. Une surface lisse en prend trois fois plus, et peut aller jusqu'à 200 par côté.
     fn grain(&mut self, a: &mut Args, d: [usize; 2]) -> Res<[usize; 2]> {
+        let lisse = a.n.iter().any(|x| &*x.0 == "lisse" && x.1.vrai());
+        let max = if lisse { 200 } else { 80 };
         Ok(match a.nomme("resolution") {
-            None | Some(Valeur::Rien) => d,
-            Some(v) => match v.nombre() { Some(x) => { let n = self.compte(&Valeur::Ent(x as i64), 80)?.max(1); [n, n] } None => { let l = self.elements(&v)?; if l.len() != 2 { return self.faute("« resolution » attend un nombre ou un couple."); } [self.compte(&l[0], 80)?.max(1), self.compte(&l[1], 80)?.max(1)] } },
+            None | Some(Valeur::Rien) => if lisse { d.map(|x| (3 * x).min(max)) } else { d },
+            Some(v) => match v.nombre() { Some(x) => { let n = self.compte(&Valeur::Ent(x as i64), max)?.max(1); [n, n] } None => { let l = self.elements(&v)?; if l.len() != 2 { return self.faute("« resolution » attend un nombre ou un couple."); } [self.compte(&l[0], max)?.max(1), self.compte(&l[1], max)?.max(1)] } },
         })
     }
     /// Quadrille une surface paramétrée ; damier ou teinte unie.
     fn nappe(&mut self, u: [f64; 2], v: [f64; 2], n: [usize; 2], a: &mut Args, defaut: (Couleur, f64, f64), f: &mut dyn FnMut(&mut Machine, f64, f64) -> Res<Option<P3>>) -> Res<Id> {
+        if self.arg_vrai(a, "lisse", false) { return self.maille(u, v, n, a, defaut.0, f); }
         let damier = match a.nomme("checkerboard_colors") { None => None, Some(v) if !v.vrai() => Some(Vec::new()), Some(v) => Some(self.couleurs(&v)?) };
         let mut style = Style { trait_: self.teinte("LIGHT_GRAY"), epaisseur: self.arg_nombre(a, "stroke_width", defaut.2)?, opacite: 0.6, fond: defaut.0, opacite_fond: self.arg_nombre(a, "fill_opacity", defaut.1)?.clamp(0.0, 1.0), ..Default::default() };
         let mut unie = false;
@@ -75,6 +81,27 @@ impl Machine {
         self.monde.m(i).classe = "Surface";
         Ok(i)
     }
+    /// Surface lisse : une seule grille, éclairée en chaque pixel. `grille=(12, 6)` y trace des lignes, `contour` en
+    /// borde le profil, `verso` donne la couleur de l'autre côté.
+    fn maille(&mut self, u: [f64; 2], v: [f64; 2], mut n: [usize; 2], a: &mut Args, fond: Couleur, f: &mut dyn FnMut(&mut Machine, f64, f64) -> Res<Option<P3>>) -> Res<Id> {
+        for k in ["checkerboard_colors", "should_make_jagged", "pre_function_handle_to_anchor_scale_factor", "surface_piece_config"] { a.nomme(k); }
+        let mut pas = [0; 2];
+        if let Some(g) = a.nomme("grille") && g.vrai() {
+            let g = self.elements(&g)?;
+            if g.len() != 2 { return self.faute("« grille » attend deux nombres de parts, comme (12, 6)."); }
+            for k in 0..2 { let g = self.compte(&g[k], 100)?; if g > 0 { pas[k] = n[k].div_ceil(g); n[k] = pas[k] * g; } }
+        }
+        let fond = match a.nomme("fill_color").or_else(|| a.nomme("color")) { Some(v) => self.couleur(&v)?, None => fond };
+        let trait_ = match a.nomme("stroke_color") { Some(v) => self.couleur(&v)?, None => crate::couleurs::melange(fond, [0.0; 3], 0.45) };
+        let verso = match a.nomme("verso") { Some(v) if v.vrai() => Some(self.couleur(&v)?), _ => None };
+        let style = Style { trait_, epaisseur: self.arg_nombre(a, "stroke_width", 1.6)?, opacite: self.arg_nombre(a, "stroke_opacity", 0.7)?, fond, opacite_fond: self.arg_nombre(a, "fill_opacity", 1.0)?.clamp(0.0, 1.0), ..Default::default() };
+        let contour = self.arg_nombre(a, "contour", 2.0)?.clamp(0.0, 60.0);
+        let mut p = Vec::with_capacity((n[0] + 1) * (n[1] + 1));
+        for i in 0..=n[0] { for j in 0..=n[1] { p.push(f(self, geo::mele(u[0], u[1], i as f64 / n[0] as f64), geo::mele(v[0], v[1], j as f64 / n[1] as f64))?.unwrap_or([f64::NAN; 3])); } }
+        let mut o = self.vierge("Surface", p);
+        (o.style, o.facette, o.donnees) = (style, true, Donnees::Maille(Rc::new(Maille { u: n[0], v: n[1], pas, contour, verso, ..Maille::default() })));
+        Ok(self.monde.ajoute(o))
+    }
     fn pose_solide(&mut self, i: Id, d: P3, c: P3, a: &mut Args) -> Res<Id> { self.monde.applique(i, |p| plus(dresse(p, d), c)); self.habille(i, a)?; Ok(i) }
 
     pub fn solides(&mut self, n: &str, a: &mut Args) -> Res<Option<Valeur>> {
@@ -87,7 +114,10 @@ impl Machine {
                 let f = a.prend("func").unwrap_or(Valeur::Rien);
                 let (u, v) = (lit(a.prend("u_range"), [0.0, 1.0]), lit(a.prend("v_range"), [0.0, 1.0]));
                 let g = self.grain(a, [32, 32])?;
-                let i = self.nappe(u, v, g, a, (bleu, 1.0, 0.5), &mut |m, x, y| match m.rappelle(&f, vec![Valeur::Reel(x), Valeur::Reel(y)]).and_then(|p| m.point(&p)) { Ok(p) => Ok(Some(p)), Err(e) if e.domaine() => Ok(None), Err(e) => Err(e) })?;
+                let auteur = f.clone();
+                let mut f = Releve::new(self, &f, &[Entree::Reel, Entree::Reel], Sortie::Point);
+                let i = self.nappe(u, v, g, a, (bleu, 1.0, 0.5), &mut |m, x, y| f.image(m, &[x, y]))?;
+                for (k, v) in [("_func", auteur), ("_u_range", vecteur(u)), ("_v_range", vecteur(v)), ("_resolution", crate::langage::valeurs::tuple(g.map(|x| Valeur::Ent(x as i64)).to_vec()))] { self.pose_attribut_de(i, k, v); }
                 self.habille(i, a)?;
                 i
             }
@@ -115,6 +145,18 @@ impl Machine {
                 a.nomme("u_min");
                 let g = self.grain(a, if cone { [8, 32] } else { [6, 32] })?;
                 let i = self.nappe([0.0, 1.0], v, g, a, (bleu, 1.0, 0.5), &mut |_, u, t| Ok(Some(if cone { [r * u * t.cos(), r * u * t.sin(), -h * u] } else { [r * t.cos(), r * t.sin(), h * (u - 0.5)] })))?;
+                if bouts && let Donnees::Maille(m) = self.monde.o(i).donnees.clone() {
+                    let mut l = vec![i];
+                    for z in if cone { vec![-h] } else { vec![-h / 2.0, h / 2.0] } {
+                        let mut p = vec![[0.0, 0.0, z]; m.v + 1];
+                        p.extend((0..=m.v).map(|k| { let t = geo::mele(v[0], v[1], k as f64 / m.v as f64); [r * t.cos(), r * t.sin(), z] }));
+                        let mut o = self.vierge("Surface", p);
+                        (o.style, o.facette, o.donnees) = (self.monde.o(i).style, true, Donnees::Maille(Rc::new(Maille { u: 1, pas: [0; 2], ..(*m).clone() })));
+                        l.push(self.monde.ajoute(o));
+                    }
+                    let i = self.groupe(l);
+                    return Ok(Some(Valeur::Objet(self.pose_solide(i, d, O, a)?)));
+                }
                 if bouts && let Some(f) = self.monde.o(i).enfants.first().copied() {
                     let s = self.monde.o(f).style;
                     for z in if cone { vec![-h] } else { vec![-h / 2.0, h / 2.0] } {

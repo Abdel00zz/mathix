@@ -88,3 +88,18 @@ test('le signe « ° » est un vrai degré, et une grille prend la teinte que la
   const donnee = await teintes(', background_line_style={"stroke_color": GREY_D, "stroke_width": 2}');
   assert.ok(!donnee.has(0.32) && !donnee.has(0.13) && donnee.has(0.5), `opacités ${[...donnee]}`);
 });
+
+test('le lecteur reçoit les sons d’une scène et le pas d’un point', async () => {
+  const film = await ouvrirManim('#! point M dans -2:2 -1:1 pas 0.5\n' + scene('M = Dot()\nself.play(FadeIn(M), run_time=1)\nself.add_sound("cloche 3")\nself.wait()'));
+  assert.deepEqual(film.avis, []);
+  assert.deepEqual(film.sons, [{ t: 1, nom: 'cloche 3', force: 1 }]);
+  assert.equal(film.reglages[0].pas, 0.5);
+  film.ferme();
+});
+
+test('une boucle sans fin s’arrête avec sa ligne, et le moteur ouvre la scène suivante', async () => {
+  for (const op of ['-5 in l', 'l == m', '"b" * 40 in t', 'dict(zip(l, m))']) {
+    await assert.rejects(ouvrirManim(scene(`l, m, t = list(range(9000)), list(range(9000)), "a" * 90000\nwhile True:\n    x = ${op}`)), (e) => /trop de calculs/.test(e.message) && e.ligne >= 5, op);
+  }
+  (await ouvrirManim(scene('self.add(Dot())\nself.wait()'))).ferme();
+});

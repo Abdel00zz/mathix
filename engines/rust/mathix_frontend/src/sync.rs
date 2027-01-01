@@ -319,7 +319,7 @@ impl App {
         // Re-render current route (skip redundant full re-mounts from background prefetches)
         let mut should_render = match &self.current_route {
             Route::Quiz { .. } | Route::Concours { .. } => self.quiz_state.questions.is_empty() || !self.quiz_loaded_key.is_empty(),
-            Route::Revision { path, .. } => {
+            Route::Revision { path, .. } | Route::Animation { path, .. } => {
                 let canon = Self::canonical_path(path);
                 id == canon || self.get_doc(&canon).is_none()
             }
@@ -456,6 +456,7 @@ impl App {
             Route::Login
                 | Route::Revision { .. }
                 | Route::Quiz { .. }
+                | Route::Animation { .. }
                 | Route::Concours { .. }
                 | Route::ExerciseDetail { .. }
                 | Route::ExamDetail { .. }
@@ -513,6 +514,7 @@ impl App {
                 Route::Login
                     | Route::Revision { .. }
                     | Route::Quiz { .. }
+                    | Route::Animation { .. }
                     | Route::Concours { .. }
                     | Route::ExerciseDetail { .. }
                     | Route::ExamDetail { .. }

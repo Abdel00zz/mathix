@@ -45,7 +45,7 @@ fn l_affiche_svg_est_bien_formee() {
         let mut f = ouvre(&nom, &s, Theme::Clair);
         let x = svg(f.pose(f.duree / 2.0, 640.0).unwrap());
         assert!(x.starts_with("<svg ") && x.ends_with("</svg>") && !x.contains("NaN") && !x.contains("inf"), "{nom}");
-        assert_eq!(x.matches("/>").count(), 1 + x.matches("<path").count() + x.matches("<stop").count(), "{nom}");
+        assert_eq!(x.matches("/>").count(), 1 + x.matches("<path").count() + x.matches("<stop").count() + x.matches("<image").count(), "{nom}");
         assert_eq!(x.matches("<linearGradient").count(), x.matches("</linearGradient>").count(), "{nom}");
     }
 }
@@ -185,6 +185,15 @@ fn un_axe_logarithmique_place_les_puissances_a_egale_distance() {
 }
 
 /// Ce que le moteur ne lit pas est dit en clair, jamais dessiné de travers.
+/// Une bibliothèque absente se rattrape avec `except ImportError` ; sans cela, la scène s'arrête à sa ligne, en la nommant.
+#[test]
+fn une_bibliotheque_absente_est_nommee_a_sa_ligne() {
+    for (c, nom) in [("import os", "os"), ("import torch", "torch"), ("from pandas import DataFrame", "pandas")] {
+        let e = Film::ouvre(&format!("from manim import *\n{c}\nclass A(Scene):\n    def construct(self): self.wait()"), Theme::Clair).err().unwrap_or_else(|| panic!("{c} : acceptée"));
+        assert!(e.ligne == 2 && e.message.contains(nom), "{c} : {e}");
+    }
+}
+
 #[test]
 fn les_fichiers_sont_refuses_avec_une_phrase_utile() {
     for (c, mot) in [("SVGMobject('logo.svg')", "aucun fichier"), ("ImageMobject('photo.png')", "aucun fichier"), ("Code(file_name='a.py')", "texte du programme"), ("StreamLines(lambda p: 0 * p)", "nul partout"), ("ChangeSpeed(Create(Dot()), {2: 1})", "entre 0 et 1")] {
@@ -244,4 +253,121 @@ fn un_suiveur_qui_avance_a_chaque_image_reste_joue_pas_a_pas() {
     let (vu, avis) = bout("        r = Line([0, 0, 0], [1, 0, 0])\n        r.add_updater(lambda m: m.put_start_and_end_on([0, 0, 0], [m.get_end()[0] + 0.01, 0, 0]))\n        self.add(r)\n        self.wait(2)\n", &[1.0, 2.0]);
     assert!((vu[1] - vu[0] - 0.6).abs() < 0.02, "{vu:?}");
     assert!(avis.iter().any(|a| a.1.contains("60 images par seconde")), "{avis:?}");
+}
+#[test]
+fn une_scene_demande_ses_sons() {
+    let f = Film::ouvre("from manim import *\nclass A(Scene):\n    def construct(self):\n        d = Dot()\n        self.play(FadeIn(d), run_time=2)\n        self.add_sound(\"cloche 3\")\n        self.add_sound(\"voix.mp3\", time_offset=-0.5, gain=-20)\n        self.wait()\n", Theme::Clair).unwrap();
+    assert!(f.avis().is_empty(), "{:?}", f.avis());
+    let d = f.description();
+    // Dans l'ordre où ils s'entendent ; -20 décibels font un dixième.
+    assert!(d.contains("\"sons\":[{\"t\":1.5,\"nom\":\"voix.mp3\",\"force\":0.1},{\"t\":2,\"nom\":\"cloche 3\",\"force\":1}]"), "{d}");
+}
+#[test]
+fn un_point_dit_son_pas() {
+    let f = Film::ouvre("from manim import *\n#! point M dans -2:2 -1:1 pas 0.5\nclass A(Scene):\n    def construct(self):\n        M = Dot()\n        self.add(M)\n        self.wait()\n", Theme::Clair).unwrap();
+    assert!(f.description().contains("\"pas\":0.5"), "{}", f.description());
+}
+#[test]
+fn aucun_nombre_infini_ne_passe_dans_l_image() {
+    for corps in ["ArcPolygon([0, 0, 1e308], [1, 0, 0], [0, 1, 0]).next_to(Dot(), RIGHT)", "Axes().plot_line_graph(x_values=[0, float('nan'), 2], y_values=[1, 2, 3])", "Line([0, 0, 0], [float('inf'), 0, 0])"] {
+        let Ok(mut f) = Film::ouvre(&format!("from manim import *\nclass A(Scene):\n    def construct(self):\n        self.add({corps})\n        self.wait()\n"), Theme::Clair) else { continue };
+        if let Ok(i) = f.pose(0.5, 960.0) { assert!(i.flux.iter().all(|x| x.is_finite()), "{corps}"); }
+    }
+}
+#[test]
+fn une_scene_impossible_rend_une_faute_et_non_une_panne() {
+    for corps in ["x = np.array(range(10**30))", "self.add(Axes().plot(lambda x: np.array([])))", "a = Axes()\n        g = a.plot(lambda x: x)\n        self.add(a.get_area(g, x_range=[1, 2], bounded_graph=a.plot(lambda x: float('nan'))))"] {
+        let _ = Film::ouvre(&format!("from manim import *\nclass A(Scene):\n    def construct(self):\n        {corps}\n        self.wait()\n"), Theme::Clair).map(|mut f| f.pose(0.5, 960.0).map(|_| ()));
+    }
+}
+#[test]
+fn une_boucle_sans_fin_s_arrete_quelle_que_soit_l_operation() {
+    // Ces lectures ne créent rien : elles échappaient au compte des calculs, et la page restait figée.
+    let suites: Vec<_> = ["-5 in l", "l == m", "l < m", "s in t", "t.count('z')", "len(t)", "l.index(9999)", "set(l)", "hash(t)", "{t: 1}", "{u: 1}", "dict(zip(l, m))", "list(d.items())", "sum(l)", "l[::-1]"].into_iter().map(|op| std::thread::spawn(move || {
+        let debut = std::time::Instant::now();
+        let f = Film::ouvre(&format!("from manim import *\nclass A(Scene):\n    def construct(self):\n        l, m = list(range(10000)), list(range(10000))\n        d = dict(zip(l, m))\n        t, s, u = 'a' * 100000, 'b' * 50, tuple(l)\n        while True:\n            x = {op}\n"), Theme::Clair);
+        assert!(f.is_err_and(|e| e.message.contains("trop de calculs")), "{op}");
+        assert!(debut.elapsed().as_secs() < 60, "{op} : {:?}", debut.elapsed());
+    })).collect();
+    for s in suites { s.join().unwrap(); }
+}
+
+const ESPACE: &str = "from manim import *\nclass S(ThreeDScene):\n def construct(self):\n  self.set_camera_orientation(phi=70*DEGREES, theta=-60*DEGREES)\n";
+/// Les carrés lisses et les tracés d'une image, dans l'ordre : vrai pour un carré.
+fn ordre(f: &[f32]) -> Vec<(bool, Vec<f32>)> { let (mut i, mut r) = (0, Vec::new()); while i < f.len() { let n = 11 + f[i + 10] as usize; r.push((f[i] == -3.0, f[i..i + n].to_vec())); i += n; } r }
+
+#[test]
+fn une_surface_lisse_se_dessine_du_plus_loin_au_plus_pres() {
+    let s = format!("{ESPACE}  self.add(Sphere(radius=2, lisse=True, resolution=(24, 12), fill_opacity=1))\n  self.wait(1)");
+    let mut f = ouvre("sphère", &s, Theme::Clair);
+    let l = ordre(&f.pose(0.5, 800.0).unwrap().flux);
+    assert_eq!(l.len(), 24 * 12);
+    assert!(l.iter().all(|x| x.0));
+    // Le dos vient d'abord, la face ensuite ; un carré de profil porte un bord à ourler.
+    let bords = |l: &[(bool, Vec<f32>)]| l.iter().filter(|x| x.1[11 + 17] as u32 & 15 != 0).count();
+    assert!(bords(&l) >= 24 && bords(&l) < 24 * 6, "{}", bords(&l));
+    // Les normales sont unitaires au plus, et le centre de l'image regarde le lecteur.
+    for x in &l { for k in 0..4 { let (a, b) = (x.1[11 + 4 * k + 2], x.1[11 + 4 * k + 3]); assert!(a.hypot(b) <= 1.001); } }
+}
+
+#[test]
+fn un_trait_passe_derriere_puis_devant_une_surface() {
+    // Un cercle un peu plus grand que la sphère : sa moitié arrière se dessine avant les carrés de face.
+    let s = format!("{ESPACE}  self.add(Sphere(radius=1.5, lisse=True, resolution=(48, 24), fill_opacity=1), Circle(radius=1.6))\n  self.wait(1)");
+    let mut f = ouvre("cercle", &s, Theme::Clair);
+    let l = ordre(&f.pose(0.5, 800.0).unwrap().flux);
+    let traits: Vec<usize> = l.iter().enumerate().filter(|x| !x.1.0).map(|x| x.0).collect();
+    assert!((2..12).contains(&traits.len()), "{} morceaux", traits.len());
+    assert!(traits[0] < l.len() / 2, "la partie cachée passe avant les carrés de face : {traits:?}");
+    assert!(*traits.last().unwrap() > l.len() / 2, "la partie visible passe après eux : {traits:?}");
+}
+
+#[test]
+fn deux_surfaces_lisses_passent_l_une_dans_l_autre() {
+    let s = format!("{ESPACE}  a = Sphere(radius=1, lisse=True, resolution=(24, 12))\n  b = Cylinder(radius=1, height=2, lisse=True, show_ends=False, resolution=(6, 48))\n  self.add(a)\n  self.play(Transform(a, b), run_time=1)\n  self.play(Create(Torus(lisse=True, resolution=(20, 10))), run_time=1)\n  self.wait(0.5)");
+    let mut f = ouvre("passage", &s, Theme::Clair);
+    for i in 0..=25 { let l = ordre(&f.pose(f64::from(i) / 10.0, 640.0).unwrap().flux); assert!(l.iter().filter(|x| x.0).count() > 200, "image {i} : {}", l.len()); assert!(l.iter().all(|x| x.1.iter().all(|v| v.is_finite()))); }
+}
+
+#[test]
+fn le_dessin_des_images_passees_ne_pese_pas_sur_la_suivante() {
+    // Une longue attente dessinée en grand, puis un calcul : chaque image a son propre budget.
+    let s = format!("{ESPACE}  t = ValueTracker(0)\n  self.add(VGroup(*[Sphere(radius=0.1*k, lisse=True, resolution=(96, 48)) for k in range(1, 9)]))\n  self.play(Rotate(self.mobjects[0], PI), run_time=6)\n  d = always_redraw(lambda: Dot([t.get_value(), 0, 0]))\n  self.add(d)\n  self.play(t.animate.set_value(1), run_time=1)");
+    let mut f = ouvre("longue", &s, Theme::Clair);
+    for i in 0..=140 { f.pose(f64::from(i) / 20.0, 640.0).unwrap_or_else(|e| panic!("image {i}, {e}")); }
+}
+
+#[test]
+fn les_reglages_d_une_surface_lisse_sont_lus() {
+    let s = format!("{ESPACE}  self.add(Surface(lambda u, v: np.array([u, v, 0]), u_range=[-1, 1], v_range=[-1, 1], lisse=True, resolution=10, grille=(4, 2), verso=RED, contour=3))\n  self.wait(1)");
+    let mut f = ouvre("réglages", &s, Theme::Clair);
+    assert!(f.avis().is_empty(), "{:?}", f.avis());
+    // La finesse s'accorde à la grille : 12 carrés pour 4 parts, 10 pour 2.
+    assert_eq!(ordre(&f.pose(0.5, 640.0).unwrap().flux).len(), 120);
+    let e = Film::ouvre(&s.replace("grille=(4, 2)", "grille=(4,)"), Theme::Clair).err().unwrap();
+    assert!(e.message.contains("grille"), "{e}");
+}
+
+#[test]
+fn un_repere_soigne_range_ses_couches_et_pose_sa_grille_sur_les_points() {
+    let s = "from manim import *\nclass S(Scene):\n def construct(self):\n  p = Dot([1, 1, 0], color=RED)\n  r = NumberPlane(x_range=[-4, 4, 1], y_range=[-3, 3, 1], soigne=True, noms=[\"x\", \"y\"])\n  c = r.plot(lambda x: x**2 / 4)\n  a = r.get_area(c, x_range=[0, 2])\n  self.add(p, c, r, a)\n  self.wait(1)";
+    let mut f = ouvre("repère", s, Theme::Clair);
+    assert!(f.avis().is_empty(), "{:?}", f.avis());
+    let l = ordre(&f.pose(0.5, 1280.0).unwrap().flux);
+    // Grille, aire, axes et nombres, courbe, point : quel que soit l'ordre d'écriture.
+    let rang = |g: &dyn Fn(&[f32]) -> bool| l.iter().position(|x| g(&x.1)).unwrap();
+    let aire = rang(&|x| x[0] == 0.0 && x[8] > 0.2 && x[8] < 0.4);
+    let (point, courbe) = (l.len() - 1, l.len() - 2);
+    assert_eq!(l[point].1[0], 0.0);
+    assert!(l[courbe].1[0] > 0.0 && l[courbe].1[11..].contains(&3.0), "la courbe vient juste avant le point");
+    assert_eq!(aire, 10, "deux finesses de cinq tracés, puis l'aire");
+    // Une ligne de la grille : une épaisseur entière, des bords entre deux points.
+    for (_, x) in &l[..10] {
+        assert_eq!(x[0].fract(), 0.0);
+        let k = if x[11] == 5.0 { 26 } else { 11 };
+        let demi = if x[0] % 2.0 == 1.0 { 0.5 } else { 0.0 };
+        for c in x[k..].chunks_exact(6) { let (a, b) = ([c[1], c[2]], [c[4], c[5]]); let j = usize::from(a[0] != b[0]); assert_eq!(a[j], b[j]); assert_eq!(a[j].fract(), demi); }
+    }
+    let e = Film::ouvre(&s.replace("self.add(p,", "p.couche(\"ciel\")\n  self.add(p,"), Theme::Clair).err().unwrap();
+    assert!(e.message.contains("fond, grille, aire"), "{e}");
 }

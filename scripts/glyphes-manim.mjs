@@ -15,7 +15,7 @@ const RACINE = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '.
 const KATEX = path.join(RACINE, 'node_modules/katex');
 const SORTIE = path.join(RACINE, 'engines/rust/manim_engine/src/texte');
 const POLICES = ['Main-Regular', 'Math-Italic', 'AMS-Regular', 'Main-Bold', 'Caligraphic-Regular', 'Size1-Regular', 'Size2-Regular',
-  'Size3-Regular', 'Size4-Regular', 'SansSerif-Regular', 'SansSerif-Bold', 'Main-Italic'];
+  'Size3-Regular', 'Size4-Regular', 'SansSerif-Regular', 'SansSerif-Bold', 'Main-Italic', 'Typewriter-Regular', 'Fraktur-Regular', 'SansSerif-Italic'];
 
 const importe = async (fichier) => {
   const { outputFiles } = await esbuild.build({ entryPoints: [path.join(KATEX, 'src', fichier)], bundle: true, write: false, format: 'esm', platform: 'node' });
@@ -82,6 +82,8 @@ const table = Object.entries(symboles).filter(([n, s]) => /^\\([A-Za-z]+|.)$/.te
   .filter(([, , , , c]) => c < 0xffff).sort((a, b) => (a[0] < b[0] ? -1 : 1));
 const utilesAms = new Set(table.filter((x) => x[1] === 2).map((x) => x[4]));
 for (let c = 65; c <= 90; c++) utilesAms.add(c);
+// Coins, que KaTeX nomme « \@ulcorner »… : le moteur les nomme lui-même.
+for (const c of [0x250c, 0x2510, 0x2514, 0x2518]) utilesAms.add(c);
 
 const tetes = [], corps = [];
 let place = 0;

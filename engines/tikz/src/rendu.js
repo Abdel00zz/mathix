@@ -6,6 +6,7 @@ import { Jauge, format, memeFormat } from './typographie.js';
 export { oublieMesures } from './typographie.js';
 import { borne01 } from './animation.js';
 import { f2 } from './geometrie.js';
+import { NET } from './etat.js';
 const NS = 'http://www.w3.org/2000/svg';
 const creeSvg = t => document.createElementNS(NS, t);
 let volets = 0;
@@ -14,11 +15,38 @@ function attributs(el, av, ap) {
   for (const k in ap) { const v = ap[k]; if (av[k] !== v) { if (v === null || v === undefined) { if (av[k] !== null && av[k] !== undefined) el.removeAttribute(k); } else el.setAttribute(k, v); } }
   for (const k in av) if (!(k in ap) && av[k] !== null && av[k] !== undefined) el.removeAttribute(k);
 }
+/** Un trait horizontal ou vertical posé sur des pixels entiers : à cheval sur deux, il serait pâle et large. « crispEdges » n'y
+    suffit plus, Chrome ne l'applique qu'aux fonds. Un trait ne glisse que de côté, d'un demi-pixel d'écran au plus.
+    `grille` : [ox, oy, d], l'origine des pixels et leur nombre par unité. Renvoie le chemin et le glissement de son départ. */
+export function surPixels(chemin, w, [ox, oy, d]) {
+  if (/[^MLZ\d\s.e-]/.test(chemin)) return { d: chemin, x: 0, y: 0 };
+  const t = Math.max(1, Math.round(w * d)) % 2 ? 0.5 : 0, pose = (v, o) => +((Math.round((v - o) * d - t) + t) / d + o).toFixed(3), pres = (a, b) => Math.abs(a - b) < 0.011; let g = null;
+  const r = chemin.split('M').slice(1).map(q => {
+    const V = q.replace('Z', '').split('L').map(p => p.trim().split(/\s+/).map(Number)), n = V.length, ferme = q.endsWith('Z');
+    const voisin = (i, s) => { for (let j = i + s, c = 1; c < n; j += s, c++) { const z = ferme ? V[(j + n) % n] : V[j]; if (!z || !(pres(z[0], V[i][0]) && pres(z[1], V[i][1]))) return z; } };
+    return 'M' + V.map((p, i) => {
+      const L = [voisin(i, -1), voisin(i, 1)].filter(Boolean), z = [L.some(z => pres(z[0], p[0])) ? pose(p[0], ox) : p[0], L.some(z => pres(z[1], p[1])) ? pose(p[1], oy) : p[1]];
+      g ??= { x: z[0] - p[0], y: z[1] - p[1] }; return z.join(' ');
+    }).join('L') + (ferme ? 'Z' : '');
+  }).join('');
+  return { d: r, ...(g || { x: 0, y: 0 }) };
+}
+let grille = null, glisse = false; /* ceux de la figure affichée : `grille` est nulle quand la caméra bouge, `glisse` vaut vrai quand la figure bouge */
+/** Cale un trait, ou la pointe qui le suit. Celui qui bouge glisse à sa vraie place et se pose à l'arrêt, comme une étiquette. */
+function ajuste(r) {
+  const n = r.n, q = grille && NET.get(n), m = q && (q.fixe || !glisse), suit = m && !!q.fut, a = suit ? q.fut : n.a, cle = m ? `${suit}|${a.d}|${a['stroke-width']}|${grille}` : '';
+  if ((r.cle || '') === cle) return;
+  const p = m && surPixels(a.d, +a['stroke-width'], grille);
+  if (!suit && (m || !r.suit)) r.el.setAttribute('d', m ? p.d : a.d);
+  if (suit && (p.x || p.y)) r.el.setAttribute('transform', `translate(${f2(p.x)} ${f2(p.y)})`); else if (r.suit) r.el.removeAttribute('transform');
+  r.cle = cle; r.suit = suit;
+}
+const ajusteTout = R => { for (const r of R) { ajuste(r); ajusteTout(r.e); } };
 function monte(n) {
   const el = creeSvg(n.t), r = { n, el, e: [] };
   attributs(el, {}, n.a);
   if (n.e) for (const x of n.e) { const q = monte(x); r.e.push(q); el.appendChild(q.el); }
-  return r;
+  ajuste(r); return r;
 }
 function compare(parent, R, L) {
   const c = Math.min(R.length, L.length);
@@ -28,7 +56,7 @@ function compare(parent, R, L) {
     if (r.n.t !== n.t) { const q = monte(n); parent.replaceChild(q.el, r.el); R[i] = q; continue; }
     attributs(r.el, r.n.a, n.a);
     if (n.e || r.e.length) compare(r.el, r.e, n.e || []);
-    r.n = n;
+    r.n = n; ajuste(r);
   }
   for (let i = R.length - 1; i >= c; i--) { parent.removeChild(R[i].el); R.length--; }
   for (let i = c; i < L.length; i++) { const q = monte(L[i]); R.push(q); parent.appendChild(q.el); }
@@ -40,6 +68,7 @@ export class Rendu {
     this.boite = d.createElement('div'); this.boite.className = 'mt-figure';
     this.toile = null;
     this.svg = creeSvg('svg'); this.svg.setAttribute('role', 'img'); this.svg.setAttribute('aria-label', description || 'Figure');
+    this.svg.setAttribute('stroke-miterlimit', 10); /* un angle aigu reste pointu, comme en TikZ ; SVG le couperait dès 29° */
     this.defs = creeSvg('defs'); this.fond = creeSvg('g'); this.mains = creeSvg('g');
     this.svg.append(this.defs, this.fond, this.mains);
     this.et = d.createElement('div'); this.et.className = 'mt-etiquettes'; this.et.setAttribute('aria-hidden', 'true');
@@ -79,7 +108,7 @@ export class Rendu {
   /** En mouvement, une étiquette qui bouge glisse sans être arrondie au pixel ; à l'arrêt, elle s'y pose. */
   mouvement(oui) {
     if (this.enMouvement === oui) return; this.enMouvement = oui; this.boite.classList.toggle('mt-vif', oui);
-    if (!oui) this.retourSVG();
+    if (!oui) { this.retourSVG(); this.viseGrille(); }
     if (!oui) for (const l of this.L) if (l.libre) { l.libre = false; this.pose(l.el, l.e); }
   }
   /* Une étiquette se pose sur des pixels entiers : entre deux pixels, le texte serait flou. */
@@ -91,8 +120,14 @@ export class Rendu {
     const net = (v, f) => +(Math.round((v + f) * d) / d - f).toFixed(3);
     s.style.transform = `translate(${net(x - m.w / 2, this.fx)}px,${net(y - m.h / 2, this.fy)}px)${z}`;
   }
+  /** La grille de pixels de l'écran, vue de la figure : le navigateur pose lui-même le cadre SVG sur un pixel entier.
+      Les traits déjà posés suivent quand elle change. */
+  viseGrille() {
+    grille = this.mobile ? null : [this.x0, this.y0, this.d]; glisse = !!this.enMouvement; const cle = `${grille}|${glisse}`;
+    if (this.grille !== cle) { this.grille = cle; ajusteTout(this.R); if (this.devant) ajusteTout(this.devant); }
+  }
   retourSVG() {
-    if (!this.enGPU) return;
+    if (!this.enGPU) return; this.viseGrille();
     compare(this.fond, this.R, this.enGPU);
     if (this.dessus) { this.dessus.remove(); this.dessus = null; this.devant = null; }
     this.enGPU = null; this.fond.removeAttribute('visibility'); this.gpu.toile.hidden = true;
@@ -133,7 +168,7 @@ export class Rendu {
     else compare(this.fond, this.R, svg);
   }
   affiche(scene) {
-    const vus = new Set();
+    const vus = new Set(); this.viseGrille();
     for (const n of scene.defs) {
       if (vus.has(n.id)) continue; vus.add(n.id);
       const r = this.D.get(n.id);
@@ -152,6 +187,7 @@ export class Rendu {
       if (reformate) format(s, e.fmt);
       if (a.coul !== e.coul) s.style.color = e.coul;
       if (a.repere !== e.repere) s.classList.toggle('mt-gradue', e.repere?.[1] === ':');
+      if (a.lisere !== e.lisere) { s.classList.toggle('mt-detache', !!e.lisere); s.style.setProperty('--mt-lisere', e.lisere || ''); }
       if (a.tx !== e.tx) {
         s.classList.toggle('mt-nom', /^\$[A-Za-z](?:['′]+|_[0-9a-z])?\$$/.test(e.tx));
         s.classList.toggle('mt-valeur', /^(?:\\(?:small|scriptsize|footnotesize)\s*)?\$[-+]?[\d{},.]+\$$/.test(e.tx));

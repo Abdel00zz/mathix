@@ -33,6 +33,7 @@ Jamais de clé, de mot de passe ni de donnée d'élève dans le dépôt, un mess
 | Pour changer… | Aller dans… | Puis |
 |---|---|---|
 | une fiche, un exercice, un quiz, une figure | `public/data/<classe>/<chapitre>/` | [les commandes de contenu](#commandes) |
+| une leçon animée, ses questions, sa voix | `public/lecons/<id>/`, ou l'onglet « Animations & voix » de l'admin en local ([VIDEO.md](doc/guides/VIDEO.md)) | `node scripts/video-page.mjs <id>` |
 | les pages de l'élève et de l'admin (HTML) | `engines/rust/mathix_frontend/src/` | `npm run build:rust && npm run build` |
 | les règles de calcul : contenus, comptes, points, progression | `engines/rust/json_engine/src/` | `npm run build:rust && npm run build` |
 | la mise en forme des formules | `engines/rust/math_engine/src/` | `npm run build:rust && npm run build` |
@@ -45,7 +46,7 @@ Jamais de clé, de mot de passe ni de donnée d'élève dans le dépôt, un mess
 La logique va en Rust chaque fois que c'est possible ; le JavaScript relie le Rust au navigateur.
 
 **Fichiers construits, à ne jamais modifier à la main :** `engines/*.wasm`, `assets/min/`, `vendor/mathix-tikz/`,
-`public/fiches/`, `public/data/offline-packs.json`, `public/data/empreintes/`, `public/data/rewards-meta.json`, les
+`public/fiches/`, `public/data/<classe>/<chapitre>/animations/`, `public/data/offline-packs.json`, `public/data/empreintes/`, `public/data/rewards-meta.json`, les
 `?v=…` de `index.html`, `admin/index.html` et `sw.js`, et la référence générée à la fin de
 [RASM.md](doc/guides/RASM.md). Ils sont pourtant **à valider avec le reste** : Vercel ne compile pas le Rust.
 

@@ -7,6 +7,9 @@ import { Traces } from './plots.js';
 import { contourSvg, lindenmayer } from './complements.js';
 import { dipole, demiDipole, dessineDipole, nommeDipole } from './circuits.js';
 
+/* ce qui peut séparer « -- » de son point */
+const SANS_POINT = new Set(['attend', 'va', 'ferme', 'pour', 'si', 'macro', 'groupe', 'opt', 'code', 'noeud']);
+
 export class Chemin {
   constructor(it, e, env, cmd, depart) {
     this.it = it; this.e = { ...e, n: { ...e.n } }; this.env = env; this.cmd = cmd; this.S = []; this.sp = null; this.cu = depart || ap(e.m, [0, 0]); this.cuN = null; this.f = null; this.N = []; this.fils = []; this.dernier = null; this.aretes = []; this.finV = null;
@@ -20,6 +23,8 @@ export class Chemin {
     const b = this.cu, q = this.it.coord(a.c, { ...this.e, m: [...this.e.m.slice(0, 4), 0, 0] }, env).p;
     return { p: [b[0] + q[0], b[1] + q[1]], garde: a.rel === 1 };
   }
+  /** « -- a », avec les nœuds posés sur le trait. */
+  relie(a, n, env) { const g = this.cu, gn = this.cuN, q = this.cible(a, env); this.droite(q); if (q.cycle) this.sp.ferme = 1; this.places(n, env); if (q.garde) { this.cu = g; this.cuN = gn; } }
   /** Relie le point courant à q, en s'arrêtant au bord des nœuds. */
   droite(q) {
     const it = this.it, A = this.cuN, a = A ? it.bord(A, q.q ? q.q.p : q.p) : this.cu, b = q.q ? it.bord(q.q, A ? A.p : this.cu) : q.p;
@@ -27,21 +32,22 @@ export class Chemin {
     this.seg({ p: b });
     if (q.q) this.cu = q.q.p;
     this.cuN = q.q || null;
-    this.f = t => mel(a, b, t); this.finV = q.q ? null : b;
+    this.f = this.droit = t => mel(a, b, t); this.finV = q.q ? null : b;
   }
   courbe(c1, c2, b, q) { const a = this.cu; this.seg({ c1, c2, p: b }); if (q) { this.cu = q.p; } this.cuN = q || null; this.f = t => bez(a, c1, c2, b, t); }
   places(n, env, defaut = 0.5) { for (const x of n) this.etiquette(x, env, defaut); }
   /** Nœud posé sur le dernier tronçon (défaut) ou au point courant. */
   etiquette(x, env, defaut) {
     const it = this.it, f = it.etatNoeud(this.e, x.o, env), nom = x.nom ? it.subst(x.nom, env).trim() : null;
-    let p, inc = null;
+    let p, inc = null, trait = null;
     const at = x.at || (f.n.at ? coordonnee(f.n.at.trim().replace(/^\(|\)$/g, '')) : null);
     if (at) p = it.coord(at, this.e, env).p;
-    else if (this.f && (f.n.t !== undefined || defaut !== null)) { const t = f.n.t ?? defaut; p = this.f(t); if (f.n.inc) { const a = this.f(Math.max(0, t - 0.01)), b = this.f(Math.min(1, t + 0.01)); inc = angle(a, b); } } else p = this.cu;
+    else if (this.f && (f.n.t !== undefined || defaut !== null)) { const t = f.n.t ?? defaut; p = this.f(t); if (this.f === this.droit && t > 0.02 && t < 0.98) trait = [this.f(0), this.f(1)]; if (f.n.inc) { const a = this.f(Math.max(0, t - 0.01)), b = this.f(Math.min(1, t + 0.01)); inc = angle(a, b); } } else p = this.cu;
     if ((f.n.auto || f.n.swap) && this.f && !at && !f.n.pos && !f.n.anc && !x.coord) { /* auto : l'étiquette se range à gauche du trait, swap à droite */
       const t = f.n.t ?? defaut ?? 1, a = this.f(Math.max(0, t - 0.01)), b = this.f(Math.min(1, t + 0.01)), L = dist(a, b) || 1, q = (f.n.auto || 1) * (f.n.swap ? -1 : 1); f.n.vers = [(-(b[1] - a[1]) / L) * q, ((b[0] - a[0]) / L) * q];
     }
-    const N = { nom, tx: it.texte(f.n.contenu || x.tx || '', env), p, f, inc, coord: x.coord, boite: x.boite };
+    const N = { nom, tx: it.texte(f.n.contenu || x.tx || '', env), p, f, inc, trait, coord: x.coord, boite: x.boite };
+    if (!x.coord && !Number.isFinite(p[0] + p[1])) { it.nomme(N, f.n, { p, b: null }); return { ...N, coord: true }; } /* sans place, rien à écrire */
     if (x.coord && nom && x.at && x.at.t === 'xy' && x.at.z) it.ecrisPoint('§3' + nom, [x.at.x, x.at.y, x.at.z].map(z => compile(z)(env))); /* point de l'espace : utilisable dans une section */
     if (x.coord) { const q = { p: f.n.dec ? [p[0] + f.n.dec[0], p[1] + f.n.dec[1]] : p, b: null }; it.nomme(N, f.n, q); if (f.n.labs || f.n.lib) this.N.push({ ...N, tx: '', coord: false, seulLabel: true, q }); return N; }
     this.N.push(N);
@@ -63,12 +69,14 @@ export class Chemin {
     const it = this.it;
     for (const o of ops) {
       it.compte();
+      if (this.attente && !SANS_POINT.has(o.op)) throw new ErreurTikz('Coordonnée attendue après « -- »');
       if (this.fils.length && o.op !== 'enfant' && o.op !== 'opt') this.enfants();
       switch (o.op) {
         case 'opt': { const e = this.e, r = it.applique(o.o, e, env); if (r.n.insere) { const I = r.n.insere; this.e = { ...r, n: { ...r.n, insere: null } }; for (const x of I) this.execute(chemin(x), env); break; } this.e = r; if (r.n.np && !e.n.np) this.nomChemin = r.n.np; break; }
         case 'groupe': { const e = this.e; this.execute(o.ops, env); this.e = e; break; } // { [xscale=-1] … } : des options pour une partie du chemin
-        case 'va': { const q = this.cible(o, env); this.nouv(q.p, q.q); if (q.garde) this.sp.relatif = true; this.f = null; break; }
-        case 'ligne': { const g = this.cu, gn = this.cuN, q = this.cible(o.a, env); this.droite(q); if (q.cycle) { this.sp.ferme = 1; } this.places(o.n, env); if (q.garde) { this.cu = g; this.cuN = gn; } break; }
+        case 'attend': this.attente = o.n; break; // « -- » dont le point vient d'un \foreach, ou du texte qui suit
+        case 'va': if (this.attente) { const n = this.attente; this.attente = null; this.relie(o, n, env); break; } { const q = this.cible(o, env); this.nouv(q.p, q.q); if (q.garde) this.sp.relatif = true; this.f = null; break; }
+        case 'ligne': this.relie(o.a, o.n, env); break;
         case 'equerre': {
           const q = this.cible(o.a, env), a = this.cu, c = o.s === '|-' ? [a[0], q.p[1]] : [q.p[0], a[1]], A = this.cuN;
           this.droite({ p: c }); const deb = this.sp.g.length > 1 ? null : this.sp.p0, d1 = deb || (A ? it.bord(A, c) : a);
@@ -106,6 +114,7 @@ export class Chemin {
         case 'arc': {
           let a, b, rx = o.rx, ry = o.ry;
           if (o.o !== undefined) { const n = it.applique(o.o, this.e, env).n; a = n.a0 ?? 0; b = n.a1 ?? a + (n.da || 0); if (n.a0 === undefined && n.da !== undefined) a = n.a1 - n.da; rx = n.rx ?? n.r; ry = n.ry ?? n.r; if (rx === undefined) throw new ErreurTikz('Rayon attendu dans arc'); } else { a = compile(o.a)(env); b = compile(o.b)(env); }
+          if (!Number.isFinite(a + b)) { it.impossible('Arc impossible : un de ses angles n’a pas de valeur.'); break; }
           const [U, V] = this.rayons(rx, ry ?? rx, env), P = t => [U[0] * Math.cos(t * DEG) + V[0] * Math.sin(t * DEG), U[1] * Math.cos(t * DEG) + V[1] * Math.sin(t * DEG)], c0 = this.cu, d = P(a), T = p => [c0[0] + p[0] - d[0], c0[1] + p[1] - d[1]];
           if (!this.sp) this.nouv(c0);
           arcs(U, V, a, b).forEach(z => this.seg({ c1: T(z.c1), c2: T(z.c2), p: T(z.p) })); this.cuN = null; this.f = t => T(P(a + (b - a) * t)); break;
@@ -141,7 +150,7 @@ export class Chemin {
         case 'pour': it.boucle++; try { it.pour(o, env, w => this.execute(o.corps, w)); } finally { it.boucle--; } break;
         case 'code': { const r = it.isole(() => it.bloc(o.corps, { ...this.e, n: {} }, env)); (this.sousPics = this.sousPics || []).push(() => it.verse(r)); break; } /* \pgfextra : du code au milieu d'un chemin */
         case 'si': this.execute(it.vrai(o, env) ? o.oui : o.non, env); break;
-        case 'macro': { const q = o.a && env.lire('\\' + o.n); if (q) { this.execute(chemin(developpe(q.v, o.a)), env); break; } const v = env.lire(o.n); if (v === undefined) throw new ErreurTikz(`Commande inconnue dans un chemin : \\${o.n}`); this.execute(chemin(String(v)), env); break; }
+        case 'macro': { const q = o.a && env.lire('\\' + o.n); if (q) { this.execute(chemin(developpe(q.v, o.a), true), env); break; } const v = env.lire(o.n); if (v === undefined) throw new ErreurTikz(`Commande inconnue dans un chemin : \\${o.n}`); this.execute(chemin(String(v), true), env); break; }
         case 'soit': {
           env = env.enfant(); this.env = env; it.envC = env;
           for (const d of o.def) {
@@ -149,10 +158,10 @@ export class Chemin {
           }
           break;
         }
-        case 'ferme': if (this.sp) { this.sp.ferme = 1; this.cu = this.sp.p0; } break;
+        case 'ferme': if (this.attente) { const n = this.attente; this.attente = null; this.relie('cycle', n, env); } else if (this.sp) { this.sp.ferme = 1; this.cu = this.sp.p0; } break;
         case 'enfant': this.fils.push(o); break;
         case 'parent': this.lien = o; break;
-        case 'decore': { const f = it.applique(o.o, { ...this.e, n: {} }, env), C = new Chemin(it, this.e, env, 'path', this.cu); C.execute(o.corps, env); const S = it.decore(C.S.filter(q => q.g.length), f.n.deco || {}, this.e); S.forEach(q => this.S.push(q)); this.cu = C.cu; break; }
+        case 'decore': { const f = it.applique(o.o, { ...this.e, n: {} }, env), C = new Chemin(it, this.e, env, 'path', this.cu); C.execute(o.corps, env); const S = it.decore(it.existants(C.S), f.n.deco || {}, this.e); S.forEach(q => this.S.push(q)); this.cu = C.cu; break; }
         default: throw new ErreurTikz(`Opération inconnue : ${o.op}`);
       }
     }
@@ -237,8 +246,9 @@ export class Chemin {
   termine() {
     const it = this.it, e = this.e;
     it.envC = this.env;
-    const S = this.S.filter(q => q.g.length);
-    if (e.n.np) it.ecrisPoint('§c' + e.n.np, { l: it.aplatit(S, 40) });
+    if (this.attente) throw new ErreurTikz('Coordonnée attendue après « -- »');
+    const S = it.existants(this.S);
+    if (e.n.np) it.ecrisPoint('§c' + e.n.np, { l: it.aplatit(S, 40), S });
     if (this.cmd === 'useasboundingbox') { it.trace(S, { ...e, n: { ...e.n, cadre: true } }, 'path'); } else if (this.cmd === 'pattern') it.trace(S, e.s.motif ? e : { ...e, s: { ...e.s, motif: 'north east lines' } }, 'path');
     else it.trace(S, e, this.cmd);
     if (this.marquage) this.poseMarques(...this.marquage);

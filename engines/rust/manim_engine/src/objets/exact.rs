@@ -1,21 +1,22 @@
 //! `sympy` et `scipy` d'une scène : le calcul exact et les équations différentielles de la crate `calcul`.
 //! Une dérivée, une primitive ou une trajectoire montrée dans un film est donc calculée, jamais recopiée à la main.
 use crate::langage::interprete::{Args, Machine, Res};
-use crate::langage::valeurs::{Valeur, liste, texte, vecteur};
+use crate::langage::python::du;
+use crate::langage::tableau::Tableau;
+use crate::langage::valeurs::{Valeur, dico, liste, matrice, texte, tuple, vecteur};
 use calcul::commande::execute;
 use calcul::expr::{self, E, Nom};
 use calcul::nombre::Q;
 use calcul::{ecriture, limite, numerique, resous};
-use std::cell::RefCell;
 use std::rc::Rc;
 
 /// Une expression, ou une égalité quand le second membre est donné.
 pub type Exact = Rc<(E, Option<E>)>;
 pub const SYMPY: &[&str] = &["symbols", "Symbol", "Rational", "Integer", "sympify", "Eq", "diff", "integrate", "limit", "series", "solve", "simplify", "expand", "factor", "trigsimp", "cancel", "together", "latex", "lambdify", "N", "sqrt", "exp", "log", "ln", "Abs", "sign", "floor",
     "sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "pi", "E", "I", "oo"];
-pub const SCIPY: &[&str] = &["integrate", "optimize", "quad", "solve_ivp", "odeint", "brentq", "bisect", "newton", "fsolve"];
+pub const SCIPY: &[&str] = &["integrate", "optimize", "quad", "solve_ivp", "odeint", "brentq", "bisect", "newton", "fsolve", "interpolate", "special", "stats", "norm", "CubicSpline", "make_interp_spline", "interp1d", "minimize_scalar", "root_scalar", "gamma", "erf", "erfc", "factorial", "comb", "binom", "pdf", "cdf", "linregress"];
 /// Ce qu'on demande à une expression : `f.diff(x)`, `f.subs(x, 2)`…
-const METHODES: &[&str] = &["diff", "integrate", "limit", "series", "simplify", "expand", "factor", "trigsimp", "cancel", "together", "subs", "evalf", "n", "removeO", "doit", "has"];
+const METHODES: &[&str] = &["diff", "integrate", "limit", "series", "simplify", "expand", "factor", "trigsimp", "cancel", "together", "subs", "evalf", "n", "removeO", "doit", "has", "limit_denominator"];
 /// Travail permis à une question : quelques secondes sur un téléphone lent.
 const EFFORT: u32 = 20_000_000;
 
@@ -59,10 +60,36 @@ pub fn opere(op: &str, a: &Valeur, b: &Valeur) -> Option<Result<Valeur, String>>
 pub fn module(m: &'static str, n: &str) -> Option<Valeur> {
     let sympy = m == "sympy";
     if !(if sympy { SYMPY } else { SCIPY }).contains(&n) { return None; }
-    Some(match n { "pi" => exact(E::Pi), "E" => exact(E::Exp), "I" => exact(E::I), "oo" => exact(E::Inf(true)), "integrate" | "optimize" if !sympy => Valeur::Module("scipy"), _ => Valeur::Methode(Rc::new((Valeur::Module(m), n.into()))) })
+    Some(match n { "pi" => exact(E::Pi), "E" => exact(E::Exp), "I" => exact(E::I), "oo" => exact(E::Inf(true)), "integrate" | "optimize" | "interpolate" | "special" | "stats" | "norm" if !sympy => Valeur::Module("scipy"), _ => Valeur::Methode(Rc::new((Valeur::Module(m), n.into()))) })
 }
 fn fonction(n: &str) -> Option<Nom> {
     Some(match n { "sin" => Nom::Sin, "cos" => Nom::Cos, "tan" => Nom::Tan, "asin" => Nom::Asin, "acos" => Nom::Acos, "atan" => Nom::Atan, "sinh" => Nom::Sinh, "cosh" => Nom::Cosh, "tanh" => Nom::Tanh, "ln" | "log" => Nom::Ln, "Abs" => Nom::Abs, "sign" => Nom::Signe, "floor" => Nom::Entiere, _ => return None })
+}
+
+/// Pentes d'une courbe cubique lisse en ses points : un système à trois diagonales.
+fn pentes_de(x: &[f64], y: &[f64], bord: &str) -> Vec<f64> {
+    let n = x.len();
+    let h: Vec<f64> = x.windows(2).map(|w| w[1] - w[0]).collect();
+    let d: Vec<f64> = y.windows(2).zip(&h).map(|(w, h)| (w[1] - w[0]) / h).collect();
+    if n == 2 { return vec![d[0]; 2]; }
+    // Chaque ligne : avant, ici, après, second membre.
+    let mut l: Vec<[f64; 4]> = vec![[0.0; 4]; n];
+    for i in 1..n - 1 { l[i] = [h[i], 2.0 * (h[i - 1] + h[i]), h[i - 1], 3.0 * (h[i] * d[i - 1] + h[i - 1] * d[i])]; }
+    let z = n - 1;
+    match bord {
+        "natural" => { l[0] = [0.0, 2.0, 1.0, 3.0 * d[0]]; l[z] = [1.0, 2.0, 0.0, 3.0 * d[z - 1]]; }
+        "clamped" => { l[0] = [0.0, 1.0, 0.0, 0.0]; l[z] = [0.0, 1.0, 0.0, 0.0]; }
+        _ if n == 3 => { l[0] = [0.0, 1.0, 1.0, 2.0 * d[0]]; l[z] = [1.0, 1.0, 0.0, 2.0 * d[1]]; }
+        _ => {
+            let (s, t) = (h[0] + h[1], h[z - 1] + h[z - 2]);
+            l[0] = [0.0, h[1], s, ((h[0] + 2.0 * s) * h[1] * d[0] + h[0] * h[0] * d[1]) / s];
+            l[z] = [t, h[z - 2], 0.0, (h[z - 1] * h[z - 1] * d[z - 2] + (2.0 * t + h[z - 1]) * h[z - 2] * d[z - 1]) / t];
+        }
+    }
+    for i in 1..n { let k = l[i][0] / l[i - 1][1]; l[i][1] -= k * l[i - 1][2]; l[i][3] -= k * l[i - 1][3]; }
+    let mut r = vec![0.0; n];
+    for i in (0..n).rev() { r[i] = (l[i][3] - if i < z { l[i][2] * r[i + 1] } else { 0.0 }) / l[i][1]; }
+    r
 }
 
 impl Machine {
@@ -104,7 +131,7 @@ impl Machine {
                 let s = self.chaine(&v)?;
                 let noms: Vec<&str> = s.split([' ', ',']).filter(|x| !x.is_empty()).collect();
                 if noms.is_empty() || noms.iter().any(|s| !s.starts_with(char::is_alphabetic) || !s.chars().all(|c| c.is_alphanumeric() || c == '_')) { return self.faute(format!("« {s} » n'est pas un nom d'inconnue.")); }
-                Ok(if let [x] = noms[..] { exact(expr::v(x)) } else { Valeur::Tuple(Rc::new(noms.into_iter().map(|x| exact(expr::v(x))).collect())) })
+                Ok(if let [x] = noms[..] { exact(expr::v(x)) } else { tuple(noms.into_iter().map(|x| exact(expr::v(x))).collect()) })
             }
             "Rational" => { let (p, q) = (self.expression(&v)?, match a.prend("q") { Some(q) => self.expression(&q)?, None => expr::n(1) }); if q.est_zero() { return self.faute("Division par zéro."); } Ok(exact(expr::sur(&p, &q))) }
             "Integer" | "sympify" => Ok(exact(self.expression(&v)?)),
@@ -124,6 +151,26 @@ impl Machine {
             "expand" => un(self.question("developpe", vec![e.clone()])?),
             "factor" => un(self.question("factorise", vec![e.clone()])?),
             "removeO" | "doit" => un(e.clone()),
+            "limit_denominator" => {
+                let m = match a.prend("max_denominator") { Some(v) => self.entier(&v)?.max(1), None => 1_000_000 };
+                let Some(x) = e.valeur() else { return self.faute("Cette expression n'a pas de valeur numérique.") };
+                // Fractions continues : la fraction la plus proche dont le dénominateur ne dépasse pas `m`.
+                let (mut p, mut q, mut r) = ([0i64, 1], [1i64, 0], x);
+                loop {
+                    let k = r.floor();
+                    let (n, d) = (k as i64 * p[1] + p[0], (k as i64).saturating_mul(q[1]).saturating_add(q[0]));
+                    if d > m {
+                        let k = (m - q[0]) / q[1];
+                        let (n, d) = (p[0] + k * p[1], q[0] + k * q[1]);
+                        if (x - n as f64 / d as f64).abs() < (x - p[1] as f64 / q[1] as f64).abs() { (p[1], q[1]) = (n, d); }
+                        break;
+                    }
+                    (p, q) = ([p[1], n], [q[1], d]);
+                    if (r - k).abs() < 1e-12 || (x - n as f64 / d as f64).abs() < 1e-16 * x.abs() { break; }
+                    r = 1.0 / (r - k);
+                }
+                un(expr::sur(&expr::n(p[1]), &expr::n(q[1])))
+            }
             "evalf" | "n" => { a.p.clear(); if !e.constante() { return un(e.clone()); } match e.valeur() { Some(x) => Ok(Valeur::Reel(x)), None => self.faute("Cette expression n'a pas de valeur numérique.") } }
             "has" => { let x = a.prend("x").unwrap_or(Valeur::Rien); Ok(Valeur::Bool(e.contient(&self.inconnue(&x)?))) }
             "diff" => {
@@ -171,7 +218,7 @@ impl Machine {
             }
             "subs" => {
                 let (v, w) = (a.prend("old").unwrap_or(Valeur::Rien), a.prend("new"));
-                let paires: Vec<(Valeur, Valeur)> = match (&v, w) { (_, Some(w)) => vec![(v, w)], (Valeur::Dict(d), _) => d.borrow().clone(), _ => { let mut r = vec![]; for p in self.elements(&v)? { let p = self.elements(&p)?; if p.len() != 2 { return self.faute("subs attend des couples (inconnue, valeur)."); } r.push((p[0].clone(), p[1].clone())); } r } };
+                let paires: Vec<(Valeur, Valeur)> = match (&v, w) { (_, Some(w)) => vec![(v, w)], (Valeur::Dict(d), _) => d.borrow().paires(), _ => { let mut r = vec![]; for p in self.elements(&v)? { let p = self.elements(&p)?; if p.len() != 2 { return self.faute("subs attend des couples (inconnue, valeur)."); } r.push((p[0].clone(), p[1].clone())); } r } };
                 let mut r = e.clone();
                 expr::ouvre(EFFORT);
                 for (x, y) in paires { let (x, y) = (self.expression(&x)?, self.expression(&y)?); r = if let E::V(s) = &x { r.remplace(&**s, &y) } else { r.change(&x, &y) }; }
@@ -185,6 +232,7 @@ impl Machine {
         match (&**n, &x.1) {
             ("lhs", Some(_)) => Ok(exact(x.0.clone())),
             ("rhs", Some(d)) => Ok(exact(d.clone())),
+            ("numerator" | "p" | "denominator" | "q", None) if let Some(q) = x.0.rationnel() => { let e = if matches!(&**n, "numerator" | "p") { &q.n } else { &q.d }; Ok(e.en_i64().map_or_else(|| Valeur::Grand(Rc::new(e.clone())), Valeur::Ent)) }
             ("name", _) => Ok(texte(python(x))),
             ("free_symbols", _) => Ok(liste(x.0.variables().iter().map(|s| exact(expr::v(s))).collect())),
             (n, None) if METHODES.contains(&n) => Ok(Valeur::Methode(Rc::new((Valeur::Exact(x.clone()), n.into())))),
@@ -214,7 +262,7 @@ impl Machine {
                 r.push((x, s));
             }
             if expr::epuise() { return self.faute("Ce calcul est trop long."); }
-            return Ok(Valeur::Dict(Rc::new(RefCell::new(r.into_iter().map(|(x, s)| (exact(expr::v(&x)), exact(s))).collect()))));
+            return Ok(dico(r.into_iter().map(|(x, s)| (exact(expr::v(&x)), exact(s))).collect()));
         }
         let (g, d) = cotes(self, v)?;
         let x = self.sur_quoi(&expr::moins(&g, &d), quoi)?;
@@ -229,6 +277,7 @@ impl Machine {
     /// La fonction que rend lambdify : rapide, valable aussi pour un tableau numpy.
     pub fn compose_exact(&mut self, l: &[Valeur], n: &str, a: &mut Args) -> Res<Valeur> {
         if n == "__suit__" { return self.entre_les_pas(l, a); }
+        if n == "__spline" { return self.suit_spline(l, a); }
         let (Valeur::Texte(noms), e) = (&l[0], &l[1]) else { return Ok(Valeur::Rien) };
         if let Valeur::Liste(_) | Valeur::Tuple(_) = e { let e = self.elements(e)?; let mut r = Vec::new(); for x in e { r.push(self.compose_exact(&[l[0].clone(), x], n, &mut Args::place(a.p.clone()))?); } let r = liste(r); return Ok(r.nombres().map_or(r, vecteur)); }
         let e = self.expression(e)?;
@@ -249,6 +298,53 @@ impl Machine {
         match faute { Some(e) => Err(e), None => Ok(r) }
     }
     pub fn scipy(&mut self, n: &str, a: &mut Args) -> Res<Valeur> {
+        match n {
+            "CubicSpline" | "make_interp_spline" | "interp1d" => return self.spline(n, a),
+            "gamma" | "erf" | "erfc" | "factorial" => { a.nomme("exact"); let v = du(self, a, "x")?; let f = crate::langage::python::module("math", if n == "factorial" { "gamma" } else { n }).unwrap_or(Valeur::Rien); let plus = f64::from(u8::from(n == "factorial")); return self.partout(&v, |m, x| { let v = m.rappelle(&f, vec![Valeur::Reel(x + plus)])?; m.nombre(&v) }); }
+            "comb" | "binom" => { for k in ["exact", "repetition"] { a.nomme(k); } let (n, k) = (self.place_nombre(a, "N", 0.0)?, self.place_nombre(a, "k", 0.0)?); return Ok(Valeur::Reel(if k < 0.0 || k > n { 0.0 } else { (1..=k.min(n - k).min(10_000.0) as u32).fold(1.0, |r, i| r * (n - k.min(n - k) + f64::from(i)) / f64::from(i)).round() })); }
+            "pdf" | "cdf" => {
+                let v = du(self, a, "x")?;
+                let (c, s) = (self.place_nombre(a, "loc", 0.0)?, self.place_nombre(a, "scale", 1.0)?);
+                let erf = crate::langage::python::module("math", "erf").unwrap_or(Valeur::Rien);
+                return self.partout(&v, |m, x| { let u = (x - c) / s; if n == "pdf" { return Ok((-u * u / 2.0).exp() / (s * std::f64::consts::TAU.sqrt())); } let v = m.rappelle(&erf, vec![Valeur::Reel(u * std::f64::consts::FRAC_1_SQRT_2)])?; Ok((1.0 + m.nombre(&v)?) / 2.0) });
+            }
+            "linregress" => {
+                let (x, y) = (du(self, a, "x")?, du(self, a, "y")?);
+                let (Some(x), Some(y)) = (x.nombres(), y.nombres()) else { return self.faute("linregress attend deux listes de nombres.") };
+                if x.len() != y.len() || x.len() < 2 { return self.faute("linregress attend deux listes de même longueur."); }
+                let k = x.len() as f64;
+                let (mx, my) = (x.iter().sum::<f64>() / k, y.iter().sum::<f64>() / k);
+                let s = |a: &[f64], ma: f64, b: &[f64], mb: f64| a.iter().zip(b).map(|(p, q)| (p - ma) * (q - mb)).sum::<f64>();
+                let (xx, xy, yy) = (s(&x, mx, &x, mx), s(&x, mx, &y, my), s(&y, my, &y, my));
+                return Ok(dico(vec![(texte("slope"), Valeur::Reel(xy / xx)), (texte("intercept"), Valeur::Reel(my - xy / xx * mx)), (texte("rvalue"), Valeur::Reel(xy / (xx * yy).sqrt()))]));
+            }
+            "minimize_scalar" | "root_scalar" => {
+                let f = a.prend("fun").or_else(|| a.nomme("f")).unwrap_or(Valeur::Rien);
+                for k in ["method", "tol", "options", "xtol", "rtol"] { a.nomme(k); }
+                let bornes = a.nomme("bounds").or_else(|| a.nomme("bracket")).and_then(|v| v.nombres()).filter(|l| l.len() >= 2);
+                if n == "root_scalar" {
+                    let r = match bornes { Some(l) => self.scipy("brentq", &mut Args::place(vec![f, Valeur::Reel(l[0]), Valeur::Reel(l[1])]))?, None => { let x = a.nomme("x0").unwrap_or(Valeur::Ent(0)); self.scipy("newton", &mut Args::place(vec![f, x]))? } };
+                    return Ok(dico(vec![(texte("root"), r), (texte("converged"), Valeur::Bool(true))]));
+                }
+                let g = |m: &mut Self, x: f64| { let v = m.rappelle(&f, vec![Valeur::Reel(x)])?; m.nombre(&v) };
+                let (mut x, mut y) = match bornes { Some(l) => (l[0].min(l[1]), l[0].max(l[1])), None => {
+                    // On descend, à pas de plus en plus grands, jusqu'à ce que la fonction remonte.
+                    let (mut p, mut q) = (0.0, 1.0);
+                    if g(self, q)? > g(self, p)? { (p, q) = (q, p); }
+                    let mut r = q + 1.618 * (q - p);
+                    for _ in 0..60 { if g(self, r)? >= g(self, q)? { break; } (p, q) = (q, r); r = q + 1.618 * (q - p); }
+                    (p.min(r), p.max(r))
+                } };
+                let k = 0.618_033_988_749_895;
+                let (mut u, mut v) = (y - k * (y - x), x + k * (y - x));
+                let (mut fu, mut fv) = (g(self, u)?, g(self, v)?);
+                while y - x > 1e-9 * (1.0 + x.abs() + y.abs()) { if fu < fv { (y, v, fv) = (v, u, fu); u = y - k * (y - x); fu = g(self, u)?; } else { (x, u, fu) = (u, v, fv); v = x + k * (y - x); fv = g(self, v)?; } }
+                let x = (x + y) / 2.0;
+                let y = g(self, x)?;
+                return Ok(dico(vec![(texte("x"), Valeur::Reel(x)), (texte("fun"), Valeur::Reel(y)), (texte("success"), Valeur::Bool(true))]));
+            }
+            _ => {}
+        }
         let f = a.prend("fun").or_else(|| a.nomme("func")).or_else(|| a.nomme("f")).unwrap_or(Valeur::Rien);
         let apres = match a.nomme("args") { Some(v @ (Valeur::Tuple(_) | Valeur::Liste(_))) => self.elements(&v)?, Some(v) => vec![v], None => vec![] };
         // La précision du moteur est plus fine que celle qu'on règle d'habitude.
@@ -257,7 +353,7 @@ impl Machine {
         match n {
             "quad" => {
                 let (x, y) = self.deux_bornes(a)?;
-                match self.numerique(&f, &apres, |g| numerique::integrale(&mut |t| nombre(g(vec![Valeur::Reel(t)])), x, y, 1e-11))? { Some((v, e)) => Ok(Valeur::Tuple(Rc::new(vec![Valeur::Reel(v), Valeur::Reel(e)]))), None => self.faute("Cette intégrale ne converge pas.") }
+                match self.numerique(&f, &apres, |g| numerique::integrale(&mut |t| nombre(g(vec![Valeur::Reel(t)])), x, y, 1e-11))? { Some((v, e)) => Ok(tuple(vec![Valeur::Reel(v), Valeur::Reel(e)])), None => self.faute("Cette intégrale ne converge pas.") }
             }
             "brentq" | "bisect" => {
                 let (x, y) = self.deux_bornes(a)?;
@@ -295,14 +391,59 @@ impl Machine {
                 if !taille { return self.faute(format!("La fonction doit rendre {k} dérivée{}, une par grandeur.", if k > 1 { "s" } else { "" })); }
                 let fini = r.t.len() == sorties.len() && r.y.last().is_some_and(|y| y.iter().all(|x| x.is_finite()));
                 if !fini { while r.y.last().is_some_and(|y| y.iter().any(|x| !x.is_finite())) { r.y.pop(); r.t.pop(); } let t = r.t.last().copied().unwrap_or(t0); self.avise(format!("La solution explose : elle s'arrête à t = {t:.3}.")); }
-                let colonnes = |y: &[Vec<f64>]| liste((0..k).map(|j| vecteur(y.iter().map(|l| l[j]).collect::<Vec<_>>())).collect());
-                if n == "odeint" { return Ok(liste(r.y.into_iter().map(vecteur).collect())); }
+                let colonnes = |y: &[Vec<f64>]| Valeur::Tableau(Tableau::grille(&(0..k).map(|j| y.iter().map(|l| l[j]).collect()).collect::<Vec<Vec<f64>>>()));
+                if n == "odeint" { return Ok(Valeur::Tableau(Tableau::grille(&r.y))); }
                 let mut d = vec![(texte("t"), vecteur(r.t)), (texte("y"), colonnes(&r.y)), (texte("success"), Valeur::Bool(fini))];
-                if let Some((t, y, p)) = suivi { d.push((texte("sol"), Valeur::Methode(Rc::new((Valeur::Tuple(Rc::new(vec![vecteur(t), liste(y.into_iter().map(vecteur).collect()), liste(p.into_iter().map(vecteur).collect())])), "__suit__".into()))))); }
-                Ok(Valeur::Dict(Rc::new(RefCell::new(d))))
+                if let Some((t, y, p)) = suivi { d.push((texte("sol"), Valeur::Methode(Rc::new((tuple(vec![vecteur(t), Valeur::Tableau(Tableau::grille(&y)), Valeur::Tableau(Tableau::grille(&p))]), "__suit__".into()))))); }
+                Ok(dico(d))
             }
             _ => self.faute(format!("scipy.{n} n'est pas pris en charge.")),
         }
+    }
+    /// `f` appliquée à un nombre, ou à chaque nombre d'une liste ou d'un tableau.
+    fn partout(&mut self, v: &Valeur, mut f: impl FnMut(&mut Self, f64) -> Res<f64>) -> Res<Valeur> {
+        if let Some(x) = v.nombre() { return Ok(Valeur::Reel(f(self, x)?)); }
+        if let Valeur::Tableau(t) = v { let l = t.nombres().into_iter().map(|x| f(self, x)).collect::<Res<Vec<_>>>()?; return Ok(Valeur::Tableau(Tableau::new(t.forme, crate::langage::tableau::Type::Reel, l))); }
+        let Some(l) = v.nombres() else { return self.faute("Un nombre ou une liste de nombres est attendu.") };
+        Ok(vecteur(l.into_iter().map(|x| f(self, x)).collect::<Res<Vec<_>>>()?))
+    }
+    /// Courbe qui passe par des points donnés : cubique et lisse (« not-a-knot », « natural », « clamped »), ou droite
+    /// d'un point au suivant.
+    fn spline(&mut self, n: &str, a: &mut Args) -> Res<Valeur> {
+        let (x, y) = (du(self, a, "x")?, du(self, a, "y")?);
+        let genre = match a.nomme("kind") { Some(v) => v.nombre().map_or_else(|| self.chaine(&v).map(|s| s.to_string()), |k| Ok(if k < 2.0 { "linear" } else { "cubic" }.into()))?, None => if n == "interp1d" { "linear" } else { "cubic" }.to_string() };
+        let bord = match a.nomme("bc_type") { Some(Valeur::Texte(s)) => s.to_string(), _ => "not-a-knot".into() };
+        for k in ["k", "axis", "extrapolate", "bounds_error", "fill_value", "assume_sorted", "copy"] { a.prend(k); }
+        let Some(x) = x.nombres() else { return self.faute("Les abscisses sont une liste de nombres.") };
+        let (y, seule) = match y.nombres() { Some(l) => (l.into_iter().map(|v| vec![v]).collect::<Vec<_>>(), true), None => match matrice(&y) { Some(l) => (l, false), None => return self.faute("Les ordonnées sont une liste de nombres ou de points.") } };
+        let k = x.len();
+        if k < 2 || y.len() != k || x.windows(2).any(|w| w[1] <= w[0]) { return self.faute("Il faut autant d'ordonnées que d'abscisses, et des abscisses croissantes."); }
+        let droite = genre == "linear" || genre == "nearest" || genre == "slinear";
+        let pentes = if droite { Vec::new() } else {
+            let r: Vec<Vec<f64>> = (0..y[0].len()).map(|j| pentes_de(&x, &y.iter().map(|l| l[j]).collect::<Vec<_>>(), &bord)).collect();
+            (0..k).map(|i| r.iter().map(|l| l[i]).collect::<Vec<f64>>()).collect()
+        };
+        Ok(Valeur::Methode(Rc::new((tuple(vec![vecteur(x), Valeur::Tableau(Tableau::grille(&y)), if droite { Valeur::Rien } else { Valeur::Tableau(Tableau::grille(&pentes)) }, Valeur::Bool(seule)]), "__spline".into()))))
+    }
+    fn suit_spline(&mut self, l: &[Valeur], a: &mut Args) -> Res<Valeur> {
+        let v = a.prend("x").unwrap_or(Valeur::Rien);
+        let ordre = self.place_nombre(a, "nu", 0.0)? as u32;
+        a.prend("extrapolate");
+        let (Some(x), Some(y)) = (l[0].nombres(), matrice(&l[1])) else { return Ok(Valeur::Rien) };
+        let pentes = matrice(&l[2]);
+        let en = |t: f64, j: usize| {
+            let i = x.partition_point(|u| *u <= t).clamp(1, x.len() - 1);
+            let (h, s, p, q) = (x[i] - x[i - 1], t - x[i - 1], y[i - 1][j], y[i][j]);
+            let d = (q - p) / h;
+            let (u, v) = pentes.as_ref().map_or((d, d), |z| (z[i - 1][j], z[i][j]));
+            let (c2, c3) = ((3.0 * d - 2.0 * u - v) / h, (u + v - 2.0 * d) / (h * h));
+            match ordre { 0 => p + s * (u + s * (c2 + s * c3)), 1 => u + s * (2.0 * c2 + 3.0 * s * c3), 2 => 2.0 * c2 + 6.0 * s * c3, 3 => 6.0 * c3, _ => 0.0 }
+        };
+        if l[3].vrai() { return self.partout(&v, |_, t| Ok(en(t, 0))); }
+        let k = y[0].len();
+        if let Some(t) = v.nombre() { return Ok(vecteur((0..k).map(|j| en(t, j)).collect::<Vec<_>>())); }
+        let Some(t) = v.nombres() else { return self.faute("Une abscisse est attendue.") };
+        Ok(Valeur::Tableau(Tableau::grille(&t.iter().map(|t| (0..k).map(|j| en(*t, j)).collect()).collect::<Vec<Vec<f64>>>())))
     }
     fn deux_bornes(&mut self, a: &mut Args) -> Res<(f64, f64)> {
         let (x, y) = (a.prend("a").unwrap_or(Valeur::Rien), a.prend("b").unwrap_or(Valeur::Rien));
@@ -312,10 +453,9 @@ impl Machine {
     /// `sol.sol(t)` : entre deux instants calculés, une cubique qui a les bonnes valeurs et les bonnes pentes.
     fn entre_les_pas(&mut self, l: &[Valeur], a: &mut Args) -> Res<Valeur> {
         let v = a.prend("t").unwrap_or(Valeur::Rien);
-        let (Valeur::Vecteur(t), Valeur::Liste(y), Valeur::Liste(d)) = (&l[0], &l[1], &l[2]) else { return Ok(Valeur::Rien) };
-        let (y, d) = (y.borrow(), d.borrow());
-        let ligne = |l: &Valeur, j: usize| if let Valeur::Vecteur(v) = l { v[j] } else { f64::NAN };
-        let k = if let Some(Valeur::Vecteur(v)) = y.first() { v.len() } else { 0 };
+        let (Some(t), Some(y), Some(d)) = (l[0].nombres(), matrice(&l[1]), matrice(&l[2])) else { return Ok(Valeur::Rien) };
+        let ligne = |l: &Vec<f64>, j: usize| l[j];
+        let k = y[0].len();
         let sens = if t[t.len() - 1] < t[0] { -1.0 } else { 1.0 };
         let en = |x: f64, j: usize| {
             let i = t.partition_point(|u| (u - x) * sens <= 0.0).clamp(1, (t.len() - 1).max(1));
@@ -325,7 +465,7 @@ impl Machine {
         };
         if let Some(x) = v.nombre() { return Ok(vecteur((0..k).map(|j| en(x, j)).collect::<Vec<_>>())); }
         let Some(x) = v.nombres() else { return self.faute("Un instant est attendu.") };
-        Ok(liste((0..k).map(|j| vecteur(x.iter().map(|x| en(*x, j)).collect::<Vec<_>>())).collect()))
+        Ok(Valeur::Tableau(Tableau::grille(&(0..k).map(|j| x.iter().map(|x| en(*x, j)).collect()).collect::<Vec<Vec<f64>>>())))
     }
     fn lambdifie(&mut self, a: &mut Args) -> Res<Valeur> {
         let (x, f) = (a.prend("args").unwrap_or(Valeur::Rien), a.prend("expr").unwrap_or(Valeur::Rien));
@@ -335,6 +475,6 @@ impl Machine {
         for e in if matches!(f, Valeur::Liste(_) | Valeur::Tuple(_)) { self.elements(&f)? } else { vec![f.clone()] } {
             if let Some(s) = self.expression(&e)?.variables().iter().find(|s| !noms.iter().any(|n| n.as_str() == &***s)) { return self.faute(format!("« {s} » n'a pas de valeur : ajoutez-la aux inconnues de lambdify.")); }
         }
-        Ok(Valeur::Methode(Rc::new((Valeur::Tuple(Rc::new(vec![texte(noms.join(" ")), f])), "__exact__".into()))))
+        Ok(Valeur::Methode(Rc::new((tuple(vec![texte(noms.join(" ")), f]), "__exact__".into()))))
     }
 }

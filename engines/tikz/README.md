@@ -43,6 +43,19 @@ bouge et ses tirets, rouges), `appui` (tirets gris), `plage` (intervalle épais)
 `\repere[classique]` trace les axes noirs, une grille très fine, et place $x$ et $y$ au bout des flèches, hors du dessin.
 `O=above left` déplace le « O » quand une courbe passe par son coin. À l'export LaTeX, ces styles s'écrivent en entier.
 
+**Nouveautés 3.19.0.** Une version de finition : aucune commande à apprendre, des figures plus justes.
+
+- **Traits.** Les angles restent vifs (`miter limit=` est lu). Un trait de plus de 1,6 pt finit droit : un bâton s'arrête sur l'axe, à sa
+  vraie hauteur. Une flèche touche son point, quelle que soit sa pointe. Les traits fins se posent sur des pixels entiers, les tirets ne
+  changent plus pendant un tracé, un objet translucide pâlit d'un bloc. `ball color` a la lumière de TikZ.
+- **Calculs.** Les arrondis de la machine ne trompent plus : `int(0.29*100)` vaut 29, `sin(30)` vaut 0,5, `tan(90)` n'existe pas, 2,675 s'écrit 2,68.
+  Deux chemins tangents se rencontrent en un seul point (`name intersections`, `sort by`). Une oscillation rapide, comme `sin(25x)`, n'est plus
+  prise pour une onde lente. Une courbe va jusqu'à son saut ou jusqu'au bord de son domaine.
+- **Lecture.** `-- \foreach`, `{a,b,...,e}`, `2^1,2^...,2^5`, les autres fonctions de pgfmath (`isprime`, `hex`, `bin`, `dim`, `width`…) et les
+  unités `pc`, `dd`, `cc`, `sp`.
+- **Messages.** Une valeur impossible se dit, avec sa ligne : « Point impossible : « 1/0 » n'a pas de valeur. » Une figure animée qui passe par
+  un instant limite dessine le reste et note la faute dans `figure.scene.fautes`.
+
 **Nouveautés 3.17.0.** L'élève tire un point [dans l'espace](#tirer-un-point-dans-lespace) : sur un plan, une droite ou une sphère. Il fait
 tourner la figure en glissant le fond. `%! rotation` reçoit ses angles de départ et le point gardé au milieu de la vue.
 
@@ -679,10 +692,10 @@ Une erreur de code s'affiche avec sa ligne (`erreur.ligne`) et la dernière figu
 ## TikZ pris en charge
 
 - **Chemins** : `\draw \fill \filldraw \path \clip \shade`, droites, `-|`, `|-`, courbes de Bézier, `to[bend…, out, in]`, `rectangle circle ellipse arc grid plot`, `cycle`, coins arrondis.
-- **Coordonnées** : polaires, `svg`, relatives, `calc` (barycentres, projections), intersections de chemins, ancres, 3D avec `3d view`.
+- **Coordonnées** : polaires, `svg`, relatives, `calc` (barycentres, projections), intersections de chemins (`name intersections`, tangentes comprises, `sort by`), ancres, 3D avec `3d view`.
 - **Nœuds** : ancres, formes usuelles, `positioning`, arbres (`child`), matrices avec délimiteurs, `pic` d'angles et d'angles droits, vos propres `pics`, étiquettes `"…"`, automates (`state`), chaînes (`on chain`, `join`), bulles, cases découpées, ombres, cartes mentales, loupe (`spy`).
 - **Styles** : `\tikzset`, styles à paramètre, flèches `arrows.meta`, tirets, motifs, dégradés, opacité, décorations (`brace snake coil zigzag markings`, `text along path`), systèmes de Lindenmayer.
-- **Programmation** : `\foreach` (avec `remember`, `evaluate`, `count`), `\def`, `\newcommand`, `\pgfmathsetmacro`, `\pgfmathparse`, `\ifnum`, `\ifodd`, `\ifthenelse`, `\whiledo`, `\loop`, compteurs, longueurs, tableaux `\a[\i]`, fonctions déclarées.
+- **Programmation** : `\foreach` (avec `remember`, `evaluate`, `count` ; aussi après `--` ; suites de lettres et `2^1,2^...,2^5`), `\def`, `\newcommand`, `\pgfmathsetmacro`, `\pgfmathparse`, `\ifnum`, `\ifodd`, `\ifthenelse`, `\whiledo`, `\loop`, compteurs, longueurs, tableaux `\a[\i]`, fonctions déclarées.
 - **Document entier** : du préambule, seules les définitions comptent (`\definecolor`, `\newcommand`, `\tikzset`, `\tikzmath`, `\pgfkeys`…). Plusieurs `tikzpicture` se rangent en lignes selon la largeur. Une parenthèse finale oubliée est tolérée.
 - **pgfplots** : `axis`, axes logarithmiques, `polaraxis`, `groupplot` ; `\addplot` par expression, paramétrée, par coordonnées ou par `table` écrite dans le code ; `fill between`, barres (groupées, empilées, horizontales, histogrammes), barres d'erreur, légendes ; `\addplot3` : `surf`, `mesh`, courbes, `contour gnuplot`, `contour filled`, `quiver`.
 - **Diagrammes** (`src/commutatif.js`) : `tikzcd` version 2 (`crossing over`, étiquettes nommées, flèches entre flèches, `from`/`to`, `curve`, `\rar \dar…`, collages de quiver), `\xymatrix` de xy-pic (flèches coupées `\ar'[d][dd]`, `|\hole`, `@{…}`, courbes, boucles), `\graph` (`subgraph K_n, C_n, P_n…`).
@@ -695,6 +708,7 @@ Une option inconnue est ignorée et signalée dans `figure.scene.ignores` ; le s
 
 Une courbe `plot` ou `\addplot` reçoit des points en plus là où elle tourne et se coupe à ses asymptotes et à ses sauts
 (`src/echantillons.js`). `samples` reste la grille de départ ; sous 20 points, la ligne brisée est gardée telle quelle.
+Une courbe qui oscille trop vite pour sa grille en reçoit une plus fine, jusqu'à seize fois.
 
 ### Fractales
 
@@ -736,12 +750,15 @@ Une courbe `plot` ou `\addplot` reçoit des points en plus là où elle tourne e
 - L'export LaTeX n'a pas été recompilé avec une installation TeX pour les commandes de géométrie, d'espace, de schémas et de repères en 3D.
 - `\x^2` vaut 9 quand `\x` vaut −3 ; LaTeX donnerait −9. L'export ajoute les parenthèses, mais écrivez de préférence `(\x)^2`.
 - Le hasard et les graduations automatiques peuvent différer de ceux de LaTeX.
+- Avec peu de points, `ln` ou `1/x` s'arrêtent au dernier point calculé, avant le bord du cadre : rapprocher le début, `domain=.02:5`.
+  Un pic ou un pôle très étroit entre deux points peut être manqué : monter `samples`.
+- `(-8)^(1/3)` n'a pas de valeur, comme dans le programme ; `cbrt(-8)` vaut −2.
 - Les textes passent par KaTeX. Dans Mathix, `assets/js/express/maths.js` fait d'abord réécrire par le moteur Rust ce que KaTeX ignore (`\systeme`, `\qty`, `\ce`…) ; hors de Mathix, une commande que KaTeX ne connaît pas ne s'affichera pas.
 
 ## Modifier la bibliothèque
 
 Un fichier, un sujet. La pièce centrale est `src/interprete.js`, qui réunit : `etat.js` (variables, mémoire), `textes.js` (étiquettes),
-`styles.js` (options), `points.js` (coordonnées), `chemin.js` (un chemin), `trace.js` (son tracé), `finition.js` (pointes, bouts de trait, accolades), `ordre.js` (ordre de peinture), `noeuds.js` et `geometrie.js`.
+`styles.js` (options), `points.js` (coordonnées), `chemin.js` (un chemin), `intersections.js` (où deux chemins se rencontrent), `trace.js` (son tracé), `finition.js` (pointes, bouts de trait, accolades), `ordre.js` (ordre de peinture), `noeuds.js` et `geometrie.js`.
 `coeur.js` est la porte du cœur Rust. Les schémas sont dans `schemas.js`, `algebre.js`, `etudes.js`, `scenes.js` et `pedagogie.js` ; ce qu'ils partagent, dans `outils-schemas.js`.
 
 1. Modifiez `src/` ou la galerie `exemples.js`.

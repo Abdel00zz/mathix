@@ -1,0 +1,407 @@
+/* La page d'une vidéo interactive : une seule pièce. La nuit du film est le papier. Deux voix, et deux seulement : Jakarta pour les
+   phrases, les lettres des manuels pour les formules, les mêmes que sur les figures. Un seul trait porte le temps, le son et les chapitres. Le seul cadre est celui d'une définition ou d'une propriété : ce qu'il faut retenir. */
+@property --teinte{syntax:'<color>';inherits:true;initial-value:#17356b}
+@property --aube{syntax:'<color>';inherits:true;initial-value:#3b2a6e}
+@property --lu{syntax:'<percentage>';inherits:false;initial-value:120%}
+@property --bord{syntax:'<percentage>';inherits:true;initial-value:0%}
+@property --coupe{syntax:'<percentage>';inherits:false;initial-value:110%}
+/* Tout grandit avec l'écran : les lettres gardent leur place dans l'image, du portable à la 4K. */
+html{background:#0a1230;font-size:clamp(16px,min(1.05vw,1.9vh),34px)}
+.act{--net:Jakarta,system-ui,sans-serif;--formule:KaTeX_Main,'Times New Roman',serif;--ivoire:#fff6e2;--brume:#a9bbdb;--or:#ffca5c;--corail:#ff866d;--rouge:#ff7d88;--ciel:#75ddff;--glisse:cubic-bezier(.2,.8,.3,1);background:#0a1230;color:var(--ivoire);font:440 1.125rem/1.5 var(--net);word-spacing:.05em;letter-spacing:-.006em;overflow-x:clip}
+.act .katex{font-family:KaTeX_Main,serif;font-weight:400;font-size:1.16em;letter-spacing:0;word-spacing:0;white-space:nowrap}
+/* Un nombre seul dans une phrase est un mot : il prend les chiffres du texte. */
+.act .katex.nombre:not(.lignes *){font-size:1em;font-weight:inherit;letter-spacing:inherit}.act .katex.nombre:not(.lignes *) :is(.mord,.mpunct,.mbin,.mrel,.textrm){font-family:Jakarta,KaTeX_Main;font-weight:inherit}
+.act .option .katex.nombre,.act .mot .katex.nombre{font-size:1em}.act .katex .mathnormal,.act .katex .mathit{font-family:KaTeX_Math}
+.act ::selection{background:#75ddff40}.act h2:focus{outline:none}.act :focus-visible{outline:1.5px solid var(--or);outline-offset:6px;border-radius:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.nuit{position:relative;overflow:clip;display:flex;flex-direction:column;min-height:100dvh;isolation:isolate}
+.ciel{position:fixed;z-index:-2;inset:-4%;width:108%;height:108%;object-fit:cover;animation:derive 90s ease-in-out infinite alternate}
+@keyframes derive{from{transform:translate(-1.4%,1.2%)}to{transform:translate(1.4%,-1.2%)}}
+/* La nuit change de couleur avec ce qui se dit. Derrière l'image, elle reste bleue : les couleurs d'une figure y gardent leur valeur.
+   C'est la lumière des angles qui dit le genre : chaude pour une définition, rouge pour une mise en garde. */
+.lueur{position:fixed;z-index:-1;inset:0;transition:--teinte 1.4s ease,--aube 1.4s ease;background:radial-gradient(70% 58% at 50% 38%,color-mix(in oklab,var(--teinte) 92%,transparent) 0,color-mix(in oklab,var(--teinte) 34%,transparent) 55%,transparent 100%),radial-gradient(52% 64% at 96% 2%,color-mix(in oklab,var(--aube) 62%,transparent) 0,transparent 100%),radial-gradient(56% 60% at 2% 100%,color-mix(in oklab,var(--aube) 44%,transparent) 0,transparent 100%)}
+/* Un grain d'un seul niveau casse les bandes qu'un dégradé sombre montre sur huit bits. */
+.grain{position:fixed;z-index:-1;inset:0;pointer-events:none}
+/* Une définition, un exemple, un piège se posent sur une trame très légère : du papier millimétré dans la nuit. */
+.trame{position:fixed;z-index:-1;inset:0;opacity:0;transition:opacity 1.2s ease;pointer-events:none;background:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--encre) 46%,transparent) 1px,transparent 1.4px) 50% 50%/1.9rem 1.9rem;-webkit-mask:radial-gradient(60% 70% at 100% 100%,#000,#0000),radial-gradient(50% 60% at 0 0,#000,#0000);mask:radial-gradient(60% 70% at 100% 100%,#000,#0000),radial-gradient(50% 60% at 0 0,#000,#0000)}
+.nuit{--teinte:#17356b;--aube:#3b2a6e;--encre:var(--ivoire);--encre2:#ffe2a0}
+.nuit[data-genre=definition]{--teinte:#1d3470;--aube:#9a5c22;--encre:var(--or);--encre2:#ff9f5c}.nuit[data-genre=propriete]{--teinte:#0f4a66;--aube:#1f3f9c;--encre:var(--ciel);--encre2:#6f9bff}
+.nuit[data-genre=application]{--teinte:#35277a;--aube:#6a2f8f;--encre:#cbb4ff;--encre2:#ff9fd0}.nuit[data-genre=attention]{--teinte:#2b2a68;--aube:#a13a3f;--encre:var(--corail);--encre2:#ffb45c}.nuit[data-genre=retenir]{--encre:var(--or);--encre2:#ff9f5c}.nuit[data-genre=question]{--teinte:#1a2f63}
+.nuit:is([data-genre=definition],[data-genre=propriete],[data-genre=application],[data-genre=attention]) .trame{opacity:.34}
+.eclat .lueur{animation:eclat 1.5s ease-out}@keyframes eclat{18%{filter:brightness(1.7)}}
+
+/* ---------- l'image : ses bords se perdent dans la nuit ---------- */
+.scene{position:relative;flex:none;width:100%;transition:height .62s var(--glisse),--coupe 1.15s cubic-bezier(.62,.02,.12,1);mask:linear-gradient(90deg,#000 calc(var(--coupe) - 4.5%),#0000 var(--coupe)) no-clip}.cote .scene{--coupe:50.5%} /* une droite qui traverse l'image s'éteint avant le texte posé à côté */
+.toile{--e:1;--x:0px;--y:0px;position:absolute;left:50%;top:0;transform-origin:50% 0;transform:translate(calc(-50% + var(--x)),var(--y)) scale(var(--e));transition:transform .62s var(--glisse),opacity .6s}
+.film{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility .5s;--m:linear-gradient(90deg,#0000 0,#000 var(--bord),#000 calc(100% - var(--bord)),#0000 100%) intersect,linear-gradient(#0000 0,#000 4%,#000 95%,#0000 100%);-webkit-mask:var(--m);mask:var(--m)}
+.film.la{opacity:1;visibility:visible}.film canvas{cursor:pointer}[data-mode=question] .film canvas{cursor:default}.act .film :focus-visible{outline:none}
+.toile::after{content:"";position:absolute;inset:0 0 -70%;z-index:2;opacity:0;pointer-events:none;background:linear-gradient(#0a123000 24%,#0c1738b3 40%,#0b1533f2 55%,#0a1230 82%);transition:opacity .6s}
+/* En pleine page, l'image touche les deux bords ; réduite au-dessus d'une question, elle s'y fond. */
+.toile{transition:transform .62s var(--glisse),opacity .6s,--bord .62s}[data-mode=question] .toile,.act:has([data-mode=question]) .toile{--bord:9%}
+[data-mode=bilan] .toile{opacity:.05}.sans-image .toile{opacity:0;pointer-events:none}
+/* Le point à saisir respire, tant que personne n'y a touché. */
+.halo,.onde{position:absolute;z-index:3;width:0;height:0;pointer-events:none}
+.halo::before,.halo::after,.onde::before{content:"";position:absolute;--l:3.2rem;left:calc(var(--l)/-2);top:calc(var(--l)/-2);width:var(--l);height:var(--l);border:1.5px solid var(--ivoire);border-radius:50%}
+.halo::before{opacity:.6}.halo::after{animation:respire 1.8s ease-out infinite}.onde{animation:reste 1s linear}.onde::before{border-color:var(--or);animation:respire 1s ease-out both}
+@keyframes respire{from{transform:scale(.6);opacity:.95}to{transform:scale(1.9);opacity:0}}@keyframes reste{to{visibility:hidden}}
+
+/* ---------- le texte : une phrase, ou une question ---------- */
+.texte{flex:1;display:grid;place-items:center;padding:0 clamp(1.25rem,5vw,4rem);text-align:center}
+.texte>*{grid-area:1/1}
+.act .dit{max-width:52rem;margin:0 auto;font-size:clamp(1.22rem,1.92vw,1.84rem);line-height:1.42;font-weight:440;letter-spacing:-.014em}
+.act .phrase .dit{max-width:min(88vw,66rem)}
+/* Ce qui ne se sépare pas : un petit mot et le suivant, une formule et le mot qui l'amène (redaction.mjs). */
+.lie{display:inline-block;white-space:nowrap}
+/* La formule qui conclut une définition a sa ligne, comme dans un manuel. */
+.vedette{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;margin:.5em 0 .15em;font-size:1.1em;white-space:nowrap}.expose:not(:has(.encadre)) .vedette{justify-content:flex-start}
+/* Le mot clé, en rouge. */
+.dit b,.bilan b{font-weight:560;color:var(--rouge)}
+.part{pointer-events:none}
+/* L'annonce : une pastille pleine, son nom, son numéro. */
+.act .badge{position:relative;width:max-content;margin:0 auto .8rem;padding:.38em 1.05em .4em;border-radius:2rem;background:linear-gradient(100deg,var(--encre),var(--encre2));box-shadow:0 .5rem 1.8rem -.5rem color-mix(in srgb,var(--encre) 55%,transparent),inset 0 1px #ffffff73;color:#0c1536;font:680 clamp(.95rem,1.12vw,1.15rem)/1.25 var(--net);font-variant-numeric:tabular-nums;letter-spacing:.005em}
+/* Une mise en garde respire deux fois (exposition.mjs). */
+.act .badge::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid var(--encre);opacity:0;pointer-events:none}
+/* Ce qu'il faut retenir : deux traits partent de l'annonce et se rejoignent, puis la phrase se lit à l'intérieur. */
+.encadre{position:relative;isolation:isolate;padding:1.55rem 2.8rem 1.2rem;margin-top:.9rem}
+.act .encadre .badge{position:absolute;z-index:1;left:1.6rem;top:-1rem;margin:0}
+.cadre{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.nappe{position:absolute;inset:0;border-radius:1.4rem;background:linear-gradient(120deg,color-mix(in srgb,var(--encre) 15%,#0e1a42b8),color-mix(in srgb,var(--encre2) 6%,#0e1a4299) 70%);box-shadow:0 1.6rem 3.4rem -1.6rem #050a1fc4}
+.cadre svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cadre rect{x:.6px;y:.6px;width:calc(100% - 1.2px);height:calc(100% - 1.2px);rx:1.4rem;fill:none;stroke-dasharray:1 1}
+.cadre .trait{stroke:color-mix(in srgb,var(--encre) 62%,transparent);stroke-width:1.3px;stroke-dashoffset:.5}.cadre .trait+.trait{stroke-dashoffset:-.5}
+/* La lumière qui marche devant le trait. */
+.cadre .pointe{opacity:0;stroke:color-mix(in srgb,var(--encre) 60%,#fff);stroke-width:2.2px;stroke-linecap:round;stroke-dasharray:.03 2;filter:drop-shadow(0 0 .35rem var(--encre))}
+
+/* ---------- à côté de l'image : la caméra glisse à gauche, le résultat se pose à droite ---------- */
+.cote .toile,.toile{will-change:transform}.nuit:not([data-mode=affiche]) .toile{transition:transform 1.15s cubic-bezier(.62,.02,.12,1),opacity .6s,--bord .62s}[data-mode=question] .toile{transition-duration:.72s,.6s,.62s}
+/* Le ciel et la lumière suivent la caméra, de plus loin : l'image prend de la profondeur. */
+.ciel{translate:0 0;transition:translate 1.5s cubic-bezier(.62,.02,.12,1)}.cote .ciel{translate:-1.8% 0}
+.lueur{translate:0 0;left:-30%;right:-30%;transition:--teinte 1.4s ease,--aube 1.4s ease,translate 1.15s cubic-bezier(.62,.02,.12,1)}.cote .lueur{translate:-15.5% 0}
+.act .expose>.encadre{margin:0;padding:2.3rem 2.6rem 1.9rem;max-width:100%}.act .expose .encadre .badge{margin:0}
+.act .expose:not(.application) .dit{font-size:clamp(1.3rem,1.86vw,1.98rem);line-height:1.5;max-width:none}
+/* Un calcul, ligne par ligne : les signes restent sur une verticale. */
+.act .expose{position:absolute;z-index:2;left:50vw;right:4.5vw;top:0;bottom:6.6rem;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left}
+.act .expose .badge{margin:0 0 1rem}.act .expose .dit{margin:0;max-width:41rem;font-size:clamp(1.12rem,1.5vw,1.58rem);line-height:1.58}
+.expose:has(>.lignes){font-size:clamp(1.25rem,1.72vw,1.95rem)}
+.lignes{display:grid;justify-content:start;row-gap:clamp(1rem,3.3vh,2.1rem);margin-top:clamp(1.5rem,4.6vh,3rem);line-height:1.5}
+/* Un énoncé : ce dont on part, le signe, la suite. Les signes d'un même énoncé restent sur une verticale. */
+.enonce{display:grid;grid-template-columns:var(--retrait,0px) auto auto auto;justify-content:start;row-gap:clamp(.55rem,2vh,1.25rem)}
+.enonce:last-child:not(:only-child){margin-top:.28em}
+.rang{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:baseline;white-space:nowrap}
+.rang .gauche{text-align:right}.descend .debut .gauche{grid-column:2/-1;text-align:left;margin-bottom:clamp(.55rem,2vh,1.25rem)}.descend .rang:not(.debut) .gauche{display:none}.descend .signe{grid-column:2;padding-left:0!important}.descend .rang>.suite{grid-column:3/-1}.rang.libre .gauche,.rang.libre>.signe{display:none}.rang.libre .suite{grid-column:2/-1}.rang .signe{display:inline-block;text-align:center;padding:0 .3em;color:var(--encre)}
+/* Le mot qui relie deux idées tient dans la marge ; ce qu'il annonce est en retrait. */
+.liaison{justify-self:start;width:max-content;font:560 1em/1.5 var(--net);color:color-mix(in srgb,var(--encre) 62%,#eef2ff)}.liaison .piege{color:#ffb08a}
+.rang .passage:has(>.phrase){display:block}.rang .phrase{display:block;width:max-content;white-space:normal;text-wrap:pretty;max-width:calc(var(--large,40rem) - var(--retrait,0px))}.rang .passage{display:inline}.rang .passage.dessous{display:block;margin-top:clamp(.55rem,2vh,1.25rem)}.rang .passage.dessous .signe:first-child{margin-left:-.3em}
+.pas{visibility:hidden;opacity:.66;transition:opacity .5s,color .5s}.pas.la{visibility:visible}.pas.ici{opacity:1}
+/* Un membre s'écrit de gauche à droite, derrière un bord doux. */
+.pas.ecrit{-webkit-mask:linear-gradient(90deg,#000 calc(var(--lu) - 22%),#0000 var(--lu)) no-clip;mask:linear-gradient(90deg,#000 calc(var(--lu) - 22%),#0000 var(--lu)) no-clip;animation:lit 1.05s var(--retard,0s) cubic-bezier(.4,.1,.25,1) backwards}@keyframes lit{from{--lu:0%}}
+.pas.signe.ecrit{animation-duration:.6s}
+/* Le résultat se détache par sa couleur, sans cadre : elle s'allume, puis se pose. */
+.pas.resultat{color:#ff7d88;text-shadow:0 0 1.1em #ff6b7d59}.pas.resultat.ecrit{animation:lit 1.05s var(--retard,0s) cubic-bezier(.4,.1,.25,1) backwards,allume 1.9s var(--retard,0s) ease-out backwards}@keyframes allume{0%{text-shadow:0 0 1.1em #ff6b7d00}45%{text-shadow:0 0 1.3em #ff6b7dcc}}
+/* Ce que la voix explique ne s'écrit que si elle se tait. */
+.act .glose{min-height:1.5em;margin:1.1rem 0 0 var(--retrait,0px);color:var(--brume);font-size:clamp(.98rem,1.16vw,1.22rem);line-height:1.5;transition:transform .5s var(--glisse)}[data-voix=oui] .glose{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* ---------- un mot qui se traduit : il tourne comme une carte ---------- */
+.act .carte{position:relative;display:inline-block;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;text-align:center;white-space:nowrap;vertical-align:baseline;perspective:26rem;transition:width .5s var(--glisse)}
+.carte::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:.11em;background:radial-gradient(circle,currentColor 38%,#0000 46%) 0 0/.27em .11em repeat-x;opacity:.6;transition:opacity .25s,color .25s}
+.carte:hover::after,.carte:focus-visible::after{opacity:1;color:var(--ciel);animation:file .7s linear infinite}@keyframes file{to{background-position:.27em 0}}
+.act .carte:focus-visible{outline:none}
+.tour{display:inline-grid;justify-content:center;transform-style:preserve-3d;transition:transform .68s cubic-bezier(.35,1.25,.4,1)}
+.recto,.verso{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.verso{position:absolute;left:50%;top:50%;min-width:calc(100% + .5em);padding:0 .45em .06em;border-radius:.36em;background:linear-gradient(160deg,#2a4a8c,#1b2f66);box-shadow:0 0 0 1px #75ddff59,0 .35em 1.1em #050a1f80;color:var(--ivoire);font-family:'Geeza Pro','Sakkal Majalla','Noto Naskh Arabic','Traditional Arabic','Segoe UI',serif;font-size:1em;line-height:1.42;transform:translate(-50%,-50%) rotateX(180deg)}
+.verso .katex{direction:ltr;unicode-bidi:isolate}
+.tournee .tour{transform:rotateX(180deg)}.act .tournee::after{opacity:0;animation:none}
+.question{padding:.6rem 0 .4rem;width:100%}
+.mots{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.35rem clamp(1.5rem,3.4vw,3.4rem);margin-top:clamp(.7rem,1.8vh,1.3rem)}
+/* Un mot à toucher porte un bout du fil ; il s'allume quand il est juste. */
+.act .mot{position:relative;white-space:nowrap;min-height:2.75rem;min-width:2.75rem;padding:.3rem .15rem .42rem;border:0;background:none;color:var(--ivoire);font-size:clamp(1.3rem,1.8vw,1.65rem);line-height:1.3;transition:color .25s,opacity .25s,text-shadow .25s}
+.mot::after{content:"";position:absolute;left:0;right:0;bottom:.28rem;height:1.5px;border-radius:2px;background:currentColor;opacity:.34;transform-origin:50% 50%;transition:opacity .25s,transform .35s var(--glisse)}
+.act .mot:has(.mfrac){padding-bottom:1.05rem}
+.mot:hover:enabled::after,.mot:focus-visible::after{opacity:1}.act .mot:focus-visible{outline:none;color:var(--or)}
+.act .mot:disabled{cursor:default}.act .mot.bon{color:var(--or);text-shadow:0 0 1.1rem #ffca5c80}.mot.bon::after{opacity:1}
+.act .mot.non{color:var(--corail);opacity:.62}.mot.non::after{bottom:48%;opacity:1}.act .mot.pris{opacity:.2}.gagne .mot:disabled:not(.bon){opacity:.32}
+.act .mot.petit{font-size:1.1rem;color:var(--brume)}.act .mot.suite{color:var(--or);font-size:clamp(1.3rem,1.7vw,1.6rem)}
+.mot.suite::after{opacity:.8;animation:appelle 2.4s ease-in-out infinite}@keyframes appelle{50%{transform:scaleX(.55);opacity:.4}}
+.ligne{position:relative;display:flex;width:fit-content;justify-content:center;align-items:baseline;gap:.4rem;margin:.9rem auto 0;font-size:clamp(1.6rem,2.6vw,2.3rem)}
+.act .saisie{min-width:0;padding:.05em .1em;border:0;border-bottom:1.5px solid #fff6e280;border-radius:0;background:none;color:var(--ivoire);font:inherit;font-family:var(--formule);text-align:center;caret-color:var(--or);outline:none;transition:border-color .25s,color .25s}
+.act .saisie:focus{border-color:var(--or)}.act .saisie.non{color:var(--corail);border-color:var(--corail)}.act .saisie.bon,.act .saisie:disabled{color:var(--or);border-color:var(--or);opacity:1;-webkit-text-fill-color:var(--or)}
+.act .va{display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:0;background:none;color:var(--or);transition:opacity .25s,transform .25s}.act .va:disabled{opacity:0;transform:translateX(-6px)}
+.touches{display:none;justify-content:center;gap:1.8rem;margin-top:.2rem}@media (pointer:coarse){.touches{display:flex}}
+.calcul{display:grid;grid-template-columns:auto auto;justify-content:center;margin-top:.7rem;row-gap:clamp(.45rem,1.7vh,1.05rem);align-items:baseline;font-size:clamp(1.35rem,2vw,1.8rem);line-height:1.75}.calcul p{white-space:nowrap;text-align:left}.calcul p:nth-child(odd){text-align:right;margin-right:.22em}
+.trou{display:inline-block;min-width:2.6em;margin:0 .12em;border-bottom:1.5px solid #fff6e24d;line-height:1.35;text-align:center;transition:border-color .3s}.trou:empty::before{content:"\200b"}.trou.ici{border-color:var(--or);animation:palpite 1.8s ease-in-out infinite}.trou.bon{min-width:0;margin-left:.24em;border-color:transparent;text-align:left;color:var(--or)}
+@keyframes palpite{50%{border-color:#ffca5c55}}
+.act .retour{min-height:1.5em;max-width:46rem;margin:.55rem auto 0;color:var(--brume);font-size:clamp(1rem,1.34vw,1.28rem);line-height:1.5}
+.act .retour.faux{color:#ffb3a1}.act .retour.bon{color:var(--ivoire)}
+.actes{display:flex;justify-content:center;gap:2rem;min-height:2.75rem;margin-top:.1rem}
+
+/* ---------- l'affiche et la fin ---------- */
+/* L'image en haut, le titre à son pied : comme la couverture d'un livre. */
+.affiche{position:absolute;inset:auto 1.5rem max(8rem,15vh);display:flex;flex-direction:column;align-items:center;gap:.5rem}
+.act .affiche h1{font-size:clamp(2.1rem,min(5.5vw,8.8vh),5.6rem);line-height:1.08;font-weight:560;letter-spacing:-.045em;text-wrap:balance}
+.act .affiche .sous{color:#c2d0e9;font-size:clamp(1.02rem,1.5vw,1.34rem);text-wrap:balance}
+.act .affiche .reprise{font:550 .85rem/1.4 var(--net);color:var(--ciel);text-wrap:balance}
+[data-mode=affiche] .toile{pointer-events:none}
+[data-mode=affiche] .toile::after{display:none}
+.lancement{display:flex;align-items:center;justify-content:center;gap:.85rem;margin-top:clamp(.7rem,2.4vh,1.7rem)}
+.act .affiche .mot.petit{font:550 .92rem/1.3 var(--net)}
+.bilan{padding:2rem 0 1rem}.bilan .encadre{width:fit-content;margin:0 auto 1.2rem}.bilan ul{list-style:none;margin:0;padding:0}.bilan li{max-width:46rem;margin:0 auto;padding:.42rem 0;font-size:clamp(1.06rem,1.45vw,1.36rem);line-height:1.5;text-wrap:balance}.act .compte{margin:1.2rem 0 .5rem;color:var(--brume)}
+
+/* ---------- le fil ---------- */
+.bas{flex:none;padding-bottom:max(.35rem,env(safe-area-inset-bottom))}
+.fil{position:relative;height:3.6rem;touch-action:none}.fil canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.piste{position:absolute;inset:0;cursor:pointer;touch-action:none}.act .piste:focus-visible{outline:none}.piste:focus-visible~.astre::after,.piste:focus-visible .astre::after{border-color:#ffe2a0}
+/* La perle : elle porte le temps, et c'est le bouton de lecture. Arrêtée, elle montre un triangle ; en lecture, elle n'est qu'une lumière,
+   et se rouvre sur deux barres dès que la souris bouge. */
+.act .astre{--disque:1;position:absolute;left:-1.625rem;top:-1.625rem;display:grid;place-items:center;width:3.25rem;height:3.25rem;padding:0;border:0;border-radius:50%;background:radial-gradient(circle,#ffe2a059 0,#ffca5c40 34%,#ffca5c00 68%);color:#3a2708;will-change:transform;-webkit-tap-highlight-color:transparent}
+.act .astre::before{content:"";position:absolute;inset:.5rem;border-radius:50%;background:radial-gradient(circle at 50% 32%,#fff4d6,#ffdc94 58%,#f6bd55);box-shadow:0 .1rem .5rem #050a1f80,inset 0 -.06rem .12rem #b7791f80,inset 0 .05rem 0 #fffbee;transform:scale(var(--disque));transition:transform .34s var(--glisse)}
+.signe-lecture{position:relative;z-index:1;display:block;width:.84rem;height:.92rem;filter:drop-shadow(0 .05rem 0 #fff6);transition:opacity .2s,transform .34s var(--glisse)}
+.signe-lecture i{position:absolute;inset:0;background:currentColor;clip-path:polygon(8% 0,54% 25.5%,54% 74.5%,8% 100%);transition:clip-path .3s var(--glisse)}.signe-lecture i+i{clip-path:polygon(53% 25%,100% 50%,100% 50%,53% 75%)}
+.astre[data-icone=pause] .signe-lecture i{clip-path:polygon(10% 2%,38% 2%,38% 98%,10% 98%)}.astre[data-icone=pause] .signe-lecture i+i{clip-path:polygon(62% 2%,90% 2%,90% 98%,62% 98%)}
+.act .astre[data-icone=pause]:not(.ouvert,:hover,:focus-visible){--disque:.4}.act .astre[data-icone=pause]:not(.ouvert,:hover,:focus-visible) .signe-lecture{opacity:0;transform:scale(.3)}
+.act .astre:hover{--disque:1.1}.act .astre:active{--disque:.9}.act .astre:active .signe-lecture{transform:scale(.88)}
+.act .astre:focus-visible{outline-offset:-2px;border-radius:50%}
+.astre::after{content:"";position:absolute;inset:.32rem;border-radius:50%;border:1.5px solid transparent;pointer-events:none}
+.astre.touche::after{animation:touche .55s ease-out}@keyframes touche{from{border-color:#ffe2a0;transform:scale(.8)}to{border-color:#ffe2a000;transform:scale(1.55)}}
+/* Un chapitre qui s'ouvre se signale seulement s'il tarde. */
+.astre.attend::after{border-color:#ffe2a0 #ffe2a000 #ffe2a000;opacity:0;animation:tourne .8s linear infinite,parait .2s .25s forwards}@keyframes tourne{to{rotate:1turn}}@keyframes parait{to{opacity:1}}
+.pied{display:flex;align-items:center;gap:1.4rem;padding:0 clamp(1.25rem,2vw,1.8rem);min-height:2.4rem;color:var(--brume);font:500 .88rem/1.4 var(--net)}
+.act .ou{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act .menu{display:grid;grid-auto-flow:column;place-items:center;min-width:2.75rem;min-height:2.4rem;padding:0;border:0;background:none;color:var(--brume);font:inherit;transition:color .2s}.act .menu:hover{color:var(--ivoire)}
+.act .sort{position:relative;gap:.5rem;margin-left:-.5rem;padding:0 .5rem}
+[data-mode=affiche] .ou{visibility:hidden}
+.duree{font-variant-numeric:tabular-nums;white-space:nowrap}
+.act [data-mode=question] .film.la canvas[aria-keyshortcuts]:focus-visible{outline:2px solid var(--or);outline-offset:-5px}
+@media (max-width:38rem){
+  .pied{gap:.65rem;padding-inline:1rem;font-size:.8rem}
+  .act .encadre{padding:1.55rem 1.35rem 1rem}
+  .act .expose:not(.application) .dit{font-size:1.32rem}
+  .act .expose .lignes{align-self:center}
+  .act .expose .glose{font-size:1rem;margin-top:.75rem}
+  .act .affiche{inset:auto 1.1rem max(7.2rem,18vh)}
+  .act .affiche h1{font-size:min(10vw,3rem)}
+  .act .affiche .sous{max-width:20rem}
+
+}
+
+@media (max-aspect-ratio:17/20){.act .expose{position:static;padding:0 0 1rem}.lignes{font-size:1.25rem;margin-top:.8rem;row-gap:.35rem}.texte{padding:0 1.35rem}.act .dit{font-size:1.44rem}.mots{gap:.3rem 1.7rem}.mots:is([data-n="4"],[data-n="6"]){display:grid;grid-template-columns:auto auto;justify-items:center;gap:.3rem 1.5rem}.mots[data-n="6"]{grid-template-columns:repeat(3,auto)}}
+@media (max-height:34rem) and (min-aspect-ratio:17/20){.act .dit{font-size:1.2rem}.act .mot{font-size:1.15rem}.fil{height:2.9rem}.pied{min-height:1.7rem}.act .retour{font-size:1rem;margin-top:.2rem}.act .menu{min-height:1.7rem}}
+@media (prefers-reduced-motion:reduce){.ciel,.lueur{translate:none!important}.act *,.act ::before,.act ::after{animation:none!important;transition:none!important}}
+
+/* L'expérience libre garde les couleurs de la leçon. */
+.act .experience{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:radial-gradient(ellipse at 29% 45%,#1c3f75,transparent 65%),#0b1432;color:var(--ivoire);font:inherit}
+.experience::backdrop{background:#0b1432}
+.experience-grille{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:5vw;max-width:93rem;min-height:100%;align-items:center;margin:auto;padding:3rem 6vw;box-sizing:border-box}
+.experience-image{position:relative;width:min(100%,78vh);justify-self:center}
+.experience-choix{width:min(100%,32rem);text-align:left;justify-self:center}
+.act .experience h2{font:560 clamp(1.8rem,3.3vw,3.4rem)/1.1 var(--net);letter-spacing:-.04em;margin:0 0 1rem}
+.act .experience p{font-size:clamp(1.22rem,1.8vw,1.55rem);line-height:1.45;color:#d9e6ff;margin:0}
+.experience-reglages label{display:grid;grid-template-columns:1fr auto;margin-top:1.6rem;align-items:baseline}
+.experience-reglages span:nth-child(2){font:550 1rem var(--net);font-variant-numeric:tabular-nums;color:var(--ciel)}
+.act .experience-reglages input:focus-visible{outline-offset:0}
+.experience-reglages input{display:block;grid-column:1/-1;width:100%;height:2.2rem;margin:0;accent-color:var(--ciel);cursor:pointer}
+.act .experience .experience-mesure{font:600 clamp(1.35rem,2vw,2.1rem)/1.2 var(--net);font-variant-numeric:tabular-nums;color:var(--or);margin:1.4rem auto 1rem}
+.experience .actes{justify-content:flex-start}
+@media(max-aspect-ratio:1/1){
+  .experience-grille{grid-template-columns:1fr;align-content:center;gap:1rem;padding:1rem 1.6rem}
+  .experience-image{width:min(100%,43dvh)}
+  .act .experience h2{font-size:2rem;margin-bottom:.6rem}
+  .act .experience p{font-size:1.15rem}
+  .experience-reglages label{margin-top:.65rem}
+  .act .experience .experience-mesure{margin:.8rem 0 .25rem}
+  .lancement{gap:1rem}
+}
+
+
+@media (max-width:37.99rem) {
+  .act .affiche.avec-experience h1{font-size:min(11.8vw,3rem)}
+  .act .affiche.avec-experience{bottom:max(7rem,14vh)}
+  .act .affiche.avec-experience .sous{max-width:16rem}
+}
+
+/* Les commandes sont gravées dans la nuit : un creux, son ombre en haut, un filet de lumière sur la lèvre du bas. Les lettres sont
+   celles de la leçon. Aucune flèche : le mot suffit. */
+.nuit{--creux:linear-gradient(#030818d9,#091534b3 52%,#0f1f4899);--entaille:inset 0 .17rem .4rem #01030cd9,inset 0 .02rem .06rem #01030c,0 .07rem 0 #bcd6ff2e;--incise:0 -.055em .03em #01030cbf,0 .045em 0 #ffffff29}
+.act .nuit .action,.act .question .actes .petit,.act .jeu .option,.act .completer .jeu .mot{
+  position:relative;border:0;border-radius:.9rem;background:var(--creux);box-shadow:var(--entaille);text-shadow:var(--incise);
+  transition:color .25s,box-shadow .3s,opacity .25s
+}
+.act .nuit .action,.act .question .actes .petit{
+  display:inline-flex;align-items:center;justify-content:center;padding:.52em 1.7em .6em;min-height:3.25rem;white-space:nowrap;
+  color:#dce8fb;font:580 1.08rem/1.3 var(--net);letter-spacing:-.006em
+}
+/* La lumière entre dans le creux quand on s'approche. */
+.act .nuit .action::after,.act .question .actes .petit::after,.act .jeu .option::after,.act .completer .jeu .mot::after{content:"";position:absolute;inset:0;bottom:0;width:auto;height:auto;border-radius:inherit;background:radial-gradient(75% 130% at 50% 125%,#8fd8ff3d,#8fd8ff00);opacity:0;transform:none;animation:none;transition:opacity .3s;pointer-events:none}
+.act .nuit .principale{--entaille:inset 0 .17rem .4rem #01030cd9,inset 0 .02rem .06rem #01030c,0 .07rem 0 #ffca5c6b;color:#ffd98c}
+.act .nuit .principale::after{background:radial-gradient(75% 130% at 50% 125%,#ffca5c5c,#ffca5c00)}
+.act .lancement .principale{min-width:10em}
+.act .nuit .action:enabled:active,.act .question .actes .petit:active,.act .jeu .option:enabled:active{box-shadow:inset 0 .26rem .6rem #01030cf2,inset 0 .02rem .06rem #01030c,0 .07rem 0 #bcd6ff1a}
+.act .nuit .action:focus-visible,.act .question .actes .petit:focus-visible,.act .jeu .option:focus-visible{outline:1.5px solid var(--ciel);outline-offset:4px;color:inherit}.act .nuit .principale:focus-visible{color:#ffd98c}
+.act .nuit .pied .ouvrir-plan{padding:.34em 1.1em .4em;min-height:2.2rem;border-radius:.65rem;font:550 .88rem/1.3 var(--net);color:#c3d3ee}
+.act .nuit[data-mode=affiche] .pied .ouvrir-plan{display:none}
+.act .question .actes .petit{min-height:2.75rem;padding:.4em 1.35em .48em;font-size:.95rem;color:#b9cbe9}
+.act .nuit .question .principale{min-height:3rem;font-size:1.06rem}
+/* « Continuer » se grave sous les yeux de l'élève, de gauche à droite. */
+.act .question .actes .principale{animation:grave .8s .12s cubic-bezier(.4,.1,.3,1) backwards}@keyframes grave{from{clip-path:inset(-.3rem 100% -.3rem 0 round .9rem);opacity:.3}to{clip-path:inset(-.3rem -.3rem -.3rem -.3rem round .9rem);opacity:1}}
+.act .nuit .va{position:absolute;left:calc(100% + 1.4rem);bottom:0;width:auto;height:auto;min-height:0;padding:.45em 1.25em .5em;font-size:1rem;color:#ffd98c;align-self:center}.act .nuit .va:disabled{opacity:0;transform:none}
+.question .actes{margin-top:.75rem;gap:.9rem;align-items:center;flex-wrap:wrap}
+.act .rang-question{display:flex;gap:.85rem;align-items:center;justify-content:center;margin:0 auto .6rem;text-transform:uppercase;font:650 .71rem/1.4 var(--net);letter-spacing:.145em;color:var(--ciel)}
+.rang-question::before,.rang-question::after{content:"";width:2rem;height:1px;background:#75ddff55}
+.texte,.question{min-width:0}
+/* Même agrandie, une illustration ne peut pas recouvrir les commandes du jeu.
+   Les points à manipuler, eux, restent accessibles au doigt et au clavier. */
+[data-mode=question]:not(:has(.question.image)) .scene{overflow:clip;pointer-events:none}
+.jeu.mots{display:grid;align-items:stretch;justify-items:stretch;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;width:min(100%,64rem);margin:clamp(1rem,2.6vh,1.8rem) auto 0}
+.jeu.mots:is([data-n="2"],[data-n="4"]){grid-template-columns:repeat(2,minmax(0,1fr));max-width:45rem}
+.jeu.mots[data-n="6"]{max-width:46rem}
+.act .jeu .option{
+  display:flex;gap:.75em;align-items:center;min-height:4rem;padding:.6em 1.15em .68em;
+  white-space:normal;text-align:left;overflow-wrap:anywhere;color:#eef3ff;font:480 clamp(1.02rem,1.28vw,1.2rem)/1.42 var(--net)
+}
+.act .option .katex{font-size:1.06em}
+/* La lettre devient une coche ou une croix : un seul signe à la fois. */
+.option .lettre{display:grid;place-items:center;flex:none;width:1.15em;color:#8fb4e6}.option .lettre svg{width:1.05em;height:1.05em}
+.option .juste,.option .fausse,.option:is(.bon,.non) .lettre>span:first-child{display:none}
+.option.bon .juste,.option.non .fausse{display:block}
+.act .jeu .option.bon{color:#ffe0a0;box-shadow:inset 0 .17rem .4rem #01030cd9,inset 0 .02rem .06rem #01030c,0 .07rem 0 #ffca5c8c}.option.bon .lettre{color:var(--or)}
+.act .jeu .option.bon::after{opacity:1;background:radial-gradient(75% 130% at 50% 125%,#ffca5c57,#ffca5c00)}
+.act .jeu .option.non{color:#ffb9ab;opacity:.72}.option.non .lettre{color:var(--corail)}
+.act .gagne .jeu .option:not(.bon){opacity:.5}
+.act .question .retour{margin-top:.9rem}
+@media (hover:hover){
+  .act :is(.nuit .action,.question .actes .petit,.jeu .option,.completer .jeu .mot):enabled:hover::after{opacity:1}
+  .act .nuit .action:enabled:hover,.act .question .actes .petit:hover{color:#fff}.act .nuit .principale:enabled:hover{color:#ffeab8}
+}
+@media (max-width:48rem){
+  .jeu.mots:not([data-n="6"]){grid-template-columns:minmax(0,1fr);max-width:32rem}
+  .jeu.mots[data-n="6"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .jeu.mots{gap:.5rem;margin-top:.9rem}
+  .act .jeu .option{min-height:3.25rem;padding:.5em .9em;gap:.65em;font-size:1.12rem}
+  .act .nuit .action{font-size:1.16rem;min-height:3.05rem;padding:.5em 1.2em}
+  .act .lancement .principale{min-width:0}
+}
+@media (max-width:38rem){
+  .pied{gap:.45rem;padding-inline:.85rem}
+  .act .nuit .pied .ouvrir-plan{padding-inline:.8em;font-size:.8rem;min-height:2.3rem}
+  .act .pied .ou{visibility:hidden}
+  .act .question .dit{font-size:1.28rem}
+  .act .question .retour{margin-top:.65rem;font-size:1.07rem}
+  .lancement{gap:.6rem}
+}
+@media (max-width:23rem){
+  .act .nuit .lancement .action{padding-inline:.85em;font-size:1rem}
+  .act .pied .menu{min-width:2.15rem}
+  .pied{gap:.3rem;padding-inline:.55rem}
+}
+@media (max-height:34rem){
+  .act .affiche,.act .affiche.avec-experience{gap:.25rem;bottom:5.9rem}
+  .act .affiche h1{font-size:min(6.4vw,9vh)}
+  .act .affiche .sous{font-size:1rem}
+  .act .nuit .action{font-size:1.06rem;min-height:2.4rem}
+  .lancement{margin-top:.4rem}
+  .act .rang-question{margin-bottom:.25rem;font-size:.64rem}
+  .jeu.mots{gap:.45rem;margin-top:.6rem}
+  .jeu.mots:is([data-n="3"],[data-n="6"]){grid-template-columns:repeat(3,minmax(0,1fr));max-width:100%}
+  .act .jeu .option{font-size:1rem;padding:.4em .7em;gap:.5em;min-height:2.7rem}
+  .act .question .retour,.question .actes{margin-top:.3rem}
+}
+
+/* Sommaire en continu. Les titres, les repères de temps et les notions
+   occupent des colonnes fixes, même lorsque la liste défile. */
+.act .sommaire{
+  --marge:clamp(1.35rem,4vw,2rem);
+  position:fixed;inset:0 auto 0 0;margin:0;padding:0;width:min(29rem,100vw);height:100dvh;max-width:none;max-height:none;
+  border:0;border-right:1px solid #96b7e533;overflow:hidden;overscroll-behavior:contain;
+  font:480 1rem/1.4 var(--net);color:var(--ivoire);
+  background:linear-gradient(150deg,#162949,#0e1a34 45%,#0c1730);box-shadow:1rem 0 4rem #03091d44
+}
+.sommaire[open]{display:flex;flex-direction:column;animation:entre-plan .4s var(--glisse)}
+.sommaire::backdrop{background:#030a1e94;backdrop-filter:blur(4px);animation:voile-plan .34s ease-out}
+.sommaire.depart{animation:sort-plan .23s ease-in both}
+.sommaire.depart::backdrop{animation:voile-plan .21s reverse both}
+@keyframes entre-plan{from{transform:translateX(-101%)}}
+@keyframes sort-plan{to{transform:translateX(-101%)}}
+@keyframes voile-plan{from{opacity:0}to{opacity:1}}
+.sommaire header,.bas-plan{padding:1.15rem var(--marge)}
+.sommaire header{display:flex;align-items:center;justify-content:space-between;padding-top:max(1.65rem,env(safe-area-inset-top));border-bottom:1px solid #acccff24}
+.act .sommaire h2{font:560 1.7rem/1.28 var(--net);letter-spacing:-.045em}
+.act .sommaire .fermer{display:grid;place-items:center;padding:0;width:2.75rem;height:2.75rem;margin-right:-.6rem;border:0;border-radius:50%;color:#b8cbe6;background:transparent;transition:background-color .25s,color .25s}
+.act .sommaire .fermer:hover{color:white;background:#ffffff12}
+.chapitres{position:relative;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;list-style:none;margin:0;padding:0;scroll-padding:1rem;scrollbar-color:#b2c7ed4a transparent;scrollbar-width:thin}
+.chapitres li{position:relative}
+.chapitres li+li::before{content:"";position:absolute;inset:0 var(--marge) auto;height:1px;background:#a2c5f419}
+.act .chapitre{
+  display:grid;width:100%;grid-template-columns:1.7rem minmax(0,1fr) auto;text-align:left;gap:.6rem;
+  padding:clamp(.94rem,2.15vh,1.35rem) var(--marge);border:0;border-radius:0;color:#ecf2ff;background:none;
+  transition:color .22s,background-color .22s
+}
+.act .chapitre:disabled{cursor:default;color:#c4d0e5}
+.act .chapitre:enabled:hover{background-color:#ccdeff0b}
+.act .chapitre:focus-visible{outline:2px solid var(--ciel);outline-offset:-3px}
+.act .chapitre[aria-current]{color:#fff5dc;background:linear-gradient(90deg,#75ddff12,transparent);box-shadow:inset 2px 0 var(--ciel)}
+.chapitre .repere{font:580 1.02rem/1.42 var(--net);color:#9eb2d4}
+.chapitre .nom{display:block;font-size:1rem;line-height:1.45;font-weight:580;letter-spacing:-.017em;text-wrap:pretty}
+.chapitre .notions{display:block;color:#9eb3d5;font-size:.82rem;line-height:1.45;margin-top:.26rem;text-wrap:pretty}
+.chapitre .minutage{font-size:.78rem;line-height:1.85;color:#9fb4d6;font-variant-numeric:tabular-nums}
+.chapitre.fini .repere{color:var(--or)}
+.chapitre[aria-current] :is(.repere,.minutage){color:var(--ciel)}
+.chapitre[aria-current] .notions{color:#c6d9ef}
+.bas-plan{border-top:1px solid #acccff24;padding-bottom:max(1.5rem,env(safe-area-inset-bottom))}
+.sommaire .avancement{display:flex;align-items:center;gap:1.1rem;font-size:.8rem;font-weight:580;color:#ccdbf2;font-variant-numeric:tabular-nums}
+.sommaire progress{appearance:none;flex:1;width:0;border:0;height:.2rem;border-radius:1rem;overflow:hidden;background:#ffffff22;color:var(--or)}
+.sommaire progress::-webkit-progress-bar{background:transparent}
+.sommaire progress::-webkit-progress-value{background:var(--or)}
+.sommaire progress::-moz-progress-bar{background:var(--or)}
+.act .aide-plan{margin-top:.42rem;line-height:1.5;font-size:.78rem;color:#a8bfdf}
+.act .nuit .bas-plan .principale{margin-top:1rem;width:100%;min-height:2.95rem;font-size:1rem}
+@media(max-height:41rem),(max-width:23rem){
+  .sommaire header,.bas-plan{padding-block:.65rem}
+  .act .sommaire h2{font-size:1.4rem}
+  .act .chapitre{gap:.35rem;padding-block:.82rem}
+  .chapitre .nom{font-size:.91rem}
+  .chapitre .notions{font-size:.78rem}
+  .act .nuit .bas-plan .principale{margin-top:.65rem;min-height:2.55rem}
+}
+@media(max-height:30rem){.act .aide-plan{display:none}}
+@media(prefers-reduced-motion:reduce){.sommaire::backdrop,.sommaire.depart::backdrop{animation:none}}
+
+/* Commandes stables, indépendantes du curseur mobile de la frise. */
+.transport{display:flex;align-items:center;gap:.08rem}
+.act .transport button{display:grid;place-items:center;flex:none;min-width:2.65rem;min-height:2.65rem;padding:0;border:0;border-radius:50%;background:transparent;color:#ccdcf5;transition:color .2s,background-color .2s}
+.act .transport .lecture{color:#ffe3a5}
+.act .transport button:hover{color:white;background:#cedfff14}
+.transport svg{display:block;width:1.23rem;height:1.23rem}
+.transport .arreter svg{width:1.08rem;height:1.08rem}
+.act .transport button:focus-visible{outline-offset:0}
+/* Les commandes de lecture restent fixes. Le curseur du temps ne les répète qu'au survol ou au clavier. */
+.act [data-mode]:not([data-mode=affiche]) .astre:not(:hover,:focus-visible){--disque:.36}
+.act [data-mode]:not([data-mode=affiche]) .astre:not(:hover,:focus-visible) .signe-lecture{opacity:0;transform:scale(.3)}
+.act .pied:has(.transport:not([hidden])){gap:clamp(.45rem,1.3vw,1.15rem)}
+@media(max-width:38rem){
+  .act .pied:has(.transport:not([hidden])){padding-inline:.48rem;gap:.25rem}
+  .act .transport button{min-width:2.45rem}
+  .act .nuit .pied .ouvrir-plan{padding-inline:.7em}
+}
+@media(max-width:23rem){
+  .act .pied:has(.transport:not([hidden])){gap:.1rem;font-size:.73rem}
+  .act .nuit .pied .ouvrir-plan{font-size:.74rem;padding-inline:.5em}
+  .act .pied .sort{position:absolute;bottom:100%;left:.85rem}
+  .act .transport button{min-width:2.18rem}
+}
+@media(max-height:39rem) and (max-width:38rem){
+  .act .question .dit{font-size:1.16rem}
+  .act .question .retour{margin-top:.4rem;font-size:1rem}
+  .act .jeu .option{padding-block:.55em;min-height:2.85rem}
+  .question .actes,.jeu.mots{margin-top:.5rem}
+  .act .rang-question{margin-bottom:.4rem}
+  .act .nuit .pied .ouvrir-plan{min-height:2.25rem}
+  .fil{height:3rem}
+}
+
+/* Les tuiles de calcul gardent l'alignement mathématique des fractions. */
+.completer .jeu .mots{display:flex;align-items:stretch;gap:clamp(.35rem,1.5vw,.8rem)}
+.act .completer .jeu .mot{
+  display:grid;place-items:center;min-width:clamp(3.4rem,14vw,5rem);min-height:3.5rem;padding:.4em .6em .46em;font-size:clamp(1.2rem,1.75vw,1.6rem)
+}
+.act .completer .jeu .mot.non{color:var(--corail)}
+

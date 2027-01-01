@@ -1,6 +1,6 @@
 //! Commandes TeX tirées de KaTeX 0.19.1 par `scripts/glyphes-manim.mjs`. Ne pas modifier à la main.
 //! (nom, police, classe, lettre penchée, signe). Classes : 0 signe, 1 opérateur, 2 binaire, 3 relation,
-//! 4 ouvrant, 5 fermant, 6 ponctuation, 7 interne. Polices : 0 Main-Regular, 1 Math-Italic, 2 AMS-Regular, 3 Main-Bold, 4 Caligraphic-Regular, 5 Size1-Regular, 6 Size2-Regular, 7 Size3-Regular, 8 Size4-Regular, 9 SansSerif-Regular, 10 SansSerif-Bold, 11 Main-Italic.
+//! 4 ouvrant, 5 fermant, 6 ponctuation, 7 interne. Polices : 0 Main-Regular, 1 Math-Italic, 2 AMS-Regular, 3 Main-Bold, 4 Caligraphic-Regular, 5 Size1-Regular, 6 Size2-Regular, 7 Size3-Regular, 8 Size4-Regular, 9 SansSerif-Regular, 10 SansSerif-Bold, 11 Main-Italic, 12 Typewriter-Regular, 13 Fraktur-Regular, 14 SansSerif-Italic.
 #![cfg_attr(rustfmt, rustfmt_skip)]
 pub static SYMBOLES: &[(&str, u8, u8, u8, u16)] = &[
 ("#",0,0,0,35),("$",0,0,0,36),("%",0,0,0,37),("&",0,0,0,38),("And",0,2,0,38),("Box",2,0,0,9633),("Bumpeq",2,3,0,8782),("Cap",2,2,0,8914),

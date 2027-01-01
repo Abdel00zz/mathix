@@ -5,13 +5,11 @@
 //!   #! point M dans -3:3 -2:2 pas 0.5    un objet que l'on tire
 //!   #! point M sur courbe                un objet qui reste sur un tracé
 use crate::langage::interprete::Machine;
-use crate::langage::syntaxe;
-use crate::langage::valeurs::{Portee, Valeur};
+use crate::langage::valeurs::Valeur;
 use crate::rendu::liste::{vers_image, vers_scene};
 use crate::scene::geometrie::{self as geo, P3, distance};
 use crate::scene::objet::{Id, Monde};
 use crate::{Erreur, json};
-use std::rc::Rc;
 
 /// Ce que l'élève a sous les yeux.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -35,20 +33,19 @@ pub fn declare(source: &str) -> Result<Option<Type>, Erreur> {
 }
 
 /// Suite de nombres séparés par « : », écrits comme dans la scène : `0:2*PI:0.1`.
-fn bornes(m: &mut Machine, p: &Rc<Portee>, s: &str) -> Result<Vec<f64>, Erreur> {
-    s.split(':').map(|x| { let v = m.lit_valeur(x.trim(), p)?; m.nombre(&v) }).collect()
+fn bornes(m: &mut Machine, s: &str) -> Result<Vec<f64>, Erreur> {
+    s.split(':').map(|x| { let v = m.evalue_texte(x.trim())?; m.nombre(&v) }).collect()
 }
 
 pub fn lis(source: &str, m: &mut Machine) -> Result<Vec<Reglage>, Erreur> {
-    let p = m.decor.clone().unwrap_or_else(|| m.globaux.clone());
     let mut l = Vec::new();
     for (ligne, mot, reste) in consignes(source) {
         m.ligne = ligne;
-        if matches!(mot, "type" | "description") { continue; }
-        if !matches!(mot, "curseur" | "point") { return m.faute(format!("Consigne « #! {mot} » inconnue. Écrivez type, description, curseur ou point.")); }
+        if matches!(mot, "type" | "description") || (mot, reste) == ("calcul", "long") { continue; }
+        if !matches!(mot, "curseur" | "point") { return m.faute(format!("Consigne « #! {mot} » inconnue. Écrivez type, description, calcul long, curseur ou point.")); }
         let (nom, r) = reste.split_once(char::is_whitespace).unwrap_or((reste, ""));
         let nom = nom.strip_prefix("self.").unwrap_or(nom);
-        let v = p.lit(nom).filter(|_| !reste.starts_with("self.")).or_else(|| m.monde.attributs.get(nom).cloned());
+        let v = m.nom_pose(nom).filter(|_| !reste.starts_with("self.")).or_else(|| m.monde.attributs.get(nom).cloned());
         let Some(Valeur::Objet(objet)) = v else { return m.faute(format!("Aucun objet ne s'appelle « {nom} » dans construct.")) };
         let (mut texte, mut r) = (nom.to_string(), r.trim());
         if let (Some(i), Some(j)) = (r.find('{'), r.rfind('}')) && i < j { texte = r[i + 1..j].trim().to_string(); r = r[..i].trim(); }
@@ -57,7 +54,7 @@ pub fn lis(source: &str, m: &mut Machine) -> Result<Vec<Reglage>, Erreur> {
         if lecture { r = r.strip_suffix(" lecture").unwrap_or(r).trim_end(); }
         let genre = if mot == "curseur" {
             let Some(b) = r.strip_prefix('[').and_then(|r| r.strip_suffix(']')) else { return m.faute("Un curseur attend ses bornes : #! curseur a [0:5:0.1] {texte}. Il part de la valeur du ValueTracker.") };
-            let b = bornes(m, &p, b)?;
+            let b = bornes(m, b)?;
             if !(2..=3).contains(&b.len()) || b[0] >= b[1] || b.get(2).is_some_and(|x| *x <= 0.0) { return m.faute("Les bornes d'un curseur s'écrivent [min:max:pas]."); }
             if m.monde.o(objet).classe != "ValueTracker" { return m.faute(format!("« {nom} » n'est pas un ValueTracker : un curseur règle un nombre.")); }
             Genre::Curseur([b[0], b[1], b.get(2).copied().unwrap_or((b[1] - b[0]) / 100.0)])
@@ -67,9 +64,9 @@ pub fn lis(source: &str, m: &mut Machine) -> Result<Vec<Reglage>, Erreur> {
             let mut i = 0;
             while i < mots.len() {
                 match (mots[i], mots.get(i + 1), mots.get(i + 2)) {
-                    ("dans", Some(x), Some(y)) => { let (x, y) = (bornes(m, &p, x)?, bornes(m, &p, y)?); if x.len() != 2 || y.len() != 2 || x[0] > x[1] || y[0] > y[1] { return m.faute("Une zone s'écrit « dans xmin:xmax ymin:ymax »."); } zone = Some([x[0], x[1], y[0], y[1]]); i += 3; }
-                    ("pas", Some(x), _) => { pas = bornes(m, &p, x)?[0]; if pas <= 0.0 { return m.faute("Le pas doit être positif."); } i += 2; }
-                    ("sur", Some(x), _) => { let v = m.lit_valeur(x, &p)?; sur = Some(m.objet(&v)?); i += 2; }
+                    ("dans", Some(x), Some(y)) => { let (x, y) = (bornes(m, x)?, bornes(m, y)?); if x.len() != 2 || y.len() != 2 || x[0] > x[1] || y[0] > y[1] { return m.faute("Une zone s'écrit « dans xmin:xmax ymin:ymax »."); } zone = Some([x[0], x[1], y[0], y[1]]); i += 3; }
+                    ("pas", Some(x), _) => { pas = bornes(m, x)?[0]; if pas <= 0.0 { return m.faute("Le pas doit être positif."); } i += 2; }
+                    ("sur", Some(x), _) => { let v = m.evalue_texte(x)?; sur = Some(m.objet(&v)?); i += 2; }
                     (x, ..) => return m.faute(format!("« {x} » n'est pas compris. Écrivez « dans xmin:xmax ymin:ymax », « pas 0.5 » ou « sur courbe ».")),
                 }
             }
@@ -106,21 +103,8 @@ impl Reglage {
     pub fn valeur(&self, m: &Monde, cadre: [f64; 2]) -> [f64; 2] { if let Genre::Curseur(_) = self.genre { [m.o(self.objet).valeur, 0.0] } else { vers_image(m, cadre, m.centre(self.objet)) } }
     pub fn json(&self, m: &Monde, cadre: [f64; 2]) -> String {
         let [x, y] = self.valeur(m, cadre);
-        let suite = match &self.genre { Genre::Curseur([a, b, p]) => format!("\"genre\":\"curseur\",\"min\":{a},\"max\":{b},\"pas\":{p},\"valeur\":{x}"), Genre::Point { .. } => format!("\"genre\":\"point\",\"x\":{x},\"y\":{y}") };
+        let suite = match &self.genre { Genre::Curseur([a, b, p]) => format!("\"genre\":\"curseur\",\"min\":{a},\"max\":{b},\"pas\":{p},\"valeur\":{x}"), Genre::Point { pas, .. } => format!("\"genre\":\"point\",\"x\":{x},\"y\":{y},\"pas\":{pas}") };
         let lecture = if self.lecture { ",\"lecture\":true" } else { "" };
         format!("{{\"nom\":{},\"texte\":{},{suite}{lecture}}}", json(&self.nom), json(&self.texte))
-    }
-}
-
-impl Machine {
-    /// Valeur d'une expression écrite hors de la scène, avec les noms de `construct`.
-    fn lit_valeur(&mut self, s: &str, p: &Rc<Portee>) -> Result<Valeur, Erreur> {
-        let ligne = self.ligne;
-        let q = Portee::new(Some(p.clone()));
-        let l = syntaxe::lis(&format!("_v = {s}\n")).map_err(|_| Erreur::new(ligne, format!("« {s} » n'est pas une valeur.")))?;
-        let r = self.bloc_en(&l, &q);
-        self.ligne = ligne;
-        r.map_err(|e| Erreur::new(ligne, e.message))?;
-        q.lit("_v").ok_or_else(|| Erreur::new(ligne, format!("« {s} » n'est pas une valeur.")))
     }
 }

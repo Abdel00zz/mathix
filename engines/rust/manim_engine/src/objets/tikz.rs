@@ -37,7 +37,12 @@ impl Machine {
         let s = s.trim();
         let (n, k) = [("cm", 1.0), ("mm", 0.1), ("pt", 0.035_146), ("em", 0.351), ("ex", 0.15)].iter().find_map(|(u, k)| s.strip_suffix(u).map(|n| (n, *k))).unwrap_or((s, 1.0));
         let n = n.trim().trim_start_matches('{').trim_end_matches('}');
-        n.parse::<f64>().map(|x| x * k).or_else(|_| self.faute(format!("TikZ : « {s} » n'est pas un nombre.")))
+        match n.parse::<f64>() {
+            // Au-delà, une grille ou un tireté demanderait des millions de traits.
+            Ok(x) if x.abs() <= 1e5 => Ok(x * k),
+            Ok(x) if x.is_finite() => self.faute(format!("TikZ : « {s} » est trop grand.")),
+            _ => self.faute(format!("TikZ : « {s} » n'est pas un nombre.")),
+        }
     }
     fn couleur_tikz(&mut self, s: &str) -> Option<Couleur> {
         let mut m = s.trim().split('!');
@@ -202,8 +207,9 @@ impl Machine {
                     let p = self.point_tikz(x, noms)?;
                     let p = if rel { plus(ici, p) } else { p };
                     if mot == "grid" {
+                        if !(pas > 1e-6) { return self.faute("TikZ : ce quadrillage est trop serré."); }
                         let bornes = |k: usize| ((ici[k].min(p[k]) / pas - 1e-6).ceil() as i64, (ici[k].max(p[k]) / pas + 1e-6).floor() as i64);
-                        if pas <= 0.0 || (bornes(0).1 - bornes(0).0) + (bornes(1).1 - bornes(1).0) > 2000 { return self.faute("TikZ : ce quadrillage est trop serré."); }
+                        if (bornes(0).1 - bornes(0).0) + (bornes(1).1 - bornes(1).0) > 2000 { return self.faute("TikZ : ce quadrillage est trop serré."); }
                         for i in bornes(0).0..=bornes(0).1 { let x = i as f64 * pas; l.extend(geo::segment([x, ici[1], 0.0], [x, p[1], 0.0])); }
                         for i in bornes(1).0..=bornes(1).1 { let y = i as f64 * pas; l.extend(geo::segment([ici[0], y, 0.0], [p[0], y, 0.0])); }
                     } else if o.arrondi > 0.0 { let c = geo::entre(ici, p, 0.5); l.extend(super::formes::arrondi((p[0] - ici[0]).abs(), (p[1] - ici[1]).abs(), o.arrondi).iter().map(|q| plus(*q, c))); } else { l.extend(geo::brisee(&[ici, [p[0], ici[1], 0.0], p, [ici[0], p[1], 0.0]], true)); }

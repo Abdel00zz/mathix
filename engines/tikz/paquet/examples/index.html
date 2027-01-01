@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mathix-scene: examples</title>
+<style>
+  body { max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; font: 17px/1.6 system-ui, sans-serif; color: #19243a; }
+  h1, h2 { line-height: 1.2; } h2 { margin-top: 56px; }
+</style>
+<script type="module" src="../mathix-scene.js"></script>
+
+<h1>A scene in the middle of a page</h1>
+<p>The code is in the page. The browser compiles it and draws every image.</p>
+
+<h2>A tangent that slides</h2>
+<mathix-scene autoplay theme="light">
+  <script type="text/python">
+    from manim import *
+
+    class Tangent(Scene):
+        def construct(self):
+            axes = Axes(x_range=[-3, 3], y_range=[-1, 5], x_length=9, y_length=6)
+            curve = axes.plot(lambda x: x**2 / 2 + 0.5, color=BLUE)
+            x = ValueTracker(-2)
+            dot = always_redraw(lambda: Dot(axes.i2gp(x.get_value(), curve), color=RED))
+
+            def tangent():
+                a = x.get_value()
+                y = lambda t: a**2 / 2 + 0.5 + a * (t - a)
+                return Line(axes.c2p(a - 1.2, y(a - 1.2)), axes.c2p(a + 1.2, y(a + 1.2)), color=ORANGE)
+
+            line = always_redraw(tangent)
+            self.play(Create(axes), Create(curve))
+            self.next_section("The slope follows the point.")
+            self.play(FadeIn(dot), Create(line))
+            self.play(x.animate.set_value(2), run_time=4)
+  </script>
+</mathix-scene>
+
+<h2>A solid you can trust</h2>
+<mathix-scene autoplay theme="dark">
+  <script type="text/python">
+    from manim import *
+
+    class Torus3D(ThreeDScene):
+        def construct(self):
+            self.set_camera_orientation(phi=65 * DEGREES, theta=-45 * DEGREES)
+            torus = Torus(major_radius=2, minor_radius=0.7, resolution=(48, 24)).set_color(BLUE)
+            self.play(FadeIn(torus))
+            self.begin_ambient_camera_rotation(rate=0.5)
+            self.wait(5)
+  </script>
+</mathix-scene>
+
+<h2>A real simulation</h2>
+<mathix-scene autoplay theme="dark">
+  <script type="text/python">
+    from manim import *
+
+    class Galaxy(ThreeDScene):
+        def construct(self):
+            self.set_camera_orientation(phi=60 * DEGREES, theta=-50 * DEGREES)
+            stars = NBody("collision", count=3000)
+            self.add(stars)
+            stars.start(1)
+            self.wait(12)
+  </script>
+</mathix-scene>
+
+<h2>An error says where it is</h2>
+<mathix-scene theme="light" loading="eager">
+  <script type="text/python">
+    from manim import *
+
+    class Oops(Scene):
+        def construct(self):
+            self.play(Create(Circl()))
+  </script>
+</mathix-scene>
+</html>

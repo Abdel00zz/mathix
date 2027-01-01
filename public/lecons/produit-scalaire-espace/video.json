@@ -1,0 +1,1497 @@
+{
+ "titre": "Produit scalaire dans l’espace",
+ "sous": "Reconnaître un angle droit, sans se fier à l’œil",
+ "commun": "commun.py",
+ "definition": "4K",
+ "lexiqueMathematique": true,
+ "affiche": [
+  11,
+  27.5
+ ],
+ "retenir": [
+  "$\\vec u\\cdot\\vec v=\\lVert\\vec u\\rVert\\times\\lVert\\vec v\\rVert\\times\\cos\\theta=xx'+yy'+zz'$.",
+  "$\\vec u\\cdot\\vec v=0$ veut dire : \\textbf{orthogonaux}.",
+  "Le plan $ax+by+cz+d=0$ a pour vecteur \\textbf{normal} $\\vec n(a\\,;b\\,;c)$.",
+  "$d(A;(P))=\\dfrac{\\lvert ax_A+by_A+cz_A+d\\rvert}{\\sqrt{a^2+b^2+c^2}}$.",
+  "La \\textbf{sphère} : $(x-a)^2+(y-b)^2+(z-c)^2=R^2$.",
+  "Sphère et plan : on compare $d$ et $R$. Le rayon du cercle est $\\sqrt{R^2-d^2}$."
+ ],
+ "mots": [
+  [
+   "produit scalaire",
+   "الجداء السلمي"
+  ],
+  [
+   "vecteurs normaux",
+   "متجهتان منظميتان"
+  ],
+  [
+   "vecteur normal",
+   "متجهة منظمية"
+  ],
+  [
+   "vecteurs?",
+   "متجهة"
+  ],
+  [
+   "orthonormée?",
+   "متعامد ممنظم"
+  ],
+  [
+   "norme",
+   "norme"
+  ],
+  [
+   "distance",
+   "مسافة"
+  ],
+  [
+   "orthogonal(?:e|es|aux)?",
+   "متعامد"
+  ],
+  [
+   "perpendiculaires?",
+   "متعامدان"
+  ],
+  [
+   "colinéaires",
+   "colineaires"
+  ],
+  [
+   "parallèles",
+   "متوازيان"
+  ],
+  [
+   "représentation paramétrique",
+   "تمثيل بارامتري"
+  ],
+  [
+   "coordonnées",
+   "إحداثيات"
+  ],
+  [
+   "coefficients?",
+   "معامل"
+  ],
+  [
+   "plan tangent",
+   "مستوى مماس"
+  ],
+  [
+   "tangent",
+   "tangent"
+  ],
+  [
+   "sphère",
+   "فلكة"
+  ],
+  [
+   "rayon",
+   "شعاع"
+  ],
+  [
+   "diamètre",
+   "diametre"
+  ],
+  [
+   "centre",
+   "مركز"
+  ],
+  [
+   "cercle",
+   "دائرة"
+  ],
+  [
+   "point de contact",
+   "نقطة التماس"
+  ],
+  [
+   "projection",
+   "إسقاط"
+  ],
+  [
+   "projeté",
+   "مسقط"
+  ],
+  [
+   "tétraèdre régulier",
+   "رباعي أوجه منتظم"
+  ],
+  [
+   "triangle équilatéral",
+   "مثلث متساوي الأضلاع"
+  ],
+  [
+   "valeur absolue",
+   "القيمة المطلقة"
+  ],
+  [
+   "cube",
+   "مكعب"
+  ],
+  [
+   "diagonale",
+   "قطر"
+  ],
+  [
+   "ensemble des points",
+   "مجموعة النقط"
+  ],
+  [
+   "équation",
+   "معادلة"
+  ],
+  [
+   "intersection",
+   "تقاطع"
+  ]
+ ],
+ "chapitres": [
+  {
+   "id": "definition",
+   "titre": "Produit scalaire de deux vecteurs",
+   "detail": "Angle et projection dans un cube",
+   "scene": "1-definition.py",
+   "retenir": [
+    "$\\vec u\\cdot\\vec v=\\lVert\\vec u\\rVert\\times\\lVert\\vec v\\rVert\\times\\cos\\theta$ : deux vecteurs tiennent toujours dans un \\textbf{même plan}.",
+    "Le produit scalaire est un \\textbf{nombre}, pas un vecteur."
+   ],
+   "questions": [
+    {
+     "type": "toucher",
+     "texte": "$ABCDEFGH$ est un cube d’arête $2$. Touchez les deux produits scalaires nuls.",
+     "illustration": 26.5,
+     "revoir": 4,
+     "options": [
+      {
+       "x": "$\\overrightarrow{AB}\\cdot\\overrightarrow{AD}$",
+       "ok": true
+      },
+      {
+       "x": "$\\overrightarrow{AB}\\cdot\\overrightarrow{DC}$",
+       "avis": "Ces deux vecteurs sont égaux : le produit vaut $2\\times2=4$."
+      },
+      {
+       "x": "$\\overrightarrow{AB}\\cdot\\overrightarrow{AE}$",
+       "ok": true
+      },
+      {
+       "x": "$\\overrightarrow{AB}\\cdot\\overrightarrow{AF}$",
+       "avis": "L’angle $\\widehat{BAF}$ vaut $\\dfrac{\\pi}{4}$ : il n’est pas droit."
+      }
+     ],
+     "bravo": "Oui : $(AB)$ est perpendiculaire à $(AD)$, et aussi à $(AE)$."
+    },
+    {
+     "type": "ecrire",
+     "texte": "On donne $\\lVert\\vec u\\rVert=2$, $\\lVert\\vec v\\rVert=3$ et $\\theta=\\dfrac{\\pi}{3}$. Calculez $\\vec u\\cdot\\vec v$.",
+     "illustration": false,
+     "avant": "$\\vec u\\cdot\\vec v=$",
+     "attend": "3",
+     "revoir": 3,
+     "erreurs": [
+      {
+       "vaut": "6",
+       "avis": "Il manque le cosinus : $\\cos\\dfrac{\\pi}{3}=\\dfrac12$."
+      },
+      {
+       "vaut": "-3",
+       "avis": "L’angle est aigu : le produit scalaire est positif."
+      },
+      {
+       "vaut": "5",
+       "avis": "On multiplie les normes, on ne les ajoute pas."
+      }
+     ],
+     "sinon": "Multipliez les deux normes, puis le cosinus de l’angle.",
+     "bravo": "Exact : $2\\times3\\times\\dfrac12=3$."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-1.m4a",
+    "reperes": [
+     [
+      0,
+      5.63
+     ],
+     [
+      5.83,
+      6.77
+     ],
+     [
+      12.8,
+      8.77
+     ],
+     [
+      21.77,
+      11.05
+     ],
+     [
+      33.02,
+      6.69
+     ],
+     [
+      39.91,
+      3.16
+     ],
+     [
+      43.27,
+      3.75
+     ],
+     [
+      47.22,
+      2.23
+     ],
+     [
+      49.65,
+      2.32
+     ],
+     [
+      52.17,
+      4.61
+     ],
+     [
+      56.98,
+      8.13
+     ]
+    ]
+   }
+  },
+  {
+   "id": "proprietes",
+   "titre": "Propriétés et orthogonalité",
+   "detail": "Arêtes opposées d’un tétraèdre",
+   "scene": "2-proprietes.py",
+   "retenir": [
+    "On développe un produit scalaire \\textbf{comme d’habitude} : $\\vec u\\cdot(\\vec v+\\vec w)=\\vec u\\cdot\\vec v+\\vec u\\cdot\\vec w$.",
+    "$\\vec u\\cdot\\vec v=0$ veut dire : $\\vec u$ et $\\vec v$ sont \\textbf{orthogonaux}."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "On donne $\\vec u\\cdot\\vec v=2$ et $\\vec u\\cdot\\vec w=-5$. Calculez $\\vec u\\cdot(2\\vec v-\\vec w)$.",
+     "illustration": false,
+     "avant": "$\\vec u\\cdot(2\\vec v-\\vec w)=$",
+     "attend": "9",
+     "revoir": 2,
+     "erreurs": [
+      {
+       "vaut": "-1",
+       "avis": "Attention au signe : on retranche $-5$."
+      },
+      {
+       "vaut": "7",
+       "avis": "Le facteur $2$ multiplie aussi $\\vec u\\cdot\\vec v$."
+      },
+      {
+       "vaut": "-3",
+       "avis": "Il y a un facteur $2$, et on retranche $-5$."
+      }
+     ],
+     "sinon": "Développez : $2\\,\\vec u\\cdot\\vec v-\\vec u\\cdot\\vec w$.",
+     "bravo": "Exact : $2\\times2-(-5)=9$."
+    },
+    {
+     "type": "toucher",
+     "texte": "$ABCD$ est un tétraèdre régulier. Touchez les deux produits scalaires nuls.",
+     "illustration": 41,
+     "revoir": 8,
+     "options": [
+      {
+       "x": "$\\overrightarrow{AB}\\cdot\\overrightarrow{AC}$",
+       "avis": "La face $ABC$ est équilatérale : l’angle vaut $\\dfrac{\\pi}{3}$."
+      },
+      {
+       "x": "$\\overrightarrow{AC}\\cdot\\overrightarrow{BD}$",
+       "ok": true
+      },
+      {
+       "x": "$\\overrightarrow{AB}\\cdot\\overrightarrow{BA}$",
+       "avis": "Ces vecteurs sont opposés : le produit vaut $-AB^2$."
+      },
+      {
+       "x": "$\\overrightarrow{AD}\\cdot\\overrightarrow{BC}$",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : dans un tétraèdre régulier, deux arêtes opposées sont orthogonales."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-2.m4a",
+    "reperes": [
+     [
+      0,
+      8.09
+     ],
+     [
+      8.29,
+      8.43
+     ],
+     [
+      16.92,
+      9.76
+     ],
+     [
+      26.88,
+      4.88
+     ],
+     [
+      31.96,
+      6.35
+     ],
+     [
+      38.51,
+      3.32
+     ],
+     [
+      42.03,
+      2.12
+     ],
+     [
+      44.35,
+      2.6
+     ],
+     [
+      47.15,
+      6.82
+     ],
+     [
+      54.17,
+      5.6
+     ],
+     [
+      59.97,
+      10.41
+     ],
+     [
+      70.58,
+      4.18
+     ]
+    ]
+   }
+  },
+  {
+   "id": "analytique",
+   "titre": "Expression analytique",
+   "detail": "Calcul en base orthonormée",
+   "scene": "3-analytique.py",
+   "retenir": [
+    "Dans une base orthonormée : $\\vec u\\cdot\\vec v=xx'+yy'+zz'$.",
+    "On multiplie les coordonnées \\textbf{de même rang}, puis on ajoute."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "On donne $\\vec u(2\\,;-1\\,;3)$ et $\\vec v(1\\,;4\\,;1)$. Calculez $\\vec u\\cdot\\vec v$.",
+     "illustration": false,
+     "avant": "$\\vec u\\cdot\\vec v=$",
+     "attend": "1",
+     "revoir": 5,
+     "erreurs": [
+      {
+       "vaut": "9",
+       "avis": "Attention au signe : $(-1)\\times4=-4$."
+      },
+      {
+       "vaut": "10",
+       "avis": "On ajoute des produits, pas toutes les coordonnées."
+      }
+     ],
+     "sinon": "Calculez $2\\times1$, puis $(-1)\\times4$, puis $3\\times1$, et ajoutez.",
+     "bravo": "Exact : $2-4+3=1$."
+    },
+    {
+     "type": "ecrire",
+     "texte": "Trouvez le réel $m$ pour que $\\vec u(1\\,;m\\,;2)$ et $\\vec v(3\\,;1\\,;-2)$ soient orthogonaux.",
+     "illustration": false,
+     "avant": "$m=$",
+     "attend": "1",
+     "revoir": 7,
+     "erreurs": [
+      {
+       "vaut": "-1",
+       "avis": "$3+m-4=0$ s’écrit $m-1=0$."
+      },
+      {
+       "vaut": "-7",
+       "avis": "Attention au signe : $2\\times(-2)=-4$."
+      },
+      {
+       "vaut": "7",
+       "avis": "Calculez d’abord $3-4$."
+      }
+     ],
+     "sinon": "Écrivez $\\vec u\\cdot\\vec v=0$, puis résolvez l’équation.",
+     "bravo": "Exact : $3+m-4=0$, donc $m=1$."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-3.m4a",
+    "reperes": [
+     [
+      0,
+      8.05
+     ],
+     [
+      8.25,
+      7.24
+     ],
+     [
+      15.69,
+      6.29
+     ],
+     [
+      22.18,
+      9.05
+     ],
+     [
+      31.43,
+      7.5
+     ],
+     [
+      39.13,
+      3.04
+     ],
+     [
+      42.37,
+      3.63
+     ],
+     [
+      46.2,
+      2.71
+     ],
+     [
+      49.11,
+      8.98
+     ],
+     [
+      58.29,
+      3.7
+     ]
+    ]
+   }
+  },
+  {
+   "id": "norme",
+   "titre": "Norme et distance",
+   "detail": "La grande diagonale d’un pavé",
+   "scene": "4-norme.py",
+   "retenir": [
+    "$\\lVert\\vec u\\rVert=\\sqrt{x^2+y^2+z^2}$ : c’est le théorème de Pythagore, \\textbf{deux fois}.",
+    "La distance $AB$ est la norme de $\\overrightarrow{AB}$."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Calculez la norme de $\\vec u(2\\,;-3\\,;6)$.",
+     "illustration": false,
+     "avant": "$\\lVert\\vec u\\rVert=$",
+     "attend": "7",
+     "revoir": 3,
+     "erreurs": [
+      {
+       "vaut": "49",
+       "avis": "C’est le carré de la norme. Il reste à prendre la racine."
+      },
+      {
+       "vaut": "5",
+       "avis": "On ajoute les carrés, pas les coordonnées."
+      },
+      {
+       "vaut": "11",
+       "avis": "On ajoute les carrés, pas les longueurs."
+      }
+     ],
+     "sinon": "Ajoutez les carrés des trois coordonnées, puis prenez la racine.",
+     "bravo": "Exact : $\\sqrt{4+9+36}=\\sqrt{49}=7$."
+    },
+    {
+     "type": "completer",
+     "texte": "Trouvez l’angle $\\theta$ des vecteurs $\\vec u(1\\,;1\\,;0)$ et $\\vec v(0\\,;1\\,;1)$.",
+     "illustration": false,
+     "revoir": 3,
+     "lignes": [
+      "$\\vec u\\cdot\\vec v$ & $=$[[0]]",
+      "$\\lVert\\vec u\\rVert\\times\\lVert\\vec v\\rVert$ & $=$[[1]]",
+      "$\\cos\\theta$ & $=$[[2]]",
+      "$\\theta$ & $=$[[3]]"
+     ],
+     "tuiles": [
+      "$\\dfrac{\\pi}{6}$",
+      "$2$",
+      "$\\dfrac12$",
+      "$1$",
+      "$4$",
+      "$\\dfrac{\\pi}{3}$"
+     ],
+     "juste": [
+      "$1$",
+      "$2$",
+      "$\\dfrac12$",
+      "$\\dfrac{\\pi}{3}$"
+     ],
+     "avis": [
+      "Calculez $1\\times0+1\\times1+0\\times1$.",
+      "Chaque norme vaut $\\sqrt2$.",
+      "Divisez le produit scalaire par le produit des normes.",
+      "Cherchez l’angle dont le cosinus vaut $\\dfrac12$."
+     ],
+     "bravo": "Exact : deux écritures du même produit scalaire donnent l’angle."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-4.m4a",
+    "reperes": [
+     [
+      0,
+      5.61
+     ],
+     [
+      5.81,
+      7.79
+     ],
+     [
+      13.8,
+      6.21
+     ],
+     [
+      20.21,
+      8.41
+     ],
+     [
+      28.82,
+      11.58
+     ],
+     [
+      40.6,
+      8.17
+     ],
+     [
+      48.97,
+      3.1
+     ],
+     [
+      52.27,
+      6.03
+     ],
+     [
+      58.5,
+      2.37
+     ],
+     [
+      61.07,
+      4.53
+     ],
+     [
+      65.8,
+      7.14
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ensemble",
+   "titre": "Ensembles de points et plans",
+   "detail": "Déplacer un point à projection fixée",
+   "scene": "5-ensemble.py",
+   "retenir": [
+    "L’ensemble des points $M$ tels que $\\vec u\\cdot\\overrightarrow{AM}=k$ est un \\textbf{plan orthogonal} à $\\vec u$."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "$\\vec u$ est un vecteur non nul. Quel est l’ensemble des points $M$ tels que $\\vec u\\cdot\\overrightarrow{AM}=0$ ?",
+     "illustration": false,
+     "revoir": 3,
+     "options": [
+      {
+       "x": "Le point $A$ seulement",
+       "avis": "$\\overrightarrow{AM}$ peut être non nul, et orthogonal à $\\vec u$."
+      },
+      {
+       "x": "La droite passant par $A$, dirigée par $\\vec u$",
+       "avis": "Sur cette droite, $\\overrightarrow{AM}$ et $\\vec u$ sont colinéaires, pas orthogonaux."
+      },
+      {
+       "x": "Le plan passant par $A$, orthogonal à $\\vec u$",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui. Et $A$ en fait partie, car $\\overrightarrow{AA}=\\vec 0$."
+    },
+    {
+     "type": "completer",
+     "texte": "On donne $A(0\\,;1\\,;2)$ et $\\vec u(1\\,;-2\\,;1)$. Trouvez les points $M(x\\,;y\\,;z)$ tels que $\\vec u\\cdot\\overrightarrow{AM}=4$.",
+     "illustration": false,
+     "revoir": 6,
+     "lignes": [
+      "$\\overrightarrow{AM}$ & $:$[[0]]",
+      "$\\vec u\\cdot\\overrightarrow{AM}$ & $=$[[1]]",
+      "équation & $:$[[2]]"
+     ],
+     "tuiles": [
+      "$x-2y+z+4=0$",
+      "$(x\\,;y-1\\,;z-2)$",
+      "$x-2y+z-4=0$",
+      "$x-2(y-1)+(z-2)$",
+      "$(x\\,;y+1\\,;z+2)$"
+     ],
+     "juste": [
+      "$(x\\,;y-1\\,;z-2)$",
+      "$x-2(y-1)+(z-2)$",
+      "$x-2y+z-4=0$"
+     ],
+     "avis": [
+      "On retranche les coordonnées de $A$.",
+      "Multipliez les coordonnées de même rang, puis ajoutez.",
+      "Développez : $2$ et $-2$ s’annulent. Puis écrivez $0$ à droite."
+     ],
+     "bravo": "Exact : c’est l’équation d’un plan orthogonal à $\\vec u$."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-5.m4a",
+    "reperes": [
+     [
+      0,
+      8.88
+     ],
+     [
+      9.08,
+      6.57
+     ],
+     [
+      15.85,
+      10.75
+     ],
+     [
+      26.8,
+      6.66
+     ],
+     [
+      33.66,
+      10.26
+     ],
+     [
+      44.12,
+      5.99
+     ],
+     [
+      50.31,
+      3.28
+     ],
+     [
+      53.79,
+      5.1
+     ],
+     [
+      59.09,
+      4.25
+     ],
+     [
+      63.54,
+      9.68
+     ],
+     [
+      73.42,
+      7.82
+     ]
+    ]
+   }
+  },
+  {
+   "id": "plan",
+   "titre": "Vecteur normal et équation d’un plan",
+   "detail": "Passer de la normale au plan",
+   "scene": "6-plan.py",
+   "retenir": [
+    "Un vecteur \\textbf{normal} est orthogonal à toutes les droites du plan.",
+    "Dans $ax+by+cz+d=0$, on lit un vecteur normal : $\\vec n(a\\,;b\\,;c)$."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "Quel vecteur est normal au plan d’équation $3x-4z+5=0$ ?",
+     "illustration": false,
+     "revoir": 3,
+     "options": [
+      {
+       "x": "$\\vec n(3\\,;-4\\,;5)$",
+       "avis": "$5$ est la constante. Et où est le coefficient de $y$ ?"
+      },
+      {
+       "x": "$\\vec n(3\\,;0\\,;-4)$",
+       "ok": true
+      },
+      {
+       "x": "$\\vec n(3\\,;-4\\,;0)$",
+       "avis": "$-4$ est le coefficient de $z$, pas celui de $y$."
+      }
+     ],
+     "bravo": "Oui : il n’y a pas de $y$, donc son coefficient vaut $0$."
+    },
+    {
+     "type": "completer",
+     "texte": "Trouvez une équation du plan passant par $B(1\\,;-1\\,;2)$, de vecteur normal $\\vec n(2\\,;1\\,;-3)$.",
+     "illustration": false,
+     "revoir": 6,
+     "lignes": [
+      "$2x+y+$[[0]]$+d$ & $=0$",
+      "avec $B$ : [[1]]$+d$ & $=0$",
+      "$d$ & $=$[[2]]"
+     ],
+     "tuiles": [
+      "$5$",
+      "$-5$",
+      "$3z$",
+      "$(-3z)$",
+      "$7$"
+     ],
+     "juste": [
+      "$(-3z)$",
+      "$-5$",
+      "$5$"
+     ],
+     "avis": [
+      "La troisième coordonnée de $\\vec n$ est $-3$.",
+      "Calculez $2\\times1+(-1)-3\\times2$.",
+      "$d$ est l’opposé du nombre précédent."
+     ],
+     "bravo": "Exact. Vérifions avec $B$ : $2-1-6+5=0$."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-6.m4a",
+    "reperes": [
+     [
+      0,
+      7.82
+     ],
+     [
+      8.02,
+      9.76
+     ],
+     [
+      17.98,
+      11.35
+     ],
+     [
+      29.53,
+      5.77
+     ],
+     [
+      35.5,
+      10
+     ],
+     [
+      45.7,
+      3.08
+     ],
+     [
+      48.98,
+      6.25
+     ],
+     [
+      55.43,
+      3.08
+     ],
+     [
+      58.71,
+      6.61
+     ],
+     [
+      65.519,
+      6.24
+     ],
+     [
+      71.96,
+      6.61
+     ],
+     [
+      78.77,
+      8.7
+     ]
+    ]
+   }
+  },
+  {
+   "id": "positions",
+   "titre": "Droites et plans : parallèles ou orthogonaux",
+   "detail": "Comparer deux vecteurs normaux",
+   "scene": "7-positions.py",
+   "retenir": [
+    "Une droite orthogonale à un plan est dirigée par un \\textbf{vecteur normal} à ce plan.",
+    "Pour comparer deux plans, on compare leurs vecteurs normaux."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "On donne $(P):x-y+z=4$ et $(Q):2x+y-z=0$. Comment sont ces deux plans ?",
+     "illustration": false,
+     "revoir": 3,
+     "options": [
+      {
+       "x": "Parallèles",
+       "avis": "$(1\\,;-1\\,;1)$ et $(2\\,;1\\,;-1)$ ne sont pas colinéaires."
+      },
+      {
+       "x": "Perpendiculaires",
+       "ok": true
+      },
+      {
+       "x": "Sécants, mais non perpendiculaires",
+       "avis": "Calculez le produit scalaire des deux vecteurs normaux."
+      }
+     ],
+     "bravo": "Oui : $\\vec n\\cdot\\vec n\\,'=2-1-1=0$."
+    },
+    {
+     "type": "completer",
+     "texte": "Trouvez la droite passant par $A(1\\,;0\\,;4)$, orthogonale au plan $2x-y+3=0$.",
+     "illustration": false,
+     "revoir": 6,
+     "lignes": [
+      "$x$ & $=$[[0]]",
+      "$y$ & $=$[[1]]",
+      "$z$ & $=$[[2]]"
+     ],
+     "tuiles": [
+      "$-t$",
+      "$4$",
+      "$4+3t$",
+      "$1+2t$",
+      "$2+t$"
+     ],
+     "juste": [
+      "$1+2t$",
+      "$-t$",
+      "$4$"
+     ],
+     "avis": [
+      "On part de $x_A=1$, et on avance avec le coefficient de $x$.",
+      "$y_A=0$, et le coefficient de $y$ est $-1$.",
+      "$3$ est la constante. Le coefficient de $z$ est $0$."
+     ],
+     "bravo": "Exact : il n’y a pas de $z$ dans l’équation, donc $z$ reste fixe."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-7.m4a",
+    "reperes": [
+     [
+      0,
+      6.1
+     ],
+     [
+      6.3,
+      9.57
+     ],
+     [
+      16.07,
+      4.01
+     ],
+     [
+      20.28,
+      5.52
+     ],
+     [
+      26,
+      9.85
+     ],
+     [
+      36.05,
+      3.43
+     ],
+     [
+      39.68,
+      8.36
+     ],
+     [
+      48.24,
+      6.94
+     ],
+     [
+      55.38,
+      9.66
+     ]
+    ]
+   }
+  },
+  {
+   "id": "distance",
+   "titre": "Distance d’un point à un plan",
+   "detail": "Projeter le centre d’une bille",
+   "scene": "8-distance.py",
+   "retenir": [
+    "La distance se mesure sur la \\textbf{perpendiculaire} au plan.",
+    "$d(A;(P))=\\dfrac{\\lvert ax_A+by_A+cz_A+d\\rvert}{\\sqrt{a^2+b^2+c^2}}$"
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Calculez la distance de l’origine $O$ au plan $2x-2y+z-9=0$.",
+     "illustration": false,
+     "avant": "distance $=$",
+     "attend": "3",
+     "revoir": 6,
+     "erreurs": [
+      {
+       "vaut": "-3",
+       "avis": "Une distance n’est jamais négative : il manque la valeur absolue."
+      },
+      {
+       "vaut": "9",
+       "avis": "Il reste à diviser par la norme du vecteur normal."
+      },
+      {
+       "vaut": "1",
+       "avis": "Au dénominateur, c’est la racine : $\\sqrt9=3$."
+      }
+     ],
+     "sinon": "Les coordonnées de $O$ sont nulles : en haut, il reste $\\lvert-9\\rvert$.",
+     "bravo": "Exact : $\\dfrac{\\lvert-9\\rvert}{\\sqrt{4+4+1}}=\\dfrac93=3$."
+    },
+    {
+     "type": "completer",
+     "texte": "Calculez la distance de $A(1\\,;2\\,;0)$ au plan $3x-4z+5=0$.",
+     "illustration": false,
+     "revoir": 6,
+     "lignes": [
+      "en haut & $=$[[0]]",
+      "en bas & $=$[[1]]",
+      "distance & $=$[[2]]"
+     ],
+     "tuiles": [
+      "$\\sqrt{50}$",
+      "$5$",
+      "$0$",
+      "$\\dfrac85$",
+      "$8$"
+     ],
+     "juste": [
+      "$8$",
+      "$5$",
+      "$\\dfrac85$"
+     ],
+     "avis": [
+      "Calculez $\\lvert3\\times1+0\\times2-4\\times0+5\\rvert$.",
+      "Calculez $\\sqrt{3^2+0^2+(-4)^2}$, sans la constante.",
+      "Divisez le nombre du haut par celui du bas."
+     ],
+     "bravo": "Exact : la coordonnée $y_A=2$ ne compte pas, car $b=0$."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-8.m4a",
+    "reperes": [
+     [
+      0,
+      8.32
+     ],
+     [
+      8.52,
+      10.06
+     ],
+     [
+      18.78,
+      8.34
+     ],
+     [
+      27.32,
+      12.13
+     ],
+     [
+      39.65,
+      5.83
+     ],
+     [
+      45.68,
+      6.56
+     ],
+     [
+      52.44,
+      5.37
+     ],
+     [
+      58.01,
+      3.11
+     ],
+     [
+      61.32,
+      2.69
+     ],
+     [
+      64.209,
+      8.52
+     ],
+     [
+      72.93,
+      5.73
+     ]
+    ]
+   }
+  },
+  {
+   "id": "sphere",
+   "titre": "Équations d’une sphère",
+   "detail": "Centre, rayon et angles",
+   "scene": "9-sphere.py",
+   "retenir": [
+    "Sphère de centre $\\Omega(a\\,;b\\,;c)$ et de rayon $R$ : $(x-a)^2+(y-b)^2+(z-c)^2=R^2$.",
+    "Deux angles $\\theta$ et $\\varphi$ suffisent pour placer un point sur la sphère."
+   ],
+   "questions": [
+    {
+     "type": "completer",
+     "texte": "Une sphère a pour équation $(x-1)^2+(y+2)^2+z^2=16$. Trouvez son centre et son rayon.",
+     "illustration": false,
+     "revoir": 5,
+     "lignes": [
+      "$a$ & $=$[[0]]",
+      "$b$ & $=$[[1]]",
+      "$c$ & $=$[[2]]",
+      "$R$ & $=$[[3]]"
+     ],
+     "tuiles": [
+      "$2$",
+      "$0$",
+      "$16$",
+      "$1$",
+      "$-2$",
+      "$4$",
+      "$-1$"
+     ],
+     "juste": [
+      "$1$",
+      "$-2$",
+      "$0$",
+      "$4$"
+     ],
+     "avis": [
+      "Comparez $x-1$ avec $x-a$.",
+      "Écrivez $y+2$ sous la forme $y-b$.",
+      "$z^2$ s’écrit aussi $(z-0)^2$.",
+      "$16$ est le carré du rayon."
+     ],
+     "bravo": "Exact : $y+2=y-(-2)$, et $16=4^2$."
+    },
+    {
+     "type": "toucher",
+     "texte": "Touchez les deux points de la sphère $x^2+y^2+z^2=9$.",
+     "illustration": false,
+     "revoir": 1,
+     "options": [
+      {
+       "x": "$(1\\,;1\\,;1)$",
+       "avis": "$1+1+1=3$ : ce point est à l’intérieur."
+      },
+      {
+       "x": "$(1\\,;2\\,;2)$",
+       "ok": true
+      },
+      {
+       "x": "$(3\\,;0\\,;0)$",
+       "ok": true
+      },
+      {
+       "x": "$(3\\,;3\\,;3)$",
+       "avis": "$9+9+9=27$ : ce point est à l’extérieur."
+      }
+     ],
+     "bravo": "Oui : $1+4+4=9$, et $9+0+0=9$."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-9.m4a",
+    "reperes": [
+     [
+      0,
+      8.29
+     ],
+     [
+      8.49,
+      9.05
+     ],
+     [
+      17.74,
+      6.28
+     ],
+     [
+      24.22,
+      11.14
+     ],
+     [
+      35.56,
+      7.59
+     ],
+     [
+      43.35,
+      3.58
+     ],
+     [
+      47.13,
+      3.09
+     ],
+     [
+      50.42,
+      10
+     ],
+     [
+      60.62,
+      5.7
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ensembles",
+   "titre": "Reconnaître une sphère",
+   "detail": "Carrés et sphère de diamètre donné",
+   "scene": "10-ensembles.py",
+   "retenir": [
+    "On fait paraître des \\textbf{carrés} : $x^2-2x=(x-1)^2-1$.",
+    "À droite, un nombre positif donne une sphère, $0$ donne un point, un nombre négatif ne donne rien.",
+    "$\\overrightarrow{MA}\\cdot\\overrightarrow{MB}=0$ : sphère de diamètre $[AB]$."
+   ],
+   "questions": [
+    {
+     "type": "completer",
+     "texte": "Étudiez l’ensemble des points tels que $x^2+y^2+z^2+2x-4y-4=0$.",
+     "illustration": false,
+     "revoir": 3,
+     "lignes": [
+      "$x^2+2x$ & $=$[[0]]",
+      "$y^2-4y$ & $=$[[1]]",
+      "centre & $:$[[2]]",
+      "rayon & $:$[[3]]"
+     ],
+     "tuiles": [
+      "$(1\\,;-2\\,;0)$",
+      "$(y-2)^2-4$",
+      "$3$",
+      "$(x+1)^2-1$",
+      "$(-1\\,;2\\,;0)$",
+      "$9$"
+     ],
+     "juste": [
+      "$(x+1)^2-1$",
+      "$(y-2)^2-4$",
+      "$(-1\\,;2\\,;0)$",
+      "$3$"
+     ],
+     "avis": [
+      "Développez $(x+1)^2$ : que faut-il retirer ?",
+      "Développez $(y-2)^2$ : que faut-il retirer ?",
+      "Comparez $x+1$ avec $x-a$, et $y-2$ avec $y-b$.",
+      "Le nombre de droite est le carré du rayon."
+     ],
+     "bravo": "Exact : $4+1+4=9$, et $9=3^2$."
+    },
+    {
+     "type": "choix",
+     "texte": "On donne $AB=6$. Quel est l’ensemble des points $M$ tels que $\\overrightarrow{MA}\\cdot\\overrightarrow{MB}=0$ ?",
+     "illustration": false,
+     "revoir": 8,
+     "options": [
+      {
+       "x": "Une sphère de rayon $6$",
+       "avis": "$6$ est le diamètre. Quel est le rayon ?"
+      },
+      {
+       "x": "Un plan orthogonal à $(AB)$",
+       "avis": "Ici les deux vecteurs dépendent de $M$."
+      },
+      {
+       "x": "Une sphère de rayon $3$",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : $[AB]$ est un diamètre, donc le rayon est $3$."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-10.m4a",
+    "reperes": [
+     [
+      0,
+      7.74
+     ],
+     [
+      7.94,
+      9.47
+     ],
+     [
+      17.61,
+      5.67
+     ],
+     [
+      23.48,
+      2.14
+     ],
+     [
+      25.82,
+      3
+     ],
+     [
+      29.02,
+      6.76
+     ],
+     [
+      35.98,
+      9.38
+     ],
+     [
+      45.56,
+      10.2
+     ],
+     [
+      55.96,
+      8.98
+     ],
+     [
+      65.14,
+      5.19
+     ],
+     [
+      70.53,
+      9.75
+     ]
+    ]
+   }
+  },
+  {
+   "id": "sphere-plan",
+   "titre": "Position d’une sphère et d’un plan",
+   "detail": "Intersection, tangence et rayon de section",
+   "scene": "11-sphere-plan.py",
+   "retenir": [
+    "On compare la distance $d$ du centre au plan avec le rayon $R$.",
+    "Si $d<R$, l’intersection est un \\textbf{cercle} de rayon $\\sqrt{R^2-d^2}$."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "Une sphère a pour rayon $5$. Son centre est à la distance $5$ d’un plan. Que peut-on dire ?",
+     "illustration": false,
+     "revoir": 4,
+     "options": [
+      {
+       "x": "Le plan est tangent à la sphère",
+       "ok": true
+      },
+      {
+       "x": "Le plan coupe la sphère suivant un cercle de rayon $5$",
+       "avis": "Il faudrait que le plan passe par le centre."
+      },
+      {
+       "x": "Il n’y a aucun point commun",
+       "avis": "Il faudrait que $d$ soit plus grand que $R$."
+      }
+     ],
+     "bravo": "Oui : $d=R$, le plan touche la sphère en un seul point."
+    },
+    {
+     "type": "ecrire",
+     "texte": "Une sphère a pour rayon $13$. Un plan est à la distance $5$ de son centre. Calculez le rayon $r$ du cercle d’intersection.",
+     "illustration": false,
+     "avant": "$r=$",
+     "attend": "12",
+     "revoir": 3,
+     "erreurs": [
+      {
+       "vaut": "8",
+       "avis": "On retranche les carrés, pas les longueurs."
+      },
+      {
+       "vaut": "144",
+       "avis": "C’est $r^2$. Il reste à prendre la racine."
+      },
+      {
+       "vaut": "18",
+       "avis": "Le rayon $r$ est plus petit que $R$."
+      }
+     ],
+     "sinon": "Le rayon $R=13$ est l’hypoténuse : $r^2=13^2-5^2$.",
+     "bravo": "Exact : $\\sqrt{169-25}=\\sqrt{144}=12$."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-11.m4a",
+    "reperes": [
+     [
+      0,
+      6.77
+     ],
+     [
+      6.97,
+      8.54
+     ],
+     [
+      15.71,
+      10.38
+     ],
+     [
+      26.29,
+      12.96
+     ],
+     [
+      39.45,
+      7.94
+     ],
+     [
+      47.59,
+      8.87
+     ],
+     [
+      56.66,
+      3.37
+     ],
+     [
+      60.23,
+      5.62
+     ],
+     [
+      66.05,
+      5.48
+     ],
+     [
+      71.73,
+      3.37
+     ],
+     [
+      75.3,
+      6.94
+     ],
+     [
+      82.44,
+      8.79
+     ]
+    ]
+   }
+  },
+  {
+   "id": "tangent",
+   "titre": "Plan tangent, sphère et droite",
+   "detail": "Calculer le point de contact",
+   "scene": "12-tangent.py",
+   "retenir": [
+    "Le plan tangent en $A$ est orthogonal au rayon $[\\Omega A]$.",
+    "Pour une droite, on remplace $x$, $y$ et $z$ dans l’équation de la sphère."
+   ],
+   "questions": [
+    {
+     "type": "completer",
+     "texte": "La sphère de centre $O$ et de rayon $3$ passe par $A(1\\,;2\\,;2)$. Trouvez son plan tangent en $A$.",
+     "illustration": false,
+     "revoir": 1,
+     "lignes": [
+      "vecteur normal & $:$[[0]]",
+      "avec $A$ : $1+4+4+d$ & $=$[[1]]",
+      "équation & $:$[[2]]"
+     ],
+     "tuiles": [
+      "$x+2y+2z+9=0$",
+      "$(1\\,;2\\,;2)$",
+      "$0$",
+      "$x+2y+2z-9=0$",
+      "$3$"
+     ],
+     "juste": [
+      "$(1\\,;2\\,;2)$",
+      "$0$",
+      "$x+2y+2z-9=0$"
+     ],
+     "avis": [
+      "C’est le rayon $\\overrightarrow{OA}$.",
+      "$A$ est dans le plan : ses coordonnées vérifient l’équation.",
+      "$9+d=0$, donc $d=-9$."
+     ],
+     "bravo": "Exact : $\\overrightarrow{OA}$ est un vecteur normal au plan tangent."
+    },
+    {
+     "type": "completer",
+     "texte": "Trouvez les points communs à la sphère $x^2+y^2+z^2=25$ et à la droite $x=3$, $y=4t$, $z=0$.",
+     "illustration": false,
+     "revoir": 4,
+     "lignes": [
+      "$9+16t^2$ & $=$[[0]]",
+      "$t^2$ & $=$[[1]]",
+      "pour $t=1$ & $:$[[2]]",
+      "pour $t=-1$ & $:$[[3]]"
+     ],
+     "tuiles": [
+      "$(3\\,;-4\\,;0)$",
+      "$5$",
+      "$1$",
+      "$(-3\\,;-4\\,;0)$",
+      "$25$",
+      "$(3\\,;4\\,;0)$"
+     ],
+     "juste": [
+      "$25$",
+      "$1$",
+      "$(3\\,;4\\,;0)$",
+      "$(3\\,;-4\\,;0)$"
+     ],
+     "avis": [
+      "Remplacez $x$, $y$ et $z$ dans l’équation de la sphère.",
+      "Retranchez $9$, puis divisez par $16$.",
+      "Remplacez $t$ par $1$.",
+      "$x$ ne dépend pas de $t$ : seul $y$ change."
+     ],
+     "bravo": "Exact : la droite coupe la sphère en deux points."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-12.m4a",
+    "reperes": [
+     [
+      0,
+      6.99
+     ],
+     [
+      7.19,
+      10.57
+     ],
+     [
+      17.96,
+      6.02
+     ],
+     [
+      24.18,
+      4.85
+     ],
+     [
+      29.23,
+      3.04
+     ],
+     [
+      32.47,
+      3.38
+     ],
+     [
+      36.05,
+      4.12
+     ],
+     [
+      40.37,
+      3.59
+     ],
+     [
+      44.16,
+      5.85
+     ],
+     [
+      50.21,
+      9.06
+     ],
+     [
+      59.47,
+      7.66
+     ]
+    ]
+   }
+  }
+ ]
+}

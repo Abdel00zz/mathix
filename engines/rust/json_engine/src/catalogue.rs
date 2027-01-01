@@ -120,6 +120,19 @@ fn chapitre(ch: &mut Value, docs: &Docs, fichiers: &BTreeSet<&str>, erreurs: &mu
             pose(ch, famille, neuf);
         }
     }
+    // Une animation : le chapitre la cite, la classe la montre ; son titre et sa durée viennent de son fichier.
+    if let Some(l) = m.get("animations").and_then(Value::as_array).cloned() {
+        let l: Vec<Value> = l.into_iter().filter_map(|a| {
+            let Some(d) = docs.get(txt(&a, "path")) else {
+                erreurs.push(format!("{path} : animation absente ({})", txt(&a, "path")));
+                return None;
+            };
+            Some(json!({ "id": a["id"], "title": d["titre"], "path": a["path"], "duree": d["duree"], "questionsCount": d["questionsCount"] }))
+        }).collect();
+        pose(ch, "animations", json!(l));
+    } else if let Some(o) = ch.as_object_mut() {
+        o.remove("animations");
+    }
     let questions = |e: &Value| docs.get(txt(e, "path")).and_then(|d| d["questions"].as_array()).map(Vec::len);
     for o in [&mut m, &mut *ch] {
         for q in o.get_mut("quizzes").and_then(Value::as_array_mut).into_iter().flatten() {
@@ -207,6 +220,21 @@ mod tests {
         assert!(i.get("figures").is_none());
         let e = r["erreurs"].to_string();
         assert!(e.contains("x.json") && e.contains("oublie.json"), "{e}");
+    }
+
+    #[test]
+    fn la_classe_montre_les_animations_de_ses_chapitres() {
+        let mut d = demande();
+        let p = "data/c/s/animations/a.json";
+        d["docs"]["data/c/s/manifest.json"]["animations"] = json!([{ "id": "a", "path": p }, { "id": "b", "path": "data/c/s/animations/b.json" }]);
+        d["docs"][p] = json!({ "id": "a", "titre": "Une animation", "duree": 148, "questionsCount": 9, "chapitres": [] });
+        let r = op_catalogue(&d);
+        let ch = &r["docs"]["data/classes/c.json"]["chapters"][0];
+        assert_eq!(ch["animations"], json!([{ "id": "a", "title": "Une animation", "path": p, "duree": 148, "questionsCount": 9 }]));
+        assert!(r["erreurs"].to_string().contains("animations/b.json"), "un fichier absent se dit");
+        d["docs"]["data/classes/c.json"] = r["docs"]["data/classes/c.json"].clone();
+        d["docs"]["data/c/s/manifest.json"].as_object_mut().unwrap().remove("animations");
+        assert!(op_catalogue(&d)["docs"]["data/classes/c.json"]["chapters"][0].get("animations").is_none(), "retirée du chapitre, elle l'est de la classe");
     }
 
     #[test]

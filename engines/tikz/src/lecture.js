@@ -552,9 +552,10 @@ const coordApres = (s, i) => { while (/\s/.test(s[i])) i++; const f = groupe(s, 
 
 /* ---------- chemins ---------- */
 const memoChemin = new Map(); let passager = false; /* un chemin où le texte d'une commande a été copié ne se garde pas : elle peut changer */
-export function chemin(s) {
-  const cle = table.n + '§' + s; let r = memoChemin.get(cle);
-  if (!r) { const p = passager; passager = false; r = operations(new Lecteur(s)); const garde = !passager; passager = passager || p; if (!garde) return r; if (memoChemin.size > 4000) memoChemin.clear(); memoChemin.set(cle, r); }
+/** `partiel` : un morceau de chemin (corps d'un \\foreach, d'une condition, d'une commande). Il peut finir par « -- » : son point vient ensuite. */
+export function chemin(s, partiel = false) {
+  const cle = table.n + (partiel ? '§§' : '§') + s; let r = memoChemin.get(cle);
+  if (!r) { const p = passager; passager = false; r = operations(new Lecteur(s), partiel); const garde = !passager; passager = passager || p; if (!garde) return r; if (memoChemin.size > 4000) memoChemin.clear(); memoChemin.set(cle, r); }
   return r;
 }
 function lisCoord(L) {
@@ -587,7 +588,7 @@ function lisNoeud(L) {
 }
 const noeudsDe = L => { const l = []; while (L.mot('node')) l.push(lisNoeud(L)); while (L.mot('coordinate')) { const n = lisNoeud(L); n.coord = true; l.push(n); } return l; };
 
-function operations(L) {
+function operations(L, partiel = false) {
   const R = [];
   const arc = () => {
     L.blancs();
@@ -603,6 +604,7 @@ function operations(L) {
     if (L.prend('--') || (/^-\s+-/.test(L.s.slice(L.i, L.i + 6)) && (L.i = L.s.indexOf('-', L.i + 1) + 1))) {
       if (L.mot('plot')) { R.push({ ...trace(L), relie: true }); continue; }
       const n = noeudsDe(L);
+      if ((partiel && L.fin) || /^\s*\\?foreach(?![A-Za-z])/.test(L.s.slice(L.i, L.i + 40))) { R.push({ op: 'attend', n }); continue; }
       R.push({ op: 'ligne', a: cibleDe(L), n }); continue;
     }
     if (L.voit('|-') || L.voit('-|')) { const s = L.s.slice(L.i, L.i + 2); L.i += 2; const n = noeudsDe(L); R.push({ op: 'equerre', s, a: cibleDe(L), n }); continue; }
@@ -616,12 +618,12 @@ function operations(L) {
     }
     if (c === '\\') {
       const m = L.macro();
-      if (m === 'foreach') { R.push({ op: 'pour', ...pour(L, s => chemin(s), () => { throw new ErreurTikz('Accolades attendues après \\foreach dans un chemin'); }) }); continue; }
+      if (m === 'foreach') { R.push({ op: 'pour', ...pour(L, s => chemin(s, true), () => { throw new ErreurTikz('Accolades attendues après \\foreach dans un chemin'); }) }); continue; }
       if (m === 'pgfextra') { R.push({ op: 'code', corps: sousProgramme(L.argument()) }); continue; }
-      if (SI.test(m) || table.si.has(m)) { const s = siFi(L, m); R.push({ ...s, op: 'si', oui: chemin(s.oui), non: s.non === null ? [] : chemin(s.non) }); continue; }
+      if (SI.test(m) || table.si.has(m)) { const s = siFi(L, m); R.push({ ...s, op: 'si', oui: chemin(s.oui, true), non: s.non === null ? [] : chemin(s.non, true) }); continue; }
       const q = table.L.get(m); R.push({ op: 'macro', n: m, a: q && q.l.length ? arguments_(L, q, m) : null }); continue;
     }
-    if (L.mot('foreach')) { R.push({ op: 'pour', ...pour(L, s => chemin(s), () => { throw new ErreurTikz('Accolades attendues après foreach dans un chemin'); }) }); continue; }
+    if (L.mot('foreach')) { R.push({ op: 'pour', ...pour(L, s => chemin(s, true), () => { throw new ErreurTikz('Accolades attendues après foreach dans un chemin'); }) }); continue; }
     if (L.mot('to')) { const o = L.option(), n = noeudsDe(L); R.push({ op: 'to', o, a: cibleDe(L), n }); continue; }
     if (L.mot('edge')) { if (L.mot('from')) { L.mot('parent'); const o = L.option(); R.push({ op: 'parent', o, n: noeudsDe(L) }); continue; } const o = L.option(), n = noeudsDe(L); R.push({ op: 'arete', o, a: cibleDe(L), n }); continue; }
     if (L.mot('rectangle')) { R.push({ op: 'rectangle', a: lisCoord(L) }); continue; }
@@ -649,7 +651,7 @@ function operations(L) {
       const def = coupe(d, ',').map(x => x.trim()).filter(Boolean).map(x => { const e = x.indexOf('='); return { n: ren(x.slice(0, e).trim()).trim().slice(1), v: /^\\p/.test(x) ? nu(ren(x.slice(e + 1))) : nu(ren(x.slice(e + 1)).replace(/\\letp([a-z]+)/g, '\\letx$1,\\lety$1')), pt: /^\\p/.test(x) }; });
       def.forEach(x => { if (x.pt) x.c = coordonnee(sansPar(x.v)); });
       const reste = new Lecteur(ren(L.s.slice(q + 4))); L.i = L.s.length;
-      R.push({ op: 'soit', def }, ...operations(reste)); continue;
+      R.push({ op: 'soit', def }, ...operations(reste, partiel)); continue;
     }
     if (L.mot('cycle')) { R.push({ op: 'ferme' }); continue; }
     if (L.mot('svg')) { const o = L.option(); L.blancs(); let d; if (L.c === '"') { const f = L.s.indexOf('"', L.i + 1); if (f < 0) throw new ErreurTikz('svg : guillemet fermant attendu'); d = L.s.slice(L.i + 1, f); L.i = f + 1; } else d = L.argument(); R.push({ op: 'svg', o, d }); continue; }

@@ -637,66 +637,26 @@ impl Store {
         p.trim().trim_start_matches("./").trim_start_matches('/')
     }
 
-    pub fn is_guest_allowed_revision(
-        &self,
-        class_id: &str,
-        class_doc: &Value,
-        chapter_id: &str,
-        sheet_path: &str,
-    ) -> bool {
-        if self.is_authenticated() {
-            return true;
-        }
-        if !self.is_guest_chapter_allowed(class_id, Some(class_doc), chapter_id) {
-            return false;
-        }
-        let target = Self::norm_guest_path(sheet_path);
-        if target.is_empty() {
-            return false;
-        }
-        Self::find_chapter(class_doc, chapter_id)
-            .and_then(|ch| ch.get("revisions"))
-            .and_then(Value::as_array)
-            .map(|revs| {
-                revs.iter().any(|r| {
-                    r.get("path")
-                        .and_then(Value::as_str)
-                        .map(|p| Self::norm_guest_path(p) == target)
-                        .unwrap_or(false)
-                })
-            })
-            .unwrap_or(false)
+    pub fn is_guest_allowed_revision(&self, class_id: &str, class_doc: &Value, chapter_id: &str, sheet_path: &str) -> bool {
+        self.is_guest_allowed_item(class_id, class_doc, chapter_id, "revisions", sheet_path)
     }
 
-    pub fn is_guest_allowed_quiz(
-        &self,
-        class_id: &str,
-        class_doc: &Value,
-        chapter_id: &str,
-        quiz_path: &str,
-    ) -> bool {
+    pub fn is_guest_allowed_quiz(&self, class_id: &str, class_doc: &Value, chapter_id: &str, quiz_path: &str) -> bool {
+        self.is_guest_allowed_item(class_id, class_doc, chapter_id, "quizzes", quiz_path)
+    }
+
+    /// Un contenu du chapitre offert, cité par la classe dans la liste `famille` : revisions, animations, quizzes.
+    pub fn is_guest_allowed_item(&self, class_id: &str, class_doc: &Value, chapter_id: &str, famille: &str, path: &str) -> bool {
         if self.is_authenticated() {
             return true;
         }
-        if !self.is_guest_chapter_allowed(class_id, Some(class_doc), chapter_id) {
-            return false;
-        }
-        let target = Self::norm_guest_path(quiz_path);
-        if target.is_empty() {
-            return false;
-        }
-        Self::find_chapter(class_doc, chapter_id)
-            .and_then(|ch| ch.get("quizzes"))
-            .and_then(Value::as_array)
-            .map(|qs| {
-                qs.iter().any(|q| {
-                    q.get("path")
-                        .and_then(Value::as_str)
-                        .map(|p| Self::norm_guest_path(p) == target)
-                        .unwrap_or(false)
-                })
-            })
-            .unwrap_or(false)
+        let target = Self::norm_guest_path(path);
+        !target.is_empty()
+            && self.is_guest_chapter_allowed(class_id, Some(class_doc), chapter_id)
+            && Self::find_chapter(class_doc, chapter_id)
+                .and_then(|ch| ch.get(famille))
+                .and_then(Value::as_array)
+                .is_some_and(|l| l.iter().filter_map(|e| e.get("path").and_then(Value::as_str)).any(|p| Self::norm_guest_path(p) == target))
     }
 
     pub fn is_guest_allowed_exercise_chapter(

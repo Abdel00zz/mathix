@@ -88,8 +88,10 @@ export function buildOfflinePacks(options = {}) {
     if (meta) commonFiles.push(meta);
   }
 
-  // Le moteur des scènes Manim (1,3 Mo) ne part qu'avec les classes dont une fiche ou un exercice en joue une.
+  // Le moteur des scènes Manim (1,3 Mo) ne part qu'avec les classes dont une fiche, un exercice ou une animation en joue une.
   const moteurScenes = ['manim.js', 'manim_engine.wasm'].map(nom => `/vendor/mathix-tikz/${nom}`);
+  // Le lecteur commun des animations, avec les classes qui en ont une. Une voix enregistrée reste en ligne, gardée après la première écoute.
+  const lecteurAnimations = [...moteurScenes, ...['animation.js', 'jakarta.woff2'].map(nom => `/vendor/mathix-tikz/${nom}`)];
   const joueUneScene = (url) => url.endsWith('.json') && /"kind"\s*:\s*"manim"|"src"\s*:\s*"[^"]+\.py"/.test(fs.readFileSync(urlToDiskPath(root, url), 'utf8'));
 
   const classes = {};
@@ -184,6 +186,7 @@ export function buildOfflinePacks(options = {}) {
     }
 
     if ([...requiredSet].some((u) => inspectFile(u) && joueUneScene(u))) for (const u of moteurScenes) requiredSet.add(u);
+    if ([...requiredSet].some((u) => /\/animations\/[^/]+\.json$/.test(u))) for (const u of lecteurAnimations) requiredSet.add(u);
 
     const requiredFiles = [];
     let totalBytes = 0;

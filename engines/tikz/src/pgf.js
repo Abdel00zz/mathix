@@ -1,6 +1,6 @@
 /* La couche de base de PGF, telle qu'elle apparaît dans les macros écrites à la main :
    points (\pgfpoint…), mesures (\pgfmathanglebetweenpoints, \pgfextractx), tracés (\pgfpathmoveto … \pgfusepath). */
-import { DEG, compile, porteUnite, ErreurTikz } from './expression.js';
+import { DEG, compile, aPres, porteUnite, ErreurTikz } from './expression.js';
 import { coordonnee, groupe } from './lecture.js';
 import { ap, inv } from './geometrie.js';
 
@@ -48,7 +48,7 @@ export function anglePgf(it, c, e, env) {
     case 'pgfextracty': rends(nom(A[0]), cm(T(P(A[1]))[1])); return;
     case 'pgfpointanchor': case 'pgfpoint': it.dernierPgf = point(it, `\\${c.n}{${A.join('}{')}}`, e, env); return;
     case 'pgfgetlastxy': { const p = T(it.dernierPgf || it.dernierPoint || [0, 0]); rends(nom(A[0]), cm(p[0])); rends(nom(A[1]), cm(p[1])); return; }
-    case 'pgfmathroundto': case 'pgfmathroundtozerofill': { const v = compile(A[0])(env); rends('pgfmathresult', c.n.endsWith('fill') ? v.toFixed(2) : +v.toFixed(2)); return; }
+    case 'pgfmathroundto': case 'pgfmathroundtozerofill': { const v = aPres(compile(A[0])(env), 2); rends('pgfmathresult', c.n.endsWith('fill') ? v.toFixed(2) : +v.toFixed(2)); return; }
     case 'pgfcoordinate': it.ecrisPoint(it.subst(A[0], env).trim(), { p: P(A[1]), b: null }); return;
     case 'pgfpathmoveto': trait(` ${dit(P(A[0]))}`); return;
     case 'pgfpathlineto': trait(` -- ${dit(P(A[0]))}`); return;

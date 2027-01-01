@@ -1,0 +1,453 @@
+{
+ "titre": "Mathématiques du pliage",
+ "sous": "Un pli, un angle, un tiers et un panneau solaire",
+ "commun": "commun.py",
+ "definition": "4K",
+ "lexiqueMathematique": true,
+ "affiche": [
+  5,
+  21
+ ],
+ "chapitres": [
+  {
+   "id": "axe",
+   "titre": "Plier, c’est une symétrie",
+   "scene": "1-axe.py",
+   "retenir": [
+    "Le pli est l’\\textbf{axe} de la symétrie, et la médiatrice de $[AA']$.",
+    "Un pli garde les longueurs et les angles."
+   ],
+   "questions": [
+    {
+     "type": "image",
+     "texte": "Placez le point là où $P$ arrive quand on rabat la feuille.",
+     "point": "M",
+     "repere": [
+      0,
+      0,
+      1.35,
+      1.35
+     ],
+     "cibles": [
+      [
+       0.5,
+       -0.5
+      ]
+     ],
+     "revoir": 3,
+     "erreurs": [
+      {
+       "en": [
+        -0.5,
+        0.5
+       ],
+       "avis": "C’est le point du pli le plus proche de $P$. $P$ va aussi loin de l’autre côté."
+      },
+      {
+       "en": [
+        -1.5,
+        -1.5
+       ],
+       "avis": "Vous êtes descendu tout droit. Il faut partir de $P$ à angle droit du pli."
+      },
+      {
+       "en": [
+        1.5,
+        1.5
+       ],
+       "avis": "Vous êtes allé tout droit vers la droite. Il faut partir de $P$ à angle droit du pli."
+      }
+     ],
+     "sinon": "Traversez le pli à angle droit, puis comptez la même distance de l’autre côté.",
+     "bravo": "Exact : le pli est la médiatrice du segment."
+    },
+    {
+     "type": "choix",
+     "texte": "Un pli amène le point $B$ sur le point $C$. Où passe-t-il ?",
+     "revoir": 3,
+     "options": [
+      {
+       "x": "Par $B$ et par $C$",
+       "avis": "Un point du pli ne bouge pas : $B$ resterait à sa place."
+      },
+      {
+       "x": "Par le milieu de $[BC]$, dans une direction au choix",
+       "avis": "Sans angle droit, $B$ arriverait à côté de $C$."
+      },
+      {
+       "x": "Par le milieu de $[BC]$, à angle droit",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : c’est la médiatrice de $[BC]$, et il n’y en a qu’une."
+    }
+   ]
+  },
+  {
+   "id": "soixante",
+   "titre": "Plier un angle de $60^\\circ$",
+   "scene": "2-soixante.py",
+   "retenir": [
+    "Rabattre $A$ sur la médiatrice de $[AB]$, avec $B$ fixe, donne un triangle \\textbf{équilatéral}."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Quel angle le second pli fait-il avec $[BA]$, en degrés ?",
+     "avant": "",
+     "attend": "30",
+     "revoir": 5,
+     "erreurs": [
+      {
+       "vaut": "60",
+       "avis": "$60^\\circ$ est l’angle entier $ABA'$. Le pli passe au milieu."
+      },
+      {
+       "vaut": "45",
+       "avis": "Le pli ne suit pas la diagonale du carré."
+      }
+     ],
+     "sinon": "Le pli est l’axe qui amène $[BA]$ sur $[BA']$.",
+     "bravo": "Exact : un pli coupe l’angle $ABA'$ en deux parts égales."
+    },
+    {
+     "type": "choix",
+     "texte": "On rabat $A$ sur le premier pli, mais le second pli ne passe pas par $B$. Que perd-on ?",
+     "revoir": 3,
+     "options": [
+      {
+       "x": "L’égalité $A'A=A'B$",
+       "avis": "$A'$ est toujours sur la médiatrice de $[AB]$ : cette égalité reste vraie."
+      },
+      {
+       "x": "L’égalité $BA'=BA$",
+       "ok": true
+      },
+      {
+       "x": "Les deux égalités",
+       "avis": "Une seule. Le point $A'$ est encore sur la médiatrice de $[AB]$."
+      }
+     ],
+     "bravo": "Oui. Le pli envoie $[BA]$ sur $[BA']$ parce que $B$ ne bouge pas."
+    }
+   ]
+  },
+  {
+   "id": "tiers",
+   "titre": "Partager un côté en trois",
+   "scene": "3-tiers.py",
+   "retenir": [
+    "$B$ rabattu sur le milieu de $[DC]$ place $Q$ au \\textbf{tiers} du côté $[AD]$.",
+    "Pythagore donne $PC=\\dfrac38$, puis les triangles semblables donnent $DQ=\\dfrac23$."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Combien mesure $PM$ ? Donnez une fraction.",
+     "avant": "$PM=$",
+     "attend": "5/8",
+     "revoir": 2,
+     "erreurs": [
+      {
+       "vaut": "3/8",
+       "avis": "$\\dfrac38$ est la longueur $PC$. Ici, $PM=1-x$."
+      },
+      {
+       "vaut": "1/2",
+       "avis": "$\\dfrac12$ est la longueur $CM$."
+      }
+     ],
+     "sinon": "Remplacez $x$ par $\\dfrac38$ dans $PM=1-x$.",
+     "bravo": "Exact. Les côtés $\\dfrac38$, $\\dfrac48$ et $\\dfrac58$ forment un triangle $3$, $4$, $5$."
+    },
+    {
+     "type": "completer",
+     "texte": "La feuille mesure maintenant $24$ cm de côté. Calculez en centimètres.",
+     "revoir": 10,
+     "lignes": [
+      "$PC$ & $=\\dfrac38\\times 24=$[[0]]",
+      "$DQ$ & $=\\dfrac23\\times 24=$[[1]]",
+      "$QA$ & $=$[[2]]"
+     ],
+     "tuiles": [
+      "$12$",
+      "$16$",
+      "$9$",
+      "$15$",
+      "$8$"
+     ],
+     "juste": [
+      "$9$",
+      "$16$",
+      "$8$"
+     ],
+     "avis": [
+      "Divisez $24$ par $8$, puis multipliez par $3$.",
+      "Divisez $24$ par $3$, puis multipliez par $2$.",
+      "$Q$ est sur $[AD]$ : enlevez $DQ$ de $24$."
+     ],
+     "bravo": "Exact : $8$ cm est bien le tiers de $24$ cm."
+    }
+   ]
+  },
+  {
+   "id": "plat",
+   "titre": "Plier à plat",
+   "scene": "4-plat.py",
+   "retenir": [
+    "Montagnes et vallées diffèrent toujours de \\textbf{deux}.",
+    "Un angle sur deux : la somme vaut \\textbf{$180^\\circ$}."
+   ],
+   "questions": [
+    {
+     "type": "toucher",
+     "texte": "Touchez les deux comptes possibles autour d’un point plié à plat.",
+     "revoir": 3,
+     "options": [
+      {
+       "x": "$2$ montagnes, $2$ vallées",
+       "avis": "La différence vaut $0$. Il faut $2$."
+      },
+      {
+       "x": "$3$ montagnes, $1$ vallée",
+       "ok": true
+      },
+      {
+       "x": "$5$ montagnes, $1$ vallée",
+       "avis": "La différence vaut $4$. Il faut $2$."
+      },
+      {
+       "x": "$2$ montagnes, $4$ vallées",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : la différence vaut $2$ dans les deux cas."
+    },
+    {
+     "type": "ecrire",
+     "texte": "Une feuille à quatre plis se referme à plat. Un angle mesure $70^\\circ$. Combien mesure l’angle d’en face, en degrés ?",
+     "avant": "",
+     "attend": "110",
+     "revoir": 6,
+     "erreurs": [
+      {
+       "vaut": "70",
+       "avis": "Ces deux angles ne sont pas forcément égaux. C’est leur somme qui est connue."
+      },
+      {
+       "vaut": "290",
+       "avis": "Vous avez pris $360^\\circ$. Deux angles d’en face font un demi-tour."
+      },
+      {
+       "vaut": "20",
+       "avis": "Vous avez pris $90^\\circ$. La somme vaut un demi-tour."
+      }
+     ],
+     "sinon": "Prenez un angle sur deux : que vaut leur somme ?",
+     "bravo": "Exact : $180-70=110$."
+    }
+   ]
+  },
+  {
+   "id": "epaisseur",
+   "titre": "Doubler l’épaisseur",
+   "scene": "5-epaisseur.py",
+   "retenir": [
+    "Après $n$ plis en deux : \\textbf{$2^n$} couches.",
+    "Doubler $42$ fois $0{,}1$ mm dépasse la distance de la Terre à la Lune."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "On plie une feuille en deux six fois de suite. Combien de couches obtient-on ?",
+     "avant": "",
+     "attend": "64",
+     "revoir": 2,
+     "erreurs": [
+      {
+       "vaut": "12",
+       "avis": "Un pli n’ajoute pas deux couches : il multiplie leur nombre par deux."
+      },
+      {
+       "vaut": "32",
+       "avis": "C’est le nombre de couches après cinq plis."
+      },
+      {
+       "vaut": "36",
+       "avis": "$36=6^2$. Ici, on multiplie six fois par $2$."
+      }
+     ],
+     "sinon": "Partez de $1$ et doublez six fois.",
+     "bravo": "Exact : $2^6=64$."
+    },
+    {
+     "type": "choix",
+     "texte": "À $42$ plis, la pile a une certaine hauteur. À combien de plis en avait-elle la moitié ?",
+     "revoir": 4,
+     "options": [
+      {
+       "x": "À $21$ plis",
+       "avis": "À $21$ plis, la pile mesure environ $210$ m seulement."
+      },
+      {
+       "x": "À $41$ plis",
+       "ok": true
+      },
+      {
+       "x": "À $40$ plis",
+       "avis": "Il reste alors deux plis : la pile n’est qu’au quart."
+      }
+     ],
+     "bravo": "Oui : le dernier pli double tout ce qui précède."
+    }
+   ]
+  },
+  {
+   "id": "miura",
+   "titre": "Déployer un panneau solaire",
+   "scene": "6-miura.py",
+   "retenir": [
+    "Pli de Miura : un \\textbf{seul} angle commande tous les autres.",
+    "On ouvre ou on referme toute la feuille d’un seul geste."
+   ],
+   "questions": [
+    {
+     "type": "toucher",
+     "texte": "La feuille de Miura se referme. Touchez les deux grandeurs qui ne changent pas.",
+     "revoir": 1,
+     "options": [
+      {
+       "x": "L’angle entre deux faces voisines",
+       "avis": "C’est lui qui change : le pli se referme."
+      },
+      {
+       "x": "Les côtés des parallélogrammes",
+       "ok": true
+      },
+      {
+       "x": "La hauteur de la feuille",
+       "avis": "Les faces se redressent : la feuille devient plus haute."
+      },
+      {
+       "x": "Les angles des parallélogrammes",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : chaque face reste la même. Seuls les plis bougent."
+    },
+    {
+     "type": "choix",
+     "texte": "Pourquoi un seul geste suffit-il pour ouvrir le panneau ?",
+     "revoir": 2,
+     "options": [
+      {
+       "x": "Parce que le papier est élastique",
+       "avis": "Aucune face ne se déforme. Le panneau peut être rigide."
+      },
+      {
+       "x": "Parce que tous les plis sont parallèles",
+       "avis": "Regardez les zigzags : ils changent de direction à chaque sommet."
+      },
+      {
+       "x": "Parce qu’un angle fixe tous les autres",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui. Dans l’espace, un seul moteur peut suffire."
+    }
+   ]
+  }
+ ],
+ "mots": [
+  [
+   "plis?",
+   "ثنية"
+  ],
+  [
+   "feuille",
+   "ورقة"
+  ],
+  [
+   "symétrie",
+   "تماثل"
+  ],
+  [
+   "symétrique",
+   "مماثل"
+  ],
+  [
+   "axe",
+   "محور"
+  ],
+  [
+   "médiatrice",
+   "واسط"
+  ],
+  [
+   "segment",
+   "قطعة"
+  ],
+  [
+   "équilatéral",
+   "متساوي الأضلاع"
+  ],
+  [
+   "angles?",
+   "زاوية"
+  ],
+  [
+   "longueurs",
+   "أطوال"
+  ],
+  [
+   "proportionnels",
+   "متناسبة"
+  ],
+  [
+   "montagnes?",
+   "ثنية بارزة"
+  ],
+  [
+   "vallées?",
+   "ثنية غائرة"
+  ],
+  [
+   "somme",
+   "مجموع"
+  ],
+  [
+   "couches?",
+   "طبقة"
+  ],
+  [
+   "épaisseur",
+   "سُمك"
+  ],
+  [
+   "parallélogrammes",
+   "متوازيات أضلاع"
+  ],
+  [
+   "sommet",
+   "رأس"
+  ],
+  [
+   "panneau solaire",
+   "لوح شمسي"
+  ],
+  [
+   "fusée",
+   "صاروخ"
+  ],
+  [
+   "surface",
+   "مساحة"
+  ]
+ ],
+ "retenir": [
+  "Plier, c’est faire une \\textbf{symétrie} : le pli est la médiatrice de $[AA']$.",
+  "Un pli garde les longueurs : il construit un angle de $60^\\circ$ ou le \\textbf{tiers} d’un côté.",
+  "À plat, autour d’un point : un angle sur deux, la somme vaut \\textbf{$180^\\circ$}.",
+  "Après $n$ plis en deux, il y a \\textbf{$2^n$} couches."
+ ]
+}

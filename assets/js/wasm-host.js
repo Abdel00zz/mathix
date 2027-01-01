@@ -28,6 +28,7 @@ import { flushHeldLoaders, imagesPretes, mountLoaders, pageOuverte, pleinEcran, 
 import { acheveJauge, prechauffe, suis } from './qalam.js';
 import { fitMedia } from './media-fit.js';
 import { mountExpress, montrerFigures, syncExpress, showExpressSection } from './express/runtime.js';
+import { monteAnimation } from './animation.js';
 import { evaluateStepBatch } from './dashboard-progress.js';
 import { computeFormulaFitRatio } from './print-range.js';
 
@@ -2589,8 +2590,25 @@ async function ouvreAtelierTikz(btn) {
   }
 }
 
+// Admin : l'onglet « Animations & voix », chargé à sa première ouverture. L'hôte peut redessiner la page, l'onglet garde son état.
+/* global __ATELIER_LECONS__, __LECONS__ */
+let onglet = null;
+function monteOngletLecons() {
+  const hote = document.getElementById('adm-lecons');
+  if (!hote) { onglet?.then((x) => x.quitte(), () => {}); return; }
+  if (onglet) { onglet.then((x) => { if (hote.isConnected) x.place(hote); }, () => {}); return; }
+  onglet = import(__ATELIER_LECONS__).then(({ monteLecons }) => monteLecons(hote, { wasm: __MANIM_WASM__, lecons: __LECONS__, autorise: authHeaders, tex: EXPRESS_HOST.tex, avise: showToast }));
+  onglet.catch((e) => {
+    console.warn('[lecons]', e);
+    onglet = null;
+    if (hote.isConnected) hote.innerHTML = '<p class="lec-attente" role="alert">Les animations n’ont pas pu s’ouvrir. Vérifiez la connexion, puis revenez sur cet onglet.</p>';
+  });
+}
+
 function hydrateMath(root) {
   if (!root) return;
+  if (IS_ADMIN) monteOngletLecons();
+  monteAnimation(root, (url) => jsonCache.get(url));
   enhanceLessonUI(root);
   highlightLessonLexicon(root);
   fitMedia(root);

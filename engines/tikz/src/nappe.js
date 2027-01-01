@@ -116,7 +116,7 @@ const cheminsLisses = q => taches(q).map(({ couleur, boucles }) => ({ t: 'path',
 export function peintFacettes(solide, V, ordre, { couleur, jour, cote, teintes, nuances }) {
   const { it, v: vue, L: soleil, f: { s } } = solide, k = it.k, opacite = s.of ?? s.op;
   if (!ordre.length) return;
-  const P = V.map(p => solide.P(p)), largeur = it.epais({ ep: .3 });
+  const P = V.map(p => solide.P(p)), largeur = .3 * it.px; /* la couture entre deux taches, de leur couleur */
   const q = { ...cadre(solide, P, ordre.map(o => o.f), largeur/2), n: ordre.length, V, ordre, k, vue, soleil, largeur, ombrage: false,
     sommets: P.map(p => [p[0]*k, -p[1]*k]), couleur, jour, cote, tons: teintes, nuances, teintes: true };
   // Une surface translucide pâlit d'un bloc : ses facettes ne se voient pas l'une à travers l'autre.
@@ -133,7 +133,7 @@ export function peintNappe(solide, M, traits) {
   const { it, fond, trait, v: vue, L: soleil, O, f } = solide;
   if (!M.F.length || (!fond && !(traits && trait))) return;
   const { s } = f, k = it.k;
-  const ep = traits ? s.ep : .3, largeur = it.epais({ ep });
+  const ep = traits ? s.ep : .3, largeur = traits ? it.epais(s) : ep * it.px;
   const P = M.V.map(p => solide.P(p)), ordre = ordonne(M, vue);
   const q = maillage(M.V, ordre, P, k, {
     vue, soleil, fond, trait, traits, ep, largeur, style: s,

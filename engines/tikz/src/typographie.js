@@ -47,8 +47,30 @@ function boite(jauge, f, contenu) {
   return s;
 }
 
+/* L'encre : du haut des plus hautes lettres au bas des plus basses, comptés en pixels depuis le milieu de la ligne.
+   Une ligne garde toujours la place d'un « l » et d'un « g » : au-dessus d'un trait, un « a » en paraît deux fois
+   plus loin qu'un « b » posé à côté. KaTeX écrit la hauteur et la profondeur de chaque formule dans son montant
+   (« strut ») ; un mot se mesure avec sa police. Rien n'est écrit dans la page : aucune mise en page de plus. */
+let pinceau;
+function encre(s, h) {
+  const q = s.getBoundingClientRect?.(); if (!q) return;
+  const z = q.height / h || 1, mi = q.top + q.height / 2;
+  let a = Infinity, b = -Infinity;
+  const note = (x, y) => { a = Math.min(a, x); b = Math.max(b, y); };
+  for (const m of s.querySelectorAll('.strut')) { const r = m.getBoundingClientRect(); if (r.height) note(r.top, r.bottom); }
+  const doc = s.ownerDocument, L = doc.createTreeWalker(s, 4, n => (n.parentElement.closest('.katex') || !n.data.trim() ? 2 : 1));
+  for (let n; (n = L.nextNode());) {
+    const c = (pinceau ??= doc.createElement('canvas').getContext('2d')); if (!c) return;
+    const f = getComputedStyle(n.parentElement), g = `${f.fontStyle} ${f.fontWeight} ${f.fontSize} ${f.fontFamily}`, R = doc.createRange(); if (c.dit !== g) c.font = c.dit = g;
+    const m = c.measureText(n.data); if (m.fontBoundingBoxAscent === undefined) return;
+    R.selectNodeContents(n); for (const r of R.getClientRects()) { const y = r.top + m.fontBoundingBoxAscent * z; note(y - m.actualBoundingBoxAscent * z, y + m.actualBoundingBoxDescent * z); }
+  }
+  return a < b ? [(a - mi) / z, (b - mi) / z] : undefined;
+}
+
 function releve(s, cache, cle) {
   const m = { w: s.offsetWidth, h: s.offsetHeight };
+  if (m.h) m.e = encre(s, m.h);
   if (m.w || m.h) {
     // Éviter de jeter plusieurs milliers de mesures lors d'une animation.
     if (cache.size >= (cache === communes ? 4096 : 512)) cache.delete(cache.keys().next().value);

@@ -1,0 +1,91 @@
+#! description {Le point glisse sur sa demi-droite jusqu'au cercle de rayon 1. Ses coordonnées deviennent le cosinus et le sinus de l'angle. Une horizontale montre deux points de même sinus : le signe du cosinus choisit.}
+class Calculer(Scene):
+    def construct(self):
+        k = TOUT
+        O, U = ORIGIN, 2.0 * k
+        a, r = ValueTracker(38 * D), ValueTracker(1.5 * U)
+
+        def ici():
+            return polaire(r.get_value(), a.get_value(), O)
+        plan = feuille(O, -1.5, 1.5, -1.5, 1.5, U, 0.5)
+        cercle = Circle(radius=U, color=GRIS, stroke_width=CONSTRUIT).move_to(O)
+        un = nom("1", GRIS, O + p(U + 0.17, -0.27), PETIT)
+        bras = always_redraw(lambda: VGroup(fleche(O, ici(), CIEL, FORT), point(ici())))
+        ang = always_redraw(lambda: VGroup(angle(O, 0.72 * k, 0, a.get_value()), nom(r"\theta", OR, polaire(0.98 * k, 0.5 * a.get_value(), O))))
+
+        self.next_section("Divisons $z$ par son module. $M$ glisse sur le cercle de rayon $1$, et l’angle reste le même.")
+        self.play(FadeIn(plan), FadeIn(cercle), FadeIn(un), FadeIn(bras), FadeIn(ang), run_time=0.8)
+        self.wait(0.9)
+        self.add_sound("glisse 6 3 1.6")
+        self.play(r.animate.set_value(U), run_time=1.7, rate_func=DOUX)
+        self.add_sound("cloche 4")
+        self.wait(1.6)
+
+        self.next_section("Ses coordonnées sont alors le cosinus et le sinus de l’angle.")
+
+        def cotes():
+            q = ici()
+            X, Y = p(q[0], O[1]), p(O[0], q[1])
+            return VGroup(tirets(q, X), tirets(q, Y), segment(O, X, VIOLET, FORT), segment(O, Y, ROSE, FORT))
+
+        def noms():
+            q = ici()
+            return VGroup(nom(r"\cos\theta", VIOLET, p(0.5 * (O[0] + q[0]), O[1] - 0.3)), nom(r"\sin\theta", ROSE, p(O[0] - 0.5, 0.5 * (O[1] + q[1]))))
+        cs, ns = always_redraw(cotes), always_redraw(noms)
+        self.add_sound("goutte 3")
+        self.play(FadeIn(cs), FadeIn(ns), run_time=0.6)
+        self.bring_to_front(bras)
+        self.add_sound("glisse 3 6 2")
+        self.play(a.animate.set_value(66 * D), run_time=1.3, rate_func=DOUX)
+        self.play(a.animate.set_value(30 * D), run_time=1.5, rate_func=DOUX)
+        self.wait(1.0)
+
+        self.next_section(r"\propriete{Si $z=x+iy$ et $r=|z|$, alors : $\cos\theta=\dfrac{x}{r}\quad\text{et}\quad\sin\theta=\dfrac{y}{r}$.}")
+        self.add_sound("accord 4")
+        self.wait(5.0)
+
+        self.next_section(r"\attention{Deux angles ont le \textbf{même sinus}. C’est le signe du cosinus qui choisit.}")
+        P, Q = polaire(U, 30 * D, O), polaire(U, 150 * D, O)
+        jumeau = VGroup(fleche(O, Q, CORAIL, FORT), point(Q))
+        self.play(FadeOut(ang), FadeOut(ns), FadeOut(cs), run_time=0.3)
+        self.add_sound("glisse 5 2 1.2")
+        self.play(Create(segment(P + p(0.9 * k, 0), Q - p(0.9 * k, 0), ROSE, CONSTRUIT)), run_time=0.9)
+        self.bring_to_front(bras)
+        self.add_sound("goutte 5")
+        self.play(FadeIn(jumeau), FadeIn(angle(O, 0.72 * k, 0, 30 * D, CIEL)), FadeIn(arc(O, 1.0 * k, 0, 150 * D, CORAIL)), run_time=0.6)
+        self.play(FadeIn(segment(O, p(P[0], O[1]), VIOLET, FORT)), FadeIn(segment(O, p(Q[0], O[1]), VIOLET, FORT)), FadeIn(nom("+", VIOLET, p(0.62 * P[0], O[1] - 0.28), 40)), FadeIn(nom("-", VIOLET, p(0.62 * Q[0], O[1] - 0.28), 40)), run_time=0.5)
+        self.wait(3.2)
+
+        self.next_section(r"\application{Trouver un argument de $z=-\sqrt3+i$.}")
+        self.play(*[FadeOut(x) for x in self.mobjects], run_time=0.3)
+        W, t = 1.4 * k, 5 * PI / 6
+        O = p(0.35 * k, -0.3 * k)
+        C = polaire(2 * W, t, O)
+        X, Y = p(C[0], O[1]), p(O[0], C[1])
+        self.add_sound("goutte 4")
+        self.play(FadeIn(feuille(O, -2.5, 2, -1.5, 2, W, 0.5)), FadeIn(VGroup(tirets(C, X), tirets(C, Y), graduation(O, X - O, r"-\sqrt3"), graduation(O, Y - O, "1", sous=False, cote=1))), run_time=0.6)
+        self.play(FadeIn(VGroup(fleche(O, C, CIEL, FORT), point(C), nom("z", CORAIL, C + p(-0.2, 0.3)))), run_time=0.4)
+        self.wait(1.0)
+        self.next_section(r"\ligne[On a]{|z|=\sqrt{3+1}=2}{On commence par le module.}")
+        self.add_sound("goutte 3")
+        self.play(FadeIn(nom("2", CIEL, 0.5 * (O + C) + p(0.14, 0.32))), run_time=0.4)
+        self.wait(1.4)
+        self.next_section(r"\ligne[Alors]{\cos\theta=-\dfrac{\sqrt3}{2}\ \text{ et }\ \sin\theta=\dfrac12}{On divise chaque partie par le module.}")
+        self.add_sound("goutte 4")
+        self.play(FadeIn(segment(O, X, VIOLET, FORT)), FadeIn(segment(O, Y, ROSE, FORT)), run_time=0.5)
+        self.wait(2.0)
+        self.next_section(r"\ligne[Or]{$\sin\theta=\dfrac12$ donne $\dfrac{\pi}{6}$ ou $\dfrac{5\pi}{6}$}{Deux angles sont possibles.}")
+        self.add_sound("goutte 5")
+        self.wait(2.4)
+        self.next_section(r"\ligne[et]{le cosinus est négatif}{Le point est donc à gauche.}")
+        zone = plein([O, O + p(-2.5 * W, 0), O + p(-2.5 * W, 2 * W), O + p(0, 2 * W)], VIOLET, 0.16).couche("fond")
+        self.add_sound("goutte 5")
+        self.play(FadeIn(zone), run_time=0.5)
+        self.wait(1.4)
+        self.next_section(r"\resultat[Donc]{\arg(z)\equiv\dfrac{5\pi}{6}\ [2\pi]}{}")
+        b = ValueTracker(0.02)
+        self.add(always_redraw(lambda: angle(O, 0.72 * k, 0, b.get_value())))
+        self.add_sound("accord 3")
+        self.play(b.animate.set_value(t), run_time=1.0, rate_func=DOUX)
+        self.play(FadeIn(nom(r"\dfrac{5\pi}{6}", OR, polaire(1.1 * k, 108 * D, O), 26)), run_time=0.3)
+        self.wait(1.3)

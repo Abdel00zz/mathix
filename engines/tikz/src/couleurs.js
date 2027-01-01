@@ -4,12 +4,12 @@
 export const CLAIR = Object.freeze({
   black: '#19243a', white: '#ffffff', red: '#b53230', green: '#1f7551', blue: '#294ec1', cyan: '#007792',
   magenta: '#ac2769', yellow: '#e0b400', orange: '#ad4b04', violet: '#6a3d9a', purple: '#8f2360', brown: '#7d4b1c',
-  teal: '#00756b', gray: '#5b657a', darkgray: '#35445a', lightgray: '#e1e6ef', lime: '#7ea800', olive: '#74740f', pink: '#e0809c',
+  teal: '#00756b', gray: '#5b657a', darkgray: '#35445a', lightgray: '#d3d9e5', lime: '#78a000', olive: '#74740f', pink: '#da7592',
 });
 const SOMBRE = {
   black: '#eceef4', white: '#15171d', red: '#ff8a80', green: '#6fd08c', blue: '#8fb0ff', cyan: '#5fd0ea',
   magenta: '#f08cc8', yellow: '#f0d060', orange: '#ffb066', violet: '#c6a0f5', purple: '#e39ac0', brown: '#d8a878',
-  teal: '#5fcfc2', gray: '#9a9eab', darkgray: '#bcc0cc', lightgray: '#4a4e5a', lime: '#bfe060', olive: '#c8c860', pink: '#ffb0c4',
+  teal: '#5fcfc2', gray: '#9a9eab', darkgray: '#bcc0cc', lightgray: '#363a44', lime: '#bfe060', olive: '#c8c860', pink: '#ffb0c4',
 };
 /** Les couleurs d'origine de xcolor, pour un code LaTeX repris tel quel. Sur fond sombre, celles du thème restent plus lisibles. */
 export const NATIVES = Object.freeze({
@@ -65,6 +65,9 @@ const enRVB = s => {
   return m ? [+m[1], +m[2], +m[3]] : null;
 };
 
+/** De a vers b : 0 donne a, 1 donne b. */
+export const melange = (a, b, t) => { const [p, q] = [a, b].map(enRVB); return p && q ? `rgb(${p.map((x, i) => Math.round(x + (q[i] - x) * t)).join()})` : a; };
+
 /** La couleur d'une lumière de longueur d'onde l, en nanomètres (modèle « wave » de xcolor). */
 function onde(l) {
   const [r, g, b] = l < 440 ? [(440 - l) / 60, 0, 1] : l < 490 ? [0, (l - 440) / 50, 1] : l < 510 ? [0, 1, (510 - l) / 20] : l < 580 ? [(l - 510) / 70, 1, 0] : l < 645 ? [1, (645 - l) / 65, 0] : [1, 0, 0];
@@ -102,6 +105,12 @@ export function palette(theme = 'clair', remplace = {}) {
     theme,
     /** Couleur CSS, ou null si le nom est inconnu. */
     couleur(s) { let c = memo.get(s); if (c === undefined) { c = lis(s); memo.set(s, c ?? null); } return c ?? null; },
+    /** Une boule : sa lumière, sa couleur, son ombre. L'ombre garde la teinte, sans le bleu de l'encre ni le gris du papier sombre. */
+    boule(s) {
+      const c = this.couleur(s), v = c && enRVB(c); if (!v) return null;
+      const jour = theme === 'sombre' ? 0.12 + 0.3 * (v[0] + v[1] + v[2]) / 765 : 0.66, nuit = theme === 'sombre' ? [0.54, 1.45] : [0.56, 1.15];
+      return [v.map(x => x + (255 - x) * jour), v, v.map(x => 255 * nuit[0] * (x / 255) ** nuit[1])].map(z => `rgb(${z.map(Math.round).join()})`);
+    },
     definis(nom, modele, valeur) {
       if (modele === 'wave') { noms[nom] = onde(parseFloat(valeur)); memo.clear(); return; }
       if (modele === 'cmyk') { noms[nom] = cmjn(...valeur.split(',', 4).map(Number)); memo.clear(); return; }

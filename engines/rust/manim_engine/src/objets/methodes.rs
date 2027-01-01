@@ -1,14 +1,15 @@
 //! Méthodes et propriétés des objets, avec les règles de placement de Manim.
 use super::formes::{BAS, DEVANT, DROITE, GAUCHE, HAUT, degrade, rectangle};
 use crate::langage::interprete::{Args, Machine, Res};
-use crate::langage::valeurs::{Animateur, Valeur, liste, matrice, vecteur};
+use crate::langage::rapide::{Entree, Releve, Sortie};
+use crate::langage::valeurs::{Animateur, Descripteur, Valeur, liste, matrice, tuple, vecteur};
 use crate::scene::geometrie::{self as geo, O, P3, distance, fois, moins, norme, plus, unitaire};
-use crate::scene::objet::{CADRE, Donnees, FOCALE, Fixe, Id};
+use crate::scene::objet::{CADRE, Donnees, Fixe, Id, LAMPE};
 use std::f64::consts::PI;
 use std::rc::Rc;
 
 pub const METHODES: &[&str] = &["shift", "move_to", "next_to", "to_edge", "to_corner", "align_to", "center", "align_on_border", "shift_onto_screen", "scale", "scale_to_fit_width", "scale_to_fit_height", "stretch", "stretch_to_fit_width", "stretch_to_fit_height", "rescale_to_fit", "rotate", "rotate_about_origin", "flip",
-    "set_color", "set_fill", "set_stroke", "set_opacity", "set_fill_opacity", "set_stroke_opacity", "set_style", "set_background_stroke", "set_backstroke", "set_sheen", "set_sheen_direction", "set_glow", "set_z_index", "set_x", "set_y", "set_z", "set_coord", "set", "set_width", "set_height", "match_color", "match_style", "match_width", "match_height", "match_x", "match_y", "match_z", "match_points", "match_coord",
+    "set_color", "set_fill", "set_stroke", "set_opacity", "set_fill_opacity", "set_stroke_opacity", "set_style", "set_background_stroke", "set_backstroke", "set_sheen", "couche", "etiquette", "set_sheen_direction", "set_glow", "set_z_index", "set_x", "set_y", "set_z", "set_coord", "set", "set_width", "set_height", "match_color", "match_style", "match_width", "match_height", "match_x", "match_y", "match_z", "match_points", "match_coord",
     "copy", "become", "save_state", "restore", "generate_target", "add", "add_to_back", "remove", "arrange", "arrange_submobjects", "arrange_in_grid", "set_color_by_tex", "set_color_by_tex_to_color_map", "set_color_by_t2c", "set_color_by_gradient", "set_submobject_colors_by_gradient", "set_colors_by_radial_gradient", "get_part_by_tex", "get_parts_by_tex", "index_of_part", "index_of_part_by_tex",
     "get_center", "get_top", "get_bottom", "get_left", "get_right", "get_corner", "get_edge_center", "get_critical_point", "get_zenith", "get_nadir", "get_boundary_point", "get_x", "get_y", "get_z", "get_coord", "get_start", "get_end", "get_start_and_end", "get_midpoint", "get_width", "get_height", "get_color", "get_fill_color", "get_stroke_color", "get_fill_opacity", "get_stroke_opacity", "get_stroke_width", "get_center_of_mass", "get_arc_center", "get_tip", "get_tips", "has_tip", "add_tip", "get_vector", "get_unit_vector", "get_angle", "get_slope", "get_length", "set_length", "set_angle", "get_projection", "put_start_and_end_on", "put_start_and_end_on_with_projection",
     "point_from_proportion", "proportion_from_point", "get_point_from_function", "point_at_angle", "get_vertices", "get_anchors", "get_all_points", "get_points", "get_subcurve", "pointwise_become_partial", "get_family", "family_members_with_points", "submobject_family", "split", "get_tex_string", "get_text",
@@ -22,6 +23,8 @@ pub const METHODES: &[&str] = &["shift", "move_to", "next_to", "to_edge", "to_co
     "set_fill_by_checkerboard", "set_fill_by_value", "auto_zoom", "append", "index", "underlying_function", "get_num_points",
     "nudge", "get_nudge_updater", "start_submobject_movement", "stop_submobject_movement", "start_animation", "end_animation", "add_points", "thin_out", "filter_out"];
 
+/// Vrai si un objet a cette méthode.
+pub fn est_methode(n: &str) -> bool { METHODES.contains(&n) || super::complements::METHODES.contains(&n) || super::simulations::METHODES.contains(&n) }
 fn signe(x: f64) -> f64 { if x.abs() < 1e-9 { 0.0 } else { x.signum() } }
 
 impl Machine {
@@ -108,16 +111,26 @@ impl Machine {
     }
     fn ajoute_chemin(&mut self, i: Id, l: impl IntoIterator<Item = P3>) { let mut p = (*self.monde.o(i).points).clone(); if p.len() % 4 == 1 { p.pop(); } p.extend(l); self.monde.m(i).points = Rc::new(p); }
     fn dernier(&self, i: Id) -> Res<P3> { match self.monde.o(i).points.last() { Some(p) => Ok(*p), None => self.faute("Ce tracé est vide : commencez par start_new_path.") } }
-    fn liste_points(&mut self, a: &mut Args) -> Res<Vec<P3>> { let v = a.prend("points").unwrap_or(Valeur::Rien); self.elements(&v)?.iter().map(|p| self.point(p)).collect() }
+    fn liste_points(&mut self, a: &mut Args) -> Res<Vec<P3>> { let v = a.prend("points").unwrap_or(Valeur::Rien); if let Some(l) = super::maillages::points_du_tableau(&v) { return Ok(l); } self.elements(&v)?.iter().map(|p| self.point(p)).collect() }
 
     pub fn methode(&mut self, i: Id, n: &str, a: Args) -> Res<Valeur> {
-        if let Some((d, m)) = self.monde.o(i).famille.as_ref().and_then(|c| c.cherche(n)) { return self.dans(d, &m, Valeur::Objet(i), a); }
+        if let Some(c) = self.monde.o(i).famille.clone() && let Some(f) = self.membre(&Valeur::Objet(i), &c, n)? { return self.appelle(&f, a); }
         self.methode_moteur(i, n, a)
+    }
+    /// Une méthode de repère n'existe pas pour un cercle : `hasattr` doit le dire.
+    pub fn sait_faire(&self, i: Id, n: &str) -> bool {
+        let o = self.monde.o(i);
+        matches!(o.donnees, Donnees::Reperes(_) | Donnees::Graduee(_)) || o.famille.as_ref().is_some_and(|c| c.cherche(n).is_some()) || o.classe == "BarChart" || !super::graphes::DE_REPERE.contains(&n)
     }
     pub fn methode_moteur(&mut self, i: Id, n: &str, mut a: Args) -> Res<Valeur> {
         self.pas(2)?;
         let a = &mut a;
-        let r = self.methode_de(i, n, a)?;
+        // « family=False » : l'objet seul, sans ceux qu'il contient.
+        let seul = (n.starts_with("set_") || n.starts_with("fade")) && a.nomme("family").is_some_and(|v| !v.vrai());
+        let enfants = if seul { std::mem::take(&mut self.monde.m(i).enfants) } else { Vec::new() };
+        let r = self.methode_de(i, n, a);
+        if seul { self.monde.m(i).enfants = enfants; }
+        let r = r?;
         if let Some((x, _)) = a.n.first() && !super::catalogue::SANS_EFFET.contains(&&**x) && !n.starts_with("__") { self.avise(format!("Le réglage « {x} » de {n} n'a pas d'effet ici.")); }
         Ok(r)
     }
@@ -129,6 +142,7 @@ impl Machine {
         if self.monde.o(i).classe == "BarChart" { if let Some(v) = self.methode_barres(i, n, a)? { return Ok(v); } }
         if let Some(v) = self.methode_champ(i, n, a)? { return Ok(v); }
         if let Some(v) = self.methode_nuage(i, n, a)? { return Ok(v); }
+        if let Some(v) = self.methode_simulation(i, n, a)? { return Ok(v); }
         if matches!(self.monde.o(i).donnees, Donnees::Tableau { .. }) { if let Some(v) = self.methode_tableau(i, n, a)? { return Ok(v); } }
         match n {
             /* ---------- placer ---------- */
@@ -189,7 +203,7 @@ impl Machine {
             "space_out_submobjects" => { let k = self.place_nombre(a, "factor", 1.5)?; let c = self.monde.centre(i); for j in self.numeros(i) { let p = self.monde.centre(j); self.monde.va(j, plus(c, fois(moins(p, c), k))); } }
 
             /* ---------- changer de taille, tourner ---------- */
-            "scale" => { let v = a.prend("scale_factor").unwrap_or(Valeur::Ent(1)); let k = self.nombre(&v)?; let c = self.ancre(i, a)?; a.nomme("scale_stroke"); self.monde.echelle(i, [k; 3], c); if self.monde.o(i).classe == "ValueTracker" { self.monde.m(i).valeur *= k; } }
+            "scale" => { let v = a.prend("scale_factor").unwrap_or(Valeur::Ent(1)); let k = match v.nombres() { Some(l) if l.len() == 2 || l.len() == 3 => [l[0], l[1], l.get(2).copied().unwrap_or(1.0)], _ => [self.nombre(&v)?; 3] }; let c = self.ancre(i, a)?; let traits = a.nomme("scale_stroke").is_some_and(|v| v.vrai()); self.monde.echelle(i, k, c); if traits { let t = (k[0] * k[1]).abs().sqrt(); self.monde.styles(i, |s| s.epaisseur *= t); } if self.monde.o(i).classe == "ValueTracker" { self.monde.m(i).valeur *= k[0]; } }
             "scale_to_fit_width" | "set_width" | "match_width" => { let v = a.prend("width").or_else(|| a.nomme("mobject")).unwrap_or(Valeur::Rien); let l = if let Valeur::Objet(o) = v { self.monde.taille(o)[0] } else { self.nombre(&v)? }; let seul = self.arg_vrai(a, "stretch", false); self.ajuste(i, 0, l, seul, a)?; }
             "scale_to_fit_height" | "set_height" | "match_height" => { let v = a.prend("height").or_else(|| a.nomme("mobject")).unwrap_or(Valeur::Rien); let l = if let Valeur::Objet(o) = v { self.monde.taille(o)[1] } else { self.nombre(&v)? }; let seul = self.arg_vrai(a, "stretch", false); self.ajuste(i, 1, l, seul, a)?; }
             "stretch_to_fit_width" => { let l = self.place_nombre(a, "width", 1.0)?; self.ajuste(i, 0, l, true, a)?; }
@@ -212,7 +226,7 @@ impl Machine {
             "flip" => { let axe = self.place_point(a, "axis", HAUT)?; let c = self.ancre(i, a)?; self.monde.tourne(i, PI, axe, c); }
 
             /* ---------- couleurs ---------- */
-            "set_color" => { let v = a.prend("color").unwrap_or(Valeur::Rien); let l = self.couleurs(&v)?; a.nomme("family"); self.colorie(i, &l, true, true); }
+            "set_color" => { let v = a.prend("color").unwrap_or(Valeur::Rien); let l = self.couleurs(&v)?; self.colorie(i, &l, true, true); }
             "set_color_by_gradient" | "set_submobject_colors_by_gradient" | "set_colors_by_radial_gradient" => {
                 let mut l = Vec::new();
                 for v in std::mem::take(&mut a.p) { l.extend(self.couleurs(&v)?); }
@@ -220,21 +234,27 @@ impl Machine {
                 let e = self.numeros(i);
                 if e.len() > 1 { let n = e.len(); for (k, j) in e.into_iter().enumerate() { let c = degrade(&l, k as f64 / (n - 1) as f64); self.colorie(j, &[c], true, true); } } else { self.colorie(i, &l, true, true); self.sens_degrade(i, DROITE); }
             }
-            "set_fill" => { let (c, o) = (a.prend("color"), a.prend("opacity")); if let Some(c) = c && !matches!(c, Valeur::Rien) { let l = self.couleurs(&c)?; self.colorie(i, &l, false, true); } if let Some(o) = o && !matches!(o, Valeur::Rien) { self.opacite_fond(i, &o)?; } a.nomme("family"); }
+            "set_fill" => { let (c, o) = (a.prend("color"), a.prend("opacity")); if let Some(c) = c && !matches!(c, Valeur::Rien) { let l = self.couleurs(&c)?; self.colorie(i, &l, false, true); } if let Some(o) = o && !matches!(o, Valeur::Rien) { self.opacite_fond(i, &o)?; } }
             "set_stroke" if a.nomme("background").is_some_and(|v| v.vrai()) => self.lisere(i, a)?,
             "set_background_stroke" | "set_backstroke" => self.lisere(i, a)?,
-            "set_stroke" => { let (c, w, o) = (a.prend("color"), a.prend("width"), a.prend("opacity")); if let Some(c) = c && !matches!(c, Valeur::Rien) { let l = self.couleurs(&c)?; self.colorie(i, &l, true, false); } if let Some(w) = w && !matches!(w, Valeur::Rien) { let x = self.nombre(&w)?.max(0.0); self.monde.styles(i, |s| s.epaisseur = x); } if let Some(o) = o && !matches!(o, Valeur::Rien) { let x = self.nombre(&o)?.clamp(0.0, 1.0); self.monde.styles(i, |s| s.opacite = x); } a.nomme("family"); }
+            "set_stroke" => { let (c, w, o) = (a.prend("color"), a.prend("width"), a.prend("opacity")); if let Some(c) = c && !matches!(c, Valeur::Rien) { let l = self.couleurs(&c)?; self.colorie(i, &l, true, false); } if let Some(w) = w && !matches!(w, Valeur::Rien) { let x = self.nombre(&w)?.max(0.0); self.monde.styles(i, |s| s.epaisseur = x); } if let Some(o) = o && !matches!(o, Valeur::Rien) { self.opacite_trait(i, &o)?; } }
             "set_opacity" => { let x = self.place_nombre(a, "opacity", 1.0)?.clamp(0.0, 1.0); self.monde.styles(i, |s| { s.opacite = x; s.opacite_fond = x; }); }
             "set_fill_opacity" => { let x = self.place_nombre(a, "opacity", 1.0)?.clamp(0.0, 1.0); self.monde.styles(i, |s| s.opacite_fond = x); }
-            "set_stroke_opacity" => { let x = self.place_nombre(a, "opacity", 1.0)?.clamp(0.0, 1.0); self.monde.styles(i, |s| s.opacite = x); }
+            "set_stroke_opacity" => { let v = a.prend("opacity").unwrap_or(Valeur::Ent(1)); self.opacite_trait(i, &v)?; }
             "fade" => { let x = 1.0 - self.place_nombre(a, "darkness", 0.5)?; for j in self.monde.famille(i) { self.monde.attenue(j, x); } }
             "fade_to" => { let v = a.prend("color").unwrap_or(Valeur::Rien); let c = self.couleur(&v)?; let t = self.place_nombre(a, "alpha", 0.5)? as f32; self.monde.styles(i, |s| s.recolore(|x| crate::couleurs::melange(x, c, t))); }
             "set_style" => self.habille(i, a)?,
             "match_color" => { let o = self.arg_objet(a, "mobject")?; let c = self.teinte_vue(o); self.colorie(i, &[c], true, true); }
             "match_style" => { let o = self.arg_objet(a, "vmobject")?; let s = self.monde.traces(o).first().map_or(self.monde.o(o).style, |j| self.monde.o(*j).style); self.monde.styles(i, |x| *x = s); }
-            "set_z_index" => { let z = self.place_nombre(a, "z_index_value", 0.0)?; a.nomme("family"); for j in self.monde.famille(i) { self.monde.m(j).z = z; } }
+            "couche" => {
+                let v = a.prend("nom").unwrap_or(Valeur::Rien);
+                let nom = self.chaine(&v)?;
+                let Some(z) = super::graphes::couche(&nom) else { return self.faute(format!("La couche « {nom} » n'existe pas. Du fond vers le lecteur : {}.", super::graphes::COUCHES.map(|x| x.0).join(", "))) };
+                for j in self.monde.famille(i) { self.monde.m(j).z = z; }
+            }
+            "set_z_index" => { let z = self.place_nombre(a, "z_index_value", 0.0)?; for j in self.monde.famille(i) { self.monde.m(j).z = z; } }
             "set_color_by_tex" => { let t = a.prend("tex").unwrap_or(Valeur::Rien); let t = self.chaine(&t)?; let c = a.prend("color").unwrap_or(Valeur::Rien); let c = self.couleur(&c)?; self.teinte_morceaux(i, &t, c); }
-            "set_color_by_tex_to_color_map" | "set_color_by_t2c" => { let Some(Valeur::Dict(d)) = a.prend("texs_to_color_map").or_else(|| a.nomme("t2c")) else { return self.faute("Un dictionnaire {tex: couleur} est attendu.") }; let l = d.borrow().clone(); for (t, c) in l { let (t, c) = (self.chaine(&t)?, self.couleur(&c)?); self.teinte_morceaux(i, &t, c); } }
+            "set_color_by_tex_to_color_map" | "set_color_by_t2c" => { let Some(Valeur::Dict(d)) = a.prend("texs_to_color_map").or_else(|| a.nomme("t2c")) else { return self.faute("Un dictionnaire {tex: couleur} est attendu.") }; let l = d.borrow().paires(); for (t, c) in l { let (t, c) = (self.chaine(&t)?, self.couleur(&c)?); self.teinte_morceaux(i, &t, c); } }
             "get_part_by_tex" => { let t = a.prend("tex").unwrap_or(Valeur::Rien); let t = self.chaine(&t)?; return match self.morceaux(i, &t).first() { Some(j) => Ok(Valeur::Objet(*j)), None => self.faute(format!("« {t} » n'apparaît pas dans cette formule.")) }; }
             "get_parts_by_tex" => { let t = a.prend("tex").unwrap_or(Valeur::Rien); let t = self.chaine(&t)?; let l = self.morceaux(i, &t); return Ok(Valeur::Objet(self.groupe(l))); }
             "index_of_part" | "index" => { let o = self.arg_objet(a, "part")?; return match self.numeros(i).iter().position(|x| *x == o) { Some(k) => Ok(Valeur::Ent(k as i64)), None => self.faute("Cet élément n'est pas dans le groupe.") }; }
@@ -296,7 +316,7 @@ impl Machine {
             "get_arc_center" => { let p = self.monde.o(i).points.clone(); if p.len() < 4 { return point(self.monde.centre(i)); } let c = &p[..4]; let (u, v) = (geo::normale(moins(c[1], c[0])), geo::normale(moins(c[3], c[2]))); return point(self.croisement(c[0], plus(c[0], u), c[3], plus(c[3], v))?); }
             "get_start" => return point(self.extremites(i).0),
             "get_end" => return point(self.extremites(i).1),
-            "get_start_and_end" => { let (p, q) = self.extremites(i); return Ok(Valeur::Tuple(Rc::new(vec![vecteur(p), vecteur(q)]))); }
+            "get_start_and_end" => { let (p, q) = self.extremites(i); return Ok(tuple(vec![vecteur(p), vecteur(q)])); }
             "get_midpoint" => return point(self.sur(i, 0.5).map_or(O, |x| x.0)),
             "get_vector" => { let (p, q) = self.extremites(i); return point(moins(q, p)); }
             "get_unit_vector" => { let (p, q) = self.extremites(i); return point(unitaire(moins(q, p))); }
@@ -340,13 +360,14 @@ impl Machine {
             /* ---------- suiveurs et valeurs ---------- */
             "add_updater" => {
                 let f = a.prend("update_function").unwrap_or(Valeur::Rien);
-                let dt = match &f { Valeur::Fonction(c) => c.f.params.len() > 1 && (c.f.params.iter().any(|p| &*p.0 == "dt") || c.defauts[1].is_none()), Valeur::Methode(m) => matches!(&*m.1, "__pousse" | "__coule" | "__borde"), Valeur::Interne(_) => false, _ => return self.faute("add_updater attend une fonction.") };
+                let Some(dt) = self.attend_dt(&f) else { return self.faute("add_updater attend une fonction.") };
                 a.prend("index");
                 let vite = self.arg_vrai(a, "call_updater", false);
                 self.monde.m(i).suiveurs.push((f.clone(), dt));
+                self.suivis.push((i, self.ligne));
                 if vite { let mut l = vec![moi.clone()]; if dt { l.push(Valeur::Reel(0.0)); } self.rappelle(&f, l)?; }
             }
-            "remove_updater" => { let f = a.prend("update_function").unwrap_or(Valeur::Rien); self.monde.m(i).suiveurs.retain(|(g, _)| !matches!((g, &f), (Valeur::Fonction(x), Valeur::Fonction(y)) if Rc::ptr_eq(x, y))); }
+            "remove_updater" => { let f = a.prend("update_function").unwrap_or(Valeur::Rien); self.monde.m(i).suiveurs.retain(|(g, _)| !g.meme(&f)); }
             "clear_updaters" => { a.prend("recursive"); for j in self.monde.famille(i) { if !self.monde.o(j).suiveurs.is_empty() { self.monde.m(j).suiveurs.clear(); } } }
             "suspend_updating" | "resume_updating" => { a.prend("recursive"); let v = Valeur::Bool(n == "suspend_updating"); for j in self.monde.famille(i) { self.pose_attribut_de(j, "_suspendu", v.clone()); } }
             "update" => { let dt = self.place_nombre(a, "dt", 0.0)?; for j in self.monde.famille(i) { self.suit(j, Some(dt))?; } }
@@ -368,6 +389,7 @@ impl Machine {
                 let t = if n == "set_points_smoothly" { geo::lisse(&l) } else { geo::brisee(&l, false) };
                 if n.starts_with("set") { self.monde.m(i).points = Rc::new(t); } else { self.ajoute_chemin(i, t); }
             }
+            "set_points" if matches!(self.monde.o(i).donnees, Donnees::Maille(_)) => { let v = a.prend("points").unwrap_or(Valeur::Rien); self.pose_maillage(i, "points", &v)?; }
             "set_points" | "append_points" => { let l = self.liste_points(a)?; if l.len() % 4 != 0 { return self.faute("Un tracé compte quatre points par courbe : départ, deux poignées, arrivée."); } if n == "set_points" { self.monde.m(i).points = Rc::new(l); } else { self.ajoute_chemin(i, l); } }
             "append_vectorized_mobject" => { let o = self.arg_objet(a, "vectorized_mobject")?; let l = (*self.monde.o(o).points).clone(); self.ajoute_chemin(i, l); }
             "start_new_path" => { let p = self.place_point(a, "point", O)?; self.ajoute_chemin(i, [p]); }
@@ -389,13 +411,15 @@ impl Machine {
                 a.nomme("about_edge");
                 let f = if n == "apply_complex_function" { Valeur::Methode(Rc::new((f, "__complexe".into()))) } else { f };
                 if n.ends_with("position") { let c = self.monde.centre(i); let v = self.rappelle(&f, vec![vecteur(c)])?; let p = self.point(&v)?; self.monde.va(i, p); return Ok(moi); }
-                for j in self.monde.traces(i) { let l = self.monde.o(j).points.clone(); let mut r = Vec::with_capacity(l.len()); for p in l.iter() { let v = self.rappelle(&f, vec![vecteur(*p)])?; r.push(self.point(&v)?); } self.monde.m(j).points = Rc::new(r); }
+                let mut f = Releve::new(self, &f, &[Entree::Point], Sortie::Point);
+                for j in self.monde.traces(i) { let l = self.monde.o(j).points.clone(); let mut r = Vec::with_capacity(l.len()); for p in l.iter() { r.push(f.sure(self, p)?); } self.monde.m(j).points = Rc::new(r); }
             }
             "apply_matrix" => { let v = a.prend("matrix").unwrap_or(Valeur::Rien); let m = self.matrice3(&v)?; let c = match a.nomme("about_point") { Some(v) if !matches!(v, Valeur::Rien) => self.point(&v)?, _ => match a.nomme("about_edge") { Some(v) if !matches!(v, Valeur::Rien) => self.monde.critique(i, self.point(&v)?), _ => O } }; self.monde.applique(i, |p| applique3(&m, p, c)); }
 
             /* ---------- espace ---------- */
             "set_shade_in_3d" => { a.p.clear(); }
             "fix_in_frame" => for j in self.monde.famille(i) { self.monde.m(j).fixe = Fixe::Cadre; },
+            "etiquette" => for j in self.monde.famille(i) { self.monde.m(j).etiquette = true; },
             "fix_orientation" => for j in self.monde.famille(i) { self.monde.m(j).fixe = Fixe::Orientation; },
             "set_fill_by_checkerboard" => { let mut l = Vec::new(); for v in std::mem::take(&mut a.p) { l.push(self.couleur(&v)?); } let o = a.nomme("opacity"); if let Some(o) = o { let x = self.nombre(&o)?; self.monde.styles(i, |s| s.opacite_fond = x); } if !l.is_empty() { for j in self.numeros(i) { let k = self.monde.o(j).valeur as usize; self.monde.m(j).style.fond = l[k % l.len()]; } } }
             "set_fill_by_value" => {
@@ -404,15 +428,24 @@ impl Machine {
                 let axe = Self::axe_ou(a.nomme("axis")).unwrap_or(2);
                 let mut teintes = Vec::new();
                 for v in &l { teintes.push(self.couleur(v)?); }
-                let e = self.monde.traces(i);
+                // Une surface lisse prend une teinte par sommet.
+                for j in self.monde.famille(i) {
+                    let Donnees::Maille(m) = self.monde.o(j).donnees.clone() else { continue };
+                    if teintes.is_empty() { continue; }
+                    let v: Vec<f64> = self.monde.o(j).points.iter().map(|p| self.monde.p2c(axes, *p)[axe]).collect();
+                    let (bas, haut) = v.iter().filter(|x| x.is_finite()).fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), x| (a.min(*x), b.max(*x)));
+                    let l = v.iter().map(|x| degrade(&teintes, if x.is_finite() { (x - bas) / (haut - bas).max(1e-9) } else { 0.0 })).collect();
+                    self.monde.m(j).donnees = Donnees::Maille(Rc::new(crate::scene::objet::Maille { teintes: Some(Rc::new(l)), ..(*m).clone() }));
+                }
+                let e: Vec<Id> = self.monde.traces(i).into_iter().filter(|j| !matches!(self.monde.o(*j).donnees, Donnees::Maille(_))).collect();
                 let v: Vec<f64> = e.iter().map(|j| self.monde.p2c(axes, self.monde.centre(*j))[axe]).collect();
                 let (m, x) = (v.iter().copied().fold(f64::INFINITY, f64::min), v.iter().copied().fold(f64::NEG_INFINITY, f64::max));
                 if !teintes.is_empty() { for (j, y) in e.into_iter().zip(v) { self.monde.m(j).style.fond = degrade(&teintes, (y - m) / (x - m).max(1e-9)); } }
             }
             "auto_zoom" => { let l = self.objets(a)?; let m = self.arg_nombre(a, "margin", 0.5)?; let g = self.groupe(l); if let Some((p, q)) = self.monde.boite(g) { let r = ((q[0] - p[0] + m) / self.cadre[0]).max((q[1] - p[1] + m) / self.cadre[1]); let w = self.cadre[0] * r; let mut v = Args::default(); self.ajuste(i, 0, w, false, &mut v)?; self.monde.va(i, geo::entre(p, q, 0.5)); } }
             "set" => { for (k, v) in std::mem::take(&mut a.n) { self.pose_attribut(&moi, &k, v)?; } }
-            "set_sheen" => { let x = self.place_nombre(a, "factor", 0.0)?; let d = self.place_point(a, "direction", [-1.0, 1.0, 0.0])?; a.nomme("family"); self.lustre(i, x); self.sens_degrade(i, d); }
-            "set_sheen_direction" => { let d = self.place_point(a, "direction", [-1.0, 1.0, 0.0])?; a.nomme("family"); self.monde.styles(i, |s| { s.nuance(); }); self.sens_degrade(i, d); }
+            "set_sheen" => { let x = self.place_nombre(a, "factor", 0.0)?; let d = self.place_point(a, "direction", [-1.0, 1.0, 0.0])?; self.lustre(i, x); self.sens_degrade(i, d); }
+            "set_sheen_direction" => { let d = self.place_point(a, "direction", [-1.0, 1.0, 0.0])?; self.monde.styles(i, |s| { s.nuance(); }); self.sens_degrade(i, d); }
             "set_glow" => { let (l, f) = (self.place_nombre(a, "width", 0.35)?, self.place_nombre(a, "opacity", 0.6)?); self.eclaire(i, l, f); }
             "apply_over_attr_arrays" | "add_to_family" => { *a = Args::default(); self.avise(format!("« {n} » n'a pas d'effet ici.")); }
             "divide_vertically" | "divide_horizontally" => return self.partage(i, n == "divide_vertically", a),
@@ -423,6 +456,7 @@ impl Machine {
             _ if n.starts_with("__primitive:") => { let v = a.p.pop().unwrap_or(Valeur::Rien); let x = self.nombre(&v)?; let y0: f64 = n[12..].parse().unwrap_or(0.0); return nombre(y0 + self.integrale(i, 0.0, x)?); }
             _ => {
                 if let Some(v) = self.attr(i, n) { return self.appelle(&v, std::mem::take(a)); }
+                if let Some(v) = self.methode_plus(i, n, a)? { return Ok(v); }
                 let c = self.monde.o(i).classe;
                 return self.inconnu(n, c);
             }
@@ -431,14 +465,14 @@ impl Machine {
     }
     fn inconnu<T>(&self, n: &str, de: &str) -> Res<T> {
         let ecart = |x: &str| { let (mut c, mut d) = (0, 0); for (p, q) in x.chars().zip(n.chars()) { if p == q { c += 1; } else { d += 1; } } (c, d + x.len().abs_diff(n.len())) };
-        match METHODES.iter().map(|x| (ecart(x), x)).filter(|((c, d), _)| *d <= 2 && *c >= 3).min_by_key(|x| x.0.1) { Some((_, x)) => self.faute(format!("« {n} » n'existe pas pour {de}. Vouliez-vous dire « {x} » ?")), None => self.faute(format!("« {n} » n'existe pas pour {de}, ou n'est pas encore pris en charge.")) }
+        match METHODES.iter().chain(super::complements::METHODES).map(|x| (ecart(x), x)).filter(|((c, d), _)| (1..=2).contains(d) && *c >= 3).min_by_key(|x| x.0.1) { Some((_, x)) => self.faute(format!("« {n} » n'existe pas pour {de}. Vouliez-vous dire « {x} » ?")), None => self.faute(format!("« {n} » n'existe pas pour {de}, ou n'est pas encore pris en charge.")) }
     }
     /// Couleur que l'on voit : celle du premier tracé, bord ou fond.
     /// Liseré peint sous l'objet, de la couleur du fond par défaut.
     fn lisere(&mut self, i: Id, a: &mut Args) -> Res<()> {
         let teinte = match a.prend("color") { Some(Valeur::Rien) | None => self.fond, Some(v) => self.couleur(&v)? };
         let l = crate::scene::objet::Lisere { teinte, epaisseur: self.place_nombre(a, "width", 3.0)?.max(0.0), opacite: self.place_nombre(a, "opacity", 1.0)?.clamp(0.0, 1.0) };
-        a.nomme("family");
+       
         self.monde.styles(i, |s| s.lisere = Some(l));
         Ok(())
     }
@@ -504,15 +538,15 @@ impl Machine {
     pub fn attribut(&mut self, o: &Valeur, n: &Rc<str>) -> Res<Valeur> {
         let i = match o {
             Valeur::Objet(i) => *i,
-            Valeur::Animateur(x) => { if METHODES.contains(&&**n) || self.monde.o(x.cible).famille.as_ref().is_some_and(|c| c.cherche(n).is_some()) { return Ok(Valeur::Methode(Rc::new((o.clone(), n.clone())))); } return self.inconnu(n, "« .animate »"); }
+            Valeur::Animateur(x) => { if est_methode(n) || self.monde.o(x.cible).famille.as_ref().is_some_and(|c| c.cherche(n).is_some()) { return Ok(Valeur::Methode(Rc::new((o.clone(), n.clone())))); } return self.inconnu(n, "« .animate »"); }
+            Valeur::Instance(_) | Valeur::Classe(_) | Valeur::Super(_) => return self.attribut_auteur(o, n),
             _ => return self.attribut_valeur(o, n),
         };
         let famille = self.monde.o(i).famille.clone();
         if let Some(v) = self.attr(i, n) && (famille.is_some() || !n.starts_with('_')) { return Ok(v); }
-        if let Some(c) = &famille {
-            if let Some((d, m)) = c.cherche(n) { return if m.f.genre == crate::langage::syntaxe::Genre::Propriete { self.dans(d, &m, o.clone(), Args::default()) } else { Ok(Valeur::Methode(Rc::new((o.clone(), n.clone())))) }; }
-            if let Some(v) = c.valeur(n) { return Ok(v); }
-        }
+        if let Some(c) = &famille && let Some(v) = self.membre(o, c, n)? { return Ok(v); }
+        if &**n == "paint" { return Ok(self.peinture(i)); }
+        if let Some(v) = self.lit_maillage(i, n).or_else(|| self.lit_nuage(i, n)) { return Ok(v); }
         let x = self.monde.o(i);
         let nombre = |x: f64| Ok(Valeur::Reel(x));
         match &**n {
@@ -528,11 +562,13 @@ impl Machine {
             "stroke_width" => nombre(x.style.epaisseur),
             "z_index" => nombre(x.z),
             "submobjects" => Ok(liste(x.enfants.iter().map(|e| Valeur::Objet(*e)).collect())),
-            "points" => Ok(liste(x.points.iter().map(|p| vecteur(*p)).collect())),
+            "points" => Ok(super::outils::grille3(&x.points)),
             "target" => match x.cible { Some(c) => Ok(Valeur::Objet(c)), None => self.faute("Cet objet n'a pas de cible : appelez d'abord generate_target.") },
             "saved_state" => match x.sauvegarde { Some(c) => Ok(Valeur::Objet(c)), None => self.faute("Rien n'est sauvegardé : appelez d'abord save_state.") },
             "tex_string" | "text" | "original_text" => Ok(Valeur::Texte(x.tex.clone().unwrap_or_default())),
             "number" => nombre(x.valeur),
+            "num_decimal_places" if let Donnees::Nombre(f) = &x.donnees => Ok(Valeur::Ent(f.decimales as i64)),
+            "unit" | "include_sign" if let Donnees::Nombre(f) = &x.donnees => Ok(if &**n == "unit" { Valeur::Texte(f.unite.clone()) } else { Valeur::Bool(f.signe) }),
             "updaters" => Ok(liste(x.suiveurs.iter().map(|x| x.0.clone()).collect())),
             "radius" => nombre(self.monde.taille(i)[0] / 2.0),
             "side_length" => nombre(self.monde.taille(i)[0]),
@@ -543,17 +579,23 @@ impl Machine {
             "x_range" | "y_range" | "t_range" => { let l = match &x.donnees { Donnees::Reperes(r) => { let Donnees::Graduee(g) = &self.monde.o(if &**n == "y_range" { r.y } else { r.x }).donnees else { return self.faute("Axe illisible.") }; vec![g.min, g.max, g.pas] } Donnees::Graduee(g) => vec![g.min, g.max, g.pas], Donnees::Courbe(c) => vec![c.min, c.max], _ => return self.inconnu(n, x.classe) }; Ok(vecteur(l)) }
             "function" => { let Donnees::Courbe(c) = &x.donnees else { return self.inconnu(n, x.classe) }; Ok(c.f.clone()) }
             "elements" if matches!(x.donnees, Donnees::Tableau { .. }) => Ok(Valeur::Objet(x.enfants[0])),
-            "font_size" => { if let Donnees::Nombre(f) = &x.donnees { return nombre(f.taille); } self.inconnu(n, x.classe) }
-            _ if METHODES.contains(&&**n) => Ok(Valeur::Methode(Rc::new((o.clone(), n.clone())))),
-            _ => { let c = x.classe; self.inconnu(n, c) }
+            "font_size" => { if let Donnees::Nombre(f) = &x.donnees { return nombre(f.taille); } let c = x.classe; match self.attribut_plus(i, n)? { Some(v) => Ok(v), None => self.inconnu(n, c) } }
+            _ if est_methode(n) => Ok(Valeur::Methode(Rc::new((o.clone(), n.clone())))),
+            _ => { let c = x.classe; match self.attribut_plus(i, n)? { Some(v) => Ok(v), None => self.inconnu(n, c) } }
         }
     }
     pub fn pose_attribut(&mut self, o: &Valeur, n: &Rc<str>, v: Valeur) -> Res<()> {
+        // Une propriété de l'auteur s'écrit par la fonction qu'il a donnée avec « @x.setter ».
+        if let Valeur::Objet(_) | Valeur::Instance(_) | Valeur::Scene = o && let Some(Valeur::Descripteur(d)) = self.classe_de(o).and_then(|c| c.cherche(n)) && let Descripteur::Propriete { pose, garde: false, .. } = &*d {
+            return match pose { Some(f) => self.rappelle(f, vec![o.clone(), v]).map(|_| ()), None => self.faute(format!("« {n} » se calcule : ajoutez « @{n}.setter » pour pouvoir l'écrire.")) };
+        }
         let i = match o { Valeur::Objet(i) => *i, _ => return self.pose_attribut_valeur(o, n, v) };
+        if &**n == "paint" { return self.pose_peinture(i, &v); }
+        if self.pose_maillage(i, n, &v)? || self.pose_nuage(i, n, &v)? { return Ok(()); }
         // Dans une classe de l'auteur, « self.value » ou « self.x » sont ses propres noms.
         if self.monde.o(i).famille.is_some() && !matches!(&**n, "width" | "height" | "color" | "fill_color" | "stroke_color" | "fill_opacity" | "stroke_opacity" | "stroke_width" | "target" | "submobjects") { self.pose_attribut_de(i, n, v); return Ok(()); }
         let mut a = Args::place(vec![v.clone()]);
-        let methode = match &**n { "width" => "scale_to_fit_width", "height" => "scale_to_fit_height", "x" => "set_x", "y" => "set_y", "z" => "set_z", "color" => "set_color", "fill_color" => "set_fill", "stroke_color" => "set_stroke", "fill_opacity" => "set_fill_opacity", "stroke_opacity" => "set_stroke_opacity", "opacity" => "set_opacity", "z_index" => "set_z_index", "value" | "number" => "set_value",
+        let methode = match &**n { "points" => "set_points", "width" => "scale_to_fit_width", "height" => "scale_to_fit_height", "x" => "set_x", "y" => "set_y", "z" => "set_z", "color" => "set_color", "fill_color" => "set_fill", "stroke_color" => "set_stroke", "fill_opacity" => "set_fill_opacity", "stroke_opacity" => "set_stroke_opacity", "opacity" => "set_opacity", "z_index" => "set_z_index", "value" | "number" => "set_value",
             "stroke_width" => { a = Args { p: Vec::new(), n: vec![("width".into(), v)] }; "set_stroke" }
             "target" => { let c = self.objet(&v)?; self.monde.m(i).cible = Some(c); return Ok(()); }
             "submobjects" => { let l = self.elements(&v)?; let l = l.iter().map(|x| self.objet(x)).collect::<Res<Vec<_>>>()?; self.monde.m(i).enfants = l; return Ok(()); }
@@ -564,7 +606,7 @@ impl Machine {
 
     /* ---------- suiveurs ---------- */
     /// Rappelle les fonctions attachées à un objet.
-    fn suit(&mut self, i: Id, dt: Option<f64>) -> Res<()> {
+    pub fn suit(&mut self, i: Id, dt: Option<f64>) -> Res<()> {
         if self.monde.o(i).suiveurs.is_empty() || self.occupes.contains(&i) || matches!(self.attr(i, "_suspendu"), Some(Valeur::Bool(true))) { return Ok(()); }
         for (f, avec) in self.monde.o(i).suiveurs.clone() {
             match (avec, dt) { (false, _) => { self.rappelle(&f, vec![Valeur::Objet(i)])?; } (true, Some(dt)) => { self.rappelle(&f, vec![Valeur::Objet(i), Valeur::Reel(dt)])?; } _ => {} }
@@ -574,10 +616,10 @@ impl Machine {
     /// Met à jour toute la scène, dans l'ordre où les objets y sont entrés.
     pub fn suiveurs(&mut self, dt: Option<f64>) -> Res<()> {
         if let Some(dt) = dt { for (i, v) in self.monde.orbite.clone() { self.monde.m(i).valeur += v * dt; } }
-        let l: Vec<Id> = (0..=FOCALE).chain(self.monde.racines.iter().flat_map(|r| self.monde.famille(*r))).filter(|i| !self.monde.o(*i).suiveurs.is_empty()).collect();
-        self.en_suivi = true;
+        let mut l: Vec<Id> = (0..=LAMPE).chain(self.monde.racines.iter().flat_map(|r| self.monde.famille(*r))).filter(|i| !self.monde.o(*i).suiveurs.is_empty()).collect();
+        // Une trace passe la dernière : son bout reste collé au point qu'elle suit, même s'il est entré après elle.
+        l.sort_by_key(|i| self.monde.o(*i).classe == "TracedPath");
         for i in l { self.suit(i, dt)?; }
-        self.en_suivi = false;
         Ok(())
     }
 }
@@ -598,12 +640,14 @@ fn arrondit(l: &[P3], r: f64) -> Vec<P3> {
             let t = geo::scalaire(unitaire(moins(a[3], a[0])), unitaire(moins(b[3], b[0]))).clamp(-1.0, 1.0).acos();
             (r * (t / 2.0).tan()).min(distance(a[0], a[3]) / 2.0).min(distance(b[0], b[3]) / 2.0)
         };
+        // Poignées d'un arc de cercle : leur part de ce retrait dépend de l'angle tourné.
+        let poignee = |i: usize| { let (a, b) = (c[i], c[(i + 1) % n]); let t = geo::scalaire(unitaire(moins(a[3], a[0])), unitaire(moins(b[3], b[0]))).clamp(-1.0, 1.0).acos(); 4.0 / 3.0 * (t / 4.0).tan() / (t / 2.0).tan().max(1e-9) };
         for i in 0..n {
             let (av, ap) = (if i == 0 && !ferme { 0.0 } else { retrait((i + n - 1) % n) }, retrait(i));
             let u = unitaire(moins(c[i][3], c[i][0]));
             let (p, q) = (plus(c[i][0], fois(u, av)), moins(c[i][3], fois(u, ap)));
             s.extend(geo::segment(p, q));
-            if ap > 1e-9 { let b = c[(i + 1) % n]; let v = unitaire(moins(b[3], b[0])); let f = plus(b[0], fois(v, ap)); let k = 0.5523; s.extend([q, plus(q, fois(u, ap * k)), moins(f, fois(v, ap * k)), f]); }
+            if ap > 1e-9 { let b = c[(i + 1) % n]; let v = unitaire(moins(b[3], b[0])); let f = plus(b[0], fois(v, ap)); let k = poignee(i); s.extend([q, plus(q, fois(u, ap * k)), moins(f, fois(v, ap * k)), f]); }
         }
     }
     s

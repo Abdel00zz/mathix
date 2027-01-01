@@ -1,8 +1,9 @@
 //! Les animations que l'auteur nomme, traduites en gestes. Durées, allures et décalages par défaut sont ceux de Manim.
+use super::catalogue::ANIMATIONS;
 use super::formes::{DEVANT, HAUT};
 use super::methodes::applique3;
 use crate::langage::interprete::{Args, Machine, Res};
-use crate::langage::valeurs::{Animateur, Valeur, vecteur};
+use crate::langage::valeurs::{Animateur, Instance, Valeur, liste, tuple, vecteur};
 use crate::scene::allures::{self, Allure};
 use crate::scene::anime::{Anim, Geste, Paliers, allure_ecriture, cadence_ecriture};
 use crate::scene::geometrie::{self as geo, O, P3, fois, moins, plus, unitaire};
@@ -50,6 +51,96 @@ fn allure_a_vitesses(mut l: Vec<(f64, f64)>) -> Option<(Allure, f64)> {
     Some((Allure::Releve(Rc::new(releve)), total))
 }
 
+/// Méthodes que l'auteur peut réécrire pour dessiner lui-même les images de son animation.
+pub const DESSINE: &[&str] = &["interpolate", "interpolate_mobject", "interpolate_submobject"];
+const REPRISES: &[&str] = &["interpolate", "interpolate_mobject", "interpolate_submobject", "begin", "finish", "clean_up_from_scene"];
+/// Ce qu'une animation de l'auteur reçoit de celle du moteur.
+pub const METHODES: &[&str] = &["begin", "finish", "interpolate", "interpolate_mobject", "interpolate_submobject", "clean_up_from_scene", "_setup_scene", "update_mobjects", "get_sub_alpha", "create_starting_mobject", "get_all_mobjects", "get_all_families_zipped", "get_run_time", "set_run_time", "get_rate_func", "set_rate_func", "set_name", "is_remover", "is_introducer", "copy"];
+
+/// Animations écrites par l'auteur : une classe qui descend d'`Animation`, de `Transform`, de `Create`…
+impl Machine {
+    fn montre_reglages(i: &Rc<Instance>, g: &Anim) { for (n, v) in [("run_time", Valeur::Reel(g.duree)), ("rate_func", Valeur::Allure(Rc::new(g.allure.clone()))), ("lag_ratio", Valeur::Reel(g.lag)), ("remover", Valeur::Bool(g.retire)), ("introducer", Valeur::Bool(g.introduit))] { i.pose(n, v); } }
+    /// `super().__init__(…)` : l'animation du moteur est prête, et ses réglages se lisent sur celle de l'auteur.
+    pub fn fonde_animation(&mut self, i: &Rc<Instance>, n: &Rc<str>, mut a: Args) -> Res<()> {
+        // `create_target` donnera l'arrivée au moment de jouer.
+        let sans_cible = i.classe.cherche("create_target").is_some() && a.p.len() < 2 && !a.n.iter().any(|x| &*x.0 == "target_mobject");
+        let n: Rc<str> = if sans_cible { "Animation".into() } else { n.clone() };
+        if &*n == "Animation" && matches!(a.p.first(), None | Some(Valeur::Rien)) && !a.n.iter().any(|x| &*x.0 == "mobject" && !matches!(x.1, Valeur::Rien)) { a.nomme("mobject"); let o = self.vierge("VMobject", Vec::new()); let o = Valeur::Objet(self.monde.ajoute(o)); if a.p.is_empty() { a.p.push(o); } else { a.p[0] = o; } }
+        let Valeur::Anim(g) = self.interne(&n, &mut a)? else { return self.faute(format!("On ne peut pas hériter de {n}.")) };
+        self.reste(&n, &a);
+        if let Some(o) = g.objet { i.pose("mobject", Valeur::Objet(o)); }
+        if let Geste::Transforme { cible, .. } = &g.geste { i.pose("target_mobject", Valeur::Objet(*cible)); }
+        if let Geste::Groupe { anims, .. } = &g.geste { i.pose("animations", liste(anims.iter().map(|x| Valeur::Anim(x.clone())).collect())); }
+        Self::montre_reglages(i, &g);
+        i.pose("__anim", Valeur::Anim(g));
+        Ok(())
+    }
+    fn anime_auteur(&mut self, i: &Rc<Instance>) -> Res<Rc<Anim>> {
+        let Some(Valeur::Anim(g)) = i.lit("__anim") else { return self.faute(format!("L'animation {} n'est pas prête : appelez super().__init__(objet) dans son « __init__ ».", i.classe.nom)) };
+        let mut g = (*g).clone();
+        if let Some(Valeur::Objet(o)) = i.lit("mobject") { g.objet = Some(o); }
+        if i.classe.cherche("create_target").is_some() && let Some(v) = self.speciale(&Valeur::Instance(i.clone()), "create_target", Vec::new())? { let c = self.objet(&v)?; i.pose("target_mobject", v); g.geste = Geste::Transforme { cible: c, remplace: false, arc: 0.0, axe: DEVANT }; }
+        // L'auteur a pu changer ces réglages après super().__init__.
+        let lu = |n: &str| i.lit(n).filter(|v| !matches!(v, Valeur::Rien));
+        if let Some(v) = lu("run_time") { g.duree = self.nombre(&v)?; }
+        if !(0.0..=600.0).contains(&g.duree) { return self.faute("Une durée entre 0 et 600 secondes est attendue."); }
+        if let Some(v) = lu("rate_func") { g.allure = self.allure(&v)?; }
+        if let Some(v) = lu("lag_ratio") { g.lag = self.nombre(&v)?; }
+        if let Some(v) = lu("remover") { g.retire = v.vrai(); }
+        if let Some(v) = lu("introducer") { g.introduit = v.vrai(); }
+        if !REPRISES.iter().any(|n| i.classe.cherche(n).is_some()) { return Ok(Rc::new(g)); }
+        let mut x = Anim::new(Geste::Attend, g.objet);
+        (x.duree, x.allure, x.lag, x.retire, x.introduit) = (g.duree, g.allure.clone(), g.lag, g.retire, g.introduit);
+        x.geste = Geste::Auteur(i.clone(), Rc::new(g));
+        Ok(Rc::new(x))
+    }
+    /// Avant la première image : `begin`, ou ce que le moteur ferait à sa place.
+    pub fn commence(&mut self, i: &Rc<Instance>) -> Res<()> { if self.speciale(&Valeur::Instance(i.clone()), "begin", Vec::new())?.is_none() { self.methode_animation(i, "begin", Args::default())?; } Ok(()) }
+    /// Image à la part `t` : la première des méthodes que l'auteur a écrites, ou l'animation du moteur.
+    pub fn interpole(&mut self, i: &Rc<Instance>, t: f64) -> Res<()> {
+        let moi = Valeur::Instance(i.clone());
+        if self.speciale(&moi, "interpolate", vec![Valeur::Reel(t)])?.is_some() || self.speciale(&moi, "interpolate_mobject", vec![Valeur::Reel(t)])?.is_some() { return Ok(()); }
+        self.interpole_parts(i, t)
+    }
+    /// Familles mises côte à côte : l'objet, son départ, et sa cible s'il en a une.
+    fn familles_de(&self, i: &Rc<Instance>) -> Vec<Vec<Valeur>> {
+        let l: Vec<Vec<Id>> = ["mobject", "starting_mobject", "target_mobject"].iter().filter_map(|n| if let Some(Valeur::Objet(o)) = i.lit(n) { Some(self.monde.traces(o)) } else { None }).collect();
+        let n = l.iter().map(Vec::len).min().unwrap_or(0);
+        (0..n).map(|k| l.iter().map(|x| Valeur::Objet(x[k])).collect()).collect()
+    }
+    fn interpole_parts(&mut self, i: &Rc<Instance>, t: f64) -> Res<()> {
+        let Some(base) = self.auteurs.iter().rev().find(|x| Rc::ptr_eq(&x.0, i)).map(|x| x.1.clone()) else { return Ok(()) };
+        if i.classe.cherche("interpolate_submobject").is_none() { return self.joue(&base, t); }
+        let l = self.familles_de(i);
+        let n = l.len();
+        for (k, mut p) in l.into_iter().enumerate() { p.push(Valeur::Reel(base.anim.part(t, k, n))); self.speciale(&Valeur::Instance(i.clone()), "interpolate_submobject", p)?; }
+        Ok(())
+    }
+    /// Méthode du moteur, pour une animation de l'auteur.
+    pub fn methode_animation(&mut self, i: &Rc<Instance>, n: &str, mut a: Args) -> Res<Valeur> {
+        let moi = Valeur::Instance(i.clone());
+        let mobile = |m: &Machine| match i.lit("mobject") { Some(Valeur::Objet(o)) => Ok(o), _ => m.faute("Cette animation n'a pas d'objet : donnez-le à super().__init__(objet).") };
+        let copie = |m: &mut Machine| -> Res<Id> { let o = mobile(m)?; let c = m.monde.copie(o); for j in m.monde.famille(c) { m.monde.m(j).suiveurs.clear(); } Ok(c) };
+        Ok(match n {
+            "begin" => { if i.lit("mobject").is_some() { let c = copie(self)?; i.pose("starting_mobject", Valeur::Objet(c)); } Valeur::Rien }
+            "create_starting_mobject" => Valeur::Objet(copie(self)?),
+            "interpolate" => { let t = self.arg_nombre(&mut a, "alpha", 0.0)?; if self.speciale(&moi, "interpolate_mobject", vec![Valeur::Reel(t)])?.is_none() { self.interpole_parts(i, t)?; } Valeur::Rien }
+            "interpolate_mobject" => { let t = self.place_nombre(&mut a, "alpha", 0.0)?; self.interpole_parts(i, t)?; Valeur::Rien }
+            "get_sub_alpha" => { let t = self.place_nombre(&mut a, "alpha", 0.0)?; let (k, m) = (self.place_nombre(&mut a, "index", 0.0)?, self.place_nombre(&mut a, "num_submobjects", 1.0)?); let mut g = Anim::new(Geste::Attend, None); if let Some(v) = i.lit("rate_func") { g.allure = self.allure(&v)?; } if let Some(v) = i.lit("lag_ratio") { g.lag = self.nombre(&v)?; } Valeur::Reel(g.part(t, k.max(0.0) as usize, m.max(1.0) as usize)) }
+            "get_all_mobjects" => tuple(["mobject", "starting_mobject", "target_mobject"].iter().filter_map(|n| i.lit(n)).collect()),
+            "get_all_families_zipped" => liste(self.familles_de(i).into_iter().map(tuple).collect()),
+            "get_run_time" => i.lit("run_time").unwrap_or(Valeur::Ent(1)),
+            "get_rate_func" => i.lit("rate_func").unwrap_or(Valeur::Rien),
+            "is_remover" => i.lit("remover").unwrap_or(Valeur::Bool(false)),
+            "is_introducer" => i.lit("introducer").unwrap_or(Valeur::Bool(false)),
+            "set_run_time" | "set_rate_func" | "set_name" => { let v = a.prend(&n[4..]).unwrap_or(Valeur::Rien); i.pose(&n[4..], v); moi }
+            "copy" => Valeur::Instance(Instance::new(i.classe.clone(), i.champs.borrow().clone())),
+            "finish" | "clean_up_from_scene" | "_setup_scene" | "update_mobjects" | "interpolate_submobject" => Valeur::Rien,
+            _ => return self.faute(format!("« {n} » n'existe pas pour l'animation {}.", i.classe.nom)),
+        })
+    }
+}
+
 impl Machine {
     fn lin() -> Allure { Allure::F(allures::lineaire) }
     fn retour() -> Allure { Allure::F(allures::aller_retour) }
@@ -59,6 +150,7 @@ impl Machine {
         match v {
             Valeur::Anim(a) => Ok(a.clone()),
             Valeur::Animateur(x) => self.anime_methode(x),
+            Valeur::Instance(i) if i.classe.racine().is_some_and(|r| ANIMATIONS.contains(&&**r)) => self.anime_auteur(i),
             Valeur::Objet(_) => self.faute("self.play attend une animation : écrivez par exemple Create(objet) ou objet.animate…"),
             Valeur::Interne(n) => self.faute(format!("Il manque les parenthèses de {n}(…).")),
             _ => self.faute(format!("Une animation est attendue, pas {}.", v.genre())),
@@ -80,7 +172,15 @@ impl Machine {
         if let Some(v) = a.nomme("remover") { g.retire = v.vrai(); }
         if let Some(v) = a.nomme("introducer") { g.introduit = v.vrai(); }
         if a.nomme("reverse_rate_function").is_some_and(|v| v.vrai()) { g.inverse = !g.inverse; }
-        for k in ["name", "replace_mobject_with_target_in_scene", "group", "path_func"] { a.nomme(k); }
+        for k in ["name", "replace_mobject_with_target_in_scene", "group", "path_func", "suspend_mobject_updating"] { a.nomme(k); }
+        // L'auteur lit la durée et l'allure sur son animation : elles y sont écrites aussi.
+        if let Geste::Auteur(i, base) = &g.geste {
+            let mut b = (**base).clone();
+            (b.duree, b.allure, b.lag) = (g.duree, g.allure.clone(), g.lag);
+            let (i, b) = (i.clone(), Rc::new(b));
+            Self::montre_reglages(&i, &g);
+            g.geste = Geste::Auteur(i, b);
+        }
         Ok(g)
     }
     /// Transformation vers une copie modifiée de l'objet.
@@ -348,7 +448,7 @@ impl Machine {
                 self.ensemble(vec![Rc::new(frappe), Rc::new(curseur)], 0.0, false, a)?
             }
             "UpdateFromFunc" | "UpdateFromAlphaFunc" => { let o = self.arg_objet(a, "mobject")?; let f = a.prend("update_function").unwrap_or(Valeur::Rien); a.nomme("suspend_mobject_updating"); Anim::new(Geste::Rappel(f, n == "UpdateFromAlphaFunc"), Some(o)) }
-            "MaintainPositionRelativeTo" => { let o = self.arg_objet(a, "mobject")?; let c = self.arg_objet(a, "tracked_mobject")?; let d = moins(self.monde.centre(o), self.monde.centre(c)); let f = Valeur::Methode(Rc::new((Valeur::Tuple(Rc::new(vec![Valeur::Objet(c), vecteur(d)])), "__suit".into()))); Anim::new(Geste::Rappel(f, false), Some(o)) }
+            "MaintainPositionRelativeTo" => { let o = self.arg_objet(a, "mobject")?; let c = self.arg_objet(a, "tracked_mobject")?; let d = moins(self.monde.centre(o), self.monde.centre(c)); let f = Valeur::Methode(Rc::new((tuple(vec![Valeur::Objet(c), vecteur(d)]), "__suit".into()))); Anim::new(Geste::Rappel(f, false), Some(o)) }
             "ChangeDecimalToValue" => { let o = self.arg_objet(a, "decimal_mob")?; let x = self.place_nombre(a, "target_number", 0.0)?; Anim::new(Geste::Compte(x), Some(o)) }
             "ChangingDecimal" => { let o = self.arg_objet(a, "decimal_mob")?; let f = a.prend("number_update_func").unwrap_or(Valeur::Rien); Anim::new(Geste::Rappel(Valeur::Methode(Rc::new((f, "__decimal".into()))), true), Some(o)) }
             "Broadcast" => {

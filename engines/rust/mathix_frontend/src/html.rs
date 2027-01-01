@@ -204,6 +204,7 @@ pub fn icon_path(name: &str) -> &'static str {
         "bell" => r#"<path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5Z"/><path d="M9.8 19a2.4 2.4 0 0 0 4.4 0"/>"#,
         "trophy" => r#"<g transform="scale(1.2)"><path d="M6 3.25h8v4.5a4 4 0 0 1-8 0zM6 4.75H3.25v.9A2.85 2.85 0 0 0 6.1 8.5M14 4.75h2.75v.9A2.85 2.85 0 0 1 13.9 8.5M10 11.75v2.75M6.75 16.75h6.5a2.25 2.25 0 0 0-2.25-2.25H9a2.25 2.25 0 0 0-2.25 2.25z"/></g>"#,
         // ── Maquette : rubriques et activités de l'accueil ──
+        "film" => r#"<circle cx="12" cy="12" r="8.75"/><path d="M10 8.6v6.8l5.4-3.4z"/>"#,
         "quiz" => r#"<g transform="scale(1.2)"><path d="M3 6.25l1.5 1.5 2.9-3.25M10.75 6.25h6.25M10.75 13.75h6.25"/><circle cx="5.1" cy="13.75" r="2"/></g>"#,
         "lightbulb" => r#"<g transform="scale(1.2)"><path d="M7.6 14.25c0-1.3-.65-1.95-1.35-2.75a4.95 4.95 0 1 1 7.5 0c-.7.8-1.35 1.45-1.35 2.75zM8.25 17h3.5"/></g>"#,
         "courbe" => r#"<g transform="scale(1.2)"><path d="M3.25 3.25v11.75a1.75 1.75 0 0 0 1.75 1.75h11.75M6.25 13.25c2.6 0 2.65-7 5.25-7s2.6 4 5.25 4"/></g>"#,
@@ -428,7 +429,7 @@ mod tests {
         let names = [
             "panel-left-close", "panel-left-open", "compass", "question-circle", "settings", "sliders",
             "chart", "edit", "upload", "shield", "moon", "logout", "book-open", "quiz", "file", "trophy",
-            "lightbulb", "courbe", "algebre", "hasard", "arrow-right", "chevron-down", "xmark",
+            "lightbulb", "courbe", "algebre", "hasard", "arrow-right", "chevron-down", "xmark", "film",
         ];
         for name in names {
             let svg = icon(name, 20, "");

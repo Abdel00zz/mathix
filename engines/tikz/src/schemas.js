@@ -250,7 +250,12 @@ export function schema(it, c, e, env) {
   if (s.variables) Object.assign(local.v, s.variables);
   try { it.bloc(p, e, local); }
   finally { it.boucle--; it.ligne = l; it.cases = k; }
-  if (c.n === 'repere') it.sortie.g.slice(traits + ('sans grille' in s.O ? 0 : 'fine' in s.O && +s.O.fine !== 1 ? 2 : 1)).forEach(n => { n.axe = 1; });
+  if (c.n === 'repere') {
+    const n = traits + ('sans grille' in s.O ? 0 : 'fine' in s.O && +s.O.fine !== 1 ? 2 : 1);
+    it.sortie.g.slice(n).forEach(n => { n.axe = 1; });
+    // Le quadrillage gêne une étiquette autant dans les deux thèmes, quelle que soit sa teinte.
+    if (!('classique' in s.O)) it.sortie.g.slice(traits, n).forEach((q, i) => { q.filet = traits + i < n - 1 ? 0.06 : 0.0845; });
+  }
   if (s.reperes && it.sortie.et.length - debut === s.reperes.length) {
     s.reperes.forEach((nom, i) => Object.assign(it.sortie.et[debut+i], { li: l, repere: nom }, nom[1] === ':' ? { mv: 0 } : null)); // un nombre reste en face de son trait
   }

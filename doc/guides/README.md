@@ -14,6 +14,7 @@ structurer, et comment les vérifier avant de les publier. Ils servent aussi bie
 | **[Atelier.md](Atelier.md)** | Figures, formules et schémas : **commencer ici pour dessiner**. De l'idée à la figure, quelle figure pour quel chapitre, l'atelier panneau par panneau, TikZ, finition, liste de contrôle, travail avec un modèle d'IA | `npm test` (les exemples du guide y sont dessinés) |
 | [RASM.md](RASM.md) | Le langage Rasm : points, étapes, réglages, courbes, schémas, erreurs, référence complète | `node scripts/rasm.mjs figure.rasm --verifie` |
 | [MANIM.md](MANIM.md) | Scènes Manim écrites en Python : l'Atelier, l'insertion dans une fiche, la référence | `cargo run --release --manifest-path engines/rust/Cargo.toml -p manim_engine --bin manim -- scene.py` |
+| [VIDEO.md](VIDEO.md) | Vidéos interactives : une page qui raconte, sonne et interroge, seule ou dans un chapitre de l'application. L'onglet « Animations & voix » de l'admin et les prises de voix | `node --test tests/videos.test.mjs tests/animations.test.mjs` |
 | [FORMAT_EXPRESS.md](FORMAT_EXPRESS.md) | Tous les champs d'une fiche Express, d'un problème et d'une figure : **la référence** | `node scripts/check-revision.mjs <fiche.json>` |
 | [GUIDE_FICHE_INTRO.md](GUIDE_FICHE_INTRO.md) | L'introduction d'une fiche (`accueil`) et l'ouverture d'une section | relecture dans l'application |
 | [GUIDE_FICHE_LEXIQUE.md](GUIDE_FICHE_LEXIQUE.md) | Lexique interactif français–arabe des fiches | relecture dans l'application |

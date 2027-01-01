@@ -59,3 +59,54 @@ fn dans_l_espace_une_pointe_montre_sa_face() {
         assert!(((a.0 + a.1) - (b.0 + b.1)).abs() < 2.0, "la pointe est centrée sur son axe");
     }
 }
+
+/// Genre de chaque tracé, dixième nombre de sa tête : ses bouts, et quatre fois la forme de ses angles.
+fn genres(corps: &str) -> Vec<f32> {
+    let s = format!("from manim import *\nclass S(Scene):\n    def construct(self):\n{}\n        self.wait()\n", corps.lines().map(|l| format!("        {l}")).collect::<Vec<_>>().join("\n"));
+    let mut f = Film::ouvre(&s, Theme::Clair).unwrap_or_else(|e| panic!("{e}"));
+    let flux = f.pose(0.5, 1420.0).unwrap().flux.clone();
+    let (mut r, mut i) = (Vec::new(), 0);
+    while i < flux.len() { r.push(flux[i + 9]); i += TETE + flux[i + TETE - 1] as usize; }
+    r
+}
+#[test]
+fn les_angles_et_les_bouts_suivent_l_auteur() {
+    // Bouts plats et angles vifs, comme Manim ; une lettre garde des angles doux.
+    assert_eq!(genres("self.add(Square())"), [4.0]);
+    assert!(genres("self.add(MathTex('x'))").iter().all(|g| *g == 0.0));
+    let l = "[LEFT, UP, RIGHT]";
+    assert_eq!(genres(&format!("self.add(VMobject(joint_type=LineJointType.BEVEL, cap_style=CapStyleType.ROUND).set_points_as_corners({l}))")), [9.0]);
+    assert_eq!(genres(&format!("self.add(VMobject(joint_type=LineJointType['ROUND']).set_points_as_corners({l}).set_cap_style(CapStyleType.SQUARE))")), [2.0]);
+}
+
+#[test]
+fn une_trainee_porte_ses_teintes_le_long_de_son_chemin() {
+    // Le suiveur du point entre après la trace : elle part quand même de sa première place et finit sur la dernière.
+    let s = "from manim import *\nclass S(Scene):\n    def construct(self):\n        v = ValueTracker(0)\n        p = Dot().add_updater(lambda m: m.move_to([v.get_value(), 0, 0]))\n        t = TracedPath(p.get_center, stroke_opacity=[0, 1], stroke_width=4, stroke_color=[RED, BLUE, GREEN])\n        self.add(t, p)\n        self.play(v.animate.set_value(3), run_time=1, rate_func=linear)\n";
+    let mut f = Film::ouvre(s, Theme::Sombre).unwrap();
+    let flux = f.pose(0.75, 1422.0).unwrap().flux.clone();
+    // Un seul trait : trois arrêts, de plus en plus présents.
+    assert_eq!(flux[TETE..TETE + 2], [8.0, 3.0]);
+    let arrets: Vec<&[f32]> = flux[TETE + 2..TETE + 14].chunks_exact(4).collect();
+    assert_eq!(arrets.iter().map(|c| c[3]).collect::<Vec<_>>(), [0.0, 0.5, 1.0]);
+    assert!(arrets[0][0] > 0.9 && arrets[1][2] > 0.7 && arrets[2][1] > 0.7, "{arrets:?}");
+    let points = &flux[TETE + 14..TETE + flux[TETE - 1] as usize];
+    let (x0, x1) = (points[1], points[points.len() - 2]);
+    assert!((x0 - 711.0).abs() < 0.5 && (x1 - (711.0 + 2.25 * 100.0)).abs() < 1.0, "de {x0} à {x1}");
+}
+#[test]
+fn un_degrade_suit_son_objet() {
+    let suite = |corps: &str| {
+        let s = format!("from manim import *\nclass S(Scene):\n    def construct(self):\n        {corps}\n        self.wait()\n");
+        Film::ouvre(&s, Theme::Sombre).unwrap().pose(0.5, 1422.0).unwrap().flux.clone()
+    };
+    // Des teintes données avant les points attendent les points.
+    let f = suite("self.add(VMobject(stroke_color=[RED, YELLOW, BLUE]).set_points_as_corners([LEFT, UP, RIGHT]))");
+    assert_eq!((f[TETE], f[TETE + 15], f[TETE + 16]), (5.0, 7.0, 1.0));
+    // Un quart de tour emmène le dégradé : sa droite, d'abord de bas en haut, devient couchée.
+    let droite = |f: &[f32]| [f[TETE + 3] - f[TETE + 1], f[TETE + 4] - f[TETE + 2]];
+    let debout = droite(&suite("self.add(Square(color=[RED, BLUE], sheen_direction=UP))"));
+    let couche = droite(&suite("self.add(Square(color=[RED, BLUE], sheen_direction=UP).rotate(PI / 2))"));
+    assert!(debout[0].abs() < 0.01 && debout[1] < -100.0, "{debout:?}");
+    assert!(couche[1].abs() < 0.01 && couche[0] < -100.0, "{couche:?}");
+}

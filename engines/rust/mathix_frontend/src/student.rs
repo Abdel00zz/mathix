@@ -129,6 +129,12 @@ impl App {
                     }
                 None
             }
+            Route::Animation { class_id, chapter_id, path } => {
+                let class_doc = self.get_doc(&self.class_manifest_path(class_id));
+                let ouvert = self.store.is_guest_chapter_allowed(class_id, class_doc.as_ref(), chapter_id)
+                    && class_doc.as_ref().is_none_or(|d| self.store.is_guest_allowed_item(class_id, d, chapter_id, "animations", path));
+                (!ouvert).then(|| self.guest_chapter_limit_msg(class_id, class_doc.as_ref()))
+            }
             Route::Quiz { class_id, chapter_id, path } => {
                 let mp = self.class_manifest_path(class_id);
                 let class_doc = self.get_doc(&mp);
@@ -182,6 +188,7 @@ impl App {
         let (class_id, chapter_id) = match route {
             Route::Revision { class_id, chapter_id, .. }
             | Route::Quiz { class_id, chapter_id, .. }
+            | Route::Animation { class_id, chapter_id, .. }
             | Route::ExerciseList { class_id, chapter_id }
             | Route::ExerciseDetail { class_id, chapter_id, .. } => (class_id.as_str(), chapter_id.as_str()),
             _ => return,

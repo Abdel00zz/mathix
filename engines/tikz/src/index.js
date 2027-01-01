@@ -17,6 +17,7 @@ export { versLatex } from './latex.js';
 export { scenario, chronologie, ALLURES } from './animation.js';
 export { brancherCalcul, calcule, calculPret, chargerCalcul, deploie, sansSceau, scelle, veutCalcul } from './exact.js';
 export { brancherCoeur, chargerCoeur, coeurPret } from './coeur.js';
-export const version = '3.17.0';
+export const version = '3.19.0';
 export { ouvrirSceneMixte } from './mixte/moteur.js';
 export { monterSceneMixte } from './mixte/lecteur.js';
+export { ouvreParole } from './manim/parole.js';

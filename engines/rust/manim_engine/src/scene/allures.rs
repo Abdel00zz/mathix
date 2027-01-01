@@ -30,7 +30,7 @@ impl Allure {
 }
 
 pub fn lineaire(t: f64) -> f64 { t }
-fn sigmoide(x: f64) -> f64 { 1.0 / (1.0 + (-x).exp()) }
+pub fn sigmoide(x: f64) -> f64 { 1.0 / (1.0 + (-x).exp()) }
 pub fn douce(t: f64) -> f64 {
     let e = sigmoide(-5.0);
     ((sigmoide(10.0 * (t - 0.5)) - e) / (1.0 - 2.0 * e)).clamp(0.0, 1.0)

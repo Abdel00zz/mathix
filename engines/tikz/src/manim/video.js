@@ -1,7 +1,8 @@
 // Enregistre une scène en MP4, image par image : chaque image est dessinée, codée, puis rangée dans le fichier.
 // Rien n'est filmé en direct : un ordinateur lent met plus de temps, mais ne perd aucune image.
+import { surfaceDeCarte } from './carte.js';
 const NIVEAUX = ['avc1.64003c', 'avc1.640034', 'avc1.640033', 'avc1.640028']; // H.264 High, du plus grand cadre au plus courant
-const LARGEURS = [3840, 3200, 2560, 1920, 1280];
+const LARGEURS = [3840, 3200, 2560, 1920, 1440, 1280];
 const CODE = new TextEncoder();
 const u32 = (...l) => { const b = new Uint8Array(4 * l.length), v = new DataView(b.buffer); l.forEach((x, i) => v.setUint32(4 * i, x)); return b; };
 const u16 = (...l) => { const b = new Uint8Array(2 * l.length), v = new DataView(b.buffer); l.forEach((x, i) => v.setUint16(2 * i, x)); return b; };
@@ -61,12 +62,16 @@ async function reglage(cadre, largeurs, cadence) {
 
 /**
  * Filme `film` (moteur.js). Options : largeur voulue, cadence, surAvance(part de 0 à 1), arret() vrai pour abandonner.
+ * `carte` : la carte graphique dessine les images, aux traits plus fins ; si elle s'arrête, un canevas ordinaire finit le film.
  * Rend { fichier, largeur, hauteur }, ou `null` si le navigateur ne sait pas coder ainsi.
  */
-export async function filmer(film, { largeur = 3840, cadence = 60, surAvance, arret } = {}) {
+export async function filmer(film, { largeur = 3840, cadence = 60, surAvance, arret, carte = null } = {}) {
   const c = await reglage(film.cadre, LARGEURS.filter((l) => l <= largeur), cadence);
   if (!c) return null;
-  const toile = Object.assign(document.createElement('canvas'), { width: c.width, height: c.height }), ctx = toile.getContext('2d', { alpha: false });
+  const neuve = () => Object.assign(document.createElement('canvas'), { width: c.width, height: c.height });
+  let toile = neuve(), surface = carte && !carte.perdue ? surfaceDeCarte(carte, toile, false) : null, ctx = surface;
+  const ordinaire = () => { surface?.ferme(); surface = null; toile = neuve(); ctx = toile.getContext('2d', { alpha: false }); };
+  if (!ctx) ordinaire();
   const images = [], n = Math.ceil((film.duree + 0.5) * cadence); // une demi-seconde sur la dernière image
   let avcC = null, couleurs = null, faute = null;
   const code = new VideoEncoder({
@@ -84,6 +89,7 @@ export async function filmer(film, { largeur = 3840, cadence = 60, surAvance, ar
       if (faute) throw faute;
       if (arret?.()) return null;
       film.dessine(ctx, Math.min(i / cadence, film.duree));
+      if (surface && carte.perdue) { ordinaire(); film.dessine(ctx, Math.min(i / cadence, film.duree)); }
       const image = new VideoFrame(toile, { timestamp: Math.round((i * 1e6) / cadence), duration: Math.round(1e6 / cadence) });
       code.encode(image, { keyFrame: i % (2 * cadence) === 0 });
       image.close();
@@ -93,7 +99,7 @@ export async function filmer(film, { largeur = 3840, cadence = 60, surAvance, ar
     }
     await code.flush();
     if (faute) throw faute;
-  } finally { if (code.state !== 'closed') code.close(); }
+  } finally { surface?.ferme(); if (code.state !== 'closed') code.close(); }
   surAvance?.(1);
   return { fichier: fichierMp4({ largeur: c.width, hauteur: c.height, cadence, avcC, images, couleurs }), largeur: c.width, hauteur: c.height };
 }

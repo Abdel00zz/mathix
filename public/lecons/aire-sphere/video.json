@@ -1,0 +1,214 @@
+{
+ "titre": "L’aire d’une sphère",
+ "sous": "D’une feuille froissée à quatre disques",
+ "commun": "commun.py",
+ "chapitres": [
+  {
+   "id": "feuille",
+   "titre": "Une feuille sur une balle",
+   "scene": "1-feuille.py",
+   "retenir": [
+    "Une sphère ne se met pas à plat sans pli ni déchirure.",
+    "Un cylindre déroulé est un \\textbf{rectangle}."
+   ],
+   "questions": [
+    {
+     "type": "toucher",
+     "texte": "Touchez les deux objets dont la surface se met à plat sans pli ni déchirure.",
+     "revoir": 5,
+     "options": [
+      { "x": "Une boîte de conserve ouverte", "ok": true },
+      { "x": "Un œuf", "avis": "Il est courbé dans tous les sens, comme la balle." },
+      { "x": "Un cornet de glace en papier", "ok": true },
+      { "x": "Une orange", "avis": "Sa peau, mise à plat, se déchire en quartiers." }
+     ],
+     "bravo": "Oui. Un cylindre et un cône ouverts se déroulent, comme du papier."
+    },
+    {
+     "type": "choix",
+     "texte": "Un cylindre a pour rayon $r$. On le déroule. Quelle est la longueur du rectangle ?",
+     "revoir": 5,
+     "options": [
+      { "x": "$2r$", "avis": "$2r$ est le diamètre. Le bord enroulé fait tout le tour du cercle." },
+      { "x": "$\\pi r^2$", "avis": "$\\pi r^2$ est l’aire du disque. On cherche une longueur." },
+      { "x": "$2\\pi r$", "ok": true },
+      { "x": "$\\pi r$", "avis": "C’est seulement un demi-tour." }
+     ],
+     "bravo": "Oui : c’est le tour complet du cercle, soit $2\\pi r$."
+    }
+   ]
+  },
+  {
+   "id": "bandes",
+   "titre": "Une sphère en bandes",
+   "scene": "2-bandes.py",
+   "retenir": [
+    "La sphère de centre $O$ et de rayon $r$ : tous les points à la distance $r$ de $O$.",
+    "Une bande très fine est presque un \\textbf{ruban}."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Une sphère de rayon $10$ cm est coupée en $8$ bandes de même hauteur. Quelle est la hauteur d’une bande, en centimètres ?",
+     "avant": "$h=$",
+     "attend": "2,5",
+     "revoir": 1,
+     "erreurs": [
+      { "vaut": "1,25", "avis": "La hauteur totale est le diamètre : $20$ cm, et non $10$ cm." },
+      { "vaut": "160", "avis": "Il faut diviser la hauteur totale par $8$." }
+     ],
+     "sinon": "Cherchez d’abord la hauteur totale de la sphère, puis divisez par $8$.",
+     "bravo": "Exact : $20\\div 8=2{,}5$."
+    }
+   ]
+  },
+  {
+   "id": "ruban",
+   "titre": "Une bande devient un ruban",
+   "scene": "3-ruban.py",
+   "retenir": [
+    "Aire d’une bande de hauteur $h$ : \\textbf{$2\\pi r\\times h$}.",
+    "Deux bandes de même hauteur ont la même aire."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "Deux bandes ont la même hauteur : l’une est en haut de la sphère, l’autre au milieu. Que dire de leurs aires ?",
+     "revoir": 6,
+     "options": [
+      { "x": "Celle du milieu est plus grande", "avis": "Elle est plus longue, mais aussi moins large." },
+      { "x": "Celle du haut est plus grande", "avis": "Elle est plus large, mais aussi moins longue." },
+      { "x": "Elles sont égales", "ok": true }
+     ],
+     "bravo": "Oui : chacune vaut $2\\pi r\\times h$. La place de la bande ne compte pas."
+    },
+    {
+     "type": "ecrire",
+     "texte": "Une sphère a pour rayon $5$. Une bande a pour hauteur $2$. Son aire vaut $k\\pi$. Trouvez $k$.",
+     "avant": "$k=$",
+     "attend": "20",
+     "revoir": 6,
+     "erreurs": [
+      { "vaut": "10", "avis": "N’oubliez pas le facteur $2$ : $2\\pi r\\times h$." },
+      { "vaut": "50", "avis": "Le rayon n’est pas au carré : $2\\pi r\\times h$." }
+     ],
+     "sinon": "Remplacez $r$ par $5$ et $h$ par $2$ dans $2\\pi r\\times h$.",
+     "bravo": "Exact : $2\\pi\\times 5\\times 2=20\\pi$."
+    }
+   ]
+  },
+  {
+   "id": "cylindre",
+   "titre": "La sphère et son cylindre",
+   "scene": "4-cylindre.py",
+   "retenir": [
+    "La sphère a la même aire que le cylindre qui l’entoure.",
+    "Aire d’une sphère de rayon $r$ : \\textbf{$4\\pi r^2$}."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Une sphère a pour rayon $3$. Son aire vaut $k\\pi$. Trouvez $k$.",
+     "avant": "$k=$",
+     "attend": "36",
+     "revoir": 4,
+     "erreurs": [
+      { "vaut": "12", "avis": "Le rayon est au carré : $4\\pi\\times 3^2$." },
+      { "vaut": "9", "avis": "C’est l’aire d’un seul disque. Il manque le facteur $4$." },
+      { "vaut": "144", "avis": "Seul le rayon est au carré, pas le $4$." },
+      { "vaut": "24", "avis": "$3^2$ vaut $9$, et non $6$." }
+     ],
+     "sinon": "Calculez $3^2$, puis multipliez par $4$.",
+     "bravo": "Exact : $4\\pi\\times 3^2=4\\pi\\times 9=36\\pi$."
+    },
+    {
+     "type": "ecrire",
+     "texte": "L’aire d’une sphère vaut $100\\pi$ cm$^2$. Quel est son rayon, en centimètres ?",
+     "avant": "$r=$",
+     "attend": "5",
+     "revoir": 4,
+     "erreurs": [
+      { "vaut": "25", "avis": "$25$ est $r^2$. Il reste à trouver $r$." },
+      { "vaut": "10", "avis": "Divisez d’abord par $4$ : $r^2=25$." },
+      { "vaut": "50", "avis": "Divisez par $4$, puis cherchez un nombre positif de carré $25$." }
+     ],
+     "sinon": "Écrivez $4\\pi r^2=100\\pi$, puis simplifiez.",
+     "bravo": "Oui : $4r^2=100$ donne $r^2=25$, donc $r=5$."
+    }
+   ]
+  },
+  {
+   "id": "disques",
+   "titre": "Quatre disques",
+   "scene": "5-disques.py",
+   "retenir": [
+    "Une sphère a l’aire de \\textbf{quatre disques} de même rayon.",
+    "Si le rayon double, l’aire est multipliée par \\textbf{4}."
+   ],
+   "questions": [
+    {
+     "type": "toucher",
+     "texte": "Une sphère a pour rayon $2$. Touchez les trois surfaces qui ont la même aire qu’elle.",
+     "revoir": 3,
+     "options": [
+      { "x": "Quatre disques de rayon $2$", "ok": true },
+      { "x": "Deux disques de rayon $4$", "avis": "Leur aire vaut $2\\times 16\\pi=32\\pi$. Celle de la sphère vaut $16\\pi$." },
+      { "x": "Un disque de rayon $4$", "ok": true },
+      { "x": "Un cylindre ouvert de rayon $2$ et de hauteur $4$", "ok": true },
+      { "x": "Un disque de rayon $8$", "avis": "Son aire vaut $64\\pi$. Celle de la sphère vaut $16\\pi$." }
+     ],
+     "bravo": "Oui : $4\\times 4\\pi$, $\\pi\\times 4^2$ et $2\\pi\\times 2\\times 4$ valent $16\\pi$."
+    },
+    {
+     "type": "choix",
+     "texte": "Le rayon d’une sphère est multiplié par $3$. Par combien son aire est-elle multipliée ?",
+     "revoir": 9,
+     "options": [
+      { "x": "Par $3$", "avis": "Le rayon est au carré dans $4\\pi r^2$." },
+      { "x": "Par $6$", "avis": "$3^2$ vaut $9$, et non $6$." },
+      { "x": "Par $9$", "ok": true },
+      { "x": "Par $27$", "avis": "$27=3^3$ : c’est pour le volume." }
+     ],
+     "bravo": "Oui : $4\\pi\\times(3r)^2=9\\times 4\\pi r^2$."
+    }
+   ]
+  }
+ ],
+ "mots": [
+  ["enveloppons", "لنغلّف"],
+  ["papier", "ورق"],
+  ["plis?", "طية"],
+  ["bord", "حافة"],
+  ["à plat", "مسطّح"],
+  ["se déroule", "ينبسط"],
+  ["déchirure", "تمزق"],
+  ["sphère", "sphere"],
+  ["cylindre", "أسطوانة"],
+  ["triangles rectangles", "مثلثات قائمة الزاوية"],
+  ["rectangle", "مستطيل"],
+  ["aire", "aire"],
+  ["centre", "مركز"],
+  ["rayon", "rayon"],
+  ["distance", "مسافة"],
+  ["bandes?", "شريط"],
+  ["ruban", "شريط رقيق"],
+  ["hauteur", "ارتفاع"],
+  ["largeur", "عرض"],
+  ["longueur", "طول"],
+  ["quart de tour", "ربع دورة"],
+  ["agrandissement", "تكبير"],
+  ["semblables", "متشابهة"],
+  ["disques?", "قرص"],
+  ["tranches?", "شريحة"],
+  ["couvrir", "تغطية"],
+  ["double", "يتضاعف"],
+  ["$\\rho$", "الحرف اليوناني رو"],
+  ["$4\\pi r^2$", "مساحة الفلكة"]
+ ],
+ "retenir": [
+  "Une sphère ne se met pas à plat sans pli ni déchirure.",
+  "Aire d’une bande de hauteur $h$ : $2\\pi r\\times h$.",
+  "La sphère a la même aire que le cylindre qui l’entoure.",
+  "Aire d’une sphère de rayon $r$ : $4\\pi r^2$, soit quatre disques."
+ ]
+}

@@ -1,4 +1,6 @@
-// Le lecteur de scènes Manim livré aux fiches (vendor/mathix-tikz/manim.js) : chargé à la première scène d'une page.
-export { chargerManim } from './moteur.js';
+// Le lecteur de scènes Manim livré aux fiches et aux animations (vendor/mathix-tikz/manim.js) : chargé une fois, à la première scène.
+export { ouvrirCarte, surfaceDeCarte } from './carte.js';
+export { chargerManim, ouvrirManim } from './moteur.js';
 export { monterImage, monterReglages } from './lecteur.js';
-export { ecrisPhrase } from './phrase.js';
+export { decoupe, ecrisPhrase, genre, GENRES, ligne, nue } from './phrase.js';
+export { ouvreParole } from './parole.js';

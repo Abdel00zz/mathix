@@ -15,6 +15,7 @@ const CONTOURS = {
   L: [[[2.9, 0.5], [7.6, 2.1], [10.8, 3.6]], [[10.8, -3.6]], [[7.6, -2.1], [2.9, -0.5], [0, 0]]],
   G: [[[8.8, 3.9]], [[8.8, -3.9]], [[0, 0]]],
 };
+const RETOURNEE = { V: 10.1, S: 10.6, L: 10.8, G: 8.8 }; /* une pointe retournée touche le point par ses ailes */
 const VIRAGE = 0.75; /* au plus 43° de courbe sous une pointe : au-delà, elle rapetisse */
 const COIN = 0.45; /* au-delà de 26°, c'est un angle, pas une courbe */
 // Les ailes dépassent la jonction avec le fût. Les compter pour réduire
@@ -102,8 +103,8 @@ export class Finition {
 
   /** Une pointe en p, tournée vers u. `rail` : la courbe qu'elle épouse. */
   tete(p, u, f, w, c, op, rail = null) {
-    const e = tailleTete(w) * (f.e || 1), o = f.inv ? -1 : 1, z = f.inv ? 10 : 0, droit = (l, h) => [p[0] - u[0] * l - u[1] * h, p[1] - u[1] * l + u[0] * h];
-    const M = (l, h) => (rail ? rail.en : droit)((l * o + z) * e, h * e), a = (l, h) => a2(M(l, h)), q = op < 1 ? op : null, D = Math.min(9, f.d || 1);
+    const e = tailleTete(w) * (f.e || 1), o = f.inv && f.t !== 'O' ? -1 : 1, z = o < 0 ? RETOURNEE[f.t] ?? 10.6 : 0, x = (f.t === 'O' || f.o ? w / 2 : f.t === 'H' ? 4.2 * e + w / 2 : 0) /* le contour a son épaisseur, le crochet son arrondi : rien ne dépasse le point visé */, droit = (l, h) => [p[0] - u[0] * l - u[1] * h, p[1] - u[1] * l + u[0] * h];
+    const M = (l, h) => (rail ? rail.en : droit)((l * o + z) * e + x, h * e), a = (l, h) => a2(M(l, h)), q = op < 1 ? op : null, D = Math.min(9, f.d || 1);
     for (let i = 0; i < D; i++) {
       const g = i * 7.5;
       if (f.t === 'B' || f.t === 'SB') this.ajoute('path', { d: `M${a(0, 4.6)}L${a(0, -4.6)}`, stroke: c, 'stroke-width': f2(w), fill: 'none', opacity: q });
@@ -121,7 +122,7 @@ export class Finition {
         else for (let t = 1; t <= 6; t++) { const x = s.length > 1 ? bez(ici, s[0], s[1], b, t / 6) : [ici[0] + ((b[0] - ici[0]) * t) / 6, ici[1] + ((b[1] - ici[1]) * t) / 6]; d += `L${a(g + x[0], x[1])}`; }
         ici = b;
       }
-      this.ajoute('path', { d: d + 'Z', fill: f.o ? this.pal.couleur('white') : c, stroke: f.o ? c : null, 'stroke-width': f.o ? f2(w) : null, opacity: q });
+      this.ajoute('path', { d: d + 'Z', fill: f.o ? this.pal.couleur('white') : c, stroke: f.o ? c : null, 'stroke-width': f.o ? f2(w) : null, ...(f.o ? { 'stroke-linejoin': 'round' } : {}), opacity: q });
     }
   }
   /** Pose une pointe au bout d'un sous-chemin ; renvoie la longueur de trait qu'elle remplace. */

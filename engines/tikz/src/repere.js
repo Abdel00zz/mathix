@@ -2,7 +2,7 @@
    Première passe : on calcule les courbes et les bornes. Seconde passe : on trace,
    avec une base (x, y) telle que toute coordonnée du corps soit une coordonnée du repère. */
 import { coeurPret } from './coeur.js';
-import { compile, ErreurTikz } from './expression.js';
+import { compile, entier, ErreurTikz } from './expression.js';
 import { echantillonne } from './echantillons.js';
 import { options, coupe, nu, liste, nomCle, suite } from './lecture.js';
 import { ap, comp, inv, metre } from './geometrie.js';
@@ -101,7 +101,7 @@ function collecte(it, L, e, env, ax) {
     if (c.c === 'courbe') ax.L.push(donnees(it, c, e, env, ax));
     else if (c.c === 'pour') it.pour(c, env, w => collecte(it, c.corps, e, w, ax));
     else if (c.c === 'def') it.ecrisVar(env, c.n, it.reduit(c.v, env));
-    else if (c.c === 'calcul') { const v = compile(c.v)(env); it.ecrisVar(env, c.n, c.entier ? Math.trunc(v) : v); }
+    else if (c.c === 'calcul') { const v = compile(c.v)(env); it.ecrisVar(env, c.n, c.entier && typeof v === 'number' ? entier(v) : v); }
     else if (c.c === 'si') collecte(it, it.vrai(c, env) ? c.oui : c.non, e, env, ax);
     else if (c.c === 'scope') collecte(it, c.corps, e, env.enfant(), ax);
     else if (c.c === 'styles') it.definis(c.v, env);
@@ -118,7 +118,7 @@ function donnees(it, c, e, env, ax) {
     if (ax.lg && ax.lg[0] && a > 0) return Array.from({ length: N }, (_, i) => a * (b / a) ** (i / (N - 1))); /* pas réguliers sur l'axe logarithmique */
     return Array.from({ length: N }, (_, i) => a + ((b - a) * i) / (N - 1));
   };
-  if (g.t === 'expr') { const y = compile(g.y), w = env.enfant(), X = abscisses(ax.O.domain && ax.O.domain !== true ? ax.O.domain : ax.polaire ? '0:360' : ax.lg[0] ? '0.1:10' : '-5:5'), v = n.vari || 'x'; it.compte(X.length); const f1 = x => { w.v[v] = x; const z = y(w); return isFinite(z) ? [x, z] : null; }, Y = X.map(f1).filter(Boolean).map(p => p[1]), H = Math.max(...Y) - Math.min(...Y); P = n.en || n.marque || n.ybar || ax.lg[0] || ax.polaire || n['const plot'] || !(H > 0) ? X.map(f1) : echantillonne(X, f1, [(coeurPret() ? 450 : 300) / (X.at(-1) - X[0]), (coeurPret() ? 330 : 220) / H]); } else if (g.t === 'param') { const X = compile(g.x), Y = compile(g.y), w = env.enfant(), T = abscisses('-5:5'), v = n.vari || 'x'; it.compte(T.length); P = T.map(t => { w.v[v] = t; if (v !== 't') w.v.t = t; const a = X(w), b = Y(w); return isFinite(a + b) ? [a, b] : null; }); } else if (g.t === 'points') P = g.l.map(q => { const p = [ax.sym ? ax.sym.indexOf(q[0].trim()) : compile(q[0])(env), ax.sya ? ax.sya.indexOf(q[1].trim()) : /^nan$/i.test(q[1]) ? NaN : compile(q[1])(env)]; if (q.err) p.err = q.err.map(z => compile(z)(env)); return isFinite(p[0] + p[1]) ? p : null; });
+  if (g.t === 'expr') { const y = compile(g.y), w = env.enfant(), X = abscisses(ax.O.domain && ax.O.domain !== true ? ax.O.domain : ax.polaire ? '0:360' : ax.lg[0] ? '0.1:10' : '-5:5'), v = n.vari || 'x'; it.compte(X.length); const f1 = x => { w.v[v] = x; const z = y(w); return isFinite(z) ? [x, z] : null; }, graine = it.pts.get('§alea'), P0 = X.map(f1), tire = it.pts.get('§alea') !== graine, Y = P0.filter(Boolean).map(p => p[1]), H = Math.max(...Y) - Math.min(...Y); P = n.en || n.marque || n.ybar || ax.lg[0] || ax.polaire || n['const plot'] || !(H > 0) || tire ? P0 : echantillonne(X, f1, [(coeurPret() ? 450 : 300) / (X.at(-1) - X[0]), (coeurPret() ? 330 : 220) / H], P0); } else if (g.t === 'param') { const X = compile(g.x), Y = compile(g.y), w = env.enfant(), T = abscisses('-5:5'), v = n.vari || 'x'; it.compte(T.length); P = T.map(t => { w.v[v] = t; if (v !== 't') w.v.t = t; const a = X(w), b = Y(w); return isFinite(a + b) ? [a, b] : null; }); } else if (g.t === 'points') P = g.l.map(q => { const p = [ax.sym ? ax.sym.indexOf(q[0].trim()) : compile(q[0])(env), ax.sya ? ax.sya.indexOf(q[1].trim()) : /^nan$/i.test(q[1]) ? NaN : compile(q[1])(env)]; if (q.err) p.err = q.err.map(z => compile(z)(env)); return isFinite(p[0] + p[1]) ? p : null; });
   for (const [k, i] of [['restrict x to domain', 0], ['restrict y to domain', 1]]) { const d = n[k] ?? ax.O[k]; if (d && d !== true) { const [a, b] = coupe(d, ':').map(z => compile(nu(z))(env)); P = P.map(p => (p && p[i] >= a && p[i] <= b ? p : null)); } }
   const X = 'xbar' in ax.O || 'xbar stacked' in ax.O || n.xbar, pile = 'ybar stacked' in ax.O || 'xbar stacked' in ax.O || (ax.O['stack plots'] && ax.O['stack plots'] !== 'false'), barre = g.t !== 'points' ? false : 'ybar interval' in ax.O || n['ybar interval'] ? 'i' : X ? 'x' : 'ybar' in ax.O || 'ybar stacked' in ax.O || n.ybar ? 'y' : false;
   let bas = null; if (pile) { const i = X || ax.O['stack plots'] === 'x' ? 0 : 1; bas = P.map(p => (p ? ax.pile.get(p[1 - i]) || 0 : 0)); P = P.map((p, j) => { if (!p) return p; const q = [...p]; q[i] += bas[j]; ax.pile.set(p[1 - i], q[i]); q.val = p[i]; return q; }); }

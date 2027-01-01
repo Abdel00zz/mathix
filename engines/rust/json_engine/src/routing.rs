@@ -75,7 +75,7 @@ pub fn resolve_parent_route(raw: &str) -> Option<String> {
                 }
                 return Some(format!("/eleve/{class_id}"));
             }
-            ["eleve", class_id, "quiz", _chap_id, ..] => {
+            ["eleve", class_id, "quiz" | "animation", _chap_id, ..] => {
                 return Some(format!("/eleve/{class_id}"));
             }
             ["eleve", class_id, "concours", _school] => {
@@ -208,6 +208,9 @@ pub fn build_student_href_for_path(data_path: &str, prefix: &str) -> String {
                 }
                 if kind == "quiz" {
                     return format!("{prefix}#/eleve/{cls}/quiz/{sub}/{encoded}");
+                }
+                if kind == "animations" {
+                    return format!("{prefix}#/eleve/{cls}/animation/{sub}/{encoded}");
                 }
                 if kind == "exercises" {
                     return format!("{prefix}#/eleve/{cls}/exercices/{sub}?ex={encoded}");

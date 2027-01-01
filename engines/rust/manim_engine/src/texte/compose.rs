@@ -1,9 +1,13 @@
 //! Compose une formule TeX en glyphes placés, sans navigateur. Les règles et les constantes sont celles
 //! de KaTeX (annexe G du TeXbook) ; tests/manim_engine.test.mjs compare les boîtes obtenues aux siennes.
-use super::glyphes::{self, AMS, GRANDE, GRASSE, ITALIQUE, MAIN, PENCHEE, RONDE, SANS, SANS_GRASSE};
+use super::glyphes::{self, AMS, GOTHIQUE, GRANDE, GRASSE, ITALIQUE, MACHINE, MAIN, PENCHEE, RONDE, SANS, SANS_GRASSE, SANS_PENCHEE};
 use super::symboles::SYMBOLES;
+use crate::scene::geometrie::P3;
 use std::cell::Cell;
 use std::rc::Rc;
+
+mod plus;
+pub use plus::{Habit, ligne};
 
 /// Séparateur de morceaux de `MathTex("a", "+", "b")` : il compte, sans rien dessiner ni espacer.
 pub const COUPE: char = '\u{E000}';
@@ -18,6 +22,8 @@ pub enum Forme {
     Fleche(f64, i8),
     /// Accolade couchée : largeur, vers le bas ou non.
     Accolade(f64, bool),
+    /// Contour fermé, plein : arc, crochet, trait de biffure.
+    Trace(Rc<Vec<P3>>),
 }
 #[derive(Clone, Debug)]
 pub struct Piece { pub forme: Forme, pub x: f64, pub y: f64, pub k: f64, pub partie: usize, pub couleur: Option<Rc<str>> }
@@ -74,14 +80,16 @@ const CHUTE_SUP: [f64; 3] = [0.386, 0.353, 0.494];
 const CHUTE_SUB: [f64; 3] = [0.05, 0.071, 0.1];
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Police { Math, Droit, Gras, Double, Ronde, Sans, Penchee }
+enum Police { Math, Droit, Gras, Double, Ronde, Sans, Penchee, Machine, Gothique }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Fin { Tout, Droite, Case(bool) }
 
 pub type Res<T> = Result<T, String>;
 
-struct Lecteur<'a> { s: &'a str, i: usize, police: Police, partie: &'a Cell<usize>, couleur: Option<Rc<str>>, niveau: u8 }
+struct Lecteur<'a> { s: &'a str, i: usize, police: Police, partie: &'a Cell<usize>, couleur: Option<Rc<str>>, niveau: u8,
+    /// Taille en cours dans un texte : « \Large », « \small »…
+    taille: f64 }
 
 /// Une formule, en grand format comme `MathTex`.
 pub fn formule(tex: &str) -> Res<Boite> { compose(tex, false) }
@@ -91,7 +99,7 @@ pub fn texte(tex: &str) -> Res<Boite> { compose(tex, true) }
 fn compose(tex: &str, texte: bool) -> Res<Boite> {
     if tex.len() > 8000 { return Err("formule au-delà de 8 000 caractères".into()); }
     let partie = Cell::new(0);
-    let mut l = Lecteur { s: tex, i: 0, police: if texte { Police::Droit } else { Police::Math }, partie: &partie, couleur: None, niveau: 0 };
+    let mut l = Lecteur { s: tex, i: 0, police: if texte { Police::Droit } else { Police::Math }, partie: &partie, couleur: None, niveau: 0, taille: 1.0 };
     let b = if texte { l.prose(tex, Police::Droit, 1.0)? } else if tex.contains("\\\\") || tex.contains('&') {
         // MathTex compose dans align* : les retours à la ligne et les & y sont permis.
         l.tableau("aligned", Style::D)?.0
@@ -102,7 +110,7 @@ fn compose(tex: &str, texte: bool) -> Res<Boite> {
 
 /// Texte ordinaire (`Text`), sans formule : une police sans empattement, comme par défaut dans Manim.
 pub fn prose_simple(s: &str, grasse: bool, italique: bool) -> Res<Boite> {
-    let f = if italique { ITALIQUE } else if grasse { SANS_GRASSE } else { SANS };
+    let f = if grasse { SANS_GRASSE } else if italique { SANS_PENCHEE } else { SANS };
     let mut b = Boite::default();
     for c in s.chars() { b.suit(lettre_texte(c, f)?); }
     Ok(b)
@@ -119,7 +127,7 @@ fn signe(f: u8, c: u32, k: f64) -> Option<Boite> {
 /// Lettre d'un texte, accents compris : l'accent se pose sur la lettre, comme en TeX.
 fn lettre_texte(c: char, f: u8) -> Res<Boite> {
     let espace = |w: f64| Ok(Boite { w, ..Boite::default() });
-    let c = match c { ' ' | '\u{a0}' => return espace(0.25 + if f == SANS || f == SANS_GRASSE { 0.08 } else { 0.0 }), '\u{202f}' => return espace(0.167), COUPE => return espace(0.0), '\'' => '’', c => c };
+    let c = match c { ' ' | '\u{a0}' => return espace(0.25 + if matches!(f, SANS | SANS_GRASSE | SANS_PENCHEE) { 0.08 } else { 0.0 }), '\u{202f}' => return espace(0.167), COUPE => return espace(0.0), '\'' => '’', c => c };
     let lui = |f: u8, c: char| signe(f, c as u32, 1.0).map(|mut b| { b.w -= b.italique; b });
     if c == '°' {
         // Le « ° » de ces polices est un accent, petit et large : on prend le rond de `^\circ`.
@@ -151,7 +159,7 @@ fn lettre_texte(c: char, f: u8) -> Res<Boite> {
         b.pose(a, x, 0.0);
         return Ok(b);
     }
-    let autre = match c { '«' => '≪', '»' => '≫', '−' => '−', '…' => '…', '-' | '‐' | '‑' => '-', '×' => '×', c => c };
+    let autre = match c { '«' => '≪', '»' => '≫', '−' => '−', '…' => '…', '-' | '‐' | '‑' => '-', '×' => '×', '·' | '‧' => '⋅', c => c };
     if matches!(c, '«' | '»') { return signe(MAIN, autre as u32, 0.62).ok_or_else(String::new); }
     if c == '€' {
         // Un C barré de deux traits : la police de KaTeX n'a pas ce signe.
@@ -160,6 +168,7 @@ fn lettre_texte(c: char, f: u8) -> Res<Boite> {
         return Ok(b);
     }
     for g in [MAIN, AMS, PENCHEE] { if let Some(b) = lui(g, autre) { return Ok(b); } }
+    if let Some(b) = plus::dans_un_texte(c, f) { return Ok(b); }
     Err(format!("le signe « {c} » n'existe pas dans les polices du moteur"))
 }
 
@@ -222,7 +231,7 @@ impl<'a> Lecteur<'a> {
     }
     fn sous(&self, s: &'a str, police: Police) -> Res<Lecteur<'a>> {
         if self.niveau > 40 { return Err("formule trop imbriquée".into()); }
-        Ok(Lecteur { s, i: 0, police, partie: self.partie, couleur: self.couleur.clone(), niveau: self.niveau + 1 })
+        Ok(Lecteur { s, i: 0, police, partie: self.partie, couleur: self.couleur.clone(), niveau: self.niveau + 1, taille: self.taille })
     }
     fn groupe(&mut self, st: Style) -> Res<Boite> { let g = self.brut()?; self.sous(g, self.police)?.liste(st, Fin::Tout) }
     fn marque(&self, mut b: Boite) -> Boite {
@@ -231,12 +240,12 @@ impl<'a> Lecteur<'a> {
     }
 
     fn liste(&mut self, st0: Style, fin: Fin) -> Res<Boite> {
-        if fin == Fin::Tout && self.i == 0 && let Some(k) = barre(self.s) {
+        if fin == Fin::Tout && self.i == 0 && let Some((k, nom)) = barre(self.s) {
             let n = self.sous(&self.s[..k], self.police)?.liste(st0.num(), fin)?;
             let trait_ = self.partie.get();
-            let d = self.sous(&self.s[k + 5..], self.police)?.liste(st0.den(), fin)?;
+            let d = self.sous(&self.s[k + nom.len()..], self.police)?.liste(st0.den(), fin)?;
             self.i = self.s.len();
-            return Ok(self.fraction(n, d, st0, false, trait_));
+            return Ok(self.fraction(n, d, st0, nom == "\\choose", trait_));
         }
         // Après le « & » d'un alignement, la relation garde son espace, comme si un terme la précédait.
         let (mut st, mut out, mut prec) = (st0, Boite::default(), (fin == Fin::Case(true)).then_some(Ord));
@@ -245,7 +254,8 @@ impl<'a> Lecteur<'a> {
             self.blancs();
             let r = self.reste();
             let Some(c) = self.voir() else { break };
-            if matches!(fin, Fin::Case(_)) && (c == '&' || r.starts_with("\\\\") || r.starts_with("\\end") || r.starts_with("\\cr") || r.starts_with("\\hline")) { break; }
+            if matches!(fin, Fin::Case(_)) && (c == '&' || r.starts_with("\\\\") || r.starts_with("\\end") || (r.starts_with("\\cr") && !r[3..].starts_with(|c: char| c.is_ascii_alphabetic())) || r.starts_with("\\hline") || r.starts_with("\\cline")) { break; }
+            if fin == Fin::Droite && r.starts_with("\\middle") { break; }
             if fin == Fin::Droite && r.starts_with("\\right") && !r[6..].starts_with(|c: char| c.is_ascii_alphabetic()) { break; }
             let k = st.k();
             if c == '\\' {
@@ -260,9 +270,12 @@ impl<'a> Lecteur<'a> {
                     ";" | "thickspace" => { out.w += 5.0 / 18.0 * k; true }
                     "!" => { out.w -= k / 6.0; true }
                     " " | "space" => { out.w += 0.25 * k; true }
-                    "quad" => { out.w += k; true }
+                    "quad" | "hfill" => { out.w += k; true }
+                    "enspace" => { out.w += 0.5 * k; true }
+                    "vspace" | "label" => { self.brut()?; true }
+                    "large" | "Large" | "LARGE" | "huge" | "Huge" | "small" | "footnotesize" | "scriptsize" | "tiny" | "normalsize" | "hline" | "allowbreak" | "nobreak" | "scriptscriptstyle" => true,
                     "qquad" => { out.w += 2.0 * k; true }
-                    "hspace" | "kern" | "mkern" => { let g = self.brut()?; out.w += dimension(g) * k; true }
+                    "hspace" | "kern" | "mkern" | "mspace" | "mskip" | "hskip" => { let g = self.brut()?; out.w += dimension(g) * k; true }
                     "color" => { let g = self.brut()?; self.couleur = Some(g.into()); true }
                     _ => false,
                 };
@@ -308,6 +321,11 @@ impl<'a> Lecteur<'a> {
                     while self.voir() == Some('\'') { self.i += 1; p.suit(self.marque(signe(MAIN, 0x2032, st.sup().k()).unwrap_or_default())); }
                     if self.voir() == Some('^') { self.i += 1; p.suit(self.groupe(st.sup())?); }
                     sup = Some(p);
+                }
+                Some(c) if let Some((haut, s)) = plus::exposant(c) => {
+                    self.i += c.len_utf8();
+                    let x = self.sous(s, Police::Droit)?.liste(if haut { st.sup() } else { st.sub() }, Fin::Tout)?;
+                    if haut { sup.get_or_insert_default().suit(x); } else { sub.get_or_insert_default().suit(x); }
                 }
                 _ => break,
             }
@@ -355,7 +373,7 @@ impl<'a> Lecteur<'a> {
         let u = match c { '-' if self.police != Police::Droit => 0x2212, '*' => 0x2217, '|' => 0x2223, '·' => 0x22c5, c => c as u32 };
         let mut polices: Vec<u8> = match self.police {
             Police::Math if c.is_ascii_alphabetic() || ('α'..='ω').contains(&c) || matches!(c, 'ϵ' | 'ϕ' | 'ϑ' | 'ϱ' | 'ϖ' | 'ς') => vec![PENCHEE],
-            Police::Gras => vec![GRASSE], Police::Double => vec![AMS], Police::Ronde => vec![RONDE], Police::Sans => vec![SANS], Police::Penchee => vec![ITALIQUE],
+            Police::Gras => vec![GRASSE], Police::Double => vec![AMS], Police::Ronde => vec![RONDE], Police::Sans => vec![SANS], Police::Penchee => vec![ITALIQUE], Police::Machine => vec![MACHINE], Police::Gothique => vec![GOTHIQUE],
             _ => vec![MAIN],
         };
         polices.extend([MAIN, AMS, PENCHEE]);
@@ -367,7 +385,7 @@ impl<'a> Lecteur<'a> {
     fn prose(&mut self, s: &'a str, police: Police, k: f64) -> Res<Boite> {
         let mut l = self.sous(s, police)?;
         let (mut lignes, mut b) = (Vec::new(), Boite::default());
-        let f = |p: Police| match p { Police::Gras => GRASSE, Police::Penchee => ITALIQUE, Police::Sans => SANS, _ => MAIN };
+        let f = |p: Police| match p { Police::Gras => GRASSE, Police::Penchee => ITALIQUE, Police::Sans => SANS, Police::Machine => MACHINE, Police::Gothique => GOTHIQUE, _ => MAIN };
         while let Some(c) = l.voir() {
             match c {
                 COUPE => { l.i += c.len_utf8(); l.partie.set(l.partie.get() + 1); }
@@ -397,7 +415,20 @@ impl<'a> Lecteur<'a> {
                         }
                         "textcolor" => { let c = l.brut()?; let g = l.brut()?; let avant = l.couleur.replace(c.into()); let x = l.prose(g, l.police, 1.0); l.couleur = avant; b.suit(x?); }
                         "%" | "$" | "&" | "#" | "_" | "{" | "}" => { let x = lettre_texte(nom.chars().next().unwrap_or(' '), f(l.police))?; b.suit(l.marque(x)); }
-                        "centering" | "raggedright" | "noindent" => {}
+                        "centering" | "raggedright" | "noindent" | "par" | "bigskip" | "medskip" | "smallskip" | "null" => {}
+                        "hspace" | "vspace" => { if l.reste().starts_with('*') { l.i += 1; } let d = dimension(l.brut()?); if nom == "hspace" { b.w += d; } }
+                        "hfill" => b.w += 1.0,
+                        "'" | "`" | "^" | "\"" | "c" => { let g = l.brut()?; let x = plus::accent(nom, g, f(l.police))?; b.suit(l.marque(x)); }
+                        "bf" | "bfseries" => l.police = Police::Gras, "it" | "itshape" | "em" => l.police = Police::Penchee, "sf" | "sffamily" => l.police = Police::Sans, "tt" | "ttfamily" => l.police = Police::Machine, "rm" | "rmfamily" | "normalfont" => l.police = Police::Droit,
+                        // Une taille change toute la suite du groupe.
+                        "tiny" | "scriptsize" | "footnotesize" | "small" | "normalsize" | "large" | "Large" | "LARGE" | "huge" | "Huge" => {
+                            let t = match nom { "tiny" => 0.5, "scriptsize" => 0.7, "footnotesize" => 0.8, "small" => 0.9, "large" => 1.2, "Large" => 1.44, "LARGE" => 1.728, "huge" => 2.074, "Huge" => 2.488, _ => 1.0 };
+                            let r = l.reste().trim_start();
+                            l.i = l.s.len();
+                            let avant = std::mem::replace(&mut l.taille, t);
+                            let x = l.prose(r, l.police, t / avant)?;
+                            b.suit(x);
+                        }
                         _ => { l.i -= nom.len() + 1; let (_, x, _) = Lecteur { police: Police::Math, ..l.sous(l.s, Police::Math)? }.depuis(l.i, |m| m.atome(Style::T), &mut l.i)?; b.suit(x); }
                     }
                 }
@@ -427,6 +458,7 @@ impl<'a> Lecteur<'a> {
         if c == '$' { self.i += 1; return Ok((Ord, Boite::default(), false)); }
         if c != '\\' {
             self.i += c.len_utf8();
+            if let Some(tex) = plus::clavier(c) { return self.touche(tex, st); }
             // Un nombre se lit d'un trait ; la virgule décimale s'écrit {,}.
             return self.lettre(c, st).map(|(cl, b)| (cl, b, false));
         }
@@ -463,7 +495,21 @@ impl<'a> Lecteur<'a> {
             "left" => {
                 let g = self.brut()?;
                 let ouvre = self.partie.get();
-                let x = self.liste(st, Fin::Droite)?;
+                let mut x = self.liste(st, Fin::Droite)?;
+                // « \\middle| » prend la hauteur de tout ce que les délimiteurs entourent.
+                let mut suites = Vec::new();
+                while self.reste().starts_with("\\middle") { self.i += 7; let m = self.brut()?; let partie = self.partie.get(); suites.push((m, partie, self.liste(st, Fin::Droite)?)); }
+                if !suites.is_empty() {
+                    let (h, d) = suites.iter().fold((x.h, x.d), |(h, d), s| (h.max(s.2.h), d.max(s.2.d)));
+                    for (m, partie, b) in suites {
+                        let mut t = self.marque(delimiteur(m, (2.0 * (h - AXE * k).max(d + AXE * k)).max(0.0), k)?);
+                        for q in &mut t.pieces { q.partie = partie; }
+                        x.w += 0.1 * k;
+                        x.suit(t);
+                        x.w += 0.1 * k;
+                        x.suit(b);
+                    }
+                }
                 if !self.reste().starts_with("\\right") { return Err("« \\left » sans « \\right »".into()); }
                 self.i += 6;
                 let d = self.brut()?;
@@ -552,7 +598,6 @@ impl<'a> Lecteur<'a> {
                 let b = self.groupe(st)?;
                 Ok((Rel, if nom == "underset" { bornes(b, None, Some(x), k) } else { bornes(b, Some(x), None, k) }, false))
             }
-            "cancel" => { let b = self.groupe(st)?; simple(b) }
             "not" => { let (cl, mut b, l) = self.atome(st)?; if let Some(s) = signe(MAIN, 0x338, k).or_else(|| signe(MAIN, '/' as u32, k)) { let x = (b.w - s.w) / 2.0; let w = b.w; b.pose(self.marque(s), x, 0.0); b.w = w; } Ok((cl, b, l)) }
             "ne" | "neq" => { let mut b = signe(MAIN, 0x3d, k).unwrap_or_default(); let s = signe(MAIN, '/' as u32, k).unwrap_or_default(); let (w, x) = (b.w, (b.w - s.w) / 2.0); b.pose(s, x, 0.0); b.w = w; (b.h, b.d) = (0.716 * k, 0.215 * k); Ok((Rel, self.marque(b), false)) }
             "notin" => { let mut b = signe(MAIN, 0x2208, k).unwrap_or_default(); let s = signe(MAIN, '/' as u32, k).unwrap_or_default(); let (w, x) = (b.w, (b.w - s.w) / 2.0); b.pose(s, x, 0.0); b.w = w; Ok((Rel, self.marque(b), false)) }
@@ -601,6 +646,7 @@ impl<'a> Lecteur<'a> {
                 Ok((Op, self.marque(r), !int))
             }
             _ => {
+                if let Some(r) = self.autre(nom, st)? { return Ok(r); }
                 let i = SYMBOLES.binary_search_by(|s| s.0.cmp(nom)).map_err(|_| format!("commande « \\{nom} » inconnue"))?;
                 let (_, f, cl, penchee, u) = SYMBOLES[i];
                 let f = if penchee == 1 && self.police == Police::Math { PENCHEE } else if self.police == Police::Gras && f == MAIN { GRASSE } else { f };
@@ -695,7 +741,8 @@ impl<'a> Lecteur<'a> {
         let (g, d) = match e {
             "pmatrix" => ("(", ")"), "bmatrix" => ("[", "]"), "Bmatrix" => ("\\{", "\\}"), "vmatrix" => ("|", "|"), "Vmatrix" => ("\\|", "\\|"),
             "cases" | "dcases" => ("\\{", "."), "rcases" => (".", "\\}"),
-            "matrix" | "array" | "aligned" | "align" | "split" | "gathered" | "gather" | "smallmatrix" | "alignedat" => ("", ""),
+            "matrix" | "array" | "aligned" | "align" | "split" | "gathered" | "gather" | "smallmatrix" | "alignedat" | "alignat" | "multline" | "eqnarray" | "equation" | "displaymath" | "math" | "subarray" | "tabular" | "flalign" => ("", ""),
+            "center" | "flushleft" => ("", ""),
             _ => return Err(format!("environnement « {e} » non pris en charge")),
         };
         let partie = self.partie.get();
@@ -706,23 +753,42 @@ impl<'a> Lecteur<'a> {
 
     /// Lit les cases d'un tableau jusqu'à `\end{…}` ou la fin, puis les range.
     fn tableau(&mut self, e: &str, st: Style) -> Res<(Boite, usize)> {
-        let colonnes: Vec<char> = if e == "array" { self.brut()?.chars().filter(|c| "lcr|".contains(*c)).collect() } else { Vec::new() };
-        let aligne = matches!(e, "aligned" | "align" | "split" | "alignedat");
-        let sc = if aligne || matches!(e, "gathered" | "gather" | "dcases") { Style::D } else if st.petit() { st } else { Style::T };
+        let texte = e == "tabular";
+        let menu = matches!(e, "subarray" | "smallmatrix");
+        if e == "alignat" || e == "alignedat" { self.brut()?; }
+        let colonnes: Vec<char> = if matches!(e, "array" | "tabular" | "subarray") && (e != "subarray" || self.voir() == Some('{')) { modele(self.brut()?) } else if e == "eqnarray" { vec!['r', 'c', 'l'] } else { Vec::new() };
+        let aligne = matches!(e, "aligned" | "align" | "split" | "alignedat" | "alignat" | "flalign");
+        let sc = if menu { Style(st.0.max(4)) } else if aligne || matches!(e, "gathered" | "gather" | "dcases" | "multline" | "eqnarray" | "equation" | "displaymath") { Style::D } else if st.petit() { st } else { Style::T };
         let k = st.k();
-        let (etire, jot) = (if e.ends_with("cases") { 1.2 } else { 1.0 }, if aligne || e.starts_with("gather") { 0.3 } else { 0.0 });
+        let (etire, jot) = (if e.ends_with("cases") { 1.2 } else if menu { 0.5 } else { 1.0 }, if aligne || e.starts_with("gather") || matches!(e, "multline" | "eqnarray") { 0.3 } else { 0.0 });
+        let etire = if menu && !st.petit() { etire } else if menu { etire / 0.7 } else { etire };
+        // Traits qui ne couvrent que quelques colonnes, et cases qui en couvrent plusieurs.
+        let (mut courts, mut larges): (Vec<(usize, usize, usize)>, Vec<(usize, usize, usize, char)>) = (Vec::new(), Vec::new());
         let (mut lignes, mut ligne, mut traits): (Vec<Vec<Boite>>, Vec<Boite>, Vec<usize>) = (Vec::new(), Vec::new(), Vec::new());
         let mut plus: Vec<f64> = Vec::new();
         loop {
             self.blancs();
             if self.reste().starts_with("\\hline") { self.i += 6; traits.push(lignes.len()); continue; }
-            let police = self.police;
-            let c = self.liste(sc, Fin::Case(aligne && ligne.len() % 2 == 1))?;
-            self.police = police;
-            ligne.push(c);
+            if self.reste().starts_with("\\cline") { self.i += 6; let (a, b) = self.brut()?.split_once('-').and_then(|(a, b)| Some((a.trim().parse::<usize>().ok()?, b.trim().parse::<usize>().ok()?))).unwrap_or((1, 1)); courts.push((lignes.len(), a.max(1) - 1, b.max(1))); continue; }
+            let (police, couleur) = (self.police, self.couleur.clone());
+            if self.reste().starts_with("\\multicolumn") {
+                self.i += 12;
+                let n = self.brut()?.trim().parse::<usize>().unwrap_or(1).clamp(1, 40);
+                let m = modele(self.brut()?).into_iter().find(|c| *c != '|').unwrap_or('c');
+                let g = self.brut()?;
+                let b = if texte { self.prose(g, Police::Droit, 1.0)? } else { self.sous(g, police)?.liste(sc, Fin::Tout)? };
+                larges.push((lignes.len(), ligne.len(), n, m));
+                ligne.push(b);
+                for _ in 1..n { ligne.push(Boite::default()); }
+                self.blancs();
+            } else {
+                let c = if texte { self.cellule()? } else { self.liste(sc, Fin::Case(aligne && ligne.len() % 2 == 1))? };
+                ligne.push(c);
+            }
+            (self.police, self.couleur) = (police, couleur);
             let r = self.reste();
             if r.starts_with('&') { self.i += 1; continue; }
-            if r.starts_with("\\hline") { ligne.pop(); continue; }
+            if r.starts_with("\\hline") || r.starts_with("\\cline") { ligne.pop(); continue; }
             if let Some(n) = [("\\\\", 2), ("\\cr", 3)].iter().find(|x| r.starts_with(x.0)).map(|x| x.1) {
                 self.i += n;
                 plus.push(self.option().map_or(0.0, dimension));
@@ -735,17 +801,22 @@ impl<'a> Lecteur<'a> {
         if ligne.iter().any(|c| c.w > 0.0) { lignes.push(ligne); }
         let nc = lignes.iter().map(Vec::len).max().unwrap_or(0);
         if nc > 40 || lignes.len() > 60 { return Err("tableau trop grand".into()); }
-        let larg: Vec<f64> = (0..nc).map(|j| lignes.iter().filter_map(|l| l.get(j)).fold(0.0, |m: f64, c| m.max(c.w))).collect();
-        let col = 0.5 * k;
+        let commune = |i: usize, j: usize| larges.iter().find(|x| x.0 == i && x.1 == j).copied();
+        let mut larg: Vec<f64> = (0..nc).map(|j| lignes.iter().enumerate().filter(|(i, _)| commune(*i, j).is_none()).filter_map(|(_, l)| l.get(j)).fold(0.0, |m: f64, c| m.max(c.w))).collect();
+        let col = if e == "smallmatrix" { 0.14 } else { 0.5 } * k;
+        // Une case commune plus large que ses colonnes les écarte.
+        for (i, j, n, _) in &larges { let w = lignes[*i][*j].w - 2.0 * col * (*n as f64 - 1.0); let ici: f64 = larg[*j..(j + n).min(nc)].iter().sum(); if w > ici { for x in &mut larg[*j..(j + n).min(nc)] { *x += (w - ici) / *n as f64; } } }
         // Bord gauche de chaque colonne.
-        let mut x = if e == "array" { col } else { 0.0 };
+        let cote = matches!(e, "array" | "tabular");
+        let mut x = if cote { col } else { 0.0 };
         let mut gauche = Vec::new();
         for (j, w) in larg.iter().enumerate() {
             if j > 0 { x += if aligne { if j % 2 == 0 { 1.0 } else { 0.0 } } else if e.ends_with("cases") { 1.0 } else { 2.0 * col }; }
             gauche.push(x);
             x += w;
         }
-        let largeur = x + if e == "array" { col } else { 0.0 };
+        if e == "multline" && lignes.len() > 1 { let w = larg[0] + 2.0 * k; larg[0] = w; x = w; }
+        let largeur = x + if cote { col } else { 0.0 };
         let pas = 1.2 * etire * k;
         let mut y = 0.0;
         let mut b = Boite::default();
@@ -758,30 +829,61 @@ impl<'a> Lecteur<'a> {
         }
         let haut = y / 2.0 + AXE * k;
         let modele: Vec<char> = colonnes.iter().copied().filter(|c| *c != '|').collect();
-        for (l, (base, _)) in lignes.into_iter().zip(&bases) {
+        let derniere = lignes.len().max(1) - 1;
+        for (i, (l, (base, _))) in lignes.into_iter().zip(&bases).enumerate() {
             for (j, c) in l.into_iter().enumerate() {
+                if let Some((_, _, n, m)) = commune(i, j) { let z = (j + n - 1).min(nc - 1); let reste = gauche[z] + larg[z] - gauche[j] - c.w; b.pose(c, gauche[j] + reste * match m { 'l' => 0.0, 'r' => 1.0, _ => 0.5 }, haut - base); continue; }
                 let reste = larg[j] - c.w;
+                if e == "multline" { b.pose(c, reste * if i == 0 { 0.0 } else if i == derniere { 1.0 } else { 0.5 }, haut - base); continue; }
                 let part = if aligne { if j % 2 == 0 { 1.0 } else { 0.0 } } else if e.ends_with("cases") { 0.0 } else { match modele.get(j) { Some('l') => 0.0, Some('r') => 1.0, _ => 0.5 } };
                 b.pose(c, gauche[j] + reste * part, haut - base);
             }
         }
         for t in traits { let p = self.dessin(Forme::Regle(largeur, 0.04), 0.0, haut - bases.get(t).map_or(y, |b| b.1) - 0.02); b.pieces.push(p); }
+        for (t, j, z) in courts { let z = z.min(nc).max(j + 1); if j >= nc { continue; } let (x0, x1) = ((gauche[j] - col).max(0.0), (gauche[z - 1] + larg[z - 1] + col).min(largeur)); let p = self.dessin(Forme::Regle(x1 - x0, 0.04), x0, haut - bases.get(t).map_or(y, |b| b.1) - 0.02); b.pieces.push(p); }
         let mut j = 0;
         for c in colonnes {
-            if c == '|' { let xx = if j == 0 { 0.0 } else if j >= nc { largeur - 0.04 } else { gauche[j] - col - 0.02 }; let p = self.dessin(Forme::Regle(0.04, y), xx, haut - y); b.pieces.push(p); } else { j += 1; }
+            if c != '|' { j += 1; continue; }
+            let xx = if j == 0 { 0.0 } else if j >= nc { largeur - 0.04 } else { gauche[j] - col - 0.02 };
+            // Le trait s'interrompt là où une case couvre plusieurs colonnes.
+            let mut d = 0;
+            for i in 0..=bases.len() {
+                if i < bases.len() && !larges.iter().any(|(l, a, n, _)| *l == i && *a < j && j < a + n) { continue; }
+                if i > d { let (h, bas) = (bases[d].1, bases.get(i).map_or(y, |b| b.1)); let p = self.dessin(Forme::Regle(0.04, bas - h), xx, haut - bas); b.pieces.push(p); }
+                d = i + 1;
+            }
         }
         (b.w, b.h, b.d) = (largeur, haut, y - haut);
         Ok((b, nc))
     }
 }
 
-/// Position d'un `\\over` hors de toute accolade.
-fn barre(s: &str) -> Option<usize> {
+/// Position d'un `\\over` ou d'un `\\choose` hors de toute accolade.
+fn barre(s: &str) -> Option<(usize, &'static str)> {
     let mut p = 0;
     for (i, c) in s.char_indices() {
-        match c { '{' => p += 1, '}' => p -= 1, '\\' if p == 0 && s[i..].starts_with("\\over") && !s[i + 5..].starts_with(|c: char| c.is_ascii_alphabetic()) => return Some(i), _ => {} }
+        match c {
+            '{' => p += 1, '}' => p -= 1,
+            '\\' if p == 0 => if let Some(n) = ["\\over", "\\choose"].into_iter().find(|n| s[i..].starts_with(n) && !s[i + n.len()..].starts_with(|c: char| c.is_ascii_alphabetic())) { return Some((i, n)); },
+            _ => {}
+        }
     }
     None
+}
+/// Colonnes d'un tableau : « @{…} » et « p{…} » ne gardent que leur place, « *{3}{c} » se répète.
+fn modele(s: &str) -> Vec<char> {
+    let (c, mut r, mut i) = (s.chars().collect::<Vec<_>>(), Vec::new(), 0);
+    let saute = |i: &mut usize| -> String { while c.get(*i) == Some(&' ') { *i += 1; } let d = *i; let mut p = 0; while *i < c.len() { if c[*i] == '{' { p += 1; } if c[*i] == '}' { p -= 1; } *i += 1; if p == 0 { break; } } c[d..*i].iter().filter(|x| !matches!(x, '{' | '}')).collect() };
+    while i < c.len() {
+        match c[i] {
+            'l' | 'c' | 'r' | '|' => { r.push(c[i]); i += 1; }
+            '@' | '!' | '>' | '<' => { i += 1; saute(&mut i); }
+            'p' | 'm' | 'b' => { i += 1; saute(&mut i); r.push('l'); }
+            '*' => { i += 1; let n: usize = saute(&mut i).trim().parse().unwrap_or(1); let m = saute(&mut i); for _ in 0..n.min(40) { r.extend(m.chars().filter(|x| "lcr|".contains(*x))); } }
+            _ => i += 1,
+        }
+    }
+    r
 }
 
 fn mise(mut b: Boite, k: f64) -> Boite {
@@ -799,6 +901,9 @@ fn souligne(mut b: Boite, e: f64) -> Boite {
 
 /// Flèche longue : le signe court, étiré par un trait.
 fn longue(c: u32, k: f64) -> Boite {
+    // La police a ces flèches d'un seul tenant : aucun raccord.
+    let entiere = match c { 0x2190 => 0x27f5, 0x2192 => 0x27f6, 0x2194 => 0x27f7, 0x21d0 => 0x27f8, 0x21d2 => 0x27f9, 0x21d4 => 0x27fa, 0x21a6 => 0x27fc, _ => 0 };
+    if let Some(b) = signe(MAIN, entiere, k) { return b; }
     let u = signe(MAIN, c, k).unwrap_or_default();
     let mut b = Boite::default();
     let double = matches!(c, 0x21d2 | 0x21d0 | 0x21d4);
@@ -853,7 +958,7 @@ fn delimiteur(s: &str, haut: f64, k: f64) -> Res<Boite> {
         "(" | "lparen" => '(', ")" | "rparen" => ')', "[" | "lbrack" => '[', "]" | "rbrack" => ']',
         "{" | "lbrace" => '{', "}" | "rbrace" => '}', "langle" | "<" => '⟨', "rangle" | ">" => '⟩',
         "vert" | "lvert" | "rvert" => '∣', "Vert" | "lVert" | "rVert" => '∥', "|" => if s.starts_with('\\') { '∥' } else { '∣' },
-        "lfloor" => '⌊', "rfloor" => '⌋', "lceil" => '⌈', "rceil" => '⌉', "/" => '/', "backslash" => '\\',
+        "lfloor" => '⌊', "rfloor" => '⌋', "lceil" => '⌈', "rceil" => '⌉', "/" => '/', "backslash" => '\\', "lgroup" => '⟮', "rgroup" => '⟯', "lmoustache" => '⎰', "rmoustache" => '⎱', "uparrow" => '↑', "downarrow" => '↓', "updownarrow" => '↕', "Uparrow" => '⇑', "Downarrow" => '⇓', "Updownarrow" => '⇕',
         _ => return Err(format!("délimiteur « {s} » inconnu")),
     } as u32;
     let droit = matches!(char::from_u32(c), Some('∣' | '∥'));

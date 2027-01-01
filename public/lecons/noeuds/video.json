@@ -1,0 +1,425 @@
+{
+ "titre": "Théorie des nœuds",
+ "sous": "Une corde, des croisements et trois couleurs",
+ "commun": "commun.py",
+ "definition": "4K",
+ "lexiqueMathematique": true,
+ "affiche": [5, 27.5],
+ "chapitres": [
+  {
+   "id": "deformer",
+   "titre": "Déformer sans couper",
+   "scene": "1-deformer.py",
+   "retenir": [
+    "Deux objets \\textbf{équivalents} : l’un se déforme en l’autre, sans couper ni coller.",
+    "Une déformation garde le nombre de \\textbf{trous}."
+   ],
+   "questions": [
+    {
+     "type": "toucher",
+     "texte": "Touchez les deux objets équivalents à un anneau.",
+     "revoir": 4,
+     "options": [
+      {
+       "x": "Une aiguille à coudre",
+       "ok": true
+      },
+      {
+       "x": "Un bol",
+       "avis": "Un bol est creux, mais on ne peut pas passer un fil à travers."
+      },
+      {
+       "x": "Un tuyau ouvert aux deux bouts",
+       "ok": true
+      },
+      {
+       "x": "Une monture de lunettes sans verres",
+       "avis": "Elle a deux trous, un par œil. L’anneau n’en a qu’un."
+      }
+     ],
+     "bravo": "Oui : un seul trou traverse chacun de ces objets."
+    },
+    {
+     "type": "choix",
+     "texte": "Une boule et un cube pleins sont-ils équivalents ?",
+     "revoir": 2,
+     "options": [
+      {
+       "x": "Non, le cube a des arêtes",
+       "avis": "En pâte à modeler, une arête s’arrondit sans couper ni coller."
+      },
+      {
+       "x": "Oui, on arrondit les coins",
+       "ok": true
+      },
+      {
+       "x": "Non, leurs volumes sont différents",
+       "avis": "On a le droit d’étirer et de tasser : le volume ne compte pas."
+      }
+     ],
+     "bravo": "Oui. Aucun des deux n’a de trou, et l’un se déforme en l’autre."
+    }
+   ]
+  },
+  {
+   "id": "noeud",
+   "titre": "Nouer une corde",
+   "scene": "2-noeud.py",
+   "retenir": [
+    "\\textbf{Nœud} : une courbe fermée de l’espace, qui ne se recoupe pas.",
+    "L’anneau simple est le nœud \\textbf{trivial}."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "Pourquoi coller les deux bouts de la corde ?",
+     "revoir": 0,
+     "options": [
+      {
+       "x": "Pour former un cercle",
+       "avis": "Le trèfle est fermé, et pourtant ce n’est pas un cercle."
+      },
+      {
+       "x": "Pour empêcher le nœud de s’échapper par un bout",
+       "ok": true
+      },
+      {
+       "x": "Pour rendre la corde plus solide",
+       "avis": "Ici, la corde n’a pas de solidité. Seule sa forme compte."
+      }
+     ],
+     "bravo": "Oui. Avec un bout libre, on défait n’importe quel nœud."
+    },
+    {
+     "type": "choix",
+     "texte": "Une boucle se croise vingt fois. Est-elle nouée ?",
+     "revoir": 5,
+     "options": [
+      {
+       "x": "Oui, elle est trop emmêlée pour se défaire",
+       "avis": "La boucle emmêlée du film s’est pourtant défaite."
+      },
+      {
+       "x": "Non, le trèfle n’a que trois croisements",
+       "avis": "D’autres nœuds en ont beaucoup plus."
+      },
+      {
+       "x": "On ne peut pas encore le savoir",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui. Compter ne suffit pas : il nous faut un vrai test."
+    }
+   ]
+  },
+  {
+   "id": "dessin",
+   "titre": "Dessiner un nœud",
+   "scene": "3-dessin.py",
+   "retenir": [
+    "\\textbf{Diagramme} : l’ombre du nœud, avec le trait de dessous coupé.",
+    "Un nœud qui ne se défait pas a au moins \\textbf{trois} croisements."
+   ],
+   "questions": [
+    {
+     "type": "image",
+     "texte": "Placez le point sur le croisement où le brin doré passe dessus.",
+     "point": "M",
+     "repere": [
+      0,
+      0,
+      2.55,
+      2.55
+     ],
+     "cibles": [
+      [
+       0.64,
+       0.33
+      ]
+     ],
+     "revoir": 6,
+     "erreurs": [
+      {
+       "en": [
+        -0.01,
+        0.31
+       ],
+       "avis": "Ici, le trait doré est coupé : il passe dessous."
+      },
+      {
+       "en": [
+        -0.63,
+        0.33
+       ],
+       "avis": "Ici, le trait doré est coupé : il passe dessous."
+      },
+      {
+       "en": [
+        -0.01,
+        -0.45
+       ],
+       "avis": "Le brin doré ne passe pas par ce croisement."
+      }
+     ],
+     "sinon": "Suivez le trait doré. Cherchez où il coupe un autre trait.",
+     "bravo": "Exact : le trait doré continue, et l’autre est coupé."
+    },
+    {
+     "type": "ecrire",
+     "texte": "Un brin va d’une coupure à la suivante. Combien de brins a le nœud à cinq croisements ?",
+     "avant": "",
+     "attend": "5",
+     "revoir": 5,
+     "erreurs": [
+      {
+       "vaut": "10",
+       "avis": "Il y a dix bouts de trait. Chaque brin en a deux."
+      },
+      {
+       "vaut": "1",
+       "avis": "La corde est d’un seul tenant, mais le dessin la coupe cinq fois."
+      },
+      {
+       "vaut": "6",
+       "avis": "Ce serait vrai avec deux bouts libres. Ici, la courbe est fermée."
+      }
+     ],
+     "sinon": "Comptez les coupures : chacune termine un brin et en commence un autre.",
+     "bravo": "Exact : autant de brins que de croisements."
+    }
+   ]
+  },
+  {
+   "id": "mouvements",
+   "titre": "Les trois mouvements",
+   "scene": "4-mouvements.py",
+   "retenir": [
+    "Les mouvements : défaire une \\textbf{boucle}, séparer \\textbf{deux brins}, glisser un brin sur un \\textbf{croisement}.",
+    "Deux dessins d’un même nœud sont reliés par ces mouvements : c’est le théorème de Reidemeister."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "Un dessin passe de $5$ à $3$ croisements en un seul mouvement. Lequel ?",
+     "revoir": 2,
+     "options": [
+      {
+       "x": "Le premier : défaire une boucle",
+       "avis": "Il enlève un seul croisement."
+      },
+      {
+       "x": "Le deuxième : séparer deux brins",
+       "ok": true
+      },
+      {
+       "x": "Le troisième : glisser un brin sur un croisement",
+       "avis": "Il ne change pas le nombre de croisements."
+      }
+     ],
+     "bravo": "Oui : $5-2=3$."
+    },
+    {
+     "type": "ecrire",
+     "texte": "Un dessin a $8$ croisements. On défait trois boucles, puis on sépare deux brins. Combien en reste-t-il ?",
+     "avant": "",
+     "attend": "3",
+     "revoir": 2,
+     "erreurs": [
+      {
+       "vaut": "4",
+       "avis": "Séparer deux brins enlève deux croisements, et non un seul."
+      },
+      {
+       "vaut": "5",
+       "avis": "Vous avez défait les boucles. Il reste à séparer les deux brins."
+      },
+      {
+       "vaut": "6",
+       "avis": "Vous avez séparé les brins. Il reste à défaire les trois boucles."
+      }
+     ],
+     "sinon": "Une boucle enlève un croisement. Deux brins séparés en enlèvent deux.",
+     "bravo": "Exact : $8-3-2=3$."
+    }
+   ]
+  },
+  {
+   "id": "couleurs",
+   "titre": "Colorier avec trois couleurs",
+   "scene": "5-couleurs.py",
+   "retenir": [
+    "\\textbf{Tricolorable} : une ou trois couleurs à chaque croisement, et plus d’une couleur en tout.",
+    "Le trèfle est tricolorable, l’anneau non : le trèfle est \\textbf{noué}."
+   ],
+   "questions": [
+    {
+     "type": "toucher",
+     "texte": "Voici les couleurs des trois brins d’un croisement. Touchez les deux cas permis.",
+     "revoir": 1,
+     "options": [
+      {
+       "x": "Bleu, bleu, or",
+       "avis": "Deux couleurs : c’est le seul cas interdit."
+      },
+      {
+       "x": "Bleu, or, corail",
+       "ok": true
+      },
+      {
+       "x": "Or, or, or",
+       "ok": true
+      },
+      {
+       "x": "Corail, or, corail",
+       "avis": "On voit deux couleurs seulement. Il en faut une ou trois."
+      }
+     ],
+     "bravo": "Oui : une couleur ou trois, jamais deux."
+    },
+    {
+     "type": "choix",
+     "texte": "Pourquoi le dessin doit-il utiliser plus d’une couleur ?",
+     "revoir": 1,
+     "options": [
+      {
+       "x": "Sinon, tous les dessins seraient tricolorables",
+       "ok": true
+      },
+      {
+       "x": "Un croisement ne peut pas avoir une seule couleur",
+       "avis": "Si : une couleur ou trois, les deux cas sont permis."
+      },
+      {
+       "x": "Pour pouvoir colorier aussi l’anneau",
+       "avis": "C’est le contraire : l’anneau n’a qu’un brin, donc une seule couleur."
+      }
+     ],
+     "bravo": "Oui. Tout colorier en bleu respecterait la règle, et le test ne servirait à rien."
+    }
+   ]
+  },
+  {
+   "id": "huit",
+   "titre": "Tester le nœud de huit",
+   "scene": "6-huit.py",
+   "retenir": [
+    "Le nœud de huit n’est pas tricolorable, et pourtant il ne se défait pas.",
+    "Le test prouve qu’un nœud est \\textbf{noué}. Il ne prouve jamais le contraire."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "Le dessin d’un nœud n’est pas tricolorable. Que peut-on conclure ?",
+     "revoir": 5,
+     "options": [
+      {
+       "x": "Le nœud se défait",
+       "avis": "Le nœud de huit n’est pas tricolorable, et il ne se défait pas."
+      },
+      {
+       "x": "Ce n’est pas le trèfle",
+       "ok": true
+      },
+      {
+       "x": "C’est le nœud de huit",
+       "avis": "L’anneau non plus n’est pas tricolorable."
+      }
+     ],
+     "bravo": "Oui : tous les dessins du trèfle sont tricolorables."
+    },
+    {
+     "type": "choix",
+     "texte": "Un autre nœud est tricolorable. Que peut-on conclure ?",
+     "revoir": 4,
+     "options": [
+      {
+       "x": "Il ne se défait pas",
+       "ok": true
+      },
+      {
+       "x": "C’est le trèfle",
+       "avis": "Beaucoup d’autres nœuds sont tricolorables aussi."
+      },
+      {
+       "x": "Son dessin a trois croisements",
+       "avis": "Un même nœud a des dessins avec autant de croisements que l’on veut."
+      }
+     ],
+     "bravo": "Oui. S’il se défaisait, l’anneau serait tricolorable lui aussi."
+    }
+   ]
+  }
+ ],
+ "mots": [
+  [
+   "anneau",
+   "حلقة"
+  ],
+  [
+   "équivalents",
+   "متكافئان"
+  ],
+  [
+   "trous?",
+   "ثقب"
+  ],
+  [
+   "corde",
+   "حبل"
+  ],
+  [
+   "nœud de trèfle",
+   "عقدة ثلاثية"
+  ],
+  [
+   "nœud trivial",
+   "عقدة تافهة"
+  ],
+  [
+   "nœuds?",
+   "عقدة"
+  ],
+  [
+   "courbe fermée",
+   "منحنى مغلق"
+  ],
+  [
+   "ombre",
+   "ظل"
+  ],
+  [
+   "diagramme",
+   "مخطط"
+  ],
+  [
+   "croisements?",
+   "تقاطع"
+  ],
+  [
+   "brins?",
+   "خيط"
+  ],
+  [
+   "mouvements?",
+   "حركة"
+  ],
+  [
+   "tricolorable",
+   "قابل للتلوين بثلاثة ألوان"
+  ],
+  [
+   "couleurs?",
+   "لون"
+  ],
+  [
+   "enzymes",
+   "إنزيمات"
+  ]
+ ],
+ "retenir": [
+  "\\textbf{Nœud} : une courbe fermée de l’espace, qui ne se recoupe pas.",
+  "Deux dessins montrent le même nœud quand les \\textbf{trois mouvements} mènent de l’un à l’autre.",
+  "Une qualité que les mouvements conservent permet de \\textbf{distinguer} deux nœuds.",
+  "Le trèfle est tricolorable, l’anneau non : le trèfle ne se défait \\textbf{jamais}."
+ ]
+}

@@ -178,6 +178,16 @@ pub fn render_admin_login(st: &AdminState, is_dark: bool) -> String {
     )
 }
 
+/// L'onglet des leçons animées. La page n'est qu'un cadre : `assets/js/lecons/atelier.js` le remplit, avec le moteur des scènes.
+pub fn render_admin_animations() -> String {
+    format!(
+        r##"<section id="adm-lecons" class="lec" aria-busy="true" aria-label="Animations et voix">
+          <p class="lec-attente" role="status">{} Ouverture des leçons animées…</p>
+        </section>"##,
+        icon("film", 18, ""),
+    )
+}
+
 pub fn render_admin_shell(
     st: &AdminState,
     store: &Store,
@@ -228,6 +238,7 @@ pub fn render_admin_shell(
     .join("");
     let grp_edition = [
         render_item("studio", "Studio éditorial", "edit", 0),
+        render_item("animations", "Animations & voix", "film", 0),
         render_item("pilotage", "Catalogue & Audit", "database", 0),
         render_item("contenu", "Publications", "upload", ov_count),
     ]
@@ -236,6 +247,7 @@ pub fn render_admin_shell(
 
     let page_title = match st.tab.as_str() {
         "studio" => "Studio éditorial",
+        "animations" => "Animations & voix",
         "pilotage" => "Catalogue & Audit",
         "contenu" => "Publications actives",
         "stats" => "Suivi élèves",
@@ -245,7 +257,7 @@ pub fn render_admin_shell(
         _ => "Tableau de bord",
     };
 
-    let is_studio = st.tab == "studio";
+    let is_studio = matches!(st.tab.as_str(), "studio" | "animations");
 
     let session_btn = match st.session_expires_at {
         Some(exp) if exp > 0 => {

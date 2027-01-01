@@ -1,21 +1,13 @@
 //! Objets complémentaires de Manim : étiquettes encadrées, bord animé, code, nuages de points, pixels, dessins SVG.
-use super::formes::{GAUCHE, HAUT, arrondi, rectangle};
-use crate::couleurs::{Couleur, melange};
+use super::formes::{GAUCHE, HAUT, arrondi};
+use crate::couleurs::melange;
 use crate::langage::interprete::{Args, Machine, Res};
-use crate::langage::valeurs::{Valeur, vecteur};
+use crate::langage::valeurs::{Valeur, tuple, vecteur};
 use crate::scene::allures::douce;
 use crate::scene::geometrie::{self as geo, O, P3, distance, moins, plus};
 use crate::scene::objet::Id;
 use std::f64::consts::TAU;
 use std::rc::Rc;
-
-/// Petit rond en quatre courbes : un nuage en compte des milliers.
-fn grain(p: P3, r: f64) -> [P3; 16] {
-    let k = 0.552_285 * r;
-    let q = |x: f64, y: f64| plus(p, [x, y, 0.0]);
-    [q(r, 0.0), q(r, k), q(k, r), q(0.0, r), q(0.0, r), q(-k, r), q(-r, k), q(-r, 0.0), q(-r, 0.0), q(-r, -k), q(-k, -r), q(0.0, -r), q(0.0, -r), q(k, -r), q(r, -k), q(r, 0.0)]
-}
-const GRAINS_MAX: usize = 20_000;
 
 /// Point intérieur le plus loin du bord, et sa distance : la place d'une étiquette.
 fn coeur(bords: &[Vec<P3>]) -> (P3, f64) {
@@ -135,32 +127,13 @@ impl Machine {
                 let i = self.groupe(deux.to_vec());
                 let mut r = vec![Valeur::Objet(o), Valeur::Reel(w), Valeur::Reel(v), Valeur::Bool(retour)];
                 r.extend(l.into_iter().map(Valeur::Couleur));
-                self.monde.m(i).suiveurs.push((Valeur::Methode(Rc::new((Valeur::Tuple(Rc::new(r)), "__borde".into()))), true));
+                self.monde.m(i).suiveurs.push((Valeur::Methode(Rc::new((tuple(r), "__borde".into()))), true));
                 i
             }
             "Code" => self.code(a)?,
-            "PMobject" | "PointCloudDot" => {
-                let nuage = n == "PointCloudDot";
-                let c = if nuage { self.place_point(a, "center", O)? } else { O };
-                let (rayon, densite) = if nuage { (self.place_nombre(a, "radius", 2.0)?, self.arg_nombre(a, "density", 10.0)?) } else { (0.0, 0.0) };
-                let w = self.arg_nombre(a, "stroke_width", if nuage { 2.0 } else { 4.0 })?;
-                let mut p = Vec::new();
-                if nuage {
-                    if !(rayon > 0.0 && densite > 0.0) || (rayon * densite).powi(2) * 3.2 > GRAINS_MAX as f64 { return self.faute(format!("Ce nuage est vide ou dépasse {GRAINS_MAX} points : changez « radius » ou « density ».")); }
-                    let e = 1.0 / densite;
-                    for k in 1..(rayon * densite - 1e-9).ceil() as usize { let r = k as f64 * e; let m = ((TAU * (r + e) / e) as usize).max(1); p.extend((0..m).map(|j| { let t = TAU * j as f64 / m as f64; plus(c, [r * t.cos(), r * t.sin(), 0.0]) })); }
-                    p.push(c);
-                }
-                let t = self.teinte("YELLOW");
-                let mut o = self.vierge("PMobject", Vec::new());
-                (o.style.trait_, o.style.fond, o.style.epaisseur, o.style.opacite_fond, o.valeur) = (t, t, 0.0, 1.0, 0.006 * w);
-                let i = self.monde.ajoute(o);
-                self.seme(i, &p)?;
-                self.habille(i, a)?;
-                i
-            }
+            "PMobject" | "PointCloudDot" => self.nuage(n, a)?,
             "PGroup" => { let l = self.objets(a)?; if l.iter().any(|j| !matches!(self.monde.o(*j).classe, "PMobject")) { return self.faute("PGroup ne réunit que des nuages de points (PMobject)."); } let i = self.groupe(l); self.habille(i, a)?; i }
-            "ImageMobject" => self.pixels(a)?,
+            "ImageMobject" => self.photo(a)?,
             "SVGMobject" | "VMobjectFromSVGPath" => {
                 let v = a.prend(if n == "SVGMobject" { "file_name" } else { "path_obj" }).unwrap_or(Valeur::Rien);
                 let s = self.chaine(&v)?;
@@ -183,7 +156,8 @@ impl Machine {
                     i
                 }
             }
-            "LogBase" => { let b = self.place_nombre(a, "base", 10.0)?; if !(b > 1.0) { return self.faute("La base d'une échelle logarithmique doit dépasser 1."); } let c = a.prend("custom_labels").is_none_or(|v| v.vrai()); return Ok(Some(Valeur::Tuple(Rc::new(vec![crate::langage::valeurs::texte("LogBase"), Valeur::Reel(b), Valeur::Bool(c)])))); }
+            "LinearBase" => { a.prend("scale_factor"); return Ok(Some(Valeur::Rien)); }
+            "LogBase" => { let b = self.place_nombre(a, "base", 10.0)?; if !(b > 1.0) { return self.faute("La base d'une échelle logarithmique doit dépasser 1."); } let c = a.prend("custom_labels").is_none_or(|v| v.vrai()); return Ok(Some(tuple(vec![crate::langage::valeurs::texte("LogBase"), Valeur::Reel(b), Valeur::Bool(c)]))); }
             _ => return Ok(None),
         };
         Ok(Some(Valeur::Objet(i)))
@@ -209,67 +183,6 @@ impl Machine {
             }
         }
         Ok(())
-    }
-
-    fn seme(&mut self, i: Id, l: &[P3]) -> Res<()> {
-        let o = self.monde.o(i);
-        if o.points.len() / 16 + l.len() > GRAINS_MAX { return self.faute(format!("Un nuage compte {GRAINS_MAX} points au plus.")); }
-        let r = o.valeur;
-        let mut p = (*o.points).clone();
-        p.extend(l.iter().flat_map(|q| grain(*q, r)));
-        self.monde.m(i).points = Rc::new(p);
-        Ok(())
-    }
-    /// Méthodes d'un nuage de points ; `None` pour tout autre objet.
-    pub fn methode_nuage(&mut self, i: Id, n: &str, a: &mut Args) -> Res<Option<Valeur>> {
-        if self.monde.o(i).classe != "PMobject" { return Ok(None); }
-        let milieu = |c: &[P3]| fois_deux(plus(c[0], c[7]));
-        match n {
-            "add_points" => {
-                let v = a.prend("points").unwrap_or(Valeur::Rien);
-                let l = self.elements(&v)?.iter().map(|p| self.point(p)).collect::<Res<Vec<_>>>()?;
-                for k in ["rgbas", "alpha"] { a.nomme(k); }
-                if let Some(v) = a.nomme("color") { let c = self.couleur(&v)?; self.colorie(i, &[c], true, true); }
-                self.seme(i, &l)?;
-            }
-            // Un point sur `factor` reste.
-            "thin_out" => { let k = self.place_nombre(a, "factor", 5.0)?.max(1.0) as usize; let l = self.monde.o(i).points.chunks_exact(16).step_by(k).flatten().copied().collect(); self.monde.m(i).points = Rc::new(l); }
-            "filter_out" => {
-                let f = a.prend("condition").unwrap_or(Valeur::Rien);
-                let l = self.monde.o(i).points.clone();
-                let mut r = Vec::with_capacity(l.len());
-                for c in l.chunks_exact(16) { if !self.rappelle(&f, vec![vecteur(milieu(c))])?.vrai() { r.extend_from_slice(c); } }
-                self.monde.m(i).points = Rc::new(r);
-            }
-            "get_all_points" | "get_points" => return Ok(Some(crate::langage::valeurs::liste(self.monde.o(i).points.chunks_exact(16).map(|c| vecteur(milieu(c))).collect()))),
-            "get_num_points" => return Ok(Some(Valeur::Ent((self.monde.o(i).points.len() / 16) as i64))),
-            _ => return Ok(None),
-        }
-        Ok(Some(Valeur::Objet(i)))
-    }
-
-    /// Image donnée par ses pixels : des nombres de 0 à 255, ou des triplets.
-    fn pixels(&mut self, a: &mut Args) -> Res<Id> {
-        let v = a.prend("filename_or_array").unwrap_or(Valeur::Rien);
-        if matches!(v, Valeur::Texte(_)) { return self.faute("Une scène ne lit aucun fichier : ImageMobject accepte ici un tableau de pixels, par exemple [[0, 255], [255, 0]]."); }
-        let hauteur = self.arg_nombre(a, "scale_to_resolution", 1080.0)?;
-        for k in ["invert", "image_mode"] { a.nomme(k); }
-        let lignes = self.elements(&v)?;
-        let c = self.cadre[1] / hauteur.max(1.0);
-        let mut e = Vec::new();
-        for (j, l) in lignes.iter().enumerate() { for (i, x) in self.elements(l)?.iter().enumerate() {
-            if e.len() >= 6400 { return self.faute("Cette image a trop de pixels : 6400 au plus."); }
-            let t: Couleur = match (x.nombre(), x.nombres()) { (Some(g), _) => [(g / 255.0).clamp(0.0, 1.0) as f32; 3], (_, Some(l)) if l.len() >= 3 => [0, 1, 2].map(|k| (l[k] / 255.0).clamp(0.0, 1.0) as f32), _ => return self.faute("Un pixel est un nombre de 0 à 255, ou [rouge, vert, bleu].") };
-            let mut o = self.vierge("Rectangle", rectangle(c, c).into_iter().map(|p| plus(p, [i as f64 * c, -(j as f64) * c, 0.0])).collect());
-            // Un trait de même teinte ferme le jour entre deux pixels voisins.
-            (o.style.fond, o.style.trait_, o.style.opacite_fond, o.style.epaisseur) = (t, t, 1.0, 0.4);
-            e.push(self.monde.ajoute(o));
-        } }
-        if e.is_empty() { return self.faute("Cette image est vide."); }
-        let i = self.groupe(e);
-        self.monde.va(i, O);
-        self.habille(i, a)?;
-        Ok(i)
     }
 
     /// Programme colorié, à largeur fixe, sur une carte.
@@ -344,7 +257,6 @@ impl Machine {
         Ok(l)
     }
 }
-fn fois_deux(p: P3) -> P3 { geo::fois(p, 0.5) }
 
 #[cfg(test)]
 mod tests {

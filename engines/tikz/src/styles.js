@@ -175,16 +175,17 @@ export class Styles {
       case 'dash pattern': { const l = []; const re = /(on|off)\s+([^\s]+(?:\s*(?:pt|cm|mm))?)/g; let m; while ((m = re.exec(x))) { const v = compile(m[2])(env); l.push(porteUnite(m[2], env) ? v / PT : v); } s.tir = l.length ? l : null; return; }
       case 'line cap': s.cap = x === 'rect' ? 'square' : x; return;
       case 'line join': s.join = x; return;
+      case 'miter limit': s.ml = Math.max(1, V()); return;
       case 'rounded corners': s.rc = x === true ? 4 * this.px : this.lpx(x, env); return;
       case 'sharp corners': s.rc = 0; return;
       case 'pattern': s.motif = x === true ? s.motif : this.subst(x, env); return;
       case 'pattern color': s.mcol = this.couleur(x, env); return;
-      case 'left color': case 'top color': case 'inner color': s.gs = null; s.g1 = this.couleur(x, env); s.gd = k[0]; s.g2 = s.g2 || this.pal.couleur('white'); return;
-      case 'right color': case 'bottom color': case 'outer color': s.gs = null; s.g2 = this.couleur(x, env); s.g1 = s.g1 || this.pal.couleur('white'); s.gd = k[0] === 'r' ? 'l' : k[0] === 'b' ? 't' : s.gd === 'b!' ? 'b!' : 'i'; return;
+      case 'left color': case 'top color': case 'inner color': s.gs = null; s.g1 = this.couleur(x, env); s.gd = k[0]; s.ga = 0; s.g2 = s.g2 || this.pal.couleur('white'); return;
+      case 'right color': case 'bottom color': case 'outer color': s.gs = null; s.g2 = this.couleur(x, env); s.g1 = s.g1 || this.pal.couleur('white'); s.ga = 0; s.gd = k[0] === 'r' ? 'l' : k[0] === 'b' ? 't' : s.gd === 'b!' ? 'b!' : 'i'; return;
       case 'middle color': s.gm = this.couleur(x, env); return;
-      case 'ball color': { const b = this.subst(x, env), m = b.split('!'), c = m.length % 2 ? b : b + '!white', plein = m.length < 2 || +m[1] >= 50; s.g1 = this.pal.couleur(this.pal.theme === 'sombre' ? c + (plein ? '!60!black' : '!88!black') : c + '!25'); s.gm = this.pal.couleur(c); s.g2 = this.pal.couleur(this.pal.theme === 'sombre' ? c + '!55!white' : c + '!60!black') || s.gm; s.gd = 'b!'; return; }
+      case 'ball color': { const t = this.pal.boule(this.subst(x, env)); if (!t) { this.ignores.add(`ball color=${x}`); return; } [s.g1, s.gm, s.g2] = t; s.gs = null; s.gd = 'b!'; return; }
       case 'shading': { if (x === 'ball') { this.option('ball color', 'blue', r, env, noeud, prof); return; } const q = env.lire('§nuance ' + x); if (q && q.l.length) { const a = q.l[0][0], b = q.l.at(-1)[0] - a || 1, T = q.l.map(([t, c]) => [(t - a) / b, this.couleur(c, env) || this.pal.couleur('gray')]); s.gs = q.genre === 'v' ? T.map(([t, c]) => [1 - t, c]).reverse() : T; s.gd = q.genre === 'h' ? 'l' : q.genre === 'v' ? 't' : 'i'; s.g1 = s.gs[0][1]; s.g2 = s.gs.at(-1)[1]; } return; }
-      case 'shading angle': s.ga = V(); return;
+      case 'shading angle': s.ga = V() - (s.gd === 'l' ? 90 : 0); return; /* compté depuis « top color » : « left color » est à 90° */
       /* bibliothèque fadings (voir fondus.js) */
       case 'path fading': s.fad = x === 'none' ? null : { ...s.fad, nom: x === true ? s.fad?.nom : this.subst(x, env).trim() }; return;
       case 'scope fading': r.fads = x === 'none' ? null : { ...s.fad, nom: this.subst(x, env).trim() }; return;

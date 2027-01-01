@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import esbuild from 'esbuild';
 import { buildOfflinePacks } from './offline-packs.mjs';
+import { construisLecteur } from './lib/lecteur-animations.mjs';
 import { reprendreManifestes } from './manifests.mjs';
 
 const withDist = process.argv.includes('--dist');
@@ -67,6 +68,16 @@ const __ATELIER_MANIM__ = JSON.stringify(`/assets/min/atelier-manim.min.js?v=${e
 const __MANIM__ = JSON.stringify(`/vendor/mathix-tikz/manim.js?v=${empreinteDe('vendor/mathix-tikz/manim.js')}`);
 const __MANIM_WASM__ = JSON.stringify(`/vendor/mathix-tikz/manim_engine.wasm?v=${empreinteDe('vendor/mathix-tikz/manim_engine.wasm')}`);
 
+// Animations d'un chapitre : le lecteur commun, chargé à la première ; il prend le moteur des fiches, à la même adresse.
+fs.copyFileSync('scripts/pages/jakarta.woff2', 'vendor/mathix-tikz/jakarta.woff2');
+await construisLecteur({
+  moteur: JSON.parse(__MANIM__),
+  polices: { romain: '/assets/fonts/lm-roman-regular.woff2', jakarta: `/vendor/mathix-tikz/jakarta.woff2?v=${empreinteDe('vendor/mathix-tikz/jakarta.woff2')}` },
+  sortie: 'vendor/mathix-tikz/animation.js',
+});
+const __ANIMATION__ = JSON.stringify(`/vendor/mathix-tikz/animation.js?v=${empreinteDe('vendor/mathix-tikz/animation.js')}`);
+const __CALCUL__ = JSON.stringify(`/vendor/mathix-tikz/calcul.wasm?v=${empreinteDe('vendor/mathix-tikz/calcul.wasm')}`);
+
 // Atelier TikZ du Studio : chargé seulement quand on l'ouvre.
 await esbuild.build({
   entryPoints: ['assets/js/express/atelier-tikz.js'],
@@ -77,6 +88,20 @@ await esbuild.build({
   outfile: 'assets/min/atelier-tikz.min.js',
 });
 const atelierV = crypto.createHash('sha256').update(fs.readFileSync('assets/min/atelier-tikz.min.js')).digest('hex').slice(0, 10);
+
+// Onglet « Animations & voix » de l'admin : les leçons animées, leurs questions et leurs prises de voix.
+await esbuild.build({
+  entryPoints: ['assets/js/lecons/atelier.js'],
+  bundle: true,
+  format: 'esm',
+  minify: true,
+  loader: { '.py': 'text', '.css': 'text' },
+  outfile: 'assets/min/atelier-lecons.min.js',
+});
+const __LECONS__ = JSON.stringify(fs.readdirSync('public/lecons').filter((id) => fs.existsSync(`public/lecons/${id}/video.json`)).map((id) => {
+  const { titre, chapitres } = JSON.parse(fs.readFileSync(`public/lecons/${id}/video.json`, 'utf8'));
+  return { id, titre, voix: chapitres.every((c) => c.narration) };
+}));
 
 // Entrée avec Google : hébergée par le site, chargée seulement par l'écran de connexion.
 await esbuild.build({
@@ -111,6 +136,10 @@ await esbuild.build({
     __QALAM__,
     __MANIM__,
     __MANIM_WASM__,
+    __ANIMATION__,
+    __CALCUL__,
+    __LECONS__,
+    __ATELIER_LECONS__: JSON.stringify(`/assets/min/atelier-lecons.min.js?v=${empreinteDe('assets/min/atelier-lecons.min.js')}`),
     __ATELIER_TIKZ__: JSON.stringify(`/assets/min/atelier-tikz.min.js?v=${atelierV}`),
     __ENTREE_G__: JSON.stringify(`/assets/min/entree-g.min.js?v=${entreeV}`),
   },
@@ -134,7 +163,7 @@ await esbuild.build({
   outfile: 'assets/min/fleck-worklet.js',
 });
 
-for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min/express-static.min.js', 'assets/min/atelier-tikz.min.js', 'assets/min/atelier-manim.min.js', 'assets/min/entree-g.min.js', 'assets/min/qalam.min.js', 'vendor/mathix-tikz/mathix-tikz.js', 'vendor/mathix-tikz/manim.js', 'assets/min/fleck-worklet.js']) {
+for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min/express-static.min.js', 'assets/min/atelier-tikz.min.js', 'assets/min/atelier-manim.min.js', 'assets/min/atelier-lecons.min.js', 'assets/min/entree-g.min.js', 'assets/min/qalam.min.js', 'vendor/mathix-tikz/mathix-tikz.js', 'vendor/mathix-tikz/manim.js', 'vendor/mathix-tikz/animation.js', 'assets/min/fleck-worklet.js']) {
   const kb = (fs.statSync(f).size / 1024).toFixed(1);
   console.log(`  ✓ ${f} (${kb} KB)`);
 }
@@ -159,6 +188,12 @@ for (const f of ['assets/min/app.min.css', 'assets/min/host.min.js', 'assets/min
 }
 
 /* ── Packs hors ligne par classe + version du Service Worker ─────────────── */
+// Une animation suit sa source, dans public/lecons. En ligne, les fichiers validés sont déjà les bons.
+if (!withDist) {
+  const { compileAnimations } = await import('./animations.mjs');
+  const refaites = await compileAnimations();
+  console.log(`  ✓ Animations des chapitres (${refaites.length ? refaites.join(', ') : 'rien à changer'})`);
+}
 {
   const { changes, erreurs } = reprendreManifestes();
   if (erreurs.length) throw new Error(`Listes incohérentes :\n  ${erreurs.join('\n  ')}`);

@@ -4,7 +4,7 @@ use crate::langage::interprete::{Args, Machine, Res};
 use crate::langage::valeurs::Valeur;
 use crate::scene::geometrie::{self as geo, O, P3};
 use crate::scene::objet::{Donnees, Id, Nombre};
-use crate::texte::compose::{self, Boite, COUPE, Forme};
+use crate::texte::compose::{self, Boite, COUPE, Forme, Habit};
 use crate::texte::glyphes;
 use std::rc::Rc;
 
@@ -51,6 +51,7 @@ impl Machine {
                     if *sens <= 0 { q.extend(pointe([x, y, 0.0], GAUCHE, t)); }
                     (q, "fleche".into())
                 }
+                Forme::Trace(l) => (l.iter().map(|q| [k * (p.x + p.k * q[0]), k * (p.y + p.k * q[1]), 0.0]).collect(), format!("trace:{}", l.len())),
                 Forme::Accolade(w, bas) => (accolade(w * k, 0.34 * k).iter().map(|q| [q[0] + p.x * k, if *bas { q[1] } else { -q[1] } + p.y * k, 0.0]).collect(), "accolade".into()),
             };
             let mut o = self.vierge("Glyphe", points);
@@ -137,11 +138,20 @@ impl Machine {
 
     fn textes_de(&mut self, a: &mut Args) -> Res<Vec<Rc<str>>> { std::mem::take(&mut a.p).iter().map(|v| self.chaine(v)).collect() }
 
+    /// Un texte, une liste ou une formule : « height » et « width » règlent sa taille une fois composé.
     pub fn textes(&mut self, n: &str, a: &mut Args) -> Res<Option<Valeur>> {
+        let taille = if matches!(n, "Text" | "MarkupText" | "Paragraph" | "MathTex" | "Tex" | "SingleStringMathTex" | "BulletedList") { [a.nomme("width"), a.nomme("height")] } else { [None, None] };
+        let v = self.un_texte(n, a)?;
+        if let Some(Valeur::Objet(i)) = v { for (k, x) in taille.into_iter().enumerate() { if let Some(x) = x.filter(|x| !matches!(x, Valeur::Rien)) { let (x, t) = (self.nombre(&x)?, self.monde.taille(i)[k]); if t > 1e-9 { let c = self.monde.centre(i); self.monde.echelle(i, [x / t; 3], c); } } } }
+        Ok(v)
+    }
+    fn un_texte(&mut self, n: &str, a: &mut Args) -> Res<Option<Valeur>> {
         let police = match a.nomme("font_size") { Some(v) => Some(self.nombre(&v)?), None => None };
         let i = match n {
             "MathTex" | "Tex" | "SingleStringMathTex" => {
                 let mut l = self.textes_de(a)?;
+                a.nomme("tex_template");
+                if !self.commandes.is_empty() { for s in &mut l { if let Some(t) = self.developpe(s) { *s = t.into(); } } }
                 if let Some(v) = a.nomme("tex_string") { l.push(self.chaine(&v)?); }
                 let sep = match a.nomme("arg_separator") { Some(v) => self.chaine(&v)?, None => "".into() };
                 if !sep.is_empty() { let k = l.len(); for s in l.iter_mut().take(k.saturating_sub(1)) { *s = format!("{s}{sep}").into(); } }
@@ -152,39 +162,37 @@ impl Machine {
                 let i = self.formule(&l, police.unwrap_or(48.0), n == "Tex")?;
                 self.habille(i, a)?;
                 for (s, c) in teintes { let c = self.couleur(&c)?; self.teinte_tex(i, &s, c); }
+                self.retient_corps(i, police.unwrap_or(48.0));
                 i
             }
             "Text" | "MarkupText" | "Paragraph" => {
                 let l = self.textes_de(a)?;
                 let mut s = l.join("\n");
                 if let Some(v) = a.nomme("text") { s = self.chaine(&v)?.to_string(); }
-                if n == "MarkupText" { s = sans_balises(&s); }
-                let gras = a.nomme("weight").is_some_and(|v| matches!(&v, Valeur::Texte(s) if matches!(&**s, "BOLD" | "SEMIBOLD" | "HEAVY")));
-                let italique = a.nomme("slant").is_some_and(|v| matches!(&v, Valeur::Texte(s) if &**s == "ITALIC"));
-                for k in ["font", "line_spacing", "alignment"] { a.nomme(k); }
-                let t2c = a.nomme("t2c");
-                let i = self.prose(&s, police.unwrap_or(48.0), gras, italique)?;
-                self.habille(i, a)?;
-                if let Some(Valeur::Dict(d)) = t2c { let d = d.borrow().clone(); for (k, c) in d { let (k, c) = (self.chaine(&k)?, self.couleur(&c)?); self.teinte_mot(i, &s, &k, c); } }
+                if s.len() > 20_000 { return self.faute("Texte au-delà de 20 000 caractères."); }
+                let i = self.texte_habille(n, &s, police.unwrap_or(48.0), a)?;
+                self.retient_corps(i, police.unwrap_or(48.0));
                 i
             }
             "Title" => {
                 let l = self.textes_de(a)?;
                 let trait_ = self.arg_vrai(a, "include_underline", true);
-                a.nomme("match_underline_width_to_text");
+                let juste = a.nomme("match_underline_width_to_text").is_some_and(|v| v.vrai());
+                let sous = self.arg_nombre(a, "underline_buff", 0.25)?;
                 let i = self.formule(&l, police.unwrap_or(48.0), true)?;
                 self.habille(i, a)?;
                 let h = self.monde.taille(i)[1];
                 self.monde.va(i, [0.0, self.cadre[1] / 2.0 - 0.5 - h / 2.0, 0.0]);
-                if trait_ { let (c, l) = (self.monde.critique(i, [0.0, -1.0, 0.0]), self.cadre[0] / 2.0 - 1.0); let mut o = self.vierge("Line", crate::scene::geometrie::segment([-l, c[1] - 0.25, 0.0], [l, c[1] - 0.25, 0.0]).to_vec()); o.style.epaisseur = 2.0; let t = self.monde.ajoute(o); self.monde.m(i).enfants.push(t); }
+                if trait_ { let (c, l) = (self.monde.critique(i, [0.0, -1.0, 0.0]), if juste { self.monde.taille(i)[0] / 2.0 } else { self.cadre[0] / 2.0 - 1.0 }); let mut o = self.vierge("Line", crate::scene::geometrie::segment([-l, c[1] - sous, 0.0], [l, c[1] - sous, 0.0]).to_vec()); o.style.epaisseur = 2.0; let t = self.monde.ajoute(o); self.monde.m(i).enfants.push(t); }
                 i
             }
             "BulletedList" => {
                 let l = self.textes_de(a)?;
                 let b = self.arg_nombre(a, "buff", 0.5)?;
+                let decale = self.arg_nombre(a, "dot_scale_factor", 2.0)? / 2.0;
                 let p = police.unwrap_or(48.0);
                 let mut e = Vec::new();
-                for s in l { let i = self.formule(&[format!("$\\bullet$ {s}").into()], p, true)?; e.push(i); }
+                for s in l { let i = self.formule(&[format!("$\\bullet$ {s}").into()], p, true)?; if (decale - 1.0).abs() > 1e-9 && let Some(j) = self.monde.traces(i).first().copied() { let c = self.monde.centre(j); self.monde.echelle(j, [decale; 3], c); } e.push(i); }
                 let i = self.groupe(e);
                 self.aligne_suite(i, [0.0, -1.0, 0.0], b, GAUCHE);
                 self.monde.va(i, O);
@@ -228,12 +236,117 @@ impl Machine {
         Ok(Some(Valeur::Objet(i)))
     }
 
+    /// `Text`, `MarkupText` et `Paragraph` : chaque lettre garde sa graisse, sa pente, sa couleur et sa taille.
+    fn texte_habille(&mut self, n: &str, s: &str, police: f64, a: &mut Args) -> Res<Id> {
+        let mut base = Habit::SIMPLE;
+        if let Some(v) = a.nomme("font") { let f = self.chaine(&v)?; base.police = famille(&f); }
+        if let Some(v) = a.nomme("weight") { base.gras = est_gras(&self.chaine(&v)?); }
+        if let Some(v) = a.nomme("slant") { base.penche = est_penche(&self.chaine(&v)?); }
+        let saut = match a.nomme("line_spacing") { Some(v) => { let x = self.nombre(&v)?; if x < 0.0 { 1.3 } else { 1.0 + x } } None => 1.3 };
+        let cote = match a.nomme("alignment") { Some(Valeur::Texte(s)) => match &*s { "center" => 0.5, "right" => 1.0, _ => 0.0 }, _ => 0.0 };
+        let (mut l, mut teintes): (Vec<(char, Habit)>, Vec<Option<crate::couleurs::Couleur>>) = if n == "MarkupText" { self.balises(s, base)? } else { s.chars().map(|c| ((c, base), None)).unzip() };
+        let clair: Vec<char> = l.iter().map(|x| x.0).collect();
+        for (cle, genre) in [("t2f", 0), ("text2font", 0), ("t2s", 1), ("text2slant", 1), ("t2w", 2), ("text2weight", 2)] {
+            let Some(Valeur::Dict(d)) = a.nomme(cle) else { continue };
+            let d = d.borrow().paires();
+            for (k, v) in d { let (k, v) = (self.chaine(&k)?, self.chaine(&v)?); for r in endroits(&clair, &k) { for x in &mut l[r] { match genre { 0 => x.1.police = famille(&v), 1 => x.1.penche = est_penche(&v), _ => x.1.gras = est_gras(&v) } } } }
+        }
+        // t2c, puis t2g : une couleur, ou un passage de l'une à l'autre.
+        for (cle, passage) in [("t2c", false), ("text2color", false), ("t2g", true), ("text2gradient", true)] {
+            let Some(Valeur::Dict(d)) = a.nomme(cle) else { continue };
+            let d = d.borrow().paires();
+            for (k, v) in d {
+                let (k, v) = (self.chaine(&k)?, if passage { self.couleurs(&v)? } else { vec![self.couleur(&v)?] });
+                for r in endroits(&clair, &k) { let m = r.len(); for (j, x) in teintes[r].iter_mut().enumerate() { *x = Some(super::formes::degrade(&v, if m > 1 { j as f64 / (m - 1) as f64 } else { 0.0 })); } }
+            }
+        }
+        let etale = match a.nomme("gradient") { Some(v) if !matches!(v, Valeur::Rien) => Some(self.couleurs(&v)?), _ => None };
+        self.pas(100 + l.len() as u64)?;
+        let em = police * EM_TEXTE;
+        let mut lignes: Vec<(Vec<Id>, f64)> = Vec::new();
+        let mut a_teindre = Vec::new();
+        let mut debut = 0;
+        for (k, morceau) in l.split(|x| x.0 == '\n').enumerate() {
+            let (b, rangs) = compose::ligne(morceau).or_else(|m| self.faute(format!("Texte : {m}.")))?;
+            let g = self.glyphes(&b, em, &["".into()])?;
+            let e = self.monde.o(g[0]).enfants.clone();
+            for (i, r) in e.iter().zip(rangs) { self.monde.deplace(*i, [0.0, -saut * em * k as f64, 0.0]); if let Some(c) = teintes[debut + r] { a_teindre.push((*i, c)); } }
+            lignes.push((e, b.w * em));
+            debut += morceau.len() + 1;
+        }
+        let large = lignes.iter().fold(0.0, |m: f64, l| m.max(l.1));
+        if cote > 0.0 { for (e, w) in &lignes { for i in e { self.monde.deplace(*i, [cote * (large - w), 0.0, 0.0]); } } }
+        let paragraphe = n == "Paragraph";
+        let enfants = if paragraphe { lignes.into_iter().map(|l| { let i = self.groupe(l.0); self.monde.m(i).classe = "Text"; i }).collect() } else { lignes.into_iter().flat_map(|l| l.0).collect() };
+        let i = self.groupe(enfants);
+        let o = self.monde.m(i);
+        o.classe = if paragraphe { "Paragraph" } else { "Text" };
+        o.tex = Some(clair.into_iter().collect::<String>().into());
+        self.monde.va(i, O);
+        self.habille(i, a)?;
+        if let Some(l) = etale { self.colorie(i, &l, true, true); }
+        for (i, c) in a_teindre { self.colorie(i, &[c], true, true); }
+        Ok(i)
+    }
+    /// Lit les balises d'un `MarkupText`, comme Pango : b, i, u, s, sup, sub, big, small, tt, span, gradient, color.
+    fn balises(&mut self, s: &str, base: Habit) -> Res<(Vec<(char, Habit)>, Vec<Option<crate::couleurs::Couleur>>)> {
+        type Teinte = Option<crate::couleurs::Couleur>;
+        let (mut l, mut teintes): (Vec<(char, Habit)>, Vec<Teinte>) = (Vec::new(), Vec::new());
+        // Balise, habit et couleur ; pour un dégradé, son début et ses deux couleurs.
+        type Ouverte = (String, Habit, Teinte, Option<(usize, [crate::couleurs::Couleur; 2])>);
+        let mut pile: Vec<Ouverte> = vec![(String::new(), base, None, None)];
+        let mut reste = s;
+        while let Some(c) = reste.chars().next() {
+            let (_, h, t, _) = pile.last().unwrap().clone();
+            if c == '<' && let Some(f) = reste.find('>') {
+                let b = &reste[1..f];
+                reste = &reste[f + 1..];
+                if let Some(n) = b.strip_prefix('/') {
+                    if pile.len() < 2 || pile.last().unwrap().0 != n.trim() { return self.faute(format!("Texte à balises : « </{}> » ferme une balise qui n'est pas ouverte.", n.trim())); }
+                    if let Some((_, _, _, Some((d, [p, q])))) = pile.pop() { let m = teintes.len() - d; for (k, x) in teintes[d..].iter_mut().enumerate() { *x = Some(crate::couleurs::melange(p, q, if m > 1 { k as f32 / (m - 1) as f32 } else { 0.0 })); } }
+                    continue;
+                }
+                let (nom, atts) = b.split_once(char::is_whitespace).unwrap_or((b, ""));
+                let (mut h, mut t, mut passage) = (h, t, None);
+                match nom.trim_end_matches('/') {
+                    "b" => h.gras = true, "i" => h.penche = true, "u" => h.souligne = true, "s" => h.barre = true, "tt" => h.police = crate::texte::glyphes::MACHINE,
+                    "big" => h.taille *= 1.2, "small" => h.taille /= 1.2,
+                    "sup" => { h.leve += 0.33 * h.taille; h.taille *= 0.7; } "sub" => { h.leve -= 0.16 * h.taille; h.taille *= 0.7; }
+                    "br" => { l.push(('\n', h)); teintes.push(None); continue; }
+                    "span" | "color" | "gradient" => {
+                        let mut deux = [None; 2];
+                        for (n, v) in super::svg::attributs(atts) { match n.as_str() {
+                            "foreground" | "fgcolor" | "color" | "col" => t = Some(self.couleur(&Valeur::Texte(v.as_str().into()))?),
+                            "from" => deux[0] = Some(self.couleur(&Valeur::Texte(v.as_str().into()))?), "to" => deux[1] = Some(self.couleur(&Valeur::Texte(v.as_str().into()))?),
+                            "weight" | "font_weight" => h.gras = est_gras(&v) || v.parse::<f64>().is_ok_and(|x| x >= 600.0), "style" | "font_style" => h.penche = est_penche(&v),
+                            "underline" => h.souligne = v != "none" && v != "false", "strikethrough" => h.barre = v == "true",
+                            "font" | "face" | "font_family" => h.police = famille(&v),
+                            "size" | "font_size" => h.taille *= match v.as_str() { "xx-small" => 0.58, "x-small" => 0.69, "small" | "smaller" => 0.83, "large" | "larger" => 1.2, "x-large" => 1.44, "xx-large" => 1.73, v => v.strip_suffix('%').and_then(|v| v.parse::<f64>().ok()).map_or(1.0, |x| x / 100.0) },
+                            _ => self.avise(format!("Texte à balises : « {n} » n'a pas d'effet ici.")),
+                        } }
+                        if let [Some(p), Some(q)] = deux { passage = Some((l.len(), [p, q])); }
+                    }
+                    x => return self.faute(format!("Texte à balises : « <{x}> » n'est pas une balise connue.")),
+                }
+                pile.push((nom.into(), h, t, passage));
+                continue;
+            }
+            let (c, saute) = if c == '&' { [("&lt;", '<'), ("&gt;", '>'), ("&amp;", '&'), ("&quot;", '"'), ("&apos;", '’'), ("&#39;", '’'), ("&nbsp;", ' ')].iter().find(|x| reste.starts_with(x.0)).map_or((c, 1), |x| (x.1, x.0.len())) } else { (c, c.len_utf8()) };
+            l.push((c, h));
+            teintes.push(t);
+            reste = &reste[saute..];
+        }
+        if pile.len() > 1 { return self.faute(format!("Texte à balises : « <{}> » n'est pas refermée.", pile.last().unwrap().0)); }
+        Ok((l, teintes))
+    }
+    /// Garde le corps d'un texte et sa hauteur : ses changements d'échelle le font varier.
+    fn retient_corps(&mut self, i: Id, police: f64) { let h = self.monde.taille(i)[1]; self.pose_attribut_de(i, "_corps", crate::langage::valeurs::vecteur([police, h])); }
     /// Colorie les morceaux dont le TeX est `s`, ou à défaut les suites de lettres identiques.
     pub fn teinte_tex(&mut self, i: Id, s: &str, c: crate::couleurs::Couleur) {
         let l: Vec<Id> = self.monde.famille(i).into_iter().filter(|j| self.monde.o(*j).tex.as_deref() == Some(s)).collect();
         for j in l { self.colorie(j, &[c], true, true); }
     }
-    fn teinte_mot(&mut self, i: Id, tout: &str, mot: &str, c: crate::couleurs::Couleur) {
+    pub fn teinte_mot(&mut self, i: Id, tout: &str, mot: &str, c: crate::couleurs::Couleur) {
         let visibles = |s: &str| s.chars().filter(|c| !c.is_whitespace()).count();
         // Un accent est un tracé de plus : on compte les lettres telles qu'elles sont dessinées.
         let traces = |s: &str| s.chars().filter(|c| !c.is_whitespace()).map(|c| compose::prose_simple(&c.to_string(), false, false).map_or(1, |b| b.pieces.len())).sum::<usize>();
@@ -242,8 +355,16 @@ impl Machine {
         for (k, _) in tout.match_indices(mot) { let d = traces(&tout[..k]); for j in e.iter().skip(d).take(traces(mot)) { self.colorie(*j, &[c], true, true); } }
     }
 
-    fn cellule(&mut self, v: &Valeur, n: &str, police: f64) -> Res<Id> {
+    fn cellule(&mut self, v: &Valeur, n: &str, police: f64, reglages: &[(Rc<str>, Valeur)]) -> Res<Id> {
         if let Valeur::Objet(i) = v { return Ok(*i); }
+        if matches!(n, "DecimalMatrix" | "IntegerMatrix") && v.nombre().is_some() {
+            // Chaque case est un nombre que l'on peut faire varier.
+            let mut a = Args { p: vec![v.clone()], n: reglages.to_vec() };
+            if !a.n.iter().any(|x| &*x.0 == "font_size") { a.n.push(("font_size".into(), Valeur::Reel(police))); }
+            if n == "DecimalMatrix" && !a.n.iter().any(|x| &*x.0 == "num_decimal_places") { a.n.push(("num_decimal_places".into(), Valeur::Ent(1))); }
+            let v = self.interne(&if n == "DecimalMatrix" { "DecimalNumber" } else { "Integer" }.into(), &mut a)?;
+            return self.objet(&v);
+        }
         if n.starts_with("Decimal") { let x = self.nombre(v)?; return self.formule(&[format!("{x:.1}").replace('.', "{,}").into()], police, false); }
         let s = match v { Valeur::Reel(x) => x.to_string().replace('.', "{,}").into(), v => self.chaine(v)? };
         if n == "Table" { self.prose(&s, police, false, false) } else { self.formule(&[s], police, false) }
@@ -251,7 +372,7 @@ impl Machine {
     fn grille(&mut self, a: &mut Args, nom: &str) -> Res<Vec<Vec<Valeur>>> {
         let v = a.prend(nom).unwrap_or(Valeur::Rien);
         let l = self.elements(&v)?;
-        let g = l.iter().map(|x| match x { Valeur::Liste(_) | Valeur::Tuple(_) | Valeur::Vecteur(_) => self.elements(x), x => Ok(vec![x.clone()]) }).collect::<Res<Vec<_>>>()?;
+        let g = l.iter().map(|x| match x { Valeur::Liste(_) | Valeur::Tuple(_) | Valeur::Tableau(_) => self.elements(x), x => Ok(vec![x.clone()]) }).collect::<Res<Vec<_>>>()?;
         if g.is_empty() || g[0].is_empty() || g.iter().any(|l| l.len() != g[0].len()) { return self.faute("Chaque ligne doit avoir le même nombre d'éléments."); }
         Ok(g)
     }
@@ -259,10 +380,11 @@ impl Machine {
         let g = self.grille(a, "matrix")?;
         let (dv, dh) = (self.arg_nombre(a, "v_buff", 0.8)?, self.arg_nombre(a, "h_buff", 1.3)?);
         let bords = [("left_bracket", "["), ("right_bracket", "]")].map(|(k, d)| a.nomme(k).map_or(d.to_string(), |v| v.montre()));
-        for k in ["element_to_mobject", "element_to_mobject_config", "bracket_h_buff", "bracket_v_buff", "element_alignment_corner", "bracket_config", "stretch_brackets", "add_background_rectangles_to_entries", "include_background_rectangle"] { a.nomme(k); }
+        let reglages: Vec<(Rc<str>, Valeur)> = match a.nomme("element_to_mobject_config") { Some(Valeur::Dict(d)) => d.borrow().iter().filter_map(|(k, v)| if let Valeur::Texte(k) = k { Some((k.clone(), v.clone())) } else { None }).collect(), _ => Vec::new() };
+        for k in ["element_to_mobject", "bracket_h_buff", "bracket_v_buff", "element_alignment_corner", "bracket_config", "stretch_brackets", "add_background_rectangles_to_entries", "include_background_rectangle"] { a.nomme(k); }
         let (nl, nc) = (g.len(), g[0].len());
         let mut e = Vec::new();
-        for (i, l) in g.iter().enumerate() { for (j, v) in l.iter().enumerate() { let c = self.cellule(v, n, police.unwrap_or(48.0))?; self.monde.va(c, [j as f64 * dh, -(i as f64) * dv, 0.0]); e.push(c); } }
+        for (i, l) in g.iter().enumerate() { for (j, v) in l.iter().enumerate() { let c = self.cellule(v, n, police.unwrap_or(48.0), &reglages)?; self.monde.va(c, [j as f64 * dh, -(i as f64) * dv, 0.0]); e.push(c); } }
         let m = self.groupe(e);
         let h = self.monde.taille(m)[1] + 0.4;
         let mut crochets = Vec::new();
@@ -304,7 +426,7 @@ impl Machine {
         if !cl.is_empty() { let mut l = cl; if !rl.is_empty() { l.insert(0, coin.unwrap_or(vide)); } if l.len() != g[0].len() { return self.faute("Il faut une étiquette par colonne."); } g.insert(0, l); }
         let (nl, nc) = (g.len(), g[0].len());
         let mut e = Vec::new();
-        for l in &g { for v in l { e.push(if matches!(v, Valeur::Texte(s) if s.is_empty()) { self.groupe(Vec::new()) } else { self.cellule(v, n, police.unwrap_or(48.0))? }); } }
+        for l in &g { for v in l { e.push(if matches!(v, Valeur::Texte(s) if s.is_empty()) { self.groupe(Vec::new()) } else { self.cellule(v, n, police.unwrap_or(48.0), &[])? }); } }
         let larg: Vec<f64> = (0..nc).map(|j| (0..nl).map(|i| self.monde.taille(e[i * nc + j])[0]).fold(0.0, f64::max) + dh).collect();
         let haut: Vec<f64> = (0..nl).map(|i| (0..nc).map(|j| self.monde.taille(e[i * nc + j])[1]).fold(0.0, f64::max) + dv).collect();
         let (w, h) = (larg.iter().sum::<f64>(), haut.iter().sum::<f64>());
@@ -368,4 +490,25 @@ fn isole_dans(s: &Rc<str>, l: &[Rc<str>]) -> Vec<Rc<str>> {
     }
     r
 }
-fn sans_balises(s: &str) -> String { let (mut r, mut dans) = (String::new(), false); for c in s.chars() { match c { '<' => dans = true, '>' if dans => dans = false, c if !dans => r.push(c), _ => {} } } r }
+fn est_gras(s: &str) -> bool { matches!(s.to_uppercase().as_str(), "BOLD" | "SEMIBOLD" | "HEAVY" | "ULTRABOLD" | "ULTRAHEAVY") }
+fn est_penche(s: &str) -> bool { matches!(s.to_uppercase().as_str(), "ITALIC" | "OBLIQUE") }
+/// Police du moteur la plus proche de celle que nomme l'auteur : à largeur fixe, à empattements, ou bâton.
+fn famille(s: &str) -> u8 {
+    use crate::texte::glyphes::{MACHINE, MAIN, SANS};
+    let s = s.to_lowercase();
+    let a = |l: &[&str]| l.iter().any(|x| s.contains(x));
+    if a(&["mono", "courier", "consolas", "menlo", "code", "typewriter"]) { MACHINE } else if !s.contains("sans") && a(&["times", "serif", "georgia", "garamond", "roman", "cambria", "palatino", "baskerville"]) { MAIN } else { SANS }
+}
+/// Places d'un mot dans un texte, ou d'une tranche écrite « [2:5] », comme chez Manim.
+fn endroits(l: &[char], cle: &str) -> Vec<std::ops::Range<usize>> {
+    let n = l.len() as i64;
+    if let Some((a, b)) = cle.strip_prefix('[').and_then(|c| c.strip_suffix(']')).and_then(|c| c.split_once(':')) {
+        let lit = |s: &str, d: i64| if s.trim().is_empty() { Some(d) } else { s.trim().parse::<i64>().ok().map(|x| if x < 0 { x + n } else { x }.clamp(0, n)) };
+        if let (Some(a), Some(b)) = (lit(a, 0), lit(b, n)) { return if a < b { vec![a as usize..b as usize] } else { Vec::new() }; }
+    }
+    let m: Vec<char> = cle.chars().collect();
+    if m.is_empty() || m.len() > l.len() { return Vec::new(); }
+    let (mut r, mut k) = (Vec::new(), 0);
+    while k + m.len() <= l.len() { if l[k..k + m.len()] == m[..] { r.push(k..k + m.len()); k += m.len(); } else { k += 1; } }
+    r
+}

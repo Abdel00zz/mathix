@@ -3,7 +3,7 @@
 use super::formes::{DEVANT, DROITE, HAUT, rectangle};
 use super::methodes::applique3;
 use crate::langage::interprete::{Args, Machine, Res};
-use crate::langage::valeurs::{Valeur, liste, texte, vecteur};
+use crate::langage::valeurs::{Valeur, dico, liste, texte, tuple, vecteur};
 use crate::scene::allures::{Allure, douce};
 use crate::scene::anime::{Anim, Geste};
 use crate::scene::geometrie::{self as geo, O, P3, fois, moins, plus, unitaire};
@@ -24,9 +24,9 @@ fn inverse(m: M3) -> Option<M3> {
 }
 
 impl Machine {
-    fn genre_scene(&self) -> Rc<str> { self.jouee.as_ref().and_then(|c| c.racine()).unwrap_or_else(|| "Scene".into()) }
+    fn genre_scene(&self) -> Rc<str> { self.jouee.as_ref().and_then(|c| c.racine().cloned()).unwrap_or_else(|| "Scene".into()) }
     /// Réglage de la scène : donné à `__init__`, écrit dans la classe, ou celui d'origine.
-    fn regle_scene(&self, n: &str) -> Option<Valeur> { self.monde.attributs.get(n).cloned().or_else(|| self.jouee.as_ref().and_then(|c| c.valeur(n))) }
+    fn regle_scene(&self, n: &str) -> Option<Valeur> { self.monde.attributs.get(n).cloned().or_else(|| self.jouee.as_ref().and_then(|c| c.cherche(n)).filter(|v| !matches!(v, Valeur::Fonction(_) | Valeur::Descripteur(_)))) }
     fn nombre_scene(&self, n: &str, d: f64) -> Res<f64> { match self.regle_scene(n) { Some(Valeur::Rien) | None => Ok(d), Some(v) => self.nombre(&v) } }
     fn vrai_scene(&self, n: &str, d: bool) -> bool { self.regle_scene(n).map_or(d, |v| v.vrai()) }
     pub fn retient(&mut self, n: &str, v: Valeur) { Rc::make_mut(&mut self.monde.attributs).insert(n.into(), v); }
@@ -40,6 +40,11 @@ impl Machine {
     }
     /// Objets que la scène fournit : la loupe est créée la première fois qu'on la nomme.
     pub fn attribut_decor(&mut self, n: &str) -> Res<Option<Valeur>> {
+        if &*self.genre_scene() == "LinearTransformationScene" && matches!(n, "moving_vectors" | "transformable_mobjects" | "background_mobjects" | "foreground_mobjects") {
+            let mut l = match n { "moving_vectors" => self.retenus("_vecteurs"), "transformable_mobjects" => self.retenus("_transformables"), _ => Vec::new() };
+            if n == "moving_vectors" && let Some(Valeur::Objet(b)) = self.monde.attributs.get("basis_vectors") { let b = self.monde.o(*b).enfants.clone(); l.splice(0..0, b); }
+            return Ok(Some(liste(l.into_iter().map(Valeur::Objet).collect())));
+        }
         if &*self.genre_scene() == "ZoomedScene" && matches!(n, "zoomed_camera" | "zoomed_display") { self.loupe()?; return Ok(self.monde.attributs.get(n).cloned()); }
         Ok(None)
     }
@@ -58,7 +63,7 @@ impl Machine {
         if self.vrai_scene("include_foreground_plane", true) {
             let coordonnees = self.vrai_scene("show_coordinates", false);
             // La grille qui bouge est bleue : elle se détache de la grise, qui reste en place.
-            let bleu = Valeur::Dict(Rc::new(std::cell::RefCell::new(vec![(texte("stroke_color"), Valeur::Couleur(self.teinte("BLUE_D"))), (texte("stroke_opacity"), Valeur::Reel(0.5))])));
+            let bleu = dico(vec![(texte("stroke_color"), Valeur::Couleur(self.teinte("BLUE_D"))), (texte("stroke_opacity"), Valeur::Reel(0.5))]);
             let p = self.fait("NumberPlane", Vec::new(), &[("x_range", vecteur([-l.ceil(), l.ceil(), 1.0])), ("y_range", vecteur([-h.ceil(), h.ceil(), 1.0])), ("faded_line_ratio", Valeur::Ent(1)), ("background_line_style", bleu)])?;
             if coordonnees { self.methode(p, "add_coordinates", Args::default())?; }
             self.monde.entre_en_scene(p);
@@ -245,7 +250,7 @@ impl Machine {
                 if bout { self.pose_etiquette(e, q); } else { let u = unitaire(moins(q, p)); let t = self.monde.taille(e); let cote = geo::normale(u); let cote = if &*nom == "right" { fois(cote, -1.0) } else { cote }; self.monde.va(e, plus(geo::entre(p, q, 0.5), fois(cote, t[0].hypot(t[1]) / 2.0 + 0.1))); }
                 if n == "add_transformable_label" {
                     let s = match suivante { Some(v) => ecrit(self, &v)?, None => { let t = self.chaine(&v).or_else(|_| self.faute("add_transformable_label attend le texte de l'étiquette, ou « new_label »."))?; ecrit(self, &texte(format!("{nom}({})", if t.len() == 1 { format!("\\vec{{{t}}}") } else { t.to_string() })))? } };
-                    let x = Valeur::Tuple(Rc::new(vec![Valeur::Objet(e), Valeur::Objet(i), Valeur::Objet(s)]));
+                    let x = tuple(vec![Valeur::Objet(e), Valeur::Objet(i), Valeur::Objet(s)]);
                     let mut l = match self.monde.attributs.get("_etiquettes").cloned() { Some(v) => self.elements(&v)?, None => Vec::new() };
                     l.push(x);
                     self.retient("_etiquettes", liste(l));
@@ -260,7 +265,7 @@ impl Machine {
                 if n == "add_transformable_mobject" { self.retient_aussi("_transformables", &l); }
                 Ok(Valeur::Rien)
             }
-            "add_moving_mobject" => { let i = self.arg_objet(a, "mobject")?; let c = self.arg_objet(a, "target_mobject")?; self.monde.entre_en_scene(i); let mut l = match self.monde.attributs.get("_mobiles").cloned() { Some(v) => self.elements(&v)?, None => Vec::new() }; l.push(Valeur::Tuple(Rc::new(vec![Valeur::Objet(i), Valeur::Objet(c)]))); self.retient("_mobiles", liste(l)); Ok(Valeur::Rien) }
+            "add_moving_mobject" => { let i = self.arg_objet(a, "mobject")?; let c = self.arg_objet(a, "target_mobject")?; self.monde.entre_en_scene(i); let mut l = match self.monde.attributs.get("_mobiles").cloned() { Some(v) => self.elements(&v)?, None => Vec::new() }; l.push(tuple(vec![Valeur::Objet(i), Valeur::Objet(c)])); self.retient("_mobiles", liste(l)); Ok(Valeur::Rien) }
             "get_unit_square" | "add_unit_square" => {
                 let anime = n == "add_unit_square" && a.prend("animate").is_some_and(|v| v.vrai());
                 let c = match a.prend("color") { Some(v) => self.couleur(&v)?, None => self.teinte("YELLOW") };
@@ -301,7 +306,7 @@ impl Machine {
 
             "get_axes" => { let i = self.fait("ThreeDAxes", Vec::new(), &[])?; moi(i) }
             "get_sphere" => { let v = self.interne(&"Sphere".into(), a)?; Ok(v) }
-            "get_default_camera_position" => Ok(Valeur::Dict(Rc::new(std::cell::RefCell::new(vec![(texte("phi"), Valeur::Reel(70f64.to_radians())), (texte("theta"), Valeur::Reel(-110f64.to_radians()))])))),
+            "get_default_camera_position" => Ok(dico(vec![(texte("phi"), Valeur::Reel(70f64.to_radians())), (texte("theta"), Valeur::Reel(-110f64.to_radians()))])),
             "set_camera_to_default_position" => { self.monde.m(PHI).valeur = 70f64.to_radians(); self.monde.m(THETA).valeur = -110f64.to_radians(); Ok(Valeur::Rien) }
             _ => self.faute(format!("self.{n} n'est pas pris en charge.")),
         }

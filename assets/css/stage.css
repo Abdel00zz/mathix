@@ -148,5 +148,7 @@
 /* Scènes plein écran : pas de bande réservée à la barre de défilement. Un attribut, et non
    `html:has(…)` : avec lui, chaque élément ajouté fait recalculer le style de toute la page. */
 @media (min-width: 1025px) and (pointer: fine) {
-  html[data-plein] { scrollbar-gutter: auto; }
+  html:is([data-plein], [data-animation]) { scrollbar-gutter: auto; }
 }
+/* Une animation ouverte (assets/js/animation.js) occupe l'écran : la page dessous ne défile plus. */
+html[data-animation] { overflow: hidden; }

@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use crate::actions::{data_action, Action};
-use crate::html::{esc, esc_attr, fmt_pct, format_class_name, icon, theme_toggle_button_compact, url_encode};
+use crate::html::{esc, esc_attr, fmt_pct, fmt_time, format_class_name, icon, theme_toggle_button_compact, url_encode};
 use crate::math_html::{render_inline_title, render_math_inline};
 use crate::store::{Store, EXERCISE_UNLOCK_THRESHOLD, QUIZ_UNLOCK_THRESHOLD};
 
@@ -334,6 +334,7 @@ fn render_learn_tab(
             "revision" => "book-open",
             "quiz" => "quiz",
             "exercices" => "edit",
+            "animation" => "film",
             _ => "lock",
         };
         format!(
@@ -475,6 +476,30 @@ fn render_learn_tab(
                     steps_html.push_str(&account_lock_row(&lbl, acct_req, "revision"));
                 }
             }
+        }
+
+        // Animations : un plus, jamais « à faire » ; `data-libre` les tient hors de l'étape conseillée (mark_next_step).
+        for a in ch.get("animations").and_then(Value::as_array).into_iter().flatten() {
+            let a_path = a.get("path").and_then(Value::as_str).unwrap_or("");
+            let lbl_anim = if is_ar { "رسوم متحركة" } else { "Animation" };
+            if !store.is_guest_allowed_item(class_id, class_doc, ch_id, "animations", a_path) {
+                steps_html.push_str(&account_lock_row(lbl_anim, acct_req, "animation"));
+                continue;
+            }
+            steps_html.push_str(&format!(
+                r##"<li data-kind="animation" class="stp" data-libre="1" data-state="">
+                  <span class="si u" aria-hidden="true">{ico}</span>
+                  <span class="tx"><b class="ar-auto">{lbl_anim} · {}</b><small>{}</small></span>
+                  <a class="stp-btn ar-auto" data-cta="" href="#/eleve/{cid}/animation/{chid}/{p}">{cta}</a>
+                </li>"##,
+                render_inline_title(a.get("title").and_then(Value::as_str).unwrap_or("")),
+                fmt_time(a.get("duree").and_then(Value::as_u64).unwrap_or(0)),
+                ico = icon("film", 22, ""),
+                cid = esc_attr(class_id),
+                chid = esc_attr(ch_id),
+                p = esc_attr(a_path),
+                cta = if is_ar { "مشاهدة" } else { "Regarder" },
+            ));
         }
 
         // 2. Quizzes (quiz complet du chapitre offert accessible en accès sans compte)

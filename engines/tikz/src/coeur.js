@@ -82,9 +82,10 @@ export function cles(E_) {
   return E_.map(e => { const c = `${e.li}|${e.tx.replace(NOMBRE, '0')}` + (e.repere ? '|'+e.repere : ''), k = (n.get(c) || 0) + 1; n.set(c, k); return `${c}|${k}`; });
 }
 const MEMO = new WeakMap();
-const I = [1, 0, 0, 1, 0, 0], mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+const I = [1, 0, 0, 1, 0, 0];
+export const mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
 /* « translate(3 4) rotate(20) scale(1.1) » → matrice */
-function matrice(t) {
+export function matrice(t) {
   let m = I;
   for (const q of t.matchAll(/(translate|rotate|scale)\(([^)]*)\)/g)) {
     const v = q[2].split(/[\s,]+/).filter(Boolean).map(Number);
@@ -114,18 +115,35 @@ export function lignes(n) {
   MEMO.set(n, R); return R;
 }
 export const lumi = c => { const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(c || ''); return m ? (0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3]) / 255 : null; };
-/** Traits et surfaces visibles : { poids, plein, L }. `papier` : clarté du fond, de 0 à 1. */
-export function traits(svg, papier = 1, detail = false) {
+/* Un petit rond, plein ou vide : la marque d'un point. Renvoie son centre, ou null (une pointe de flèche, une croix). */
+function pastille(L) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const p of L) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+  const d = Math.max(x1 - x0, y1 - y0), c = [(x0 + x1) / 2, (y0 + y1) / 2]; if (!(d > 1.5 && d < 16) || L.length < 9) return null;
+  for (const p of L) if (Math.abs(Math.hypot(p[0] - c[0], p[1] - c[1]) - d / 2) > 0.12 * d) return null; return c;
+}
+/* Le rectangle que ce contour rempli couvre à coup sûr : lui-même s'il est droit, le carré inscrit d'un disque ou d'une ellipse. Un triangle n'en donne pas. */
+const cadreOpaque = L => {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, A = 0;
+  L.forEach((p, i) => { const q = L[i + 1] || L[0]; A += p[0] * q[1] - q[0] * p[1]; x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+  const w = x1 - x0, h = y1 - y0, plein = Math.abs(A) / 2 / (w * h || 1);
+  if (plein > 0.93) return [x0, y0, x1, y1];
+  return Math.abs(plein - Math.PI / 4) < 0.02 ? [x0 + 0.146 * w, y0 + 0.146 * h, x1 - 0.146 * w, y1 - 0.146 * h] : null;
+};
+/** Traits et surfaces visibles : { poids, plein, L }. `papier` : clarté du fond, de 0 à 1. `recueil` : reçoit le centre des points
+    marqués, et les fonds opaques avec le nombre de traits qu'ils cachent. */
+export function traits(svg, papier = 1, detail = false, recueil = null) {
   const R = [], force = c => { const l = lumi(c); return l === null ? (c === '#000' ? papier : 0) : Math.min(1, Math.abs(papier - l) * 1.25); };
   const visite = (N, m, op) => {
     for (const n of N) {
       const a = n.a || {}, o = op * (a.opacity ?? 1), M = a.transform ? mul(m, matrice(a.transform)) : m; if (o < 0.03) continue;
       if (n.t === 'g') { visite(n.e || [], M, o); continue; }
-      const T = a.stroke && a.stroke !== 'none' ? force(a.stroke) * o * (a['stroke-opacity'] ?? 1) * Math.min(1, 0.45 + 0.4 * (a['stroke-width'] || 1)) : 0;
-      const F = a.fill && a.fill !== 'none' ? (a.fill.startsWith('url') ? 0.3 : force(a.fill)) * o * (a['fill-opacity'] ?? 1) : 0; if (T < 0.03 && F < 0.03) continue;
+      const T = n.filet ? n.filet * o : a.stroke && a.stroke !== 'none' ? force(a.stroke) * o * (a['stroke-opacity'] ?? 1) * Math.min(1, 0.45 + 0.4 * (a['stroke-width'] || 1)) : 0;
+      const F = a.fill && a.fill !== 'none' ? (a.fill.startsWith('url') ? 0.3 : force(a.fill)) * o * (a['fill-opacity'] ?? 1) : 0; const fond = recueil?.fonds && !n.filet && /^(?:#|rgb\()/.test(a.fill) && o * (a['fill-opacity'] ?? 1) > 0.95; if (T < 0.03 && F < 0.03 && !fond) continue;
       const debut = R.length;
       for (const l of lignes(n)) {
         if (l.length < 2) continue; const L = M === I ? l : l.map(p => [M[0] * p[0] + M[2] * p[1] + M[4], M[1] * p[0] + M[3] * p[1] + M[5]]);
+        if (recueil?.marques && (T >= 0.03 || F >= 0.03)) { const c = pastille(L); if (c) recueil.marques.push(c); }
+        if (fond) { const c = cadreOpaque(L); if (c) recueil.fonds.push([R.length, ...c]); }
         if (T >= 0.03) R.push({ poids: T, plein: 0, L });
         if (F >= 0.03) {
           let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const p of L) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
@@ -134,7 +152,7 @@ export function traits(svg, papier = 1, detail = false) {
         }
       }
       if (detail) for (let j = debut; j < R.length; j++) {
-        R[j].rayon = T ? 0.5 * (+a['stroke-width'] || 1) * Math.hypot(M[0], M[1]) : 0;
+        R[j].rang = j; R[j].rayon = T ? 0.5 * (+a['stroke-width'] || 1) * Math.hypot(M[0], M[1]) : 0;
       }
     }
   };
@@ -143,12 +161,17 @@ export function traits(svg, papier = 1, detail = false) {
 
 /* Une zone interdite [x0, y0, x1, y1], le bouton de lecture par exemple : des barreaux serrés. */
 const barreau = ([x0, y0, x1, y1]) => [0, 1, 2, 3].map(i => ({ poids: 1, plein: 0, L: [[x0, y0 + ((y1 - y0) * i) / 3], [x1, y0 + ((y1 - y0) * i) / 3]] }));
-/* Une demande : cadre, taille du texte, étiquettes, puis chaque état. */
-function decris(op, scenes, cadre, taille, papier, reserve) {
+/** Le nom d'un point : A, M', C_1, Ω. */
+export const nomPoint = /^\$?(?:[A-ZΑ-Ω]|\\(?:Omega|Delta|Gamma|Sigma|Phi|Theta|Psi|Lambda|Xi|Upsilon|Pi))(?:['′]+|_\{?[A-Za-z0-9]+\}?)?\$?$/u;
+/** Haut et bas des lettres depuis le centre de l'étiquette, avant rotation : mesurés quand elles débordent, sinon les huit dixièmes de la ligne. */
+export const lettres = e => { const z = Math.abs(e.z ?? 1); return e.en ? [e.en[0] * z, e.en[1] * z] : [-0.4 * e.h * z, 0.4 * e.h * z]; };
+/* Une demande : cadre, taille du texte, étiquettes, puis chaque état. `fin` : avec l'encre des lettres et les points visibles. */
+function decris(op, scenes, cadre, taille, papier, reserve, fin) {
   const num = new Map(), ET = [], K = [], S = scenes.map(s => cles(s.etiquettes));
   scenes.forEach((s, j) => s.etiquettes.forEach((e, i) => {
-    const c = S[j][i]; let r = num.get(c); if (r === undefined) { num.set(c, (r = ET.length)); K.push(c); ET.push({ mv: e.mv || 0, v: e.v || [0, 0], w: 0, h: 0 }); }
+    const c = S[j][i]; let r = num.get(c); if (r === undefined) { num.set(c, (r = ET.length)); K.push(c); ET.push({ mv: e.mv || 0, axe: fin && e.repere?.[1] === ':', v: e.v || [0, 0], w: 0, h: 0, a: 0, b: 0, nom: nomPoint.test(e.tx) ? 1 : 0 }); }
     const a = e.rot ? (e.rot * Math.PI) / 180 : 0, C = Math.abs(Math.cos(a)), Q = Math.abs(Math.sin(a)), z = e.z ?? 1, t = ET[r]; t.w = Math.max(t.w, (e.w * C + e.h * Q) * z); t.h = Math.max(t.h, (e.w * Q + e.h * C) * z); t.mv = Math.min(t.mv, e.mv || 0);
+    if (fin) { const [u, v] = lettres(e), q = 0.4 * e.w * Q * z + 0.5 * (v - u) * C, m = e.rot ? ((u + v) / 2) * Math.cos(a) : 0; t.a = Math.min(t.a, e.rot ? m - q : u); t.b = Math.max(t.b, e.rot ? m + q : v); }
   }));
   /* dans une boucle dont le nombre de tours change, le rang ne désigne plus la même étiquette : elle reste en place */
   const N = new Map(), G = c => c.slice(0, c.lastIndexOf('|')); S.forEach(C => { const n = new Map(); C.forEach(c => n.set(G(c), (n.get(G(c)) || 0) + 1)); for (const [g, x] of n) N.set(g, N.has(g) && N.get(g) !== x ? NaN : x); });
@@ -156,27 +179,31 @@ function decris(op, scenes, cadre, taille, papier, reserve) {
   /* plusieurs nombres écrits par la même ligne : une graduation, elle reste en face de son trait */
   const NB = /^\$?\s*[-+]?\s*(?:\\[dt]?frac\s*\{[^{}]*\}\s*\{[^{}]*\}|[\d.,{}\s]*\d[\d.,{}\s]*(?:\\pi)?|\\pi)\s*\$?$/, L0 = new Map(); K.forEach((c, i) => { const [li, tx] = c.split('|'); if (NB.test(tx.replace(/^(?:\s*\\(?:tiny|scriptsize|footnotesize|small|normalsize|large)\b)+\s*/, ''))) { if (!L0.has(li)) L0.set(li, []); L0.get(li).push(i); } });
   for (const l of L0.values()) if (l.length > 1) for (const i of l) if (ET[i].mv) ET[i].mv = 3;
-  const T = [op, ...cadre, taille, ET.length]; for (const e of ET) T.push(e.mv, e.v[0], e.v[1], e.w, e.h);
+  const T = [op, ...cadre, taille, ET.length]; for (const e of ET) { T.push(e.axe && !e.mv ? 4 : e.mv, e.v[0], e.v[1], e.w, e.h); if (fin) T.push(e.a, e.b, e.nom); }
   T.push(scenes.length);
   scenes.forEach((s, j) => {
-    T.push(s.etiquettes.length); s.etiquettes.forEach((e, i) => T.push(num.get(S[j][i]), e.x, e.y, e.mor ? 0 : e.part === 0 ? 0 : (e.op ?? 1), e.w * (e.z ?? 1), e.h * (e.z ?? 1), (e.rot || 0) * Math.PI / 180));
-    const L = traits(s.svg, papier); if (reserve) L.push(...barreau(reserve)); T.push(L.length); for (const t of L) { T.push(t.poids, t.plein, t.L.length); for (const p of t.L) T.push(p[0], p[1]); }
+    T.push(s.etiquettes.length); s.etiquettes.forEach((e, i) => { T.push(num.get(S[j][i]), e.x, e.y, e.mor ? 0 : e.part === 0 ? 0 : (e.op ?? 1), e.w * (e.z ?? 1), e.h * (e.z ?? 1), (e.rot || 0) * Math.PI / 180); if (fin) T.push(...lettres(e)); });
+    const P = fin ? { marques: [], fonds: [] } : null, L = traits(s.svg, papier, false, P); if (reserve) L.push(...barreau(reserve)); T.push(L.length); for (const t of L) { T.push(t.poids, t.plein, t.L.length); for (const p of t.L) T.push(p[0], p[1]); }
+    if (fin) { T.push(P.marques.length, ...P.marques.flat(), P.fonds.length, ...P.fonds.flat()); }
   });
   return { T, K };
 }
 /**
  * Cherche une place où chaque étiquette se lit, la même dans toutes les scènes.
- * Renvoie { poses: Map(clé → {x, y, halo}), marges: [g, h, d, b], avant, apres }, ou null.
+ * Renvoie { poses: Map(clé → {x, y, halo, z, rang}), marges: [g, h, d, b], avant, apres }, ou null. `rang` : rangée avec ses voisines,
+ * un nom dessus, un nom dessous ; son nouveau côté est voulu. Un cœur d'avant la version 3.19
+ * ne connaît pas la demande fine : il reçoit l'ancienne, et la figure garde ses étiquettes d'alors.
  */
 export function place(scenes, cadre, taille, papier = 1, reserve = null) {
   if (!E || !scenes.length) return null;
-  const { T, K } = decris(1, scenes, cadre, taille, papier, reserve), r = demande(T); if (!r || r.length < 6 + 3 * K.length) return null;
-  const poses = new Map(); K.forEach((c, i) => { const [x, y, halo] = r.subarray(6 + 3 * i); if (x || y || halo) poses.set(c, { x, y, halo: !!halo }); });
+  const lis = fin => { const { T, K } = decris(fin ? 31 : 1, scenes, cadre, taille, papier, reserve, fin), r = demande(T), n = fin ? 4 : 3; return r && r.length >= 6 + n * K.length ? { r, K, n } : null; };
+  const q = lis(true) || (E && lis(false)); if (!q) return null;
+  const { r, K, n } = q, poses = new Map(); K.forEach((c, i) => { const [x, y, halo, z] = r.subarray(6 + n * i, 6 + n * i + n); if (x || y || halo || (z ?? 1) !== 1) poses.set(c, { x, y, halo: halo % 2 === 1, rang: halo > 1, z: z ?? 1 }); });
   return { poses, marges: [...r.subarray(0, 4)], avant: r[4], apres: r[5] };
 }
-/** Compte ce que l'élève voit : { traits, etiquettes, coupees, superposees, barrees }, ou null. */
+/** Compte ce que l'élève voit : { traits, etiquettes, coupees, superposees, barrees, ambigues }, ou null. Ambigue : plus proche d'un autre point que du sien. */
 export function lisibilite(scenes, cadre, taille, papier = 1) {
   if (!E || !scenes.length) return null;
-  const r = demande(decris(3, scenes, cadre, taille, papier).T);
-  return r && { traits: r[0], etiquettes: r[1], coupees: r[2], superposees: r[3], barrees: r[4] };
+  const r = demande(decris(33, scenes, cadre, taille, papier, null, true).T) || (E && demande(decris(3, scenes, cadre, taille, papier).T));
+  return r && { traits: r[0], etiquettes: r[1], coupees: r[2], superposees: r[3], barrees: r[4], ambigues: r[5] ?? 0 };
 }

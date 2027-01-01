@@ -79,7 +79,7 @@ const ecrire = (el, b, s) => (b.dataset.tex === '1' ? putTex(el, '\\displaystyle
 const norme = (s) => String(s).replace(/\\[,;:! ]|\s+/g, '').replace(/[−–]/g, '-');
 
 /* ---------- identifiant de profil et mémoire locale ---------- */
-function lireProfilId() {
+export function lireProfilId() {
   try {
     const fromHost = typeof host.profileId === 'function' ? host.profileId() : host.profileId;
     if (fromHost) return String(fromHost);
@@ -181,7 +181,7 @@ function chargerTikz(url) {
 /* Lecteur des scènes Manim et son moteur Rust, chargés à la première scène de la page (scripts/build.mjs donne leurs adresses). */
 /* global __MANIM__, __MANIM_WASM__ */
 let lecteurScenes = null;
-function chargerScenes() {
+export function chargerScenes() {
   lecteurScenes ??= (async () => {
     const wasm = fetch(__MANIM_WASM__);
     wasm.catch(() => {}); // une panne se dit une seule fois, plus bas
@@ -197,7 +197,7 @@ const estScene = (box) => box.dataset.kind === 'manim';
  * redemande le bon, une seule fois par page. Si le réseau manque, la copie gardée reprend sa place.
  */
 let moteurRelu = null;
-function relireMoteurScenes() {
+export function relireMoteurScenes() {
   moteurRelu ??= (async () => {
     const gardes = [];
     for (const nom of (await globalThis.caches?.keys()) ?? []) {

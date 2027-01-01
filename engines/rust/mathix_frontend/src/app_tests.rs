@@ -2554,7 +2554,7 @@ fn frontend_ui_never_exposes_rust_or_webassembly_mentions() {
         "sections": [{ "title": "Intro", "blocks": [{ "type": "text", "content": "Cours." }] }]
     }));
 
-    for tab in ["dashboard", "contenu", "studio", "pilotage", "users", "notifications", "journal"] {
+    for tab in ["dashboard", "contenu", "studio", "animations", "pilotage", "users", "notifications", "journal"] {
         app.current_route = Route::Admin { tab: tab.into(), query: BTreeMap::new() };
         let mut effs = Vec::new();
         app.render_current_route(&mut effs, "none");

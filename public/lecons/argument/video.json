@@ -1,0 +1,602 @@
+{
+ "titre": "Argument d’un nombre complexe",
+ "sous": "Mesurer une direction, puis l’angle de deux vecteurs",
+ "commun": "commun.py",
+ "definition": "4K",
+ "lexiqueMathematique": true,
+ "affiche": [
+  5,
+  8.5
+ ],
+ "retenir": [
+  "Un \\textbf{argument} de $z\\neq 0$ mesure l’angle $(\\vec e_1\\,;\\overrightarrow{OM})$, à $2\\pi$ près.",
+  "Le cosinus \\textbf{et} le sinus donnent cet angle. Un seul des deux ne suffit pas.",
+  "Multiplier \\textbf{ajoute} les angles, diviser les \\textbf{retire}.",
+  "Un argument de $z_B-z_A$ donne la \\textbf{direction} de $\\overrightarrow{AB}$.",
+  "Un argument de $\\dfrac{z_C-z_A}{z_B-z_A}$ donne l’\\textbf{angle} de $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$."
+ ],
+ "mots": [
+  [
+   "arguments?",
+   "عمدة"
+  ],
+  [
+   "module",
+   "معيار"
+  ],
+  [
+   "angle orienté",
+   "زاوية موجهة"
+  ],
+  [
+   "angle droit",
+   "زاوية قائمة"
+  ],
+  [
+   "angles?",
+   "زاوية"
+  ],
+  [
+   "direction",
+   "اتجاه"
+  ],
+  [
+   "cercle",
+   "دائرة"
+  ],
+  [
+   "tours?",
+   "دورة"
+  ],
+  [
+   "cosinus",
+   "جيب التمام"
+  ],
+  [
+   "sinus",
+   "جيب"
+  ],
+  [
+   "quadrant",
+   "ربع"
+  ],
+  [
+   "opposé",
+   "مقابل"
+  ],
+  [
+   "droite",
+   "مستقيم"
+  ],
+  [
+   "triangle",
+   "مثلث"
+  ],
+  [
+   "vecteurs?",
+   "متجهة"
+  ],
+  [
+   "axe réel",
+   "المحور الحقيقي"
+  ],
+  [
+   "demi-tour",
+   "نصف دورة"
+  ],
+  [
+   "coordonnées",
+   "إحداثيات"
+  ]
+ ],
+ "chapitres": [
+  {
+   "id": "direction",
+   "titre": "Une direction à mesurer",
+   "scene": "1-direction.py",
+   "retenir": [
+    "Le \\textbf{module} donne la distance, l’\\textbf{argument} donne la direction.",
+    "Le nombre $0$ n’a pas d’argument."
+   ],
+   "questions": [
+    {
+     "type": "toucher",
+     "texte": "Touchez les deux nombres dont $\\pi$ est un argument.",
+     "revoir": 3,
+     "options": [
+      {
+       "x": "$-3$",
+       "ok": true
+      },
+      {
+       "x": "$4$",
+       "avis": "Un réel positif a pour argument $0$."
+      },
+      {
+       "x": "$-\\sqrt2$",
+       "ok": true
+      },
+      {
+       "x": "$-2i$",
+       "avis": "Le signe moins ne suffit pas : $-2i$ est en bas, son argument est $-\\dfrac{\\pi}{2}$."
+      }
+     ],
+     "bravo": "Oui : les réels négatifs sont à un demi-tour de $\\vec e_1$."
+    },
+    {
+     "type": "image",
+     "texte": "Placez $M$ pour que l’angle $(\\vec e_1\\,;\\overrightarrow{OM})$ mesure $\\dfrac{3\\pi}{4}$.",
+     "point": "M",
+     "repere": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "cibles": [
+      [
+       -2,
+       2
+      ],
+      [
+       -1,
+       1
+      ],
+      [
+       -3,
+       3
+      ]
+     ],
+     "revoir": 3,
+     "erreurs": [
+      {
+       "en": [
+        1,
+        1
+       ],
+       "avis": "Ici, l’angle mesure $\\dfrac{\\pi}{4}$. Continuez à tourner dans le sens direct."
+      },
+      {
+       "en": [
+        2,
+        2
+       ],
+       "avis": "Ici, l’angle mesure $\\dfrac{\\pi}{4}$. Continuez à tourner dans le sens direct."
+      },
+      {
+       "en": [
+        1,
+        -1
+       ],
+       "avis": "Ici, l’angle est négatif : $-\\dfrac{\\pi}{4}$. Vous avez tourné dans l’autre sens."
+      },
+      {
+       "en": [
+        2,
+        -2
+       ],
+       "avis": "Ici, l’angle est négatif : $-\\dfrac{\\pi}{4}$. Vous avez tourné dans l’autre sens."
+      },
+      {
+       "en": [
+        -1,
+        -1
+       ],
+       "avis": "Ici, l’angle mesure $-\\dfrac{3\\pi}{4}$. Passez au-dessus de l’axe réel."
+      },
+      {
+       "en": [
+        -2,
+        -2
+       ],
+       "avis": "Ici, l’angle mesure $-\\dfrac{3\\pi}{4}$. Passez au-dessus de l’axe réel."
+      },
+      {
+       "en": [
+        0,
+        0
+       ],
+       "avis": "Le nombre $0$ n’a pas d’argument."
+      }
+     ],
+     "sinon": "Partez de $\\vec e_1$ et tournez d’un quart de tour, puis d’un demi-quart.",
+     "bravo": "Exact. Toute la demi-droite convient : l’argument ne donne pas la distance."
+    }
+   ]
+  },
+  {
+   "id": "tours",
+   "titre": "Un angle, à $2\\pi$ près",
+   "scene": "2-tours.py",
+   "retenir": [
+    "Deux arguments diffèrent d’un nombre entier de \\textbf{tours} : $\\arg(z)\\equiv\\theta\\ [2\\pi]$.",
+    "L’\\textbf{argument principal} est dans $\\left]-\\pi\\,;\\pi\\right]$."
+   ],
+   "questions": [
+    {
+     "type": "toucher",
+     "texte": "On sait que $\\arg(z)\\equiv\\dfrac{\\pi}{3}\\ [2\\pi]$. Touchez les deux autres arguments de $z$.",
+     "illustration": 16.5,
+     "revoir": 2,
+     "options": [
+      {
+       "x": "$\\dfrac{7\\pi}{3}$",
+       "ok": true
+      },
+      {
+       "x": "$\\dfrac{4\\pi}{3}$",
+       "avis": "Il y a un demi-tour de trop : c’est un argument de $-z$."
+      },
+      {
+       "x": "$-\\dfrac{5\\pi}{3}$",
+       "ok": true
+      },
+      {
+       "x": "$-\\dfrac{\\pi}{3}$",
+       "avis": "L’écart vaut $\\dfrac{2\\pi}{3}$ : ce n’est pas un tour entier."
+      }
+     ],
+     "bravo": "Oui : on passe de l’un à l’autre en ajoutant ou en ôtant $2\\pi$."
+    },
+    {
+     "type": "choix",
+     "texte": "Quel est l’argument principal d’un nombre d’argument $\\dfrac{7\\pi}{4}$ ?",
+     "illustration": 21.5,
+     "revoir": 3,
+     "options": [
+      {
+       "x": "$\\dfrac{7\\pi}{4}$",
+       "avis": "Il dépasse $\\pi$ : il n’est pas dans $\\left]-\\pi\\,;\\pi\\right]$."
+      },
+      {
+       "x": "$-\\dfrac{\\pi}{4}$",
+       "ok": true
+      },
+      {
+       "x": "$\\dfrac{\\pi}{4}$",
+       "avis": "Ôtez un tour : $\\dfrac{7\\pi}{4}-\\dfrac{8\\pi}{4}$."
+      }
+     ],
+     "bravo": "Exact : $\\dfrac{7\\pi}{4}-2\\pi=-\\dfrac{\\pi}{4}$."
+    }
+   ]
+  },
+  {
+   "id": "calculer",
+   "titre": "Calculer un argument",
+   "scene": "3-calculer.py",
+   "retenir": [
+    "On calcule $r=|z|$, puis $\\cos\\theta=\\dfrac xr$ et $\\sin\\theta=\\dfrac yr$.",
+    "Les deux \\textbf{signes} désignent le bon angle."
+   ],
+   "questions": [
+    {
+     "type": "completer",
+     "texte": "Trouvez l’argument principal de $z=1-i$.",
+     "revoir": 2,
+     "lignes": [
+      "$|z|$ & $=$[[0]]",
+      "$\\cos\\theta$ & $=$[[1]]",
+      "$\\sin\\theta$ & $=$[[2]]",
+      "$\\theta$ & $=$[[3]]"
+     ],
+     "tuiles": [
+      "$\\dfrac{\\sqrt2}{2}$",
+      "$\\sqrt2$",
+      "$\\dfrac{\\pi}{4}$",
+      "$-\\dfrac{\\sqrt2}{2}$",
+      "$-\\dfrac{\\pi}{4}$",
+      "$2$"
+     ],
+     "juste": [
+      "$\\sqrt2$",
+      "$\\dfrac{\\sqrt2}{2}$",
+      "$-\\dfrac{\\sqrt2}{2}$",
+      "$-\\dfrac{\\pi}{4}$"
+     ],
+     "avis": [
+      "Calculez $\\sqrt{1+1}$.",
+      "Divisez la partie réelle, $1$, par le module.",
+      "La partie imaginaire est $-1$ : gardez son signe.",
+      "Cosinus positif, sinus négatif : le point est en bas à droite."
+     ],
+     "bravo": "Exact : en bas à droite, l’angle est négatif."
+    },
+    {
+     "type": "choix",
+     "texte": "Pour $z=-1-i$, un élève écrit : « $\\dfrac yx=1$, donc $\\theta=\\dfrac{\\pi}{4}$ ». Quelle est son erreur ?",
+     "illustration": false,
+     "revoir": 3,
+     "options": [
+      {
+       "x": "Il oublie les signes : le point est en bas à gauche",
+       "ok": true
+      },
+      {
+       "x": "Il fallait calculer $\\dfrac xy$",
+       "avis": "Ce rapport vaut aussi $1$ : il ne distingue pas mieux les deux points."
+      },
+      {
+       "x": "Il n’y a pas d’erreur",
+       "avis": "$\\dfrac{\\pi}{4}$ est un argument de $1+i$, l’opposé de $z$."
+      }
+     ],
+     "bravo": "Exact : $z$ et $-z$ ont le même rapport $\\dfrac yx$. Il faut regarder les signes."
+    }
+   ]
+  },
+  {
+   "id": "symetries",
+   "titre": "Conjugué et opposé",
+   "scene": "4-symetries.py",
+   "retenir": [
+    "$\\arg(\\bar z)\\equiv-\\theta\\ [2\\pi]$ et $\\arg(-z)\\equiv\\theta+\\pi\\ [2\\pi]$."
+   ],
+   "questions": [
+    {
+     "type": "toucher",
+     "texte": "$z$ a pour argument $\\dfrac{\\pi}{6}$. Touchez les deux égalités justes.",
+     "illustration": 15.8,
+     "revoir": 2,
+     "options": [
+      {
+       "x": "$\\arg(\\bar z)\\equiv-\\dfrac{\\pi}{6}$",
+       "ok": true
+      },
+      {
+       "x": "$\\arg(-z)\\equiv-\\dfrac{\\pi}{6}$",
+       "avis": "C’est l’argument du conjugué. Pour $-z$, ajoutez un demi-tour."
+      },
+      {
+       "x": "$\\arg(-z)\\equiv\\dfrac{7\\pi}{6}$",
+       "ok": true
+      },
+      {
+       "x": "$\\arg(-\\bar z)\\equiv\\dfrac{\\pi}{6}$",
+       "avis": "Le reflet donne $-\\dfrac{\\pi}{6}$, puis le demi-tour ajoute $\\pi$ : on trouve $\\dfrac{5\\pi}{6}$."
+      }
+     ],
+     "bravo": "Oui : un reflet change le signe, un demi-tour ajoute $\\pi$."
+    },
+    {
+     "type": "choix",
+     "texte": "Que peut-on dire de $z$ si $\\arg(z)\\equiv\\arg(\\bar z)\\ [2\\pi]$ ?",
+     "illustration": 5,
+     "revoir": 0,
+     "options": [
+      {
+       "x": "$z$ est un imaginaire pur",
+       "avis": "Le conjugué de $i$ est $-i$ : leurs angles sont opposés."
+      },
+      {
+       "x": "$z$ est un réel non nul",
+       "ok": true
+      },
+      {
+       "x": "$z$ a pour module $1$",
+       "avis": "Le module ne dit rien de la direction."
+      }
+     ],
+     "bravo": "Oui : $z$ est son propre reflet, donc il est sur l’axe réel."
+    }
+   ]
+  },
+  {
+   "id": "produit",
+   "titre": "Multiplier et diviser",
+   "scene": "5-produit.py",
+   "retenir": [
+    "$\\arg(zz')\\equiv\\arg(z)+\\arg(z')\\ [2\\pi]$.",
+    "$\\arg\\left(\\dfrac{z}{z'}\\right)\\equiv\\arg(z)-\\arg(z')\\ [2\\pi]$."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "On divise $z$ par $i$. Que devient son argument ?",
+     "illustration": 19.2,
+     "revoir": 3,
+     "options": [
+      {
+       "x": "Il diminue de $\\dfrac{\\pi}{2}$",
+       "ok": true
+      },
+      {
+       "x": "Il est divisé par $\\dfrac{\\pi}{2}$",
+       "avis": "On divise les modules. Les arguments, eux, se retranchent."
+      },
+      {
+       "x": "Il augmente de $\\dfrac{\\pi}{2}$",
+       "avis": "Cela arrive quand on multiplie par $i$."
+      }
+     ],
+     "bravo": "Exact : diviser par $i$, c’est un quart de tour en arrière."
+    },
+    {
+     "type": "completer",
+     "texte": "Trouvez un argument de $(1+i)^6$.",
+     "revoir": 2,
+     "lignes": [
+      "$\\arg(1+i)$ & $\\equiv$[[0]]$\\ [2\\pi]$",
+      "$\\arg\\left((1+i)^6\\right)$ & $\\equiv$[[1]]$\\times\\dfrac{\\pi}{4}$",
+      " & $\\equiv$[[2]]$\\ [2\\pi]$"
+     ],
+     "tuiles": [
+      "$6$",
+      "$\\dfrac{\\pi}{2}$",
+      "$\\dfrac{\\pi}{4}$",
+      "$\\dfrac{3\\pi}{2}$",
+      "$2$"
+     ],
+     "juste": [
+      "$\\dfrac{\\pi}{4}$",
+      "$6$",
+      "$\\dfrac{3\\pi}{2}$"
+     ],
+     "avis": [
+      "Le point $1+i$ est sur la bissectrice du premier quadrant.",
+      "On ajoute le même angle autant de fois qu’il y a de facteurs.",
+      "Calculez $6\\times\\dfrac{\\pi}{4}$."
+     ],
+     "bravo": "Exact : six fois le même angle, soit $\\dfrac{3\\pi}{2}$."
+    }
+   ]
+  },
+  {
+   "id": "vecteur",
+   "titre": "L’argument d’un vecteur",
+   "scene": "6-vecteur.py",
+   "retenir": [
+    "$(\\vec e_1\\,;\\overrightarrow{AB})\\equiv\\arg(z_B-z_A)\\ [2\\pi]$ : l’arrivée moins le départ."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "On sait que $(\\vec e_1\\,;\\overrightarrow{AB})\\equiv\\dfrac{\\pi}{3}\\ [2\\pi]$. Quel est un argument de $z_A-z_B$ ?",
+     "illustration": 14.8,
+     "revoir": 3,
+     "options": [
+      {
+       "x": "$\\dfrac{\\pi}{3}$",
+       "avis": "C’est un argument de $z_B-z_A$. Ici, le départ et l’arrivée sont échangés."
+      },
+      {
+       "x": "$-\\dfrac{\\pi}{3}$",
+       "avis": "Ce serait le reflet dans l’axe réel. Ici, le vecteur fait demi-tour."
+      },
+      {
+       "x": "$\\dfrac{4\\pi}{3}$",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : $\\overrightarrow{BA}$ est l’opposé de $\\overrightarrow{AB}$, donc on ajoute $\\pi$."
+    },
+    {
+     "type": "choix",
+     "texte": "Le nombre $z_B-z_A$ est un imaginaire pur. Que peut-on dire de la droite $(AB)$ ?",
+     "illustration": false,
+     "revoir": 2,
+     "options": [
+      {
+       "x": "Elle passe par $O$",
+       "avis": "La différence donne une direction, pas une place."
+      },
+      {
+       "x": "Elle est parallèle à l’axe imaginaire",
+       "ok": true
+      },
+      {
+       "x": "Elle est parallèle à l’axe réel",
+       "avis": "Il faudrait que $z_B-z_A$ soit réel."
+      }
+     ],
+     "bravo": "Exact : son angle avec $\\vec e_1$ est $\\dfrac{\\pi}{2}$ ou $-\\dfrac{\\pi}{2}$."
+    }
+   ]
+  },
+  {
+   "id": "angle",
+   "titre": "L’angle de deux vecteurs",
+   "scene": "7-angle.py",
+   "retenir": [
+    "$(\\overrightarrow{AB}\\,;\\overrightarrow{AC})\\equiv\\arg\\left(\\dfrac{z_C-z_A}{z_B-z_A}\\right)\\ [2\\pi]$.",
+    "Quotient \\textbf{réel} : points alignés. Quotient \\textbf{imaginaire pur} : angle droit."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "On cherche l’angle $(\\overrightarrow{AC}\\,;\\overrightarrow{AB})$. Quel quotient faut-il prendre ?",
+     "illustration": 18.2,
+     "revoir": 4,
+     "options": [
+      {
+       "x": "$\\dfrac{z_C-z_A}{z_B-z_A}$",
+       "avis": "Il donne l’angle dans l’autre sens, de $\\overrightarrow{AB}$ vers $\\overrightarrow{AC}$."
+      },
+      {
+       "x": "$\\dfrac{z_B-z_A}{z_C-z_A}$",
+       "ok": true
+      },
+      {
+       "x": "$\\dfrac{z_A-z_B}{z_C-z_A}$",
+       "avis": "En haut, c’est le vecteur $\\overrightarrow{BA}$ : il y a un demi-tour de trop."
+      }
+     ],
+     "bravo": "Oui : l’arrivée, $\\overrightarrow{AB}$, est au numérateur."
+    },
+    {
+     "type": "choix",
+     "texte": "On trouve $\\dfrac{z_C-z_A}{z_B-z_A}=-2$. Où est le point $A$ ?",
+     "illustration": false,
+     "revoir": 5,
+     "options": [
+      {
+       "x": "Au milieu de $[BC]$",
+       "avis": "Le module vaut $2$ : $AC=2\\,AB$."
+      },
+      {
+       "x": "Sur $[BC]$, plus près de $B$",
+       "ok": true
+      },
+      {
+       "x": "Au sommet d’un angle droit",
+       "avis": "Il faudrait un quotient imaginaire pur."
+      }
+     ],
+     "bravo": "Exact : l’argument est $\\pi$, l’angle est plat, et $AC=2\\,AB$."
+    }
+   ]
+  },
+  {
+   "id": "triangle",
+   "titre": "La nature d’un triangle",
+   "scene": "8-triangle.py",
+   "retenir": [
+    "L’\\textbf{argument} du quotient donne l’angle, son \\textbf{module} compare les côtés."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "On trouve cette fois un quotient égal à $2i$. Quelle est la nature du triangle $ABC$ ?",
+     "illustration": false,
+     "revoir": 4,
+     "options": [
+      {
+       "x": "Rectangle et isocèle en $A$",
+       "avis": "Le module vaut $2$ : $AC=2\\,AB$."
+      },
+      {
+       "x": "Rectangle en $A$, non isocèle",
+       "ok": true
+      },
+      {
+       "x": "Équilatéral",
+       "avis": "L’argument de $2i$ est $\\dfrac{\\pi}{2}$ : l’angle en $A$ est droit."
+      }
+     ],
+     "bravo": "Oui : l’argument donne l’angle, le module compare les longueurs."
+    },
+    {
+     "type": "choix",
+     "texte": "Le quotient a pour module $1$ et pour argument $\\dfrac{\\pi}{3}$. Quelle est la nature du triangle $ABC$ ?",
+     "illustration": false,
+     "revoir": 5,
+     "options": [
+      {
+       "x": "Rectangle en $A$",
+       "avis": "L’angle en $A$ vaut $\\dfrac{\\pi}{3}$."
+      },
+      {
+       "x": "Équilatéral",
+       "ok": true
+      },
+      {
+       "x": "Quelconque",
+       "avis": "Deux côtés sont égaux, et leur angle vaut $\\dfrac{\\pi}{3}$."
+      }
+     ],
+     "bravo": "Oui : deux côtés égaux et un angle de $\\dfrac{\\pi}{3}$ suffisent."
+    }
+   ]
+  }
+ ]
+}

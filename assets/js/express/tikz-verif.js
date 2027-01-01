@@ -67,7 +67,7 @@ export function verifie(MT, code, { complet = false, max = Infinity, tolerant = 
       R.charge.traits = Math.max(R.charge.traits, tracesVisibles(s.svg));
       R.charge.etiquettes = Math.max(R.charge.etiquettes, s.etiquettes.filter((e) => (e.op ?? 1) > 0.25).length);
       if (/NaN|Infinity/.test(JSON.stringify(s.svg))) defaut(etat, 'Une coordonnée n’est pas un nombre.');
-      for (const f of s.fautes || []) saute(f.message, f.ligne);
+      for (const f of s.fautes || []) if (f.impossible && !it.tolerant) defaut(etat, f.message, f.ligne); else saute(f.message, f.ligne); // un point sans valeur (1/0) reste une erreur à corriger
       for (const o of s.ignores) if (!R.ignores.includes(o)) R.ignores.push(o);
       for (const e of s.etiquettes) { net(e.tx || '', etat); ecrit(e.tx || '', etat); }
       for (const a of D.affiche) if (!a.si || ev(a.si)) { const t = it.texte(a.t, { lire }); net(t, etat); ecrit(t, etat); }

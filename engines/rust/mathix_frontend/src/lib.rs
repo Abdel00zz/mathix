@@ -43,6 +43,7 @@ use crate::views::exercise::{
 };
 use crate::views::modals::OrientationModalState;
 use crate::views::print_state::PrintStudioState;
+use crate::views::animation::render_animation;
 use crate::views::quiz::{render_quiz_view, QuizState};
 use crate::views::revision::{render_revision_view, RevisionState};
 use crate::views::login::{needs_login_screen, render_login_screen};
@@ -404,6 +405,7 @@ impl App {
             | Route::Cadre { class_id }
             | Route::Revision { class_id, .. }
             | Route::Quiz { class_id, .. }
+            | Route::Animation { class_id, .. }
             | Route::Concours { class_id, .. }
             | Route::ExerciseList { class_id, .. }
             | Route::ExerciseDetail { class_id, .. }
@@ -662,6 +664,15 @@ impl App {
                         effs.push(Self::quiz_resume_toast(&self.quiz_state, self.store.lang() == "ar"));
                     }
                 effs.push(json!({ "type": "timer", "active": true }));
+            }
+            Route::Animation { class_id, path, .. } => {
+                if !self.is_admin && !self.store.is_authenticated() {
+                    let mp = self.class_manifest_path(class_id);
+                    self.queue_fetch(effs, &mp, true);
+                }
+                self.failed_paths.remove(&Self::canonical_path(path));
+                self.queue_fetch(effs, path, false);
+                effs.push(json!({ "type": "timer", "active": false }));
             }
             Route::Concours { class_id, school_id, mode, path, theme } => {
                 let key = Self::concours_quiz_key(class_id, school_id, mode, path.as_deref(), theme.as_deref());
@@ -988,6 +999,20 @@ impl App {
                 }
                 render_quiz_view(&self.quiz_state, self.is_dark(), self.store.is_ar(), &self.root_prefix)
             }
+            Route::Animation { class_id, path, .. } => {
+                let canon = Self::canonical_path(path);
+                if self.get_doc(&canon).is_none() {
+                    if self.failed_paths.contains(&canon) || !self.in_flight.contains(&canon) {
+                        return load_error_card(
+                            "Impossible de charger cette animation",
+                            "Le contenu de l’animation n’a pas pu être récupéré.",
+                            true,
+                        );
+                    }
+                    return loader_page(Lieu::Travail, "Chargement de l’animation…");
+                }
+                render_animation(&self.resolve_url(&canon), class_id, self.store.is_ar())
+            }
             Route::ExerciseList { class_id, chapter_id } => {
                 let man_path = format!("data/{class_id}/{chapter_id}/manifest.json");
                 let canon = Self::canonical_path(&man_path);
@@ -1104,6 +1129,7 @@ impl App {
                         &class_cache,
                         self.now_ms,
                     ),
+                    "animations" => crate::views::admin::render_admin_animations(),
                     "pilotage" => render_admin_pilotage(&self.classes, &class_cache, &self.admin_state),
                     "contenu" => render_admin_content(&self.store, &self.admin_state),
                     "stats" => crate::views::admin_portfolio::render_admin_pilot_panel(

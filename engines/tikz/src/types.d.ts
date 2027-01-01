@@ -61,7 +61,7 @@ export interface Options {
 export interface Temps { v: Valeurs; duree?: number | null; allure?: 'lisse' | 'lineaire' | 'lance' | 'pose' | 'rebond'; cascade?: boolean }
 export function scenario(texte: string): Temps[];
 export interface Peinture { X(x: number): number; Y(y: number): number; k: number; V: Record<string, number>; t?: number; couleur(nom: string): string | null }
-export interface Lisibilite { traits: number; etiquettes: number; coupees: number; superposees: number; barrees: number }
+export interface Lisibilite { traits: number; etiquettes: number; coupees: number; superposees: number; barrees: number; /** Noms plus proches d'un autre point que du leur. */ ambigues: number }
 export class Figure {
   constructor(hote: HTMLElement, options?: Options | string);
   readonly code: string;

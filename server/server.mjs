@@ -29,6 +29,12 @@ const API_ROUTES = new Map([
   ['/api/figure-engine', figureHandler],
 ]);
 
+/** Les leçons animées s'écrivent depuis l'admin, sur cet ordinateur seulement. Une copie du serveur sans cet outil s'en passe. */
+async function outilLocal(route) {
+  if (route !== '/api/lecons' || !fs.existsSync(path.join(ROOT, 'server', 'lecons.mjs'))) return undefined;
+  return (await import('./lecons.mjs')).default;
+}
+
 // Rejouer localement les anciennes URL de fiches, avec ou sans extension.
 const ficheRedirects = new Map();
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
@@ -192,7 +198,7 @@ async function handleRequest(req, res) {
 
   // API routes
   const apiKey = pathname.replace(/\/+$/, '');
-  const apiHandler = API_ROUTES.get(apiKey);
+  const apiHandler = API_ROUTES.get(apiKey) ?? await outilLocal(apiKey);
   if (apiHandler) {
     req.query = parseQuery(url.searchParams);
     try {

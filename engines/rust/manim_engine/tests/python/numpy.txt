@@ -1,0 +1,242 @@
+### affecter un terme d'un tableau
+p = np.array([1.0, 2.0, 3.0]); p[0] += 1; p[2] = 7; print(p)
+==>
+[2. 2. 7.]
+### alias d'un tableau
+p = np.zeros(3); q = p; q[1] = 5; print(p[1])
+==>
+5.0
+### tranche affectée
+p = np.zeros(4); p[1:3] = [1, 2]; print(p.sum())
+==>
+3.0
+### matrice fois nombre
+A = np.array([[1, 2], [3, 4]]); print((A * 2)[1][0], (A + A)[0, 1])
+==>
+6 4
+### colonne d'une matrice
+A = np.array([[1, 2], [3, 4]]); print(A[:, 1])
+==>
+[2 4]
+### transposée
+A = np.array([[1, 2], [3, 4]]); print(A.T[0][1], A.shape)
+==>
+3 (2, 2)
+### inverse et produit
+A = np.array([[2, 0], [0, 4]]); print((np.linalg.inv(A) @ np.array([2, 4])))
+==>
+[1. 1.]
+### masque
+v = np.array([1, -2, 3]); print(v[v > 0])
+==>
+[1 3]
+### where terme à terme
+v = np.array([1, -2, 3]); print(np.where(v > 0, v, 0))
+==>
+[1 0 3]
+### meshgrid
+X, Y = np.meshgrid(np.linspace(0, 1, 3), np.linspace(0, 1, 2)); print(X.shape, Y[1][0])
+==>
+(2, 3) 1.0
+### somme par axe
+A = np.array([[1, 2], [3, 4]]); print(A.sum(axis=0), np.sum(A, axis=1), np.mean(A, axis=0))
+==>
+[4 6] [3 7] [2. 3.]
+### reshape
+print(np.arange(6).reshape(2, 3)[1][2])
+==>
+5
+### vstack
+print(np.vstack([[1, 2], [3, 4]])[1])
+==>
+[3 4]
+### eig
+w, v = np.linalg.eig(np.array([[2.0, 0.0], [0.0, 3.0]])); print(sorted(w))
+==>
+[2.0, 3.0]
+### any all vecteur
+v = np.array([1, 2]); print((v > 0).all(), np.any(v > 1))
+==>
+True True
+### tri numpy et argsort
+v = np.array([3, 1, 2]); print(np.argsort(v), np.sort(v), v.argmax(), v.max(), v.mean(), v.tolist())
+==>
+[1 2 0] [1 2 3] 0 3 2.0 [3, 1, 2]
+### fft et polyfit
+c = np.polyfit([0, 1, 2], [1, 3, 5], 1); print(round(c[0], 3), round(c[1], 3))
+==>
+2.0 1.0
+### complexes
+z = complex(1, 2); print(z.real, z.imag, abs(3 + 4j), z.conjugate(), (z * 1j).imag, np.exp(1j * PI).real)
+==>
+1.0 2.0 5.0 (1-2j) 1.0 -1.0
+### complexe tableau
+w = np.exp(2j * np.pi * np.arange(4) / 4); print(round(w[1].imag, 3), len(w))
+==>
+1.0 4
+### norme par axe
+print(np.linalg.norm(np.array([[3, 4], [6, 8]]), axis=1))
+==>
+[ 5. 10.]
+### hasard numpy
+np.random.seed(3); r = np.random.default_rng(1); print(np.random.rand(3).shape, np.random.normal(0, 1, 4).shape, np.random.random((2, 3)).shape, len(np.random.choice([1, 2, 3], 2)))
+==>
+(3,) (4,) (2, 3) 2
+### gradient diff cumsum
+x = np.linspace(0, 1, 5); print(np.gradient(x ** 2, x), np.diff([1, 4, 9]), np.cumsum([1, 2, 3]), np.cumprod([1, 2, 3]))
+==>
+[0.25 0.5  1.   1.5  1.75] [3 5] [1 3 6] [1 2 6]
+### trapèze et interp
+x = np.linspace(0, np.pi, 101); print(round(float(np.trapz(np.sin(x), x)), 4), np.interp(1.5, [1, 2, 3], [10, 20, 30]))
+==>
+1.9998 15.0
+### solve det lstsq
+A = np.array([[2.0, 1.0], [1.0, 3.0]]); print(np.linalg.solve(A, [3, 5]), round(np.linalg.det(A), 3), np.linalg.matrix_rank(A), np.trace(A))
+==>
+[0.8 1.4] 5.0 2 5.0
+### outer cross dot einsum
+print(np.outer([1, 2], [3, 4]), np.cross([1, 0, 0], [0, 1, 0]), np.dot([1, 2], [3, 4]))
+==>
+[[3 4]
+ [6 8]] [0 0 1] 11
+### broadcasting
+a = np.arange(3).reshape(3, 1) + np.arange(4); print(a.shape, a[2], a.max(axis=0), a.argmax())
+==>
+(3, 4) [2 3 4 5] [2 3 4 5] 11
+### nouvelle dimension
+v = np.arange(3); print(v[:, None].shape, v[np.newaxis, :].shape, np.expand_dims(v, 0).shape, np.squeeze(np.zeros((1, 3))).shape)
+==>
+(3, 1) (1, 3) (1, 3) (3,)
+### indexation avancée
+a = np.arange(10); print(a[[1, 3, 5]], a[a % 2 == 0], a[::-1][:3], a[-1]); a[a > 5] = 0; print(a)
+==>
+[1 3 5] [0 2 4 6 8] [9 8 7] 9
+[0 1 2 3 4 5 0 0 0 0]
+### matrices spéciales
+print(np.eye(2), np.identity(2).dtype, np.full((2, 2), 7), np.diag([1, 2]), np.ones(3, dtype=int))
+==>
+[[1. 0.]
+ [0. 1.]] float64 [[7 7]
+ [7 7]] [[1 0]
+ [0 2]] [1 1 1]
+### piles
+a = np.array([1, 2]); print(np.concatenate([a, a]), np.hstack([a, a]), np.stack([a, a], axis=1), np.column_stack([a, a]), np.append(a, 3), np.tile(a, 2), np.repeat(a, 2))
+==>
+[1 2 1 2] [1 2 1 2] [[1 1]
+ [2 2]] [[1 1]
+ [2 2]] [1 2 3] [1 2 1 2] [1 1 2 2]
+### unique roll flip
+print(np.unique([3, 1, 1, 2]), np.roll([1, 2, 3], 1), np.flip([1, 2, 3]), np.clip([-1, 0.5, 2], 0, 1), np.sign([-2, 0, 3]), np.round([1.234, 5.678], 1))
+==>
+[1 2 3] [3 1 2] [3 2 1] [0.  0.5 1. ] [-1  0  1] [1.2 5.7]
+### vectorize et apply
+f = np.vectorize(lambda x: x * x if x > 1 else 0); print(f([1, 2, 3])); print(np.apply_along_axis(np.sum, 1, np.array([[1, 2], [3, 4]])))
+==>
+[0 4 9]
+[3 7]
+### divers réels
+print(np.hypot(3, 4), np.arctan2(1, 1), np.deg2rad(180), np.sinc(0), np.heaviside(1, 0.5), np.isnan(np.nan), np.isfinite(np.inf), np.mod(-1, 3), np.floor(2.7), np.allclose([1, 2], [1, 2 + 1e-9]))
+==>
+5.0 0.7853981633974483 3.141592653589793 1.0 1.0 True False 2 2.0 True
+### statistiques
+a = np.array([[1.0, 2.0], [3.0, 4.0]]); print(a.std(), a.var(axis=0), np.median(a), np.percentile([1, 2, 3, 4], 50), np.average([1, 2], weights=[3, 1]), a.min(axis=1), a.sum(), np.ptp(a))
+==>
+1.118033988749895 [1. 1.] 2.5 2.5 1.25 [1. 3.] 10.0 3.0
+### histogramme
+h, b = np.histogram([1, 2, 2, 3, 3, 3], bins=3); print(h, b)
+==>
+[1 2 3] [1.         1.66666667 2.33333333 3.        ]
+### types
+a = np.array([1, 2, 3]); print(a.dtype, a.astype(float), (a / 2).dtype, a.ndim, a.size, a.T.shape, len(a), type(a).__name__)
+==>
+int64 [1. 2. 3.] float64 1 3 (3,) 3 ndarray
+### rotation
+t = np.pi / 2; R = np.array([[np.cos(t), -np.sin(t)], [np.sin(t), np.cos(t)]]); p = R @ np.array([1, 0]); print(np.round(p, 3), np.allclose(R.T @ R, np.eye(2)))
+==>
+[0. 1.] True
+### boucle sur lignes
+for i, l in enumerate(np.array([[1, 2], [3, 4]])): print(i, l, l.sum())
+==>
+0 [1 2] 3
+1 [3 4] 7
+### affectation par ligne et colonne
+A = np.zeros((2, 3)); A[0] = 1; A[:, 2] = [5, 6]; A[1, 0:2] += 2; print(A)
+==>
+[[1. 1. 5.]
+ [2. 2. 6.]]
+### grille d'indices
+i, j = np.indices((2, 2)); print(i, j)
+==>
+[[0 0]
+ [1 1]] [[0 1]
+ [0 1]]
+### puissance de matrice et valeurs propres
+A = np.array([[1, 1], [1, 0]]); print(np.linalg.matrix_power(A, 10), np.round(np.linalg.eigvalsh(A), 3)); u, s, vt = np.linalg.svd(np.array([[3.0, 0.0], [0.0, 4.0]])); print(s)
+==>
+[[89 55]
+ [55 34]] [-0.618  1.618]
+[4. 3.]
+### logique
+a = np.array([True, False]); print(~a, a & np.array([True, True]), np.logical_or(a, [False, True]), a.any(), a.all(), np.where([0, 1, 1])[0], np.count_nonzero([0, 1, 2]))
+==>
+[False  True] [ True False] [True True] True False [1 2] 2
+### copies et vues
+a = np.arange(4); b = a[1:3]; b[0] = 9; c = a.copy(); c[0] = 7; print(a, b, c)
+==>
+[0 9 2 3] [9 2] [7 9 2 3]
+### ravel flatten
+a = np.array([[1, 2], [3, 4]]); print(a.ravel(), a.flatten(), a.tolist(), a.reshape(-1), a.swapaxes(0, 1))
+==>
+[1 2 3 4] [1 2 3 4] [[1, 2], [3, 4]] [1 2 3 4] [[1 3]
+ [2 4]]
+### cross entiers
+print(np.cross([1, 0, 0], [0, 1, 0]), np.cross([1, 2], [3, 4]), np.cross([[1, 0, 0], [0, 1, 0]], [0, 0, 1]), np.cross([1.0, 0, 0], [0, 1, 0]))
+==>
+[0 0 1] -2 [[ 0 -1  0]
+ [ 1  0  0]] [0. 0. 1.]
+### entiers gardés
+A = np.array([[1, 2], [3, 4]]); print(np.trace(A), np.prod(A), np.dot(A, A), np.inner([1, 2], [3, 4]), np.vdot([1, 2], [3, 4]), np.max(A), np.kron([1, 2], [1, 1]), np.triu(A), np.tril(A), np.cumsum(A), np.abs([-1, 2]), np.maximum([1, 5], [3, 2]), np.sum(A), A.prod(), np.zeros_like(A), np.full(2, 3), np.power(2, [1, 2, 3]), np.floor_divide(7, 2), np.mod([5, 6], 4), np.square(3), np.arange(0, 6, 2), np.ones_like(A))
+==>
+5 24 [[ 7 10]
+ [15 22]] 11 11 4 [1 1 2 2] [[1 2]
+ [0 4]] [[1 0]
+ [3 4]] [ 1  3  6 10] [1 2] [3 5] 10 24 [[0 0]
+ [0 0]] [3 3] [2 4 8] 3 [1 2] 9 [0 2 4] [[1 1]
+ [1 1]]
+### réels
+print(np.mean([1, 2]), np.sqrt([1, 4]), np.array([1, 2]) / 1, np.arange(0, 1, 0.25), np.linspace(0, 4, 5), np.ones(2), np.floor([1.5]), np.dot([1.0, 2], [1, 1]), np.linalg.norm([3, 4]), np.array([1, 2.5]))
+==>
+1.5 [1. 2.] [1. 2.] [0.   0.25 0.5  0.75] [0. 1. 2. 3. 4.] [1. 1.] [1.] 3.0 5.0 [1.  2.5]
+### un entier reste un entier
+print(np.abs(-3), np.sign(-2), np.square(4), np.abs(-3.0), np.sqrt(4))
+==>
+3 -1 16 3.0 2.0
+### petites fonctions de Manim
+print(sigmoid(0), choose(5, 2), clip(7, 0, 5), round(binary_search(lambda x: x**2, 2, 0, 2), 3), binary_search(lambda x: x, 9, 0, 2))
+==>
+0.5 10 5 1.414 None
+### np.testing
+np.testing.assert_allclose([1.0, 2.0], [1.0, 2.0 + 1e-9]); np.testing.assert_array_equal(np.eye(2), [[1, 0], [0, 1]])
+try: np.testing.assert_almost_equal(1.0, 1.1)
+except AssertionError: print('écart')
+==>
+écart
+### hasattr dit vrai
+print(hasattr(Circle(), 'get_area'), hasattr(Axes(), 'get_area'), hasattr(Circle(), 'shift'), hasattr(Dot(), 'inconnu'))
+==>
+False True True False
+### écriture d'un tableau dans un tuple
+print((np.eye(2), np.array([1, 20, 3])), [np.array([[7, 10], [15, 22]])])
+==>
+(array([[1., 0.],
+       [0., 1.]]), array([ 1, 20,  3])) [array([[ 7, 10],
+       [15, 22]])]
+### vecteurs propres sans poussière
+v = np.linalg.eig(np.array([[3.0, 1.0], [0.0, 2.0]]))[1]; print(v[1, 0] == 0, abs(v[0, 1]).round(3))
+==>
+True 0.707
+### eig rend les valeurs dans l'ordre de numpy
+w, v = np.linalg.eig(np.array([[2.0, 1.0], [1.0, 2.0]])); print(w, np.round(v, 4).tolist()); print(np.linalg.eig(np.array([[1.0, 0.0], [5.0, 2.0]]))[0], np.linalg.eig(np.array([[4.0, 1.0], [2.0, 3.0]]))[0], np.linalg.eigh(np.array([[2.0, 1.0], [1.0, 2.0]]))[0])
+==>
+[3. 1.] [[0.7071, -0.7071], [0.7071, 0.7071]]
+[2. 1.] [5. 2.] [1. 3.]

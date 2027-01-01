@@ -6,10 +6,13 @@
 
 **Dans les fiches.** Une fiche express joue une scène Manim, en ligne, hors ligne et sur le papier ([mode d’emploi](guides/MANIM.md#dans-une-fiche)). Elle prend le fond de l’application, clair ou sombre. En 2e bac sciences expérimentales, 14 exercices de Calcul intégral et de Probabilités montrent une scène. Le cours de ces deux chapitres utilise 19 figures TikZ racontées. **Prochaine étape :** les lire sur un vrai téléphone. Le premier prototype, « Essayer TikZ + Manim », garde le [point lié](contrats/scene-mixte-v1.json) que l’on tire au doigt. [Architecture, jalons et critères de validation](TIKZ_DYNA_ULTIMATE.md)
 
-**Base de travail** — TikZ-Dyna 3.17.0. Les sections 1, 2 et 5 donnent les priorités de développement. Les recherches et le banc d’essai IA servent à la préparation des contenus. Revue [trimestrielle](#9-la-revue-trimestrielle).
+**Chantier en cours, relevé du 1er janvier 2027.** Le moteur simule, lit 48 scènes publiques sur 48 et se pose dans n’importe quelle page avec une balise. Les leçons s’écrivent et se disent depuis l’admin. L’avancement, les mesures et ce qui manque sont au [§ 2 bis](#2-bis-le-chantier-en-cours). Rien de ce chantier n’est encore en ligne.
+
+**Base de travail** — TikZ-Dyna 3.19.0 ([nouveautés](../engines/tikz/README.md)). Les sections 1, 2 et 5 donnent les priorités de développement. Les recherches et le banc d’essai IA servent à la préparation des contenus. Revue [trimestrielle](#9-la-revue-trimestrielle).
 
 - [1. L'idée en une page](#1-lidée-en-une-page)
 - [2. Où nous en sommes](#2-où-nous-en-sommes)
+- [2 bis. Le chantier en cours](#2-bis-le-chantier-en-cours)
 - [3. Ce que disent les recherches](#3-ce-que-disent-les-recherches)
 - [4. Ce que font les autres outils](#4-ce-que-font-les-autres-outils)
 - [5. Les étapes](#5-les-étapes)
@@ -18,6 +21,7 @@
 - [8. Les normes à tenir](#8-les-normes-à-tenir)
 - [9. La revue trimestrielle](#9-la-revue-trimestrielle)
 - [10. Ce que nous ne ferons pas](#10-ce-que-nous-ne-ferons-pas)
+- [11. Ouvrir le moteur](#11-ouvrir-le-moteur)
 - [Sources](#sources)
 
 ## 1. L'idée en une page
@@ -31,17 +35,71 @@ Un auteur construit un segment en TikZ, indique le déplacement de son extrémit
 
 ## 2. Où nous en sommes
 
-| Sujet | Disponible en 3.17.0 | À construire |
+| Sujet | Disponible en 3.19.0 | À construire |
 |---|---|---|
 | Catalogue | 1 202 fichiers `.tikz` sous `public/data` lors du relevé | Inventaire par commande et tests de parité par famille |
 | Langages | Rasm produit du TikZ. `manim_engine` lit le Python des scènes Manim et le TikZ de base (`TikZ(r"…")`), avec des erreurs situées. Sa [couverture](guides/MANIM.md#référence) est calculée et testée. Le lecteur classique reste en JavaScript. | Commandes interactives de TikZ-Dyna |
 | Calcul | `calcul` donne dérivées, primitives, limites et solutions exactes aux figures TikZ (`%! exact`) et aux scènes Manim (`sympy`, `scipy`). Il juge aussi la réponse écrite par l’élève : égalité sans arrondi, forme réduite, factorisée ou simplifiée. `figure_engine` assure étiquettes, courbes, lisibilité, tirages, surfaces (contour, courbure, géodésiques), groupes finis et treillis. `manim_engine` porte les objets, les groupes, les suiveurs et le temps. | Contraintes entre objets. Les curseurs et les points à tirer sont faits (`#! type dynamique`) |
 | Animation | Scènes Manim : pistes simultanées, métamorphoses de formules, orbite pendant les mouvements, retour en arrière à l’identique. Point lié : gestes et reprise. Figures TikZ : objets à toucher, tuiles à poser, traits à tirer, réponse écrite et jugée par le calcul exact, vérifiée à la demande. | Gestes de l’élève pendant une scène Manim |
-| Rendu | Figures classiques : SVG, KaTeX, WebGL 2 pour une nappe. Scènes Manim : tout en tracés, formules comprises, sur canevas ou en SVG. | Surfaces qui se traversent, essai sur GPU si une scène dépasse le budget |
-| Qualité | Scènes jouées dans l’ordre et dans le désordre, natif et WASM. Tests de figures, contrôles des deux cours de probabilités, mesures CPU et cadence des rappels du navigateur | Rendre l’audit des trajectoires reproductible, mesurer la présentation sur appareils physiques |
+| Rendu | Profondeur au pixel : les surfaces se traversent. Maillages, nuages de points et images. Figures classiques : SVG, KaTeX, WebGL 2 pour une nappe. Scènes Manim : tout en tracés, formules comprises, par la carte graphique (WebGPU), sur canevas ou en SVG. Surfaces lisses éclairées pixel par pixel. Traits finis comme dans Manim : angles vifs, ronds ou coupés, bouts au choix, dégradés à plusieurs teintes, couverture exacte de chaque pixel. | Ombres portées, image posée sur un maillage |
+| Vidéo interactive | Le film se dessine en direct, s’arrête et interroge. Une caméra place le dessin à gauche et le résultat à droite. Les calculs avancent ligne par ligne, signes alignés, avec un commentaire dit par la voix. Repère quadrillé calé sur les points de l’écran, couches nommées, mots traduits en arabe ([mode d’emploi](guides/VIDEO.md)). Dans l’application, le moteur et le lecteur sont chargés une seule fois ; une animation n’ajoute que son code, une dizaine de Ko compressés. Premier exemple : « Figures de largeur constante », en 3e année du collège. | Écran de téléphone, voix enregistrée |
+| Qualité | Scènes jouées dans l’ordre et dans le désordre, natif et WASM. Netteté mesurée contre une image idéale, huit fois plus grande (`scripts/compare-carte.mjs`). Trente-six scènes complexes et originales jouées et regardées. Tests de figures, contrôles des deux cours de probabilités, mesures CPU et cadence des rappels du navigateur | Rendre l’audit des trajectoires reproductible, mesurer la présentation sur appareils physiques |
 | Édition et diffusion | Atelier rangé par type (figure, animation, figure dynamique). Une scène s’insère et se modifie d’un bouton. Exports SVG, `.py` et MP4 jusqu’en 4K, image par image. Fiches et packs hors connexion, avec contrôle avant publication. | Champs pour changer une scène sans toucher au code |
 
 Le [plan Ultimate](TIKZ_DYNA_ULTIMATE.md) consigne les mesures, les limites connues et les fichiers concernés. Les jalons ci-dessous remplacent l’ancien calendrier 3.1–4.1.
+
+## 2 bis. Le chantier en cours
+
+But fixé par le propriétaire : un moteur complet, prêt à être distribué, que le monde scientifique puisse utiliser. Ce relevé est
+tenu à jour à chaque point terminé. « Fait » veut dire écrit, compilé et regardé. Les séries de tests passent toutes à la fin.
+
+| Point | État | Détail |
+|---|---|---|
+| Huit simulations | **fait** | voir le tableau suivant |
+| Lecture des scènes publiques | **fait** | 48 scènes écrites par d’autres : 41 s’ouvrent telles quelles, les 7 plus lourdes avec la ligne `#! calcul long` |
+| Hasard | **fait** | une graine donne les mêmes nombres que Python et numpy : 18 tirages comparés, 18 identiques |
+| Vraie profondeur en 3D, au pixel | **fait** | deux surfaces se traversent, un anneau se pose sur un tore, les bords restent lisses |
+| Maillages, nuages de points, images | **fait** | `Mesh` jusqu’à 300 000 triangles, `PointCloud` jusqu’à 500 000 points, `ImageMobject` |
+| Garde-fous | **fait** | une boucle sans fin et un calcul trop long s’arrêtent, avec la ligne en cause |
+| Branchement | **fait**, non publié | la balise `<mathix-scene>`, les types, deux modes d’emploi et une page d’exemples ([le paquet](../engines/tikz/paquet/README.md)) |
+| Onglet de l’admin | **fait** | « Animations & voix » : film, code, phrases, questions, prises au micro et montage ([mode d’emploi](guides/VIDEO.md#travailler-depuis-ladmin)) |
+| Finition des traits dans une leçon | **fait** | bouts et angles ronds (option `soin`), deux points calculés par point d’écran, mesuré sans marches d’escalier |
+| Étiquettes à taille fixe | **fait** | méthode `etiquette()` : une lettre de 21 px reste à 21 px quand l’image grandit de 18 % |
+| Feuille quadrillée des leçons | **fait** | leçon « Argument d’un nombre complexe » ; les autres leçons ne l’ont pas encore |
+| Leçons animées | **11 livrées** | nombres complexes et produit scalaire dans l’espace (12 paragraphes et 24 questions chacune, écrites d’après [leur scénario](README.md#documents-à-jour)), argument, infini, Fourier, fonctions, géométrie, pliage, polyèdres, nœuds, quatre couleurs. Restent Riemann et analyse complexe |
+| Cartes des leçons | **fait** | une formule plus longue que sa carte rapetisse au lieu de déborder ; 219 phrases mesurées dans deux leçons, rien ne dépasse |
+| TikZ-Dyna 3.19 : traits et couleurs | **réuni**, à construire | angles vifs, bouts, pointes, tirets, boules, grilles et traits fins ; 20 essais nouveaux |
+| TikZ-Dyna 3.19 : calculs | **réuni** | arrondis, angles remarquables, tangentes, courbes qui oscillent, sauts, `-- \foreach`, messages d’erreur ; 26 essais nouveaux, aucune figure publiée ne change à l’œil |
+| TikZ-Dyna 3.19 : étiquettes, fonds Manim | en cours | deux chantiers séparés, à relire puis à réunir |
+| Guides | **fait** | simulations, maillages, calcul long, voix, onglet, branchement |
+| Tests, d’un seul bloc | à faire | moteur, application, serveur ; puis essais durs du branchement |
+
+**Les huit simulations** (caisse [simulation](../engines/rust/simulation/src/lib.rs), sans aucune dépendance). Chaque calcul est rejoué à
+l’identique : on peut sauter à n’importe quel instant du film. Quinze contrôles comparent le résultat à une loi connue.
+
+| Classe | Ce qu’elle calcule | Taille mesurée | Temps par image, natif | Temps par image, navigateur |
+|---|---|---|---|---|
+| `NBody` | corps qui s’attirent, arbre de Barnes et Hut | 3 000 corps | 4,3 ms | 7,1 ms |
+| `HardGas` | billes qui se choquent dans une boîte | gaz et paroi mobile | 0,13 ms | 0,17 ms |
+| `Cloth` | tissu, vent, boule, sol | nappe et drapeau | 2,6 à 3,7 ms | 2,8 à 4,1 ms |
+| `WaveField` | ondes, reflets et obstacles | plan entier | 0,29 ms | 1,0 ms |
+| `HeatField` | chaleur | plan entier | 1,6 ms | 4,5 ms |
+| `ReactionField` | motifs de Turing | plan entier | 4,6 ms | 7,6 ms |
+| `QuantumField` | paquet d’ondes de Schrödinger | plan entier | 1,3 ms | 2,9 ms |
+| `FluidField` | écoulement autour d’un obstacle | plan entier | 4,9 ms | 9,1 ms |
+
+Temps médians sur un seul ordinateur. Une image dure 16,7 ms à 60 images par seconde : les huit tiennent la cadence. Sur un téléphone,
+rien n’est mesuré.
+
+**Poids.** Le module pèse 5,4 Mo, soit 1,8 Mo compressé, chargé une seule fois. Le lecteur pèse 22 Ko compressés, une animation quelques Ko.
+
+**Vitesse.** Une image d’une leçon ordinaire se calcule en 0,02 à 0,1 ms (natif, trois leçons). Le nouveau noyau des tableaux a divisé par deux à
+cinq l’ouverture des scènes savantes : 26,8 → 4,7 s pour un diagramme de bifurcation, 7,1 → 3,0 s pour un réducteur harmonique.
+Les sept scènes les plus lourdes demandent encore de 4 à 32 s à l’ouverture : c’est le principal retard à combler.
+
+**Le branchement.** `node scripts/paquet.mjs` réunit le moteur, la balise, les types et les exemples dans `dist/mathix-scene`. La balise se
+commande comme `<video>` et marche sous une politique de sécurité stricte. Le même fichier rend une image SVG dans Node. Le paquet reste
+marqué « privé » et sans licence jusqu’à la décision du propriétaire.
 
 ## 3. Ce que disent les recherches
 
@@ -78,6 +136,27 @@ des directions, pas comme des preuves.
 | Typst et CeTZ | Composition et dessin [11] | Diagnostics localisés et mise en page prévisible |
 | Penrose | Placement par contraintes [12] | Placement reproductible des étiquettes pendant les mouvements |
 | Asymptote | Géométrie spatiale | Visibilité et sections calculées dans l’espace |
+| ManimGX | Manim réécrit en Rust pour la carte graphique, aussi dans le navigateur [14] | Même vitesse, sans aucun Python à charger |
+| manim-web | Manim réécrit en TypeScript, avec une balise pour les pages [15] | Une balise aussi simple, et des leçons qui interrogent |
+
+**Où nous sommes, sans embellir (relevé du 1er janvier 2027).** Lire une scène Manim dans un navigateur n’est plus unique : ManimGX et
+manim-web le font. Leurs chiffres sont ceux qu’ils publient eux-mêmes ; aucune mesure côte à côte n’a encore été faite ici.
+
+| Critère | Notre place | Ce qu’on en fait |
+|---|---|---|
+| Sauter à tout instant, à l’identique | en avance : le film entier est calculé, pas enregistré | garder ce contrat pour chaque nouveauté |
+| Leçon qui s’arrête, interroge et corrige par un calcul exact | propre à Mathix, à notre connaissance | en faire la carte de visite |
+| TikZ et Manim dans la même scène | propre à Mathix, à notre connaissance | poursuivre |
+| Simulations vérifiées par des lois connues | en avance | documenter |
+| Lecture des scènes écrites par d’autres | rattrapé sur ce lot : 48 scènes sur 48, contre 10 au premier essai. Le reste du monde Manim n’est pas mesuré | chercher d’autres lots |
+| Vrai Python, toutes ses bibliothèques | en retard, par choix : une lecture de Python, pas Python entier. Aucun fichier, aucun paquet, aucun réseau | nommer chaque manque avec sa ligne |
+| 3D : surfaces qui se traversent, maillages | rattrapé | — |
+| 3D : ombres portées, reflets, halos | en retard sur ManimGX, qui les a | à étudier, sans alourdir |
+| Calcul très long à l’ouverture | en retard : jusqu’à 32 s dans le navigateur | tableaux sur plusieurs fils, ou noyaux dédiés |
+| Traits et formules | au niveau : couverture exacte de chaque pixel, vectoriel à toute taille | garder la mesure de netteté |
+| Paquet à installer, exemples, page en anglais | prêt ici, non distribué | licence et publication à décider |
+| Messages d’erreur en anglais | en retard : français seulement | avant toute ouverture |
+| Communauté | aucune | après l’ouverture, si elle est décidée |
 
 ## 5. Les étapes
 
@@ -88,6 +167,7 @@ La [spécification technique](TIKZ_DYNA_ULTIMATE.md) détaille les tests du prem
 | **3.8 · fait** | Lire directement les deux sources et lier un point dans le cœur Rust | `Dot` déplace `M`, le segment TikZ suit et le glissement reste contraint. Le test passe en natif et en WASM. |
 | **Moteur Manim · fait dans l’Atelier** | Groupes, pistes, temps, formules en tracés, espace et caméra | [Quinze paires triées](../engines/tikz/scenes/paires.py), [cases du gardien](../engines/tikz/scenes/gardien.py) et [sphère coupée par un plan](../engines/tikz/scenes/sphere.py), à l’identique dans les deux sens. |
 | **3.9 · dans les fiches : fait, reste l’essai sur téléphone** | Un bloc de fiche, son contrôle, le module dans les packs hors ligne | Une scène Manim lue hors connexion par un élève, sur un vrai téléphone. Vu à 390 px dans un navigateur d’ordinateur. |
+| **Vidéo interactive · neuf vidéos faites, hors de l’application** | Une scène Manim qui interroge, sonne et se recompose sur chaque écran large | [Le nombre i](../public/lecons/nombre-i/video.json), [l’aire d’une sphère](../public/lecons/aire-sphere/video.json), [les figures de largeur constante](../public/lecons/largeur-constante/video.json), [la théorie des nœuds](../public/lecons/noeuds/video.json), [les mathématiques du pliage](../public/lecons/pliage/video.json), [les polyèdres](../public/lecons/polyedres/video.json), [le théorème des quatre couleurs](../public/lecons/quatre-couleurs/video.json), [voir la géométrie](../public/lecons/geometrie/video.json) et [compter l’infini](../public/lecons/infini/video.json) se lisent dans une seule page, sans connexion. |
 | **4.0 alpha** | Gestes de l’élève et contraintes pendant une scène | Tirer un point au doigt, puis reprendre la scène sans saut de cadrage ou d’étiquette. |
 | **4.0 bêta** | Mesurer les rendus accélérés, l’édition et la lecture hors connexion | Tester chaque filière sur ses douze animations et dix-neuf pauses, puis la nappe 3D et la perte du GPU. |
 | **4.0 Ultimate** | Migrer famille par famille avec diagnostics et retour arrière | Publier la couverture TikZ et Manim vérifiée. Les figures historiques non migrées restent lisibles. |
@@ -169,6 +249,7 @@ Une demi-journée, quatre fois par an :
 |---|---|---|---|
 | décembre 2026 | 3.1 | pas encore construit | amorcer les contrôles de qualité |
 | Réorientation Ultimate | 3.7.0 | indépendant de la lecture | créer le moteur interne Manim–TikZ et vérifier la scène mixte |
+| 1er janvier 2027 | 4.0 bêta en chantier | indépendant de la lecture | simulations, vraie 3D, branchement et onglet de l’admin faits ; restent les quatre leçons, puis les tests |
 | Premier prototype | 3.8.0 | indépendant de la lecture | conserver les tests du point M pour chaque extension du profil |
 
 ## 10. Ce que nous ne ferons pas
@@ -178,6 +259,21 @@ Une demi-journée, quatre fois par an :
 - **Externaliser le calcul d’une image.** Les langages, les objets et le temps de la scène Ultimate sont gérés par Rust. Le navigateur fournit les entrées, l’affichage et l’accessibilité.
 - **Exécuter des scripts arbitraires.** La compatibilité Manim est explicite, testée et étendue par étapes. Une construction non reconnue reçoit une erreur localisée.
 - **Casser les figures existantes.** Le TikZ écrit aujourd'hui doit encore se dessiner dans dix ans.
+
+## 11. Ouvrir le moteur
+
+**La vision du propriétaire, décembre 2026.** Un moteur que chacun peut mettre dans son propre projet, et un nouveau genre de média : un film
+qui se dessine, sonne et interroge sur l'appareil de celui qui regarde. Un site, une application ou un modèle d'IA doit pouvoir s'en servir.
+
+**Rien n'est publié, et aucune licence n'est posée, sans son accord écrit.** Trois points sont à trancher avant.
+
+1. **La licence.** MIT et Apache 2.0 laissent chacun copier, modifier et vendre le moteur, à condition de citer l'auteur. Aucune licence ouverte
+   n'empêche la reprise des idées. Apache 2.0 ajoute une clause sur les brevets et n'accorde aucun droit sur les noms et les marques.
+2. **La frontière.** Ouvrir le moteur (`manim_engine`, le lecteur, la page des vidéos). Garder les leçons, les exercices, le nom et l'identité de Mathix.
+3. **Les droits des autres.** Relire la licence de chaque pièce embarquée : polices, KaTeX, bibliothèques Rust, exemples venus de Manim.
+
+Avant l'ouverture, il faut aussi une porte d'entrée stable (un seul paquet, une page d'exemple), des noms publics qui ne changent plus, et une
+page de garde en anglais.
 
 ## Sources
 
@@ -194,6 +290,9 @@ Une demi-journée, quatre fois par an :
 11. CeTZ, dessin pour Typst : [github.com/johannes-wolf/cetz](https://github.com/johannes-wolf/cetz)
 12. Penrose : [penrose.cs.cmu.edu](https://penrose.cs.cmu.edu/siggraph20)
 13. WCAG 2.2, critère 2.2.2 : [w3.org](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide)
+
+14. ManimGX : [pypi.org/project/manimgx](https://pypi.org/project/manimgx/)
+15. manim-web : [github.com/maloyan/manim-web](https://github.com/maloyan/manim-web)
 
 À lire aussi : [Code2Video](https://arxiv.org/pdf/2510.01174) (planifier, écrire, critiquer),
 [ManimTrainer](https://arxiv.org/html/2604.18364) (récompense sur le code et sur l'image),

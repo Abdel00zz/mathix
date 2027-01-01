@@ -1,36 +1,46 @@
 /* Dernière passe en pixels après projection de la caméra. Le dessin, ses
    points, ses groupes et ses définitions restent strictement inchangés. */
-import { cles, traits } from './coeur.js';
+import { cles, lettres, nomPoint, traits } from './coeur.js';
 import { nappeFond } from './gpu.js';
 
 function boite(e, i) {
   const a = (e.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), z = Math.abs(e.z ?? 1);
-  const w = e.w * z / 2, h = e.h * z / 2;
-  return { i, x: e.x, y: e.y, c, s, w, h, rx: Math.abs(c) * w + Math.abs(s) * h, ry: Math.abs(s) * w + Math.abs(c) * h };
+  const w = e.w * z / 2, h = e.h * z / 2, [haut, bas] = lettres(e); /* l'encre : son milieu et sa demi-hauteur */
+  return { i, x: e.x, y: e.y, c, s, w, h, mi: (haut + bas) / 2, encre: (bas - haut) / 2, rx: Math.abs(c) * w + Math.abs(s) * h, ry: Math.abs(s) * w + Math.abs(c) * h };
 }
 
-const touche = (b, q, x, y) => Math.abs(x - q.x) < b.rx + q.rx + 1 && Math.abs(y - q.y) < b.ry + q.ry + 1;
+const penche = b => Math.abs(b.s) > 0.02 && Math.abs(b.c) > 0.02;
+/* Les boîtes droites d'abord ; deux mots penchés voisins peuvent encore passer l'un à côté de l'autre (axes séparateurs). */
+function touche(b, q, x, y) {
+  const u = x - q.x, v = y - q.y; if (Math.abs(u) >= b.rx + q.rx + 1 || Math.abs(v) >= b.ry + q.ry + 1) return false;
+  if (!penche(b) && !penche(q)) return true;
+  const ombre = (e, i, j) => e.w * Math.abs(e.c*i + e.s*j) + e.h * Math.abs(e.c*j - e.s*i);
+  return [b, q].every(({ c, s }) => Math.abs(u*c + v*s) < ombre(b,c,s) + ombre(q,c,s) + 1 && Math.abs(v*c - u*s) < ombre(b,-s,c) + ombre(q,-s,c) + 1);
+}
 const dedans = (b, x, y, [g, h, d, bas]) => x - b.rx >= g && y - b.ry >= h && x + b.rx <= d && y + b.ry <= bas;
+
+const surFond = (b, x, y, [, g, h, d, bas]) => x - b.rx > g - 2 && x + b.rx < d + 2 && y - b.encre > h - 2 && y + b.encre < bas + 2;
 
 /* Axes séparateurs du rectangle de texte et du segment : les deux axes
    du mot et la normale au segment. Inclure le demi-trait et l'arrondi écran. */
 function croise(b, x, y, t, air) {
-  const marge = t.r + air, w = b.w + marge, h = b.h * 0.8 + marge;
+  if (t.rang < b.fond?.[0] && surFond(b, x, y, b.fond)) return false; // sous le fond opaque qui porte le texte, un trait ne se voit pas
+  const marge = t.r + air, w = b.w + marge, h = b.encre + marge;
   const u = x - t.x, v = y - t.y;
   if (Math.abs(u) > b.rx + t.ax + marge || Math.abs(v) > b.ry + t.ay + marge) return false;
   const dx = b.c*t.dx + b.s*t.dy, dy = b.c*t.dy - b.s*t.dx;
-  const px = b.c*u + b.s*v, py = b.c*v - b.s*u;
+  const px = b.c*u + b.s*v, py = b.c*v - b.s*u + b.mi;
   return Math.abs(px) <= w + Math.abs(dx) && Math.abs(py) <= h + Math.abs(dy) &&
     Math.abs(px*dy - py*dx) <= w*Math.abs(dy) + h*Math.abs(dx);
 }
 
-function obstacles(svg, papier) {
+function obstacles(svg, papier, recueil) {
   const R = [];
-  for (const { L, plein, rayon, poids } of traits(svg, papier, true)) {
+  for (const { L, plein, rayon, poids, rang } of traits(svg, papier, true, recueil)) {
     if (plein) continue;
     for (let i = 1; i < L.length; i++) {
       const p = L[i-1], q = L[i], dx = (q[0]-p[0])/2, dy = (q[1]-p[1])/2;
-      R.push({ x: p[0]+dx, y: p[1]+dy, dx, dy, ax: Math.abs(dx), ay: Math.abs(dy), r: rayon, poids, seul: L.length === 2 });
+      R.push({ x: p[0]+dx, y: p[1]+dy, dx, dy, ax: Math.abs(dx), ay: Math.abs(dy), r: rayon, poids, rang, seul: L.length === 2 });
     }
   }
   return R;
@@ -45,11 +55,24 @@ function rature(b, t, e) {
 
 const directions = Array.from({ length: 16 }, (_, i) => [Math.cos(i*Math.PI/8), Math.sin(i*Math.PI/8)]);
 
+/* Posé en (x, y), ce texte se lirait-il comme le nom du point p ? La même règle que dans le cœur (etiquettes.rs) :
+   il a passé le milieu des deux points, et p en est aussi près que le sien. La marque
+   la plus proche de l'ancre est la sienne, sauf si un autre nom la serre de plus près. */
+function trompeuse(b, e, x, y, { marques, noms }) {
+  const a = b.x - e.v[0], c = b.y - e.v[1], loin = (i, j) => Math.hypot(Math.max(0, Math.abs(x-i) - b.rx), Math.max(0, Math.abs(y + b.mi - j) - b.encre));
+  let sien = null, pres = 0.48*e.h;
+  for (const m of marques) { const d = Math.hypot(m[0]-a, m[1]-c); if (d < pres && !noms.some(n => Math.hypot(n[0]-m[0], n[1]-m[1]) < d-0.01)) { pres = d; sien = m; } }
+  const autre = ([p, q]) => {
+    const u = p - a, v = q - c, l = u*u + v*v;
+    return l > 9 && (x-a)*u + (y-c)*v > 0.4*l && !(sien && Math.hypot(p-sien[0], q-sien[1]) <= 1) && loin(p, q) < loin(a, c) + 1;
+  };
+  return marques.some(autre) || noms.some(autre);
+}
+
 /* Les noms de points voisins sur une droite gardent l'ordre des points.
    Écarter une paire de 8 px revient à déplacer chaque nom de 4 px, quel
    que soit l'ordre d'écriture. Le même raisonnement vaut pour une rangée. */
-const nomPoint = /^\$?(?:[A-ZΑ-Ω]|\\(?:Omega|Delta|Gamma|Sigma|Phi|Theta|Psi|Lambda|Xi|Upsilon|Pi))(?:['′]+|_\{?[A-Za-z0-9]+\}?)?\$?$/u;
-function repartitNoms(E, B, segments, cadre) {
+function repartitNoms(E, B, segments, cadre, points) {
   const rangees = new Map();
   for (const b of B) {
     const e = E[b.i];
@@ -97,7 +120,7 @@ function repartitNoms(E, B, segments, cadre) {
         const x = b.x - e.v[0] + vecteur[0], y = b.y - e.v[1] + vecteur[1];
         if (Math.abs(d) > 0.65*e.h || !dedans(b,x,y,cadre) ||
             B.some(q => !membres.has(q) && touche(b,q,x,y)) ||
-            segments.some(s => croise(b,x,y,s,1.25))) break;
+            trompeuse(b, e, x, y, points) || segments.some(s => croise(b,x,y,s,1.25))) break;
         candidats.push({ b, e: { ...e, x, y, v: vecteur, vAuteur: v } });
       }
       // Accepter toute la rangée d'un bloc ou conserver le placement global.
@@ -137,7 +160,7 @@ function surSonTrait(b, e, poses, cadre) {
 
 /* Le côté opposé reste un dernier recours, lorsque ni le glissement
    latéral ni un léger éloignement ne laissent le texte lisible. */
-function placeLibre(b, e, poses, segments, cadre, precedent, ancre, statique) {
+function placeLibre(b, e, poses, segments, cadre, precedent, ancre, statique, points) {
   if (e.repere?.[1] === ':') return statique ? surSonTrait(b, e, poses, cadre) : undefined;
   const { x, y } = b, hauteur = Math.max(12, e.h);
   const conflit = (u, v) => poses.some(q => touche(b, q, u, v));
@@ -160,9 +183,11 @@ function placeLibre(b, e, poses, segments, cadre, precedent, ancre, statique) {
     const d = Math.hypot(dx,dy), ecart = graduation ? Math.abs(vx ? dy : dx) : 0;
     const proche = Math.hypot(vx+dx,vy+dy);
     const envers = ancre && ancre.cote(dx,dy) < 0;
-    const cout = d + 4*ecart + (precedent ? 0.45*Math.hypot(dx-precedent[0],dy-precedent[1]) : 0) +
+    let cout = d + 4*ecart + (precedent ? 0.45*Math.hypot(dx-precedent[0],dy-precedent[1]) : 0) +
       (ancre ? 5*Math.max(0, proche-ancre.rayon) + (envers ? 2*hauteur : 0) : 0);
     if (cout >= meilleur || !libre(x+dx,y+dy,air)) return;
+    // En face d'un autre point, le nom serait faux : mieux vaut un pas de plus.
+    if (ancre && points && trompeuse(b, e, x+dx, y+dy, points)) { cout += 3*hauteur; if (cout >= meilleur) return; }
     meilleur = cout; choix = [dx,dy];
   }
   if (ancre && (ancre.dx || ancre.dy)) {
@@ -295,6 +320,8 @@ function passage(b, e, avant, d, dt, segments, poses, cadre) {
       if (libre(x+r*i,y+r*j)) { p = [x+r*i,y+r*j]; break; }
     }
   }
+  // Toute place est prise : mieux vaut un mot qui s'efface un instant sur un trait qu'un saut. Jamais sur un autre mot.
+  if (!p && !poses.some(q => touche(b,q,b.x+x,b.y+y)) && (Math.abs(x-u) > 2*b.rx || Math.abs(y-v) > 1.6*b.ry)) p = [x,y];
   if (!p) return;
   p.temps = t;
   d.sortie = p;
@@ -302,7 +329,13 @@ function passage(b, e, avant, d, dt, segments, poses, cadre) {
   return { ...e, x: b.x+p[0], y: b.y+p[1], op: (e.op ?? 1)*(1-f*f*(3-2*f)), sortie: true, sortieDe: b.i };
 }
 
-export function protege(s, { cadre, papier, mobile, memoire, fixes, statique, dt = 1000/60 }) {
+/* Ni place libre en chemin, ni fondu possible : rejoindre vite la nouvelle place, sans sauter. */
+function glisse(avant, d, pas) {
+  const l = Math.hypot(d[0]-avant[0], d[1]-avant[1]);
+  return !(pas > 0) || l <= pas || d[2] || avant[2] ? d : [avant[0]+(d[0]-avant[0])*pas/l, avant[1]+(d[1]-avant[1])*pas/l];
+}
+
+export function protege(s, { cadre, papier, mobile, memoire, fixes, statique, dt = 1000/60, suite: continu = true }) {
   if (fixes || !s.etiquettes.length) { memoire?.clear(); return s; }
   const E = s.etiquettes.slice(), B = [];
   E.forEach((e,i) => {
@@ -311,11 +344,13 @@ export function protege(s, { cadre, papier, mobile, memoire, fixes, statique, dt
     if (!mobile || dedans(b,b.x,b.y,cadre)) B.push(b);
   });
   B.sort((a,b) => Number(!!E[a.i].mv) - Number(!!E[b.i].mv));
-  const poses = [], suite = new Map(), noms = memoire && cles(E);
+  const poses = [], suite = new Map(), noms = memoire && cles(E), pas = continu ? 0.28*dt : 0;
   // Une nappe est un fond continu. Tester les traits dessinés par-dessus
   // sans décomposer les facettes ni reconstruire leurs chemins SVG.
-  const segments = B.length ? obstacles(nappeFond(s.svg)?.dessus ?? s.svg, papier) : [];
-  if (statique && B.length > 1) repartitNoms(E, B, segments, cadre);
+  const fonds = [], points = statique ? { marques: [], noms: [], fonds } : null, segments = B.length ? obstacles(nappeFond(s.svg)?.dessus ?? s.svg, papier, points || { fonds }) : [];
+  for (const b of B) b.fond = fonds.findLast(f => surFond(b, b.x, b.y, f));
+  if (statique) for (const b of B) { const e = E[b.i]; if (e.mv === 2 && e.v && nomPoint.test(e.tx)) points.noms.push([e.x - e.v[0], e.y - e.v[1]]); }
+  if (statique && B.length > 1) repartitNoms(E, B, segments, cadre, points);
   for (const b of B) {
     const e = E[b.i], { x, y } = b;
     const q = poses.find(p => !E[p.i].sortie && Math.abs(p.x-x) < 0.5 && Math.abs(p.y-y) < 0.5);
@@ -341,17 +376,20 @@ export function protege(s, { cadre, papier, mobile, memoire, fixes, statique, dt
     const avant = memoire?.get(cle) && !(nombre.test(e.tx) && segments.some(t => rature(b,t,e)))
       ? memoire.get(cle) : null;
     const ancre = ancrage(b,e);
-    const cible = placeLibre(b, e, poses, segments, cadre, avant, ancre, statique);
+    const cible = placeLibre(b, e, poses, segments, cadre, avant, ancre, statique, points);
     let d = cible;
     if (e.mv && avant && (cible || avant[0] || avant[1] || avant.sortie)) {
       d = suit(b, e, poses, segments, cadre, avant, cible || [0,0], dt, ancre);
-      const sortie = dt > 0 && passage(b, E[b.i], avant, d, dt, segments, poses, cadre);
+      if (avant.sortie) d = glisse(avant, d, pas); // déjà à demi visible
+      const sortie = pas > 0 && passage(b, E[b.i], avant, d, dt, segments, poses, cadre);
       if (sortie) {
         E[b.i] = { ...E[b.i], op: (E[b.i].op ?? 1)-sortie.op, original: E[b.i].op ?? 1 };
         poses.push(boite(sortie, E.length));
         E.push(sortie);
-      }
+      } else d = glisse(avant, d, pas);
     }
+    // Un mot fixe qui en laisse passer un autre s'écarte et revient sans sauter.
+    if (!e.mv && avant && (cible || avant[0] || avant[1])) d = glisse(avant, cible || [0,0], pas);
     if (memoire) suite.set(cle, d || [0,0]);
     if (d) {
       if (d[2] && d[2] !== 1) {
@@ -359,7 +397,7 @@ export function protege(s, { cadre, papier, mobile, memoire, fixes, statique, dt
         Object.assign(b, boite(E[b.i], b.i));
       }
       b.x += d[0]; b.y += d[1];
-      E[b.i] = { ...E[b.i], x: b.x, y: b.y };
+      E[b.i] = { ...E[b.i], x: b.x, y: b.y, ...(e.v && { v: [e.v[0]+d[0], e.v[1]+d[1]] }) }; // du point au texte, là où il est vraiment
     }
     poses.push(b);
   }

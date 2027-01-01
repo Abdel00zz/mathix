@@ -1,15 +1,23 @@
 // Filme la scène Manim d'une leçon (public/lecons/<id>/film.py) dans l'habit de la leçon : mêmes lettres, mêmes couleurs.
 //   node scripts/lecons-page.mjs <id> && node scripts/lecons/film.mjs <id>            → dist/<id>.mp4, en 2K
 //   node scripts/lecons/film.mjs <id> --images 3,12.5,40                              → dist/film-<id>-3.png…, pour regarder avant
+//   node scripts/lecons/film.mjs continuite-uniforme --scene carre                    → dist/continuite-uniforme-carre.mp4
 // Le moteur Manim compilé (npm run build:rust) calcule chaque image ; Chrome la dessine et la code. Aucune requête réseau.
 import { build } from 'esbuild';
+import { parseArgs } from 'node:util';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 
-const [id, option, liste] = process.argv.slice(2);
-if (!/^[a-z0-9-]+$/.test(id || '')) throw new Error('Usage : node scripts/lecons/film.mjs <leçon> [--images 3,12.5]');
-const dossier = `public/lecons/${id}/`, scene = readFileSync(dossier + 'film.py', 'utf8'), { titre, accent } = JSON.parse(readFileSync(dossier + 'lecon.json', 'utf8'));
+const { positionals: [id], values: { scene: variante, images: liste, titre: intitule } } = parseArgs({
+  allowPositionals: true,
+  options: { scene: { type: 'string', default: 'film' }, images: { type: 'string' }, titre: { type: 'string' } },
+});
+if (![id, variante].every(x => /^[a-z0-9-]+$/.test(x || ''))) {
+  throw new Error('Usage : node scripts/lecons/film.mjs <leçon> [--scene nom] [--titre texte] [--images 3,12.5]');
+}
+const sortie = variante === 'film' ? id : `${id}-${variante}`;
+const dossier = `public/lecons/${id}/`, scene = readFileSync(dossier + variante + '.py', 'utf8'), { titre, accent } = JSON.parse(readFileSync(dossier + 'lecon.json', 'utf8'));
 const K = 2560 / 1920; // points de vidéo pour un point du cadre 1920 × 1080
 
 const { outputFiles } = await build({
@@ -36,20 +44,24 @@ try {
   // Les textes sont écrits par la page de la leçon, puis photographiés sur fond transparent.
   await page.addStyleTag({ content: `body>*:not(#texte){display:none!important}html,body{background:transparent!important}
     #texte{position:fixed;inset:0 auto auto 0;width:1920px;box-sizing:border-box;color:#17173f;font-size:43px;line-height:1.42;font-weight:600;text-align:center;padding:14px 150px;text-wrap:balance}
-    #texte strong{color:${accent[0]}}#texte.titre{text-align:left;font-size:34px;font-weight:800;padding:0 84px;letter-spacing:-.02em}` });
+    #texte .katex{display:inline-block;white-space:nowrap}#texte strong{color:${accent[0]}}#texte.titre{text-align:left;font-size:34px;font-weight:800;padding:0 84px;letter-spacing:-.02em}` });
   const photo = async (texte, classe) => {
     await page.evaluate(([t, c]) => { let e = document.getElementById('texte'); if (!e) { e = document.createElement('div'); e.id = 'texte'; document.body.append(e); } e.className = c;
+      e.style.fontSize = '';
       const ecris = (x) => { e.innerHTML = lecon.ecrit(x).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); };
       ecris(t);
       // Deux lignes : on passe à la ligne entre deux phrases plutôt qu'au milieu d'une.
-      const coupe = /^(.+?[.?]) (?=\S)([\s\S]+)$/.exec(t);
+      const coupe = /^(.*?[.?]\}?) (?=\S)([\s\S]+)$/.exec(t);
       if (coupe && e.clientHeight > 110) { ecris(coupe[1]); const un = e.innerHTML; ecris(coupe[2]); e.innerHTML = `${un}<br>${e.innerHTML}`; }
+      // Préserver les deux lignes sous la scène, même avec une fraction ou une racine.
+      for (let taille = 42; !c && e.offsetHeight > 186 && taille >= 33; taille--) e.style.fontSize = taille + 'px';
+      if (e.scrollWidth > e.clientWidth || e.offsetHeight > (c ? 60 : 186)) throw new Error('Texte hors cadre : ' + t);
     }, [texte, classe]);
     return (await page.locator('#texte').screenshot({ omitBackground: true })).toString('base64');
   };
   const textes = [];
   for (const e of etapes) textes.push(await photo(e.texte.replace(/\\textbf\{([^}]*)\}/g, '**$1**'), ''));
-  const entete = await photo(titre, 'titre');
+  const entete = await photo(intitule || titre, 'titre');
 
   await page.evaluate(async ([textes, entete, accent]) => {
     const image = async (s) => createImageBitmap(await (await fetch('data:image/png;base64,' + s)).blob());
@@ -83,9 +95,9 @@ try {
     } };
   }, [textes, entete, accent]);
 
-  if (option === '--images') for (const t of liste.split(',').map(Number)) {
+  if (liste !== undefined) for (const t of liste.split(',').map(Number)) {
     const png = await page.evaluate((x) => { const c = Object.assign(document.createElement('canvas'), { width: 2560, height: 1440 }); projection.dessine(c.getContext('2d', { alpha: false }), x); return c.toDataURL('image/png').split(',')[1]; }, t);
-    writeFileSync(`dist/film-${id}-${t}.png`, Buffer.from(png, 'base64'));
+    writeFileSync(`dist/film-${sortie}-${t}.png`, Buffer.from(png, 'base64'));
   } else {
     const attend = page.waitForEvent('download', { timeout: 0 });
     const taille = await page.evaluate(async (nom) => {
@@ -93,9 +105,9 @@ try {
       if (!r) return null;
       Object.assign(document.createElement('a'), { href: URL.createObjectURL(r.fichier), download: nom }).click();
       return [r.largeur, r.hauteur, film.duree];
-    }, `${id}.mp4`);
+    }, `${sortie}.mp4`);
     if (!taille) throw new Error('Ce Chrome ne sait pas coder en H.264.');
-    await (await attend).saveAs(`dist/${id}.mp4`);
-    console.log(`dist/${id}.mp4 : ${taille[0]} × ${taille[1]}, ${taille[2].toFixed(1)} s`);
+    await (await attend).saveAs(`dist/${sortie}.mp4`);
+    console.log(`dist/${sortie}.mp4 : ${taille[0]} × ${taille[1]}, ${taille[2].toFixed(1)} s`);
   }
 } finally { await chrome.close(); }

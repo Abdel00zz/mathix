@@ -1,0 +1,893 @@
+{
+ "titre": "Voir la géométrie",
+ "sous": "Huit idées, du triangle à la sphère",
+ "commun": "commun.py",
+ "definition": "4K",
+ "lexiqueMathematique": true,
+ "affiche": [
+  7,
+  15.4
+ ],
+ "chapitres": [
+  {
+   "id": "pythagore",
+   "titre": "Théorème de Pythagore",
+   "detail": "Un carré et quatre triangles rectangles",
+   "scene": "1-pythagore.py",
+   "retenir": [
+    "Dans un triangle rectangle : \\textbf{$a^2+b^2=c^2$}.",
+    "$c$ est l’\\textbf{hypoténuse}, le côté opposé à l’angle droit."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Un écran mesure $80$ cm sur $60$ cm. Combien mesure sa diagonale, en cm ?",
+     "avant": "",
+     "attend": "100",
+     "revoir": 4,
+     "erreurs": [
+      {
+       "vaut": "140",
+       "avis": "C’est le trajet le long des deux bords. La diagonale est plus courte."
+      },
+      {
+       "vaut": "10000",
+       "avis": "Il reste à prendre la racine carrée."
+      },
+      {
+       "vaut": "70",
+       "avis": "Ce n’est pas une moyenne : la diagonale dépasse chaque côté."
+      }
+     ],
+     "sinon": "Calculez $80^2+60^2$, puis prenez la racine carrée.",
+     "bravo": "Exact : $6400+3600=10\\,000=100^2$."
+    },
+    {
+     "type": "choix",
+     "texte": "Un triangle a pour côtés $5$, $6$ et $8$. Est-il rectangle ?",
+     "revoir": 5,
+     "options": [
+      {
+       "x": "Oui, car $8<5+6$",
+       "avis": "Cela dit seulement que le triangle existe."
+      },
+      {
+       "x": "Non, car $5+6\\neq 8$",
+       "avis": "Il faut additionner les carrés, pas les longueurs."
+      },
+      {
+       "x": "Non, car $5^2+6^2\\neq 8^2$",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : $25+36=61$, et $8^2=64$."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-1.m4a",
+    "reperes": [
+     [
+      0,
+      3.83
+     ],
+     [
+      4.03,
+      6.51
+     ],
+     [
+      10.74,
+      3.96
+     ],
+     [
+      14.9,
+      5.78
+     ],
+     [
+      20.88,
+      8.44
+     ],
+     [
+      29.52,
+      3.57
+     ],
+     [
+      33.29,
+      5.47
+     ],
+     [
+      38.96,
+      4.76
+     ]
+    ]
+   }
+  },
+  {
+   "id": "angle",
+   "titre": "Angle inscrit",
+   "detail": "Comparer deux angles qui voient le même arc",
+   "scene": "2-angle.py",
+   "retenir": [
+    "L’angle \\textbf{au centre} vaut le double de l’angle \\textbf{inscrit} qui voit le même arc.",
+    "Si $[AB]$ est un \\textbf{diamètre}, l’angle $\\widehat{AMB}$ est droit."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "L’angle au centre mesure $110^\\circ$. Combien mesure l’angle inscrit, en degrés ?",
+     "avant": "",
+     "attend": "55",
+     "revoir": 3,
+     "erreurs": [
+      {
+       "vaut": "220",
+       "avis": "C’est l’angle au centre qui est le double, pas l’inverse."
+      },
+      {
+       "vaut": "110",
+       "avis": "Les deux angles ne sont pas égaux."
+      },
+      {
+       "vaut": "70",
+       "avis": "Il ne s’agit pas du reste jusqu’à $180^\\circ$."
+      }
+     ],
+     "sinon": "L’angle inscrit entre deux fois dans l’angle au centre.",
+     "bravo": "Exact : la moitié de $110^\\circ$."
+    },
+    {
+     "type": "choix",
+     "texte": "Le coin d’une équerre est posé sur le bord d’une assiette. Ses deux côtés recoupent le bord en deux points. Que forment ces points ?",
+     "revoir": 5,
+     "options": [
+      {
+       "x": "Un quart de tour",
+       "avis": "C’est l’angle inscrit qui mesure $90^\\circ$. L’angle au centre est le double."
+      },
+      {
+       "x": "Les deux bouts d’un diamètre",
+       "ok": true
+      },
+      {
+       "x": "On ne peut pas savoir",
+       "avis": "L’angle est droit et son sommet est sur le cercle : cela suffit."
+      }
+     ],
+     "bravo": "Oui : deux diamètres tracés ainsi se croisent au centre."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-2.m4a",
+    "reperes": [
+     [
+      0,
+      6.49
+     ],
+     [
+      6.69,
+      2.9
+     ],
+     [
+      9.79,
+      7.39
+     ],
+     [
+      17.38,
+      6.11
+     ],
+     [
+      23.69,
+      6.2
+     ],
+     [
+      30.09,
+      6.23
+     ],
+     [
+      36.52,
+      5.52
+     ],
+     [
+      42.24,
+      9.55
+     ]
+    ]
+   }
+  },
+  {
+   "id": "miroirs",
+   "titre": "Composer deux symétries",
+   "detail": "Rotations, translations et miroirs",
+   "scene": "3-miroirs.py",
+   "retenir": [
+    "Axes sécants : une \\textbf{rotation}, d’un angle double.",
+    "Axes parallèles : une \\textbf{translation}, du double de leur écart."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Deux axes se coupent avec un angle de $35^\\circ$. De quel angle tourne la figure, en degrés ?",
+     "avant": "",
+     "attend": "70",
+     "revoir": 3,
+     "erreurs": [
+      {
+       "vaut": "35",
+       "avis": "L’angle de la rotation est le double de l’angle des axes."
+      },
+      {
+       "vaut": "145",
+       "avis": "Pensez au double de $35^\\circ$."
+      }
+     ],
+     "sinon": "Sur l’image, $45^\\circ$ entre les axes donnent $90^\\circ$.",
+     "bravo": "Exact : le double de $35^\\circ$."
+    },
+    {
+     "type": "choix",
+     "texte": "Un pied droit subit trois symétries axiales à la suite. Quelle empreinte obtient-on ?",
+     "revoir": 2,
+     "options": [
+      {
+       "x": "Un pied droit",
+       "avis": "Chaque symétrie change de pied : gauche, droit, puis…"
+      },
+      {
+       "x": "Un pied gauche",
+       "ok": true
+      },
+      {
+       "x": "Cela dépend des axes",
+       "avis": "Les axes changent la place de l’empreinte, pas le côté du pied."
+      }
+     ],
+     "bravo": "Oui : un nombre impair de symétries change le pied."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-3.m4a",
+    "reperes": [
+     [
+      0,
+      5.13
+     ],
+     [
+      5.33,
+      6.26
+     ],
+     [
+      11.79,
+      5.1
+     ],
+     [
+      17.09,
+      5.76
+     ],
+     [
+      23.05,
+      4.07
+     ],
+     [
+      27.32,
+      6.68
+     ],
+     [
+      34.2,
+      7.4
+     ],
+     [
+      41.8,
+      5.39
+     ]
+    ]
+   }
+  },
+  {
+   "id": "thales",
+   "titre": "Théorème de Thalès",
+   "detail": "Mesurer une pyramide avec son ombre",
+   "scene": "4-thales.py",
+   "retenir": [
+    "Des côtés parallèles donnent des longueurs \\textbf{proportionnelles}.",
+    "Un bâton et deux ombres suffisent pour mesurer une pyramide."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Un élève de $1{,}5$ m a une ombre de $2$ m. Au même instant, un arbre a une ombre de $12$ m. Quelle est sa hauteur, en mètres ?",
+     "avant": "",
+     "attend": "9",
+     "revoir": 5,
+     "erreurs": [
+      {
+       "vaut": "16",
+       "avis": "Le rapport est à l’envers : ici, chaque hauteur est plus petite que son ombre."
+      },
+      {
+       "vaut": "11,5",
+       "avis": "On n’enlève pas le même écart : on garde le même rapport."
+      },
+      {
+       "vaut": "18",
+       "avis": "Il reste à diviser par $2$."
+      }
+     ],
+     "sinon": "Le rapport de la hauteur à l’ombre vaut $1{,}5\\div 2$, pour les deux.",
+     "bravo": "Exact : $12\\times 1{,}5\\div 2=9$."
+    },
+    {
+     "type": "choix",
+     "texte": "À partir d’où mesure-t-on l’ombre de la pyramide ?",
+     "revoir": 2,
+     "options": [
+      {
+       "x": "Du bord de la base",
+       "avis": "La hauteur ne tombe pas sur le bord."
+      },
+      {
+       "x": "Du sommet de la pyramide",
+       "avis": "L’ombre se mesure au sol."
+      },
+      {
+       "x": "Du centre de la base",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : la hauteur tombe au centre de la base."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-4.m4a",
+    "reperes": [
+     [
+      0,
+      4.75
+     ],
+     [
+      4.95,
+      4.31
+     ],
+     [
+      9.46,
+      3.9
+     ],
+     [
+      13.56,
+      6.21
+     ],
+     [
+      19.97,
+      8.43
+     ],
+     [
+      28.6,
+      3.01
+     ],
+     [
+      31.81,
+      3.09
+     ],
+     [
+      35.1,
+      3.2
+     ],
+     [
+      38.5,
+      11.23
+     ],
+     [
+      49.93,
+      3.48
+     ]
+    ]
+   }
+  },
+  {
+   "id": "terre",
+   "titre": "Mesurer la Terre",
+   "detail": "L’angle du Soleil et le tour de la Terre",
+   "scene": "5-terre.py",
+   "retenir": [
+    "Les rayons du soleil sont \\textbf{parallèles} : l’angle du bâton est aussi l’angle au centre.",
+    "$50$ parts de $800$ km font environ $40\\,000$ km."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "Pourquoi l’angle au bout du bâton est-il égal à l’angle au centre ?",
+     "revoir": 3,
+     "options": [
+      {
+       "x": "Le bâton est très petit",
+       "avis": "La longueur du bâton ne change pas cet angle."
+      },
+      {
+       "x": "Les rayons du soleil sont parallèles",
+       "ok": true
+      },
+      {
+       "x": "La Terre tourne",
+       "avis": "Les deux mesures sont faites au même instant."
+      }
+     ],
+     "bravo": "Oui : ce sont des angles alternes-internes."
+    },
+    {
+     "type": "ecrire",
+     "texte": "Sur une autre planète, l’angle est de $12^\\circ$ pour $800$ km. Combien mesure son tour, en km ?",
+     "avant": "",
+     "attend": "24000",
+     "revoir": 6,
+     "erreurs": [
+      {
+       "vaut": "40000",
+       "avis": "C’est le tour de la Terre. Ici, l’angle est plus grand."
+      },
+      {
+       "vaut": "9600",
+       "avis": "L’angle n’est pas le nombre de parts. Calculez $360\\div 12$."
+      },
+      {
+       "vaut": "30",
+       "avis": "C’est le nombre de parts. Il reste à multiplier par $800$."
+      }
+     ],
+     "sinon": "Combien de fois $12^\\circ$ entre-t-il dans $360^\\circ$ ?",
+     "bravo": "Exact : $30\\times 800=24\\,000$."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-5.m4a",
+    "reperes": [
+     [
+      0,
+      5.89
+     ],
+     [
+      6.09,
+      5.61
+     ],
+     [
+      11.9,
+      5.04
+     ],
+     [
+      17.14,
+      4.53
+     ],
+     [
+      21.87,
+      6.08
+     ],
+     [
+      28.15,
+      6.96
+     ],
+     [
+      35.31,
+      3.36
+     ],
+     [
+      38.87,
+      3.12
+     ],
+     [
+      42.19,
+      4.58
+     ],
+     [
+      46.97,
+      4.83
+     ],
+     [
+      52,
+      7.76
+     ]
+    ]
+   }
+  },
+  {
+   "id": "onde",
+   "titre": "Du cercle à la sinusoïde",
+   "detail": "Lire le sinus et le cosinus",
+   "scene": "6-onde.py",
+   "retenir": [
+    "Le \\textbf{cosinus} se lit à l’horizontale, le \\textbf{sinus} à la verticale.",
+    "Le sinus se répète à chaque tour : sa \\textbf{période} est $2\\pi$."
+   ],
+   "questions": [
+    {
+     "type": "completer",
+     "texte": "Imaginez le point sur le cercle, puis complétez.",
+     "revoir": 1,
+     "lignes": [
+      "$\\cos\\pi$ & $=$[[0]]",
+      "$\\sin\\dfrac{\\pi}{2}$ & $=$[[1]]",
+      "$\\sin\\left(\\dfrac{\\pi}{6}+2\\pi\\right)$ & $=$[[2]]"
+     ],
+     "tuiles": [
+      "$1$",
+      "$\\dfrac{1}{2}$",
+      "$0$",
+      "$-1$",
+      "$\\dfrac{\\sqrt{3}}{2}$"
+     ],
+     "juste": [
+      "$-1$",
+      "$1$",
+      "$\\dfrac{1}{2}$"
+     ],
+     "avis": [
+      "Après un demi-tour, le point est tout à gauche.",
+      "Après un quart de tour, le point est tout en haut.",
+      "Un tour complet ne change rien : c’est $\\sin\\dfrac{\\pi}{6}$."
+     ],
+     "bravo": "Exact : le cercle donne toutes ces valeurs."
+    },
+    {
+     "type": "choix",
+     "texte": "Une grande roue tourne à vitesse constante. Quelle courbe donne la hauteur d’une cabine au cours du temps ?",
+     "revoir": 3,
+     "options": [
+      {
+       "x": "Une ligne en dents de scie",
+       "avis": "Près du sommet, la cabine monte de moins en moins vite."
+      },
+      {
+       "x": "Une suite de demi-cercles",
+       "avis": "En bas comme en haut, la hauteur varie en douceur, sans pointe."
+      },
+      {
+       "x": "Une sinusoïde",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : c’est le point qui tourne, vu de côté."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-6.m4a",
+    "reperes": [
+     [
+      0,
+      3.72
+     ],
+     [
+      3.92,
+      5.24
+     ],
+     [
+      9.36,
+      6.47
+     ],
+     [
+      16.03,
+      4.3
+     ],
+     [
+      20.53,
+      6.64
+     ],
+     [
+      27.37,
+      5.89
+     ],
+     [
+      33.46,
+      3.51
+     ],
+     [
+      37.17,
+      7.23
+     ]
+    ]
+   }
+  },
+  {
+   "id": "cone",
+   "titre": "Couper un cône",
+   "detail": "Cercle, ellipse, parabole et hyperbole",
+   "scene": "7-cone.py",
+   "retenir": [
+    "Cercle, \\textbf{ellipse}, \\textbf{parabole}, \\textbf{hyperbole} : quatre coupes d’un même cône.",
+    "L’inclinaison de la coupe décide de la courbe."
+   ],
+   "questions": [
+    {
+     "type": "completer",
+     "texte": "Quelle courbe obtient-on ?",
+     "revoir": 3,
+     "lignes": [
+      "Coupe à plat : & [[0]]",
+      "Un peu penchée : & [[1]]",
+      "Parallèle au côté : & [[2]]",
+      "Plus penchée encore : & [[3]]"
+     ],
+     "tuiles": [
+      "parabole",
+      "cercle",
+      "hyperbole",
+      "ellipse"
+     ],
+     "juste": [
+      "cercle",
+      "ellipse",
+      "parabole",
+      "hyperbole"
+     ],
+     "avis": [
+      "De face, la coupe est parfaitement ronde.",
+      "Le cercle s’allonge, mais il reste fermé.",
+      "La courbe ne se referme plus, et n’a qu’une branche.",
+      "La coupe atteint les deux cônes : deux branches."
+     ],
+     "bravo": "Exact : tout dépend de l’inclinaison."
+    },
+    {
+     "type": "choix",
+     "texte": "Une lampe de poche éclaire le sol un peu de biais. Quelle est la forme de la tache de lumière ?",
+     "revoir": 1,
+     "options": [
+      {
+       "x": "Un cercle",
+       "avis": "Il faudrait éclairer le sol bien en face."
+      },
+      {
+       "x": "Une ellipse",
+       "ok": true
+      },
+      {
+       "x": "Une hyperbole",
+       "avis": "Il faudrait que des rayons n’atteignent jamais le sol."
+      }
+     ],
+     "bravo": "Oui : le sol coupe le cône de lumière un peu de biais."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-7.m4a",
+    "reperes": [
+     [
+      0,
+      5.71
+     ],
+     [
+      5.91,
+      5.59
+     ],
+     [
+      11.7,
+      4.71
+     ],
+     [
+      16.61,
+      6.25
+     ],
+     [
+      23.06,
+      6.31
+     ],
+     [
+      29.57,
+      6.57
+     ],
+     [
+      36.34,
+      2.3
+     ],
+     [
+      38.84,
+      7.93
+     ]
+    ]
+   }
+  },
+  {
+   "id": "sphere",
+   "titre": "Triangle sur une sphère",
+   "detail": "Trois angles droits sur le globe",
+   "scene": "8-sphere.py",
+   "retenir": [
+    "Sur une sphère, le plus court chemin est un arc de \\textbf{grand cercle}.",
+    "La somme des angles d’un triangle y \\textbf{dépasse} $180^\\circ$."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Combien de triangles à trois angles droits faut-il pour couvrir tout le globe ?",
+     "avant": "",
+     "attend": "8",
+     "revoir": 3,
+     "erreurs": [
+      {
+       "vaut": "4",
+       "avis": "Quatre triangles couvrent seulement la moitié nord."
+      },
+      {
+       "vaut": "6",
+       "avis": "Comptez autour du pôle Nord, puis autour du pôle Sud."
+      }
+     ],
+     "sinon": "Chaque triangle occupe un quart de tour autour d’un pôle.",
+     "bravo": "Exact : quatre au nord, quatre au sud."
+    },
+    {
+     "type": "choix",
+     "texte": "Quel est le plus court chemin de Casablanca à Tokyo ?",
+     "revoir": 2,
+     "options": [
+      {
+       "x": "Tout droit vers l’est, le long d’un parallèle",
+       "avis": "Un parallèle n’est pas un grand cercle. Ce trajet a environ $1900$ km de plus."
+      },
+      {
+       "x": "Loin au nord, au-dessus de la Russie",
+       "ok": true
+      },
+      {
+       "x": "Le long de l’équateur",
+       "avis": "L’équateur est un grand cercle, mais aucune des deux villes n’y est."
+      }
+     ],
+     "bravo": "Oui : l’arc de grand cercle passe près du cercle polaire."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-8.m4a",
+    "reperes": [
+     [
+      0,
+      4.59
+     ],
+     [
+      4.79,
+      4.41
+     ],
+     [
+      9.4,
+      6.98
+     ],
+     [
+      16.58,
+      5.41
+     ],
+     [
+      22.19,
+      5.19
+     ],
+     [
+      27.58,
+      6.69
+     ],
+     [
+      34.47,
+      4.4
+     ],
+     [
+      39.07,
+      6.22
+     ],
+     [
+      45.49,
+      5.38
+     ],
+     [
+      51.07,
+      4.13
+     ]
+    ]
+   }
+  }
+ ],
+ "mots": [
+  [
+   "hypoténuse",
+   "الوتر"
+  ],
+  [
+   "triangles? rectangles?",
+   "مثلث قائم الزاوية"
+  ],
+  [
+   "angles? droits?",
+   "زاوية قائمة"
+  ],
+  [
+   "angle au centre",
+   "زاوية مركزية"
+  ],
+  [
+   "inscrit",
+   "زاوية محيطية"
+  ],
+  [
+   "diamètre",
+   "قطر"
+  ],
+  [
+   "symétrie axiale",
+   "تماثل محوري"
+  ],
+  [
+   "rotation",
+   "دوران"
+  ],
+  [
+   "translation",
+   "إزاحة"
+  ],
+  [
+   "ombres?",
+   "ظل"
+  ],
+  [
+   "proportionnelles",
+   "متناسبة"
+  ],
+  [
+   "parallèles",
+   "متوازية"
+  ],
+  [
+   "alternes-internes",
+   "متبادلة داخليا"
+  ],
+  [
+   "cosinus",
+   "جيب التمام"
+  ],
+  [
+   "sinus",
+   "الجيب"
+  ],
+  [
+   "sinusoïde",
+   "منحنى جيبي"
+  ],
+  [
+   "période",
+   "الدور"
+  ],
+  [
+   "cône",
+   "مخروط"
+  ],
+  [
+   "conique",
+   "قطع مخروطي"
+  ],
+  [
+   "ellipse",
+   "إهليلج"
+  ],
+  [
+   "parabole",
+   "شلجم"
+  ],
+  [
+   "hyperbole",
+   "هذلول"
+  ],
+  [
+   "pôle",
+   "قطب"
+  ],
+  [
+   "équateur",
+   "خط الاستواء"
+  ],
+  [
+   "sphère",
+   "فلكة"
+  ],
+  [
+   "grand cercle",
+   "دائرة كبرى"
+  ]
+ ],
+ "retenir": [
+  "Un dessin qui bouge peut \\textbf{prouver} : l’aire vide de Pythagore ne change pas.",
+  "Un angle \\textbf{égal} suffit pour mesurer une pyramide, ou la Terre.",
+  "Une même figure change de visage avec le point de vue : hélice, sinusoïde, cosinus.",
+  "Les règles dépendent de la \\textbf{surface} : sur une sphère, un triangle dépasse $180^\\circ$."
+ ]
+}

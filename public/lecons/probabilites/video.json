@@ -1,0 +1,1391 @@
+{
+ "titre": "Calcul de probabilités",
+ "sous": "Trois rouges, deux bleues. Sur quoi parier ?",
+ "commun": "commun.py",
+ "definition": "4K",
+ "affiche": [
+  7,
+  19.85
+ ],
+ "retenir": [
+  "Pour dénombrer, demandez-vous si l’ordre compte et si les répétitions sont possibles.",
+  "La fréquence se stabilise lorsque l’on répète indépendamment la même expérience.",
+  "En cas d’équiprobabilité, divisez le nombre de cas favorables par celui des cas possibles.",
+  "Une information réduit l’univers. Sur l’arbre, multipliez le long du chemin et additionnez les chemins incompatibles.",
+  "La loi attribue une probabilité à chaque valeur. L’espérance indique la moyenne, l’écart type mesure la dispersion.",
+  "Pour des essais indépendants de même probabilité de succès, le nombre de succès suit une loi binomiale."
+ ],
+ "mots": [
+  [
+   "tirages?",
+   "سحب"
+  ],
+  [
+   "sans remise",
+   "بدون إرجاع"
+  ],
+  [
+   "avec remise",
+   "مع الإرجاع"
+  ],
+  [
+   "fréquences?",
+   "تردد"
+  ],
+  [
+   "probabilités?",
+   "احتمال"
+  ],
+  [
+   "arrangements?",
+   "ترتيبة"
+  ],
+  [
+   "poignées?",
+   "سحبة متزامنة"
+  ],
+  [
+   "issues?",
+   "نتيجة"
+  ],
+  [
+   "univers",
+   "مجموعة الإمكانيات"
+  ],
+  [
+   "événements?",
+   "حدث"
+  ],
+  [
+   "intersection",
+   "تقاطع"
+  ],
+  [
+   "réunion",
+   "اتحاد"
+  ],
+  [
+   "contraire",
+   "الحدث المضاد"
+  ],
+  [
+   "incompatibles",
+   "متنافيان"
+  ],
+  [
+   "indépendants?",
+   "مستقل"
+  ],
+  [
+   "variable aléatoire",
+   "متغير عشوائي"
+  ],
+  [
+   "espérance",
+   "الأمل الرياضي"
+  ],
+  [
+   "écart type",
+   "الانحراف المعياري"
+  ],
+  [
+   "variance",
+   "التباين"
+  ],
+  [
+   "loi binomiale",
+   "القانون الثنائي الحدين"
+  ],
+  [
+   "équiprobabilité",
+   "تساوي الاحتمالات"
+  ]
+ ],
+ "chapitres": [
+  {
+   "id": "frequence",
+   "titre": "Le pari des deux couleurs",
+   "detail": "Observer la fréquence de deux tirages",
+   "scene": "1-frequence.py",
+   "retenir": [
+    "La fréquence des succès est leur nombre divisé par le nombre de parties.",
+    "Les fréquences se stabilisent près de la probabilité. Ici, pourquoi environ $0{,}6$ ?"
+   ],
+   "questions": [
+    {
+     "texte": "Sur $50$ parties, $30$ donnent deux couleurs. Quelle est leur fréquence ?",
+     "revoir": 3,
+     "bravo": "$30/50=0{,}6$ pour cette série.",
+     "illustration": false,
+     "type": "choix",
+     "options": [
+      {
+       "x": "0,6",
+       "ok": true
+      },
+      {
+       "x": "0,3",
+       "avis": "Divisez les trente succès par les cinquante parties."
+      },
+      {
+       "x": "0,5",
+       "avis": "Deux couleurs possibles ne suffisent pas à garantir une chance sur deux."
+      }
+     ]
+    },
+    {
+     "texte": "Faut-il obtenir exactement six succès dans les dix prochaines parties ?",
+     "revoir": 5,
+     "bravo": "Sur dix parties, le hasard peut donner plus ou moins de six succès.",
+     "illustration": false,
+     "type": "choix",
+     "options": [
+      {
+       "x": "Oui",
+       "avis": "Une fréquence ne fixe pas le résultat de chaque série."
+      },
+      {
+       "x": "Non",
+       "ok": true
+      }
+     ]
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-1.m4a",
+    "reperes": [
+     [
+      0,
+      5.48
+     ],
+     [
+      5.68,
+      6.27
+     ],
+     [
+      12.15,
+      6.28
+     ],
+     [
+      18.63,
+      5.51
+     ],
+     [
+      24.34,
+      6.69
+     ],
+     [
+      31.23,
+      6.34
+     ],
+     [
+      37.77,
+      5.04
+     ],
+     [
+      43.01,
+      4.71
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 1,
+     "type": "choix",
+     "texte": "Avant de simuler, quel est votre pronostic ?",
+     "options": [
+      {
+       "x": "Même couleur",
+       "avis": "Comparez les trois paires rouges et la paire bleue aux paires mixtes."
+      },
+      {
+       "x": "Les deux se valent",
+       "avis": "Deux types de résultats ont-ils forcément le même nombre de paires ?"
+      },
+      {
+       "x": "Deux couleurs",
+       "ok": true
+      }
+     ],
+     "bravo": "Gardez cette hypothèse. La courbe puis l’arbre vont la mettre à l’épreuve."
+    }
+   ]
+  },
+  {
+   "id": "choix",
+   "titre": "Un arbre de choix",
+   "detail": "Multiplier les nombres de possibilités",
+   "scene": "2-choix.py",
+   "retenir": [
+    "Si chacun des $a$ départs offre $b$ suites, l’arbre donne $a\\times b$ chemins.",
+    "Les $5\\times4=20$ chemins distinguent l’ordre. Le chemin $(4,1)$ compte aussi."
+   ],
+   "questions": [
+    {
+     "texte": "Trois chemises et quatre pantalons sont disponibles. Combien de tenues peut-on former ?",
+     "revoir": 4,
+     "bravo": "Chaque chemise donne quatre possibilités. Il y a $3\\times4$ tenues.",
+     "illustration": false,
+     "type": "ecrire",
+     "avant": "Tenues = ",
+     "attend": "12",
+     "sinon": "Chaque chemise va avec les quatre pantalons.",
+     "erreurs": [
+      {
+       "vaut": "7",
+       "avis": "Chaque chemise va avec les quatre pantalons."
+      }
+     ]
+    },
+    {
+     "texte": "Sélectionnez les deux chemins qui donnent les boules $1$ et $4$ sans remise.",
+     "revoir": 2,
+     "bravo": "Deux ordres différents donnent la même poignée.",
+     "illustration": false,
+     "type": "toucher",
+     "options": [
+      {
+       "x": "$(1,4)$",
+       "ok": true
+      },
+      {
+       "x": "$(1,1)$",
+       "avis": "Le numéro un est déjà sorti."
+      },
+      {
+       "x": "$(4,1)$",
+       "ok": true
+      },
+      {
+       "x": "$(4,4)$",
+       "avis": "Il n’y a qu’une boule numéro quatre."
+      }
+     ]
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-2.m4a",
+    "reperes": [
+     [
+      0,
+      5.12
+     ],
+     [
+      5.32,
+      3.93
+     ],
+     [
+      9.45,
+      5.06
+     ],
+     [
+      14.71,
+      4.63
+     ],
+     [
+      19.54,
+      7.81
+     ],
+     [
+      27.55,
+      4.33
+     ],
+     [
+      32.08,
+      5.46
+     ],
+     [
+      37.74,
+      5.4
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 1,
+     "type": "ecrire",
+     "texte": "La première boule est retirée. Combien de branches partent maintenant de son numéro ?",
+     "avant": "Branches = ",
+     "attend": "4",
+     "sinon": "Une des cinq boules manque.",
+     "bravo": "Quel que soit le premier numéro, il reste quatre choix."
+    }
+   ]
+  },
+  {
+   "id": "arrangements",
+   "titre": "Avec ou sans remise",
+   "detail": "Repérer les répétitions dans le tableau",
+   "scene": "3-arrangements.py",
+   "retenir": [
+    "Les arrangements avec répétition de $p$ éléments parmi $n$ sont au nombre de $n^p$. Ici, $5^2=25$.",
+    "Sans répétition, $A_n^p=n(n-1)\\cdots(n-p+1)=\\dfrac{n!}{(n-p)!}$.",
+    "Un podium parmi huit coureurs offre $8\\times7\\times6=336$ classements."
+   ],
+   "questions": [
+    {
+     "texte": "On remet la première boule avant le second tirage. Combien de couples de numéros peut-on obtenir ?",
+     "revoir": 2,
+     "bravo": "On a cinq choix à chaque tirage.",
+     "illustration": false,
+     "type": "choix",
+     "options": [
+      {
+       "x": "$20$",
+       "avis": "Vous avez retiré la diagonale. La boule revient dans l’urne."
+      },
+      {
+       "x": "$10$",
+       "avis": "La première place se distingue de la seconde."
+      },
+      {
+       "x": "$25$",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "texte": "Parmi huit coureurs, on distingue seulement le premier et le deuxième. Combien de classements sont possibles ?",
+     "revoir": 5,
+     "bravo": "Huit premiers possibles, puis sept deuxièmes. On obtient $8\\times7=56$.",
+     "illustration": false,
+     "type": "ecrire",
+     "avant": "Classements = ",
+     "attend": "56",
+     "sinon": "Une personne arrivée première ne peut pas finir deuxième.",
+     "erreurs": [
+      {
+       "vaut": "64",
+       "avis": "Une personne arrivée première ne peut pas finir deuxième."
+      }
+     ]
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-3.m4a",
+    "reperes": [
+     [
+      0,
+      4.73
+     ],
+     [
+      4.93,
+      5.13
+     ],
+     [
+      10.26,
+      8.05
+     ],
+     [
+      18.51,
+      5.56
+     ],
+     [
+      24.27,
+      4.81
+     ],
+     [
+      29.28,
+      6.62
+     ],
+     [
+      36.1,
+      7.05
+     ],
+     [
+      43.35,
+      7.03
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 2,
+     "type": "choix",
+     "texte": "Si on ne remet plus la première boule, quelles cases disparaissent ?",
+     "options": [
+      {
+       "x": "La diagonale",
+       "ok": true
+      },
+      {
+       "x": "Une colonne",
+       "avis": "Le numéro exclu dépend de la ligne."
+      },
+      {
+       "x": "La moitié du tableau",
+       "avis": "L’ordre compte toujours."
+      }
+     ],
+     "bravo": "Une même boule ne peut plus apparaître deux fois."
+    },
+    {
+     "apres": 4,
+     "type": "ecrire",
+     "texte": "Huit coureurs distincts terminent la course. Combien de podiums sont possibles ?",
+     "avant": "$8 × 7 × 6 =$",
+     "attend": "336",
+     "sinon": "Attribuez chaque place à une personne différente.",
+     "bravo": "Il y a huit choix, puis sept, puis six."
+    }
+   ]
+  },
+  {
+   "id": "combinaisons",
+   "titre": "Quand l’ordre disparaît",
+   "detail": "Passer des couples aux poignées",
+   "scene": "4-combinaisons.py",
+   "retenir": [
+    "Le nombre d’ordres de $p$ objets distincts est $p!=p(p-1)\\cdots1$. Par convention, $0!=1$.",
+    "Pour choisir $p$ objets parmi $n$ sans ordre, on divise par $p!$. Ainsi $C_n^p=\\dfrac{A_n^p}{p!}$."
+   ],
+   "questions": [
+    {
+     "texte": "On choisit trois délégués sans fonction distincte parmi huit élèves. Combien de groupes sont possibles ?",
+     "revoir": 5,
+     "bravo": "Les six ordres d’un même trio comptent une seule fois. $336/6=56$.",
+     "illustration": false,
+     "type": "ecrire",
+     "avant": "Groupes = ",
+     "attend": "56",
+     "sinon": "Combien d’ordres correspondent au même trio ?",
+     "erreurs": [
+      {
+       "vaut": "336",
+       "avis": "Combien d’ordres correspondent au même trio ?"
+      }
+     ]
+    },
+    {
+     "texte": "Dans quelles situations l’ordre ne compte-t-il pas ?",
+     "revoir": 1,
+     "bravo": "La composition du groupe suffit dans ces deux cas.",
+     "illustration": false,
+     "type": "toucher",
+     "options": [
+      {
+       "x": "Un comité sans rôles",
+       "ok": true
+      },
+      {
+       "x": "Un podium",
+       "avis": "Les médailles sont différentes."
+      },
+      {
+       "x": "Une poignée de boules",
+       "ok": true
+      },
+      {
+       "x": "Un code secret",
+       "avis": "Échanger deux chiffres peut changer le code."
+      }
+     ]
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-4.m4a",
+    "reperes": [
+     [
+      0,
+      5.35
+     ],
+     [
+      5.55,
+      4.82
+     ],
+     [
+      10.57,
+      6.33
+     ],
+     [
+      17.1,
+      6.63
+     ],
+     [
+      23.93,
+      6.62
+     ],
+     [
+      30.75,
+      8.97
+     ],
+     [
+      39.92,
+      6.64
+     ],
+     [
+      46.76,
+      3.63
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 1,
+     "type": "ecrire",
+     "texte": "Chaque poignée apparaît deux fois dans le tableau. Combien de poignées restent après le pliage ?",
+     "avant": "$20 ÷ 2 =$",
+     "attend": "10",
+     "sinon": "Chaque case a sa jumelle.",
+     "bravo": "Deux ordres, une seule poignée."
+    }
+   ]
+  },
+  {
+   "id": "evenement",
+   "titre": "Les sommes de deux dés",
+   "detail": "Reconnaître les issues équiprobables",
+   "scene": "5-evenement.py",
+   "retenir": [
+    "Chaque couple est une issue. L’univers $\\Omega$ rassemble les $36$ issues possibles.",
+    "Un événement est un ensemble d’issues. Six couples donnent la somme $7$.",
+    "Les onze sommes ne sont pas équiprobables. Les trente-six couples, eux, le sont.",
+    "En cas d’équiprobabilité, $P(A)=\\dfrac{\\operatorname{Card}(A)}{\\operatorname{Card}(\\Omega)}$. Ici, $P(S=7)=\\dfrac6{36}$."
+   ],
+   "questions": [
+    {
+     "texte": "Quelle est la probabilité d’obtenir une somme de douze ?",
+     "revoir": 4,
+     "bravo": "Seul le double six donne douze.",
+     "illustration": false,
+     "type": "choix",
+     "options": [
+      {
+       "x": "$\\frac1{11}$",
+       "avis": "Les sommes n’ont pas toutes le même nombre de couples."
+      },
+      {
+       "x": "$\\frac1{36}$",
+       "ok": true
+      },
+      {
+       "x": "$\\frac2{36}$",
+       "avis": "Inverser les deux six donne encore le même couple."
+      }
+     ]
+    },
+    {
+     "texte": "Combien de couples donnent une somme de huit ?",
+     "revoir": 3,
+     "bravo": "Le premier dé peut valoir 2, 3, 4, 5 ou 6.",
+     "illustration": false,
+     "type": "ecrire",
+     "avant": "Couples = ",
+     "attend": "5",
+     "sinon": "Essayez chaque premier dé de un à six. Le second ne peut dépasser six.",
+     "erreurs": [
+      {
+       "vaut": "6",
+       "avis": "Essayez chaque premier dé de un à six. Le second ne peut dépasser six."
+      }
+     ]
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-5.m4a",
+    "reperes": [
+     [
+      0,
+      5.51
+     ],
+     [
+      5.71,
+      5.57
+     ],
+     [
+      11.48,
+      4.91
+     ],
+     [
+      16.59,
+      6.59
+     ],
+     [
+      23.38,
+      5.51
+     ],
+     [
+      29.09,
+      8.17
+     ],
+     [
+      37.46,
+      4.33
+     ],
+     [
+      41.99,
+      3.98
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 2,
+     "type": "choix",
+     "texte": "Pour étudier la somme, que faut-il compter à chances égales ?",
+     "options": [
+      {
+       "x": "Les onze sommes",
+       "avis": "Combien de couples donnent deux ? Et sept ?"
+      },
+      {
+       "x": "Les 36 couples",
+       "ok": true
+      }
+     ],
+     "bravo": "Chaque couple a la même chance, même si plusieurs donnent la même somme."
+    }
+   ]
+  },
+  {
+   "id": "reunion",
+   "titre": "Au moins un six",
+   "detail": "Réunion, intersection et contraire",
+   "scene": "6-reunion.py",
+   "retenir": [
+    "L’intersection $A\\cap B$ exige les deux événements. Ici, seul le double six convient.",
+    "La réunion accepte l’un ou l’autre, ou les deux. $P(A\\cup B)=P(A)+P(B)-P(A\\cap B)$.",
+    "Au moins un six occupe $6+6-1=11$ cases sur $36$.",
+    "Le contraire regroupe les autres issues. $P(\\overline E)=1-P(E)$. Aucun six occupe $25$ cases."
+   ],
+   "questions": [
+    {
+     "texte": "Quelle est la probabilité d’obtenir exactement un six sur les deux dés ?",
+     "revoir": 4,
+     "bravo": "Cinq cases sur chaque bras de la croix, sans l’intersection.",
+     "illustration": false,
+     "type": "choix",
+     "options": [
+      {
+       "x": "$\\frac{11}{36}$",
+       "avis": "Le double six donne deux six."
+      },
+      {
+       "x": "$\\frac{10}{36}$",
+       "ok": true
+      },
+      {
+       "x": "$\\frac5{36}$",
+       "avis": "Le six peut aussi apparaître sur l’autre dé."
+      }
+     ]
+    },
+    {
+     "texte": "Quel est le contraire de « au moins un six » ?",
+     "revoir": 5,
+     "bravo": "Les vingt-cinq cases restantes ne contiennent aucun six.",
+     "illustration": false,
+     "type": "choix",
+     "options": [
+      {
+       "x": "Deux six",
+       "avis": "Deux six vérifient encore « au moins un »."
+      },
+      {
+       "x": "Un seul six",
+       "avis": "Ce résultat satisfait encore la condition."
+      },
+      {
+       "x": "Aucun six",
+       "ok": true
+      }
+     ]
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-6.m4a",
+    "reperes": [
+     [
+      0,
+      5.15
+     ],
+     [
+      5.35,
+      6.58
+     ],
+     [
+      12.13,
+      6.3
+     ],
+     [
+      18.63,
+      7.87
+     ],
+     [
+      26.7,
+      6.26
+     ],
+     [
+      33.16,
+      7.08
+     ],
+     [
+      40.44,
+      5.2
+     ],
+     [
+      45.84,
+      4.89
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 3,
+     "type": "ecrire",
+     "texte": "Six cases par dé, une en commun. Combien de cases montrent au moins un six ?",
+     "avant": "Cases = ",
+     "attend": "11",
+     "sinon": "Le double six a été compté deux fois.",
+     "bravo": "Il faut compter la case commune une seule fois."
+    }
+   ]
+  },
+  {
+   "id": "condition",
+   "titre": "Sachant que…",
+   "detail": "Changer le dénominateur",
+   "scene": "7-condition.py",
+   "retenir": [
+    "Sachant $A$, on rapporte l’intersection à $A$. Pour $P(A)>0$, $P_A(B)=\\dfrac{P(A\\cap B)}{P(A)}$.",
+    "Si la première est bleue, six couples sur huit donnent une rouge. La probabilité devient $\\dfrac34$."
+   ],
+   "questions": [
+    {
+     "texte": "La première boule est bleue. Sans remise, quelle est la probabilité que la seconde soit bleue ?",
+     "revoir": 5,
+     "bravo": "Il reste une seule bleue parmi quatre boules.",
+     "illustration": false,
+     "type": "choix",
+     "options": [
+      {
+       "x": "$\\frac25$",
+       "avis": "On sait déjà qu’une bleue est sortie."
+      },
+      {
+       "x": "$\\frac14$",
+       "ok": true
+      },
+      {
+       "x": "$\\frac34$",
+       "avis": "Trois quarts correspond à une rouge."
+      }
+     ]
+    },
+    {
+     "texte": "Parmi $14$ sportifs, $11$ nagent. Quelle proportion des sportifs nage ?",
+     "revoir": 4,
+     "bravo": "Le groupe de référence est formé des quatorze sportifs.",
+     "illustration": false,
+     "type": "choix",
+     "options": [
+      {
+       "x": "$\\frac{11}{14}$",
+       "ok": true
+      },
+      {
+       "x": "$\\frac{11}{30}$",
+       "avis": "On se limite aux sportifs, quel que soit l’effectif total."
+      },
+      {
+       "x": "$\\frac{14}{11}$",
+       "avis": "Une proportion ne dépasse pas un."
+      }
+     ]
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-7.m4a",
+    "reperes": [
+     [
+      0,
+      5.55
+     ],
+     [
+      5.75,
+      5.4
+     ],
+     [
+      11.35,
+      5.38
+     ],
+     [
+      16.93,
+      7.72
+     ],
+     [
+      24.85,
+      7.72
+     ],
+     [
+      32.77,
+      6.93
+     ],
+     [
+      39.9,
+      6.99
+     ],
+     [
+      47.09,
+      7.38
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 1,
+     "type": "ecrire",
+     "texte": "Sachant que la première boule est rouge, combien de couples restent possibles ?",
+     "avant": "Couples = ",
+     "attend": "12",
+     "sinon": "Trois premiers numéros rouges et quatre seconds choix.",
+     "bravo": "Le nouveau dénominateur est douze."
+    },
+    {
+     "apres": 4,
+     "type": "ecrire",
+     "texte": "Si la première est bleue, combien de rouges restent parmi les quatre boules ?",
+     "avant": "Rouges = ",
+     "attend": "3",
+     "sinon": "La boule retirée est bleue.",
+     "bravo": "Trois chances sur quatre de tirer rouge."
+    }
+   ]
+  },
+  {
+   "id": "arbre",
+   "titre": "Le pari expliqué",
+   "detail": "Multiplier sur une branche, additionner les chemins",
+   "scene": "8-arbre.py",
+   "retenir": [
+    "On multiplie le long d’un chemin. $P(A\\cap B)=P(A)\\,P_A(B)$ si $P(A)>0$.",
+    "Ces chemins sont incompatibles. Leur somme vaut $\\dfrac6{20}+\\dfrac6{20}=0{,}6$. Voilà le résultat du pari !"
+   ],
+   "questions": [
+    {
+     "texte": "Quelle est la probabilité de tirer deux rouges sans remise ?",
+     "revoir": 3,
+     "bravo": "On multiplie $3/5$ par $2/4$.",
+     "illustration": false,
+     "type": "choix",
+     "options": [
+      {
+       "x": "$\\frac9{25}$",
+       "avis": "La première rouge ne revient pas dans l’urne."
+      },
+      {
+       "x": "$\\frac3{10}$",
+       "ok": true
+      },
+      {
+       "x": "$\\frac12$",
+       "avis": "Un demi suppose la première rouge déjà obtenue."
+      }
+     ]
+    },
+    {
+     "texte": "Au début de la leçon, fallait-il miser sur deux couleurs ou sur une seule ?",
+     "revoir": 5,
+     "bravo": "Six poignées sur dix donnent deux couleurs, quatre une seule.",
+     "illustration": false,
+     "type": "choix",
+     "options": [
+      {
+       "x": "Une seule",
+       "avis": "Additionnez les deux chemins de couleurs différentes."
+      },
+      {
+       "x": "Les deux paris se valent",
+       "avis": "Comptez les poignées, pas les intitulés des paris."
+      },
+      {
+       "x": "Deux couleurs",
+       "ok": true
+      }
+     ]
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-8.m4a",
+    "reperes": [
+     [
+      0,
+      7.73
+     ],
+     [
+      7.93,
+      7.07
+     ],
+     [
+      15.2,
+      5.55
+     ],
+     [
+      20.95,
+      11.33
+     ],
+     [
+      32.479,
+      7.25
+     ],
+     [
+      39.93,
+      7.85
+     ],
+     [
+      47.98,
+      4.67
+     ],
+     [
+      52.85,
+      6.29
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 2,
+     "type": "choix",
+     "texte": "Comment obtenir la probabilité du chemin rouge puis bleue ?",
+     "options": [
+      {
+       "x": "$\\frac35+\\frac24$",
+       "avis": "Les deux tirages doivent se réaliser successivement."
+      },
+      {
+       "x": "$\\frac35\\times\\frac24$",
+       "ok": true
+      },
+      {
+       "x": "$\\frac35\\times\\frac25$",
+       "avis": "La première boule n’est pas remise."
+      }
+     ],
+     "bravo": "Le second facteur tient compte de ce qui reste."
+    },
+    {
+     "apres": 4,
+     "type": "ecrire",
+     "texte": "Les deux chemins mixtes ont chacun une probabilité de six vingtièmes. Complétez le numérateur.",
+     "avant": "$P=$ … $/20$",
+     "attend": "12",
+     "sinon": "Les chemins ne peuvent pas se réaliser ensemble. Additionnez les numérateurs.",
+     "bravo": "Douze vingtièmes, soit six dixièmes."
+    }
+   ]
+  },
+  {
+   "id": "independance",
+   "titre": "La pièce a-t-elle une mémoire ?",
+   "detail": "Comparer avant et après une information",
+   "scene": "9-independance.py",
+   "retenir": [
+    "Deux événements sont indépendants si $P(A\\cap B)=P(A)P(B)$. Pour $P(A)>0$, cela équivaut à $P_A(B)=P(B)$.",
+    "Si les lancers sont indépendants, face garde une chance sur deux. La pièce ne compense rien."
+   ],
+   "questions": [
+    {
+     "texte": "Après cinq faces consécutives, quelle est la probabilité de pile au prochain lancer indépendant ?",
+     "revoir": 5,
+     "bravo": "La série précédente laisse inchangée la loi du prochain lancer.",
+     "illustration": false,
+     "type": "choix",
+     "options": [
+      {
+       "x": "$\\frac12$",
+       "ok": true
+      },
+      {
+       "x": "Plus de la moitié",
+       "avis": "La pièce ne corrige pas les résultats précédents."
+      },
+      {
+       "x": "Moins de la moitié",
+       "avis": "Le prochain lancer est indépendant."
+      }
+     ]
+    },
+    {
+     "texte": "Sur un seul dé équilibré, obtenir deux et obtenir cinq sont-ils indépendants ?",
+     "revoir": 2,
+     "bravo": "L’intersection est vide, alors que le produit vaut $1/36$. Ils sont incompatibles.",
+     "illustration": false,
+     "type": "choix",
+     "options": [
+      {
+       "x": "Oui",
+       "avis": "Les deux événements ne peuvent jamais se produire ensemble."
+      },
+      {
+       "x": "Non",
+       "ok": true
+      }
+     ]
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-9.m4a",
+    "reperes": [
+     [
+      0,
+      6.13
+     ],
+     [
+      6.33,
+      6.24
+     ],
+     [
+      12.77,
+      6.77
+     ],
+     [
+      19.74,
+      7
+     ],
+     [
+      26.94,
+      6.29
+     ],
+     [
+      33.43,
+      6.58
+     ],
+     [
+      40.21,
+      6.23
+     ],
+     [
+      46.64,
+      5.34
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 4,
+     "type": "choix",
+     "texte": "Trois piles viennent de sortir. Que vaut la chance de face au prochain lancer indépendant ?",
+     "options": [
+      {
+       "x": "Plus de 50 %",
+       "avis": "La pièce ne corrige pas le passé."
+      },
+      {
+       "x": "50 %",
+       "ok": true
+      },
+      {
+       "x": "Moins de 50 %",
+       "avis": "Les tirages précédents ne modifient pas la pièce."
+      }
+     ],
+     "bravo": "Chaque lancer repart avec les mêmes chances."
+    }
+   ]
+  },
+  {
+   "id": "loi",
+   "titre": "Compter les rouges",
+   "detail": "D’une poignée à une variable aléatoire",
+   "scene": "10-loi.py",
+   "retenir": [
+    "Une variable aléatoire associe un nombre à chaque issue. Ici, $X$ compte les rouges.",
+    "La loi de $X$ associe à chaque valeur sa probabilité. Ici, $\\dfrac1{10}+\\dfrac6{10}+\\dfrac3{10}=1$."
+   ],
+   "questions": [
+    {
+     "texte": "Quelle est la probabilité d’obtenir au moins une rouge ?",
+     "revoir": 2,
+     "bravo": "On enlève seulement la poignée sans rouge.",
+     "illustration": false,
+     "type": "choix",
+     "options": [
+      {
+       "x": "$\\frac6{10}$",
+       "avis": "Deux rouges conviennent aussi."
+      },
+      {
+       "x": "$\\frac9{10}$",
+       "ok": true
+      },
+      {
+       "x": "$\\frac3{10}$",
+       "avis": "Une seule rouge suffit aussi."
+      }
+     ]
+    },
+    {
+     "texte": "Quels chemins donnent exactement une rouge ? $R$ désigne rouge et $B$ bleue.",
+     "revoir": 3,
+     "bravo": "Les deux ordres sont possibles et incompatibles.",
+     "illustration": false,
+     "type": "toucher",
+     "options": [
+      {
+       "x": "RR",
+       "avis": "Deux rouges, c’est une de trop."
+      },
+      {
+       "x": "RB",
+       "ok": true
+      },
+      {
+       "x": "BR",
+       "ok": true
+      },
+      {
+       "x": "BB",
+       "avis": "Aucune rouge dans ce cas."
+      }
+     ]
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-10.m4a",
+    "reperes": [
+     [
+      0,
+      5.21
+     ],
+     [
+      5.41,
+      5.87
+     ],
+     [
+      11.48,
+      3.56
+     ],
+     [
+      15.24,
+      5.14
+     ],
+     [
+      20.58,
+      3.11
+     ],
+     [
+      23.89,
+      8.26
+     ],
+     [
+      32.35,
+      4.3
+     ],
+     [
+      36.85,
+      6.19
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 2,
+     "type": "ecrire",
+     "texte": "Avec trois rouges et deux bleues, combien de poignées ont une boule de chaque couleur ?",
+     "avant": "Poignées = ",
+     "attend": "6",
+     "sinon": "Associez à chaque rouge chacune des deux bleues.",
+     "bravo": "Trois choix pour la rouge, deux pour la bleue."
+    }
+   ]
+  },
+  {
+   "id": "esperance",
+   "titre": "Le point d’équilibre",
+   "detail": "Espérance, variance et écart type",
+   "scene": "11-esperance.py",
+   "retenir": [
+    "L’espérance est une moyenne pondérée. $E(X)=\\sum_i x_iP(X=x_i)$.",
+    "$E(X)=0\\times0{,}1+1\\times0{,}6+2\\times0{,}3=1{,}2$. C’est le point d’équilibre.",
+    "Aucune poignée ne contient $1{,}2$ rouge. La moyenne décrit un grand nombre de parties.",
+    "La variance mesure l’écart quadratique moyen. $V(X)=E(X^2)-E(X)^2=1{,}8-1{,}44=0{,}36$.",
+    "L’écart type vaut $\\sigma(X)=\\sqrt{V(X)}=0{,}6$. Il mesure la dispersion dans l’unité de $X$."
+   ],
+   "questions": [
+    {
+     "texte": "Quelle est la valeur la plus probable du nombre de rouges ?",
+     "revoir": 3,
+     "bravo": "Une rouge apparaît dans six poignées sur dix.",
+     "illustration": false,
+     "type": "choix",
+     "options": [
+      {
+       "x": "$1{,}2$",
+       "avis": "C’est la moyenne. Une poignée contient un nombre entier de rouges."
+      },
+      {
+       "x": "$2$",
+       "avis": "Seules trois poignées sur dix contiennent deux rouges."
+      },
+      {
+       "x": "$1$",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "texte": "Si la variance vaut neuf, combien vaut l’écart type ?",
+     "revoir": 5,
+     "bravo": "La racine carrée de neuf vaut trois.",
+     "illustration": false,
+     "type": "ecrire",
+     "avant": "Écart type = ",
+     "attend": "3",
+     "sinon": "L’écart type est la racine carrée positive de la variance.",
+     "erreurs": [
+      {
+       "vaut": "81",
+       "avis": "L’écart type est la racine carrée positive de la variance."
+      }
+     ]
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-11.m4a",
+    "reperes": [
+     [
+      0,
+      4.89
+     ],
+     [
+      5.09,
+      6.31
+     ],
+     [
+      11.6,
+      7.43
+     ],
+     [
+      19.23,
+      7.01
+     ],
+     [
+      26.44,
+      8.64
+     ],
+     [
+      35.28,
+      8.6
+     ],
+     [
+      44.08,
+      5.03
+     ],
+     [
+      49.31,
+      4.059
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 1,
+     "type": "ecrire",
+     "texte": "Dix poignées contiennent au total douze boules rouges. Quelle est la moyenne ?",
+     "avant": "$E(X)=$",
+     "attend": "6/5",
+     "sinon": "Divisez douze par dix. Une fraction convient.",
+     "bravo": "On obtient $1{,}2$ rouge par poignée en moyenne."
+    }
+   ]
+  },
+  {
+   "id": "binomiale",
+   "titre": "Les graines qui germent",
+   "detail": "Compter les succès de répétitions indépendantes",
+   "scene": "12-binomiale.py",
+   "retenir": [
+    "Sur $n$ essais indépendants de même probabilité $p$, le nombre de succès suit la loi binomiale $\\mathcal B(n,p)$.",
+    "$P(X=k)=C_n^k p^k(1-p)^{n-k}$. Le coefficient compte les places des $k$ succès."
+   ],
+   "questions": [
+    {
+     "texte": "Cinq graines sont semées. De combien de façons exactement quatre peuvent-elles germer ?",
+     "revoir": 5,
+     "bravo": "Chacune des cinq graines peut être la seule à ne pas germer.",
+     "illustration": false,
+     "type": "ecrire",
+     "avant": "Possibilités = ",
+     "attend": "5",
+     "sinon": "Repérez la seule graine qui ne germe pas.",
+     "erreurs": [
+      {
+       "vaut": "4",
+       "avis": "Repérez la seule graine qui ne germe pas."
+      }
+     ]
+    },
+    {
+     "texte": "Cinq graines germent indépendamment avec $p=0{,}8$. Quelle est la probabilité de quatre germinations ?",
+     "revoir": 5,
+     "bravo": "Les cinq cas donnent $5\\times0{,}8^4\\times0{,}2=0{,}4096$.",
+     "illustration": false,
+     "type": "choix",
+     "options": [
+      {
+       "x": "$0{,}08192$",
+       "avis": "Vous avez compté une seule place pour la graine qui ne germe pas."
+      },
+      {
+       "x": "$0{,}4096$",
+       "ok": true
+      },
+      {
+       "x": "$0{,}32768$",
+       "avis": "Cette valeur correspond à cinq germinations."
+      }
+     ]
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-12.m4a",
+    "reperes": [
+     [
+      0,
+      5.82
+     ],
+     [
+      6.02,
+      4.69
+     ],
+     [
+      10.91,
+      6.66
+     ],
+     [
+      17.77,
+      8.78
+     ],
+     [
+      26.75,
+      7.4
+     ],
+     [
+      34.35,
+      10.1
+     ],
+     [
+      44.65,
+      5.45
+     ],
+     [
+      50.3,
+      8.41
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 2,
+     "type": "ecrire",
+     "texte": "Parmi trois graines, une seule ne germe pas. Combien de places peut-elle occuper ?",
+     "avant": "Places = ",
+     "attend": "3",
+     "sinon": "Essayez tour à tour la première, la deuxième et la troisième.",
+     "bravo": "Les trois chemins ont la même probabilité."
+    }
+   ]
+  }
+ ],
+ "atelierUrne": true
+}

@@ -1,0 +1,239 @@
+{
+ "titre": "Figures de largeur constante",
+ "sous": "Des rouleaux, un triangle arrondi et une pièce de monnaie",
+ "commun": "commun.py",
+ "definition": "4K",
+ "lexiqueMathematique": true,
+ "affiche": [2, 26],
+ "chapitres": [
+  {
+   "id": "rouleaux",
+   "titre": "Des rouleaux pas toujours ronds",
+   "detail": "Les appuis d’une planche en mouvement",
+   "scene": "1-rouleaux.py",
+   "narration": {
+     "fichier": "voix/chapitre-1.m4a",
+     "reperes": [[0.0, 5.75], [5.95, 5.32], [11.47, 3.37], [15.04, 6.07], [21.31, 6.72]]
+   },
+   "retenir": [
+    "Un rouleau n’a pas besoin d’être rond pour garder une planche à la même hauteur."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "La planche reste à la même hauteur. Qu’est-ce qui ne change pas quand le rouleau tourne ?",
+     "illustration": 21.8,
+     "revoir": 3,
+     "options": [
+      { "x": "La hauteur de son centre", "avis": "Regardez le point au milieu : il monte et il descend un peu." },
+      { "x": "La distance entre le sol et la planche", "ok": true },
+      { "x": "Le point qui touche le sol", "avis": "Ce point change sans cesse : c’est ainsi que le rouleau avance." }
+     ],
+     "bravo": "Oui. Le sol et la planche sont deux droites parallèles qui serrent le rouleau."
+    }
+   ]
+  },
+  {
+   "id": "largeur",
+   "titre": "La largeur d’une figure",
+   "detail": "Deux parallèles autour d’un carré",
+   "scene": "2-largeur.py",
+   "narration": {
+     "fichier": "voix/chapitre-2.m4a",
+     "reperes": [[0.0, 3.22], [3.42, 5.42], [9.04, 6.22], [15.46, 4.42], [20.08, 5.62], [25.9, 6.77], [32.87, 4.52]]
+   },
+   "retenir": [
+    "La \\textbf{largeur} dans une direction : la distance entre les deux parallèles qui serrent la figure.",
+    "Largeur \\textbf{constante} : la même dans toutes les directions."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Un carré a pour côté $5$ cm. Quelle est sa plus petite largeur, en centimètres ?",
+     "avant": "$\\ell=$",
+     "attend": "5",
+     "illustration": 6.2,
+     "cadrePortrait": [0, 1.9, 1.28],
+     "revoir": 2,
+     "erreurs": [
+      { "vaut": "2,5", "avis": "$2{,}5$ est la distance du centre à un côté. La largeur va d’un bord à l’autre." },
+      { "vaut": "20", "avis": "$20$ est le périmètre du carré." },
+      { "vaut": "25", "avis": "$25$ est l’aire du carré." }
+     ],
+     "sinon": "Placez les deux droites le long de deux côtés opposés.",
+     "bravo": "Exact : elle est égale au côté."
+    },
+    {
+     "type": "choix",
+     "texte": "Quelle est la plus grande largeur d’un carré de côté $5$ cm ?",
+     "illustration": 6.2,
+     "cadrePortrait": [0, 1.9, 1.28],
+     "revoir": 2,
+     "options": [
+      { "x": "$5$ cm", "avis": "C’est la plus petite. Tournez les droites d’un demi-angle droit." },
+      { "x": "$5\\sqrt{2}$ cm", "ok": true },
+      { "x": "$10$ cm", "avis": "C’est trop : aucun segment du carré n’est aussi long." }
+     ],
+     "bravo": "Oui : c’est la diagonale. $\\sqrt{5^2+5^2}=5\\sqrt{2}$, soit environ $7{,}07$ cm."
+    }
+   ]
+  },
+  {
+   "id": "reuleaux",
+   "titre": "Le triangle de Reuleaux",
+   "detail": "Construction de trois arcs au compas",
+   "scene": "3-reuleaux.py",
+   "narration": {
+     "fichier": "voix/chapitre-3.m4a",
+     "reperes": [[0.0, 3.52], [3.72, 4.97], [8.89, 3.37], [12.46, 4.982], [17.642, 5.82], [23.662, 6.37], [30.232, 5.12], [35.552, 4.72]]
+   },
+   "retenir": [
+    "\\textbf{Triangle de Reuleaux} : trois arcs de rayon $a$, centrés aux sommets d’un triangle équilatéral de côté $a$.",
+    "Sa largeur est constante, égale à \\textbf{$a$}."
+   ],
+   "questions": [
+    {
+     "type": "image",
+     "texte": "Placez le point au centre du cercle qui porte l’arc doré $AB$.",
+     "point": "M",
+     "repere": [0, -0.2, 3.3, 3.3],
+     "cibles": [[0.5, -0.2887]],
+     "revoir": 2,
+     "erreurs": [
+      { "en": [0, 0.5774], "avis": "$A$ est une extrémité de l’arc. Son centre est à la distance $a$ de $A$." },
+      { "en": [-0.5, -0.2887], "avis": "$B$ est une extrémité de l’arc. Son centre est à la distance $a$ de $B$." },
+      { "en": [0, 0], "avis": "C’est le centre du triangle : il est trop près de l’arc." }
+     ],
+     "sinon": "Cherchez le sommet qui n’est pas sur l’arc.",
+     "bravo": "Exact : le centre est $C$, et le rayon est $a$."
+    },
+    {
+     "type": "choix",
+     "texte": "Pourquoi l’arc qui joint $B$ et $C$ est-il centré en $A$ ?",
+     "illustration": 6.8,
+     "revoir": 1,
+     "options": [
+      { "x": "Pour passer par $A$", "avis": "Un cercle ne passe jamais par son centre." },
+      { "x": "Pour que ses points soient tous à la distance $a$ de $A$", "ok": true },
+      { "x": "Pour former un cercle entier", "avis": "Les trois arcs ont trois centres différents : ce n’est pas un cercle." }
+     ],
+     "bravo": "Oui. C’est cette distance, toujours la même, qui donne la largeur."
+    }
+   ]
+  },
+  {
+   "id": "perimetre",
+   "titre": "Le périmètre",
+   "detail": "Trois arcs forment un demi-cercle",
+   "scene": "4-perimetre.py",
+   "narration": {
+     "fichier": "voix/chapitre-4.m4a",
+     "reperes": [[0.0, 3.68], [3.88, 4.17], [8.25, 2.72], [11.17, 3.42], [14.79, 2.72], [17.71, 2.67], [20.58, 5.72], [26.5, 4.52], [31.22, 6.02], [37.44, 5.744]]
+   },
+   "retenir": [
+    "Toutes les figures de largeur constante $a$ ont le même périmètre : \\textbf{$\\pi a$}.",
+    "À largeur égale, le disque a la plus grande aire."
+   ],
+   "questions": [
+    {
+     "type": "completer",
+     "texte": "Un triangle de Reuleaux a pour largeur $6$ cm. Calculez son périmètre.",
+     "illustration": 3.2,
+     "revoir": 5,
+     "lignes": ["$P$ & $=3\\times$[[0]]$\\times 2\\pi\\times 6$", " & $=\\dfrac{1}{2}\\times$[[1]]", " & $=$[[2]]"],
+     "tuiles": ["$\\dfrac{1}{3}$", "$6\\pi$", "$12\\pi$", "$\\dfrac{1}{6}$", "$36\\pi$"],
+     "juste": ["$\\dfrac{1}{6}$", "$12\\pi$", "$6\\pi$"],
+     "avis": ["Un arc de $60^\\circ$ est quelle part d’un tour de $360^\\circ$ ?", "Calculez $2\\pi\\times 6$.", "Prenez la moitié de $12\\pi$."],
+     "bravo": "Exact : $6\\pi$ cm, soit environ $18{,}85$ cm."
+    },
+    {
+     "type": "choix",
+     "texte": "Deux figures ont la même largeur constante. Qu’ont-elles aussi en commun, à coup sûr ?",
+     "illustration": 25.1,
+     "revoir": 6,
+     "options": [
+      { "x": "Leur aire", "avis": "Le disque a une aire plus grande que le triangle de Reuleaux de même largeur." },
+      { "x": "Leur périmètre", "ok": true },
+      { "x": "Leur nombre de sommets", "avis": "Le disque n’en a aucun, le triangle de Reuleaux en a trois." }
+     ],
+     "bravo": "Oui : il vaut $\\pi a$ pour toutes."
+    }
+   ]
+  },
+  {
+   "id": "usages",
+   "titre": "Forets, pièces et roues",
+   "detail": "Tourner dans un carré et rouler sur le sol",
+   "scene": "5-usages.py",
+   "narration": {
+     "fichier": "voix/chapitre-5.m4a",
+     "reperes": [[0.0, 5.02], [5.22, 5.02], [10.44, 7.12], [17.76, 3.57], [21.53, 3.47], [25.2, 3.32], [28.72, 5.02], [33.94, 7.32], [41.46, 8.17], [49.83, 7.27]]
+   },
+   "retenir": [
+    "Périmètre et largeur : $P=\\pi a$, donc $a=\\dfrac{P}{\\pi}$.",
+    "Largeur constante ne veut pas dire \\textbf{rond}."
+   ],
+   "questions": [
+    {
+     "type": "toucher",
+     "texte": "Une plaque ferme un trou de même forme, un peu plus petit. Touchez les deux plaques qui ne peuvent jamais y tomber.",
+     "illustration": 3.6,
+     "revoir": 0,
+     "options": [
+      { "x": "Un disque", "ok": true },
+      { "x": "Un carré", "avis": "Debout, sa largeur est son côté. La diagonale du trou est plus longue : il tombe." },
+      { "x": "Un triangle de Reuleaux", "ok": true },
+      { "x": "Un rectangle", "avis": "Debout sur son petit côté, il passe facilement par la diagonale du trou." }
+     ],
+     "bravo": "Oui : leur largeur est la même dans toutes les directions. Aucune position ne les laisse passer."
+    },
+    {
+     "type": "ecrire",
+     "texte": "Une figure de largeur constante a pour périmètre $20\\pi$ cm. Quelle est sa largeur, en centimètres ?",
+     "avant": "$a=$",
+     "attend": "20",
+     "illustration": 20.0,
+     "revoir": 4,
+     "erreurs": [
+      { "vaut": "10", "avis": "$10$ serait le rayon d’un disque. La largeur est son diamètre." },
+      { "vaut": "40", "avis": "Le périmètre vaut $\\pi a$, et non $\\dfrac{\\pi a}{2}$." }
+     ],
+     "sinon": "Écrivez $\\pi a=20\\pi$, puis simplifiez par $\\pi$.",
+     "bravo": "Exact : $\\pi a=20\\pi$ équivaut à $a=20$."
+    }
+   ]
+  }
+ ],
+ "mots": [
+  ["planche", "لوح خشبي"],
+  ["rouleaux?", "أسطوانة دوّارة"],
+  ["hauteur", "ارتفاع"],
+  ["carrés?", "مربع"],
+  ["parallèles", "متوازيان"],
+  ["largeur constante", "عرض ثابت"],
+  ["largeur", "عرض"],
+  ["direction", "اتجاه"],
+  ["directions", "اتجاهات"],
+  ["distance", "مسافة"],
+  ["angle", "زاوية"],
+  ["disque", "قرص"],
+  ["triangle équilatéral", "مثلث متساوي الأضلاع"],
+  ["côté", "ضلع"],
+  ["arcs?", "قوس"],
+  ["centre", "مركز"],
+  ["sommets?", "رأس"],
+  ["rayon", "rayon"],
+  ["demi-cercle", "نصف دائرة"],
+  ["périmètre", "محيط"],
+  ["aires", "مساحات"],
+  ["foret", "مثقاب"],
+  ["pièce", "قطعة نقدية"],
+  ["roue", "عجلة"]
+ ],
+ "retenir": [
+  "La \\textbf{largeur} dans une direction : la distance entre les deux parallèles qui serrent la figure.",
+  "Le triangle de Reuleaux a une largeur constante, égale au rayon $a$ de ses arcs.",
+  "Toutes les figures de largeur constante $a$ ont pour périmètre \\textbf{$\\pi a$}.",
+  "Largeur constante ne veut pas dire \\textbf{rond}."
+ ]
+}

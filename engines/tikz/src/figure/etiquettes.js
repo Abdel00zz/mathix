@@ -1,6 +1,7 @@
 import { compile } from '../expression.js';
 import { protege } from '../protection.js';
 import { cles, coeurPret, lisibilite as mesureLisibilite, place } from '../coeur.js';
+import { detache } from '../contraste.js';
 import { borne, lumi } from './outils.js';
 import { lieux } from './objets.js';
 
@@ -133,7 +134,7 @@ export function pose(figure, s) {
       if (!r || r.p !== p)
         M.set(
           e,
-          (r = { p, e: { ...e, x: e.x + p.x, y: e.y + p.y, vAuteur: e.v, v: e.v && [e.v[0] + p.x, e.v[1] + p.y] } })
+          (r = { p, e: { ...e, x: e.x + p.x, y: e.y + p.y, vAuteur: p.rang ? undefined : e.v, v: e.v && [e.v[0] + p.x, e.v[1] + p.y], ...((p.z ?? 1) !== 1 && { z: (e.z ?? 1) * p.z }) } })
         );
       return r.e;
     }),
@@ -147,7 +148,7 @@ export function finition(figure, s, instant) {
     !figure.r.mobile && !figure.o.etats?.length && !D.reglages?.length && !D.points?.length &&
     !D.rotation && !D.simulation && (!D.type || D.type === 'figure')
   ));
-  return protege(pose(figure, s), {
+  const q = protege(pose(figure, s), {
     cadre: [figure.ox, figure.oy, figure.ox + figure.W, figure.oy + figure.H],
     papier: clarteFond(figure),
     mobile: figure.r.mobile,
@@ -157,9 +158,12 @@ export function finition(figure, s, instant) {
     // cadre ne doivent pas empêcher le retour à la position de l'auteur.
     memoire: instant == null || statique ? null : figure.decalages,
     dt: figure.r.enMouvement ? borne(dt, 1, 40) : 0,
+    // Après une pause, c'est une autre image (une étape montrée d'un coup), pas la suite du mouvement.
+    suite: dt < 120,
   });
+  return detache(q, figure.pal.couleur('white'), figure.pal.couleur('black'));
 }
-/** Ce qu'un élève voit, toutes étapes comprises : { traits, etiquettes, coupees, superposees, barrees }. Null sans le cœur. */
+/** Ce qu'un élève voit, toutes étapes comprises : { traits, etiquettes, coupees, superposees, barrees, ambigues }. Null sans le cœur. */
 export function lisibilite(figure) {
   if (!figure.k) return null;
   return mesureLisibilite(

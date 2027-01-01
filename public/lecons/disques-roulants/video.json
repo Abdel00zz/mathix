@@ -1,0 +1,113 @@
+{
+  "titre": "Le tour de trop",
+  "sous": "Une roue autour d’un disque. Deux tours ou trois ?",
+  "commun": "commun.py",
+  "experience": {
+    "scene": "experience.py",
+    "titre": "Le tour de roue",
+    "consigne": "Choisissez le rapport des rayons. Avant de lancer la roue, prévoyez où pointera la flèche.",
+    "animation": "circuit",
+    "mesure": "rapport",
+    "duree": 10
+  },
+  "affiche": [1, 7.35],
+  "libelles": { "propriete": "Résultat" },
+  "mots": [
+    ["rayons?", "نصف القطر"],
+    ["sans glisser", "دون انزلاق"],
+    ["longueurs?", "الطول"],
+    ["périmètre", "المحيط"],
+    ["repère fixe", "مَعْلَم ثابت"],
+    ["contact", "التماس"],
+    ["révolution", "دورة حول مركز آخر"],
+    ["trajectoire", "المسار"],
+    ["cardioïde", "المنحنى القلبي"]
+  ],
+  "chapitres": [
+    {
+      "id": "piste",
+      "titre": "Sur une piste droite",
+      "scene": "1-piste.py",
+      "retenir": ["En ligne droite, un tour de roue couvre une distance égale à son périmètre."],
+      "questions": [{
+        "type": "choix",
+        "texte": "Sur une piste droite de longueur $6\\pi r$, combien de tours fait cette roue de rayon $r$ sans glisser ?",
+        "revoir": 4,
+        "options": [
+          {"x": "$2$ tours", "avis": "La piste du film mesurait $4\\pi r$. Ici, la piste est plus longue."},
+          {"x": "$3$ tours", "ok": true},
+          {"x": "$6$ tours", "avis": "La roue parcourt $2\\pi r$ à chaque tour. Combien de fois cette longueur tient-elle sur la piste ?"}
+        ],
+        "bravo": "Trois tours. La piste contient trois fois le périmètre de la roue."
+      }]
+    },
+    {
+      "id": "empreinte",
+      "titre": "Contacts et rotations",
+      "scene": "2-empreinte.py",
+      "retenir": ["Lorsque $R=2r$, le point doré revient deux fois au contact et la roue tourne trois fois."],
+      "questions": [{
+        "type": "image",
+        "texte": "À mi-parcours, où pointe la flèche ? Glissez le point doré sur le bon repère de la roue du bas.",
+        "point": "M",
+        "repere": [0, -2.4, 0.8, 0.8],
+        "cibles": [[0, 1]],
+        "erreurs": [
+          {"en": [0, -1], "avis": "La flèche pointait vers le bas au départ. À mi-parcours, elle a tourné d’un tour et demi."},
+          {"en": [1, 0], "avis": "Un demi-parcours donne la moitié de trois tours. La flèche peut-elle être horizontale ?"},
+          {"en": [-1, 0], "avis": "Au premier contact après le départ, quel bord de la roue touche le disque bleu ?"}
+        ],
+        "sinon": "Visez un des quatre petits cercles blancs. Le point revient au contact du disque bleu.",
+        "revoir": 0,
+        "bravo": "Vers le haut. Après un tour et demi, la flèche a pris la direction opposée au départ."
+      }]
+    },
+    {
+      "id": "centre",
+      "titre": "Le tour supplémentaire",
+      "scene": "3-centre.py",
+      "retenir": ["En roulant à l’extérieur, le centre suit un cercle de rayon $R+r$.", "Le nombre de tours vaut $N=\\dfrac{R}{r}+1$."],
+      "questions": [{
+        "type": "completer",
+        "texte": "Changeons les rayons. Le disque fixe mesure $6$ cm de rayon et la roue $2$ cm. Complétez le calcul.",
+        "lignes": ["$R+r$ & $=$[[0]]$\\,\\mathrm{cm}$", "$N$ & $=\\left(6+2\\right)\\div$[[1]]$=$[[2]]"],
+        "tuiles": ["$3$", "$6$", "$8$", "$2$", "$4$", "$12$"],
+        "juste": ["$8$", "$2$", "$4$"],
+        "avis": [
+          "Le centre de la roue reste à deux centimètres du bord bleu. Ajoutez cette distance au grand rayon.",
+          "Divisez par le rayon de la roue qui tourne.",
+          "Combien de fois le petit rayon tient-il dans huit centimètres ?"
+        ],
+        "revoir": 3,
+        "bravo": "Quatre tours. Le trajet du centre mesure $16\\pi$ cm et un tour de roue couvre $4\\pi$ cm."
+      }]
+    },
+    {
+      "id": "pieces",
+      "titre": "Deux pièces de monnaie",
+      "scene": "4-pieces.py",
+      "retenir": ["Deux pièces identiques donnent deux tours.", "Le nombre de tours peut être fractionnaire."],
+      "questions": [{
+        "type": "ecrire",
+        "texte": "La roue de rayon $2$ cm contourne maintenant un disque de rayon $5$ cm. Combien de tours fait-elle ?",
+        "avant": "$N=$",
+        "attend": "3,5",
+        "revoir": 7,
+        "erreurs": [
+          {"vaut": "2,5", "avis": "Vous avez divisé les rayons. Ajoutez le tour de la ligne des centres."},
+          {"vaut": "7", "avis": "Sept centimètres, c’est le rayon du trajet. Divisez-le par celui de la roue."},
+          {"vaut": "3", "avis": "Comptez aussi la fraction de tour. La flèche peut finir vers le haut."},
+          {"vaut": "4", "avis": "Gardez la valeur exacte. Un tour peut rester incomplet."}
+        ],
+        "sinon": "Additionnez les deux rayons. Divisez le résultat par celui de la roue mobile.",
+        "bravo": "Oui, $7\\div 2=3{,}5$. Après trois tours et demi, la flèche pointe vers le haut."
+      }]
+    }
+  ],
+  "retenir": [
+    "Sur la droite de longueur $4\\pi r$, la roue fait deux tours.",
+    "Autour du disque, la trajectoire du centre a pour rayon $R+r$.",
+    "En un circuit extérieur sans glissement, la roue fait $N=\\dfrac{R}{r}+1$ tours.",
+    "Avec $R=2r$, on trouve trois tours. Avec deux pièces identiques, on en trouve deux."
+  ]
+}

@@ -1,6 +1,6 @@
 # Atelier : figures animées, formules et schémas
 
-Ce guide accompagne **TikZ‑Dyna 3.12**. Il présente les figures fixes pour les fiches et les animations pour la classe. Pour démarrer avec une projection commentée, voir la [partie 7](#7-rendre-une-figure-vivante). Pour tourner autour d’un solide, voir la [partie 10](#10-espace).
+Ce guide accompagne **TikZ‑Dyna 3.19**. Il présente les figures fixes pour les fiches et les animations pour la classe. Pour démarrer avec une projection commentée, voir la [partie 7](#7-rendre-une-figure-vivante). Pour tourner autour d’un solide, voir la [partie 10](#10-espace).
 
 **D'abord, dire quel type de figure on veut.** Trois mots suffisent, les mêmes partout :
 
@@ -149,7 +149,21 @@ Une scène `dynamique` se joue ici, mais le bouton d'insertion reste éteint : u
 | **Vidéo HD**, **Vidéo 4K** | la scène entière en MP4, 60 images par seconde |
 | **Fichier .py** | le texte, à garder ou à passer à Manim |
 
-Le mode d'emploi du langage est dans [MANIM.md](MANIM.md).
+**Ce que l'on peut écrire.** Le moteur lit le Python des scènes Manim, avec ses classes, ses générateurs et ses exceptions, et les
+tableaux de `numpy`. On peut donc coller une scène trouvée ailleurs : une commande inconnue est nommée, avec sa ligne et le nom le
+plus proche.
+
+| Pour… | Lire |
+|---|---|
+| trouver une commande : créer, placer, animer, suivre | [Les commandes essentielles](MANIM.md#les-commandes-essentielles) |
+| savoir ce qui est permis en Python | [Ce que le moteur lit de Python](MANIM.md#ce-que-le-moteur-lit-de-python) |
+| calculer avec des tableaux | [numpy](MANIM.md#calculer-avec-numpy) |
+| créer ses objets et ses animations | [Une scène avancée](MANIM.md#une-scène-avancée) |
+| rendre une scène plus fluide | [Une scène rapide](MANIM.md#une-scène-rapide) |
+| voir tous les noms reconnus | [Référence](MANIM.md#référence) |
+
+**Les couleurs d'une scène collée.** Une teinte écrite en code, comme `"#FFF6E2"`, reste telle quelle. Prévue pour un fond noir, elle
+peut disparaître sur le fond clair d'une fiche. Écrire plutôt `WHITE`, `BLUE` ou `ORANGE` : le moteur les adapte au thème.
 
 ### Essayer TikZ + Manim
 

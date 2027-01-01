@@ -15,6 +15,9 @@ pub const GRANDE: u8 = 4;
 pub const SANS: u8 = 9;
 pub const SANS_GRASSE: u8 = 10;
 pub const ITALIQUE: u8 = 11;
+pub const MACHINE: u8 = 12;
+pub const GOTHIQUE: u8 = 13;
+pub const SANS_PENCHEE: u8 = 14;
 
 /// Métriques en cadratins.
 #[derive(Clone, Copy, Debug)]

@@ -1,0 +1,530 @@
+{
+  "titre": "Une fonction est un point",
+  "sous": "Huit idées pour entrer dans les espaces de fonctions",
+  "commun": "commun.py",
+  "definition": "4K",
+  "lexiqueMathematique": true,
+  "affiche": [
+    5,
+    16.5
+  ],
+  "chapitres": [
+    {
+      "id": "point",
+      "titre": "Du nombre à la fonction",
+      "scene": "1-point.py",
+      "retenir": [
+        "Un point est une \\textbf{liste} de nombres. Une fonction est une liste sans fin.",
+        "La longueur suit toujours \\textbf{Pythagore} : on ajoute les carrés."
+      ],
+      "questions": [
+        {
+          "type": "ecrire",
+          "texte": "Quelle est la longueur de la liste $(2\\,;3\\,;6)$ ?",
+          "avant": "",
+          "attend": "7",
+          "revoir": 3,
+          "erreurs": [
+            {
+              "vaut": "11",
+              "avis": "On n’ajoute pas les nombres, mais leurs carrés."
+            },
+            {
+              "vaut": "49",
+              "avis": "C’est la somme des carrés. Il reste à prendre la racine."
+            }
+          ],
+          "sinon": "Ajoutez $2^2$, $3^2$ et $6^2$, puis prenez la racine.",
+          "bravo": "Exact : $\\sqrt{4+9+36}=\\sqrt{49}=7$."
+        },
+        {
+          "type": "choix",
+          "texte": "La liste devient une courbe. Qu’est-ce qui remplace la somme des carrés ?",
+          "revoir": 7,
+          "options": [
+            {
+              "x": "Une dérivée",
+              "avis": "La dérivée donne une pente. Ici, on ajoute des hauteurs."
+            },
+            {
+              "x": "Une intégrale",
+              "ok": true
+            },
+            {
+              "x": "Une limite de suite",
+              "avis": "Une limite donne une valeur finale. Ici, on ajoute toutes les hauteurs."
+            }
+          ],
+          "bravo": "Oui : l’intégrale ajoute une infinité de barres très fines."
+        }
+      ]
+    },
+    {
+      "id": "mesurer",
+      "titre": "Mesurer autrement",
+      "scene": "2-mesurer.py",
+      "retenir": [
+        "Une \\textbf{norme} est une façon de mesurer. Il y en a plusieurs.",
+        "La forme de la \\textbf{boule} dit tout sur la façon de mesurer."
+      ],
+      "questions": [
+        {
+          "type": "completer",
+          "texte": "On va $5$ rues vers l’est et $12$ rues vers le nord. Complétez les trois distances.",
+          "lignes": [
+            "oiseau & $=$[[0]]",
+            "taxi & $=$[[1]]",
+            "roi & $=$[[2]]"
+          ],
+          "tuiles": [
+            "$13$",
+            "$17$",
+            "$12$",
+            "$7$",
+            "$5$"
+          ],
+          "juste": [
+            "$13$",
+            "$17$",
+            "$12$"
+          ],
+          "avis": [
+            "L’oiseau suit Pythagore : $5^2+12^2=169$.",
+            "Le taxi suit les rues : il ajoute les deux longueurs.",
+            "Le roi avance en diagonale. Seule la plus grande des deux longueurs compte."
+          ],
+          "revoir": 2,
+          "bravo": "Oui : $\\sqrt{169}=13$, puis $5+12=17$, puis $12$."
+        },
+        {
+          "type": "choix",
+          "texte": "Où se trouve le point $(0{,}6\\,;0{,}6)$ ?",
+          "revoir": 4,
+          "options": [
+            {
+              "x": "Dans les trois boules",
+              "avis": "Pour le taxi, sa distance vaut $0{,}6+0{,}6=1{,}2$."
+            },
+            {
+              "x": "Hors de la boule du taxi seulement",
+              "ok": true
+            },
+            {
+              "x": "Hors des trois boules",
+              "avis": "Pour le roi, sa distance vaut $0{,}6$."
+            }
+          ],
+          "bravo": "Oui : $1{,}2$ pour le taxi, environ $0{,}85$ pour l’oiseau et $0{,}6$ pour le roi."
+        }
+      ]
+    },
+    {
+      "id": "angle",
+      "titre": "L’angle entre deux fonctions",
+      "scene": "3-angle.py",
+      "retenir": [
+        "Le \\textbf{produit scalaire} multiplie deux fonctions, puis prend l’intégrale.",
+        "S’il vaut $0$, les deux fonctions sont à \\textbf{angle droit}."
+      ],
+      "questions": [
+        {
+          "type": "ecrire",
+          "texte": "Sur $[0\\,;1]$, on prend $f(x)=1$ et $g(x)=x-a$. Pour quel nombre $a$ sont-elles à angle droit ?",
+          "avant": "$a=$",
+          "attend": "0,5",
+          "revoir": 4,
+          "erreurs": [
+            {
+              "vaut": "2/3",
+              "avis": "C’était la réponse pour $f(x)=x$. Ici, $f$ est constante."
+            },
+            {
+              "vaut": "1",
+              "avis": "Avec $a=1$, le produit est négatif partout : rien ne compense."
+            },
+            {
+              "vaut": "0",
+              "avis": "Avec $a=0$, le produit est positif partout : rien ne compense."
+            }
+          ],
+          "sinon": "Cherchez $a$ pour que $\\displaystyle\\int_0^1(x-a)\\,dx=0$.",
+          "bravo": "Exact : $\\dfrac12-a=0$ donne $a=\\dfrac12$."
+        },
+        {
+          "type": "choix",
+          "texte": "Deux fonctions continues sont strictement positives sur $[0\\,;1]$. Peuvent-elles être à angle droit ?",
+          "revoir": 4,
+          "options": [
+            {
+              "x": "Oui, si elles se croisent",
+              "avis": "Se croiser ne suffit pas. Regardez le signe du produit."
+            },
+            {
+              "x": "Non, jamais",
+              "ok": true
+            },
+            {
+              "x": "Oui, toujours",
+              "avis": "Leur produit est positif partout. Son aire ne peut pas valoir $0$."
+            }
+          ],
+          "bravo": "Oui : le produit reste positif, et rien ne vient compenser."
+        }
+      ]
+    },
+    {
+      "id": "ombre",
+      "titre": "La meilleure approximation",
+      "scene": "4-ombre.py",
+      "retenir": [
+        "Le point le plus proche est l’\\textbf{ombre} : l’écart fait un angle droit.",
+        "La constante la plus proche d’une fonction est sa \\textbf{valeur moyenne}."
+      ],
+      "questions": [
+        {
+          "type": "ecrire",
+          "texte": "Quelle constante est la plus proche de $f(x)=3x^2$ sur $[0\\,;1]$ ?",
+          "avant": "",
+          "attend": "1",
+          "revoir": 5,
+          "erreurs": [
+            {
+              "vaut": "3",
+              "avis": "$3$ est la plus grande valeur, pas la moyenne."
+            },
+            {
+              "vaut": "1,5",
+              "avis": "La courbe reste longtemps basse : sa moyenne est sous le milieu."
+            },
+            {
+              "vaut": "1/3",
+              "avis": "C’est la réponse pour $x^2$. Ici, tout est multiplié par $3$."
+            }
+          ],
+          "sinon": "Calculez la valeur moyenne : $\\displaystyle\\int_0^1 3x^2\\,dx$.",
+          "bravo": "Exact : une primitive est $x^3$, et $1-0=1$."
+        },
+        {
+          "type": "choix",
+          "texte": "On coupe chaque morceau en deux. Que fait l’écart avec la fonction ?",
+          "revoir": 4,
+          "options": [
+            {
+              "x": "Il peut grandir",
+              "avis": "On garde les anciens choix possibles, et on en ajoute de nouveaux."
+            },
+            {
+              "x": "Il ne grandit jamais",
+              "ok": true
+            },
+            {
+              "x": "Il vaut aussitôt $0$",
+              "avis": "Un escalier n’est pas encore la courbe."
+            }
+          ],
+          "bravo": "Oui : plus de morceaux, donc plus de choix."
+        }
+      ]
+    },
+    {
+      "id": "peau",
+      "titre": "Tout est dans la peau",
+      "scene": "5-peau.py",
+      "retenir": [
+        "Une peau d’un dixième du rayon prend déjà $27\\,\\%$ du volume d’une boule.",
+        "En grande \\textbf{dimension}, l’intérieur ne compte presque plus."
+      ],
+      "questions": [
+        {
+          "type": "ecrire",
+          "texte": "Un cube de bois mesure $10$ cm d’arête. On enlève $1$ cm sur chaque face. Quel volume reste-t-il, en cm³ ?",
+          "avant": "",
+          "attend": "512",
+          "revoir": 3,
+          "erreurs": [
+            {
+              "vaut": "729",
+              "avis": "Chaque arête perd $1$ cm à ses deux bouts."
+            },
+            {
+              "vaut": "488",
+              "avis": "C’est le volume enlevé. On demande ce qui reste."
+            }
+          ],
+          "sinon": "L’arête passe de $10$ cm à $8$ cm.",
+          "bravo": "Exact : $8^3=512$. Presque la moitié est partie !"
+        },
+        {
+          "type": "choix",
+          "texte": "En dimension $50$, que vaut l’intérieur de la boule, pour la même peau ?",
+          "revoir": 6,
+          "options": [
+            {
+              "x": "Environ $73\\,\\%$",
+              "avis": "C’est la réponse en dimension $3$."
+            },
+            {
+              "x": "Environ $0{,}5\\,\\%$",
+              "ok": true
+            },
+            {
+              "x": "Environ $10\\,\\%$",
+              "avis": "Regardez les colonnes : à $50$, le rouge a presque disparu."
+            }
+          ],
+          "bravo": "Oui : $0{,}9^{50}\\approx 0{,}005$."
+        }
+      ]
+    },
+    {
+      "id": "place",
+      "titre": "Toujours une place de plus",
+      "scene": "6-place.py",
+      "retenir": [
+        "En dimension $n$, on place $2n$ jetons à distance $\\sqrt2$ au moins.",
+        "Dans un espace de fonctions, la boule ne se \\textbf{remplit} jamais."
+      ],
+      "questions": [
+        {
+          "type": "ecrire",
+          "texte": "En dimension $10$, combien de jetons peut-on placer de cette façon ?",
+          "avant": "",
+          "attend": "20",
+          "revoir": 2,
+          "erreurs": [
+            {
+              "vaut": "10",
+              "avis": "Chaque direction offre deux places, une à chaque bout."
+            },
+            {
+              "vaut": "12",
+              "avis": "Chaque nouvelle dimension ajoute deux jetons, pas un seul."
+            },
+            {
+              "vaut": "1024",
+              "avis": "Chaque dimension ajoute deux jetons. Elle ne double pas leur nombre."
+            }
+          ],
+          "sinon": "Quatre en dimension $2$, six en dimension $3$. Continuez.",
+          "bravo": "Exact : deux jetons par direction, donc $2\\times 10=20$."
+        },
+        {
+          "type": "choix",
+          "texte": "Pourquoi la boule des fonctions ne se remplit-elle jamais ?",
+          "revoir": 4,
+          "options": [
+            {
+              "x": "Parce qu’elle grandit",
+              "avis": "Son rayon reste $1$."
+            },
+            {
+              "x": "Parce que les jetons rapetissent",
+              "avis": "La distance entre deux jetons reste $\\sqrt2$."
+            },
+            {
+              "x": "Parce qu’il reste toujours une direction nouvelle",
+              "ok": true
+            }
+          ],
+          "bravo": "Oui : après chaque onde, il y en a une plus serrée."
+        }
+      ]
+    },
+    {
+      "id": "trous",
+      "titre": "Combler les trous",
+      "scene": "7-trous.py",
+      "retenir": [
+        "Une suite peut se resserrer autour d’une limite qui \\textbf{manque}.",
+        "Dans un espace \\textbf{complet}, aucune limite ne manque."
+      ],
+      "questions": [
+        {
+          "type": "choix",
+          "texte": "Quelle suite de fractions se resserre autour d’un nombre qui n’est pas une fraction ?",
+          "revoir": 1,
+          "options": [
+            {
+              "x": "$0{,}9$ ; $0{,}99$ ; $0{,}999$…",
+              "avis": "Elle se resserre autour de $1$, qui est une fraction."
+            },
+            {
+              "x": "$1$ ; $2$ ; $3$ ; $4$…",
+              "avis": "Cette suite ne se resserre pas."
+            },
+            {
+              "x": "$3{,}1$ ; $3{,}14$ ; $3{,}141$…",
+              "ok": true
+            }
+          ],
+          "bravo": "Oui : les décimales de $\\pi$ se resserrent autour de $\\pi$."
+        },
+        {
+          "type": "ecrire",
+          "texte": "Une rampe monte de $x=-0{,}1$ à $x=0{,}1$. Quelle aire la sépare du saut ?",
+          "avant": "",
+          "attend": "0,1",
+          "revoir": 6,
+          "erreurs": [
+            {
+              "vaut": "0,2",
+              "avis": "Chaque triangle vaut la moitié d’un rectangle."
+            },
+            {
+              "vaut": "0,05",
+              "avis": "Il y a deux triangles, un de chaque côté."
+            }
+          ],
+          "sinon": "Ajoutez deux triangles de base $0{,}1$ et de hauteur $1$.",
+          "bravo": "Exact : $2\\times\\dfrac12\\times 0{,}1\\times 1=0{,}1$."
+        }
+      ]
+    },
+    {
+      "id": "pente",
+      "titre": "Une machine qui s’emballe",
+      "scene": "8-pente.py",
+      "retenir": [
+        "Un \\textbf{opérateur} transforme une fonction en une autre et respecte les sommes.",
+        "Prendre la \\textbf{pente} peut grossir une ride sans aucune limite."
+      ],
+      "questions": [
+        {
+          "type": "ecrire",
+          "texte": "Une ride vaut $0{,}002\\sin(500x)$. Quelle est sa plus grande pente ?",
+          "avant": "",
+          "attend": "1",
+          "revoir": 5,
+          "erreurs": [
+            {
+              "vaut": "0,002",
+              "avis": "C’est la hauteur de la ride. Cherchez sa dérivée."
+            },
+            {
+              "vaut": "500",
+              "avis": "Il faut aussi multiplier par la hauteur $0{,}002$."
+            }
+          ],
+          "sinon": "Dérivez : le nombre $500$ sort devant le cosinus.",
+          "bravo": "Exact : $0{,}002\\times 500=1$."
+        },
+        {
+          "type": "toucher",
+          "texte": "Touchez les deux machines qui respectent les sommes.",
+          "revoir": 1,
+          "options": [
+            {
+              "x": "Prendre la pente",
+              "ok": true
+            },
+            {
+              "x": "Mettre au carré",
+              "avis": "$(f+g)^2$ contient aussi le terme $2fg$."
+            },
+            {
+              "x": "Multiplier par deux",
+              "ok": true
+            },
+            {
+              "x": "Ajouter un",
+              "avis": "Pour $f$ et $g$ séparées, on ajoute $1$ deux fois."
+            }
+          ],
+          "bravo": "Oui : pour elles, l’image d’une somme est la somme des images."
+        }
+      ]
+    }
+  ],
+  "retenir": [
+    "Une \\textbf{fonction} est un point : elle a une longueur, des distances et des angles.",
+    "L’\\textbf{ombre} donne la meilleure approximation : l’écart est à angle droit.",
+    "L’infini surprend : le volume va dans la peau, et la boule ne se remplit jamais.",
+    "Un espace \\textbf{complet} garde toutes ses limites. C’est là qu’on peut calculer."
+  ],
+  "mots": [
+    [
+      "fonctions?",
+      "دالة"
+    ],
+    [
+      "longueur",
+      "طول"
+    ],
+    [
+      "norme",
+      "منظم"
+    ],
+    [
+      "boule",
+      "كرة"
+    ],
+    [
+      "distance",
+      "مسافة"
+    ],
+    [
+      "produit scalaire",
+      "الجداء السلمي"
+    ],
+    [
+      "angle droit",
+      "زاوية قائمة"
+    ],
+    [
+      "valeur moyenne",
+      "القيمة المتوسطة"
+    ],
+    [
+      "constante",
+      "ثابتة"
+    ],
+    [
+      "ombre",
+      "ظل"
+    ],
+    [
+      "volume",
+      "حجم"
+    ],
+    [
+      "dimensions?",
+      "بعد"
+    ],
+    [
+      "ondes?",
+      "موجة"
+    ],
+    [
+      "fractions?",
+      "كسر"
+    ],
+    [
+      "continue?s?",
+      "متصل"
+    ],
+    [
+      "saut",
+      "قفزة"
+    ],
+    [
+      "complet",
+      "تام"
+    ],
+    [
+      "limite",
+      "نهاية"
+    ],
+    [
+      "opérateur",
+      "مؤثر"
+    ],
+    [
+      "pente",
+      "ميل"
+    ],
+    [
+      "dérivée",
+      "مشتقة"
+    ]
+  ]
+}

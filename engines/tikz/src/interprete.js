@@ -13,7 +13,7 @@ import { ID, PT, ap, inv, f2, a2, unionBoite } from './geometrie.js';
 import { Fondus } from './fondus.js';
 import { possede, FOURNIS, STYLE, vide, Env, Suivi, greffe, memoF } from './etat.js';
 import { Chemin } from './chemin.js';
-import { compile, nomCalcule, ErreurTikz, enClair, DEG } from './expression.js';
+import { compile, entier, nomCalcule, ErreurTikz, enClair, DEG } from './expression.js';
 import { regleCircuit } from './circuits.js';
 import { programme, suite, reprend, analyse, options, coupe, nu, termes, coordonnee, liste as decoupeListe } from './lecture.js';
 import { arguments_, developpe } from './macros.js';
@@ -66,14 +66,16 @@ export class Interprete {
     this.memo = new Map(); this.ids = new Map(); this.memoPoints = new Map(); this.derniereBoite = [-1, -1, 1, 1];
     this.stats = { faites: 0, reprises: 0 }; this.poses = new WeakMap();
   }
-  /** Ce trait a-t-il toujours eu la même forme ? Un trait qui bouge ne reçoit ni tirets ajustés ni bords calés : il frémirait. */
+  /** Ce trait a-t-il toujours eu la même place ? 0 : ses bouts bougent ; 1 : ses bouts restent, sa forme change ; 2 : rien ne bouge.
+      Un trait qui bouge ne reçoit ni tirets ajustés (il faut 2) ni bords calés (il faut 1) : il frémirait. */
   immobile(S) {
-    if (!this.objet) return true;
-    let M = this.poses.get(this.objet); if (!M) this.poses.set(this.objet, (M = [])); const i = this.rang++, q = S[0], z = S.at(-1), c = `${S.length} ${f2(100 * q.p0[0])} ${f2(100 * q.p0[1])} ${f2(100 * z.g.at(-1).p[0])} ${f2(100 * z.g.at(-1).p[1])}`;
-    if (M[i] === undefined) M[i] = c; else if (M[i] !== c) M[i] = 0; return M[i] === c;
+    if (!this.objet) return 2;
+    let M = this.poses.get(this.objet), h = 0; if (!M) this.poses.set(this.objet, (M = [])); const i = this.rang++, q = S[0], z = S.at(-1), c = `${S.length} ${f2(100 * q.p0[0])} ${f2(100 * q.p0[1])} ${f2(100 * z.g.at(-1).p[0])} ${f2(100 * z.g.at(-1).p[1])}`;
+    for (const { g } of S) for (const { c1, p } of g) h = 0.97 * h + p[0] + 1.7 * p[1] + (c1 ? 2.3 * c1[0] + 2.9 * c1[1] : 0);
+    h = f2(100 * h); const m = (M[i] ??= { c, h, n: 2 }); return (m.n = m.c !== c ? 0 : m.h !== h ? Math.min(m.n, 1) : m.n);
   }
-  /** Épaisseur en pixels. Sous 0,9 px, un trait noir pâlit : seuls les traits voulus très fins descendent plus bas. */
-  epais(s) { const w = s.ep * this.px; return s.ep >= 0.35 ? Math.max(w, 0.9) : w; }
+  /** Épaisseur en pixels. Sous 0,9 px, un trait noir pâlit : seuls les filets, sous 0,35 pt, descendent plus bas, en proportion. */
+  epais(s) { return Math.max(s.ep * this.px, 0.9 * Math.min(1, s.ep / 0.35)); }
   get px() { return this.police * 0.0964; } /* 1 pt de TeX en pixels */
   oublie() { this.memo.clear(); }
 
@@ -217,7 +219,7 @@ export class Interprete {
       switch (c.c) {
         case 'reglages': e = this.memorise(c, e, env, () => this.applique(c.o, e, env)); break;
         case 'def': { const n = c.calcule ? nomCalcule(c.calcule, env) : c.n; this[c.g ? 'ecrisGlobal' : 'ecrisVar'](env, n, this.definition(c, n, env)); if (!c.g && this.lisVar(env.v, '\\' + n)) this.ecrisVar(env, '\\' + n, undefined); break; }
-        case 'calcul': { const v = compile(c.v)(env); this[c.g ? 'ecrisGlobal' : 'ecrisVar'](env, c.n, c.entier && typeof v === 'number' ? Math.trunc(v) : v); if (c.bascule) { this.ecrisVar(env, c.bascule + 'true', `\\pgfmathsetmacro\\${c.n}{1}`); this.ecrisVar(env, c.bascule + 'false', `\\pgfmathsetmacro\\${c.n}{0}`); } break; }
+        case 'calcul': { const v = compile(c.v)(env); this[c.g ? 'ecrisGlobal' : 'ecrisVar'](env, c.n, c.entier && typeof v === 'number' ? entier(v) : v); if (c.bascule) { this.ecrisVar(env, c.bascule + 'true', `\\pgfmathsetmacro\\${c.n}{1}`); this.ecrisVar(env, c.bascule + 'false', `\\pgfmathsetmacro\\${c.n}{0}`); } break; }
         case 'circuit': for (const [k, x] of options(c.v)) regleCircuit(this, env, k, x); break;
         case 'graine': this.ecrisPoint('§alea', Math.trunc(compile(c.v)(env)) >>> 0 || 1); break;
         case 'macro': this[c.g ? 'ecrisGlobal' : 'ecrisVar'](env, '\\' + (c.calcule ? nomCalcule(c.calcule, env) : c.n), c); break;
@@ -371,16 +373,24 @@ export class Interprete {
       c.retient.forEach((x, i) => { garde[i] = w.v[x.a]; });
     }
   }
-  /** Développe « 0,30,...,180 ». */
+  /** Développe « 0,30,...,180 », « a,b,...,e » et « 2^1,2^...,2^5 » : ce qui entoure les points de suspension entoure aussi chaque terme. */
   deplie(l, env) {
-    const i = l.indexOf('...');
+    const entre = (s, [av, ap]) => (s !== undefined && s.length > av.length + ap.length && s.startsWith(av) && s.endsWith(ap) ? s.slice(av.length, s.length - ap.length) : undefined);
+    let bords = ['', '']; const i = l.findIndex((x, j) => { if (x === '...') return true; const k = x.indexOf('...'), q = [x.slice(0, k), x.slice(k + 3)]; if (k < 0 || !j || entre(l[j - 1], q) === undefined || entre(l[j + 1], q) === undefined) return false; bords = q; return true; });
     if (i < 0) return l;
-    const val = s => compile(nu(s))(env), a = val(l[i - 1]), b = val(l[i + 1]), avant = i > 1 ? val(l[i - 2]) : null;
+    const terme = j => entre(l[j], bords) ?? l[j], [A, B, C] = [terme(i - 1), terme(i + 1), i > 1 ? terme(i - 2) : undefined], V = [A, B, ...(C === undefined ? [] : [C])], pose = x => (bords[0] || bords[1] ? bords[0] + x + bords[1] : x);
+    /* des lettres, sauf si l'auteur leur a donné une valeur à toutes */
+    if ((V.every(x => /^[a-z]$/.test(x)) || V.every(x => /^[A-Z]$/.test(x))) && V.some(x => env.lire(x) === undefined)) {
+      const [a, b, c] = V.map(x => x.charCodeAt(0)), pas = c === undefined ? Math.sign(b - a) || 1 : a - c, r = l.slice(0, i - 1);
+      if (pas) for (let j = a; (b - j) * pas >= 0; j += pas) r.push(pose(String.fromCharCode(j)));
+      return r.concat(this.deplie(l.slice(i + 2), env));
+    }
+    const val = s => compile(nu(s))(env), a = val(A), b = val(B), avant = C === undefined ? null : val(C);
     const pas = avant === null ? (b >= a ? 1 : -1) : a - avant, r = l.slice(0, i - 1).map(x => x);
     if (!pas || !isFinite(pas) || !isFinite(b)) return l.filter(x => x !== '...');
     const n = Math.floor((b - a) / pas + 1e-6);
     if (n > 20000) throw new ErreurTikz('Boucle \\foreach trop longue.');
-    for (let j = 0; j <= n; j++) r.push(+(a + j * pas).toFixed(8));
+    for (let j = 0; j <= n; j++) r.push(pose(+(a + j * pas).toFixed(8)));
     return r.concat(this.deplie(l.slice(i + 2), env));
   }
 

@@ -29,6 +29,31 @@ const nomUV = /^\s*(?:\$|\\\()?\s*(?:\\(?:vec|vv|overrightarrow)\b\s*)?(?:[uv]|\
 // distance entre lignes. La même échelle s'applique aux deux longueurs.
 const corpsExplicite = /\\fontsize\s*\{\s*(\d*\.?\d+)(?:pt)?\s*\}\s*\{\s*(\d*\.?\d+)(?:pt)?\s*\}/;
 
+/* Le jour entre un segment et le texte posé en son milieu se mesure à l'encre, perpendiculairement au trait : TikZ y met
+   « inner sep », un tiers de la taille des lettres. Compté à la ligne de texte, il double au-dessus d'un « a » et
+   disparaît sous la jambe d'un « g ». Renvoie le pas à faire, en pixels d'écran ; rien quand l'auteur a réglé la place. */
+function jour([a, b], o, c, w, [haut, bas], tourne, vise) {
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1e-9) return null;
+  const N = [(b[1] - a[1]) / l, (b[0] - a[0]) / l], v = [c[0] - o[0], c[1] - o[1]], d = v[0] * N[0] + v[1] * N[1];
+  if (Math.abs(d) < 0.3 * Math.hypot(...v)) return null; // un texte rangé le long du trait n'a pas de côté
+  /* Ce que le mot avance vers le trait : un rectangle aux coins ronds, car une lettre ne remplit pas ses coins. */
+  const s = Math.sign(d), C = Math.cos(tourne * DEG), S = Math.sin(tourne * DEG), x = -s * (N[0] * C + N[1] * S), y = -s * (N[1] * C - N[0] * S);
+  const avance = (Math.abs(x) * w) / 2 + y * (y > 0 ? bas : haut) - 0.35 * Math.min(w, bas - haut) * (Math.abs(x) + Math.abs(y) - 1);
+  const pas = vise - s * d + avance; return Math.abs(pas) > 2.5 * (bas - haut) ? null : [s * pas * N[0], s * pas * N[1]];
+}
+
+/* La lettre d'un angle reste dans son angle : là où l'auteur la met si elle y tient, sinon plus loin sur la bissectrice,
+   passé l'arc, dès que ses lettres ont la place entre les deux côtés. Une lettre poussée dehors nommerait l'angle voisin.
+   `o` : le sommet en pixels, `h` : la bissectrice, `demi` : la moitié de l'angle, `r` : l'arc, `bord` : le côté le plus court. */
+function dansAngle({ h, demi, r, bord }, o, c, w, [haut, bas]) {
+  const AIR = 3, mi = (haut + bas) / 2, m = (bas - haut) / 2, u = [Math.cos(h), -Math.sin(h)], coins = 0.35 * Math.min(w, 2 * m);
+  const avance = a => { const x = Math.abs(Math.sin(a)), y = Math.abs(Math.cos(a)); return (x * w) / 2 + y * m - coins * (x + y - 1); }; // ce que le mot avance vers un côté d'angle a
+  const sommet = demi < Math.PI / 2 ? (Math.max(avance(h - demi), avance(h + demi)) + AIR) / Math.sin(demi) : 0;
+  const d = (c[0] - o[0]) * u[0] + (c[1] + mi - o[1]) * u[1], coin = Math.hypot(Math.abs(c[0] - o[0]) + w / 2, Math.abs(c[1] + mi - o[1]) + m) - coins * 0.4;
+  if (d >= sommet && (coin <= r - 1.5 || d >= r + avance(h + Math.PI / 2) + 1.5)) return null;
+  const x = Math.max(d, sommet, r + avance(h + Math.PI / 2) + AIR); return x > Math.max(bord, r + 2 * m + 2 * AIR) ? null : [o[0] + x * u[0], o[1] + x * u[1] - mi];
+}
+
 export class Noeuds {
   /* ---------- nœuds ---------- */
   /** Pose un nœud déjà mis en style. N : { nom, tx, p, f (état), inc } */
@@ -47,7 +72,7 @@ export class Noeuds {
     if (n.dec) p = [p[0] + n.dec[0], p[1] + n.dec[1]];
     if (n.symbole) { const q = symbole(this, { ...N, p: this.placeSymbole(n, f, env) || N.p }, env); this.nomme(N, n, q); if (n.labs) for (const l of n.labs) this.label(l, q, f, env); return q; }
     const sx = n.sx ?? 3.333 * u1, sy = n.sy ?? (tx ? 2.6 : 3.333) * u1;
-    let w = 0, h = 0, fmt = null, rotation = (N.inc ?? 0) + (n.rot || 0), ech = n.ech || 1;
+    let w = 0, h = 0, encre = null, fmt = null, rotation = (N.inc ?? 0) + (n.rot || 0), ech = n.ech || 1;
     if (f.forme) { ech *= Math.sqrt(Math.abs(f.m[0] * f.m[3] - f.m[1] * f.m[2])); rotation += Math.atan2(f.m[1], f.m[0]) / DEG; }
     if (tx) {
       const t = f.police || '', g = /\\(tiny|scriptsize|footnotesize|small|normalsize|large|Large|LARGE|huge|Huge)\b/.exec(t);
@@ -59,7 +84,7 @@ export class Noeuds {
         parts = parts.map(t => ({ tx: t, ...(t ? this.mesure(t, fmt) : { w: 0, h: this.police }) })); const H = n.parts.h, W = Math.max(...parts.map(q => q.w)), T = Math.max(...parts.map(q => q.h));
         parts.forEach(q => { q.cw = H ? q.w + 2 * sx : W + 2 * sx; q.ch = H ? T + 2 * sy : q.h + 2 * sy; });
         w = (H ? parts.reduce((a, q) => a + q.cw, 0) : W + 2 * sx) - 2 * sx; h = (H ? T + 2 * sy : parts.reduce((a, q) => a + q.ch, 0)) - 2 * sy;
-      } else { const q = this.mesure(tx, fmt); w = q.w; h = q.h; }
+      } else { const q = this.mesure(tx, fmt); w = q.w; h = q.h; encre = q.e; }
     }
     let bw = Math.max(w + 2 * sx * ech, (n.minw || 0) * ech), bh = Math.max(h + 2 * sy * ech, (n.minh || 0) * ech), pg = null;
     if (n.fit) { let b = null; const re = /\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g; let m; while ((m = re.exec(n.fit))) { const q = this.coord(coordonnee(m[1]), f, env), z = this.P(q.p), d = q.q ? [q.q.b.w / 2, q.q.b.h / 2] : [0, 0]; b = unionBoite(b, [z[0] - d[0], z[1] - d[1], z[0] + d[0], z[1] + d[1]]); } if (b) { p = [(b[0] + b[2]) / 2 / k, -(b[1] + b[3]) / 2 / k]; bw = b[2] - b[0] + 2 * sx; bh = b[3] - b[1] + 2 * sy; n.pos = n.anc = null; } }
@@ -75,7 +100,7 @@ export class Noeuds {
     }
     const angleBord = rotation + (n.rotForme || 0);
     /* placement : le point d'ancrage du nœud vient en p */
-    let c = this.P(p), dx = 0, dy = 0;
+    let c = this.P(p), dx = 0, dy = 0, auJour = false;
     if (n.deCentre) { const [d, A] = n.deCentre, u = POSITIONS[d], q = this.pointNomme(A, f, env), o = this.P(q.p), L = f.nd ?? 28.45 * u1, z = u[0] && u[1] ? 0.7071 : 1; c = [o[0] + u[0] * L * z, o[1] - u[1] * L * z]; } else if (n.de) {
       const q = this.pointNomme(n.de, f, env), o = this.P(q.p);
       const [ax, ay] = ecartNoeuds(n, f, q.q?.b, bw, bh);
@@ -84,7 +109,12 @@ export class Noeuds {
       if (n.pos) { const u = POSITIONS[n.pos], d = (n.dist || 0) * (u[0] && u[1] ? 0.7071 : 1); dx = u[0] * (bw / 2 + d); dy = u[1] * (bh / 2 + d); if (n.dist2 != null) { dx = u[0] * (bw / 2 + n.dist2); dy = u[1] * (bh / 2 + n.dist); } /* « above right=1pt and 2pt » */ if (u[0] && u[1] && (forme === 'circle' || forme === 'ellipse')) { dx *= 0.7071; dy *= 0.7071; } } else if (n.anc) { const m = /^(outer|inner) point (\d+)$/.exec(n.anc), v = m && pg && pg[(2 * m[2] - (m[1] === 'outer' ? 2 : 1)) % pg.length], q = { p: [0, 0], b: { w: bw, h: bh, f: forme, pg } }, a = v ? [v[0] / k, v[1] / k] : this.ancre(q, n.anc, env); dx = -a[0] * k; dy = -a[1] * k; } else if (n.vers) { const u = n.vers, t = Math.abs(u[0]) * bw / 2 + Math.abs(u[1]) * bh / 2; dx = u[0] * t; dy = u[1] * t; }
       const d = rotation ? lin(rot(rotation), [dx, dy]) : [dx, dy];
       c = [c[0] + d[0], c[1] - d[1]];
+      if (N.trait && encre && !forme && !this.fixes && (n.pos || n.vers) && !n.dist && n.dist2 == null && !n.dec && (n.sx === undefined || n.vers)) {
+        const q = jour(N.trait, this.P(N.p), c, w, encre, -redresse(rotation, N.inc != null), sx * ech);
+        if (q) { c = [c[0] + q[0], c[1] + q[1]]; dx += q[0]; dy -= q[1]; auJour = true; }
+      }
     }
+    if (N.angle && !forme && !this.fixes) { const a = encre || [-0.4 * h, 0.4 * h], q = dansAngle(N.angle, this.P(N.angle.o), c, w, a); if (q) c = q; auJour = !!encre; }
     /* un nœud animé garde sa place pour le reste de la figure : seul son dessin bouge */
     const an = s.an; if (an && an.def) { const z = this.deforme([{ p0: [c[0] / k, -c[1] / k], g: [{ p: [c[0] / k + 1e-3, -c[1] / k] }] }], an.def)[0]; if (z) c = this.P(z.p0); }
     const q = an ? this.geste(an, [c[0] / k, -c[1] / k]) : null, mo = q ? q.op * (an.tr ? borne01((an.tr[1] - 0.6) / 0.4) : 1) * (an.ecris !== undefined ? borne01(an.ecris * 3) : 1) : 1;
@@ -117,11 +147,13 @@ export class Noeuds {
       const l = { x: f2(c[0]), y: f2(c[1]), rot: f2(-redresse(rotation, N.inc != null)), tx, fmt, coul: col, op: s.ot != null ? s.ot * mo : o, w, h, li: this.ligne };
       /* ce que le cœur a le droit d'en faire : rien (nœud encadré, nommé ou fixe), un petit pas, ou le tour du point */
       if (!forme && !N.nom && !n.nom && !N.fixe && !this.cases && !(an && an.dev)) { l.mv = (dx || dy) && !rotation && !n.de ? 2 : 1; l.v = [dx, -dy]; } else if (N.fixe) l.fixe = true; // une case de tableau ou une légende ne quitte pas sa place
+      /* une jambe, un radical ou une fraction débordent de la ligne : ce que les lettres occupent vraiment */
+      if (encre && (auJour || encre[0] < -0.4 * h - 0.5 || encre[1] > 0.4 * h + 0.5)) l.en = auJour ? encre : [Math.min(encre[0], -0.4 * h), Math.max(encre[1], 0.4 * h)];
       if (q) { l.x = f2(c[0] + q.x); l.y = f2(c[1] + q.y); if (q.z !== 1) l.z = +q.z.toFixed(4); if (an.ecris < 1) l.part = +borne01(an.ecris).toFixed(4); if (q.r) l.rot = f2(l.rot + q.r); }
       if (an && an.dev && an.dev.tx !== undefined) { /* une formule en devient une autre : terme à terme si possible, sinon en fondu */
         const u = an.dev.u, r = u > 0 && u < 1 ? passage(tx, an.dev.tx) : null, v = this.mesure(an.dev.tx, fmt), op = l.op; this.etend(c[0] - v.w / 2, c[1] - v.h / 2, c[0] + v.w / 2, c[1] + v.h / 2);
-        if (r) this.sortie.et.push({ ...l, mor: { r, c: 0, u } }, { ...l, tx: an.dev.tx, w: v.w, h: v.h, mor: { r, c: 1, u } }); else {
-        if (u < 1) this.sortie.et.push({ ...l, op: op * borne01(1 - 1.6 * u), z: +((l.z ?? 1) * (1 + 0.06 * u)).toFixed(4) }); if (u > 0) this.sortie.et.push({ ...l, tx: an.dev.tx, w: v.w, h: v.h, op: op * borne01(1.6 * u - 0.6), z: u < 1 ? +((l.z ?? 1) * (0.94 + 0.06 * u)).toFixed(4) : l.z }); }
+        if (r) this.sortie.et.push({ ...l, mor: { r, c: 0, u } }, { ...l, tx: an.dev.tx, w: v.w, h: v.h, en: undefined, mor: { r, c: 1, u } }); else {
+        if (u < 1) this.sortie.et.push({ ...l, op: op * borne01(1 - 1.6 * u), z: +((l.z ?? 1) * (1 + 0.06 * u)).toFixed(4) }); if (u > 0) this.sortie.et.push({ ...l, tx: an.dev.tx, w: v.w, h: v.h, en: undefined, op: op * borne01(1.6 * u - 0.6), z: u < 1 ? +((l.z ?? 1) * (0.94 + 0.06 * u)).toFixed(4) : l.z }); }
       } else this.sortie.et.push(l);
     }
     if (an && an.flash > 0 && an.flash < 1) this.eclat([c[0] + q.x, c[1] + q.y], (forme ? bw : w) / 2, (forme ? bh : h) / 2, an.flash, s);
@@ -220,6 +252,6 @@ export class Noeuds {
       if (S.fond || S.motif || S.g2) this.trace([{ p0: R.o, g: [{ p: p(a0 + R.d0) }, ...arc(a0 + R.d0, a1 - R.d1)], ferme: 1 }], { ...f, n: {}, s: { ...S, trait: null, fl: null } }, 'path');
       if (S.trait) this.trace([{ p0: p(b0), g: arc(b0, b1) }], { ...f, n: {}, s: { ...S, fond: null, motif: null, g2: null, cap: S.cap || (R.d0 || R.d1 ? 'butt' : null) } }, 'draw');
     }
-    if (f.n.lib) { if (f.n.libo2) f = this.applique(f.n.libo2, f, env, false); const h = ((a0 + a1) / 2) * DEG, x = (f.n.ex ?? 0.6) * r; this.noeud({ tx: this.texte(f.n.lib, env), p: [B[0] + x * Math.cos(h), B[1] + x * Math.sin(h)], f: { ...f, n: { sx: 0, sy: 0 }, s: { ...S, trait: null, fond: null, motif: null, g2: null } } }, env); }
+    if (f.n.lib) { const bord = 0.9 * this.k * Math.min(Math.hypot(A[0] - B[0], A[1] - B[1]), Math.hypot(K[0] - B[0], K[1] - B[1])); if (f.n.libo2) f = this.applique(f.n.libo2, f, env, false); const h = ((a0 + a1) / 2) * DEG, x = (f.n.ex ?? 0.6) * r; this.noeud({ tx: this.texte(f.n.lib, env), p: [B[0] + x * Math.cos(h), B[1] + x * Math.sin(h)], angle: m[1] ? null : { o: B, h, demi: ((a1 - a0) / 2) * DEG, r: r * this.k, bord }, f: { ...f, n: { sx: 0, sy: 0 }, s: { ...S, trait: null, fond: null, motif: null, g2: null } } }, env); }
   }
 }

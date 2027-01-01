@@ -123,10 +123,10 @@ fn transformation(s: &str) -> Affine {
 }
 
 #[derive(Clone)]
-struct Etat { m: Affine, fond: Option<Couleur>, trait_: Option<Couleur>, epais: f64, op: [f64; 3], courante: Couleur }
+struct Etat { m: Affine, fond: Option<Couleur>, trait_: Option<Couleur>, epais: f64, op: [f64; 3], courante: Couleur, pente: Option<([f64; 2], Couleur)>, bouts: Option<String>, coins: Option<String> }
 
 /// Attributs d'une balise, ceux de `style` compris.
-fn attributs(s: &str) -> Vec<(String, String)> {
+pub fn attributs(s: &str) -> Vec<(String, String)> {
     let mut r = Vec::new();
     let mut reste = s;
     while let Some(k) = reste.find('=') {
@@ -141,6 +141,67 @@ fn attributs(s: &str) -> Vec<(String, String)> {
     r
 }
 
+/// Remplace chaque « <use href="#nom"/> » par ce qu'il désigne, à la place demandée.
+fn deplie(s: &str) -> std::borrow::Cow<'_, str> {
+    if !s.contains("<use") { return s.into(); }
+    let mut r = String::new();
+    let mut reste = s;
+    while let Some(k) = reste.find("<use") {
+        r.push_str(&reste[..k]);
+        let Some(f) = reste[k..].find('>') else { return s.into() };
+        let balise = &reste[k + 4..k + f];
+        let l = attributs(balise.trim_end_matches('/'));
+        let lit = |n: &str| l.iter().find(|x| x.0 == n).map(|x| x.1.as_str());
+        let cible = lit("href").or_else(|| lit("xlink:href")).and_then(|v| v.strip_prefix('#')).and_then(|n| element(s, n)).unwrap_or("");
+        // Un dessin qui se contient lui-même n'aurait pas de fin.
+        if !cible.contains("<use") {
+            let place = |n: &str| lit(n).unwrap_or("0").to_string();
+            r.push_str(&format!("<g transform=\"{} translate({} {})\"", lit("transform").unwrap_or(""), place("x"), place("y")));
+            for (n, v) in &l { if !matches!(n.as_str(), "transform" | "x" | "y" | "href" | "xlink:href" | "id" | "width" | "height") { r.push_str(&format!(" {n}=\"{v}\"")); } }
+            r.push('>');
+            r.push_str(&cible.replacen("<symbol", "<g", 1).replace("</symbol>", "</g>"));
+            r.push_str("</g>");
+        }
+        reste = &reste[k + f + 1..];
+    }
+    r.push_str(reste);
+    r.into()
+}
+/// La balise d'identifiant `n`, avec tout ce qu'elle contient.
+fn element<'a>(s: &'a str, n: &str) -> Option<&'a str> {
+    let i = [format!("id=\"{n}\""), format!("id='{n}'")].iter().find_map(|c| s.find(c.as_str()))?;
+    let d = s[..i].rfind('<')?;
+    let f = d + s[d..].find('>')? + 1;
+    if s[d..f].ends_with("/>") { return Some(&s[d..f]); }
+    let nom = s[d + 1..].split(|c: char| c.is_whitespace() || c == '>').next()?;
+    let (ouvre, ferme) = (format!("<{nom}"), format!("</{nom}>"));
+    let (mut k, mut fond) = (f, 1);
+    while fond > 0 {
+        let g = k + s[k..].find(&ferme)?;
+        fond += s[k..g].matches(&ouvre).count();
+        fond -= 1;
+        k = g + ferme.len();
+    }
+    Some(&s[d..k])
+}
+/// Dégradés du dessin : leur nom, leur sens, la première et la dernière teinte.
+fn degrades(s: &str) -> Vec<(String, [f64; 2], String, String)> {
+    let mut r = Vec::new();
+    for genre in ["<linearGradient", "<radialGradient"] { for (k, _) in s.match_indices(genre) {
+        let Some(f) = s[k..].find('>') else { continue };
+        let l = attributs(&s[k + genre.len()..k + f]);
+        let Some(nom) = l.iter().find(|x| x.0 == "id").map(|x| x.1.clone()) else { continue };
+        let Some(corps) = element(s, &nom) else { continue };
+        let mut teintes = Vec::new();
+        for (i, _) in corps.match_indices("<stop") { let Some(f) = corps[i..].find('>') else { continue }; if let Some(c) = attributs(corps[i + 5..i + f].trim_end_matches('/')).into_iter().find(|x| x.0 == "stop-color") { teintes.push(c.1); } }
+        let part = |n: &str, d: f64| l.iter().find(|x| x.0 == n).and_then(|x| { let v = x.1.trim(); let c = v.ends_with('%'); v.trim_end_matches('%').parse::<f64>().ok().map(|x| if c { x / 100.0 } else { x }) }).unwrap_or(d);
+        let d = [part("x2", 1.0) - part("x1", 0.0), part("y1", 0.0) - part("y2", 0.0)];
+        let sens = d.map(|x| if x.abs() < 1e-9 { 0.0 } else { x.signum() });
+        if let (Some(a), Some(b)) = (teintes.first(), teintes.last()) { r.push((nom, if sens == [0.0; 2] { [1.0, 0.0] } else { sens }, a.clone(), b.clone())); }
+    } }
+    r
+}
+
 impl Machine {
     fn teinte_svg(&mut self, s: &str, courante: Couleur) -> Option<Couleur> {
         let s = s.trim();
@@ -151,13 +212,17 @@ impl Machine {
             "black" => Some([0.0; 3]),
             _ if s.starts_with('#') => hexa(s),
             _ if s.starts_with("rgb") => { let v = s.split_once('(')?.1.trim_end_matches(')').replace('%', " "); let mut l = Lecteur { s: v.as_bytes(), i: 0 }; let k = if s.contains('%') { 100.0 } else { 255.0 }; Some([l.nombre()?, l.nombre()?, l.nombre()?].map(|x| (x / k).clamp(0.0, 1.0) as f32)) }
-            _ => self.couleur(&crate::langage::valeurs::texte(s)).ok().or(Some(courante)),
+            // Dans un dessin, « orange » ou « purple » sont les couleurs du navigateur, pas celles de Manim.
+            _ => super::outils::couleur_svg(s).or_else(|| self.couleur(&crate::langage::valeurs::texte(s)).ok()).or(Some(courante)),
         }
     }
     /// Un groupe : un sous-objet par forme dessinée, dans l'ordre du fichier.
     pub fn svg(&mut self, s: &str) -> Res<Id> {
+        let developpe = deplie(s);
+        let s = &*developpe;
+        let pentes = degrades(s);
         let encre = self.encre();
-        let mut pile = vec![(String::new(), Etat { m: IDENTITE, fond: Some(encre), trait_: None, epais: 1.0, op: [1.0; 3], courante: encre })];
+        let mut pile = vec![(String::new(), Etat { m: IDENTITE, fond: Some(encre), trait_: None, epais: 1.0, op: [1.0; 3], courante: encre, pente: None, bouts: None, coins: None })];
         let (mut e, mut reste, mut cache) = (Vec::new(), s, 0usize);
         while let Some(k) = reste.find('<') {
             reste = &reste[k..];
@@ -176,7 +241,7 @@ impl Machine {
             let mut g = pile.last().unwrap().1.clone();
             if let Some(v) = lit("transform") { g.m = compose(g.m, transformation(v)); }
             if let Some(v) = lit("color") { g.courante = self.teinte_svg(v, g.courante).unwrap_or(g.courante); }
-            if let Some(v) = lit("fill") { g.fond = self.teinte_svg(v, g.courante); }
+            if let Some(v) = lit("fill") { g.pente = None; let p = v.trim().strip_prefix("url(#").and_then(|v| pentes.iter().find(|p| p.0 == v.trim_end_matches(')').trim())); match p { Some((_, sens, d, f)) => { g.fond = self.teinte_svg(d, g.courante); g.pente = self.teinte_svg(f, g.courante).map(|c| (*sens, c)); } None => g.fond = self.teinte_svg(v, g.courante) } }
             if let Some(v) = lit("stroke") { g.trait_ = self.teinte_svg(v, g.courante); }
             g.epais = x("stroke-width", g.epais);
             g.op = [g.op[0] * x("opacity", 1.0), x("fill-opacity", g.op[1]), x("stroke-opacity", g.op[2])];
@@ -186,7 +251,7 @@ impl Machine {
                 "circle" | "ellipse" => { let (a, b) = if nom == "circle" { (x("r", 0.0), x("r", 0.0)) } else { (x("rx", 0.0), x("ry", 0.0)) }; if a <= 0.0 || b <= 0.0 { Vec::new() } else { geo::arc([0.0; 3], 1.0, 0.0, 2.0 * PI).into_iter().map(|p| [a * p[0] + x("cx", 0.0), b * p[1] + x("cy", 0.0), 0.0]).collect() } }
                 "line" => segment([x("x1", 0.0), x("y1", 0.0), 0.0], [x("x2", 0.0), x("y2", 0.0), 0.0]).to_vec(),
                 "polyline" | "polygon" => { let mut n = Lecteur { s: lit("points").unwrap_or("").as_bytes(), i: 0 }; let mut p = Vec::new(); while let (Some(a), Some(b)) = (n.nombre(), n.nombre()) { p.push([a, b, 0.0]); } geo::brisee(&p, nom == "polygon") }
-                "text" | "image" | "use" => { self.avise(format!("SVG : la balise « {nom} » n'est pas dessinée.")); Vec::new() }
+                "text" | "image" => { self.avise(format!("SVG : la balise « {nom} » n'est pas dessinée.")); Vec::new() }
                 _ => Vec::new(),
             };
             if !forme.is_empty() && cache == 0 && lit("display") != Some("none") && (g.fond.is_some() || g.trait_.is_some()) {
@@ -194,8 +259,13 @@ impl Machine {
                 let mut o = self.vierge("VMobject", forme.into_iter().map(|p| [m[0] * p[0] + m[2] * p[1] + m[4], -(m[1] * p[0] + m[3] * p[1] + m[5]), 0.0]).collect());
                 (o.style.fond, o.style.opacite_fond) = (g.fond.unwrap_or(encre), if g.fond.is_some() { g.op[0] * g.op[1] } else { 0.0 });
                 (o.style.trait_, o.style.opacite, o.style.epaisseur) = (g.trait_.or(g.fond).unwrap_or(encre), g.op[0] * g.op[2], if g.trait_.is_some() { 4.0 * g.epais.min(1.5) } else { 0.0 });
+                if let (Some((sens, c)), Some(_)) = (g.pente, g.fond) { o.style.degrade = Some(crate::scene::objet::Degrade { trait2: o.style.trait_, fond2: c, sens, part: [1.0; 2], part_trait: [1.0; 2], milieu: Default::default() }); }
+                o.style.bouts = match lit("stroke-linecap").or(g.bouts.as_deref()) { Some("round") => crate::scene::objet::Bout::Rond, Some("square") => crate::scene::objet::Bout::Carre, _ => crate::scene::objet::Bout::Auto };
+                o.style.coins = match lit("stroke-linejoin").or(g.coins.as_deref()) { Some("round") => crate::scene::objet::Coin::Rond, Some("bevel") => crate::scene::objet::Coin::Coupe, _ => crate::scene::objet::Coin::Auto };
                 e.push(self.monde.ajoute(o));
             }
+            if let Some(v) = lit("stroke-linecap") { g.bouts = Some(v.into()); }
+            if let Some(v) = lit("stroke-linejoin") { g.coins = Some(v.into()); }
             if !seule && !matches!(nom, "path" | "rect" | "circle" | "ellipse" | "line" | "polyline" | "polygon" | "stop") { if matches!(nom, "defs" | "clipPath" | "mask" | "symbol" | "marker" | "pattern") { cache += 1; } pile.push((nom.to_string(), g)); }
         }
         if e.is_empty() { return self.faute("Ce dessin SVG ne contient aucune forme."); }

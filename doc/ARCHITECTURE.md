@@ -68,6 +68,19 @@ Une leçon peut avoir son film : une scène Manim, `film.py`. `node scripts/leco
 `dist/`, avec les phrases de la scène écrites comme dans la leçon ; `--images 3,12.5` donne seulement ces instants.
 Contrôle : `node --test tests/lecons.test.mjs` ; `LECON=cercle` devant la commande n'en contrôle qu'une.
 
+**Vidéos interactives.** Une animation qui s'arrête toutes les 30 secondes environ et pose ses questions dans la même page, sans cadre. Rien n'est
+enregistré : le moteur Manim dessine l'image en direct, à la forme de l'écran, et [son.mjs](../scripts/videos/son.mjs) calcule les instruments et la
+nappe ; la voix est celle de l'appareil. Une scène demande un son par `self.add_sound` : le moteur le donne dans `sons`, `monterImage` appelle `surSon`
+à l'instant voulu. Le contenu est dans [public/lecons/nombre-i](../public/lecons/nombre-i/video.json). `node scripts/video-page.mjs nombre-i` en fait une
+page autonome dans `dist/`. Le guide est [VIDEO.md](guides/VIDEO.md) ; contrôle : `node --test tests/videos.test.mjs`.
+
+**Animations de l'application.** La même vidéo, citée par un chapitre (`animations` dans son `manifest.json`), s'ouvre dans l'application. Tout
+ce qui est commun n'y est chargé qu'une fois : le moteur (`manim.js` et `manim_engine.wasm`, à l'adresse des fiches, donc un seul module dans la page)
+et le lecteur (`vendor/mathix-tikz/animation.js`, construit par [lecteur-animations.mjs](../scripts/lib/lecteur-animations.mjs)). Une animation n'est plus
+qu'un JSON écrit par [animations.mjs](../scripts/animations.mjs). La [vue Rust](../engines/rust/mathix_frontend/src/views/animation.rs) pose une page vide sous
+l'écran d'attente ; [animation.js](../assets/js/animation.js) y ouvre le lecteur dans une ombre (Shadow DOM) : aucun style ne passe d'un côté à l'autre.
+Contrôle : `node --test tests/animations.test.mjs`.
+
 **Scènes mixtes en 3.8.0.** Le bouton « Essayer TikZ + Manim » de l’Atelier charge
 [`scene_mixte.wasm`](../engines/rust/scene_mixte/src/lib.rs) quand l’auteur ouvre l’exemple.
 Le cœur Rust résout la liaison du point, le temps et les gestes. Le [lecteur](../engines/tikz/src/mixte/lecteur.js)
@@ -80,6 +93,17 @@ fonction du temps. La [passerelle](../engines/tikz/src/manim/moteur.js) lit la l
 copie ; le [lecteur](../engines/tikz/src/manim/lecteur.js) la dessine sur un canevas. Écrire une scène : [MANIM.md](guides/MANIM.md).
 [video.js](../engines/tikz/src/manim/video.js) l'enregistre en MP4, image par image. [types.js](../assets/js/express/types.js) nomme les
 trois types de figures (`figure`, `animation`, `dynamique`) pour les deux ateliers ; le Rust les nomme de même dans `reglages.rs`.
+
+**Simulations.** La caisse [simulation](../engines/rust/simulation/src/lib.rs) calcule les huit phénomènes, sans dépendance.
+`scene/simulation.rs` garde des repères réguliers : sauter à un instant rejoue seulement la fin du calcul.
+
+**Leçons animées dans l'admin.** L'onglet « Animations & voix » est un cadre vide posé par `views/admin.rs`. L'hôte y charge
+[atelier-lecons](../assets/js/lecons/atelier.js) à la demande : aucun octet de plus pour l'élève. La route locale
+[/api/lecons](../server/lecons.mjs) lit et écrit `public/lecons/`. Elle n'existe pas en ligne, refuse toute autre machine et demande la session
+administrateur. Le réglage des prises est partagé avec `scripts/voix.mjs` ([prises.js](../engines/tikz/src/manim/prises.js)).
+
+**Le moteur hors de Mathix.** [balise.js](../engines/tikz/src/manim/balise.js) donne la balise `<mathix-scene>`.
+`node scripts/paquet.mjs` réunit la balise, le moteur, les types et les exemples dans `dist/mathix-scene`. Le paquet n'est pas publié.
 
 **Une scène dans une fiche.** Une figure `"kind": "manim"` passe par [manim-kit.js](../assets/js/express/manim-kit.js). Il partage avec
 `tikz-kit.js` les phrases, les traits, la lecture et la file d'attente ([figure-commune.js](../assets/js/express/figure-commune.js)).
@@ -219,6 +243,7 @@ seul chapitre par classe est ouvert : repartir d'un navigateur neuf pour en voir
 | comptes et synchronisation, avec une fausse base | `comptes_firestore`, `sync_engine`, `sync_overrides`, `sync_parity`, `sync_revision_signals`, `sync_rewards_data`, `server/server.test.mjs` |
 | hors ligne et mises à jour | `sw_empreintes`, `sw_nudge`, `app_update`, `offline_packs_and_outbox` |
 | fichiers construits à jour, impression, tableau de bord | `build_integrity`, `print_range`, `dashboard_progress` |
+| animations des chapitres | `animations`, `videos` |
 | moteur de figures | `engines/tikz/essais/*.test.mjs` |
 | tout le Rust | `npm run test:rust` |
 

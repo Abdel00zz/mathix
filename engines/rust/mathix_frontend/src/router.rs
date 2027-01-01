@@ -14,6 +14,7 @@ pub enum Route {
     Cadre { class_id: String },
     Revision { class_id: String, chapter_id: String, path: String },
     Quiz { class_id: String, chapter_id: String, path: String },
+    Animation { class_id: String, chapter_id: String, path: String },
     Concours { class_id: String, school_id: String, mode: String, path: Option<String>, theme: Option<String> },
     ExerciseList { class_id: String, chapter_id: String },
     ExerciseDetail { class_id: String, chapter_id: String, ex_path: String },
@@ -60,7 +61,7 @@ pub fn parse_route(
         let tab = segs
             .first()
             .map(|s| s.as_str())
-            .filter(|t| matches!(*t, "dashboard" | "stats" | "notifications" | "journal" | "studio" | "pilotage" | "contenu" | "users"))
+            .filter(|t| matches!(*t, "dashboard" | "stats" | "notifications" | "journal" | "studio" | "animations" | "pilotage" | "contenu" | "users"))
             .unwrap_or("dashboard")
             .to_string();
         return Route::Admin { tab, query };
@@ -105,6 +106,11 @@ pub fn parse_route(
             path: segs[4..].join("/"),
         },
         "quiz" if segs.len() >= 5 => Route::Quiz {
+            class_id,
+            chapter_id: segs[3].clone(),
+            path: segs[4..].join("/"),
+        },
+        "animation" if segs.len() >= 5 => Route::Animation {
             class_id,
             chapter_id: segs[3].clone(),
             path: segs[4..].join("/"),
@@ -163,6 +169,7 @@ impl Route {
             Route::Dashboard { .. } | Route::Cadre { .. } => "learn",
             Route::Revision { .. } => "les",
             Route::Quiz { .. } | Route::Concours { .. } => "quiz",
+            Route::Animation { .. } => "anim",
             Route::ExerciseList { .. } => "exo-list",
             Route::ExerciseDetail { .. } | Route::ExamDetail { .. } => "exo",
             #[cfg(feature = "admin")]
@@ -183,6 +190,7 @@ impl Route {
                 Route::Cadre { .. } => "Mathix — الإطار المرجعي".into(),
                 Route::Revision { .. } => "Mathix — ملخص الدرس".into(),
                 Route::Quiz { .. } => "Mathix — اختبار تفاعلي".into(),
+                Route::Animation { .. } => "Mathix — رسوم متحركة".into(),
                 Route::Concours { school_id, .. } => format!("Mathix — مباراة {}", school_id.to_uppercase()),
                 Route::ExerciseList { .. } => "Mathix — سلسلة التمارين".into(),
                 Route::ExerciseDetail { .. } => "Mathix — تمرين".into(),
@@ -198,6 +206,7 @@ impl Route {
             Route::Cadre { .. } => "Mathix — Cadre référentiel".into(),
             Route::Revision { .. } => "Mathix — Fiche de cours".into(),
             Route::Quiz { .. } => "Mathix — Quiz interactif".into(),
+            Route::Animation { .. } => "Mathix — Animation".into(),
             Route::Concours { school_id, .. } => format!("Mathix — Concours {}", school_id.to_uppercase()),
             Route::ExerciseList { .. } => "Mathix — Série d’exercices".into(),
             Route::ExerciseDetail { .. } => "Mathix — Exercice".into(),
@@ -221,6 +230,7 @@ impl Route {
             Route::Cadre { class_id } => format!("#/eleve/{class_id}/cadre"),
             Route::Revision { class_id, chapter_id, path } => format!("#/eleve/{class_id}/revision/{chapter_id}/{path}"),
             Route::Quiz { class_id, chapter_id, path } => format!("#/eleve/{class_id}/quiz/{chapter_id}/{path}"),
+            Route::Animation { class_id, chapter_id, path } => format!("#/eleve/{class_id}/animation/{chapter_id}/{path}"),
             Route::Concours { class_id, school_id, mode, path, theme } => {
                 let mut h = format!("#/eleve/{class_id}/concours/{school_id}?mode={mode}");
                 if let Some(p) = path.as_deref().filter(|s| !s.is_empty()) {
@@ -311,6 +321,17 @@ mod tests {
             build_student_href_for_path("data/2eme-bac-sc-math/limites/revisions/rev1.json", "../").as_deref(),
             Some("../#/eleve/2eme-bac-sc-math/revision/limites/data%2F2eme-bac-sc-math%2Flimites%2Frevisions%2Frev1.json")
         );
+    }
+
+    #[test]
+    fn une_animation_a_sa_page_et_revient_a_sa_classe() {
+        let h = "#/eleve/c/animation/s/data/c/s/animations/a.json";
+        let r = parse_route(h, false, Some("c"), false);
+        assert_eq!(r, Route::Animation { class_id: "c".into(), chapter_id: "s".into(), path: "data/c/s/animations/a.json".into() });
+        assert_eq!((r.canonical_hash().as_str(), r.view_type()), (h, "anim"));
+        assert_eq!(classify_transition("#/eleve/c", h).0, "drill-in");
+        assert_eq!(classify_transition(h, "#/eleve/c").0, "drill-out");
+        assert_eq!(json_engine::routing::resolve_parent_route(h).as_deref(), Some("/eleve/c"));
     }
 
     #[test]

@@ -7,6 +7,8 @@ use std::rc::Rc;
 pub enum Jeton {
     Nom(Rc<str>),
     Ent(i64),
+    /// Entier trop long pour 64 bits, en chiffres décimaux.
+    Grand(Rc<str>),
     Reel(f64), Imaginaire(f64),
     /// Texte, et s'il est composé (`f"…"`).
     Texte(Rc<str>, bool),
@@ -17,7 +19,7 @@ pub enum Jeton {
     Fin,
 }
 
-const SIGNES: &[&str] = &["**=", "//=", "->", "**", "//", "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "%=", ":=", "+", "-", "*", "/", "%", "@", "(", ")", "[", "]", "{", "}", ",", ":", ".", ";", "=", "<", ">", "|", "&", "^", "~"];
+const SIGNES: &[&str] = &["**=", "//=", "<<=", ">>=", "...", "->", "**", "//", "<<", ">>", "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "%=", "@=", "&=", "|=", "^=", ":=", "+", "-", "*", "/", "%", "@", "&", "|", "^", "~", "(", ")", "[", "]", "{", "}", ",", ":", ".", ";", "=", "<", ">"];
 
 pub fn jetons(source: &str) -> Result<Vec<(Jeton, usize)>, Erreur> {
     if source.len() > 256 * 1024 { return Err(Erreur::new(1, "Scène au-delà de 256 Kio.")); }
@@ -48,6 +50,14 @@ pub fn jetons(source: &str) -> Result<Vec<(Jeton, usize)>, Erreur> {
             ' ' | '\t' | '\r' | '\u{a0}' => i += 1,
             '#' => while i < c.len() && c[i] != '\n' { i += 1; },
             '\\' if c.get(i + 1) == Some(&'\n') => { i += 2; ligne += 1; }
+            '0' if c.get(i + 1).is_some_and(|y| matches!(y, 'x' | 'X' | 'b' | 'B' | 'o' | 'O')) => {
+                let base = match c[i + 1] { 'x' | 'X' => 16, 'b' | 'B' => 2, _ => 8 };
+                let d = i + 2;
+                i = d;
+                while i < c.len() && (c[i].is_alphanumeric() || c[i] == '_') { i += 1; }
+                let t: String = c[d..i].iter().filter(|x| **x != '_').collect();
+                r.push((Jeton::Ent(i64::from_str_radix(&t, base).map_err(|_| Erreur::new(ligne, format!("Nombre « {t} » illisible.")))?), ligne));
+            }
             '0'..='9' => nombre(&c, &mut i, ligne, &mut r)?,
             '.' if c.get(i + 1).is_some_and(char::is_ascii_digit) => nombre(&c, &mut i, ligne, &mut r)?,
             '"' | '\'' => texte(&c, &mut i, &mut ligne, false, false, &mut r)?,
@@ -104,7 +114,7 @@ fn nombre(c: &[char], i: &mut usize, ligne: usize, r: &mut Vec<(Jeton, usize)>) 
     let v: f64 = s.parse().map_err(|_| faux())?;
     if !v.is_finite() { return Err(faux()); }
     if imaginaire { *i += 1; r.push((Jeton::Imaginaire(v), ligne)); return Ok(()); }
-    r.push((if reel { Jeton::Reel(v) } else { s.parse().map_or(Jeton::Reel(v), Jeton::Ent) }, ligne));
+    r.push((if reel { Jeton::Reel(v) } else { s.parse().map_or_else(|_| Jeton::Grand(s.as_str().into()), Jeton::Ent) }, ligne));
     Ok(())
 }
 
@@ -121,7 +131,16 @@ fn texte(c: &[char], i: &mut usize, ligne: &mut usize, brut: bool, compose: bool
             let y = c.get(*i + 1).copied().unwrap_or(' ');
             *i += 2;
             if brut { s.push('\\'); s.push(y); if y == '\n' { *ligne += 1; } continue; }
-            match y { 'n' => s.push('\n'), 't' => s.push('\t'), '\\' | '"' | '\'' => s.push(y), '\n' => *ligne += 1, _ => { s.push('\\'); s.push(y); } }
+            match y {
+                'n' => s.push('\n'), 't' => s.push('\t'), 'r' if !c.get(*i).is_some_and(|z| z.is_alphabetic()) => s.push('\r'), '\\' | '"' | '\'' => s.push(y), '\n' => *ligne += 1,
+                // « \u00e9 » et « \x41 » : un caractère donné par son numéro.
+                'x' | 'u' | 'U' => {
+                    let n = match y { 'x' => 2, 'u' => 4, _ => 8 };
+                    let t: String = c.iter().skip(*i).take(n).collect();
+                    match u32::from_str_radix(&t, 16).ok().filter(|_| t.chars().count() == n).and_then(char::from_u32) { Some(x) => { s.push(x); *i += n; } None => { s.push('\\'); s.push(y); } }
+                }
+                _ => { s.push('\\'); s.push(y); }
+            }
             continue;
         }
         s.push(x);

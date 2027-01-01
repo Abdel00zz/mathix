@@ -36,7 +36,7 @@ class Polya(Scene):
         urnes = VGroup(*[urne(x) for x in xs])
         contenu = [[True, False] for _ in xs]
         self.play(FadeIn(urnes, *[self.bille(q).move_to(lieu(x, k)) for x in xs for k, q in enumerate([True, False])]), run_time=0.7)
-        random.seed(9)
+        random.seed(2896)
         for tour in range(18):
             arrivent = []
             for x, l in zip(xs, contenu):

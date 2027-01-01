@@ -4,3 +4,4 @@ pub mod anime;
 pub mod ensembles;
 pub mod geometrie;
 pub mod objet;
+pub mod simulation;

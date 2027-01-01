@@ -1,0 +1,514 @@
+{
+  "titre": "Le rythme des nombres premiers",
+  "sous": "Huit idées pour comprendre l’hypothèse de Riemann",
+  "commun": "commun.py",
+  "definition": "4K",
+  "lexiqueMathematique": true,
+  "affiche": [
+    4,
+    31.6
+  ],
+  "retenir": [
+    "Les nombres \\textbf{premiers} fabriquent tous les entiers, d’une seule façon.",
+    "Leur escalier suit une courbe \\textbf{lisse}. Près de $x$, environ un entier sur $\\ln x$ est premier.",
+    "Chaque \\textbf{zéro} de zêta donne une onde. La courbe lisse et toutes les ondes redonnent l’escalier.",
+    "\\textbf{Hypothèse de Riemann} : tous les zéros de la bande critique ont pour partie réelle $\\dfrac12$."
+  ],
+  "mots": [
+    [
+      "nombres? premiers?",
+      "عدد أولي"
+    ],
+    [
+      "diviseurs?",
+      "قاسم"
+    ],
+    [
+      "multiples",
+      "مضاعفات"
+    ],
+    [
+      "aires?",
+      "مساحة"
+    ],
+    [
+      "somme",
+      "مجموع"
+    ],
+    [
+      "produit",
+      "جداء"
+    ],
+    [
+      "exposant",
+      "أس"
+    ],
+    [
+      "partie réelle",
+      "الجزء الحقيقي"
+    ],
+    [
+      "complexes",
+      "عقدية"
+    ],
+    [
+      "bande critique",
+      "الشريط الحرج"
+    ],
+    [
+      "droite critique",
+      "المستقيم الحرج"
+    ],
+    [
+      "ondes?",
+      "موجة"
+    ],
+    [
+      "preuve",
+      "برهان"
+    ],
+    [
+      "hypothèse",
+      "فرضية"
+    ],
+    [
+      "estimation",
+      "تقدير"
+    ]
+  ],
+  "chapitres": [
+    {
+      "id": "crible",
+      "titre": "Trier les entiers",
+      "scene": "1-crible.py",
+      "retenir": [
+        "Un nombre \\textbf{premier} a exactement deux diviseurs : $1$ et lui-même.",
+        "$1$ n’est pas premier. Jusqu’à $100$, il y a $25$ nombres premiers."
+      ],
+      "questions": [
+        {
+          "type": "toucher",
+          "texte": "Touchez les deux nombres premiers.",
+          "revoir": 3,
+          "options": [
+            {
+              "x": "$51$",
+              "avis": "$51=3\\times17$. La somme de ses chiffres est un multiple de $3$."
+            },
+            {
+              "x": "$59$",
+              "ok": true
+            },
+            {
+              "x": "$91$",
+              "avis": "$91=7\\times13$. C’est un piège célèbre."
+            },
+            {
+              "x": "$97$",
+              "ok": true
+            }
+          ],
+          "bravo": "Oui : ni $2$, ni $3$, ni $5$, ni $7$ ne divise $59$ et $97$."
+        },
+        {
+          "type": "choix",
+          "texte": "Pour trier les entiers jusqu’à $100$, on s’arrête à $7$. Pourquoi ?",
+          "revoir": 2,
+          "options": [
+            {
+              "x": "Il n’y a plus de nombre premier après $7$",
+              "avis": "$11$ et $13$ sont premiers. Il en existe même une infinité."
+            },
+            {
+              "x": "$11\\times11$ dépasse déjà $100$",
+              "ok": true
+            },
+            {
+              "x": "$7$ est un nombre impair",
+              "avis": "$9$ aussi est impair. Cela n’explique pas l’arrêt."
+            }
+          ],
+          "bravo": "Oui : un entier non premier jusqu’à $100$ a un diviseur premier inférieur à $10$."
+        }
+      ]
+    },
+    {
+      "id": "escalier",
+      "titre": "Escalier des nombres premiers",
+      "scene": "2-escalier.py",
+      "retenir": [
+        "$\\pi(x)$ est le \\textbf{nombre} de nombres premiers jusqu’à $x$.",
+        "De près, les marches sont irrégulières. De loin, l’escalier paraît lisse."
+      ],
+      "questions": [
+        {
+          "type": "ecrire",
+          "texte": "Combien vaut $\\pi(20)$ ?",
+          "avant": "$\\pi(20)=$",
+          "attend": "8",
+          "revoir": 1,
+          "erreurs": [
+            {
+              "vaut": "9",
+              "avis": "Avez-vous compté $1$ ? Il n’est pas premier."
+            },
+            {
+              "vaut": "19",
+              "avis": "$19$ est le dernier nombre premier avant $20$. On demande combien il y en a."
+            },
+            {
+              "vaut": "7",
+              "avis": "Il en manque un. Après $13$ viennent $17$ et $19$."
+            }
+          ],
+          "sinon": "Écrivez-les : $2$, $3$, $5$, $7$… jusqu’à $20$, puis comptez.",
+          "bravo": "Exact : $2$, $3$, $5$, $7$, $11$, $13$, $17$, $19$."
+        },
+        {
+          "type": "choix",
+          "texte": "L’escalier est plat de $23$ à $29$. Que dit ce palier ?",
+          "revoir": 3,
+          "options": [
+            {
+              "x": "Aucun nombre premier de $24$ à $28$",
+              "ok": true
+            },
+            {
+              "x": "$\\pi(x)$ est nul entre $23$ et $29$",
+              "avis": "La hauteur ne change pas, mais elle vaut $9$."
+            },
+            {
+              "x": "Tous les entiers de $24$ à $28$ sont premiers",
+              "avis": "À chaque nombre premier, l’escalier monte. Ici, il ne monte pas."
+            }
+          ],
+          "bravo": "Oui : l’escalier attend le prochain nombre premier pour monter."
+        }
+      ]
+    },
+    {
+      "id": "gauss",
+      "titre": "Courbe de Gauss",
+      "scene": "3-gauss.py",
+      "retenir": [
+        "Près de $x$, environ un entier sur $\\ln x$ est premier.",
+        "$\\pi(x)\\approx\\displaystyle\\int_2^{x}\\dfrac{dt}{\\ln t}$ : une \\textbf{estimation}, pas une égalité."
+      ],
+      "questions": [
+        {
+          "type": "ecrire",
+          "texte": "Près de $1\\,000\\,000$, $\\ln x$ vaut environ $14$. Parmi $1\\,400$ entiers voisins, combien de nombres premiers attend-on ?",
+          "avant": "Environ",
+          "attend": "100",
+          "revoir": 2,
+          "erreurs": [
+            {
+              "vaut": "14",
+              "avis": "$14$ donne la proportion : un entier sur $14$. Appliquez-la à $1\\,400$ entiers."
+            },
+            {
+              "vaut": "19600",
+              "avis": "Un entier sur $14$ : on partage, on ne multiplie pas."
+            },
+            {
+              "vaut": "200",
+              "avis": "On prend un entier sur $14$, pas un sur $7$."
+            }
+          ],
+          "sinon": "Un entier sur $14$ est premier : partagez $1\\,400$ par $14$.",
+          "bravo": "Exact : $1\\,400\\div14=100$."
+        },
+        {
+          "type": "choix",
+          "texte": "Jusqu’à $1\\,000\\,000$, l’aire donne $78\\,627$ et l’escalier $78\\,498$. Que devient l’écart, en proportion ?",
+          "revoir": 4,
+          "options": [
+            {
+              "x": "Il est plus grand que jusqu’à $1\\,000$",
+              "avis": "L’écart passe de $9$ à $129$. Mais le total est presque $500$ fois plus grand."
+            },
+            {
+              "x": "Il est plus petit que jusqu’à $1\\,000$",
+              "ok": true
+            },
+            {
+              "x": "Il est le même",
+              "avis": "Comparez $\\dfrac{9}{168}$ et $\\dfrac{129}{78\\,498}$."
+            }
+          ],
+          "bravo": "Oui : environ $0{,}2\\,\\%$, contre $5\\,\\%$ jusqu’à $1\\,000$."
+        }
+      ]
+    },
+    {
+      "id": "euler",
+      "titre": "Produit d’Euler",
+      "scene": "4-euler.py",
+      "retenir": [
+        "Chaque entier s’écrit d’\\textbf{une seule} façon avec des nombres premiers.",
+        "La fonction \\textbf{zêta} relie tous les entiers aux nombres premiers : une somme égale un produit."
+      ],
+      "questions": [
+        {
+          "type": "ecrire",
+          "texte": "On écrit $72=2^a\\times3^b$. Combien vaut $a$ ?",
+          "avant": "$a=$",
+          "attend": "3",
+          "revoir": 1,
+          "erreurs": [
+            {
+              "vaut": "2",
+              "avis": "$2$ est l’exposant de $3$, car $72=8\\times9$."
+            },
+            {
+              "vaut": "8",
+              "avis": "$8$ est la puissance. On demande son exposant."
+            },
+            {
+              "vaut": "36",
+              "avis": "Continuez à diviser par $2$ tant que c’est possible."
+            }
+          ],
+          "sinon": "Divisez $72$ par $2$ autant de fois que possible.",
+          "bravo": "Exact : $72=2^3\\times3^2$."
+        },
+        {
+          "type": "choix",
+          "texte": "Pourquoi chaque entier n’apparaît-il qu’une fois dans le rectangle ?",
+          "revoir": 3,
+          "options": [
+            {
+              "x": "Il n’a qu’une seule écriture avec des nombres premiers",
+              "ok": true
+            },
+            {
+              "x": "Toutes les aires sont égales",
+              "avis": "L’aire de $n$ vaut $\\dfrac{1}{n^2}$ : elle change avec $n$."
+            },
+            {
+              "x": "Il y a un nombre fini d’entiers",
+              "avis": "Il y en a une infinité. Leurs aires deviennent très petites."
+            }
+          ],
+          "bravo": "Oui : une écriture, donc une case, donc une seule aire."
+        }
+      ]
+    },
+    {
+      "id": "paysage",
+      "titre": "Paysage de zêta",
+      "scene": "5-paysage.py",
+      "retenir": [
+        "Un \\textbf{zéro} de zêta est un point $s$ où $\\zeta(s)=0$.",
+        "La \\textbf{bande critique} va de la partie réelle $0$ à la partie réelle $1$."
+      ],
+      "questions": [
+        {
+          "type": "choix",
+          "texte": "Au premier zéro, $s\\approx\\dfrac12+14{,}13\\,i$. Que vaut $\\zeta(s)$ ?",
+          "revoir": 4,
+          "options": [
+            {
+              "x": "$0$",
+              "ok": true
+            },
+            {
+              "x": "$\\dfrac12$",
+              "avis": "$\\dfrac12$ est la partie réelle de $s$, pas la valeur de la fonction."
+            },
+            {
+              "x": "$14{,}13$",
+              "avis": "C’est la hauteur du point $s$ dans le plan."
+            }
+          ],
+          "bravo": "Oui : c’est $\\zeta(s)$ qui est nul. Le nombre $s$ ne l’est pas."
+        },
+        {
+          "type": "toucher",
+          "texte": "Touchez les deux points de la bande critique.",
+          "revoir": 5,
+          "options": [
+            {
+              "x": "$0{,}3+5i$",
+              "ok": true
+            },
+            {
+              "x": "$2+i$",
+              "avis": "Sa partie réelle, $2$, dépasse $1$."
+            },
+            {
+              "x": "$0{,}9-4i$",
+              "ok": true
+            },
+            {
+              "x": "$-1+0{,}5i$",
+              "avis": "Regardez la partie réelle : $-1$ est à gauche de $0$."
+            }
+          ],
+          "bravo": "Oui : seule la partie réelle décide. La hauteur est libre."
+        }
+      ]
+    },
+    {
+      "id": "marche",
+      "titre": "Droite critique",
+      "scene": "6-marche.py",
+      "retenir": [
+        "La \\textbf{droite critique} est formée des points $s=\\dfrac12+it$, avec $t$ réel.",
+        "Ses trois premiers zéros sont aux hauteurs $14{,}13$, $21{,}02$ et $25{,}01$."
+      ],
+      "questions": [
+        {
+          "type": "toucher",
+          "texte": "Touchez les deux points de la droite critique.",
+          "revoir": 0,
+          "options": [
+            {
+              "x": "$\\dfrac12+3i$",
+              "ok": true
+            },
+            {
+              "x": "$3+\\dfrac12i$",
+              "avis": "Ici, c’est la partie imaginaire qui vaut $\\dfrac12$."
+            },
+            {
+              "x": "$\\dfrac12-7i$",
+              "ok": true
+            },
+            {
+              "x": "$\\dfrac12i$",
+              "avis": "Sa partie réelle est $0$."
+            }
+          ],
+          "bravo": "Oui : leur partie réelle vaut $\\dfrac12$."
+        },
+        {
+          "type": "choix",
+          "texte": "En un point, un calcul exact donne $\\zeta(s)=0{,}001$. Ce point est-il un zéro ?",
+          "revoir": 5,
+          "options": [
+            {
+              "x": "Oui, c’est presque $0$",
+              "avis": "Presque ne suffit pas. Un zéro demande exactement $0$."
+            },
+            {
+              "x": "Non",
+              "ok": true
+            },
+            {
+              "x": "Oui, s’il est sur la droite critique",
+              "avis": "La droite contient beaucoup de points où $\\zeta(s)$ n’est pas nul."
+            }
+          ],
+          "bravo": "Exact : la courbe passe près de $0$, mais pas par $0$."
+        }
+      ]
+    },
+    {
+      "id": "musique",
+      "titre": "Ondes des zéros",
+      "scene": "7-musique.py",
+      "retenir": [
+        "Chaque zéro donne une \\textbf{onde}. Plus il est haut, plus elle est rapide.",
+        "La courbe lisse \\textbf{plus} toutes les ondes redonne exactement l’escalier."
+      ],
+      "questions": [
+        {
+          "type": "choix",
+          "texte": "Un zéro est placé bien plus haut que le premier. Comment est son onde ?",
+          "revoir": 3,
+          "options": [
+            {
+              "x": "Plus lente",
+              "avis": "Le premier zéro donne la plus lente."
+            },
+            {
+              "x": "Plus rapide et plus petite",
+              "ok": true
+            },
+            {
+              "x": "Plus rapide et plus haute",
+              "avis": "Elle est plus rapide, mais sa taille diminue."
+            }
+          ],
+          "bravo": "Oui : elle dessine les détails les plus fins."
+        },
+        {
+          "type": "choix",
+          "texte": "On garde seulement $10$ ondes au lieu de $200$. Que voit-on près d’une marche ?",
+          "revoir": 3,
+          "options": [
+            {
+              "x": "Une marche bien droite",
+              "avis": "Il faut beaucoup d’ondes rapides pour dessiner un angle vif."
+            },
+            {
+              "x": "Une pente arrondie",
+              "ok": true
+            },
+            {
+              "x": "Une ligne plate",
+              "avis": "La ligne plate, c’est aucune onde."
+            }
+          ],
+          "bravo": "Oui : les ondes lentes donnent la forme, les rapides donnent les angles."
+        }
+      ]
+    },
+    {
+      "id": "hypothese",
+      "titre": "Hypothèse de Riemann",
+      "scene": "8-hypothese.py",
+      "retenir": [
+        "Tous les zéros de la bande critique seraient sur la \\textbf{droite critique}.",
+        "Alors aucune onde ne domine, et l’escalier suit sa courbe au plus près."
+      ],
+      "questions": [
+        {
+          "type": "choix",
+          "texte": "Un ordinateur contrôle mille milliards de zéros. Tous sont sur la droite. Que peut-on conclure ?",
+          "revoir": 4,
+          "options": [
+            {
+              "x": "L’hypothèse est démontrée",
+              "avis": "Il reste une infinité de zéros. Un seul peut tout changer."
+            },
+            {
+              "x": "Ces zéros sont sur la droite, rien de plus",
+              "ok": true
+            },
+            {
+              "x": "Tous les autres zéros sont ailleurs",
+              "avis": "Le calcul ne dit rien des autres zéros."
+            }
+          ],
+          "bravo": "Exact : des exemples, même très nombreux, ne remplacent pas une preuve."
+        },
+        {
+          "type": "toucher",
+          "texte": "Imaginons un seul zéro de la bande hors de la droite. Touchez les deux phrases vraies.",
+          "revoir": 2,
+          "options": [
+            {
+              "x": "L’hypothèse serait fausse",
+              "ok": true
+            },
+            {
+              "x": "Il aurait un reflet de l’autre côté",
+              "ok": true
+            },
+            {
+              "x": "Il n’y aurait plus de nombres premiers",
+              "avis": "Il y en a une infinité, avec ou sans cette hypothèse."
+            },
+            {
+              "x": "L’escalier deviendrait lisse",
+              "avis": "Au contraire : ses écarts seraient plus grands."
+            }
+          ],
+          "bravo": "Oui : un seul exemple contraire suffit, et il vient toujours avec son reflet."
+        }
+      ]
+    }
+  ]
+}

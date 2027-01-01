@@ -94,7 +94,7 @@ impl Machine {
     pub fn teinte(&self, nom: &str) -> crate::couleurs::Couleur { nommee(nom, self.theme).unwrap_or_default() }
     pub fn vierge(&self, classe: &'static str, points: Vec<P3>) -> Objet {
         let c = self.encre();
-        Objet { classe, famille: None, donnees: Donnees::Rien, points: Rc::new(points), style: Style { trait_: c, epaisseur: 4.0, opacite: 1.0, fond: c, ..Style::default() }, enfants: Vec::new(), z: 0.0, valeur: 0.0, suiveurs: Vec::new(), fixe: Fixe::Monde, facette: false, tex: None, cible: None, sauvegarde: None, attributs: Vec::new() }
+        Objet { classe, famille: None, donnees: Donnees::Rien, points: Rc::new(points), style: Style { trait_: c, epaisseur: 4.0, opacite: 1.0, fond: c, ..Style::default() }, enfants: Vec::new(), z: 0.0, valeur: 0.0, suiveurs: Vec::new(), fixe: Fixe::Monde, etiquette: false, facette: false, tex: None, cible: None, sauvegarde: None, attributs: Vec::new() }
     }
     pub fn groupe(&mut self, enfants: Vec<Id>) -> Id { let mut o = self.vierge("VGroup", Vec::new()); o.enfants = enfants; self.monde.ajoute(o) }
     /// Objets de départ : cadre de la caméra et réglages de l'espace.
@@ -103,6 +103,10 @@ impl Machine {
         c.style.opacite = 0.0;
         self.monde.ajoute(c);
         for v in [0.0, -PI / 2.0, 0.0, 1.0, 20.0] { let mut o = self.vierge("ValueTracker", Vec::new()); o.valeur = v; self.monde.ajoute(o); }
+        // La lampe de Manim : à gauche, devant et au-dessus.
+        let mut l = self.vierge("Dot3D", vec![[-7.0, -9.0, 10.0]; 4]);
+        l.style.opacite = 0.0;
+        self.monde.ajoute(l);
     }
     pub fn trace(&mut self, classe: &'static str, points: Vec<P3>, a: &mut Args) -> Res<Id> {
         let o = self.vierge(classe, points);
@@ -116,10 +120,12 @@ impl Machine {
         if let Some(v) = a.nomme("stroke_color") && !matches!(v, Valeur::Rien) { let l = self.couleurs(&v)?; self.colorie(i, &l, true, false); }
         if let Some(v) = a.nomme("fill_color") && !matches!(v, Valeur::Rien) { let l = self.couleurs(&v)?; self.colorie(i, &l, false, true); }
         if let Some(v) = a.nomme("stroke_width") { let x = self.nombre(&v)?; self.monde.styles(i, |s| s.epaisseur = x); }
-        if let Some(v) = a.nomme("stroke_opacity") { let x = self.nombre(&v)?.clamp(0.0, 1.0); self.monde.styles(i, |s| s.opacite = x); }
+        if let Some(v) = a.nomme("stroke_opacity") { self.opacite_trait(i, &v)?; }
         if let Some(v) = a.nomme("fill_opacity") { self.opacite_fond(i, &v)?; }
         if let Some(v) = a.nomme("sheen_factor") { let x = self.nombre(&v)?; self.lustre(i, x); }
         if let Some(v) = a.nomme("sheen_direction") { let d = self.point(&v)?; self.sens_degrade(i, d); }
+        if let Some(v) = a.nomme("cap_style") { let b = self.forme_bout(&v)?; self.monde.styles(i, |s| s.bouts = b); }
+        if let Some(v) = a.nomme("joint_type") { let c = self.forme_coin(&v)?; self.monde.styles(i, |s| s.coins = c); }
         if let Some(v) = a.nomme("opacity") { let x = self.nombre(&v)?.clamp(0.0, 1.0); self.monde.styles(i, |s| { s.opacite = x; if s.opacite_fond > 0.0 { s.opacite_fond = x; } }); }
         if let Some(v) = a.nomme("z_index") { let x = self.nombre(&v)?; for i in self.monde.famille(i) { self.monde.m(i).z = x; } }
         Ok(())
@@ -127,35 +133,45 @@ impl Machine {
     /// Reflet de Manim : la seconde teinte est la première, éclaircie.
     pub fn lustre(&mut self, i: Id, x: f64) {
         let clair = |c: crate::couleurs::Couleur| crate::couleurs::melange(c, [if x < 0.0 { 0.0 } else { 1.0 }; 3], x.abs().min(1.0) as f32);
-        self.monde.styles(i, |s| { let (t, f) = (clair(s.trait_), clair(s.fond)); let d = s.nuance(); (d.trait2, d.fond2) = (t, f); });
+        self.monde.styles(i, |s| { let (t, f) = (clair(s.trait_), clair(s.fond)); let d = s.nuance(); (d.trait2, d.fond2, d.milieu) = (t, f, Default::default()); });
     }
     /// Une couleur pour tous, ou un dégradé réparti sur les tracés de la famille.
     pub fn colorie(&mut self, i: Id, l: &[crate::couleurs::Couleur], bord: bool, fond: bool) {
-        let f = if l.len() > 1 { self.monde.traces(i) } else { self.monde.famille(i) };
+        let mut f = if l.len() > 1 { self.monde.traces(i) } else { self.monde.famille(i) };
+        // Un tracé encore vide garde ses teintes pour les points qui viendront.
+        if f.is_empty() { f.push(i); }
+        for j in &f { if matches!(self.monde.o(*j).donnees, Donnees::Nuage(_)) { self.teinte_nuage(*j, Vec::new()); } }
         let n = f.len();
         if l.len() > 1 && n == 1 {
-            // Un tracé seul porte les deux teintes, d'un bout à l'autre.
-            if l.len() > 2 { self.avise("Un même tracé passe d'une teinte à une autre : seules la première et la dernière servent."); }
-            let s = &mut self.monde.m(f[0]).style;
-            s.nuance();
-            if bord { s.trait_ = l[0]; s.nuance().trait2 = l[l.len() - 1]; }
-            if fond { s.fond = l[0]; s.nuance().fond2 = l[l.len() - 1]; }
+            // Un tracé seul porte toutes les teintes, d'un bout à l'autre.
+            self.monde.m(f[0]).style.nuancie(l, bord, fond);
             return;
         }
         for (k, j) in f.into_iter().enumerate() {
             let c = degrade(l, if n > 1 { k as f64 / (n - 1) as f64 } else { 0.0 });
             let s = &mut self.monde.m(j).style;
-            if bord { s.trait_ = c; if let Some(d) = &mut s.degrade { d.trait2 = c; } }
-            if fond { s.fond = c; if let Some(d) = &mut s.degrade { d.fond2 = c; } }
+            if s.degrade.is_some() { s.nuancie(&[c], bord, fond); continue; }
+            if bord { s.trait_ = c; }
+            if fond { s.fond = c; }
         }
     }
     /// Opacité du fond : une valeur, ou deux pour un fond qui s'efface d'un bout à l'autre.
     pub fn opacite_fond(&mut self, i: Id, v: &Valeur) -> Res<()> {
-        let l = match v { Valeur::Liste(_) | Valeur::Tuple(_) => self.elements(v)?.iter().map(|x| self.nombre(x)).collect::<Res<Vec<_>>>()?, v => vec![self.nombre(v)?] };
-        let (a, b) = (l.first().copied().unwrap_or(1.0).clamp(0.0, 1.0), l.last().copied().unwrap_or(1.0).clamp(0.0, 1.0));
-        let x = a.max(b);
-        self.monde.styles(i, |s| { s.opacite_fond = x; if l.len() > 1 && x > 0.0 { s.nuance().part = [a / x, b / x]; } else if let Some(d) = &mut s.degrade { d.part = [1.0; 2]; } });
+        let (x, l) = self.opacites(v)?;
+        self.monde.styles(i, |s| { s.opacite_fond = x; if let Some(p) = l { s.nuance().part = p; } else if let Some(d) = &mut s.degrade { d.part = [1.0; 2]; } });
         Ok(())
+    }
+    pub fn opacite_trait(&mut self, i: Id, v: &Valeur) -> Res<()> {
+        let (x, l) = self.opacites(v)?;
+        self.monde.styles(i, |s| { s.opacite = x; if let Some(p) = l { s.nuance().part_trait = p; } else if let Some(d) = &mut s.degrade { d.part_trait = [1.0; 2]; } });
+        Ok(())
+    }
+    /// Une opacité, ou une liste : la plus forte, et la part qui en reste à chaque bout.
+    fn opacites(&mut self, v: &Valeur) -> Res<(f64, Option<[f64; 2]>)> {
+        let l = match v { Valeur::Liste(_) | Valeur::Tuple(_) | Valeur::Tableau(_) => self.elements(v)?.iter().map(|x| self.nombre(x)).collect::<Res<Vec<_>>>()?, v => vec![self.nombre(v)?] };
+        let [a, b] = [l.first(), l.last()].map(|x| x.copied().unwrap_or(1.0).clamp(0.0, 1.0));
+        let x = a.max(b);
+        Ok((x, (l.len() > 1 && x > 0.0).then(|| [a / x, b / x])))
     }
     /// Direction d'un dégradé, du premier bout vers le second.
     pub fn sens_degrade(&mut self, i: Id, d: P3) { self.monde.styles(i, |s| if let Some(x) = &mut s.degrade { x.sens = [d[0], d[1]]; }); }
@@ -329,6 +345,7 @@ impl Machine {
                 };
                 let i = self.trace("Annulus", l, &mut Args::default())?;
                 self.monde.styles(i, |s| { s.epaisseur = 0.0; s.opacite_fond = 1.0; });
+                for (k, r) in [("inner_radius", r0), ("outer_radius", r1)] { self.pose_attribut_de(i, k, Valeur::Reel(r)); }
                 self.habille(i, a)?;
                 i
             }
@@ -426,11 +443,18 @@ impl Machine {
             "ArcPolygon" => {
                 let p = std::mem::take(&mut a.p).iter().map(|v| self.point(v)).collect::<Res<Vec<_>>>()?;
                 if p.len() < 2 { return self.faute("ArcPolygon attend au moins deux points."); }
+                // « arc_config » : les réglages de tous les côtés, ou une liste, un par côté.
+                let mut cotes = match a.nomme("arc_config") { None | Some(Valeur::Rien) => Vec::new(), Some(v @ Valeur::Dict(_)) => vec![self.reglages(Some(v))?], Some(v) => self.elements(&v)?.into_iter().map(|v| self.reglages(Some(v))).collect::<Res<Vec<_>>>()? };
                 let t = self.arg_nombre(a, "angle", PI / 4.0)?;
                 // ArcPolygon conserve l'angle demandé quand le rayon est nul.
                 let r = self.arg_nombre(a, "radius", 0.0)?;
                 let mut l = Vec::new();
-                for (&x, &y) in p.iter().zip(p.iter().cycle().skip(1)) {
+                let nb = cotes.len();
+                let mut regles = Vec::new();
+                for c in &mut cotes { let u = self.arg_nombre(c, "angle", t)?; regles.push((u, self.arg_nombre(c, "radius", if c.n.iter().any(|x| &*x.0 == "angle") { 0.0 } else { r })?)); }
+                if let Some(c) = cotes.into_iter().next() { for (k, v) in c.n { if !a.n.iter().any(|x| x.0 == k) { a.n.push((k, v)); } } }
+                for (k, (&x, &y)) in p.iter().zip(p.iter().cycle().skip(1)).enumerate() {
+                    let (t, r) = if nb > 0 { regles[k % nb] } else { (t, r) };
                     let angle = if r == 0.0 { t } else { self.angle_rayon(x, y, r)? };
                     l.extend(arc_entre(x, y, angle));
                 }
@@ -498,11 +522,11 @@ impl Machine {
             "VGroup" | "Group" => { let l = self.objets(a)?; let i = self.groupe(l); self.habille(i, a)?; i }
             "VDict" => {
                 let v = a.prend("mapping_or_iterable").unwrap_or(Valeur::Rien);
-                let paires: Vec<(Valeur, Valeur)> = match &v { Valeur::Dict(d) => d.borrow().clone(), v => { let l = self.elements(v)?; let mut r = Vec::new(); for x in l { let e = self.elements(&x)?; if e.len() == 2 { r.push((e[0].clone(), e[1].clone())); } } r } };
+                let paires: Vec<(Valeur, Valeur)> = match &v { Valeur::Dict(d) => d.borrow().paires(), v => { let l = self.elements(v)?; let mut r = Vec::new(); for x in l { let e = self.elements(&x)?; if e.len() == 2 { r.push((e[0].clone(), e[1].clone())); } } r } };
                 self.arg_vrai(a, "show_keys", false);
                 let l = paires.iter().map(|x| self.objet(&x.1)).collect::<Res<Vec<_>>>()?;
                 let i = self.groupe(l);
-                self.monde.m(i).attributs.push(("submob_dict".into(), Valeur::Dict(Rc::new(std::cell::RefCell::new(paires)))));
+                self.monde.m(i).attributs.push(("submob_dict".into(), crate::langage::valeurs::dico(paires)));
                 i
             }
             "CurvesAsSubmobjects" => { let o = self.arg_objet(a, "vmobject")?; let (p, s) = (self.monde.o(o).points.clone(), self.monde.o(o).style); let l = p.chunks_exact(4).map(|c| { let mut x = self.vierge("VMobject", c.to_vec()); x.style = s; self.monde.ajoute(x) }).collect(); self.groupe(l) }
@@ -524,7 +548,9 @@ impl Machine {
 
     pub fn pointille(&mut self, i: Id, n: usize, part: f64) {
         let p = self.monde.o(i).points.clone();
-        let s = self.monde.o(i).style;
+        let mut s = self.monde.o(i).style;
+        // Un bout rond mangerait le jour entre deux tirets.
+        if s.bouts == crate::scene::objet::Bout::Auto { s.bouts = crate::scene::objet::Bout::Plat; }
         let z = self.monde.o(i).z;
         let l: Vec<Id> = geo::sous_chemins(&p).into_iter().flat_map(|r| tirets(&p[r], n, part)).map(|d| { let mut o = self.vierge("Line", d); o.style = s; o.z = z; self.monde.ajoute(o) }).collect();
         let o = self.monde.m(i);

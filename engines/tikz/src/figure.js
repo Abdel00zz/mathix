@@ -39,7 +39,7 @@ export class Figure {
     this.message = h('p', 'mt-erreur', this.racine); this.message.hidden = true; this.message.setAttribute('role', 'alert');
     this.lignes = h('div', 'mt-affichage', this.racine); this.commandes = h('div', 'mt-commandes', this.racine); this.barre = h('div', 'mt-barre', this.racine); this.buts = h('ul', 'mt-missions', this.racine);
     this.it = new Interprete({ palette: palette('clair'), mesure: this.r.mesure, police: this.o.police, prefixe: this.prefixe });
-    this.env = { lire: n => this.lire(n), fonction: () => undefined, alea: () => this.alea(), radians: false };
+    this.env = { lire: n => this.lire(n), fonction: () => undefined, alea: () => this.alea(), impossible() {}, radians: false };
     this.visible = true; this.enMarche = false; this.temps = { rendu: 0, images: 0, fps: 0, support: 'svg' }; this.pile = 0;
     for (const t of ['change', 'mission', 'verdict', 'fin', 'erreur', 'rendu']) { const f = o['on' + t[0].toUpperCase() + t.slice(1)]; if (f) this.sur(t, f); }
     this.lisTheme();
@@ -54,7 +54,7 @@ export class Figure {
     this.code = code; clearTimeout(this.finGeste); this.geste = false; this.pause(true); this.arrete();
     annule(this); this.aRedessiner = this.enRetard = false;
     try {
-      code = this.code = deploie(code); this.D = directives(code); this.lisTheme(); this.it.ey = this.D.ey; this.it.explore = this.D.explore;
+      code = this.code = deploie(code); this.D = directives(code); this.lisTheme(); this.it.ey = this.D.ey; this.it.explore = this.D.explore; this.it.fixes = this.o.etiquettes === 'fixes' || this.D.etiquettes === 'fixes';
       this.it.tolerant = !!(this.o.tolerant || this.D.tolerant); /* une faute n'efface pas toute la figure */
       this.base = null;
       this.decalages = new Map(); this.instantPose = null;

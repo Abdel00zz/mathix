@@ -1,0 +1,129 @@
+# Fonctions que le moteur relève en beaucoup de points. Chacune est compilée à part, puis comparée à l'appel ordinaire,
+# au dernier chiffre près. « r » : un nombre reçu ; « rr » : deux ; « p » : un point ; « z » : un complexe.
+# « > n » nombre, « > p » point. « lent » : cette fonction ne se compile pas à part, et c'est voulu.
+r > n | lambda x: x ** 2 - 3 * x + 1
+r > n | lambda x: np.sin(x) / x
+r > n | lambda x: 1 / x
+r > n | lambda x: x ** 3 / (x ** 2 - 1)
+r > n | lambda x: math.sqrt(x)
+r > n | lambda x: np.sqrt(x)
+r > n | lambda x: math.log(x)
+r > n | lambda x: np.log(x) + math.log(x + 5, 2)
+r > n | lambda x: x ** 0.5
+r > n | lambda x: abs(x) ** (1 / 3)
+r > n | lambda x: abs(x) - np.abs(x - 1)
+r > n | lambda x: x if x > 0 else -x
+r > n | lambda x: 0 if x < -1 else (1 if x < 1 else x ** 2)
+r > n | lambda x: max(0, x) + min(x, 1, x ** 2)
+r > n | lambda x: x % 2 + x // 0.5
+r > n | lambda x: -x % 3 - (x // -2)
+r > n | lambda x: int(x) + math.floor(x) * 2 + math.ceil(x)
+r > n | lambda x: (-1) ** int(abs(x) + 1) * x
+r > n | lambda x: round(x) + round(x, 2) + np.round(x, 1)
+r > n | lambda x: np.clip(x, -1, 1) + np.maximum(x, 0) + np.minimum(x, 0.5)
+r > n | lambda x: np.exp(-x ** 2 / 2) / np.sqrt(2 * np.pi)
+r > n | lambda x: sum(np.sin((2 * k - 1) * x) / (2 * k - 1) for k in range(1, 12))
+r > n | lambda x: sum([x ** k / math.factorial(k) for k in range(8)])
+r > n | lambda x: np.sum([np.cos(k * x) for k in range(1, 6)])
+r > n | lambda x: smooth(x) + there_and_back(x)
+r > n | lambda x: interpolate(1, x, 0.3) + inverse_interpolate(0, 4, x)
+r > n | lambda x: np.heaviside(x, 0.5) * x
+r > n | lambda x: np.where(x > 0, x, -x)
+r > n | lambda x: math.atan2(x, 2) + np.arctan2(1, x) + math.hypot(x, 1, 2)
+r > n | lambda x: math.pow(x, 2) + math.fmod(x, 0.7) + math.copysign(1, x)
+r > n | lambda x: math.pow(x, 0.5)
+r > n | lambda x: math.exp(x * 300)
+r > n | lambda x: np.exp(x * 300) - np.exp(x * 300)
+r > n | lambda x: (x > 0) * x + (x < 1 and x > -1) * 2 + (not x > 0)
+r > n | lambda x: x or 3
+r > n | lambda x: (x > 1) and x ** 2 or 1.5
+r > n | lambda x: poly(x, 1, -2, 3)
+r > n | lambda x: poly(x, *[2, 1])
+r > n | horner
+r > n | morceaux
+r > n | newton
+r > n | essaie
+r > n | recursive
+r > n | par_boucle
+r > n | tant_que
+r > n | dans_dico
+r > n | globale
+r > n | compose(np.sin, lambda t: t ** 2)
+r > n | partial(poly, a=3)
+r > n | memoire
+r > n | puissance
+r > n | courbe
+r > n | instance
+r > n | instance.methode
+r > n | instance.par_propriete
+r > n | Outil.statique
+r > n | lambda x, k=3, *, s=2: k * x + s
+r > n | lambda x: suiveur.get_value() * x + point.get_x() + decalage[1]
+r > n | lambda x: [1, 2, x, 4][2] + (x, 5)[-1] + len([x, x])
+r > n | lambda x: (lambda a, b: a * b)(x, x + 1)
+r > n | lambda x: any([x > 1, x < -1]) + all([x > 0, x < 2])
+r > n | lambda x: x is None or x
+r > n | lambda x: np.linalg.norm([x, 1, 2]) + np.linalg.norm(np.array([x, x]))
+r > n | lambda x: np.dot([x, 1.0], [2.0, x]) + np.array([1.0, x]) @ np.array([x, 3.0])
+r > n | lambda x: abs(complex(x, 1)) if x > 0 else 0
+r > n | lambda x: (x + 1j) .real
+r > n | lambda x: abs((x + 1j) ** 2 + 1)
+r > n | lambda x: abs(np.exp(1j * x) - 1)
+r > n | lambda x: float(x) + bool(x) + int(x > 0)
+r > n | lambda x: x ** -1
+r > n | lambda x: 2 ** x + x ** x
+r > n | lambda x: 5 // int(x) if int(x) else 0
+r > n | lambda x: int(x) % 3 + int(x) // 2 + int(x) ** 2 + int(x) / 4
+r > n | lambda x: x if 0 < x < 1 else 0
+r > n | lambda x: np.power(x, 2) + np.square(x) + np.add(x, 1) + np.divide(x, 0.0) * 0
+r > n | lambda x: texte_long and x
+r > n lent | lambda x: float(f"{x:.2f}")
+r > n lent | lambda x: compteur.append(1) or x
+r > n lent | lambda x: np.random.rand() * 0 + x
+r > p | lambda t: [np.cos(t), np.sin(t), 0]
+r > p | lambda t: np.array([t, t ** 2, 0])
+r > p | lambda t: (t, 1 / t)
+r > p | lambda t: t * RIGHT + np.sin(t) * UP
+r > p | lambda t: t * UR - OUT / 2
+r > p | lambda t: np.array((np.cos(t) * (1 + 0.3 * np.cos(5 * t)), np.sin(t) * (1 + 0.3 * np.cos(5 * t)), 0))
+r > p | lambda t: axes.c2p(t, t ** 2)
+r > p | lambda t: axes.coords_to_point(np.cos(t), np.sin(t))
+r > p | lambda t: plan.polar_to_point(1 + np.cos(t), t)
+r > p | lambda t: interpolate(LEFT, UP * t, 0.5) + rotate_vector(RIGHT, t)
+r > p | lambda t: normalize([t, 1, 0]) * 2
+r > p | lambda t: complex(t, 1) ** 2
+r > p | lambda t: np.exp(1j * t) + 0.2 * np.exp(5j * t)
+r > p | lambda t: sum((np.array([np.cos(k * t), np.sin(k * t), 0]) / k for k in range(1, 5)), start=np.zeros(3))
+r > p | spirale
+r > p | bezier_auteur
+r > p | en_place
+r > p | lambda t: np.cross([t, 1.0, 0.0], [0.0, 1.0, t])
+r > p | lambda t: tourne @ np.array([t, 1.0, 0.0])
+r > p | lambda t: np.dot(tourne, [t, t * t, 1.0])
+rr > n | lambda x, y: x ** 2 + y ** 2 - 1
+rr > n | lambda x, y: y ** 2 - x ** 3 + 3 * x
+rr > n | lambda x, y: np.sin(x * y) - np.cos(x) / y
+rr > n | lambda x, y: x * y / (x ** 2 + y ** 2)
+rr > p | lambda u, v: np.array([u, v, np.sin(u) * np.cos(v)])
+rr > p | lambda u, v: [np.cos(u) * np.cos(v), np.cos(u) * np.sin(v), np.sin(u)]
+rr > p | lambda u, v: axes3.c2p(u, v, u * v)
+rr > p | lambda u, v: (2 + np.cos(v)) * np.array([np.cos(u), np.sin(u), 0]) + np.sin(v) * OUT
+rr > p | selle
+p > p | lambda p: np.array([-p[1], p[0], 0])
+p > p | lambda p: p[0] * RIGHT - p[1] * UP
+p > p | lambda pos: np.sin(pos[1] / 2) * RIGHT + np.cos(pos[0] / 2) * UP
+p > p | lambda p: p / np.linalg.norm(p) ** 3
+p > p | charge
+p > p | deux_charges
+p > p | lambda p: normalize(np.cross(p, OUT))
+p > p | lambda p: p + [np.sin(p[1]), 0, 0]
+p > p | lambda p: np.array([*p[:2], 0]) * 0.5
+p > p | lambda p: [p[1], -np.sin(p[0]) - 0.2 * p[1]]
+p > p | lambda p: np.where(p > 0, p, 0.0)
+p > p | lambda p: p.copy() * p.sum() - p.dot(RIGHT)
+p > p | lambda p: np.apply_along_axis(lambda x: x, 0, p) if False else p * [1, 2, 1]
+z > p | lambda z: z ** 2
+z > p | lambda z: 1 / z
+z > p | lambda z: np.exp(z) + z * 1j - z.conjugate()
+z > p | lambda z: z ** 3 / 3 + z.real - abs(z)
+z > p | lambda z: complex(z.imag, z.real)

@@ -186,19 +186,32 @@ pub fn integrale(e: &E, x: &str, a: &E, b: &E) -> Option<Integrale> {
         let f = primitive(e, x)?; let r = simplifie(&moins(&f.remplace(x, b), &f.remplace(x, a))); return Some(Integrale { exact: Some(r), valeur: f64::NAN, erreur: 0.0, primitive: Some(f) }); };
     if e.variables().iter().any(|s| &**s != x) { let f = primitive(e, x)?; let r = simplifie(&moins(&f.remplace(x, b), &f.remplace(x, a))); return Some(Integrale { exact: Some(r), valeur: f64::NAN, erreur: 0.0, primitive: Some(f) }); }
     if xa > xb { let r = integrale(e, x, b, a)?; return Some(Integrale { exact: r.exact.map(|v| simplifie(&oppose(&v))), valeur: -r.valeur, ..r }); }
+    let brut = |a: f64, b: f64| crate::numerique::integrale(&mut |t| e.evalue(&|_| Some(t)), a, b, 1e-10);
     // Une valeur absolue se coupe là où ce qu'elle contient change de signe.
     let mut abs = None; e.parcourt(&mut |t| if abs.is_none() && let F(Nom::Abs, u) = t && u.contient(x) { abs = Some((t.clone(), (**u).clone())); });
     if let Some((t, u)) = abs {
-        let mut c = vec![a.clone()]; let z = crate::resous::resous(&u, &n(0), x); c.extend(z.solutions.into_iter().filter(|s| s.valeur().is_some_and(|s| s > xa + 1e-12 && s < xb - 1e-12))); c.push(b.clone());
+        let dedans = |s: &E| s.valeur().is_some_and(|s| s > xa + 1e-12 && s < xb - 1e-12); let z = crate::resous::resous(&u, &n(0), x); let mut c = vec![];
+        for (s, p) in z.solutions.into_iter().zip(z.periodes) {
+            let Some(p) = p else { if dedans(&s) { c.push(s); } continue };
+            // |sin x| se coupe à chaque période, pas seulement à la première solution.
+            let (i, j) = s.valeur().zip(p.valeur()).map(|(v, t)| { let t = t.abs(); (((xa - v) / t).floor(), ((xb - v) / t).ceil()) })?;
+            if !(j - i <= 200.0) { let (y, er) = brut(xa, xb)?; return Some(Integrale { exact: None, valeur: y, erreur: er, primitive: None }); }
+            let p = if p.valeur() < Some(0.0) { oppose(&p) } else { p }; c.extend((i as i64..=j as i64).map(|k| simplifie(&plus(&s, &fois(&n(k), &p)))).filter(&dedans));
+        }
+        c.sort_by(|s, t| s.valeur().unwrap_or(0.0).total_cmp(&t.valeur().unwrap_or(0.0))); c.dedup_by(|s, t| s.valeur().zip(t.valeur()).is_some_and(|(s, t)| (s - t).abs() < 1e-12)); c.insert(0, a.clone()); c.push(b.clone());
         let mut r = Integrale { exact: Some(n(0)), valeur: 0.0, erreur: 0.0, primitive: None };
         for w in c.windows(2) { let (p, q) = (borne_reelle(&w[0])?, borne_reelle(&w[1])?); let m = if p.is_infinite() && q.is_infinite() { 0.0 } else if p.is_infinite() { q - 1.0 } else if q.is_infinite() { p + 1.0 } else { p + (q - p) * 0.437 }; let s = u.evalue(&|_| Some(m)); let i = integrale(&e.change(&t, &if s < 0.0 { oppose(&u) } else { u.clone() }), x, &w[0], &w[1])?; r.valeur += i.valeur; r.erreur += i.erreur; r.exact = match (r.exact, i.exact) { (Some(a), Some(b)) => Some(plus(&a, &b)), _ => None }; }
+        // Second calcul : si un changement de signe a été oublié, la somme numérique le voit, et c'est elle qui compte.
+        if let Some((y, er)) = brut(xa, xb) && (y - r.valeur).abs() > 1e-6 * (1.0 + y.abs()) + 10.0 * er { return Some(Integrale { exact: None, valeur: y, erreur: er, primitive: None }); }
         r.exact = r.exact.map(|e| simplifie(&e)); return Some(r);
     }
     let f = primitive(e, x); let cas = ruptures(e, x, xa, xb);
     let lim = |t: &E, droite: bool| -> Option<E> { let f = f.as_ref()?; let l = crate::limite::limite(f, x, t, Some(droite)); if droite { l.droite } else { l.gauche.or(l.droite) } };
     if !cas.is_empty() {
         // La fonction n'est pas définie partout : l'intégrale existe seulement si chaque morceau converge.
-        let mut p = vec![xa]; p.extend(&cas); p.push(xb); let (mut s, mut er) = (0.0, 0.0); for w in p.windows(2) { let (y, z) = crate::numerique::integrale(&mut |t| e.evalue(&|_| Some(t)), w[0], w[1], 1e-10)?; s += y; er += z; }
+        // tan x sur [0, π] : près de π/2, (x − π/2) tan x ne tend pas vers 0, et une somme numérique s'arrêterait à un nombre sans valeur.
+        let pese = |z: f64, h: f64| (h * e.evalue(&|_| Some(z + h))).abs(); if cas.iter().any(|z| [1.0, -1.0].iter().any(|s| { let (g, d) = (pese(*z, s * 1e-3), pese(*z, s * 1e-5)); d > 1e-9 && d >= 0.98 * g })) { return None; }
+        let mut p = vec![xa]; p.extend(&cas); p.push(xb); let (mut s, mut er) = (0.0, 0.0); for w in p.windows(2) { let (y, z) = brut(w[0], w[1])?; s += y; er += z; }
         return Some(Integrale { exact: None, valeur: s, erreur: er, primitive: f });
     }
     let exact = lim(b, false).zip(lim(a, true)).map(|(y, z)| moins(&y, &z)).filter(|r| !r.indefini());

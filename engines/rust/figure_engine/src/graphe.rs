@@ -36,6 +36,17 @@ pub fn trace(q: &[f64]) -> Option<Vec<f64>> {
         }
         points.push(p);
     }
+    // Une oscillation rapide peut se cacher entre les points : sin(25x) pris tous les 0,25 ressemble à une onde lente.
+    let mut loin = 0;
+    for j in 1..8 {
+        let t = (j as f64 * 0.6180339887).fract() * (n-1.);
+        let (i, x) = (t as usize, a + (b-a) * t / (n-1.));
+        let y = calcule(&ops, &[x], &mut pile)?;
+        let p = [(xx*x + xy*y + tx)*k, (yx*x + yy*y + ty)*k];
+        let (g, d, u) = (points[i], points[(i+1).min(points.len()-1)], t.fract());
+        if (p[0]-g[0]-(d[0]-g[0])*u).hypot(p[1]-g[1]-(d[1]-g[1])*u) > 4. { loin += 1; }
+    }
+    if loin > 2 { return None; }
     let c = courbes::lisse(&points, 0.12, 24.);
     Some(courbes::en_nombres(&c))
 }
@@ -64,6 +75,9 @@ mod tests {
         assert!(courbe(&[1.,9.]).is_none()); // racine en dehors de son domaine
         assert!(courbe(&[1.,8.]).is_none()); // pointe de |x|
         assert!(courbe(&[1.,0.,50.,4.]).is_none()); // segments trop longs
+        // sin(k x) avec un point par tour : les points dessinent une onde lente, la courbe n'en est pas une
+        assert!(courbe(&[1.,0.,10850.,4.,16.]).is_none());
+        assert!(courbe(&[1.,0.,2.,4.,16.]).is_some());
     }
 
     #[test]

@@ -1,0 +1,849 @@
+### tranche de liste affectée
+l = [1, 2, 3, 4]; l[1:3] = [9]; print(l)
+==>
+[1, 9, 4]
+### ensemble
+s = {1, 2, 2, 3}; s.add(4); print(len(s), 2 in s)
+==>
+4 True
+### set()
+print(sorted(set([3, 1, 3])))
+==>
+[1, 3]
+### ensemble en compréhension
+print(len({x % 3 for x in range(10)}))
+==>
+3
+### union d'ensembles
+print(sorted({1, 2} | {2, 3}), sorted({1, 2} & {2, 3}), sorted({1, 2} - {2}))
+==>
+[1, 2, 3] [2] [1]
+### try except
+try:
+    x = 1 / 0
+except ZeroDivisionError:
+    x = -1
+print(x)
+==>
+-1
+### try finally raise
+def f():
+    raise ValueError("non")
+try:
+    f()
+except (ValueError, TypeError) as e:
+    print("pris", e)
+finally:
+    print("fin")
+==>
+pris non
+fin
+### assert
+assert 1 + 1 == 2, "faux"
+print("ok")
+==>
+ok
+### générateur
+def g(n):
+    a, b = 0, 1
+    for _ in range(n):
+        yield a
+        a, b = b, a + b
+print(list(g(8)))
+==>
+[0, 1, 1, 2, 3, 5, 8, 13]
+### next et itérateur
+it = iter([1, 2, 3]); next(it); print(next(it))
+==>
+2
+### générateur infini
+def tous():
+    n = 0
+    while True:
+        yield n
+        n += 1
+t = tous()
+print(next(t), next(t), next(t))
+==>
+0 1 2
+### cycle avec next
+from itertools import cycle
+c = cycle([RED, BLUE]); a = next(c); b = next(c); d = next(c); print(a == d)
+==>
+True
+### count zip
+import itertools as it
+print([a + b for a, b in zip([1, 2, 3], it.count(10))])
+==>
+[11, 13, 15]
+### for else
+for i in range(3):
+    if i == 5: break
+else:
+    print("sinon")
+==>
+sinon
+### while else
+n = 2
+while n: n -= 1
+else: print("sinon")
+==>
+sinon
+### étoile à gauche
+a, *b = [1, 2, 3]; *c, d = "xyz"; print(a, b, c, d)
+==>
+1 [2, 3] ['x', 'y'] z
+### morse
+if (n := 5) > 3: print(n)
+==>
+5
+### décorateur
+def double(f):
+    def g(*a):
+        return 2 * f(*a)
+    return g
+@double
+def h(x): return x + 1
+print(h(2))
+==>
+6
+### dataclass
+from dataclasses import dataclass
+@dataclass
+class P:
+    x: float
+    y: float = 2.0
+p = P(1); print(p.x + p.y)
+==>
+3.0
+### classe simple
+class Pile:
+    def __init__(self): self.l = []
+    def __len__(self): return len(self.l)
+    def met(self, x): self.l.append(x); return self
+print(len(Pile().met(1).met(2)))
+==>
+2
+### opérateurs d'une classe
+class V:
+    def __init__(self, x): self.x = x
+    def __add__(self, o): return V(self.x + o.x)
+    def __eq__(self, o): return self.x == o.x
+    def __repr__(self): return f"V({self.x})"
+print(V(1) + V(2), V(1) == V(1))
+==>
+V(3) True
+### getitem et call
+class F:
+    def __call__(self, x): return x * 3
+    def __getitem__(self, k): return k + 1
+print(F()(2), F()[4])
+==>
+6 5
+### itérer une classe
+class R:
+    def __iter__(self): return iter([1, 2])
+print([x for x in R()])
+==>
+[1, 2]
+### méthode de classe
+class K:
+    n = 0
+    @classmethod
+    def plus(cls): cls.n += 1; return cls.n
+K.plus(); print(K.plus())
+==>
+2
+### pourcent
+print("%.2f et %d" % (3.14159, 4), "%s" % "a")
+==>
+3.14 et 4 a
+### format
+print("{:.1f} {}".format(2.55, "x"), "{a}-{b}".format(a=1, b=2))
+==>
+2.5 x 1-2
+### méthodes de texte
+print("a,b".split(","), "-".join(["x", "y"]), "Abc".lower(), "abc".find("c"), "abc".startswith("a"), "x".zfill(3), "  a ".strip(), "abc".replace("b", "z"), "ab".upper(), "a b".title(), "abc"[::-1], "aab".count("a"))
+==>
+['a', 'b'] x-y abc 2 True 00x a azc AB A B cba 2
+### bits
+print(5 & 3, 5 | 3, 5 ^ 3, 1 << 4, 16 >> 2, ~5, bin(5), hex(255), format(5, "04b"))
+==>
+1 7 6 16 4 -6 0b101 0xff 0101
+### entiers grands
+print(2 ** 100, 10 ** 20 + 1)
+==>
+1267650600228229401496703205376 100000000000000000001
+### reste de grands entiers
+print(pow(3, 200, 7), (2 ** 70) % 7)
+==>
+2 2
+### réduire
+from functools import reduce, partial
+print(reduce(lambda a, b: a * b, [1, 2, 3, 4]), partial(max, 5)(3))
+==>
+24 5
+### cache
+from functools import lru_cache
+@lru_cache(maxsize=None)
+def fib(n): return n if n < 2 else fib(n - 1) + fib(n - 2)
+print(fib(50))
+==>
+12586269025
+### récursion profonde
+def s(n): return 0 if n == 0 else n + s(n - 1)
+print(s(300))
+==>
+45150
+### dictionnaire
+d = {"a": 1}; d.update({"b": 2}); print(list(d.items()), d.get("z", 0), d.pop("a"), list(d.keys()), list(d.values()), "b" in d, d.setdefault("c", 9))
+==>
+[('a', 1), ('b', 2)] 0 1 ['b'] [2] True 9
+### fusion
+print({**{"a": 1}, "b": 2}, {"a": 1} | {"b": 3})
+==>
+{'a': 1, 'b': 2} {'a': 1, 'b': 3}
+### defaultdict counter
+from collections import defaultdict, Counter
+d = defaultdict(list); d["x"].append(1); print(d["x"], Counter("aab")["a"])
+==>
+[1] 2
+### deque
+from collections import deque
+q = deque([1, 2]); q.append(3); print(q.popleft(), len(q))
+==>
+1 2
+### del
+l = [1, 2, 3]; del l[0]; d = {"a": 1}; del d["a"]; print(l, d)
+==>
+[2, 3] {}
+### listes
+l = [3, 1, 2]; l.sort(reverse=True); l.insert(0, 9); l.extend([7]); l.remove(1); print(l, l.pop(), l.index(2), l.count(9), l[-1])
+==>
+[9, 3, 2] 7 2 1 2
+### liste triée par clé
+print(sorted([(1, "b"), (0, "c")], key=lambda t: t[1]), sorted([(2, 1), (1, 5)]))
+==>
+[(1, 'b'), (0, 'c')] [(1, 5), (2, 1)]
+### comparer des tuples
+print((1, 2) < (1, 3), [1] == [1], max([(1, 2), (1, 5)]))
+==>
+True True (1, 5)
+### max avec clé texte
+print(max(["a", "bcd"], key=len), min("b", "a"))
+==>
+bcd a
+### chaîne conditionnelle
+x = 5; print("grand" if x > 3 else "petit", 1 < x <= 5, not x, x is not None)
+==>
+grand True False True
+### f-string imbriquée
+w = 8; print(f"{3.14159:{w}.2f}|{'a':>3}|{2+3=}|{1e6:,.0f}|{7:>03d}|{0.5:.0%}|{'x'!r}")
+==>
+    3.14|  a|2+3=5|1,000,000|007|50%|'x'
+### match
+x = ("p", 2)
+match x:
+    case ("p", n): print("point", n)
+    case _: print("autre")
+==>
+point 2
+### match valeur
+def nom(n):
+    match n:
+        case 0: return "zéro"
+        case 1 | 2: return "petit"
+        case int() if n > 100: return "énorme"
+        case _: return "grand"
+print(nom(0), nom(2), nom(500), nom(9))
+==>
+zéro petit énorme grand
+### with
+class C:
+    def __enter__(self): return 5
+    def __exit__(self, *a): pass
+with C() as c: print(c)
+==>
+5
+### global
+total = 0
+def plus():
+    global total
+    total += 1
+plus(); plus(); print(total)
+==>
+2
+### enum
+from enum import Enum
+class T(Enum):
+    A = 1
+    B = 2
+print(T.A.value, T.B.name)
+==>
+1 B
+### type
+print(type(3) == int, isinstance(3, (int, float)), isinstance("a", str), isinstance([1], list), callable(len))
+==>
+True True True True True
+### hasattr getattr
+class Z: pass
+z = Z(); setattr(z, "a", 3); print(hasattr(z, "a"), getattr(z, "b", 7), z.a)
+==>
+True 7 3
+### zip étoile
+print(list(zip(*[(1, 2), (3, 4)])))
+==>
+[(1, 3), (2, 4)]
+### pas infini
+print(float("inf") > 3, math.inf, -math.inf < 0)
+==>
+True inf True
+### entier division
+print(7 // 2, -7 // 2, 7 % 3, -7 % 3, 7.5 // 2, divmod(-7, 2), round(2.5), round(3.14159, 2), int(3.9), int("12"), float("1.5"))
+==>
+3 -4 1 2 3.0 (-4, 1) 2 3.14 3 12 1.5
+### commentaires et docstring
+"""texte
+sur deux lignes"""
+print("ok")
+==>
+ok
+### ligne continuée
+a = 1 + \
+    2
+print(a)
+==>
+3
+### Rust ne doit pas couper
+print("é".upper(), len("élève"), "œuf"[0])
+==>
+É 5 œ
+### héritage en losange
+class A:
+    def f(self): return ['A']
+class B(A):
+    def f(self): return ['B'] + super().f()
+class C(A):
+    def f(self): return ['C'] + super().f()
+class D(B, C):
+    def f(self): return ['D'] + super().f()
+print(D().f(), [c.__name__ for c in D.__mro__])
+==>
+['D', 'B', 'C', 'A'] ['D', 'B', 'C', 'A', 'object']
+### générateur envoyé
+def moyenne():
+    s = n = 0; m = None
+    while True:
+        x = yield m
+        s += x; n += 1; m = s / n
+g = moyenne(); next(g); print(g.send(10), g.send(20), g.send(60))
+==>
+10.0 15.0 30.0
+### générateur fermé
+def f():
+    try:
+        yield 1
+        yield 2
+    finally: print('fin')
+g = f(); print(next(g)); g.close(); print(list(g))
+==>
+1
+fin
+[]
+### yield from rend
+def a():
+    x = yield 1
+    return 7
+def b():
+    r = yield from a()
+    yield r
+print(list(b()))
+==>
+[1, 7]
+### gestionnaire de contexte
+class G:
+    def __enter__(self): print('entre'); return self
+    def __exit__(self, t, v, tb): print('sort', t.__name__ if t else None); return True
+with G() as g: raise ValueError('x')
+with G(): print('dedans')
+==>
+entre
+sort ValueError
+entre
+dedans
+sort None
+### contextmanager
+from contextlib import contextmanager
+@contextmanager
+def ouvre(n):
+    print('ouvre', n)
+    try: yield n * 2
+    finally: print('ferme')
+with ouvre(4) as k: print(k)
+==>
+ouvre 4
+8
+ferme
+### finally l'emporte
+def f():
+    try: return 1
+    finally: return 2
+def g():
+    for i in range(3):
+        try:
+            if i == 1: continue
+            print(i)
+        finally: print('f', i)
+print(f()); g()
+==>
+2
+0
+f 0
+f 1
+2
+f 2
+### exceptions enchaînées
+class Mienne(Exception):
+    def __init__(self, a, b): super().__init__(f'{a}-{b}'); self.a = a
+try:
+    try: raise KeyError('k')
+    except KeyError as e: raise Mienne(1, 2) from e
+except Mienne as e: print(e, e.a, type(e).__name__, e.args)
+==>
+1-2 1 Mienne ('1-2',)
+### plusieurs genres
+def essai(f):
+    try: f()
+    except (ZeroDivisionError, TypeError) as e: return type(e).__name__
+    except LookupError as e: return 'L ' + type(e).__name__
+    else: return 'rien'
+print(essai(lambda: 1 / 0), essai(lambda: [][1]), essai(lambda: {}['a']), essai(lambda: 'a' + 1), essai(lambda: 3))
+==>
+ZeroDivisionError L IndexError L KeyError TypeError rien
+### nonlocal et fermetures
+def compteur():
+    n = 0
+    def plus(k=1):
+        nonlocal n; n += k; return n
+    return plus
+a, b = compteur(), compteur(); a(); a(5); b(); print(a(), b())
+==>
+7 2
+### fermetures tardives
+print([f() for f in [lambda: i for i in range(3)]], [f() for f in [lambda i=i: i for i in range(3)]])
+==>
+[2, 2, 2] [0, 1, 2]
+### arguments de toutes sortes
+def f(a, /, b, *c, d=4, e, **k): return a, b, c, d, e, sorted(k.items())
+print(f(1, 2, 3, 4, e=5, z=6, y=7)); print(f(*[1, 2], **{'e': 3}))
+==>
+(1, 2, (3, 4), 4, 5, [('y', 7), ('z', 6)])
+(1, 2, (), 4, 3, [])
+### décorateur à paramètres
+from functools import wraps
+def repete(n):
+    def deco(f):
+        @wraps(f)
+        def g(*a, **k): return [f(*a, **k) for _ in range(n)]
+        return g
+    return deco
+@repete(3)
+def salue(x): "doc"; return x.upper()
+print(salue('a'), salue.__name__)
+==>
+['A', 'A', 'A'] salue
+### classe qui se compare
+from functools import total_ordering
+@total_ordering
+class V:
+    def __init__(self, x): self.x = x
+    def __eq__(self, o): return self.x == o.x
+    def __lt__(self, o): return self.x < o.x
+    def __hash__(self): return hash(self.x)
+    def __repr__(self): return f'V({self.x})'
+print(sorted([V(3), V(1), V(2)]), V(2) >= V(1), max(V(1), V(5)), len({V(1), V(1), V(2)}))
+==>
+[V(1), V(2), V(3)] True V(5) 2
+### opérateurs
+class P:
+    def __init__(s, x, y): s.x, s.y = x, y
+    def __add__(s, o): return P(s.x + o.x, s.y + o.y)
+    def __mul__(s, k): return P(s.x * k, s.y * k)
+    __rmul__ = __mul__
+    def __neg__(s): return s * -1
+    def __iter__(s): yield s.x; yield s.y
+    def __getitem__(s, i): return (s.x, s.y)[i]
+    def __len__(s): return 2
+    def __repr__(s): return f'P({s.x}, {s.y})'
+p = P(1, 2) + 3 * P(1, 1); x, y = p; print(p, -p, x, y, p[-1], len(p), list(p), sum(p))
+==>
+P(4, 5) P(-4, -5) 4 5 5 2 [4, 5] 9
+### propriété et setter
+class T:
+    def __init__(self): self._c = 0
+    @property
+    def f(self): return self._c * 9 / 5 + 32
+    @f.setter
+    def f(self, v): self._c = (v - 32) * 5 / 9
+t = T(); t.f = 212; print(t._c, t.f)
+==>
+100.0 212.0
+### cached_property
+from functools import cached_property
+class A:
+    n = 0
+    @cached_property
+    def v(self): A.n += 1; return 42
+a = A(); print(a.v, a.v, A.n)
+==>
+42 42 1
+### méthodes de classe
+class A:
+    tous = []
+    def __init__(self, n): self.n = n; A.tous.append(self)
+    @classmethod
+    def deux(cls, a, b): return cls(a), cls(b)
+    @staticmethod
+    def carre(x): return x * x
+A.deux(3, 4); print([x.n for x in A.tous], A.carre(5), A(1).carre(2))
+==>
+[3, 4] 25 4
+### __getattr__ et __call__
+class A:
+    def __getattr__(self, n):
+        if n.startswith('x'): return n * 2
+        raise AttributeError(n)
+    def __call__(self, *a): return sum(a)
+a = A(); print(a.xy, a(1, 2, 3), hasattr(a, 'b'), getattr(a, 'b', 9), callable(a))
+==>
+xyxy 6 False 9 True
+### dataclass
+from dataclasses import dataclass, field, replace, asdict
+@dataclass(order=True)
+class C:
+    n: int
+    nom: str = 'x'
+    l: list = field(default_factory=list, compare=False)
+a, b = C(2), C(1, 'z'); a.l.append(3); print(sorted([a, b]), a == C(2), replace(b, n=5), asdict(a))
+==>
+[C(n=1, nom='z', l=[]), C(n=2, nom='x', l=[3])] True C(n=5, nom='z', l=[]) {'n': 2, 'nom': 'x', 'l': [3]}
+### dataclass héritée
+from dataclasses import dataclass
+@dataclass
+class A:
+    x: int = 1
+@dataclass
+class B(A):
+    y: int = 2
+    def __post_init__(self): self.s = self.x + self.y
+print(B(3), B().s)
+==>
+B(x=3, y=2) 3
+### enum
+from enum import Enum, auto
+class E(Enum):
+    ROUGE = 1
+    VERT = auto()
+    def dit(self): return self.name.lower()
+print([e.name for e in E], E.VERT.value, E(1), E['VERT'].dit(), E.ROUGE is E(1), E.ROUGE == 1)
+==>
+['ROUGE', 'VERT'] 2 E.ROUGE vert True False
+### namedtuple
+from collections import namedtuple
+P = namedtuple('P', 'x y'); p = P(1, y=2); print(p, p.x + p[1], p._replace(x=5), tuple(p), p == (1, 2))
+==>
+P(x=1, y=2) 3 P(x=5, y=2) (1, 2) True
+### Counter defaultdict deque OrderedDict
+from collections import Counter, defaultdict, deque, OrderedDict
+c = Counter('abracadabra'); print(c.most_common(2), c['z'], sum(c.values()))
+d = defaultdict(list); d['a'].append(1); d['b']; print(dict(d))
+q = deque([1, 2, 3], maxlen=3); q.append(4); q.appendleft(0); q.rotate(1); print(list(q), q[0])
+==>
+[('a', 5), ('b', 2)] 0 11
+{'a': [1], 'b': []}
+[3, 0, 2] 3
+### itertools
+import itertools as it
+print(list(it.product('ab', [1, 2])), list(it.permutations([1, 2, 3], 2))[:3], list(it.combinations('abc', 2)))
+print(list(it.accumulate([1, 2, 3, 4])), list(it.islice(it.count(5, 2), 3)), list(it.zip_longest([1], [2, 3], fillvalue=0)))
+print([(k, len(list(g))) for k, g in it.groupby('aaabbc')], list(it.chain.from_iterable([[1], [2, 3]])), list(it.takewhile(lambda x: x < 3, [1, 2, 3, 1])))
+==>
+[('a', 1), ('a', 2), ('b', 1), ('b', 2)] [(1, 2), (1, 3), (2, 1)] [('a', 'b'), ('a', 'c'), ('b', 'c')]
+[1, 3, 6, 10] [5, 7, 9] [(1, 2), (0, 3)]
+[('a', 3), ('b', 2), ('c', 1)] [1, 2, 3] [1, 2]
+### functools
+from functools import reduce, partial, lru_cache
+@lru_cache(maxsize=None)
+def fib(n): return n if n < 2 else fib(n - 1) + fib(n - 2)
+print(fib(80), reduce(lambda a, b: a * b, range(1, 6)), partial(pow, 2)(10))
+==>
+23416728348467685 120 1024
+### tris
+l = [('b', 2), ('a', 2), ('c', 1)]; print(sorted(l, key=lambda t: t[1]), sorted(l, key=lambda t: (-t[1], t[0])), sorted('hello', reverse=True))
+==>
+[('c', 1), ('b', 2), ('a', 2)] [('a', 2), ('b', 2), ('c', 1)] ['o', 'l', 'l', 'h', 'e']
+### tranches
+l = list(range(10)); print(l[::-1][:3], l[-3:], l[8:2:-2], l[::3]); l[::2] = [0] * 5; print(l); del l[1:9]; print(l)
+==>
+[9, 8, 7] [7, 8, 9] [8, 6, 4] [0, 3, 6, 9]
+[0, 1, 0, 3, 0, 5, 0, 7, 0, 9]
+[0, 9]
+### textes
+s = '  Bonjour le Monde '; print(s.strip().split(), s.strip().replace('o', '0', 1), s.title().strip(), '-'.join('abc'), 'a,b,,c'.split(','), 'abc'.find('z'), 'aXbX'.rsplit('X', 1), 'é'.upper(), 'abc'.center(7, '*'), 'x=1'.partition('='))
+print('abc' < 'abd', 'b' in 'abc', 'ab' * 3, 'abc'[::-1], 'a1b2'.isalnum(), '12'.isdigit(), ord('a'), chr(98), 'Straße'.lower(), 'a\tb'.expandtabs(4))
+==>
+['Bonjour', 'le', 'Monde'] B0njour le Monde Bonjour Le Monde a-b-c ['a', 'b', '', 'c'] -1 ['aXb', ''] É **abc** ('x', '=', '1')
+True True ababab cba True True 97 b straße a        b
+### formats
+print('{:>6}|{:<6}|{:^6}|{:06.2f}|{:+d}|{:,}|{:.3e}|{:x}|{:b}|{!r}'.format('a', 'b', 'c', 3.14159, 5, 1234567, 12345.678, 255, 5, 'q'), '{0}{1}{0}'.format(1, 2), '{a[0]}{b}'.format(a=[7], b=8), '%05.1f%%' % 3.14159)
+==>
+     a|b     |  c   |003.14|+5|1,234,567|1.235e+04|ff|101|'q' 121 78 003.1%
+### nombres
+print(7 // 2, -7 // 2, -7 % 3, 7.5 // 2, 2 ** -1, 2 ** 100, divmod(17, 5), pow(3, 200, 13), round(2.5), round(-1.255, 2), round(1234, -2), int('ff', 16), int(-3.7), float('1e3'), 0.1 + 0.2, 1e16, 1e-5, 1 / 3)
+print(1_000, 0b101, 0xff, 5 & 3, 5 | 3, 5 ^ 3, ~5, 1 << 10, bin(10), hex(255), True + True, 3 == 3.0, 10 ** 20 // 3)
+==>
+3 -4 2 3.0 0.5 1267650600228229401496703205376 (3, 2) 9 2 -1.25 1200 255 -3 1000.0 0.30000000000000004 1e+16 1e-05 0.3333333333333333
+1000 5 255 1 7 6 -6 1024 0b1010 0xff 2 True 33333333333333333333
+### complexes
+z = 3 + 4j; print(z, abs(z), z.conjugate(), z * 1j, z ** 2, (1 + 2j) / (3 - 1j), complex('1+2j'), z == 3 + 4j, -z)
+==>
+(3+4j) 5.0 (3-4j) (-4+3j) (-7+24j) (0.1+0.7000000000000001j) (1+2j) True (-3-4j)
+### dictionnaires
+d = {'a': 1, 'b': 2}; d |= {'c': 3}; e = {**d, 'a': 9}; print(d, e, d.get('z', 0), d.pop('a'), list(d.items()), {v: k for k, v in d.items()}, d.setdefault('q', []), 'b' in d, list(reversed(d)))
+==>
+{'b': 2, 'c': 3, 'q': []} {'a': 9, 'b': 2, 'c': 3} 0 1 [('b', 2), ('c', 3)] {2: 'b', 3: 'c'} [] True ['q', 'c', 'b']
+### affectations
+a, (b, *c), d = 1, (2, 3, 4), 5; print(a, b, c, d); *x, y = 'abc'; print(x, y); i = j = 3; i += 1; print(i, j); a, b = b, a; print(a, b)
+==>
+1 2 [3, 4] 5
+['a', 'b'] c
+4 3
+2 1
+### boucles et else
+for i in range(3):
+    if i == 5: break
+else: print('else for')
+n = 5
+while n:
+    n -= 1
+    if n == 2: break
+else: print('jamais')
+print(n, [y for x in [[1, 2], [3]] for y in x if y != 2], [(i, j) for i in range(2) for j in range(i)])
+==>
+else for
+2 [1, 3] [(1, 0)]
+### morse et conditions
+if (n := len('abcd')) > 3 and not n % 2: print(n)
+print(0 < n < 10 < 20, 1 if n else 2, None or 'x', 0 and 1, [] or {}, not [], n in (4, 5), n is None)
+==>
+4
+True 1 x 0 {} True True False
+### isinstance et type
+class A: pass
+class B(A): pass
+print(isinstance(B(), A), issubclass(B, A), type(1).__name__, type('a') is str, isinstance(True, int), isinstance(1.0, (int, float)), type(B()).__name__, B.__bases__[0].__name__)
+==>
+True True int True True True B A
+### str et repr
+class A:
+    def __str__(self): return 'texte'
+    def __repr__(self): return 'repr'
+a = A(); print(a, [a], f'{a} {a!r}', str(a) + '!', {'k': a}, (a,))
+==>
+texte [repr] texte repr texte! {'k': repr} (repr,)
+### récursion profonde
+def f(n): return 0 if n == 0 else 1 + f(n - 1)
+print(f(900))
+==>
+900
+### récursion sans fin
+def f(n): return f(n + 1)
+try: f(0)
+except RecursionError as e: print('trop profond')
+==>
+trop profond
+### heapq bisect
+import heapq, bisect
+h = [5, 1, 4]; heapq.heapify(h); heapq.heappush(h, 0); print(heapq.heappop(h), heapq.heappop(h), heapq.nsmallest(2, [3, 1, 2])); l = [1, 3, 5]; bisect.insort(l, 4); print(l, bisect.bisect_left(l, 3), bisect.bisect(l, 3))
+==>
+0 1 [1, 2]
+[1, 3, 4, 5] 1 2
+### itérateurs
+i = iter([1, 2, 3]); print(next(i), list(i), next(i, 'fin')); a = iter('ab'); print(list(zip(a, a))); print(list(map(lambda x, y: x + y, [1, 2], [3, 4])), list(filter(None, [0, 1, '', 2])), list(enumerate('ab', 1)))
+==>
+1 [2, 3] fin
+[('a', 'b')]
+[4, 6] [1, 2] [(1, 'a'), (2, 'b')]
+### math
+import math
+print(math.factorial(20), math.gcd(12, 18), math.comb(5, 2), math.isclose(0.1 + 0.2, 0.3), math.floor(-1.5), math.ceil(1.2), math.hypot(3, 4), math.degrees(math.pi), math.log(8, 2), math.inf, math.fsum([0.1] * 10), math.prod([1, 2, 3]), math.trunc(-2.7), math.copysign(1, -0.0), math.lcm(4, 6))
+==>
+2432902008176640000 6 10 True -2 2 5.0 180.0 3.0 inf 1.0 6 -2 -1.0 12
+### fractions
+from fractions import Fraction
+a = Fraction(1, 3) + Fraction(1, 6); print(a, a * 2, float(a), Fraction(3, 6), Fraction('0.25'), a.numerator, a > 0)
+==>
+1/2 1 0.5 1/2 1/4 1 True
+### copie
+import copy
+a = [[1], 2]; b = copy.copy(a); c = copy.deepcopy(a); a[0].append(9); print(b, c, a is b, a[0] is b[0])
+==>
+[[1, 9], 2] [[1], 2] False True
+### global
+n = 1
+def f():
+    global n; n += 1
+f(); f(); print(n)
+==>
+3
+### assert et raise
+def f(x):
+    assert x > 0, f'{x} négatif'
+    return x
+try: f(-1)
+except AssertionError as e: print(e)
+try: raise RuntimeError
+except RuntimeError as e: print(repr(e))
+==>
+-1 négatif
+RuntimeError()
+### attributs dynamiques
+class A: pass
+a = A(); setattr(a, 'x', 3); a.y = 4; print(vars(a), a.__dict__['x'], hasattr(a, 'z')); del a.x; print(a.__dict__); a.__dict__.update(k=5); print(a.k)
+==>
+{'x': 3, 'y': 4} 3 False
+{'y': 4}
+5
+### classes imbriquées
+class A:
+    class B:
+        v = 3
+        def f(self): return self.v
+    k = [i * 2 for i in range(3)]
+    def g(self): return self.B().f()
+print(A.B.v, A().g(), A.k)
+==>
+3 3 [0, 2, 4]
+### abstraite
+from abc import ABC, abstractmethod
+class F(ABC):
+    @abstractmethod
+    def aire(self): ...
+    def dit(self): return f'aire {self.aire()}'
+class R(F):
+    def aire(self): return 6
+print(R().dit())
+try: F()
+except TypeError: print('abstraite')
+==>
+aire 6
+abstraite
+### __new__ et singleton
+class S:
+    _i = None
+    def __new__(cls, *a):
+        if cls._i is None: cls._i = super().__new__(cls)
+        return cls._i
+    def __init__(self, v=0): self.v = v
+a = S(1); b = S(2); print(a is b, a.v)
+==>
+True 2
+### __init_subclass__
+class A:
+    l = []
+    def __init_subclass__(cls, **k): super().__init_subclass__(**k); A.l.append(cls.__name__)
+class B(A): pass
+class C(A): pass
+print(A.l)
+==>
+['B', 'C']
+### type à trois arguments
+K = type('K', (), {'x': 5, 'f': lambda self: self.x + 1}); print(K().f(), K.__name__)
+==>
+6 K
+### zip dict trié
+n = ['b', 'a']; v = [1, 2]; d = dict(zip(n, v)); print(d, dict(sorted(d.items())), max(d, key=d.get), sorted(d, key=d.get, reverse=True), sum(x * y for x, y in zip(v, v)))
+==>
+{'b': 1, 'a': 2} {'a': 2, 'b': 1} a ['a', 'b'] 5
+### chaîne de comparaisons et tri de tuples
+print((1, 2) < (1, 3), [1, 2] == [1, 2], (1, 'a') > (0, 'z'), min([3, 1, 2]), max('b', 'a'), min([], default=0), sorted([(2, 'a'), (1, 'b')]))
+==>
+True True True 1 b 0 [(1, 'b'), (2, 'a')]
+### description d'une classe et d'une fonction
+class A:
+    "Une boîte."
+    def f(self):
+        "Son aire."
+        return 1
+class B(A): pass
+def g(): return 2
+print(A.__doc__, A().__doc__, A.f.__doc__, A().f.__doc__, B.__doc__, B().__doc__, g.__doc__)
+==>
+Une boîte. Une boîte. Son aire. Son aire. None None None
+### valeur rendue par un générateur
+def g():
+    yield 1
+    return 7
+it = g(); print(next(it))
+try: next(it)
+except StopIteration as e: print(e.value)
+try: next(it)
+except StopIteration as e: print(e.value)
+try: next(iter([]))
+except StopIteration as e: print(e.value, e.args)
+==>
+1
+7
+None
+None ()
+### annotations et alias de types
+from typing import Callable, Iterator, Optional, TypeVar, TYPE_CHECKING, Any, cast
+from collections.abc import Sequence
+import typing as t
+import numpy.typing as npt
+F = Callable[[float], float]; T = TypeVar('T'); N = int | float
+Vecteur = npt.NDArray[np.float64]
+if TYPE_CHECKING: import inconnue
+def f(g: F, l: Optional[Sequence[T]] = None) -> Iterator[t.Any]: return g(2)
+print(f(lambda x: x + 1), isinstance(2.5, N), isinstance('a', N), isinstance(f, Callable), isinstance([1], Sequence), cast(int, 4))
+==>
+3 True False True True 4
+### bibliothèque absente
+try:
+    import torch
+    from torch import nn
+except ImportError: print('sans torch')
+==>
+sans torch
+### textwrap
+import textwrap as tw
+print(tw.fill("Un mot vis-à-vis d'un autre, anticonstitutionnellement placé.", 16)); print(tw.wrap("un deux trois", 8), tw.shorten("un deux trois quatre", 12)); print(repr(tw.dedent("  a\n    b\n  c")), tw.indent("a\nb", "> "))
+==>
+Un mot vis-à-vis
+d'un autre, anti
+constitutionnell
+ement placé.
+['un deux', 'trois'] un [...]
+'a\n  b\nc' > a
+> b
+### datetime
+from datetime import date, timedelta
+d = timedelta(hours=3, minutes=25, seconds=40); print(d, repr(d), d.total_seconds(), d * 9, timedelta(days=-1, seconds=5)); j = date(2024, 2, 28) + timedelta(days=2); print(j, j.weekday(), j - date(2023, 12, 31), j.strftime("%d/%m/%Y"))
+==>
+3:25:40 datetime.timedelta(seconds=12340) 12340.0 1 day, 6:51:00 -1 day, 0:00:05
+2024-03-01 4 61 days, 0:00:00 01/03/2024
+### plusieurs bibliotheques sur une ligne
+import functools, operator as op, math, textwrap
+print(functools.reduce(op.mul, [1, 2, 3, 4]), math.gcd(12, 18), textwrap.wrap("a b", 1))
+==>
+24 6 ['a', 'b']
+### saved_state n'existe qu'apres save_state
+c = Circle(); print(hasattr(c, "saved_state")); c.save_state(); print(hasattr(c, "saved_state"))
+==>
+False
+True
+### family=False ne touche pas ce que l'objet contient
+o = Circle(color=RED, fill_opacity=1).add(Square(color=BLUE, fill_opacity=1)); v = o[0].get_fill_color(); o.set_fill(GREEN, family=False).set_opacity(0.5, family=False); print(o[0].get_fill_color() == v, o.get_fill_color() == v, o[0].get_fill_opacity(), o.get_fill_opacity(), len(o)); o.set_fill(GREEN); print(o[0].get_fill_color() == v)
+==>
+True False 1.0 0.5 1
+False

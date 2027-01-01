@@ -1,0 +1,2026 @@
+{
+ "titre": "Les nombres complexes",
+ "sous": "Pourquoi inventer un nombre dont le carré vaut −1 ?",
+ "commun": "commun.py",
+ "definition": "4K",
+ "lexiqueMathematique": true,
+ "affiche": [
+  0,
+  39.2
+ ],
+ "retenir": [
+  "Le nombre complexe $z=x+iy$ est un \\textbf{point} du plan, $M(x\\,;y)$.",
+  "\\textbf{Ajouter} déplace. L’affixe de $\\overrightarrow{AB}$ est $z_B-z_A$, et $AB=|z_B-z_A|$.",
+  "\\textbf{Multiplier} fait tourner : les modules se multiplient, les arguments s’ajoutent.",
+  "$z=re^{i\\theta}$ réunit une longueur $r$ et une direction $\\theta$.",
+  "Si $\\Delta<0$, l’équation du second degré a deux solutions \\textbf{conjuguées}.",
+  "Pour un angle, un alignement ou un triangle, on étudie $\\dfrac{z_C-z_A}{z_B-z_A}$."
+ ],
+ "mots": [
+  [
+   "affixes?",
+   "affixe"
+  ],
+  [
+   "forme algébrique",
+   "algebrique"
+  ],
+  [
+   "forme trigonométrique",
+   "trigonometrique"
+  ],
+  [
+   "forme exponentielle",
+   "exponentielle"
+  ],
+  [
+   "conjugués?",
+   "conjugue"
+  ],
+  [
+   "conjuguées",
+   "مترافقان"
+  ],
+  [
+   "partie réelle",
+   "الجزء الحقيقي"
+  ],
+  [
+   "partie imaginaire",
+   "الجزء التخيلي"
+  ],
+  [
+   "imaginaire pur",
+   "تخيلي صرف"
+  ],
+  [
+   "module",
+   "module"
+  ],
+  [
+   "arguments?",
+   "argument"
+  ],
+  [
+   "triangle équilatéral",
+   "مثلث متساوي الأضلاع"
+  ],
+  [
+   "demi-tour",
+   "نصف دورة"
+  ],
+  [
+   "quarts? de tour",
+   "ربع دورة"
+  ],
+  [
+   "sens direct",
+   "المنحى الموجب"
+  ],
+  [
+   "rectangle",
+   "مستطيل"
+  ],
+  [
+   "triangle rectangle",
+   "مثلث قائم الزاوية"
+  ],
+  [
+   "parallélogramme",
+   "parallelogramme"
+  ],
+  [
+   "vecteur",
+   "متجهة"
+  ],
+  [
+   "opposé",
+   "مقابل"
+  ],
+  [
+   "distance",
+   "مسافة"
+  ],
+  [
+   "cercle",
+   "cercle"
+  ],
+  [
+   "médiatrice",
+   "واسط"
+  ],
+  [
+   "milieu",
+   "منتصف"
+  ],
+  [
+   "axe réel",
+   "المحور الحقيقي"
+  ],
+  [
+   "parabole",
+   "شلجم"
+  ],
+  [
+   "perpendiculaires",
+   "متعامدان"
+  ],
+  [
+   "alignés",
+   "alignes"
+  ],
+  [
+   "cocycliques",
+   "cocycliques"
+  ],
+  [
+   "translation",
+   "translation"
+  ],
+  [
+   "homothétie",
+   "homothetie"
+  ],
+  [
+   "rotation",
+   "rotation"
+  ],
+  [
+   "primitive",
+   "primitive"
+  ],
+  [
+   "linéarise",
+   "lineariser"
+  ],
+  [
+   "Linéariser",
+   "lineariser"
+  ]
+ ],
+ "chapitres": [
+  {
+   "id": "histoire",
+   "titre": "Une équation sans solution réelle",
+   "detail": "De Cardan et Bombelli à $x^2+1=0$",
+   "scene": "0-histoire.py",
+   "retenir": [
+    "Pour tout réel $x$, son carré est positif ou nul.",
+    "Dans les complexes, $x^2+1=(x-i)(x+i)$."
+   ],
+   "reflexions": [
+    {
+     "apres": 3,
+     "type": "ecrire",
+     "texte": "Isolez le carré dans $x^2+1=0$.",
+     "avant": "$x^2=$",
+     "attend": "-1",
+     "sinon": "Soustrayez un aux deux membres.",
+     "bravo": "Il faudrait un carré égal à $-1$. Est-ce possible dans les réels ?"
+    },
+    {
+     "apres": 4,
+     "type": "choix",
+     "texte": "Quelle est la plus petite valeur de $x^2+1$ sur la droite réelle ?",
+     "options": [
+      {
+       "x": "$-1$",
+       "avis": "Un carré réel ne peut pas être négatif."
+      },
+      {
+       "x": "$0$",
+       "avis": "Même pour $x=0$, il reste le terme constant."
+      },
+      {
+       "x": "$1$",
+       "ok": true
+      }
+     ],
+     "bravo": "Le carré est minimal en zéro. Il reste donc un."
+    },
+    {
+     "apres": 7,
+     "type": "ecrire",
+     "texte": "Avant de conclure, vérifiez le signe du carré de l’opposé.",
+     "avant": "$(-i)^2=$",
+     "attend": "-1",
+     "sinon": "Les deux signes moins se compensent. Que vaut alors $i^2$ ?",
+     "bravo": "Le carré de l’opposé vaut lui aussi $-1$."
+    }
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "Dans les réels, combien de solutions possède $x^2+4=0$ ?",
+     "options": [
+      {
+       "x": "Aucune",
+       "ok": true
+      },
+      {
+       "x": "Une",
+       "avis": "Que vaudrait le carré de cette solution ?"
+      },
+      {
+       "x": "Deux",
+       "avis": "Les carrés réels ne sont jamais négatifs."
+      }
+     ],
+     "revoir": 5,
+     "illustration": false,
+     "bravo": "Pour tout réel $x$, on a $x^2+4\\geq4$."
+    },
+    {
+     "type": "toucher",
+     "texte": "Dans les complexes, choisissez les deux solutions de $x^2+4=0$.",
+     "options": [
+      {
+       "x": "$2$",
+       "avis": "Son carré vaut quatre."
+      },
+      {
+       "x": "$-2i$",
+       "ok": true
+      },
+      {
+       "x": "$-2$",
+       "avis": "Le carré de $-2$ est positif."
+      },
+      {
+       "x": "$2i$",
+       "ok": true
+      }
+     ],
+     "revoir": 8,
+     "illustration": false,
+     "bravo": "Les deux carrés valent $4i^2=-4$."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/histoire.m4a",
+    "reperes": [
+     [
+      0,
+      7.44
+     ],
+     [
+      7.64,
+      8.32
+     ],
+     [
+      16.16,
+      6.99
+     ],
+     [
+      23.35,
+      7.03
+     ],
+     [
+      30.58,
+      9.19
+     ],
+     [
+      39.97,
+      7.46
+     ],
+     [
+      47.63,
+      7.04
+     ],
+     [
+      54.87,
+      7.82
+     ],
+     [
+      62.89,
+      6.91
+     ],
+     [
+      70,
+      7.38
+     ],
+     [
+      77.58,
+      3.54
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ensemble",
+   "titre": "L’ensemble $\\mathbb C$",
+   "detail": "Le quart de tour et le nombre $i$",
+   "scene": "1-ensemble.py",
+   "retenir": [
+    "Le nombre $i$ n’est pas réel : $i^2=-1$.",
+    "L’équation $z^2=-1$ a deux solutions : $i$ et $-i$."
+   ],
+   "questions": [
+    {
+     "type": "toucher",
+     "texte": "Touchez les deux calculs qui donnent $-1$.",
+     "revoir": 5,
+     "options": [
+      {
+       "x": "$i^2$",
+       "ok": true
+      },
+      {
+       "x": "$-i^2$",
+       "avis": "Calculez d’abord $i^2$, puis prenez l’opposé."
+      },
+      {
+       "x": "$(-i)^2$",
+       "ok": true
+      },
+      {
+       "x": "$(-1)^2$",
+       "avis": "Deux demi-tours ramènent au point de départ."
+      }
+     ],
+     "bravo": "Oui : deux quarts de tour, dans un sens ou dans l’autre."
+    },
+    {
+     "type": "choix",
+     "texte": "Quelles sont les solutions de l’équation $z^2=-9$ ?",
+     "illustration": false,
+     "revoir": 6,
+     "options": [
+      {
+       "x": "$3$ et $-3$",
+       "avis": "Le carré de $3$ et celui de $-3$ sont positifs."
+      },
+      {
+       "x": "Aucune",
+       "avis": "C’est vrai dans $\\mathbb R$. Cherchez maintenant avec $i$."
+      },
+      {
+       "x": "$3i$ et $-3i$",
+       "ok": true
+      }
+     ],
+     "bravo": "Exact : $(3i)^2=9i^2=-9$, et $(-3i)^2=-9$ aussi."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-1.m4a",
+    "reperes": [
+     [
+      0,
+      6.82
+     ],
+     [
+      7.02,
+      6.9
+     ],
+     [
+      14.12,
+      6.02
+     ],
+     [
+      20.34,
+      4.95
+     ],
+     [
+      25.49,
+      7.32
+     ],
+     [
+      33.01,
+      5.07
+     ],
+     [
+      38.28,
+      10
+     ],
+     [
+      48.48,
+      3.73
+     ],
+     [
+      52.41,
+      3.93
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 0,
+     "type": "choix",
+     "texte": "Pour trouver un troisième sommet, quelle distance doit rester égale à $AB$ ?",
+     "options": [
+      {
+       "x": "Seulement $AC$",
+       "avis": "Le point doit aussi être à la bonne distance de B."
+      },
+      {
+       "x": "$AC$ et $BC$",
+       "ok": true
+      },
+      {
+       "x": "Seulement $BC$",
+       "avis": "Le côté qui part de A doit avoir la même longueur."
+      }
+     ],
+     "bravo": "Les deux cercles de rayon $AB$ donnent les deux positions possibles."
+    },
+    {
+     "apres": 3,
+     "type": "ecrire",
+     "texte": "Deux rotations identiques doivent former un demi-tour. Combien de degrés pour chacune, dans le sens direct ?",
+     "avant": "Angle en degrés = ",
+     "attend": "90",
+     "sinon": "Partagez les 180 degrés en deux parts égales.",
+     "bravo": "Deux quarts de tour forment un demi-tour."
+    }
+   ]
+  },
+  {
+   "id": "affixe",
+   "titre": "Forme algébrique et affixe",
+   "detail": "Partie réelle et partie imaginaire",
+   "scene": "2-affixe.py",
+   "retenir": [
+    "$z=x+iy$, avec $x$ et $y$ \\textbf{réels}, est l’affixe du point $M(x\\,;y)$.",
+    "Une égalité de complexes donne \\textbf{deux} égalités de réels."
+   ],
+   "questions": [
+    {
+     "type": "image",
+     "texte": "Placez le point $M$ d’affixe $-2+i$.",
+     "point": "M",
+     "repere": [
+      -0.5,
+      -0.5,
+      1,
+      1
+     ],
+     "cibles": [
+      [
+       -2,
+       1
+      ]
+     ],
+     "revoir": 1,
+     "erreurs": [
+      {
+       "en": [
+        1,
+        -2
+       ],
+       "avis": "Les deux parties sont échangées. La partie réelle se lit sur l’axe horizontal."
+      },
+      {
+       "en": [
+        2,
+        1
+       ],
+       "avis": "La partie réelle est négative : de quel côté de $O$ est-elle ?"
+      },
+      {
+       "en": [
+        2,
+        -1
+       ],
+       "avis": "Regardez le signe de chaque partie."
+      },
+      {
+       "en": [
+        -2,
+        -1
+       ],
+       "avis": "La partie réelle est bonne. La partie imaginaire est positive."
+      }
+     ],
+     "sinon": "Lisez d’abord la partie réelle, sur l’axe horizontal.",
+     "bravo": "Exact : deux pas à gauche, un pas vers le haut."
+    },
+    {
+     "type": "completer",
+     "texte": "Trouvez les réels $x$ et $y$ tels que : $(2x-1)+i(y+3)=5+i$.",
+     "illustration": false,
+     "revoir": 6,
+     "lignes": [
+      "$2x-1$ & $=$[[0]]",
+      "$y+3$ & $=$[[1]]",
+      "$x$ & $=$[[2]]",
+      "$y$ & $=$[[3]]"
+     ],
+     "tuiles": [
+      "$1$",
+      "$3$",
+      "$i$",
+      "$5$",
+      "$-2$",
+      "$4$"
+     ],
+     "juste": [
+      "$5$",
+      "$1$",
+      "$3$",
+      "$-2$"
+     ],
+     "avis": [
+      "Égalez les deux parties réelles.",
+      "La partie imaginaire de $5+i$ est un réel : elle s’écrit sans $i$.",
+      "Ajoutez $1$, puis divisez par $2$.",
+      "Retranchez $3$ des deux côtés."
+     ],
+     "bravo": "Exact : une égalité de complexes donne deux équations réelles."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-2.m4a",
+    "reperes": [
+     [
+      0,
+      8.69
+     ],
+     [
+      8.89,
+      8.21
+     ],
+     [
+      17.3,
+      5.54
+     ],
+     [
+      23.04,
+      8.23
+     ],
+     [
+      31.47,
+      10.91
+     ],
+     [
+      42.58,
+      9.55
+     ],
+     [
+      52.33,
+      7.77
+     ],
+     [
+      60.3,
+      4.17
+     ],
+     [
+      64.67,
+      7.77
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 1,
+     "type": "ecrire",
+     "texte": "Dans $3+2i$, quel réel multiplie $i$ ?",
+     "avant": "$\\operatorname{Im}(3+2i)=$",
+     "attend": "2",
+     "sinon": "Saisissez le coefficient réel de $i$.",
+     "bravo": "La partie imaginaire est le nombre $2$."
+    }
+   ]
+  },
+  {
+   "id": "somme",
+   "titre": "Somme et vecteurs",
+   "detail": "De l’addition au parallélogramme",
+   "scene": "3-somme.py",
+   "retenir": [
+    "Ajouter, c’est mettre les flèches \\textbf{bout à bout}.",
+    "$z_{\\overrightarrow{AB}}=z_B-z_A$ : l’arrivée moins le départ."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "On donne $A(2-i)$ et $B(-1+3i)$. Quelle est l’affixe de $\\overrightarrow{AB}$ ?",
+     "illustration": false,
+     "revoir": 4,
+     "options": [
+      {
+       "x": "$1+2i$",
+       "avis": "C’est la somme. Un vecteur, c’est l’arrivée moins le départ."
+      },
+      {
+       "x": "$-3+4i$",
+       "ok": true
+      },
+      {
+       "x": "$3-4i$",
+       "avis": "C’est l’affixe de $\\overrightarrow{BA}$ : le départ et l’arrivée sont échangés."
+      }
+     ],
+     "bravo": "Oui : $(-1+3i)-(2-i)=-3+4i$."
+    },
+    {
+     "type": "completer",
+     "texte": "Le point $I$ est le milieu de $[AB]$. Trouvez son affixe.",
+     "illustration": false,
+     "revoir": 4,
+     "lignes": [
+      "$z_I-z_A$ & $=$[[0]]$(z_B-z_A)$",
+      "$z_I$ & $=$[[1]]"
+     ],
+     "tuiles": [
+      "$2$",
+      "$\\dfrac{z_B-z_A}{2}$",
+      "$\\dfrac12$",
+      "$\\dfrac{z_A+z_B}{2}$"
+     ],
+     "juste": [
+      "$\\dfrac12$",
+      "$\\dfrac{z_A+z_B}{2}$"
+     ],
+     "avis": [
+      "Comparez $\\overrightarrow{AI}$ et $\\overrightarrow{AB}$.",
+      "Ajoutez $z_A$ des deux côtés."
+     ],
+     "bravo": "Exact : l’affixe du milieu est la moyenne des deux affixes."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-3.m4a",
+    "reperes": [
+     [
+      0,
+      9.56
+     ],
+     [
+      9.76,
+      5.54
+     ],
+     [
+      15.5,
+      7.78
+     ],
+     [
+      23.48,
+      8.3
+     ],
+     [
+      31.98,
+      7.32
+     ],
+     [
+      39.5,
+      13.06
+     ],
+     [
+      52.76,
+      3.3
+     ],
+     [
+      56.26,
+      3.29
+     ],
+     [
+      59.75,
+      7.31
+     ],
+     [
+      67.26,
+      4.64
+     ],
+     [
+      72.1,
+      2.84
+     ],
+     [
+      75.14,
+      9.89
+     ],
+     [
+      85.23,
+      5.98
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 3,
+     "type": "choix",
+     "texte": "Quel nombre ajouter à $z_A$ pour obtenir $z_B$ ?",
+     "options": [
+      {
+       "x": "$z_A-z_B$",
+       "avis": "Vous iriez de B vers A."
+      },
+      {
+       "x": "$z_B-z_A$",
+       "ok": true
+      },
+      {
+       "x": "$z_A+z_B$",
+       "avis": "Isolez le terme manquant en retirant la valeur de départ."
+      }
+     ],
+     "bravo": "On retire le départ à l’arrivée."
+    },
+    {
+     "apres": 5,
+     "type": "choix",
+     "texte": "Pour construire le quatrième sommet de $ABCD$, quel vecteur transporter depuis $A$ ?",
+     "options": [
+      {
+       "x": "$\\overrightarrow{BC}$",
+       "ok": true
+      },
+      {
+       "x": "$\\overrightarrow{CB}$",
+       "avis": "Le sens est inversé."
+      },
+      {
+       "x": "$\\overrightarrow{AC}$",
+       "avis": "Vous avez choisi une diagonale."
+      }
+     ],
+     "bravo": "On peut aussi écrire que le vecteur de D vers C est celui de A vers B."
+    },
+    {
+     "apres": 9,
+     "type": "ecrire",
+     "texte": "Complétez l’affixe du quatrième sommet.",
+     "avant": "$z_D=(5+4i)-(3+i)=$",
+     "attend": "2+3i",
+     "sinon": "Soustrayez les parties réelles, puis les coefficients de $i$.",
+     "bravo": "Les deux différences valent $2$ et $3$."
+    }
+   ]
+  },
+  {
+   "id": "produit",
+   "titre": "Produit et puissances de $i$",
+   "detail": "Développement et cycle des puissances",
+   "scene": "4-produit.py",
+   "retenir": [
+    "On développe, puis on remplace $i^2$ par $-1$.",
+    "Multiplier par $i$ fait faire un \\textbf{quart de tour}."
+   ],
+   "questions": [
+    {
+     "type": "completer",
+     "texte": "Calculez $(1+2i)^2$.",
+     "illustration": false,
+     "revoir": 3,
+     "lignes": [
+      "$(1+2i)^2$ & $=1+$[[0]]$+$[[1]]",
+      " & $=$[[2]]"
+     ],
+     "tuiles": [
+      "$4i^2$",
+      "$5+4i$",
+      "$4i$",
+      "$2i^2$",
+      "$-3+4i$",
+      "$2i$"
+     ],
+     "juste": [
+      "$4i$",
+      "$4i^2$",
+      "$-3+4i$"
+     ],
+     "avis": [
+      "Le double produit est $2\\times1\\times2i$.",
+      "On élève au carré $2$ et $i$.",
+      "Remplacez $i^2$ par $-1$."
+     ],
+     "bravo": "Exact : $1+4i-4=-3+4i$."
+    },
+    {
+     "type": "choix",
+     "texte": "On donne : $2027=4\\times506+3$. Que vaut $i^{2027}$ ?",
+     "revoir": 8,
+     "options": [
+      {
+       "x": "$i$",
+       "avis": "Le reste est $3$ : il faut trois quarts de tour."
+      },
+      {
+       "x": "$-1$",
+       "avis": "C’est $i^2$ : deux quarts de tour seulement."
+      },
+      {
+       "x": "$-i$",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : $i^{2027}=i^3=-i$."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-4.m4a",
+    "reperes": [
+     [
+      0,
+      5.53
+     ],
+     [
+      5.73,
+      4.65
+     ],
+     [
+      10.58,
+      2.44
+     ],
+     [
+      13.22,
+      5.08
+     ],
+     [
+      18.5,
+      4.64
+     ],
+     [
+      23.34,
+      12.69
+     ],
+     [
+      36.23,
+      7.79
+     ],
+     [
+      44.22,
+      7.77
+     ],
+     [
+      52.19,
+      10.01
+     ],
+     [
+      62.4,
+      4.2
+     ],
+     [
+      66.8,
+      10.15
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 2,
+     "type": "ecrire",
+     "texte": "Dans $(2+i)(1+3i)$, simplifiez le dernier terme.",
+     "avant": "$3i^2=$",
+     "attend": "-3",
+     "sinon": "Remplacez $i^2$ par $-1$.",
+     "bravo": "Le terme change de signe et devient réel."
+    },
+    {
+     "apres": 3,
+     "type": "ecrire",
+     "texte": "Regroupez $2+6i+i-3$.",
+     "avant": "Produit = ",
+     "attend": "-1+7i",
+     "sinon": "Additionnez $6i$ et $i$, puis $2$ et $-3$.",
+     "bravo": "La partie réelle vaut $-1$ et la partie imaginaire vaut $7$."
+    }
+   ]
+  },
+  {
+   "id": "conjugue",
+   "titre": "Conjugué et quotient",
+   "detail": "Symétrie et division par un complexe",
+   "scene": "5-conjugue.py",
+   "retenir": [
+    "$\\bar z=x-iy$ : le reflet dans l’axe réel.",
+    "Pour diviser, on multiplie haut et bas par le \\textbf{conjugué du dénominateur}."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "Quel est le conjugué de $-3+2i$ ?",
+     "illustration": false,
+     "revoir": 1,
+     "options": [
+      {
+       "x": "$3-2i$",
+       "avis": "C’est l’opposé : les deux signes ont changé."
+      },
+      {
+       "x": "$3+2i$",
+       "avis": "Le reflet garde la partie réelle."
+      },
+      {
+       "x": "$-3-2i$",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : seule la partie imaginaire change de signe."
+    },
+    {
+     "type": "completer",
+     "texte": "Écrivez $\\dfrac{1}{2+i}$ sous forme algébrique.",
+     "illustration": false,
+     "revoir": 6,
+     "lignes": [
+      "conjugué de $2+i$ & $=$[[0]]",
+      "nouveau dénominateur & $=$[[1]]",
+      "$\\dfrac{1}{2+i}$ & $=$[[2]]"
+     ],
+     "tuiles": [
+      "$5$",
+      "$-2-i$",
+      "$\\dfrac25+\\dfrac15i$",
+      "$2-i$",
+      "$3$",
+      "$\\dfrac25-\\dfrac15i$"
+     ],
+     "juste": [
+      "$2-i$",
+      "$5$",
+      "$\\dfrac25-\\dfrac15i$"
+     ],
+     "avis": [
+      "Changez seulement le signe de la partie imaginaire.",
+      "Calculez $2^2+1^2$.",
+      "Divisez par $5$ les deux parties du conjugué."
+     ],
+     "bravo": "Exact : le dénominateur est devenu un réel."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-5.m4a",
+    "reperes": [
+     [
+      0,
+      7.75
+     ],
+     [
+      7.95,
+      9.2
+     ],
+     [
+      17.35,
+      6.9
+     ],
+     [
+      24.45,
+      10
+     ],
+     [
+      34.65,
+      6.88
+     ],
+     [
+      41.73,
+      5.53
+     ],
+     [
+      47.46,
+      2.84
+     ],
+     [
+      50.5,
+      6.43
+     ],
+     [
+      57.13,
+      2.85
+     ],
+     [
+      60.18,
+      4.76
+     ],
+     [
+      65.14,
+      4.18
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 4,
+     "type": "choix",
+     "texte": "Par quel nombre multiplier le numérateur et le dénominateur pour rendre $1-i$ réel au dénominateur ?",
+     "options": [
+      {
+       "x": "$1-i$",
+       "avis": "Le carré de ce nombre reste imaginaire."
+      },
+      {
+       "x": "$1+i$",
+       "ok": true
+      },
+      {
+       "x": "$i$",
+       "avis": "Le produit vaudrait $1+i$."
+      }
+     ],
+     "bravo": "Un nombre non nul multiplié par son conjugué donne un réel strictement positif."
+    },
+    {
+     "apres": 7,
+     "type": "ecrire",
+     "texte": "Divisez les deux termes de $2+4i$ par deux.",
+     "avant": "$Z=$",
+     "attend": "1+2i",
+     "sinon": "Le dénominateur divise aussi la partie imaginaire.",
+     "bravo": "Le quotient s’écrit $1+2i$."
+    }
+   ]
+  },
+  {
+   "id": "module",
+   "titre": "Module et distance",
+   "detail": "Cercles et médiatrices",
+   "scene": "6-module.py",
+   "retenir": [
+    "$|z|=\\sqrt{x^2+y^2}$ est la distance $OM$.",
+    "$AB=|z_B-z_A|$."
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Calculez le module de $5-12i$.",
+     "illustration": false,
+     "avant": "$|5-12i|=$",
+     "attend": "13",
+     "revoir": 2,
+     "erreurs": [
+      {
+       "vaut": "17",
+       "avis": "On n’ajoute pas $5$ et $12$ : on ajoute leurs carrés."
+      },
+      {
+       "vaut": "-7",
+       "avis": "Un module est une distance : il n’est jamais négatif."
+      },
+      {
+       "vaut": "7",
+       "avis": "On ajoute les carrés de $5$ et de $12$."
+      },
+      {
+       "vaut": "169",
+       "avis": "C’est le carré du module. Il reste à prendre la racine."
+      }
+     ],
+     "sinon": "Utilisez le théorème de Pythagore, avec les côtés $5$ et $12$.",
+     "bravo": "Exact : $\\sqrt{25+144}=\\sqrt{169}=13$."
+    },
+    {
+     "type": "choix",
+     "texte": "On donne $A(1)$ et $B(i)$. Où sont les points $M(z)$ tels que $|z-1|=|z-i|$ ?",
+     "illustration": false,
+     "revoir": 4,
+     "options": [
+      {
+       "x": "Au milieu de $[AB]$ seulement",
+       "avis": "Le milieu convient, mais $O$ convient aussi. Cherchez tous les points."
+      },
+      {
+       "x": "Sur la médiatrice de $[AB]$",
+       "ok": true
+      },
+      {
+       "x": "Sur le cercle de diamètre $[AB]$",
+       "avis": "Écrivez l’égalité avec les distances $AM$ et $BM$."
+      }
+     ],
+     "bravo": "Exact : $AM=BM$, donc $M$ est à égale distance de $A$ et de $B$."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-6.m4a",
+    "reperes": [
+     [
+      0,
+      8.119
+     ],
+     [
+      8.32,
+      8.25
+     ],
+     [
+      16.77,
+      10.43
+     ],
+     [
+      27.4,
+      8.21
+     ],
+     [
+      35.81,
+      5.09
+     ],
+     [
+      41.1,
+      7.77
+     ],
+     [
+      49.07,
+      3.73
+     ],
+     [
+      53,
+      2.4
+     ],
+     [
+      55.6,
+      5.53
+     ],
+     [
+      61.33,
+      3.74
+     ],
+     [
+      65.269,
+      13.85
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 0,
+     "type": "ecrire",
+     "texte": "Calculez la longueur de la flèche qui va de $O$ à $M(4+3i)$.",
+     "avant": "$OM=$",
+     "attend": "5",
+     "sinon": "Le carré de la distance vaut $4^2+3^2$.",
+     "bravo": "La longueur vaut $5$."
+    },
+    {
+     "apres": 6,
+     "type": "choix",
+     "texte": "Quelle figure décrit la condition $|z-(2+i)|=2$ ?",
+     "options": [
+      {
+       "x": "Une droite",
+       "avis": "La distance à un point reste constante."
+      },
+      {
+       "x": "Un cercle",
+       "ok": true
+      },
+      {
+       "x": "Un disque",
+       "avis": "L’égalité impose la frontière seule."
+      }
+     ],
+     "bravo": "Tous les points sont à deux unités du même centre."
+    }
+   ]
+  },
+  {
+   "id": "argument",
+   "titre": "Argument et forme trigonométrique",
+   "detail": "Du module au choix de l’angle",
+   "scene": "7-argument.py",
+   "retenir": [
+    "Un argument mesure l’angle $(\\vec e_1\\,;\\overrightarrow{OM})$, à $2\\pi$ près.",
+    "$z=r(\\cos\\theta+i\\sin\\theta)$, avec $r=|z|$."
+   ],
+   "questions": [
+    {
+     "type": "image",
+     "texte": "Placez $M(z)$ pour que $|z|=2$ et $\\arg(z)\\equiv-\\dfrac{\\pi}{2}\\ [2\\pi]$.",
+     "point": "M",
+     "repere": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "cibles": [
+      [
+       0,
+       -2
+      ]
+     ],
+     "revoir": 1,
+     "erreurs": [
+      {
+       "en": [
+        0,
+        2
+       ],
+       "avis": "Ici, l’argument est $\\dfrac{\\pi}{2}$ : vous avez tourné dans l’autre sens."
+      },
+      {
+       "en": [
+        -2,
+        0
+       ],
+       "avis": "Ici, l’argument est $\\pi$ : c’est un demi-tour."
+      },
+      {
+       "en": [
+        2,
+        0
+       ],
+       "avis": "Ici, l’argument est $0$ : il faut tourner."
+      },
+      {
+       "en": [
+        0,
+        -1
+       ],
+       "avis": "La direction est bonne. Vérifiez la distance à $O$."
+      },
+      {
+       "en": [
+        0,
+        -3
+       ],
+       "avis": "La direction est bonne. Vérifiez la distance à $O$."
+      },
+      {
+       "en": [
+        0,
+        0
+       ],
+       "avis": "Le nombre $0$ n’a pas d’argument."
+      }
+     ],
+     "sinon": "Partez de l’axe réel positif. Le signe moins indique le sens.",
+     "bravo": "Exact : c’est le nombre $-2i$."
+    },
+    {
+     "type": "choix",
+     "texte": "On sait que $\\cos\\theta=\\dfrac{\\sqrt3}{2}$ et $\\sin\\theta=-\\dfrac12$. Quel angle convient ?",
+     "illustration": false,
+     "revoir": 7,
+     "options": [
+      {
+       "x": "$\\dfrac{\\pi}{6}$",
+       "avis": "Son sinus est positif : le point serait en haut."
+      },
+      {
+       "x": "$\\dfrac{5\\pi}{6}$",
+       "avis": "Son cosinus est négatif : le point serait à gauche."
+      },
+      {
+       "x": "$-\\dfrac{\\pi}{6}$",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : à droite et en bas."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-7.m4a",
+    "reperes": [
+     [
+      0,
+      6.43
+     ],
+     [
+      6.63,
+      10.44
+     ],
+     [
+      17.27,
+      9.55
+     ],
+     [
+      27.02,
+      11.8
+     ],
+     [
+      39.02,
+      8.61
+     ],
+     [
+      47.83,
+      2.4
+     ],
+     [
+      50.43,
+      3.29
+     ],
+     [
+      53.92,
+      3.74
+     ],
+     [
+      57.86,
+      7.32
+     ],
+     [
+      65.379,
+      7.82
+     ],
+     [
+      73.4,
+      8.63
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 4,
+     "type": "ecrire",
+     "texte": "Calculez le module de $-1+i\\sqrt3$.",
+     "avant": "$r=$",
+     "attend": "2",
+     "sinon": "Calculez la racine de la somme des carrés.",
+     "bravo": "Les carrés valent $1$ et $3$."
+    },
+    {
+     "apres": 6,
+     "type": "choix",
+     "texte": "Le cosinus est négatif, le sinus positif. Où se trouve le point ?",
+     "options": [
+      {
+       "x": "En bas à gauche",
+       "avis": "Le sinus mesure la hauteur signée."
+      },
+      {
+       "x": "En haut à droite",
+       "avis": "Le cosinus est négatif."
+      },
+      {
+       "x": "En haut à gauche",
+       "ok": true
+      }
+     ],
+     "bravo": "L’angle est dans le deuxième quadrant."
+    }
+   ]
+  },
+  {
+   "id": "exponentielle",
+   "titre": "Produit et forme exponentielle",
+   "detail": "Composition des angles de rotation",
+   "scene": "8-exponentielle.py",
+   "retenir": [
+    "Les modules se \\textbf{multiplient}, les arguments s’\\textbf{ajoutent}.",
+    "$z=re^{i\\theta}$, avec $e^{i\\theta}=\\cos\\theta+i\\sin\\theta$."
+   ],
+   "questions": [
+    {
+     "type": "toucher",
+     "texte": "Touchez les deux égalités justes.",
+     "illustration": 19.5,
+     "revoir": 4,
+     "options": [
+      {
+       "x": "$e^{i\\pi}=-1$",
+       "ok": true
+      },
+      {
+       "x": "$e^{i0}=0$",
+       "avis": "L’angle est nul, mais le module vaut $1$."
+      },
+      {
+       "x": "$e^{-i\\frac{\\pi}{2}}=-i$",
+       "ok": true
+      },
+      {
+       "x": "$e^{2i\\pi}=-1$",
+       "avis": "Un tour complet ramène au point de départ, sur l’axe réel positif."
+      }
+     ],
+     "bravo": "Oui : un demi-tour, puis un quart de tour dans l’autre sens."
+    },
+    {
+     "type": "completer",
+     "texte": "On donne $1+i=\\sqrt2\\,e^{i\\frac{\\pi}{4}}$. Calculez $(1+i)^8$.",
+     "illustration": false,
+     "revoir": 5,
+     "lignes": [
+      "$(\\sqrt2)^8$ & $=$[[0]]",
+      "$8\\times\\dfrac{\\pi}{4}$ & $=$[[1]]",
+      "$(1+i)^8$ & $=$[[2]]"
+     ],
+     "tuiles": [
+      "$8\\sqrt2$",
+      "$2\\pi$",
+      "$16\\,e^{i\\pi}$",
+      "$16$",
+      "$4\\pi$",
+      "$16\\,e^{2i\\pi}$"
+     ],
+     "juste": [
+      "$16$",
+      "$2\\pi$",
+      "$16\\,e^{2i\\pi}$"
+     ],
+     "avis": [
+      "$(\\sqrt2)^2=2$ : il reste à calculer $2^4$.",
+      "Simplifiez $\\dfrac{8\\pi}{4}$.",
+      "Placez le module devant et l’angle en exposant."
+     ],
+     "bravo": "Exact : un tour complet, donc $(1+i)^8=16$."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-8.m4a",
+    "reperes": [
+     [
+      0,
+      10.01
+     ],
+     [
+      10.21,
+      9.12
+     ],
+     [
+      19.53,
+      6.42
+     ],
+     [
+      26.15,
+      7.77
+     ],
+     [
+      34.12,
+      8.2
+     ],
+     [
+      42.52,
+      8.66
+     ],
+     [
+      51.38,
+      7.83
+     ],
+     [
+      59.41,
+      3.29
+     ],
+     [
+      62.9,
+      3.75
+     ],
+     [
+      66.85,
+      6.42
+     ],
+     [
+      73.47,
+      2.39
+     ],
+     [
+      76.06,
+      9.37
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 7,
+     "type": "choix",
+     "texte": "Comment trouver l’argument du produit ?",
+     "options": [
+      {
+       "x": "Multiplier les angles",
+       "avis": "Ce sont les modules qui se multiplient."
+      },
+      {
+       "x": "Ajouter les angles",
+       "ok": true
+      },
+      {
+       "x": "Les soustraire",
+       "avis": "Cette règle convient au quotient."
+      }
+     ],
+     "bravo": "Les deux rotations s’enchaînent."
+    }
+   ]
+  },
+  {
+   "id": "euler",
+   "titre": "Formules de Moivre et d’Euler",
+   "detail": "Puissances et linéarisation du cosinus",
+   "scene": "9-euler.py",
+   "retenir": [
+    "$(\\cos\\theta+i\\sin\\theta)^n=\\cos(n\\theta)+i\\sin(n\\theta)$.",
+    "Linéariser, c’est remplacer une puissance par une \\textbf{somme}."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "Que vaut $\\dfrac{e^{ix}-e^{-ix}}{i}$ ?",
+     "illustration": false,
+     "revoir": 3,
+     "options": [
+      {
+       "x": "$\\sin x$",
+       "avis": "Dans la formule d’Euler, on divise par $2i$."
+      },
+      {
+       "x": "$2\\cos x$",
+       "avis": "La différence donne le sinus. C’est la somme qui donne le cosinus."
+      },
+      {
+       "x": "$2\\sin x$",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : $e^{ix}-e^{-ix}=2i\\sin x$."
+    },
+    {
+     "type": "completer",
+     "texte": "Développez $(\\cos\\theta+i\\sin\\theta)^2$ et comparez avec la formule de Moivre.",
+     "illustration": false,
+     "revoir": 1,
+     "lignes": [
+      "$\\cos(2\\theta)$ & $=$[[0]]",
+      "$\\sin(2\\theta)$ & $=$[[1]]"
+     ],
+     "tuiles": [
+      "$\\cos^2\\theta+\\sin^2\\theta$",
+      "$2\\sin\\theta\\cos\\theta$",
+      "$\\cos^2\\theta-\\sin^2\\theta$",
+      "$2i\\sin\\theta\\cos\\theta$"
+     ],
+     "juste": [
+      "$\\cos^2\\theta-\\sin^2\\theta$",
+      "$2\\sin\\theta\\cos\\theta$"
+     ],
+     "avis": [
+      "C’est la partie réelle. N’oubliez pas que $i^2=-1$.",
+      "C’est la partie imaginaire : un réel, sans $i$."
+     ],
+     "bravo": "Exact : deux formules de trigonométrie retrouvées en une ligne."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-9.m4a",
+    "reperes": [
+     [
+      0,
+      7.33
+     ],
+     [
+      7.53,
+      10.45
+     ],
+     [
+      18.18,
+      9.12
+     ],
+     [
+      27.5,
+      10.43
+     ],
+     [
+      38.13,
+      8.21
+     ],
+     [
+      46.54,
+      3.75
+     ],
+     [
+      50.49,
+      3.75
+     ],
+     [
+      54.44,
+      2.13
+     ],
+     [
+      56.77,
+      3.74
+     ],
+     [
+      60.71,
+      8.68
+     ],
+     [
+      69.59,
+      5.93
+     ],
+     [
+      75.72,
+      6.41
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 6,
+     "type": "ecrire",
+     "texte": "Dans $(e^{ix}+e^{-ix})^2$, quelle est la valeur du double produit ?",
+     "avant": "$2e^{ix}e^{-ix}=$",
+     "attend": "2",
+     "sinon": "Les exposants sont opposés et $e^0=1$.",
+     "bravo": "Le double produit vaut deux."
+    }
+   ]
+  },
+  {
+   "id": "equation",
+   "titre": "Équation du second degré",
+   "detail": "Discriminant et racines conjuguées",
+   "scene": "10-equation.py",
+   "retenir": [
+    "Si $\\Delta<0$, il y a deux solutions \\textbf{conjuguées}.",
+    "On écrit $\\Delta=\\left(i\\sqrt{-\\Delta}\\right)^2$."
+   ],
+   "questions": [
+    {
+     "type": "completer",
+     "texte": "Résolvez dans $\\mathbb C$ l’équation $z^2+2z+2=0$.",
+     "illustration": false,
+     "revoir": 5,
+     "lignes": [
+      "$\\Delta$ & $=$[[0]]",
+      " & $=$[[1]]",
+      "$z_1$ & $=$[[2]]",
+      "$z_2=\\bar z_1$ & $=$[[3]]"
+     ],
+     "tuiles": [
+      "$(2i)^2$",
+      "$-1+i$",
+      "$12$",
+      "$-4$",
+      "$1-i$",
+      "$(-2)^2$",
+      "$-1-i$"
+     ],
+     "juste": [
+      "$-4$",
+      "$(2i)^2$",
+      "$-1-i$",
+      "$-1+i$"
+     ],
+     "avis": [
+      "Calculez $b^2-4ac$, soit $4-8$.",
+      "Le carré cherché est négatif.",
+      "Calculez $\\dfrac{-2-2i}{2}$.",
+      "Changez le signe de la partie imaginaire."
+     ],
+     "bravo": "Exact : les deux solutions sont conjuguées."
+    },
+    {
+     "type": "toucher",
+     "texte": "Pour résoudre $z^4+3z^2-4=0$, on pose $Z=z^2$. On trouve $Z=1$ ou $Z=-4$. Touchez les deux solutions $z$.",
+     "illustration": false,
+     "revoir": 3,
+     "options": [
+      {
+       "x": "$-4$",
+       "avis": "C’est une valeur de $Z$. On cherche $z$."
+      },
+      {
+       "x": "$-1$",
+       "ok": true
+      },
+      {
+       "x": "$2$",
+       "avis": "$2^2=4$ : le signe ne convient pas."
+      },
+      {
+       "x": "$2i$",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui. Il y en a quatre en tout : $1$, $-1$, $2i$ et $-2i$."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-10.m4a",
+    "reperes": [
+     [
+      0,
+      6.42
+     ],
+     [
+      6.62,
+      6.54
+     ],
+     [
+      13.36,
+      14.04
+     ],
+     [
+      27.6,
+      6.43
+     ],
+     [
+      34.23,
+      9.55
+     ],
+     [
+      43.98,
+      4.64
+     ],
+     [
+      48.82,
+      5.53
+     ],
+     [
+      54.55,
+      2.39
+     ],
+     [
+      57.14,
+      6.42
+     ],
+     [
+      63.76,
+      9.11
+     ],
+     [
+      73.07,
+      13.61
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 4,
+     "type": "ecrire",
+     "texte": "Pour $z^2-2z+5=0$, calculez le discriminant.",
+     "avant": "$\\Delta=$",
+     "attend": "-16",
+     "sinon": "Calculez le carré de $-2$, puis retirez quatre fois cinq.",
+     "bravo": "Le discriminant négatif annonce deux racines conjuguées."
+    },
+    {
+     "apres": 6,
+     "type": "ecrire",
+     "texte": "Une solution vaut $1-2i$. Complétez sa conjuguée.",
+     "avant": "$z_2=$",
+     "attend": "1+2i",
+     "sinon": "Changez seulement le signe de la partie imaginaire.",
+     "bravo": "Les coefficients du polynôme sont réels."
+    }
+   ]
+  },
+  {
+   "id": "angle",
+   "titre": "Angle, alignement, cercle",
+   "detail": "Lire la figure dans un quotient",
+   "scene": "11-angle.py",
+   "retenir": [
+    "Un argument de $\\dfrac{z_C-z_A}{z_B-z_A}$ donne l’angle $(\\overrightarrow{AB}\\,;\\overrightarrow{AC})$.",
+    "Quotient \\textbf{réel} : points alignés. Quotient \\textbf{imaginaire pur} : angle droit."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "On trouve $\\dfrac{z_C-z_A}{z_B-z_A}=3$. Que peut-on dire ?",
+     "illustration": false,
+     "revoir": 2,
+     "options": [
+      {
+       "x": "$ABC$ est rectangle en $A$",
+       "avis": "Il faudrait un quotient imaginaire pur."
+      },
+      {
+       "x": "$A$, $B$, $C$ sont alignés, et $AC=3\\,AB$",
+       "ok": true
+      },
+      {
+       "x": "$A$, $B$, $C$ sont alignés, et $AB=3\\,AC$",
+       "avis": "Regardez quelle longueur est au numérateur."
+      }
+     ],
+     "bravo": "Oui : le quotient est réel, et son module est $\\dfrac{AC}{AB}$."
+    },
+    {
+     "type": "choix",
+     "texte": "Le quotient $\\dfrac{z_C-z_A}{z_B-z_A}$ vaut $e^{i\\frac{\\pi}{3}}$. Quelle est la nature du triangle $ABC$ ?",
+     "illustration": false,
+     "revoir": 7,
+     "options": [
+      {
+       "x": "Rectangle en $A$",
+       "avis": "L’angle en $A$ vaut $\\dfrac{\\pi}{3}$."
+      },
+      {
+       "x": "Équilatéral",
+       "ok": true
+      },
+      {
+       "x": "Isocèle, sans plus",
+       "avis": "Deux côtés égaux forment un angle de $\\dfrac{\\pi}{3}$. Que valent les deux autres angles ?"
+      }
+     ],
+     "bravo": "Exact. C’est le triangle du début de la leçon."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-11.m4a",
+    "reperes": [
+     [
+      0,
+      10.45
+     ],
+     [
+      10.65,
+      10.02
+     ],
+     [
+      20.87,
+      7.31
+     ],
+     [
+      28.38,
+      9.7
+     ],
+     [
+      38.28,
+      13.1
+     ],
+     [
+      51.58,
+      3.3
+     ],
+     [
+      55.08,
+      6.42
+     ],
+     [
+      61.7,
+      3.74
+     ],
+     [
+      65.64,
+      3.75
+     ],
+     [
+      69.59,
+      8.21
+     ],
+     [
+      78,
+      13.14
+     ],
+     [
+      91.34,
+      8.46
+     ],
+     [
+      100,
+      9.66
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 5,
+     "type": "choix",
+     "texte": "Le quotient des deux vecteurs vaut $i$. Quelle information donne son argument ?",
+     "options": [
+      {
+       "x": "Un angle droit",
+       "ok": true
+      },
+      {
+       "x": "Un angle plat",
+       "avis": "Un demi-tour correspond à un réel négatif."
+      },
+      {
+       "x": "Des longueurs égales",
+       "avis": "C’est le module qui compare les longueurs."
+      }
+     ],
+     "bravo": "Un argument de $i$ correspond à un quart de tour."
+    }
+   ]
+  },
+  {
+   "id": "transformations",
+   "titre": "Transformations du plan",
+   "detail": "Translation, homothétie et rotation",
+   "scene": "12-transformations.py",
+   "retenir": [
+    "Translation : $z'=z+b$.",
+    "Homothétie : $z'-\\omega=k(z-\\omega)$.",
+    "Rotation : $z'-\\omega=e^{i\\theta}(z-\\omega)$."
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "Quelle transformation a pour écriture $z'=iz$ ?",
+     "illustration": false,
+     "revoir": 3,
+     "options": [
+      {
+       "x": "La translation de vecteur d’affixe $i$",
+       "avis": "Une translation ajoute. Ici, on multiplie."
+      },
+      {
+       "x": "L’homothétie de centre $O$ et de rapport $i$",
+       "avis": "Le rapport d’une homothétie est un réel."
+      },
+      {
+       "x": "La rotation de centre $O$ et d’angle $\\dfrac{\\pi}{2}$",
+       "ok": true
+      }
+     ],
+     "bravo": "Oui : $i=e^{i\\frac{\\pi}{2}}$."
+    },
+    {
+     "type": "completer",
+     "texte": "Une rotation a pour centre $\\Omega(1+i)$ et pour angle $\\dfrac{\\pi}{2}$. Trouvez l’image du point d’affixe $z=3+i$.",
+     "illustration": false,
+     "revoir": 4,
+     "lignes": [
+      "$z-\\omega$ & $=$[[0]]",
+      "$i(z-\\omega)$ & $=$[[1]]",
+      "$z'$ & $=$[[2]]"
+     ],
+     "tuiles": [
+      "$2i$",
+      "$-1+3i$",
+      "$2$",
+      "$4+2i$",
+      "$1+3i$"
+     ],
+     "juste": [
+      "$2$",
+      "$2i$",
+      "$1+3i$"
+     ],
+     "avis": [
+      "Retranchez l’affixe du centre.",
+      "Multipliez le résultat précédent par $i$.",
+      "Ajoutez l’affixe du centre."
+     ],
+     "bravo": "Exact : on part du centre, on tourne, puis on revient."
+    }
+   ],
+   "narration": {
+    "fichier": "voix/chapitre-12.m4a",
+    "reperes": [
+     [
+      0,
+      5.54
+     ],
+     [
+      5.74,
+      10
+     ],
+     [
+      15.94,
+      6.88
+     ],
+     [
+      23.02,
+      7.78
+     ],
+     [
+      31,
+      10.9
+     ],
+     [
+      42.1,
+      9.13
+     ],
+     [
+      51.43,
+      7.32
+     ],
+     [
+      58.95,
+      2.86
+     ],
+     [
+      62.01,
+      7.77
+     ],
+     [
+      69.98,
+      4.19
+     ],
+     [
+      74.37,
+      3.74
+     ],
+     [
+      78.31,
+      5.62
+     ],
+     [
+      84.13,
+      5.78
+     ],
+     [
+      90.11,
+      11.35
+     ]
+    ]
+   },
+   "reflexions": [
+    {
+     "apres": 6,
+     "type": "choix",
+     "texte": "Pour tourner autour de $A$ plutôt qu’autour de $O$, quelle affixe faut-il d’abord multiplier ?",
+     "options": [
+      {
+       "x": "$z_B$",
+       "avis": "Vous tourneriez autour de l’origine."
+      },
+      {
+       "x": "$z_A+z_B$",
+       "avis": "Il faut placer le centre à l’origine."
+      },
+      {
+       "x": "$z_B-z_A$",
+       "ok": true
+      }
+     ],
+     "bravo": "On soustrait l’affixe du centre, on tourne, puis on la rajoute."
+    }
+   ]
+  }
+ ]
+}

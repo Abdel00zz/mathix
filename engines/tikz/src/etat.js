@@ -17,10 +17,12 @@ export const TRACES = new Set(('surf|mesh|scatter|contour gnuplot|contour filled
 export const FOURNIS = { '/help lines': 'gray!45,very thin', '/state': 'draw,circle,minimum size=2.2em', '/state with output': 'circle split,draw,minimum size=2.5em', '/accepting': 'double,double distance=1.4pt', '/concept': 'draw=none,circle,fill=concept color,text=white,align=center,minimum size=\\mtconcept' };
 export const STYLE = Object.freeze({ ep: 0.4, trait: null, fond: null, txt: null, col: null, op: 1, of: null, od: null, ot: null, tir: null, fl: null, rc: 0, motif: null, mcol: null, g1: null, g2: null, gm: null, gd: null, ga: 0, er: 0, cap: null, join: null, dbl: null, sg: 0, sd: 0, defFl: 'T', calque: null, fad: null });
 export const lisse01 = ALLURES.lisse;
+/** Les traits que l'affichage pose sur des pixels entiers, et leurs pointes : { fixe, fut }, le fût étant le trait que suit une pointe. */
+export const NET = new WeakMap();
 export const tailleTete = w => Math.max(0.72, 0.44 + w * 0.38);
 /** Le module de la pointe « -> » de TikZ : 0,28 pt + 0,3 fois l'épaisseur. Ses ailes s'ouvrent de 4 modules et reculent de 3,75. */
 export const moduleTete = w => 0.37 + 0.3 * w;
-export const longueurTete = (f, w) => (f.t === 'T' ? (0.4 * w + 0.75 * moduleTete(w)) * (f.e || 1) + ((f.d || 1) - 1) * 3 * moduleTete(w) : 0) + tailleTete(w) * (f.e || 1) * (f.t === 'B' || f.t === 'T' || f.t === 'H' ? 0 : f.t === 'O' ? 6 : 7 + ((f.d || 1) - 1) * 7.5);
+export const longueurTete = (f, w) => (f.t === 'T' ? (0.4 * w + 0.75 * moduleTete(w)) * (f.e || 1) + ((f.d || 1) - 1) * 3 * moduleTete(w) : 0) + tailleTete(w) * (f.e || 1) * (f.t === 'B' || f.t === 'T' ? 0 : f.t === 'H' ? 4.2 : f.t === 'O' ? 6 : 7 + ((f.d || 1) - 1) * 7.5) + (f.t === 'H' ? w / 2 : 0);
 export const redresse = (a, incline) => { if (!incline) return a; a = ((a % 360) + 540) % 360 - 180; return a > 90 ? a - 180 : a <= -90 ? a + 180 : a; };
 export const hache = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
 const mF = new Map();
@@ -33,6 +35,9 @@ export class Env {
   lire(n) { return this.it.lisVar(this.v, n); }
   fonction(n) { return this.it.lisVar(this.v, 'f(' + n); }
   alea() { return this.it.alea(); }
+  /** width("…") de pgfmath : la largeur d'un texte, en points de TeX. */
+  largeur(t) { const { it } = this; return it.mesure(it.texte(t, this), { taille: it.police }).w / it.px; }
+  impossible(message) { this.it.impossible?.(message); }
 }
 
 /* Journal des lectures et des écritures d'une instruction. */

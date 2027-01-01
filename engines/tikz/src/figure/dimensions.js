@@ -61,7 +61,7 @@ function ajuste(figure, L, Hm) {
   const image = figure.D.proportions; // le texte suit l'échelle, comme dans l'image imprimée par LaTeX
   prevoit(figure, k);
   const premier = mes(k), page = premier.planche; // plusieurs images : elles vont à la ligne, la hauteur est libre
-  if (page || image) figure.D.etiquettes = 'fixes';
+  if (page || image) { figure.D.etiquettes = 'fixes'; if (!figure.it.fixes) { figure.it.fixes = true; figure.it.oublie(); } }
   let b = premier.boite || [0, 0, 60, 40];
   for (const n in figure.P) {
     const p = figure.P[n].p;

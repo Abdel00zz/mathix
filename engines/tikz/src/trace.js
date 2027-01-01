@@ -1,10 +1,11 @@
 /* Du chemin à l'image : traits, fonds, pointes, décorations, marques.
    Méthodes de l'interprète (voir interprete.js), `this` est l'interprète. */
 import { PT, ap, comp, rot, tr, mel, dist, bez, f2, a2, unionBoite, metre } from './geometrie.js';
-import { lisse01, tailleTete, longueurTete, hache, TIRETS } from './etat.js';
+import { lisse01, tailleTete, longueurTete, hache, TIRETS, NET } from './etat.js';
 import { allerRetour, borne01, metamorphose, portion } from './animation.js';
 import { compile, porteUnite, DEG } from './expression.js';
 import { suite, nu, options } from './lecture.js';
+import { melange } from './couleurs.js';
 
 /* Tous les côtés sont horizontaux ou verticaux. */
 const orthogonal = (p, q) => Math.abs(p[0] - q[0]) < 1e-6 || Math.abs(p[1] - q[1]) < 1e-6;
@@ -13,6 +14,12 @@ const carre = (S, fond = false) => S.every(q => (!(fond || q.ferme) || orthogona
   q.g.every((z, i) => !z.c1 && orthogonal(i ? q.g[i - 1].p : q.p0, z.p)));
 
 const pointilles = new Set([TIRETS.dotted, TIRETS['densely dotted'], TIRETS['loosely dotted']]);
+/* Un bout libre est rond jusqu'à « ultra thick » : il déborde d'un pixel à peine, adoucit le trait et comble le creux entre deux
+   traits qui partent du même point. Plus épais, l'arrondi fausserait la longueur : le bout est droit, comme en TikZ. */
+const BOUT_ROND = 1.6;
+/* Une boule, de la lumière (−1) à sa couleur (0), puis à l'ombre (1). Le bord le plus proche de la lumière est au palier 0,3,
+   le plus éloigné à 0,61 : l'ombre ne cesse de croître jusqu'au bord. */
+const BOULE = [[0, -1], [0.07, -0.88], [0.14, -0.55], [0.21, -0.22], [0.28, 0], [0.37, 0.2], [0.45, 0.45], [0.53, 0.74], [0.61, 1]];
 const MIXTES = new Set(Object.keys(TIRETS).filter(k => /^(?:densely |loosely )?dash ?dot/.test(k)).map(k => TIRETS[k])), mixte = t => MIXTES.has(t);
 
 // Les extrema d'une coordonnée d'une cubique sont les racines de sa
@@ -42,29 +49,45 @@ export class Trace {
     const k = this.k, m = ep / 2;
     this.etend(x0 * k - m, -y1 * k - m, x1 * k + m, -y0 * k + m);
   }
+  /** La pointe d'un angle aigu sort du trait. La marge de la figure en contient 3 px ; le cadre s'agrandit pour le reste. */
+  etendAngles(S, w, limite) {
+    for (const q of S) {
+      const V = [q.p0, ...q.g.map(z => z.p)].map(p => this.P(p)).filter((p, i, L) => !i || Math.hypot(p[0] - L[i - 1][0], p[1] - L[i - 1][1]) > 1e-6), n = V.length;
+      if (q.ferme && n > 2 && Math.hypot(V[0][0] - V[n - 1][0], V[0][1] - V[n - 1][1]) < 1e-6) V.pop();
+      for (let i = q.ferme ? 0 : 1, m = V.length - (q.ferme ? 0 : 1); i < m; i++) {
+        const b = V[i], [u, v] = [V.at(i - 1), V[(i + 1) % V.length]].map(a => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; });
+        const x = u[0] + v[0], y = u[1] + v[1], c = Math.hypot(x, y), s = Math.sqrt(Math.max(0, 1 - c * c / 4)); /* sinus du demi-angle */
+        if (!c || s * limite < 1) continue; /* trop aigu : l'angle est coupé */
+        const l = (w / 2 / s - 3) / c; if (l > 0) this.etend(b[0] + x * l, b[1] + y * l, b[0] + x * l, b[1] + y * l);
+      }
+    }
+  }
   def(cle, fait) { const id = `${this.prefixe}-d${hache(cle)}`; this.sortie.defs.push({ ...fait(id), id }); return `url(#${id})`; }
   motif(nom, c) {
     return this.def(nom + c, id => {
-      const L = d => ({ t: 'path', a: { d, stroke: c, 'stroke-width': 0.8, fill: 'none' } }), e = [];
-      if (/dots|stars/.test(nom)) e.push({ t: 'circle', a: { cx: 3.5, cy: 3.5, r: 0.9, fill: c } });
+      const L = d => ({ t: 'path', a: { d, stroke: c, 'stroke-width': 0.8, fill: 'none' } }), cote = /bricks/.test(nom) ? 10 : 7, e = [];
+      if (/stars/.test(nom)) {
+        const n = /six/.test(nom) ? 6 : 5, V = Array.from({ length: 2 * n }, (_, i) => { const r = i % 2 ? (n > 5 ? 1.27 : 0.84) : 2.2, a = (i * Math.PI) / n; return a2([3.5 + r * Math.sin(a), 3.5 - r * Math.cos(a)]); });
+        e.push({ t: 'path', a: { d: `M${V.join('L')}Z`, fill: c } });
+      } else if (/dots/.test(nom)) for (const p of /crosshatch/.test(nom) ? [1.75, 5.25] : [3.5]) e.push({ t: 'circle', a: { cx: p, cy: p, r: 0.9, fill: c } });
+      else if (/bricks/.test(nom)) e.push(L('M0 2.5H10M0 7.5H10M2.5 2.5V7.5M7.5 7.5V10M7.5 0V2.5')); /* un rang sur deux est décalé */
       else {
         if (/north east|crosshatch/.test(nom)) e.push(L('M-1 8L8 -1M-1 1L1 -1M6 8L8 6'));
         if (/north west|crosshatch/.test(nom)) e.push(L('M-1 -1L8 8M6 -1L8 1M-1 6L1 8'));
-        if (/horizontal|^grid|bricks/.test(nom)) e.push(L('M0 3.5H7'));
-        if (/vertical|^grid|bricks/.test(nom)) e.push(L('M3.5 0V7'));
+        if (/horizontal|^grid/.test(nom)) e.push(L('M0 3.5H7'));
+        if (/vertical|^grid/.test(nom)) e.push(L('M3.5 0V7'));
       }
-      return { t: 'pattern', a: { id, width: 7, height: 7, patternUnits: 'userSpaceOnUse' }, e };
+      return { t: 'pattern', a: { id, width: cote, height: cote, patternUnits: 'userSpaceOnUse' }, e };
     });
   }
   degrade(s) {
     const blanc = this.pal.couleur('white');
     return this.def(['g', s.g1, s.gm, s.g2, s.gd, s.ga, s.gs].join('|'), id => {
-      // Foyer décentré, ombre portée vers le bas, lumière réfléchie au limbe.
-      const tons = s.gs ? s.gs : s.gd === 'b!' && s.gm
-        ? [[0,s.g1],[0.06,s.g1],[0.6,s.gm],[0.92,s.g2],[1,s.gm]]
+      const boule = s.gd === 'b!', tons = s.gs ? s.gs : boule && s.gm
+        ? BOULE.map(([o, t]) => [o, melange(s.gm, t < 0 ? s.g1 : s.g2, Math.abs(t))])
         : [[0,s.g1 || blanc], ...(s.gm ? [[0.5,s.gm]] : []), [1,s.g2 || blanc]];
       const st = tons.map(([o,c]) => ({ t: 'stop', a: { offset: o, 'stop-color': c } }));
-      if (s.gd === 'i' || s.gd === 'b!') return { t: 'radialGradient', a: s.gd === 'i' ? { id, cx: 0.5, cy: 0.5, r: 0.5 } : { id, cx: 0.5, cy: 0.5, r: 0.51, fx: 0.31, fy: 0.25 }, e: st };
+      if (s.gd === 'i' || boule) return { t: 'radialGradient', a: { id, cx: 0.5, cy: 0.5, ...(boule ? { r: 1, fx: 0.3, fy: 0.3 } : { r: 0.5 }) }, e: st }; /* la lumière de la boule de TikZ */
       const h = s.gd === 'l';
       return { t: 'linearGradient', a: { id, x1: 0, y1: 0, x2: h ? 1 : 0, y2: h ? 0 : 1, ...(s.ga ? { gradientTransform: `rotate(${-s.ga} .5 .5)` } : {}) }, e: st };
     });
@@ -80,6 +103,7 @@ export class Trace {
   /** Motif des tirets. Pour un tracé immobile, `S` : un tiret plein à chaque bout et à chaque coin, un tour fermé sans reprise. */
   tirets(s, S = null) {
     if (!s.tir) return null;
+    if (S && s.rc) S = this.coinsRonds(S, s.rc); /* mesurer le trait tel qu'il est dessiné */
     if (pointilles.has(s.tir) || mixte(s.tir)) {
       // Les deux demi-disques d'un trait rond consomment une épaisseur
       // dans chaque blanc. Préserver le blanc même pour « densely dotted ».
@@ -87,7 +111,7 @@ export class Trace {
       const espace = s.tir[1] * this.px, min = diametre + 0.75;
       let blanc = Math.max(espace, min, diametre + espace * 0.48);
       const point = 0.04, tiret = simple ? 0 : s.tir[0] * this.px, intervalles = s.tir.length / 2, points = simple ? 1 : intervalles - 1; // « dash dot dot » : deux points après le tiret
-      if (S?.length === 1 && !s.rc) {
+      if (S?.length === 1) {
         const L = this.aplatit(S)[0];
         let l = 0;
         for (let i = 1; i < L.length; i++) l += dist(L[i - 1], L[i]) * this.k;
@@ -176,13 +200,16 @@ export class Trace {
   }
   /** Le trait avance, sa pointe au bout ; la surface se colore quand le contour est bien engagé. */
   traceEnCours(S, e, cmd, a, b) {
-    const s = e.s, n = e.n || {}, plein = /^(?:fill|filldraw|shade|shadedraw)$/.test(cmd) || (s.fond && s.fond !== 'none') || s.motif || s.g2, trait = /^(?:draw|filldraw|shadedraw)$/.test(cmd) || (s.trait && s.trait !== 'none');
+    let s = e.s; const n = e.n || {}, plein = /^(?:fill|filldraw|shade|shadedraw)$/.test(cmd) || (s.fond && s.fond !== 'none') || s.motif || s.g2, trait = /^(?:draw|filldraw|shadedraw)$/.test(cmd) || (s.trait && s.trait !== 'none');
     if (plein) { const m = trait ? borne01((b - 0.4) / 0.6) : borne01(b); if (m > 0) this.traceNet(S, { ...e, n: {}, s: { ...s, trait: 'none', fl: null, op: s.op * m, of: s.of != null ? s.of * m : s.of } }, /^shade/.test(cmd) ? 'shade' : cmd === 'filldraw' ? 'fill' : cmd); }
     if (!trait) return;
-    let m = n;
+    let m = n, T = null; const fixe = n.deco && n.decorer ? 0 : this.immobile(S);
+    if (s.rc) { S = this.coinsRonds(S, s.rc); s = { ...s, rc: 0 }; } /* la plume suit le coin rond, elle ne va pas au sommet pour en revenir */
+    // Les tirets sont déjà ceux du trait achevé : sinon ils se resserreraient tous à l'arrivée.
+    if (s.tir && !plein && fixe === 2) T = (S.at(-1).ferme ? S : this.fut(S, s, this.epais(s), s.col, 1).C).map(q => this.tirets(s, [q]));
     if (n.deco && n.decorer && n.deco.type) { S = this.decore(S, n.deco, e, s.trait); m = { ...n, deco: { ...n.deco, type: null } }; if (S[0]?.plume && !s.tir && !s.dbl) { const w = this.epais(s); this.etendChemin(S, w); this.plume(S, w, s.trait && s.trait !== 'none' ? s.trait : s.col, s.od ?? s.op, a, b); return; } }
-    const r = portion(S, a, b); if (!r.S.length) return;
-    const g = { ...s, trait: s.trait && s.trait !== 'none' ? s.trait : s.col, fond: null, motif: null, g2: null, enRoute: true };
+    const r = portion(S, a, b); if (!r.S.length) return; if (a > 0 && S.length > 1) T = null;
+    const g = { ...s, trait: s.trait && s.trait !== 'none' ? s.trait : s.col, fond: null, motif: null, g2: null, enRoute: true, fixe, motifs: T, passe: s.tir && a > 0 && S.length === 1 ? f2((a * r.L * this.k) / (borne01(b) - a)) : 0 };
     if (s.fl && r.L > 0) { /* une pointe plus longue que le trait déjà tracé grandit avec lui */
       const w = this.epais(s), l = r.L * this.k; g.fl = s.fl.map(t => { const q = t ? Math.min(1, l / (1.5 * longueurTete(t, w) || 1)) : 1; return q < 1 ? { ...t, e: (t.e || 1) * q } : t; });
     }
@@ -206,7 +233,9 @@ export class Trace {
     if (n.deco && n.decorer && n.deco.type) S = this.decore(S, n.deco, e, trait);
     if (!S.length) return;
     const rond = s.tir?.[0] === 0, epaisseur = rond ? w * 1.5 : w;
-    this.etendChemin(S, trait ? (s.dbl ? 2 * w + s.dbl.d * this.px : epaisseur) : 0);
+    const large = s.dbl ? 2 * w + s.dbl.d * this.px : epaisseur, courbe = S.some(q => q.g.length > 6 || q.g.some(z => z.c1)), debut = this.sortie.g.length;
+    this.etendChemin(S, trait ? large : 0);
+    if (trait && !courbe && !s.rc && (s.join || 'miter') === 'miter') this.etendAngles(S, large, s.ml ?? 10);
     let surface;
     if (n.ombre) this.ombre(n.ombre, s.of ?? s.op, a => this.ajoute('path', { ...a, d: this.d(S, s), 'fill-rule': s.er ? 'evenodd' : null }), this.envC);
     if (plein && plein !== 'none') {
@@ -223,34 +252,22 @@ export class Trace {
       if (!s.tir && op === 1) for (const q of S) if (q.g.length < 13) { let a = q.p0; const L = this.sortie.cotes = this.sortie.cotes || []; for (const z of q.g) { if (!z.c1) L.push([a, z.p, w]); a = z.p; } if (L.length > 400) L.splice(0, L.length - 400); }
       if (der.plume && !s.tir && !s.dbl) { this.plume(S, w, trait, op); return; }
       let C = S;
-      const fixe = !s.enRoute && this.immobile(S), tetes = [];
-      if (!der.ferme && (s.fl || s.sg || s.sd)) {
-        // Appliquer shorten sur le chemin avant de déterminer la tangente
-        // de la pointe : le retrait peut franchir un coude.
-        C = this.coupeBouts(S, Math.max(0, s.sg), Math.max(0, s.sd));
-        if (s.fl) {
-          let g = Math.min(0, s.sg), d = Math.min(0, s.sd);
-          const [fa, fb] = this.ajustePointes(C, s.fl, w, g, d);
-          const p = this.sortie.g; this.sortie.g = tetes;
-          try {
-            if (fb) d += this.pointeAuBout(C.at(-1), true, fb, d, w, trait, op);
-            if (fa) g += this.pointeAuBout(C[0], false, fa, g, w, trait, op);
-          } finally { this.sortie.g = p; }
-          C = this.coupeBouts(C, g, d);
-        }
-      }
-      const courbe = S.some(q => q.g.length > 6 || q.g.some(z => z.c1));
-      // Seuls les filets orthogonaux immobiles gagnent à être calés au pixel.
-      const droit = fixe && !courbe && !s.tir && !s.cap && !s.dbl && w >= 0.9 && w <= 1.1 && carre(S);
-      const arrondi = (courbe || S.length === 1 && der.g.length === 1) && !s.tir && !s.fl && !der.ferme;
+      const fixe = s.enRoute ? s.fixe : this.immobile(S), ajuste = fixe === 2 && !s.enRoute, tetes = [];
+      // Sous 1,1 px, seul un trait simple s'arrondit : ailleurs, cela ne se verrait pas.
+      let arrondi = !s.cap && !s.tir && !s.dbl && !der.ferme && s.ep <= BOUT_ROND && (w > 1.1 || !s.fl && (courbe || S.length === 1 && der.g.length === 1));
+      if (!der.ferme && (s.fl || s.sg || s.sd)) ({ C, arrondi } = this.fut(S, s, w, trait, op, arrondi, tetes));
+      // Seuls les traits fins et orthogonaux gagnent à être calés au pixel : l'affichage s'en charge (voir rendu.js).
+      const seul = S.length === 1 && der.g.length === 1, net = !courbe && !s.rc && !s.dbl && w < 1.5 && carre(S), droit = net && fixe && !s.enRoute && !s.tir && !s.cap && w >= 0.9 && w <= 1.1;
       // Un fond et un contour de même géométrie utilisent un seul chemin SVG.
       // Deux opacités indépendantes conservent la composition au bord de la forme.
       const d = surface && C === S ? surface.a.d : this.d(C, s);
       const cap = s.cap || (rond || mixte(s.tir) || arrondi ? 'round' : null);
-      const a = { d, fill: 'none', stroke: trait, 'stroke-width': f2(epaisseur), 'stroke-dasharray': this.tirets(s, fixe ? C : null), 'stroke-linecap': cap, 'stroke-linejoin': s.join || (s.rc || courbe ? 'round' : 'miter'), 'shape-rendering': droit && !s.rc ? 'crispEdges' : null, opacity: op < 1 ? op : null };
+      const a = { d, fill: 'none', stroke: trait, 'stroke-width': f2(epaisseur), 'stroke-dasharray': s.motifs?.[0] ?? this.tirets(s, ajuste ? C : null), 'stroke-linecap': cap, 'stroke-linejoin': s.join || (s.rc || courbe ? 'round' : 'miter'), 'shape-rendering': droit ? 'crispEdges' : null, opacity: op < 1 ? op : null };
+      if (s.passe) a['stroke-dashoffset'] = s.passe; /* un éclair parcourt les tirets, il ne les emporte pas */
+      if (s.ml != null) a['stroke-miterlimit'] = s.ml;
       if (s.dbl) {
         const marge = s.dbl.d * this.px;
-        this.ajoute('path', { ...a, 'stroke-width': f2(2 * w + marge) });
+        this.ajoute('path', { ...a, 'stroke-width': f2(large) });
         this.ajoute('path', { ...a, stroke: s.dbl.c, 'stroke-width': f2(marge) });
       } else if (surface && C === S && surface.a['shape-rendering'] === a['shape-rendering']) {
         a.fill = surface.a.fill;
@@ -258,21 +275,47 @@ export class Trace {
         a['fill-rule'] = surface.a['fill-rule'];
         a['stroke-opacity'] = a.opacity;
         a.opacity = null;
-        surface.a = a;
-      } else if (s.tir && fixe && C.length > 1 && C.length <= 12) { /* le motif de chaque morceau est ajusté à sa longueur */
-        const M = new Map(); for (const q of C) { const t = this.tirets(s, [q]); M.set(t, [...(M.get(t) || []), q]); }
-        for (const [t, L] of M) this.ajoute('path', { ...a, d: this.d(L, s), 'stroke-dasharray': t });
-      } else this.ajoute('path', a);
+        surface.a = a; if (net) NET.set(surface, { fixe });
+      } else if (s.tir && C.length > 1 && (s.motifs || ajuste && C.length <= 12)) { /* le motif de chaque morceau est ajusté à sa longueur */
+        const M = new Map(); for (const [i, q] of C.entries()) { const t = s.motifs?.[i] ?? this.tirets(s, [q]); M.set(t, [...(M.get(t) || []), q]); }
+        for (const [t, L] of M) { const r = this.ajoute('path', { ...a, d: this.d(L, s), 'stroke-dasharray': t }); if (net) NET.set(r, { fixe }); }
+      } else { const r = this.ajoute('path', a); if (net) NET.set(r, { fixe }); }
       /* un petit rond au fond de papier : une valeur exclue (voir ordre.js) */
       if (surface && S.length === 1 && der.rond * this.k < 9 && plein === this.pal.couleur('white')) this.sortie.g.at(-1).vide = 1;
+      if (net && seul) for (const t of tetes) NET.set(t, { fixe, fut: a }); /* la pointe suit son fût */
       this.sortie.g.push(...tetes);
     }
+    this.voile(debut, trait ? s.od ?? s.op : s.of ?? s.op);
     if (n.post) for (const p of n.post) {
       const e1 = { ...e, n: {}, s: { ...s, trait: null, fond: null, motif: null, g2: null, fl: null } }; let f = this.applique(p, e1, this.envC);
       if (f.n.decorer && n.deco && !f.n.deco.type && !f.n.deco.marques) f = this.applique(p, { ...e1, n: { deco: n.deco } }, this.envC); /* « decoration=…, postaction=decorate » */
       if (f.n.deco && (f.n.deco.type === 'markings' || f.n.deco.marques)) this.marques(S, f.n.deco, { ...e, n: {} }); else this.trace(S, f, 'path');
     }
     if (n.deco && n.decorer && n.deco.marques) this.marques(S, n.deco, { ...e, n: {} });
+  }
+  /** Le trait sans la place de ses pointes ; celles-ci sont ajoutées à `tetes`. */
+  fut(S, s, w, trait, op, arrondi = false, tetes = []) {
+    // Appliquer shorten sur le chemin avant de déterminer la tangente
+    // de la pointe : le retrait peut franchir un coude.
+    let C = this.coupeBouts(S, Math.max(0, s.sg), Math.max(0, s.sd));
+    if (!s.fl) return { C, arrondi };
+    let g = Math.min(0, s.sg), d = Math.min(0, s.sd), lb = 0, la = 0;
+    const [fa, fb] = this.ajustePointes(C, s.fl, w, g, d), p = this.sortie.g; this.sortie.g = tetes;
+    try {
+      if (fb) d += lb = this.pointeAuBout(C.at(-1), true, fb, d, w, trait, op);
+      if (fa) g += la = this.pointeAuBout(C[0], false, fa, g, w, trait, op);
+    } finally { this.sortie.g = p; }
+    // Un fût garde son bout libre rond ; sous la pointe, ce rond s'arrête où finirait un bout droit. Trop court, il ferait une pastille.
+    if (fa && fb || this.longueur(C.at(fb ? -1 : 0)) - g - d < 2 * w) arrondi = false; else if (arrondi) { if (lb) d += w / 2; if (la) g += w / 2; }
+    C = this.coupeBouts(C, g, d);
+    return { C, arrondi };
+  }
+  /** Un trait et sa pointe, un fond et son contour : un objet translucide pâlit d'un bloc, sans se voir au travers de lui-même. */
+  voile(debut, op) {
+    const L = this.sortie.g.slice(debut), pareil = ({ t, a }) => t !== 'g' && (a.stroke ? (a.opacity ?? a['stroke-opacity']) === op : a.opacity === op || a['fill-opacity'] === op) && (!a.fill || a.fill === 'none' || a.opacity === op || a['fill-opacity'] === op);
+    if (!(op > 0 && op < 1) || !L.every(pareil) || L.length === 1 && !(L[0].a.stroke && L[0].a['fill-opacity'])) return;
+    for (const { a } of L) { delete a.opacity; delete a['fill-opacity']; delete a['stroke-opacity']; }
+    if (L.length === 1) L[0].a.opacity = op; else { this.sortie.g.length = debut; this.ajoute('g', { opacity: op }, L); }
   }
   /** Données SVG d'un ensemble de sous-chemins. */
   d(S, s) {
@@ -285,18 +328,28 @@ export class Trace {
     }
     return d;
   }
-  arrondi(q, rc) {
-    const V = [q.p0, ...q.g.map(z => z.p)].map(p => this.P(p));
+  /** Une ligne brisée aux coins arrondis, en pixels : tronçons { p }, ou { b, p } quand le coin b est contourné. */
+  coins(q, rc) {
+    const V = [q.p0, ...q.g.map(z => z.p)].map(p => this.P(p)), g = [];
     if (q.ferme && Math.hypot(V[0][0] - V[V.length - 1][0], V[0][1] - V[V.length - 1][1]) < 0.02) V.pop();
     const n = V.length;
-    let d = '';
     for (let k = 0; k < n; k++) {
       const a = V[(k - 1 + n) % n], b = V[k], c = V[(k + 1) % n];
-      if (!q.ferme && (k === 0 || k === n - 1)) { d += (k ? 'L' : 'M') + a2(b); continue; }
+      if (!q.ferme && (k === 0 || k === n - 1)) { g.push({ p: b }); continue; }
       const la = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, lc = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1, r = Math.min(rc, la / 2, lc / 2);
-      d += (d ? 'L' : 'M') + a2([b[0] + ((a[0] - b[0]) / la) * r, b[1] + ((a[1] - b[1]) / la) * r]) + 'Q' + a2(b) + ' ' + a2([b[0] + ((c[0] - b[0]) / lc) * r, b[1] + ((c[1] - b[1]) / lc) * r]);
+      g.push({ p: [b[0] + ((a[0] - b[0]) / la) * r, b[1] + ((a[1] - b[1]) / la) * r] }, { b, p: [b[0] + ((c[0] - b[0]) / lc) * r, b[1] + ((c[1] - b[1]) / lc) * r] });
     }
-    return d + (q.ferme ? 'Z' : '');
+    return { p0: g.shift().p, g };
+  }
+  arrondi(q, rc) { const { p0, g } = this.coins(q, rc); return 'M' + a2(p0) + g.map(z => (z.b ? `Q${a2(z.b)} ${a2(z.p)}` : 'L' + a2(z.p))).join('') + (q.ferme ? 'Z' : ''); }
+  /** Les mêmes coins en courbes de Bézier, en cm : pour suivre le trait ou le mesurer. */
+  coinsRonds(S, rc) {
+    const cm = p => [p[0] / this.k, -p[1] / this.k];
+    return S.map(q => {
+      if (!(q.g.length > 1 && q.g.every(z => !z.c1))) return q;
+      const { p0, g } = this.coins(q, rc); let a = p0;
+      return { ...q, p0: cm(p0), g: g.map(({ b, p }) => { const z = b ? { c1: cm(mel(a, b, 2 / 3)), c2: cm(mel(p, b, 2 / 3)), p: cm(p) } : { p: cm(p) }; a = p; return z; }) };
+    });
   }
 
   /* ---------- le long d'un chemin ---------- */

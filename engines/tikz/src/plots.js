@@ -52,8 +52,8 @@ function parcours(L) {
 
 export class Traces {
   plot(o, env) {
-    const it = this.it, e = this.e, f = it.applique(o.o, e, env), n = f.n;
-    this.tracePlot(o, env, f, n);
+    const it = this.it, e = this.e, f = it.applique(o.o, e, env), n = f.n, sonde = it.sonde;
+    it.sonde = !o.l; try { this.tracePlot(o, env, f, n); } finally { it.sonde = sonde; }
     this.e = { ...e, n: { ...e.n } };
   }
   tracePlot(o, env, f, n) {
@@ -89,7 +89,9 @@ export class Traces {
         X = abscisses(a, b, N);
       }
       const k = fine ? 1.5*it.k : it.k;
-      L = discret(n) ? X.map(point) : echantillonne(X, point, [k,k]);
+      const graine = it.pts.get('§alea'), P = X.map(point);
+      // Une courbe tirée au sort n'a pas d'autre valeur entre ses points : ni point de plus, ni coupure.
+      L = discret(n) || it.pts.get('§alea') !== graine ? P : echantillonne(X, point, [k,k], P);
       it.compte(Math.max(0, L.length - X.length));
     }
     this.courbePoints(L, n, o.relie, fine);
@@ -117,7 +119,7 @@ export class Traces {
   ajouteArcs(r, relie, premier, dernier) {
     const k = this.it.k, v = p => [p[0]/k, p[1]/k], debut = premier || v(r.p0);
     if (relie && this.sp) this.seg({ p: debut }); else this.nouv(debut);
-    for (const z of r.g) this.seg({ c1: v(z.c1), c2: v(z.c2), p: v(z.p) });
+    for (const z of r.g) this.seg({ c1: v(z.c1), c2: v(z.c2), p: v(z.p), trace: 1 });
     if (dernier) this.sp.g.at(-1).p = this.cu = dernier;
   }
   courbePoints(L, n, relie, fine) {

@@ -10,11 +10,14 @@ Ils décrivent le projet tel qu'il est. Un changement qui les contredit les met 
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | comment les pièces s'assemblent, la mise en ligne, les écrans d'attente, comment regarder son travail, les pièges connus, les tests par sujet |
 | [guides/](guides/README.md) | créer les contenus : fiches, exercices, quiz, figures |
+| scenarios/ | le scénario de chaque leçon filmée, écrit avant de la dessiner : l'élève visé, le fil, les paragraphes, ce qui a changé après examen ([nombres complexes](scenarios/NOMBRES_COMPLEXES.md), [produit scalaire dans l'espace](scenarios/PRODUIT_SCALAIRE_ESPACE.md)) |
 | [programme/](programme/2eme-bac.json) | le programme officiel, attendu par attendu, et le paragraphe qui traite chacun : [2e bac](programme/2eme-bac.json), [1re bac Sc. Math](programme/1ere-bac-sc-math.json) |
 | [CONFIGURATION_VERCEL_FIREBASE.md](CONFIGURATION_VERCEL_FIREBASE.md) | hébergement, base de données, comptes, règles de sécurité |
 | [TIKZ_DYNA_ULTIMATE.md](TIKZ_DYNA_ULTIMATE.md) | architecture cible du moteur interne Manim–TikZ en Rust et WASM, scène mixte et critères de migration |
 | [guides/MANIM.md](guides/MANIM.md) | écrire une scène Manim, la mettre dans une fiche, et la liste exacte de ce que le moteur reconnaît |
+| [guides/VIDEO.md](guides/VIDEO.md) | faire une vidéo interactive : scènes, sons, définitions, questions |
 | [FEUILLE_DE_ROUTE_MOTEUR.md](FEUILLE_DE_ROUTE_MOTEUR.md) | la suite prévue pour le moteur de figures |
+| [PLAN_PROCHAINE_VERSION_TIKZ_DYNA.md](PLAN_PROCHAINE_VERSION_TIKZ_DYNA.md) | la prochaine version du moteur : ce qui est en cours, ce qui reste à améliorer ou à corriger, les tests |
 | [engines/tikz/README.md](../engines/tikz/README.md) | la liste complète des commandes du moteur de figures |
 
 ## Archives

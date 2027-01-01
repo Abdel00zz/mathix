@@ -3,10 +3,10 @@
 use super::formes::{BAS, DEVANT, DROITE, GAUCHE, HAUT, degrade, pointe, rectangle};
 use crate::couleurs::{Theme, melange};
 use crate::langage::interprete::{Args, Machine, Res};
-use crate::langage::valeurs::{Valeur, liste, vecteur};
+use crate::langage::rapide::{Entree, Releve, Sortie};
+use crate::langage::valeurs::{Valeur, liste, texte, vecteur};
 use crate::scene::geometrie::{self as geo, O, P3, distance, fois, moins, plus, unitaire};
-use crate::scene::objet::{Courbe, Donnees, Graduee, Id, Reperes};
-use std::cell::RefCell;
+use crate::scene::objet::{Courbe, Donnees, Graduee, Id, Reperes, Style};
 use std::f64::consts::{PI, TAU};
 use std::rc::Rc;
 
@@ -15,12 +15,19 @@ fn fusion(l: Vec<Args>) -> Args { let mut r = Args::default(); for a in l { for 
 fn regle(l: &[(&str, Valeur)]) -> Args { Args { p: Vec::new(), n: l.iter().map(|(n, v)| ((*n).into(), v.clone())).collect() } }
 fn decimales(pas: f64) -> usize { (0..6).find(|n| { let x = pas * 10f64.powi(*n); (x - x.round()).abs() < 1e-7 }).unwrap_or(6) as usize }
 /// Valeurs graduées : à partir de zéro s'il est sur l'axe, sinon du bord gauche.
-fn graduations(g: &Graduee, bout: bool) -> Vec<f64> {
+pub fn graduations(g: &Graduee, bout: bool) -> Vec<f64> {
     if g.pas <= 0.0 || (g.max - g.min) / g.pas > 2000.0 { return Vec::new(); }
     let base = if g.min < 0.0 && g.max > 0.0 { 0.0 } else { g.min };
     let (a, b) = (((g.min - base) / g.pas - 1e-6).ceil() as i64, ((g.max - base) / g.pas + 1e-6).floor() as i64);
     (a..=b).map(|i| base + i as f64 * g.pas).filter(|x| bout || *x < g.max - 1e-6 * g.pas).collect()
 }
+
+/// Méthodes que seuls les repères et les axes savent faire.
+pub const DE_REPERE: &[&str] = &["coords_to_point", "c2p", "number_to_point", "n2p", "polar_to_point", "pr2pt", "point_to_coords", "p2c", "point_to_number", "p2n", "get_origin", "get_axis", "get_x_axis", "get_y_axis", "get_unit_size", "get_x_unit_size", "get_y_unit_size", "add_numbers", "add_labels", "get_number_mobject", "plot", "plot_parametric_curve", "get_graph", "plot_polar_graph", "plot_implicit_curve", "plot_derivative_graph", "plot_antiderivative_graph", "plot_line_graph", "input_to_graph_point", "i2gp", "input_to_graph_coords", "i2gc", "slope_of_tangent", "angle_of_tangent", "get_axis_labels", "get_x_axis_label", "get_y_axis_label", "get_z_axis_label", "get_graph_label", "get_area", "get_riemann_rectangles", "get_vertical_line", "get_horizontal_line", "get_lines_to_point", "get_secant_slope_group", "get_line_from_axis_to_point"];
+
+/// Les couches d'une image, du fond vers le lecteur. Un objet sans couche est à 0, avec les autres.
+pub const COUCHES: [(&str, f64); 10] = [("fond", -40.0), ("grille", -30.0), ("aire", -20.0), ("axes", -10.0), ("nombres", -8.0), ("courbe", -5.0), ("objet", 0.0), ("point", 10.0), ("texte", 20.0), ("devant", 30.0)];
+pub fn couche(nom: &str) -> Option<f64> { COUCHES.iter().find(|x| x.0 == nom).map(|x| x.1) }
 
 impl Machine {
     pub fn reglages(&mut self, v: Option<Valeur>) -> Res<Args> {
@@ -40,7 +47,7 @@ impl Machine {
         let long = match a.nomme("length") { Some(Valeur::Rien) | None => self.arg_nombre(a, "unit_size", 1.0)? * (r[1] - r[0]), Some(v) => self.nombre(&v)? };
         let tourne = self.arg_nombre(a, "rotation", 0.0)?;
         let (base, ecrites) = match a.nomme("scaling") { Some(Valeur::Tuple(l)) if l.len() == 3 => (self.nombre(&l[1])?, l[2].vrai()), _ => (0.0, false) };
-        let g = Graduee { min: r[0], max: r[1], pas: r[2], base };
+        let g = Graduee { min: r[0], max: r[1], pas: r[2], base, net: self.arg_vrai(a, "_net", false) };
         let (avec, taille) = (self.arg_vrai(a, "include_ticks", true), self.arg_nombre(a, "tick_size", 0.1)?);
         let fleche = self.arg_vrai(a, "include_tip", false);
         let (tl, _) = (self.arg_nombre(a, "tip_width", 0.25)?.min(self.arg_nombre(a, "tip_height", 0.25)?), a.nomme("tip_shape"));
@@ -129,7 +136,12 @@ impl Machine {
         let xl = long(self, a, "x_length", if plan { xr[1] - xr[0] } else if trois { 10.5 } else { 12.0 })?;
         let yl = long(self, a, "y_length", if plan { yr[1] - yr[0] } else if trois { 10.5 } else { 6.0 })?;
         let zl = if trois { long(self, a, "z_length", 6.5)? } else { 0.0 };
-        let pointes = self.arg_vrai(a, "tips", !plan);
+        // Un repère soigné : quadrillage net et ajouré, axes prolongés, couches rangées.
+        let soigne = !trois && self.arg_vrai(a, "soigne", false);
+        let pointes = self.arg_vrai(a, "tips", !plan || soigne);
+        let nombres = soigne && self.arg_vrai(a, "nombres", true);
+        let noms = if soigne { match a.nomme("noms") { Some(v) if v.vrai() => self.elements(&v)?, _ => Vec::new() } } else { Vec::new() };
+        let debord = if soigne { self.arg_nombre(a, "debord", 0.45)?.clamp(0.0, 3.0) } else { 0.0 };
         let tous = { let v = a.nomme("axis_config"); self.reglages(v)? };
         let base = if plan { regle(&[("include_ticks", Valeur::Bool(false)), ("line_to_number_buff", Valeur::Reel(0.1)), ("label_direction", vecteur([1.0, -1.0, 0.0])), ("font_size", Valeur::Ent(24))]) } else { Args::default() };
         let dit = a.nomme("background_line_style");
@@ -147,8 +159,14 @@ impl Machine {
         for (k, (r, l, angle, vers)) in [(xr, xl, 0.0, BAS), (yr, yl, PI / 2.0, GAUCHE)].into_iter().chain(zr.map(|z| (z, zl, 0.0, GAUCHE))).enumerate() {
             let propre = { let v = a.nomme(["x_axis_config", "y_axis_config", "z_axis_config"][k]); self.reglages(v)? };
             let mut defauts = regle(&[("include_tip", Valeur::Bool(pointes)), ("numbers_to_exclude", vecteur([0.0]))]);
-            if !plan { defauts.n.push(("label_direction".into(), vecteur(vers))); }
-            let mut x = fusion(vec![regle(&[("x_range", vecteur(r)), ("length", Valeur::Reel(l)), ("rotation", Valeur::Reel(angle))]), propre, copie(&tous), copie(&base), defauts]);
+            if !plan || soigne { defauts.n.push(("label_direction".into(), vecteur(vers))); }
+            if soigne {
+                // L'encre d'un axe : franche, un peu plus épaisse que la grille.
+                let encre = crate::couleurs::hexa(if self.theme == Theme::Clair { "#2b3550" } else { "#d3def2" }).unwrap_or_default();
+                defauts.n.retain(|(n, _)| &**n != "include_tip");
+                defauts.n.extend(regle(&[("include_tip", Valeur::Bool(false)), ("include_ticks", Valeur::Bool(!plan)), ("tick_size", Valeur::Reel(0.06)), ("stroke_width", Valeur::Reel(2.4)), ("color", Valeur::Couleur(encre)), ("include_numbers", Valeur::Bool(nombres)), ("font_size", Valeur::Ent(28)), ("line_to_number_buff", Valeur::Reel(0.14)), ("_net", Valeur::Bool(true))]).n);
+            }
+            let mut x = fusion(vec![regle(&[("x_range", vecteur(r)), ("length", Valeur::Reel(l)), ("rotation", Valeur::Reel(angle))]), propre, copie(&tous), if soigne { Args::default() } else { copie(&base) }, defauts]);
             let i = self.axe(&mut x)?;
             for (n, _) in &x.n { if !super::catalogue::SANS_EFFET.contains(&&**n) { self.avise(format!("Le réglage « {n} » des axes n'a pas d'effet ici.")); } }
             if k == 2 { self.monde.tourne(i, -PI / 2.0, HAUT, O); }
@@ -166,7 +184,9 @@ impl Machine {
         let milieu = self.monde.c2p(i, [lu(self, 0, (xr[0] + xr[1]) / 2.0), lu(self, 1, (yr[0] + yr[1]) / 2.0), zr.map_or(0.0, |z| (z[0] + z[1]) / 2.0)]);
         self.monde.deplace(i, fois(milieu, -1.0));
         self.habille(i, a)?;
-        if plan {
+        if soigne { self.finition(i, [(xr, xl), (yr, yl)], &noms, pointes, nombres, debord)?; }
+        if plan && soigne { let l = self.papier(i, [xr, yr], pales, [style_pale, style_fond], debord)?; let o = self.monde.m(i); o.enfants.insert(0, l[0]); o.attributs.push(("background_lines".into(), Valeur::Objet(l[1]))); o.classe = if n == "ComplexPlane" { "ComplexPlane" } else { "NumberPlane" }; }
+        else if plan {
             let clair = self.theme == Theme::Clair;
             // Sur papier clair, la grille des figures TikZ : bleu-gris, fine, avec une ligne pâle entre deux unités.
             let c = if clair { crate::couleurs::hexa("#5b657a").unwrap_or_default() } else { self.teinte("BLUE_D") };
@@ -176,7 +196,7 @@ impl Machine {
                 let mut e = Vec::new();
                 for (k, r, autre) in [(0, xr, yr), (1, yr, xr)] {
                     let pas = if fin { r[2] / (pales + 1) as f64 } else { r[2] };
-                    for x in graduations(&Graduee { min: r[0], max: r[1], pas, base: 0.0 }, true) {
+                    for x in graduations(&Graduee { min: r[0], max: r[1], pas, base: 0.0, net: false }, true) {
                         let entier = ((x / r[2]) - (x / r[2]).round()).abs() < 1e-6;
                         if (fin && entier) || x.abs() < 1e-9 { continue; }
                         let p = |y: f64| if k == 0 { [lu(self, 0, x), lu(self, 1, y), 0.0] } else { [lu(self, 0, y), lu(self, 1, x), 0.0] };
@@ -201,6 +221,109 @@ impl Machine {
             o.classe = if n == "ComplexPlane" { "ComplexPlane" } else { "NumberPlane" };
         }
         Ok(i)
+    }
+
+    /// Termine un repère soigné : les axes dépassent la grille et finissent en pointe, l'origine et les axes ont leur nom, chaque chose a sa couche.
+    fn finition(&mut self, i: Id, r: [([f64; 3], f64); 2], noms: &[Valeur], pointes: bool, nombres: bool, debord: f64) -> Res<()> {
+        let axes = self.reperes_ids(i)?;
+        for j in self.monde.famille(i) { self.monde.m(j).z = couche("axes").unwrap_or(0.0); }
+        for (k, axe) in axes.iter().enumerate().take(2) {
+            let (style, dedans) = (self.monde.o(*axe).style, r[k].0);
+            let (p, q) = (self.monde.n2p(*axe, dedans[0]), self.monde.n2p(*axe, dedans[1]));
+            let d = unitaire(moins(q, p));
+            let bout = plus(q, fois(d, debord + if pointes { 0.12 } else { 0.0 }));
+            let mut l = geo::segment(moins(p, fois(d, debord)), p).to_vec();
+            l.extend(geo::segment(q, if pointes { moins(bout, fois(d, 0.14)) } else { bout }));
+            let mut o = self.vierge("Line", l);
+            (o.style, o.donnees, o.z) = (style, Donnees::Net, -10.0);
+            let mut e = vec![self.monde.ajoute(o)];
+            if pointes {
+                let mut t = self.vierge("AxisTip", super::formes::pointe(bout, d, 0.2));
+                (t.style, t.z) = (Style { fond: style.trait_, opacite_fond: 1.0, epaisseur: 0.0, ..style }, -10.0);
+                e.push(self.monde.ajoute(t));
+            }
+            if let Some(v) = noms.get(k) {
+                let t = self.etiquette(v, 34.0)?;
+                self.colorie(t, &[style.trait_], true, true);
+                // Au bout de l'axe horizontal, à gauche du bout de l'axe vertical : jamais sur un nombre.
+                let (c, taille) = (self.monde.centre(t), self.monde.taille(t));
+                self.monde.deplace(t, moins(plus(bout, if k == 0 { fois(d, 0.16 + taille[0] / 2.0) } else { plus(fois(GAUCHE, 0.18 + taille[0] / 2.0), fois(d, -0.04)) }), c));
+                for j in self.monde.famille(t) { self.monde.m(j).z = -8.0; }
+                e.push(t);
+            }
+            self.monde.m(*axe).enfants.extend(e);
+        }
+        if nombres {
+            // Un seul zéro, dans l'angle des deux axes.
+            if r.iter().all(|(r, _)| r[0] < 0.0 && r[1] > 0.0) {
+                let t = self.formule(&["0".into()], 28.0, false)?;
+                let encre = self.monde.o(axes[0]).style.trait_;
+                self.colorie(t, &[encre], true, true);
+                let (o, taille) = (self.monde.c2p(i, O), self.monde.taille(t));
+                let c = self.monde.centre(t);
+                self.monde.deplace(t, moins(plus(o, [-0.12 - taille[0] / 2.0, -0.14 - taille[1] / 2.0, 0.0]), c));
+                self.monde.m(axes[0]).enfants.push(t);
+                self.pose_attribut_de(i, "origine", Valeur::Objet(t));
+            }
+            for j in self.boites_de(i).into_iter().map(|x| x.0).collect::<Vec<_>>() { for j in self.monde.famille(j) { let o = self.monde.m(j); o.z = -8.0; o.style.lisere = None; } }
+        }
+        self.pose_attribut_de(i, "_soigne", Valeur::Reel(debord));
+        Ok(())
+    }
+    /// Les nombres d'un repère et la place que chacun occupe, avec un peu d'air.
+    fn boites_de(&mut self, i: Id) -> Vec<(Id, P3, P3)> {
+        let mut l: Vec<Id> = Vec::new();
+        for k in self.reperes_ids(i).unwrap_or_default() { if let Some(Valeur::Objet(n)) = self.attribut_de(k, "numbers") { l.extend(self.monde.o(n).enfants.iter().copied()); } }
+        if let Some(Valeur::Objet(n)) = self.attribut_de(i, "origine") { l.push(n); }
+        l.into_iter().filter_map(|n| self.monde.boite(n).map(|(a, b)| (n, plus(a, [-0.06, -0.06, 0.0]), plus(b, [0.06, 0.06, 0.0])))).collect()
+    }
+    /// Le quadrillage d'un repère soigné. Chaque finesse est un seul tracé : deux lignes qui se croisent ne se renforcent pas.
+    /// Une ligne s'interrompt sous un nombre, et s'efface doucement au-delà du repère. Rend le groupe, puis les lignes principales.
+    fn papier(&mut self, i: Id, r: [[f64; 3]; 2], pales: usize, styles: [Args; 2], debord: f64) -> Res<[Id; 2]> {
+        let clair = self.theme == Theme::Clair;
+        let encre = crate::couleurs::hexa(if clair { "#5b657a" } else { "#9db6e0" }).unwrap_or_default();
+        let boites = self.boites_de(i);
+        let (coin, fin) = (self.monde.c2p(i, [r[0][0], r[1][0], 0.0]), self.monde.c2p(i, [r[0][1], r[1][1], 0.0]));
+        let (mut tout, mut nettes) = (Vec::new(), 0);
+        for (fine, mut style) in [true, false].into_iter().zip(styles) {
+            if fine && pales == 0 { continue; }
+            // Au centre, puis les quatre bords qui s'effacent : bas, haut, gauche, droite.
+            let mut l: [Vec<P3>; 5] = Default::default();
+            for k in 0..2 {
+                let pas = if fine { r[k][2] / (pales + 1) as f64 } else { r[k][2] };
+                for x in graduations(&Graduee { min: r[k][0], max: r[k][1], pas, base: 0.0, net: false }, true) {
+                    let entier = ((x / r[k][2]) - (x / r[k][2]).round()).abs() < 1e-6;
+                    if (fine && entier) || x.abs() < 1e-9 { continue; }
+                    let ici = self.monde.c2p(i, if k == 0 { [x, 0.0, 0.0] } else { [0.0, x, 0.0] })[k];
+                    let j = 1 - k;
+                    let place = |t: f64| if k == 0 { [ici, t, 0.0] } else { [t, ici, 0.0] };
+                    let mut trous: Vec<(f64, f64)> = boites.iter().filter(|(_, a, b)| a[k] < ici && ici < b[k]).map(|(_, a, b)| (a[j], b[j])).collect();
+                    trous.sort_by(|a, b| a.0.total_cmp(&b.0));
+                    let mut t = coin[j];
+                    for (a, b) in trous { if a > t { l[0].extend(geo::segment(place(t), place(a.min(fin[j])))); } t = t.max(b); }
+                    if t < fin[j] { l[0].extend(geo::segment(place(t), place(fin[j]))); }
+                    if debord > 0.0 { l[1 + 2 * k].extend(geo::segment(place(coin[j] - debord), place(coin[j]))); l[2 + 2 * k].extend(geo::segment(place(fin[j]), place(fin[j] + debord))); }
+                }
+            }
+            let (w, op) = match (fine, clair) { (true, true) => (1.0, 0.16), (true, false) => (1.0, 0.13), (false, true) => (1.3, 0.38), (false, false) => (1.3, 0.32) };
+            let mut e = Vec::new();
+            for (n, p) in l.into_iter().enumerate() {
+                if p.is_empty() { continue; }
+                let mut o = self.vierge("VMobject", p);
+                (o.donnees, o.z) = (Donnees::Net, -30.0);
+                o.style = Style { trait_: encre, epaisseur: w, opacite: op, ..o.style };
+                e.push((n, self.monde.ajoute(o)));
+            }
+            let g = self.groupe(e.iter().map(|x| x.1).collect());
+            self.monde.m(g).z = -30.0;
+            self.habille(g, &mut style)?;
+            for (n, j) in e { if n > 0 { let s = &mut self.monde.m(j).style; let t = s.trait_; let d = s.nuance(); d.trait2 = t; d.sens = if n < 3 { [0.0, 1.0] } else { [1.0, 0.0] }; d.part_trait = if n % 2 == 1 { [0.0, 1.0] } else { [1.0, 0.0] }; } }
+            tout.push(g);
+            nettes = g;
+        }
+        let g = self.groupe(tout);
+        self.monde.m(g).z = -30.0;
+        Ok([g, nettes])
     }
 
     /// Relève un tracé paramétré ; `None` là où il n'existe pas.
@@ -256,21 +379,32 @@ impl Machine {
         Ok((s, p))
     }
     /// Tracé de y = f(x) dans un repère, ou dans la scène.
-    fn trace_fonction(&mut self, f: &Valeur, axes: Option<Id>, a: f64, b: f64) -> Res<Vec<P3>> {
-        self.suit_courbe(a, b, 100, &mut |m, x| { let y = m.rappelle(f, vec![Valeur::Reel(x)])?; let y = m.nombre(&y)?; Ok(Some(match axes { Some(i) => m.monde.c2p(i, [x, y, 0.0]), None => [x, y, 0.0] })) })
+    fn trace_fonction(&mut self, f: &Valeur, axes: Option<Id>, a: f64, b: f64) -> Res<Vec<P3>> { self.trace_entre(f, axes, a, b, [f64::NEG_INFINITY, f64::INFINITY]) }
+    /// La même, coupée là où elle sort de `h` : une courbe ne quitte pas la feuille d'un repère soigné.
+    fn trace_entre(&mut self, f: &Valeur, axes: Option<Id>, a: f64, b: f64, h: [f64; 2]) -> Res<Vec<P3>> {
+        let mut f = Releve::new(self, f, &[Entree::Reel], Sortie::Nombre);
+        self.suit_courbe(a, b, 100, &mut |m, x| Ok(f.image(m, &[x])?.filter(|p| h[0] <= p[0] && p[0] <= h[1]).map(|p| match axes { Some(i) => m.monde.c2p(i, [x, p[0], 0.0]), None => [x, p[0], 0.0] })))
     }
     fn trace_parametre(&mut self, f: &Valeur, axes: Option<Id>, a: f64, b: f64) -> Res<Vec<P3>> {
-        self.suit_courbe(a, b, 160, &mut |m, t| { let p = m.rappelle(f, vec![Valeur::Reel(t)])?; let p = m.point(&p)?; Ok(Some(match axes { Some(i) => m.monde.c2p(i, p), None => p })) })
+        let mut f = Releve::new(self, f, &[Entree::Reel], Sortie::Point);
+        self.suit_courbe(a, b, 160, &mut |m, t| Ok(f.image(m, &[t])?.map(|p| match axes { Some(i) => m.monde.c2p(i, p), None => p })))
     }
     fn courbe(&mut self, f: Valeur, axes: Option<Id>, r: [f64; 2], param: bool, a: &mut Args) -> Res<Id> {
         for k in ["discontinuities", "dt", "colorscale", "colorscale_axis", "use_smoothing"] { a.nomme(k); }
-        let l = if param { self.trace_parametre(&f, axes, r[0], r[1])? } else { self.trace_fonction(&f, axes, r[0], r[1])? };
+        let l = if param { self.trace_parametre(&f, axes, r[0], r[1])? } else { let h = self.feuille(axes); self.trace_entre(&f, axes, r[0], r[1], h)? };
         if l.is_empty() { self.avise("Cette courbe n'a aucun point visible : vérifiez la fonction et sa plage."); }
         let mut o = self.vierge("ParametricFunction", l);
         o.donnees = Donnees::Courbe(Rc::new(Courbe { f, min: r[0], max: r[1], axes, param }));
         let i = self.monde.ajoute(o);
         self.habille(i, a)?;
         Ok(i)
+    }
+    /// Les hauteurs qu'une courbe peut prendre : toutes, ou celles de la feuille d'un repère soigné et de son bord.
+    fn feuille(&self, axes: Option<Id>) -> [f64; 2] {
+        let Some((i, debord)) = axes.and_then(|i| self.attribut_de(i, "_soigne").and_then(|v| v.nombre()).map(|d| (i, d))) else { return [f64::NEG_INFINITY, f64::INFINITY] };
+        let [a, b, _] = self.plage_axe(i, 1);
+        let u = distance(self.monde.c2p(i, [0.0, 1.0, 0.0]), self.monde.c2p(i, O)).max(1e-9);
+        [a - debord / u, b + debord / u]
     }
     fn donnees_courbe(&self, i: Id) -> Res<Rc<Courbe>> { if let Donnees::Courbe(c) = &self.monde.o(i).donnees { Ok(c.clone()) } else { self.faute("Une courbe tracée par axes.plot est attendue.") } }
     fn plage_axe(&self, i: Id, k: usize) -> [f64; 3] { if let Donnees::Reperes(r) = &self.monde.o(i).donnees && let Donnees::Graduee(g) = &self.monde.o(if k == 0 { r.x } else { r.y }).donnees { [g.valeur(g.min), g.valeur(g.max), g.pas] } else { [-7.0, 7.0, 1.0] } }
@@ -285,10 +419,28 @@ impl Machine {
 
     /// Méthodes propres aux repères et aux axes.
     pub fn methode_repere(&mut self, i: Id, n: &str, a: &mut Args) -> Res<Option<Valeur>> {
+        let r = self.methode_du_repere(i, n, a)?;
+        // Dans un repère soigné, une aire passe sous les axes et une courbe au-dessus, quel que soit l'ordre d'écriture.
+        let z = match n { "plot" | "get_graph" | "plot_parametric_curve" | "plot_implicit_curve" | "plot_line_graph" => "courbe", "get_area" | "get_riemann_rectangles" => "aire", _ => return Ok(r) };
+        if let (Some(Valeur::Objet(o)), Some(_), Some(z)) = (&r, self.attribut_de(i, "_soigne"), couche(z)) { for j in self.monde.famille(*o) { let o = self.monde.m(j); if o.z == 0.0 { o.z = z; } } }
+        Ok(r)
+    }
+    fn methode_du_repere(&mut self, i: Id, n: &str, a: &mut Args) -> Res<Option<Valeur>> {
         let axes = matches!(self.monde.o(i).donnees, Donnees::Reperes(_));
         let jaune = self.teinte("YELLOW");
         Ok(Some(match n {
             "coords_to_point" | "c2p" | "number_to_point" | "n2p" | "polar_to_point" | "pr2pt" => {
+                // Des abscisses et des ordonnées en tableaux : une ligne par coordonnée, comme dans Manim.
+                if a.p.len() > 1 && n.starts_with('c') && a.p.iter().any(|v| matches!(v, Valeur::Tableau(t) if t.forme.rang() == 1) || matches!(v, Valeur::Liste(_))) {
+                    let l = std::mem::take(&mut a.p).iter().map(|v| v.nombres().or_else(|| v.nombre().map(|x| vec![x]))).collect::<Option<Vec<_>>>();
+                    let Some(l) = l else { return self.faute("Des coordonnées sont attendues."); };
+                    let k = l.iter().map(Vec::len).max().unwrap_or(0);
+                    if l.iter().any(|x| x.len() != k && x.len() != 1) { return self.faute("Ces listes de coordonnées n'ont pas la même longueur."); }
+                    let c = |j: usize, i: usize| l.get(j).map_or(0.0, |x| if x.len() == 1 { x[0] } else { x[i] });
+                    let p: Vec<P3> = (0..k).map(|j| self.monde.c2p(i, [c(0, j), c(1, j), c(2, j)])).collect();
+                    return Ok(Some(super::outils::grille(&(0..3).map(|d| p.iter().map(|p| p[d]).collect()).collect::<Vec<_>>())));
+                }
+                if let [Valeur::Tableau(t)] = &a.p[..] && t.forme.rang() == 2 { let p: Vec<P3> = self.elements(&a.p[0].clone())?.iter().map(|x| self.point(x).map(|p| self.monde.c2p(i, p))).collect::<Res<_>>()?; return Ok(Some(super::outils::grille3(&p))); }
                 // Une liste de points rend une liste de points.
                 if a.p.len() == 1 { let v = a.p[0].clone(); match &v { Valeur::Complexe(x, y) => return Ok(Some(vecteur(self.monde.c2p(i, [*x, *y, 0.0])))), Valeur::Liste(_) | Valeur::Tuple(_) if v.nombres().is_none() => { let e = self.elements(&v)?; let mut r = Vec::new(); for x in e { let p = self.point(&x)?; r.push(vecteur(self.monde.c2p(i, p))); } return Ok(Some(liste(r))); } _ => {} } }
                 let l = match a.p.first().and_then(|v| v.nombres()) { Some(l) if a.p.len() == 1 => l, _ => a.p.iter().map(|v| self.nombre(v)).collect::<Res<Vec<_>>>()? };
@@ -310,6 +462,17 @@ impl Machine {
             "add_numbers" => { let v = a.prend("x_values").and_then(|v| v.nombres()); if let Some(x) = a.nomme("excluding") { self.pose_attribut_de(i, "_exclus", x); } if let Some(x) = a.nomme("font_size") { self.pose_attribut_de(i, "_police", x); } self.gradue(i, v, None)?; Valeur::Objet(i) }
             "add_labels" => { let v = a.prend("dict_values").unwrap_or(Valeur::Rien); let Valeur::Dict(d) = v else { return self.faute("Un dictionnaire {valeur: étiquette} est attendu.") }; if let Some(x) = a.nomme("font_size") { self.pose_attribut_de(i, "_police", x); } let l = d.borrow().iter().map(|(k, v)| Ok((self.nombre(k)?, v.clone()))).collect::<Res<Vec<_>>>()?; self.gradue(i, None, Some(l))?; Valeur::Objet(i) }
             "get_number_mobject" => { let x = self.place_nombre(a, "x", 0.0)?; let g = self.gradue(i, Some(vec![x]), None)?; self.monde.m(i).enfants.pop(); Valeur::Objet(self.monde.o(g).enfants[0]) }
+            "add_coordinates" if self.monde.o(i).classe == "PolarPlane" => {
+                let r = a.prend("r_values").and_then(|v| v.nombres());
+                a.prend("a_values");
+                let x = self.reperes_ids(i)?[0];
+                let Donnees::Graduee(g) = &self.monde.o(x).donnees else { return Ok(None) };
+                // Les rayons se lisent sur la moitié droite de l'axe.
+                let r = r.unwrap_or_else(|| (0..=(g.max / g.pas + 1e-6) as i64).map(|k| k as f64 * g.pas).collect());
+                self.gradue(x, Some(r), None)?;
+                self.azimuts(i)?;
+                Valeur::Objet(i)
+            }
             "add_coordinates" => {
                 let v = std::mem::take(&mut a.p);
                 for (k, x) in self.reperes_ids(i)?.into_iter().enumerate() {
@@ -391,6 +554,7 @@ impl Machine {
                 let mut l = if c.param { self.trace_parametre(&c.f, Some(i), r[0], r[1])? } else { self.trace_fonction(&c.f, Some(i), r[0], r[1])? };
                 if l.is_empty() { return self.faute("Cette aire est vide."); }
                 let mut base = match autre { Some(b) => { let d = self.donnees_courbe(b)?; self.trace_fonction(&d.f, Some(i), r[0], r[1])? } None => { let (p, q) = (self.monde.p2c(i, l[0]), self.monde.p2c(i, l[l.len() - 1])); geo::segment(self.monde.c2p(i, [p[0], 0.0, 0.0]), self.monde.c2p(i, [q[0], 0.0, 0.0])).to_vec() } };
+                if base.is_empty() { return self.faute("Cette aire est vide : la courbe qui la borde n'est pas définie ici."); }
                 base.reverse();
                 let (fin, debut) = (l[l.len() - 1], l[0]);
                 l.extend(geo::segment(fin, base[0]));
@@ -456,14 +620,18 @@ impl Machine {
                 let x = self.place_nombre(a, "x_val", 0.0)?;
                 let g = self.arg_objet(a, "graph")?;
                 let e = a.nomme("label");
+                let teinte = |m: &mut Self, a: &mut Args, k: &str| match a.nomme(k) { Some(v) if !matches!(v, Valeur::Rien) => m.couleur(&v).map(Some), _ => Ok(None) };
+                let (du_nom, du_bout, du_trait) = (teinte(self, a, "label_color")?, teinte(self, a, "triangle_color")?, teinte(self, a, "line_color")?);
+                let grand = self.arg_nombre(a, "triangle_size", 0.25)?;
                 let (p, q) = (self.point_courbe(Some(i), g, x)?, self.monde.c2p(i, [x, 0.0, 0.0]));
-                let o = self.vierge("Line", geo::segment(q, p).to_vec());
-                let t = self.monde.ajoute(o);
-                let o = self.vierge("Triangle", pointe(q, HAUT, 0.2));
+                let t = match a.nomme("line_func") { Some(f) => { let v = self.rappelle(&f, vec![vecteur(q), vecteur(p)])?; self.objet(&v)? } None => { let o = self.vierge("Line", geo::segment(q, p).to_vec()); self.monde.ajoute(o) } };
+                if let Some(c) = du_trait { self.colorie(t, &[c], true, true); }
+                let o = self.vierge("Triangle", pointe(q, HAUT, grand * 0.8));
                 let m = self.monde.ajoute(o);
                 self.monde.styles(m, |s| s.opacite_fond = 1.0);
+                if let Some(c) = du_bout { self.colorie(m, &[c], true, true); }
                 let mut l = vec![t, m];
-                if let Some(v) = e { let k = self.etiquette(&v, 48.0)?; self.a_cote(k, m, BAS, 0.25, O); l.push(k); }
+                if let Some(v) = e { let k = self.etiquette(&v, 48.0)?; if let Some(c) = du_nom { self.colorie(k, &[c], true, true); } self.a_cote(k, m, BAS, 0.25, O); l.push(k); }
                 Valeur::Objet(self.groupe(l))
             }
             "get_secant_slope_group" => self.secante(i, a)?,
@@ -531,7 +699,8 @@ impl Machine {
         let (px, py) = ((xr[1] - xr[0]) / nx as f64, (yr[1] - yr[0]) / ny as f64);
         // Décalage infime : une courbe qui passe par les nœuds ne dégénère pas.
         let en = |i: f64, j: f64| [xr[0] + (i + 1.234e-6) * px, yr[0] + (j + 2.345e-6) * py];
-        let val = |m: &mut Machine, p: [f64; 2]| -> Res<f64> { match m.rappelle(f, vec![Valeur::Reel(p[0]), Valeur::Reel(p[1])]) { Ok(v) => Ok(v.nombre().unwrap_or(f64::NAN)), Err(e) if e.domaine() => Ok(f64::NAN), Err(e) => Err(e) } };
+        let mut f = Releve::new(self, f, &[Entree::Reel, Entree::Reel], Sortie::Brut);
+        let mut val = |m: &mut Machine, p: [f64; 2]| -> Res<f64> { Ok(f.image(m, &p)?.map_or(f64::NAN, |p| p[0])) };
         let mut v = vec![0.0; (nx + 1) * (ny + 1)];
         for j in 0..=ny { for i in 0..=nx { v[j * (nx + 1) + i] = val(self, en(i as f64, j as f64))?; } }
         let mut points: std::collections::HashMap<usize, P3> = std::collections::HashMap::new();
@@ -587,21 +756,28 @@ impl Machine {
                 let taille = self.arg_nombre(a, "size", 2.0 * max)?;
                 let pas = self.arg_nombre(a, "radius_step", 1.0)?;
                 let rayons = self.arg_nombre(a, "azimuth_step", 20.0)?.clamp(1.0, 360.0) as usize;
-                let etiquettes = a.nomme("azimuth_units");
-                a.nomme("azimuth_direction");
-                a.nomme("azimuth_offset");
-                a.nomme("azimuth_compact_fraction");
-                let mut x = fusion(vec![regle(&[("x_range", vecteur([-max, max, pas])), ("y_range", vecteur([-max, max, pas])), ("x_length", Valeur::Reel(taille)), ("y_length", Valeur::Reel(taille)), ("tips", Valeur::Bool(false))])]);
+                let unite = match a.nomme("azimuth_units") { Some(Valeur::Rien) => "".into(), Some(v) => self.chaine(&v)?, None => "PI radians".into() };
+                let sens = if a.nomme("azimuth_direction").is_some_and(|v| matches!(&v, Valeur::Texte(s) if &**s == "CW")) { -1.0 } else { 1.0 };
+                let decale = self.arg_nombre(a, "azimuth_offset", 0.0)?;
+                let court = a.nomme("azimuth_compact_fraction").is_none_or(|v| v.vrai());
+                let corps = self.arg_nombre(a, "azimuth_label_font_size", 24.0)?;
+                let ecart = self.arg_nombre(a, "azimuth_label_buff", 0.1)?;
+                let mut c = regle(&[("include_ticks", Valeur::Bool(false)), ("line_to_number_buff", Valeur::Reel(0.1)), ("label_direction", vecteur([-1.0, -1.0, 0.0])), ("font_size", Valeur::Ent(24))]);
+                if let Some(v) = a.nomme("radius_config") { let v = self.reglages(Some(v))?; for (k, v) in v.n { c.n.retain(|x| x.0 != k); c.n.push((k, v)); } }
+                let rayon = crate::langage::valeurs::dico(c.n.into_iter().map(|(k, v)| (Valeur::Texte(k), v)).collect::<Vec<_>>());
+                let mut x = fusion(vec![regle(&[("x_range", vecteur([-max, max, pas])), ("y_range", vecteur([-max, max, pas])), ("x_length", Valeur::Reel(taille)), ("y_length", Valeur::Reel(taille)), ("tips", Valeur::Bool(false)), ("axis_config", rayon)])]);
                 let i = self.reperes("Axes", &mut x)?;
                 let (c, clair) = (self.teinte("BLUE_D"), self.theme == Theme::Clair);
                 let mut e = Vec::new();
                 for k in 1..=((max / pas + 1e-6) as usize).min(60) { let o = self.vierge("Circle", geo::arc(O, k as f64 * pas * taille / 2.0 / max, 0.0, TAU)); e.push(self.monde.ajoute(o)); }
-                for k in 0..rayons { let t = TAU * k as f64 / rayons as f64; let o = self.vierge("Line", geo::segment(O, [taille / 2.0 * t.cos(), taille / 2.0 * t.sin(), 0.0]).to_vec()); e.push(self.monde.ajoute(o)); }
+                for k in 0..rayons { let t = decale + sens * TAU * k as f64 / rayons as f64; let o = self.vierge("Line", geo::segment(O, [taille / 2.0 * t.cos(), taille / 2.0 * t.sin(), 0.0]).to_vec()); e.push(self.monde.ajoute(o)); }
                 let g = self.groupe(e);
                 self.monde.styles(g, |s| { s.trait_ = c; s.epaisseur = 1.5; s.opacite = if clair { 0.4 } else { 0.8 }; });
                 self.monde.m(i).enfants.insert(0, g);
                 self.monde.m(i).classe = "PolarPlane";
-                if etiquettes.is_some() { self.avise("Les étiquettes d'angle de PolarPlane s'ajoutent avec MathTex."); }
+                // Posées par `add_coordinates` : tout ce qu'il faut pour écrire les angles autour du plus grand cercle.
+                self.pose_attribut_de(i, "_azimut", vecteur([rayons as f64, sens, decale, f64::from(u8::from(court)), corps, ecart, taille / 2.0]));
+                self.pose_attribut_de(i, "_unite", texte(&*unite));
                 self.habille(i, a)?;
                 i
             }
@@ -616,6 +792,33 @@ impl Machine {
         Ok(Some(Valeur::Objet(i)))
     }
 
+    /// Angles d'un repère polaire, écrits autour du plus grand cercle : fractions de π ou de τ, degrés, grades, tours.
+    fn azimuts(&mut self, i: Id) -> Res<()> {
+        let (Some(r), Some(Valeur::Texte(unite))) = (self.attr(i, "_azimut").and_then(|v| v.nombres()), self.attr(i, "_unite")) else { return Ok(()) };
+        let [n, sens, decale, court, corps, ecart, rayon] = r[..] else { return Ok(()) };
+        let n = n as i64;
+        let c = self.monde.c2p(i, O);
+        let pgcd = |mut a: i64, mut b: i64| { while b != 0 { (a, b) = (b, a % b); } a.max(1) };
+        let mut e = Vec::new();
+        for k in 0..n {
+            // L'angle est k / n de tour.
+            let fraction = |p: i64, q: i64, nom: &str| { let d = pgcd(p, q); let (p, q) = (p / d, q / d); let haut = match (p, nom) { (1, x) if !x.is_empty() => x.to_string(), (p, x) => format!("{p}{x}") }; if p == 0 { "0".into() } else if q == 1 { haut } else if court > 0.0 || nom.is_empty() { format!("\\tfrac{{{haut}}}{{{q}}}") } else { format!("\\tfrac{{{p}}}{{{q}}}{nom}") } };
+            let nombre = |x: f64| { let s = format!("{x:.1}"); s.trim_end_matches('0').trim_end_matches('.').to_string() };
+            let part = k as f64 / n as f64;
+            let s = match &*unite { "PI radians" => fraction(2 * k, n, "\\pi"), "TAU radians" => fraction(k, n, "\\tau"), "degrees" => format!("{}^\\circ", nombre(360.0 * part)), "gradians" => format!("{}^g", nombre(400.0 * part)), "" => fraction(k, n, ""), _ => return self.faute("azimuth_units attend « PI radians », « TAU radians », « degrees », « gradians » ou None.") };
+            let t = decale + sens * TAU * part;
+            let j = self.formule(&[s.into()], corps, false)?;
+            let (d, g) = ([t.cos(), t.sin(), 0.0], self.monde.taille(j));
+            // Le bord de l'étiquette, et non son centre, est à distance égale du cercle.
+            let l = rayon + ecart + (g[0] / 2.0 * d[0].abs()).hypot(g[1] / 2.0 * d[1].abs());
+            self.monde.va(j, plus(c, fois(d, l)));
+            e.push(j);
+        }
+        let g = self.groupe(e);
+        self.monde.m(i).enfants.push(g);
+        self.pose_attribut_de(i, "azimuth_labels", Valeur::Objet(g));
+        Ok(())
+    }
     fn barres(&mut self, a: &mut Args) -> Res<Id> {
         let v = a.prend("values").and_then(|v| v.nombres()).unwrap_or_default();
         if v.is_empty() { return self.faute("BarChart attend une liste de nombres."); }
@@ -631,7 +834,7 @@ impl Machine {
         let (xc, yc, ac) = (a.nomme("x_axis_config"), a.nomme("y_axis_config"), a.nomme("axis_config"));
         let mut x = regle(&[("x_range", vecteur([0.0, v.len() as f64, 1.0])), ("y_range", vecteur(yr)), ("x_length", Valeur::Reel(xl)), ("y_length", Valeur::Reel(yl)), ("tips", Valeur::Bool(false))]);
         if let Some(v) = ac { x.n.push(("axis_config".into(), v)); }
-        let dico = |l: Vec<(&str, Valeur)>| Valeur::Dict(Rc::new(RefCell::new(l.into_iter().map(|(k, v)| (Valeur::Texte(k.into()), v)).collect())));
+        let dico = |l: Vec<(&str, Valeur)>| crate::langage::valeurs::dico(l.into_iter().map(|(k, v)| (Valeur::Texte(k.into()), v)).collect());
         x.n.push(("x_axis_config".into(), xc.unwrap_or_else(|| dico(vec![("include_ticks", Valeur::Bool(false))]))));
         x.n.push(("y_axis_config".into(), yc.unwrap_or_else(|| dico(vec![("include_numbers", Valeur::Bool(true)), ("font_size", Valeur::Ent(24)), ("numbers_to_exclude", vecteur(Vec::new()))]))));
         let i = self.reperes("Axes", &mut x)?;
@@ -703,11 +906,11 @@ impl Machine {
         let paires: Vec<(usize, usize)> = aretes.iter().map(|x| (x.0, x.1)).collect();
         let p = self.dispose(&s, &paires, &plan, k, racine, parts)?;
         // Réglages communs, ou propres à un sommet ou à une arête.
-        let propre = |m: &mut Machine, v: &Option<Valeur>, cle: &Valeur| -> Res<Args> { let Some(Valeur::Dict(d)) = v else { return Ok(Args::default()) }; let seul = d.borrow().iter().find(|x| x.0.egal(cle)).map(|x| x.1.clone()); let mut l = vec![m.reglages(seul)?]; let mut r = Args::default(); for (k, v) in d.borrow().iter() { if let Valeur::Texte(k) = k && !matches!(v, Valeur::Dict(_)) { r.n.push((k.clone(), v.clone())); } } l.push(r); Ok(fusion(l)) };
+        let propre = |m: &mut Machine, v: &Option<Valeur>, cle: &Valeur| -> Res<Args> { let Some(Valeur::Dict(d)) = v else { return Ok(Args::default()) }; let seul = d.borrow().lit(cle).cloned(); let mut l = vec![m.reglages(seul)?]; let mut r = Args::default(); for (k, v) in d.borrow().iter() { if let Valeur::Texte(k) = k && !matches!(v, Valeur::Dict(_)) { r.n.push((k.clone(), v.clone())); } } l.push(r); Ok(fusion(l)) };
         let mut sommets = Vec::new();
         for (i, v) in s.iter().enumerate() {
             let mut c = propre(self, &vc, v)?;
-            let e = match &etiquettes { Valeur::Dict(d) => d.borrow().iter().find(|x| x.0.egal(v)).map(|x| x.1.clone()), l if l.vrai() => Some(v.clone()), _ => None };
+            let e = match &etiquettes { Valeur::Dict(d) => d.borrow().lit(v).cloned(), l if l.vrai() => Some(v.clone()), _ => None };
             c.p.push(match e { Some(Valeur::Objet(_)) | None => Valeur::Rien, Some(e) => Valeur::Texte(e.montre().into()) });
             let avec = !matches!(c.p[0], Valeur::Rien);
             if !avec { c.p.clear(); }
@@ -726,7 +929,7 @@ impl Machine {
             traits.push(o);
         }
         let i = self.groupe(traits.iter().chain(&sommets).copied().collect());
-        let dico = |l: Vec<(Valeur, Id)>| Valeur::Dict(Rc::new(RefCell::new(l.into_iter().map(|(k, v)| (k, Valeur::Objet(v))).collect())));
+        let dico = |l: Vec<(Valeur, Id)>| crate::langage::valeurs::dico(l.into_iter().map(|(k, v)| (k, Valeur::Objet(v))).collect());
         self.pose_attribut_de(i, "vertices", dico(s.into_iter().zip(sommets).collect()));
         self.pose_attribut_de(i, "edges", dico(aretes.into_iter().map(|x| x.2).zip(traits).collect()));
         self.monde.m(i).classe = "Graph";
@@ -740,7 +943,7 @@ impl Machine {
         let n = s.len();
         let cercle = |i: usize| { let t = TAU * i as f64 / n.max(1) as f64; [k * t.cos(), k * t.sin(), 0.0] };
         let mut p: Vec<P3> = (0..n).map(cercle).collect();
-        if let Valeur::Dict(d) = plan { for (i, v) in s.iter().enumerate() { let x = d.borrow().iter().find(|x| x.0.egal(v)).map(|x| x.1.clone()); match x { Some(x) => p[i] = self.point(&x)?, None => return self.faute(format!("Le sommet « {} » n'a pas de place.", v.montre())) } } } else {
+        if let Valeur::Dict(d) = plan { for (i, v) in s.iter().enumerate() { let x = d.borrow().lit(v).cloned(); match x { Some(x) => p[i] = self.point(&x)?, None => return self.faute(format!("Le sommet « {} » n'a pas de place.", v.montre())) } } } else {
             match &*self.chaine(plan)? {
                 "circular" => {}
                 "tree" => {
@@ -848,7 +1051,7 @@ mod tests {
 
     #[test]
     fn les_graduations_partent_de_zero_et_s_arretent_avant_la_fleche() {
-        let g = |min, max, pas, b| graduations(&Graduee { min, max, pas, base: 0.0 }, b);
+        let g = |min, max, pas, b| graduations(&Graduee { min, max, pas, base: 0.0, net: false }, b);
         assert_eq!(g(-1.5, 2.0, 1.0, true), [-1.0, 0.0, 1.0, 2.0]);
         assert_eq!(g(-1.5, 2.0, 1.0, false), [-1.0, 0.0, 1.0]);
         assert_eq!(g(1.0, 2.0, 0.5, true), [1.0, 1.5, 2.0]);

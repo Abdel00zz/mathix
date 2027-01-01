@@ -1,0 +1,96 @@
+/* « Animations & voix » : posé par l'onglet lui-même, pour ne rien ajouter aux pages de l'élève. */
+.lec, .lec-racine { height: 100%; min-height: 0; }
+.lec-racine { --niveau: 0; display: flex; flex-direction: column; color: var(--ink); font: 400 14px/21px var(--sans); }
+.lec-racine [hidden] { display: none !important; }
+.lec-tete { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.lec-choix select { min-width: 260px; max-width: 380px; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: 600 14px/20px var(--sans); }
+.lec-etat { color: var(--muted); font-size: 13px; }
+.lec-etat.a-faire { color: var(--accent); font-weight: 600; }
+.lec-actes { display: flex; gap: 8px; margin-left: auto; }
+.lec-corps { flex: 1; min-height: 0; display: grid; grid-template-columns: 218px minmax(0, 1.15fr) minmax(380px, 1fr); }
+.lec-corps > * { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.lec-chapitres { padding: 12px 10px; border-right: 1px solid var(--line); }
+.lec-chapitres ol { display: grid; gap: 2px; margin: 0 0 12px; padding: 0; list-style: none; }
+.lec-chap { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 2px 8px; width: 100%; padding: 8px 10px; border: 0; border-radius: 9px; background: none; color: var(--ink); font: 500 13.5px/19px var(--sans); text-align: left; cursor: pointer; }
+.lec-chap b { color: var(--muted); font-weight: 600; }
+.lec-chap small { grid-column: 2; color: var(--muted); font-size: 12px; line-height: 16px; }
+.lec-chap:hover { background: var(--surface-recessed); }
+.lec-chap[aria-current] { background: color-mix(in srgb, var(--accent) 11%, transparent); }
+.lec-chap[aria-current] b { color: var(--accent); }
+.lec-vue { padding: 16px; }
+.lec-film { min-height: 120px; padding: 10px 14px 12px; border-radius: 14px; background: radial-gradient(120% 130% at 50% 0%, #173068 0%, #0b1739 58%, #081029 100%); color: #fff6e2; color-scheme: dark; --ink: #fff6e2; --surface: #1b2f63; --line: #3a5290; --accent: #4fa9e3; --dit-rouge: #ff9a92; --dit-bleu: #9cc8ff; }
+.lec-controles { display: grid; gap: 4px; margin: 12px 2px 0; padding: 0; list-style: none; color: var(--muted); font-size: 13px; line-height: 20px; }
+.lec-controles .doute, .lec-controles .faux { position: relative; padding-left: 16px; color: var(--ink); }
+.lec-controles .doute::before, .lec-controles .faux::before { content: ''; position: absolute; left: 2px; top: 7px; width: 7px; height: 7px; border-radius: 50%; background: #d18b12; }
+.lec-controles .faux { color: var(--err); }
+.lec-controles .faux::before { background: var(--err); }
+.lec-edite { display: flex; flex-direction: column; border-left: 1px solid var(--line); background: var(--surface); }
+.lec-onglets { flex: none; margin: 12px 14px 10px; }
+.lec-onglets button { padding-inline: 4px; }
+.lec-panneau { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 14px 28px; }
+.lec-panneau[data-o="scene"] { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.lec-outils { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 14px 10px; }
+.lec-outils .st-seg { flex: 1; }
+.lec-code { flex: 1; min-height: 0; display: flex; flex-direction: column; border-right: 0; }
+.lec-aide { margin: 4px 0 12px; color: var(--muted); font-size: 13px; line-height: 19px; }
+.lec-h { margin: 22px 0 10px; font: 600 15px/22px var(--sans); }
+.lec-h:first-child { margin-top: 4px; }
+.lec-champ { display: grid; gap: 4px; margin: 0 0 12px; min-width: 0; }
+.lec-nom, .lec-liste > legend { color: var(--muted); font: 500 12.5px/18px var(--sans); }
+.lec-champ :is(textarea, input, select), .lec-paire input { box-sizing: border-box; width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: 400 14px/20px var(--sans); }
+.lec-champ textarea { field-sizing: content; min-height: 36px; max-height: 220px; resize: vertical; }
+.lec-champ :is(textarea, input, select):focus-visible, .lec-paire input:focus-visible { border-color: var(--accent); outline: 2px solid color-mix(in srgb, var(--accent) 26%, transparent); outline-offset: 0; }
+.lec-champ [aria-invalid] { border-color: var(--err); }
+.lec-lu:empty { display: none; }
+.lec-lu { padding: 2px 10px; font-size: 14px; line-height: 22px; overflow-wrap: anywhere; }
+.lec-lu b.cle, .lec-phrase b.cle, .lec-lu b.rouge, .lec-phrase b.rouge { color: var(--err); font-weight: 600; }
+.lec-genre { color: var(--accent); font-weight: 600; }
+.lec-case { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; }
+.lec-liste { min-width: 0; margin: 0 0 14px; padding: 0; border: 0; }
+.lec-liste > legend { margin-bottom: 6px; }
+.lec-rang { display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: 6px; align-items: start; }
+.lec-rang > .lec-champ { margin-bottom: 8px; }
+.lec-groupe { margin: 0 0 10px; padding-left: 12px; border-left: 2px solid var(--line); }
+.lec-groupe:focus-within { border-left-color: var(--accent); }
+.lec-groupe .lec-champ { margin-bottom: 8px; }
+.lec-paire { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+.lec-ote { width: 28px; height: 28px; color: var(--muted); font-size: 17px; }
+.lec-question { border-top: 1px solid var(--line); }
+.lec-question:first-child { border-top: 0; }
+.lec-question > summary { display: flex; align-items: center; gap: 8px; padding: 10px 0; color: var(--muted); font-size: 13px; cursor: pointer; }
+.lec-question > summary b { color: var(--ink); font-size: 14px; }
+.lec-question > summary span { display: flex; margin-left: auto; }
+.lec-ajout { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.lec-ajout .lec-champ { flex: 1; }
+.lec-compte { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 8px; margin-bottom: 14px; }
+.lec-compte p { grid-column: 1; margin: 0; font-size: 13px; line-height: 19px; }
+.lec-compte progress { grid-column: 1; width: 100%; height: 5px; accent-color: var(--accent); }
+.lec-compte .btn { grid-row: 1 / span 2; grid-column: 2; }
+.lec-compte .btn + .btn { grid-column: 3; }
+.lec-souffleur { margin-bottom: 16px; padding: 18px 18px 12px; border-radius: 14px; background: var(--surface-recessed); }
+.lec-dire { margin: 0 0 16px; font: 500 21px/31px var(--sans); text-wrap: pretty; }
+.lec-micro { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.lec-rond { position: relative; flex: none; width: 46px; height: 46px; border: 0; border-radius: 50%; background: #c9303e; cursor: pointer; box-shadow: 0 0 0 calc(3px + 15px * var(--niveau)) color-mix(in srgb, #c9303e 24%, transparent); }
+.lec-rond::before { content: ''; position: absolute; inset: 15px; border-radius: 50%; background: #fff; transition: border-radius 140ms ease; }
+.lec-rond.prend::before { border-radius: 3px; }
+.lec-rond:disabled { background: var(--line); cursor: not-allowed; box-shadow: none; }
+.lec-rond:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+.lec-info { flex: 1; min-width: 170px; margin-left: 8px; color: var(--muted); font-size: 13.5px; }
+.lec-info.faux { color: var(--err); }
+.lec-son { position: relative; cursor: pointer; }
+.lec-son input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.lec-son:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lec-son.eteint { opacity: 0.5; pointer-events: none; }
+.lec-souffleur .lec-aide { margin: 12px 0 0; font-size: 12.5px; }
+.lec-phrases { margin: 0; padding: 0; list-style: none; }
+.lec-phrases li { border-top: 1px solid var(--line); }
+.lec-phrases li:first-child { border-top: 0; }
+.lec-phrases li > :is(.lec-champ, .lec-aide) { margin: 0 0 12px 66px; }
+.lec-phrase { display: grid; grid-template-columns: 56px minmax(0, 1fr) 12px; gap: 10px; align-items: baseline; width: 100%; padding: 9px 0; border: 0; background: none; color: var(--ink); font: 400 14px/22px var(--sans); text-align: left; cursor: pointer; }
+.lec-phrase small { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.lec-phrase i { width: 9px; height: 9px; border: 1.5px solid var(--muted); border-radius: 50%; }
+.dite > .lec-phrase i { border-color: var(--accent); background: var(--accent); }
+.ici > .lec-phrase span { font-weight: 600; }
+.lec-dialogue { width: min(460px, 92vw); margin: auto; color: var(--ink); }
+.lec-dialogue form { display: contents; }
+@media (max-width: 1180px) { .lec-corps { grid-template-columns: 190px minmax(0, 1fr); overflow-y: auto; } .lec-corps > .lec-edite { grid-column: 1 / -1; min-height: 70dvh; border: 0; border-top: 1px solid var(--line); } }

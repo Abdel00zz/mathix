@@ -6,6 +6,7 @@ members = [
   "figure_engine",
   "scene_mixte",
   "calcul",
+  "simulation",
   "manim_engine",
   "rasm",
   "json_engine",
@@ -28,3 +29,11 @@ codegen-units = 1
 panic = "abort"
 strip = true
 overflow-checks = false
+
+# Le moteur Manim calcule chaque image : trois fois plus vite ainsi, pour 240 Ko compressés de plus.
+[profile.release.package.manim_engine]
+opt-level = 3
+
+# Les simulations sont des boucles de nombres : le compilateur les déroule.
+[profile.release.package.simulation]
+opt-level = 3

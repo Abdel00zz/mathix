@@ -87,14 +87,38 @@ fn affine(a: P, s: &[P; 3], p: P, t: f64) -> f64 {
     if den.abs() < 1e-12 { t } else { (t - scal(e, q1) / den).clamp(0.0, 1.0) }
 }
 
-fn ajuste(l: &[P], t1: P, t2: P, tol: f64, prof: usize, r: &mut Vec<[P; 3]>, travail: &mut [f64]) {
+/// Entre deux points voisins d'un graphe, la courbe reste près de leur corde : le tracé adaptatif a mis un point partout où
+/// elle s'en écarte. En pixels. Sans cette limite, une branche presque verticale se bombait, ou revenait en arrière.
+const VENTRE: f64 = 0.6;
+
+/// Distance de `p` au segment [a, b].
+fn au_segment(p: P, a: P, b: P) -> f64 {
+    let v = moins(b, a);
+    let t = (scal(moins(p, a), v) / scal(v, v).max(1e-12)).clamp(0.0, 1.0);
+    dist(p, plus(a, fois(v, t)))
+}
+
+/// `bombe` : écart permis à la corde entre deux points voisins.
+struct Reglage {
+    tol: f64,
+    bombe: f64,
+}
+
+fn ajuste(l: &[P], t1: P, t2: P, g: &Reglage, prof: usize, r: &mut Vec<[P; 3]>, travail: &mut [f64]) {
     let n = l.len();
     let (a, b) = (l[0], l[n - 1]);
     if n == 2 || prof == 0 {
+        let corde = moins(b, a);
         let d = dist(a, b) / 3.0;
-        r.push([plus(a, fois(t1, d)), plus(b, fois(t2, d)), b]);
+        // une poignée qui s'écarte trop de la corde se raccourcit : la direction reste la même
+        let poignee = |t: P| {
+            let ecart = (t[0] * corde[1] - t[1] * corde[0]).abs() / 3.0;
+            if n == 2 && ecart > g.bombe { d * g.bombe / ecart } else { d }
+        };
+        r.push([plus(a, fois(t1, poignee(t1))), plus(b, fois(t2, poignee(t2))), b]);
         return;
     }
+    let tol = g.tol;
     // Les deux sous-arcs sont calculés successivement. Un seul tableau
     // de paramètres suffit pour toutes les subdivisions de la courbe.
     let u = &mut travail[..n];
@@ -117,8 +141,21 @@ fn ajuste(l: &[P], t1: P, t2: P, tol: f64, prof: usize, r: &mut Vec<[P; 3]>, tra
             }
         }
         if pire.0 <= tol2 {
-            r.push(s);
-            return;
+            let mut ventre = (g.bombe, 0);
+            if g.bombe.is_finite() {
+                for i in 1..n {
+                    let e = au_segment(bez(a, &s, (u[i - 1] + u[i]) / 2.0), l[i - 1], l[i]);
+                    if e > ventre.0 {
+                        ventre = (e, i);
+                    }
+                }
+            }
+            if ventre.1 == 0 {
+                r.push(s);
+                return;
+            }
+            pire.1 = ventre.1;
+            break;
         }
         if pire.0 > 144.0 * tol2 || tour == 4 {
             break;
@@ -130,8 +167,8 @@ fn ajuste(l: &[P], t1: P, t2: P, tol: f64, prof: usize, r: &mut Vec<[P; 3]>, tra
     let i = pire.1.clamp(1, n - 2);
     let m = unite(moins(l[i + 1], l[i - 1]));
     let m = if m == [0.0, 0.0] { unite(moins(l[i], l[i - 1])) } else { m };
-    ajuste(&l[..=i], t1, fois(m, -1.0), tol, prof - 1, r, travail);
-    ajuste(&l[i..], m, t2, tol, prof - 1, r, travail);
+    ajuste(&l[..=i], t1, fois(m, -1.0), g, prof - 1, r, travail);
+    ajuste(&l[i..], m, t2, g, prof - 1, r, travail);
 }
 
 /// `tol` : écart permis, en pixels ; `coin` : angle, en degrés, à partir duquel un point est un coin.
@@ -150,7 +187,8 @@ pub fn lisse(l: &[P], tol: f64, coin: f64) -> Courbe {
     }
     let ferme = p.len() > 3 && dist(p[0], p[p.len() - 1]) < 1e-3;
     let c = coins(&p, coin.to_radians().cos());
-    let tol = tol.max(1e-3);
+    // Avec un grand angle de coin, les points sont ceux de l'auteur, parfois très espacés : rien ne borne le ventre.
+    let g = Reglage { tol: tol.max(1e-3), bombe: if coin <= 30.0 { VENTRE } else { f64::INFINITY } };
     let mut arcs = Vec::new();
     let mut travail = vec![0.; p.len()];
     for w in c.windows(2) {
@@ -161,7 +199,7 @@ pub fn lisse(l: &[P], tol: f64, coin: f64) -> Courbe {
             let t = unite(moins(p[1], p[p.len() - 2]));
             (t1, t2) = (t, fois(t, -1.0));
         }
-        ajuste(m, t1, t2, tol, 24, &mut arcs, &mut travail);
+        ajuste(m, t1, t2, &g, 24, &mut arcs, &mut travail);
     }
     Courbe { depart: p[0], arcs }
 }
@@ -231,6 +269,22 @@ mod tests {
         assert!(c.arcs.len() <= 8 && dist(c.depart, c.arcs[c.arcs.len() - 1][2]) < 1e-3);
         let (a, b) = (moins(c.arcs[0][0], c.depart), moins(c.depart, c.arcs[c.arcs.len() - 1][1]));
         assert!(scal(unite(a), unite(b)) > 0.9999, "pas de cassure au raccord");
+    }
+
+    #[test]
+    fn une_branche_presque_verticale_ne_se_bombe_pas() {
+        // sin(1/x) près de 0,1 : soixante pixels de haut, un de large, et un seul segment entre deux points
+        let l = [[4.0, 21.76], [5.07, -39.97], [5.43, -35.47], [5.9, -19.05], [6.85, 17.17], [8.28, 39.71], [9.7, 33.27]];
+        let c = lisse(&l, 0.12, 24.0);
+        let mut a = c.depart;
+        for s in &c.arcs {
+            for i in 0..=40 {
+                let p = bez(a, s, i as f64 / 40.0);
+                let e = l.windows(2).map(|w| au_segment(p, w[0], w[1])).fold(f64::INFINITY, f64::min);
+                assert!(e < 1.0, "écart de {e} px");
+            }
+            a = s[2];
+        }
     }
 
     #[test]

@@ -16,7 +16,7 @@ class Anniversaires(Scene):
         self.add(VGroup(*[Square(side_length=c * 0.84, stroke_width=0, fill_color=BLUE_E, fill_opacity=0.55).move_to(lieu(*q)) for q in jours]))
 
         # Une suite de dates tirées au sort, coupée à la première coïncidence.
-        random.seed(12)
+        random.seed(15)
         dates = []
         while True:
             q = random.randint(0, 364)
