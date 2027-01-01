@@ -42,6 +42,8 @@ impl App {
         effs.push(json!({
             "type": "sync-shell",
             "view": self.current_route.view_type(),
+            // Nom durable de la page, sous lequel le navigateur range l'avancée des guides.
+            "page": self.current_hash.trim_start_matches('#'),
             "title": self.current_route.document_title(is_ar),
             "hasSb": self.current_route.has_sidebar(),
             "theme": theme_attr,
@@ -145,6 +147,23 @@ impl App {
                 if self.orient_state.open {
                     self.push_orientation_modal(&mut effs);
                     return json!({ "ok": true, "effects": effs });
+                }
+            }
+
+            // La liste qui nomme la page ouverte vient d'arriver (classe, ou manifeste du chapitre).
+            if !self.is_admin {
+                if self.suivre_la_liste(&mut effs) {
+                    return json!({ "ok": true, "effects": effs });
+                }
+                let nomme = match &self.current_route {
+                    Route::Revision { class_id, .. } | Route::Animation { class_id, .. } | Route::Quiz { class_id, .. } => {
+                        Self::canonical_path(&self.class_manifest_path(class_id)) == id
+                    }
+                    Route::ExerciseDetail { class_id, chapter_id, .. } => format!("data/{class_id}/{chapter_id}/manifest.json") == id,
+                    _ => false,
+                };
+                if nomme {
+                    self.poser_adresse("", &mut effs);
                 }
             }
 
@@ -445,6 +464,9 @@ impl App {
             self.queue_override_base_fetches(&mut effs);
         }
         if overrides_changed && !self.is_admin {
+            if self.suivre_la_liste(&mut effs) {
+                return json!({ "ok": true, "effects": effs });
+            }
             self.reload_active_route_for_overrides();
             if !matches!(self.current_route, Route::Login) {
                 self.render_current_route(&mut effs, "none");
@@ -490,7 +512,8 @@ impl App {
             }
         }
 
-        if overrides_changed && !self.is_admin {
+        let suivie = overrides_changed && !self.is_admin && self.suivre_la_liste(&mut effs);
+        if overrides_changed && !self.is_admin && !suivie {
             self.reload_active_route_for_overrides();
         }
 
@@ -503,6 +526,8 @@ impl App {
             {
                 false
             }
+        } else if suivie {
+            false
         } else if overrides_changed {
             // Une publication Studio a changé : toujours rafraîchir le contenu actif (Révision, Quiz, Exercice, Dashboard)
             !matches!(self.current_route, Route::Login)

@@ -10,6 +10,8 @@ pub enum Route {
     /// Connexion ou inscription : l'étape est dans `App::login`.
     Login,
     RolePicker,
+    /// Adresse courte dont la liste (classe ou chapitre) n'est pas encore chargée.
+    EnAttente { class_id: String, adresse: String, doc: String },
     Dashboard { class_id: String, tab: String },
     Cadre { class_id: String },
     Revision { class_id: String, chapter_id: String, path: String },
@@ -165,6 +167,7 @@ impl Route {
     pub fn view_type(&self) -> &'static str {
         match self {
             Route::Login => "login",
+            Route::EnAttente { .. } => "learn",
             Route::RolePicker => "classes",
             Route::Dashboard { .. } | Route::Cadre { .. } => "learn",
             Route::Revision { .. } => "les",
@@ -186,7 +189,7 @@ impl Route {
             return match self {
                 Route::Login => "Mathix — تسجيل الدخول".into(),
                 Route::RolePicker => "Mathix — اختيار المستوى".into(),
-                Route::Dashboard { class_id, .. } => format!("Mathix — {}", format_class_name(class_id)),
+                Route::Dashboard { class_id, .. } | Route::EnAttente { class_id, .. } => format!("Mathix — {}", format_class_name(class_id)),
                 Route::Cadre { .. } => "Mathix — الإطار المرجعي".into(),
                 Route::Revision { .. } => "Mathix — ملخص الدرس".into(),
                 Route::Quiz { .. } => "Mathix — اختبار تفاعلي".into(),
@@ -202,7 +205,7 @@ impl Route {
         match self {
             Route::Login => "Mathix — Connexion".into(),
             Route::RolePicker => "Mathix — Choisir une classe".into(),
-            Route::Dashboard { class_id, .. } => format!("Mathix — {}", format_class_name(class_id)),
+            Route::Dashboard { class_id, .. } | Route::EnAttente { class_id, .. } => format!("Mathix — {}", format_class_name(class_id)),
             Route::Cadre { .. } => "Mathix — Cadre référentiel".into(),
             Route::Revision { .. } => "Mathix — Fiche de cours".into(),
             Route::Quiz { .. } => "Mathix — Quiz interactif".into(),
@@ -219,6 +222,7 @@ impl Route {
     pub fn canonical_hash(&self) -> String {
         match self {
             Route::Login => "#/connexion".into(),
+            Route::EnAttente { adresse, .. } => adresse.clone(),
             Route::RolePicker => "#/eleve".into(),
             Route::Dashboard { class_id, tab } => {
                 if tab == "cours" || tab.is_empty() {

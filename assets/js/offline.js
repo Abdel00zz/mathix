@@ -205,7 +205,7 @@ function currentClassId() {
     if (p?.classId) return p.classId;
     if (p?.cls) return p.cls;
   } catch {}
-  const hashMatch = String(location.hash || '').match(/^#\/eleve\/([^/?#]+)/);
+  const hashMatch = String(location.hash || '').match(/^#\/(?:eleve\/)?(?!(?:eleve|classes|connexion)\b)([^/?#]+)/);
   return hashMatch ? decodeURIComponent(hashMatch[1]) : '';
 }
 

@@ -5,6 +5,7 @@
 //! - `--features admin` → `engines/mathix_admin.wasm` (Console Admin + Studio éditorial)
 
 mod account;
+mod adresse;
 pub mod actions;
 #[cfg(feature = "admin")]
 mod admin_ops;
@@ -32,6 +33,7 @@ use maud::html;
 use serde_json::{json, Value};
 
 use crate::actions::Action;
+use crate::adresse::Destination;
 use crate::html::{format_class_short, loader_page, Lieu};
 use crate::orientation::{orientation_class_path, ORIENTATION_INDEX_PATH};
 use crate::router::{classify_transition, parse_route, Route};
@@ -96,6 +98,9 @@ pub struct App {
     /// Décalage horaire du navigateur (minutes à l'est d'UTC) : jours et heures d'étude locaux.
     pub tz_offset_min: i64,
     pub current_hash: String,
+    /// Adresse reçue pour la page ouverte (voir `adresse.rs`).
+    pub(crate) adresse: String,
+    pub(crate) adresse_approchee: bool,
     pub current_route: Route,
     pub store: Store,
     pub classes: Vec<Value>,
@@ -136,6 +141,8 @@ impl App {
             prefers_dark: false,
             tz_offset_min: 60,
             current_hash: String::new(),
+            adresse: String::new(),
+            adresse_approchee: false,
             current_route: Route::RolePicker,
             store: Store::new(),
             classes: Vec::new(),
@@ -172,7 +179,7 @@ impl App {
             self.now_ms = n;
             self.store.clock_ms = n;
         }
-        match op {
+        let mut reponse = match op {
             "macros" => json!({ "ok": true, "macros": math_html::katex_macros_json() }),
             "init" => self.op_init(req),
             "hashchange" => self.op_hashchange(req),
@@ -211,7 +218,11 @@ impl App {
                 json!({ "ok": true, "effects": effs })
             }
             _ => json!({ "ok": false, "error": format!("Unknown op: {op}"), "effects": [] }),
+        };
+        if !self.is_admin {
+            self.adresses_courtes(&mut reponse);
         }
+        reponse
     }
 
     pub(crate) fn is_dark(&self) -> bool {
@@ -402,6 +413,7 @@ impl App {
         }
         let cid = match &self.current_route {
             Route::Dashboard { class_id, .. }
+            | Route::EnAttente { class_id, .. }
             | Route::Cadre { class_id }
             | Route::Revision { class_id, .. }
             | Route::Quiz { class_id, .. }
@@ -482,6 +494,25 @@ impl App {
     }
 
     pub(crate) fn navigate_to(&mut self, raw_hash: &str, effs: &mut Vec<Value>, with_transition: bool) {
+        let recue = raw_hash;
+        self.adresse = raw_hash.to_string();
+        let interne = match self.destination(raw_hash) {
+            Destination::Page { hash, approchee } => {
+                self.adresse_approchee = approchee;
+                hash
+            }
+            Destination::Attend { class_id, doc } => {
+                self.failed_paths.remove(&doc);
+                self.queue_fetch(effs, &doc, false);
+                self.current_hash = raw_hash.to_string();
+                self.current_route = Route::EnAttente { class_id, adresse: raw_hash.to_string(), doc };
+                effs.push(json!({ "type": "timer", "active": false }));
+                self.push_shell_sync(effs);
+                self.render_current_route(effs, "none");
+                return;
+            }
+        };
+        let raw_hash = interne.as_str();
         let prev_hash = self.current_hash.clone();
         let prev_route = self.current_route.clone();
         let require_login = !self.is_admin && needs_login_screen(&self.store);
@@ -560,6 +591,8 @@ impl App {
                     effs.push(json!({ "type": "set-hash", "hash": next_hash, "silent": true }));
                 }
             }
+            // Traitée plus haut : la page s'ouvre quand sa liste arrive.
+            Route::EnAttente { .. } => {}
             Route::RolePicker => {
                 effs.push(json!({ "type": "timer", "active": false }));
                 if self.classes.is_empty() {
@@ -629,7 +662,7 @@ impl App {
                     self.rev_state.pending_active_sec = 0;
                     self.rev_state.dom_blank_counts.clear();
                 }
-                if !self.is_admin && !self.store.is_authenticated() {
+                if !self.is_admin {
                     let mp = self.class_manifest_path(class_id);
                     self.queue_fetch(effs, &mp, true);
                 }
@@ -653,7 +686,7 @@ impl App {
                 if self.quiz_loaded_key != key {
                     self.quiz_loaded_key.clear();
                 }
-                if !self.is_admin && !self.store.is_authenticated() {
+                if !self.is_admin {
                     let mp = self.class_manifest_path(class_id);
                     self.queue_fetch(effs, &mp, true);
                 }
@@ -776,6 +809,9 @@ impl App {
             }
         }
 
+        if !recue.trim_matches(['#', '/']).is_empty() {
+            self.poser_adresse(recue, effs);
+        }
         self.push_shell_sync(effs);
         self.render_current_route_with_dir(effs, &nav_kind, &nav_dir);
     }
@@ -879,6 +915,12 @@ impl App {
 
     pub(crate) fn render_route_html(&self) -> String {
         match &self.current_route {
+            Route::EnAttente { doc, .. } => {
+                if self.failed_paths.contains(doc) {
+                    return load_error_card("Impossible d’ouvrir cette page", "La liste du chapitre n’a pas pu être récupérée.", true);
+                }
+                loader_page(Lieu::Travail, "Ouverture de la page…")
+            }
             Route::Login => render_login_screen(&self.login, &self.store, self.is_dark()),
             Route::RolePicker => {
                 if self.classes.is_empty() {

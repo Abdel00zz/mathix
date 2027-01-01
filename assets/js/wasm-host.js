@@ -1885,6 +1885,9 @@ const guideMem = (() => {
   try { return JSON.parse(localStorage.getItem(GUIDE_MEM_KEY) || '{}') || {}; } catch { return {}; }
 })();
 
+// Nom durable de la page ouverte (`sync-shell`) : il ne change pas avec l'adresse affichée.
+let pageKey = '';
+
 // Clé figée au premier calcul (au rendu de la fiche) : un changement de page
 // ultérieur ne doit pas ranger l'étape sous la nouvelle adresse.
 function guideKeyOf(det) {
@@ -1892,7 +1895,7 @@ function guideKeyOf(det) {
   if (det.dataset.guideKey) return det.dataset.guideKey;
   const blk = det.closest('[data-blk-idx]');
   if (!blk) return '';
-  const path = (location.hash || '').replace(/^#/, '').split('?')[0];
+  const path = (pageKey || location.hash.replace(/^#/, '')).split('?')[0];
   det.dataset.guideKey = `${path}::${blk.dataset.blkIdx}`;
   return det.dataset.guideKey;
 }
@@ -3938,6 +3941,7 @@ function runEffects(effects) {
         break;
       }
       case 'sync-shell': {
+        if (typeof e.page === 'string') pageKey = e.page;
         const root = document.documentElement;
         const nextTheme = e.theme || '';
         const nextPalette = e.palette === 'quizlet' ? '' : e.palette || 'manuscrit';

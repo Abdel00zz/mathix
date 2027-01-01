@@ -91,7 +91,7 @@ fn login_screen_gates_entry_until_google_or_guest() {
     // Guest continuation exits Route::Login
     let gst = app.handle("event", &json!({ "action": "student-continue-guest", "data": {}, "now": 2500 }));
     assert_eq!(app.current_route, Route::RolePicker);
-    assert!(gst["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-hash" && e["hash"] == "#/eleve"));
+    assert!(gst["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-hash" && e["hash"] == "#/classes"));
 }
 
 #[test]
@@ -279,8 +279,8 @@ fn guest_access_allows_any_class_with_flexible_max_one_full_chapter_per_class() 
     // No extra banner zone created: tooltip conveys the flexible 1-chapter-per-class rule
     assert!(!dash_html.contains("guest-quota-bar"));
     assert!(dash_html.contains("1 chapitre complet au choix dans cette classe"));
-    assert!(dash_html.contains("#/eleve/2eme-bac-sc-math/revision/limites-continuite/data/2eme-bac-sc-math/limites-continuite/rev1.json"));
-    assert!(dash_html.contains("#/eleve/2eme-bac-sc-math/revision/suites-numeriques/data/2eme-bac-sc-math/suites-numeriques/rev1.json"));
+    assert!(dash_html.contains("#/2eme-bac-sc-math/limites-continuite/fiche\""));
+    assert!(dash_html.contains("#/2eme-bac-sc-math/suites-numeriques/fiche\""));
     assert!(!dash_html.contains("is-guest-locked"));
 
     // Clicking Examens tab as guest redirects to login with a real toast message
@@ -349,8 +349,8 @@ fn guest_access_allows_any_class_with_flexible_max_one_full_chapter_per_class() 
     assert!(dash_after_html.contains("Chapitre offert actif : « Suites numériques »"));
     assert!(dash_after_html.contains("is-guest-claimed"));
     assert!(dash_after_html.contains("is-guest-locked"));
-    assert!(!dash_after_html.contains("#/eleve/2eme-bac-sc-math/revision/limites-continuite/"));
-    assert!(dash_after_html.contains("#/eleve/2eme-bac-sc-math/revision/suites-numeriques/"));
+    assert!(!dash_after_html.contains("#/2eme-bac-sc-math/limites-continuite/fiche"));
+    assert!(dash_after_html.contains("#/2eme-bac-sc-math/suites-numeriques/fiche"));
 
     // Direct navigation to another chapter in the SAME class bounces to login with message
     let blk = app.handle("hashchange", &json!({
@@ -476,7 +476,7 @@ fn admin_announcement_emits_native_notify_to_matching_student() {
         e["type"] == "native-notify"
             && e["id"] == "ntf-20"
             && e["title"] == "Examen blanc"
-            && e["url"] == "#/eleve/2eme-bac-sc-math"
+            && e["url"] == "#/2eme-bac-sc-math"
     }));
 }
 
@@ -648,7 +648,7 @@ fn app_end_to_end_init_and_render() {
     let effs = r2["effects"].as_array().unwrap();
     let mount = effs.iter().find(|e| e["type"] == "mount").unwrap();
     let html = mount["html"].as_str().unwrap();
-    assert!(html.contains(r##"href="#/eleve/1ere-bac-sc-math""##), "{html}");
+    assert!(html.contains(r##"href="#/1ere-bac-sc-math""##), "{html}");
     assert!(html.contains(r#"class="cls-niv""#) && html.contains("Sciences Mathématiques"), "{html}");
     assert!(!html.contains(r#"data-filter="lycee""#), "filtre inutile avec un seul cycle : {html}");
 }
@@ -1522,7 +1522,7 @@ fn dashboard_places_theme_toggle_next_to_changer() {
     let th_res = app.handle("event", &json!({ "action": "set-theme", "value": "dark", "data": {}, "now": 1220 }));
     assert!(th_res["effects"].as_array().unwrap().iter().any(|e| e["type"] == "sync-shell" && e["theme"] == "dark"));
     let cls_res = app.handle("event", &json!({ "action": "set-class", "value": "2eme-bac-sc-ex", "data": {}, "now": 1250 }));
-    assert!(cls_res["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-hash" && e["hash"] == "#/eleve/2eme-bac-sc-ex"));
+    assert!(cls_res["effects"].as_array().unwrap().iter().any(|e| e["type"] == "set-hash" && e["hash"] == "#/2eme-bac-sc-ex"));
 }
 
 #[test]
@@ -1776,7 +1776,7 @@ fn direct_exercise_entry_skips_list_and_links_next_exercise() {
         "now": 1100
     }));
     let effs = man_res["effects"].as_array().unwrap();
-    assert!(effs.iter().any(|e| e["type"] == "set-hash"), "must sync hash directly to ?ex=...");
+    assert!(effs.iter().any(|e| e["type"] == "set-hash" && e["hash"] == "#/2eme-bac-sc-math/limites/exercices/1"), "l'adresse suit l'exercice ouvert");
     assert!(effs.iter().any(|e| e["type"] == "timer" && e["active"] == true));
     assert!(matches!(
         app.current_route,
@@ -1792,7 +1792,7 @@ fn direct_exercise_entry_skips_list_and_links_next_exercise() {
     }));
     let html = r["effects"].as_array().unwrap().iter().filter_map(|e| e["html"].as_str()).collect::<String>();
     assert!(
-        html.contains(r##"href="#/eleve/2eme-bac-sc-math/exercices/limites?ex=data%2F2eme-bac-sc-math%2Flimites%2Fexercises%2Fex2.json" aria-label="Suivant · Exercice 02" data-swipe="next""##),
+        html.contains(r##"href="#/2eme-bac-sc-math/limites/exercices/2" aria-label="Suivant · Exercice 02" data-swipe="next""##),
         "next link for keyboard and swipe: {html}"
     );
 }
@@ -2654,7 +2654,7 @@ fn nudge_plan_turns_progress_into_dated_study_reminders() {
     let cands = plan["candidates"].as_array().unwrap();
     let sheet = cands.iter().find(|c| c["kind"] == "sheet").expect("fiche en cours");
     assert!(sheet["body"].as_str().unwrap().contains("45 %"));
-    assert_eq!(sheet["url"], "#/eleve/2eme-bac-sc-math/revision/limites/data/2eme-bac-sc-math/limites/rev.json");
+    assert_eq!(sheet["url"], "#/2eme-bac-sc-math/limites/fiche");
     assert!(cands.iter().any(|c| c["kind"] == "next" && c["title"].as_str().unwrap().contains("Dérivation")));
     assert!(cands.iter().any(|c| c["kind"] == "exam"), "saison du bac : annales proposées");
     assert!(cands.iter().any(|c| c["kind"] == "comeback"));
@@ -2722,7 +2722,7 @@ fn une_lecon_animee_tient_lieu_de_cours_dans_un_chapitre_sans_fiche() {
     assert!(html.contains("Leçon animée") && html.contains("En cours · 13"), "la ligne montre l'avancée");
     assert!(!html.contains("Fiche de cours"));
     let plan = app.handle("nudge-plan", &json!({ "now": 4000, "month": 11, "day": 3 })).to_string();
-    assert!(plan.contains(&format!("/animation/complexes/{LECON}")) && !plan.contains("/revision/complexes/"), "{plan}");
+    assert!(plan.contains("#/2eme-bac-sc-ex/complexes/lecon") && !plan.contains("complexes/fiche"), "{plan}");
 
     // À côté d'une fiche, une animation reste un plus.
     let mut app = ouvre(json!([{ "id": "r", "path": "data/2eme-bac-sc-ex/complexes/revisions/f.json" }]));
@@ -2730,4 +2730,94 @@ fn une_lecon_animee_tient_lieu_de_cours_dans_un_chapitre_sans_fiche() {
     assert_eq!(pct(&app), 0);
     let html = app.handle("hashchange", &json!({ "hash": "#/eleve/2eme-bac-sc-ex", "now": 3000 })).to_string();
     assert!(html.contains("Fiche de cours") && !html.contains("Leçon animée"));
+}
+
+/// Élève déjà passé par l'écran d'entrée, qui ouvre directement `hash`.
+fn eleve_sur(hash: &str) -> (App, Value) {
+    let mut app = App::new();
+    let out = app.handle("init", &json!({
+        "hash": hash,
+        "storage": { "mathplus:profile": r#"{"classId":"c","loginSkipped":true,"lang":"fr"}"#, "mathplus:account": r#"{"id":"u1","firstName":"A"}"# },
+        "session": {}, "now": 1000
+    }));
+    (app, out)
+}
+
+fn recoit(app: &mut App, id: &str, data: Value) -> Value {
+    app.handle("fetch-result", &json!({ "id": id, "ok": true, "now": 2000, "data": data }))
+}
+
+fn barre(out: &Value) -> Option<&str> {
+    out["effects"].as_array()?.iter().rev().find(|e| e["type"] == "set-hash")?["hash"].as_str()
+}
+
+fn liste(fiches: &[&str], films: &[&str]) -> Value {
+    let f = |v: &[&str], k: &str| v.iter().map(|n| json!({ "path": format!("data/c/s/{k}/{n}.json") })).collect::<Vec<_>>();
+    json!({ "id": "c", "chapters": [{ "id": "s", "title": "Suites", "revisions": f(fiches, "revisions"), "animations": f(films, "animations") }] })
+}
+
+const CLASSE: &str = "data/classes/c.json";
+
+#[test]
+fn un_lien_court_ouvert_directement_attend_la_liste_puis_ouvre_sa_page() {
+    let (mut app, out) = eleve_sur("#/c/s/fiche-2");
+    assert!(matches!(app.current_route, Route::EnAttente { .. }));
+    assert!(out.to_string().contains("Ouverture de la page"), "{out}");
+    assert!(out["effects"].as_array().unwrap().iter().any(|e| e["type"] == "fetch" && e["id"] == CLASSE), "{out}");
+    let out = recoit(&mut app, CLASSE, liste(&["a", "b"], &[]));
+    assert!(matches!(app.current_route, Route::Revision { ref path, .. } if path == "data/c/s/revisions/b.json"));
+    assert_eq!(barre(&out), None, "l'adresse est déjà la bonne");
+
+    // Liste introuvable : une carte pour réessayer, et la même page au bout.
+    let (mut app, _) = eleve_sur("#/c/s/fiche");
+    let out = app.handle("fetch-result", &json!({ "id": CLASSE, "ok": false, "now": 2000 }));
+    assert!(out.to_string().contains("Impossible d’ouvrir cette page"), "{out}");
+    app.handle("event", &json!({ "action": "retry-load", "data": {}, "now": 3000 }));
+    recoit(&mut app, CLASSE, liste(&["a"], &[]));
+    assert!(matches!(app.current_route, Route::Revision { .. }));
+}
+
+#[test]
+fn un_ancien_lien_s_ouvre_encore_et_prend_la_forme_courte() {
+    let (mut app, out) = eleve_sur("#/eleve/c/revision/s/data/c/s/revisions/a.json");
+    assert!(matches!(app.current_route, Route::Revision { .. }));
+    assert_eq!(barre(&out), None, "la liste n'est pas encore là");
+    let out = recoit(&mut app, CLASSE, liste(&["a"], &[]));
+    assert_eq!(barre(&out), Some("#/c/s/fiche"));
+    // Le nom sous lequel la page est rangée ne change pas.
+    let shell = app.handle("event", &json!({ "action": "set-theme", "value": "dark", "data": {}, "now": 2500 }));
+    let shell = shell["effects"].as_array().unwrap().iter().find(|e| e["type"] == "sync-shell").unwrap().clone();
+    assert_eq!(shell["page"], "/eleve/c/revision/s/data/c/s/revisions/a.json");
+
+    // La fiche a laissé sa place à une leçon animée : l'ancien lien y mène, liste connue ou non.
+    let (mut app, _) = eleve_sur("#/eleve/c/revision/s/data/c/s/revisions/a.json");
+    let out = recoit(&mut app, CLASSE, liste(&[], &["film"]));
+    assert!(matches!(app.current_route, Route::Animation { .. }));
+    assert_eq!(barre(&out), Some("#/c/s/lecon"));
+    let out = app.handle("hashchange", &json!({ "hash": "#/eleve/c/revision/s/data/c/s/revisions/a.json", "now": 3000 }));
+    assert!(matches!(app.current_route, Route::Animation { .. }));
+    assert_eq!(barre(&out), Some("#/c/s/lecon"));
+}
+
+#[test]
+fn une_publication_du_studio_ne_deplace_que_la_page_qui_n_etait_pas_la_bonne() {
+    let publie = |app: &mut App, l: Value| {
+        app.handle("cloud-sync-apply", &json!({ "now": 4000, "manual": false, "overrides": { CLASSE: { "json": l.to_string(), "updatedAt": 4000 } } }))
+    };
+    let ouverte = |app: &App| app.current_hash.rsplit('/').next().unwrap_or("").to_string();
+
+    // `fiche-2` n'existe que dans la liste publiée, qui arrive après celle du site.
+    let (mut app, _) = eleve_sur("#/c/s/fiche-2");
+    recoit(&mut app, CLASSE, liste(&["a"], &[]));
+    assert_eq!(ouverte(&app), "a.json");
+    let out = publie(&mut app, liste(&["a", "neuve"], &[]));
+    assert_eq!(ouverte(&app), "neuve.json", "{out}");
+
+    // Une fiche en cours de lecture reste ouverte tant qu'elle est dans le chapitre.
+    let (mut app, _) = eleve_sur("#/c/s/fiche");
+    recoit(&mut app, CLASSE, liste(&["a"], &[]));
+    publie(&mut app, liste(&["avant", "a"], &[]));
+    assert_eq!(ouverte(&app), "a.json");
+    publie(&mut app, liste(&["avant"], &[]));
+    assert_eq!(ouverte(&app), "avant.json");
 }

@@ -9,6 +9,9 @@ const home = { ready: true, held: false, engaged: false, hash: '#/eleve/2eme-bac
 test('update: applies on a resting screen once idle, or in the background', () => {
   assert.equal(canApply(home), true);
   assert.equal(canApply({ ...home, hash: '#/eleve/2eme-bac-sc-ex?tab=examens' }), true);
+  for (const hash of ['#/classes', '#/2eme-bac-sc-ex', '#/2eme-bac-sc-ex/examens', '#/2eme-bac-sc-ex/concours']) {
+    assert.equal(canApply({ ...home, hash }), true, hash);
+  }
   assert.equal(canApply({ ...home, idleMs: 500 }), false);
   assert.equal(canApply({ ...home, hidden: true, idleMs: 0, hiddenMs: 10_000 }), true);
   assert.equal(canApply({ ...home, hidden: true, hiddenMs: 1000 }), false);
@@ -22,6 +25,14 @@ test('update: never interrupts work, login, typing or a pending sign-in', () => 
     '#/eleve/c/examen/data/c/examen/nat_2020.json',
     '#/eleve/c/revision/limites/data/r.json',
     '#/eleve/c/concours/ensa?mode=annales',
+    '#/c/limites/fiche',
+    '#/c/limites/lecon',
+    '#/c/limites/quiz-2',
+    '#/c/limites/exercices/3',
+    '#/c/examens/2023-normale?theme=suites',
+    '#/c/problemes/base-douze',
+    '#/c/olympiades/2024',
+    '#/c/concours/ensa/simulation/2024',
   ]) {
     assert.equal(isWorkRoute(hash), true, hash);
     assert.equal(canApply({ ...home, hash, hidden: true, hiddenMs: 1e7 }), false, hash);

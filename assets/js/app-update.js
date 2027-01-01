@@ -21,9 +21,10 @@ const IDLE_MS = 6000;
 const HIDDEN_MS = 4000;
 const SNAPSHOT_MAX = 1_500_000;
 
-/** Écran où l'élève travaille : la mise à jour attend qu'il en sorte. */
+/** Écran où l'élève travaille : la mise à jour attend qu'il en sorte.
+ *  Adresses courtes (`adresse.rs`), puis anciennes adresses. */
 export const isWorkRoute = (hash) =>
-  /^#\/connexion\b|\/(?:quiz|exercices|examen|revision|concours)\//i.test(String(hash || ''));
+  /^#\/(?:connexion\b|[^/?]+\/(?:examens|problemes|olympiades|concours)\/[^/?]|[^/?]+\/[^/?]+\/(?:fiche|lecon|animation|quiz|exercices)\b)|\/(?:quiz|exercices|examen|revision|animation|concours)\//i.test(String(hash || ''));
 
 /** Décision pure (tests/app_update.test.mjs) : peut-on remplacer la page maintenant ? */
 export function canApply(s) {

@@ -16,8 +16,10 @@ index.html ─► assets/js/wasm-host.js ─► engines/mathix_app.wasm (Rust)
 1. Le navigateur charge `wasm-host.js`, qui charge l'application Rust.
 2. Chaque clic, chaque adresse et chaque fichier reçu est envoyé au Rust. Il répond par une **liste d'effets** que
    `wasm-host.js` exécute. Le HTML, les règles et les textes sont donc en Rust ; le JavaScript ne décide de rien.
-3. Les adresses sont dans le `#` : `#/eleve/<classe>`, puis `/revision/<chapitre>/<chemin du fichier>`,
-   `/quiz/<chapitre>/<chemin du fichier>` ou `/exercices/<chapitre>` (`router.rs`).
+3. Les adresses sont dans le `#`, sans chemin de fichier : `#/<classe>/<chapitre>/fiche` (ou `lecon`, `quiz`,
+   `exercices/3`), `#/<classe>/examens/2023-normale`. À l'intérieur, une page garde son nom long, avec son fichier
+   (`#/eleve/<classe>/revision/<chapitre>/<fichier>`, `router.rs`) : c'est lui qu'on écrit dans les vues. `adresse.rs`
+   traduit à l'entrée et à la sortie. Les anciens liens s'ouvrent toujours.
 4. Une fiche affichée est ensuite animée par `assets/js/express/runtime.js` (trous, solutions, figures).
 
 L'espace élève et la console sont **deux programmes séparés**, `mathix_app.wasm` et `mathix_admin.wasm`, compilés depuis

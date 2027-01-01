@@ -106,7 +106,7 @@ async function scenario(browser, base, pass, root) {
   await act(admin, 'studio-publish').click();
   assert.equal((await published).status(), 200);
   await student.getByText('La rotation dans le plan',{exact:true}).first().click();
-  await student.locator('a[href*="/revision/rotation/"]:visible').first().click();
+  await student.locator('a[href*="/rotation/fiche"]:visible').first().click();
   await student.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await student.locator('[data-xp-go="a"]:visible').first().click();
   await student.reload();
