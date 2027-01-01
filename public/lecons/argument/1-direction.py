@@ -2,7 +2,7 @@
 #! point M dans -3:3 -3:3 pas 1
 class Direction(Scene):
     def construct(self):
-        k = TOUT
+        k = 1.0  # l’élève tire un point sur ce dessin : même échelle sur tous les écrans
         # Le problème : trois points, et un angle que l'œil croit droit.
         O = p(-2, -2) * k
         A, B, C = O + k * p(1, 1), O + k * p(4, 2), O + k * p(0, 4)

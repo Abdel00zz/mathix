@@ -25,20 +25,20 @@ class AngleAlignementCercle(Scene):
         self.play(FadeIn(vc), run_time=0.5)
         ang = always_redraw(lambda: angle(A, 0.95 * k, a, t.get_value(), OR, FORT, 0.3))
         self.add_sound("cloche 4")
-        self.play(FadeIn(ang), FadeIn(nom("?", OR, polaire(1.42 * k, 0.5 * (a + b), A), 42)), run_time=0.5)
+        self.play(FadeIn(ang), FadeIn(mystere(OR, polaire(1.42 * k, 0.5 * (a + b), A), 42)), run_time=0.5)
         doute = self.mobjects[-1]
-        self.wait(2.6)
+        self.wait(2.0)
 
         self.next_section(r"\propriete{Diviser retranche les angles : $(\overrightarrow{AB}\,;\overrightarrow{AC})\equiv\arg\left(\dfrac{z_C-z_A}{z_B-z_A}\right)\ [2\pi]$.}")
         self.add_sound("accord 4")
         self.play(FadeOut(doute), run_time=0.4)
-        self.wait(5.0)
+        self.wait(3.6)
 
         self.next_section("Si le quotient est réel, l’angle est nul ou plat : $A$, $B$ et $C$ sont alignés.")
         self.add_sound("glisse 6 2 1.8")
         self.play(t.animate.set_value(a), r.animate.set_value(1.9 * k), run_time=1.8, rate_func=DOUX)
         self.add_sound("cloche 3")
-        self.wait(2.4)
+        self.wait(1.9)
 
         self.next_section("S’il est imaginaire pur, l’angle est droit : $(AB)$ et $(AC)$ sont perpendiculaires.")
         self.add_sound("glisse 2 7 2")
@@ -46,7 +46,7 @@ class AngleAlignementCercle(Scene):
         u = unite(B - A)
         self.add_sound("cloche 6")
         self.play(FadeOut(ang), FadeIn(angle_droit(A, u, normale(u), OR, 0.34)), run_time=0.4)
-        self.wait(2.2)
+        self.wait(1.8)
 
         # Un exemple complet.
         W, E = 1.35 * k, p(-2.0, -2.2) * k
@@ -57,10 +57,10 @@ class AngleAlignementCercle(Scene):
         self.add_sound("goutte 4")
         self.play(FadeIn(feuille(E, -0.5, 3.5, -0.5, 3.5, W, 0.5)), FadeIn(graduation(E, p(W, 0), "1")), FadeIn(VGroup(plein([A2, B2, C2], CIEL, 0.16).couche("aire"), segment(B2, C2, GRIS, CONSTRUIT), segment(A2, B2, CIEL, FORT), segment(A2, C2, VIOLET, FORT))),
                   FadeIn(VGroup(lettre("A", IVOIRE, A2, p(0.0, -0.36)), lettre("B", IVOIRE, B2, p(0.3, 0.1)), lettre("C", IVOIRE, C2, p(0.28, 0.26)))), run_time=0.7)
-        self.wait(2.6)
+        self.wait(2.0)
         self.next_section(r"\ligne[On a]{\dfrac{z_C-z_A}{z_B-z_A}=\dfrac{-1+2i}{2+i}=i}{Le numérateur est i fois le dénominateur.}")
         self.add_sound("goutte 3")
-        self.wait(3.2)
+        self.wait(2.4)
         self.next_section(r"\ligne[Or]{$\arg(i)\equiv\dfrac{\pi}{2}\ [2\pi]$ : l’angle en $A$ est droit}{}")
         self.add_sound("cloche 5")
         self.play(FadeIn(angle_droit(A2, u, w, OR, 0.34)), run_time=0.5)
@@ -100,4 +100,4 @@ class AngleAlignementCercle(Scene):
         self.add_sound("accord 4")
         self.wait(1.4)
         self.play(m.animate.set_value(70 * D), run_time=1.8, rate_func=DOUX)
-        self.wait(3.2)
+        self.wait(2.4)

@@ -48,7 +48,7 @@ class SpherePlan(Scene):
 
         self.next_section(r"\propriete{Soit $d$ la distance de $\Omega$ au plan. Si $d<R$, l’intersection est un \textbf{cercle} de rayon : $r=\sqrt{R^2-d^2}$.}")
         self.add_sound("accord 4")
-        self.wait(5.0)
+        self.wait(4.4)
         self.next_section(r"\propriete{Si $d=R$, le plan est \textbf{tangent} à la sphère. Si $d>R$, il n’y a aucun point commun.}")
         self.play(FadeOut(tri), FadeOut(let), run_time=0.4)
         self.add_sound("glisse 3 5 1.6")

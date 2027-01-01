@@ -31,7 +31,7 @@ class Gauss(Scene):
         self.play(Create(densite), run_time=1.8)
         self.wait(3.2)
 
-        self.next_section(r"Vers $1\,000$, $\ln x$ vaut presque $7$ : environ un entier sur sept.")
+        self.next_section(r"\application{Vers $1\,000$, $\ln x$ vaut presque $7$ : environ un entier sur sept.}")
         self.play(*[barres[i].animate.set_opacity(0.14) for i in range(9)], *[nombres[i].animate.set_opacity(0.2) for i in range(9)], run_time=0.5)
         self.add_sound("goutte 4")
         self.play(Indicate(nombres[9], scale_factor=1.4, color=OR), run_time=0.9)

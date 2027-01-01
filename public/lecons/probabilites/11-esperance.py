@@ -21,7 +21,7 @@ class Esperance(Scene):
         self.play(M.animate.rotate(0.125,about_point=p(x(0.46),-1.04)),S.animate.shift(p(x(1.2)-x(0.46),0)),run_time=2.3,rate_func=DOUX)
         self.wait(3.1)
 
-        self.next_section(r"\application{$E(X)=0\times0{,}1+1\times0{,}6+2\times0{,}3=1{,}2$. C’est le point d’équilibre.}")
+        self.next_section(r"\application{$E(X)=0\times0{,}1+1\times0{,}6+2\times0{,}3=$ \textbf{$1{,}2$}. C’est le point d’équilibre.}")
         self.play(FadeIn(nom("1{,}2",OR,p(x(1.2),-2.23),42)),run_time=0.9)
         self.wait(5.4)
 

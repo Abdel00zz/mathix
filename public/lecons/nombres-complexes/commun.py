@@ -105,6 +105,24 @@ def nom(tex, couleur, ici, taille=NOM):
     return MathTex(tex, font_size=taille, color=couleur).move_to(ici).set_stroke(NUIT, 7, background=True).set_z_index(6).etiquette()
 
 
+def mystere(couleur, ici, taille=46):
+    """Le « ? » de la leçon, le même que dans les questions : un plein, deux déliés, une goutte et un point, d'une seule couleur."""
+    k, centre = 0.0185 * taille / 46, p(10.2, 15.6)
+    courbes = [[p(4.1, 9.4), p(3.4, 4.9), p(6.3, 2), p(10.2, 2)], [p(10.2, 2), p(14.5, 2), p(17, 4.6), p(17, 8.1)], [p(17, 8.1), p(17, 13.3), p(10.2, 13.9), p(10.2, 21.6)]]
+    bords = [[], []]
+    for i, (a, b, c, d) in enumerate(courbes):
+        for j in range(1 if i else 0, 15):
+            t = j / 14
+            s, v = 1 - t, (i + t) / 3
+            m = s**3 * a + 3 * s * s * t * b + 3 * s * t * t * c + t**3 * d
+            n = (0.56 + 1.62 * max(0.0, np.sin(PI * min(1, v / 0.93) ** 1.12)) ** 2.2) * normale(unite(s * s * (b - a) + 2 * s * t * (c - b) + t * t * (d - c)))
+            bords[0].append(m + n)
+            bords[1].insert(0, m - n)
+    pose = lambda q: ici + k * p(q[0] - centre[0], centre[1] - q[1])
+    rond = lambda q, r: Dot(pose(q), radius=k * r, color=couleur)
+    return VGroup(plein([pose(q) for q in bords[0] + bords[1]], couleur), rond(p(5.35, 9.5), 1.72), rond(p(10.2, 27.4), 2.05)).set_z_index(6).etiquette()
+
+
 def angle_droit(c, u, v, couleur=OR, t=0.26, e=TRAIT):
     return VMobject(stroke_color=couleur, stroke_width=e, fill_opacity=0).set_points_as_corners([c + t * u, c + t * (u + v), c + t * v])
 

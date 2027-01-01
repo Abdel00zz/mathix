@@ -1,6 +1,6 @@
 # Scénario : calcul de probabilités
 
-Leçon filmée `public/lecons/probabilites/`, 2e bac Sciences expérimentales. Douze paragraphes, vingt-quatre questions.
+Leçon filmée `public/lecons/probabilites/`, 2e bac Sciences expérimentales. Douze paragraphes, quinze pauses guidées et vingt-quatre questions de fin de chapitre.
 Programme couvert : « Calcul de probabilités », en entier, du principe fondamental du dénombrement à la loi binomiale.
 
 ## L'élève visé
@@ -16,7 +16,7 @@ Un élève moyen, qui a 10 sur 20.
 ## Le fil
 
 Une urne contient **3 boules rouges et 2 bleues**. On en tire deux. *Même couleur, ou deux couleurs : sur quoi parier ?*
-Presque tous les élèves répondent « une chance sur deux ».
+Le choix initial est libre et conservé localement. Au chapitre 8, l’élève le confronte à la probabilité calculée.
 
 - **Paragraphe 1** : on joue beaucoup de parties. La fréquence de « deux couleurs » se stabilise près de $0{,}6$. Le nombre est là, sans explication.
 - **Paragraphes 2 à 4** : pour l'expliquer, il faut compter. Arbre, tableau, puis tableau plié : $25$, $20$, $10$.
@@ -70,3 +70,17 @@ L'urne ne change jamais de contenu : l'élève n'a qu'une situation à comprendr
 - Une phrase, une image : l'objet nommé est à l'écran quand on le nomme. Aucun nombre n'apparaît sur l'image avant la phrase qui l'explique.
 - Le hasard est simulé une fois pour toutes, avec une graine fixe : l'élève et le professeur voient la même série.
 - Notations de la classe : $P(A)$, $\overline A$, $P_A(B)$, $A_n^p$, $C_n^p$, $\operatorname{Card}$.
+
+## Expérience libre et retour sur le pari
+
+Le bouton « Expérience libre » ouvre une simulation indépendante du film. La série filmée est reproductible. Ici les élèves obtiennent des séries différentes. Inviter deux élèves à comparer leurs résultats après 10 puis 1 000 parties.
+
+| Règle | Échantillon équiprobable | Probabilité de deux couleurs |
+|---|---|---|
+| Sans remise | 20 couples ordonnés | $12/20=0{,}60$ |
+| Avec remise | 25 couples ordonnés | $12/25=0{,}48$ |
+| Ensemble | 10 poignées | $6/10=0{,}60$ |
+
+Avant d’afficher le calcul, demander ce que change la remise et ce que change l’ordre. Le premier changement autorise une boule à ressortir. Le second divise dans la même proportion les nombres de cas favorables et possibles du tirage sans remise.
+
+Le bilan compte les 24 questions finales. Les 15 pauses guidées restent formatives. Lors de la révision, les pauses se rejouent même si un score existe déjà.

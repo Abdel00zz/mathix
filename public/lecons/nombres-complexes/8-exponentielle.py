@@ -36,7 +36,7 @@ class Exponentielle(Scene):
         self.wait(0.8)
         self.add_sound("cloche 6")
         self.play(FadeIn(arc(O, 2.45 * k, 0, al + be, OR, FORT)), FadeIn(nom(r"\alpha+\beta", OR, polaire(2.62 * k, 88 * D, O) + p(-0.62, 0))), run_time=0.7)
-        self.wait(3.2)
+        self.wait(2.8)
 
         # Le cercle de rayon 1, et la notation.
         R, P0 = 2.1 * k, ORIGIN
@@ -50,7 +50,7 @@ class Exponentielle(Scene):
         ang = always_redraw(lambda: VGroup(angle(P0, 0.75 * k, 0, a.get_value()), *([nom(r"\theta", OR, polaire(1.04 * k, 0.5 * a.get_value(), P0))] if a.get_value() > 0.35 else [])))
         self.next_section("Ils s’ajoutent comme des exposants : $e^a\\times e^b=e^{a+b}$. D’où une notation.")
         self.add_sound("goutte 5")
-        self.wait(3.6)
+        self.wait(3.0)
 
         self.next_section(r"\definition{Pour tout réel $\theta$, on pose : $e^{i\theta}=\cos\theta+i\sin\theta$.}")
         self.play(*[FadeOut(x) for x in self.mobjects], run_time=0.4)
@@ -59,13 +59,13 @@ class Exponentielle(Scene):
         cs = always_redraw(lambda: VGroup(segment(P0, p(ici()[0], 0), VIOLET, FORT), segment(P0, p(0, ici()[1]), ROSE, FORT), tirets(ici(), p(ici()[0], 0)), tirets(ici(), p(0, ici()[1]))))
         self.play(FadeIn(cadre), FadeIn(cercle), FadeIn(nom("1", GRIS, p(R + 0.18, -0.28), PETIT)), FadeIn(cs), FadeIn(bras), FadeIn(ang), FadeIn(nm), FadeIn(nom(r"\cos\theta", VIOLET, p(0.5 * ici()[0], -0.3), PETIT)), FadeIn(nom(r"\sin\theta", ROSE, p(-0.5, 0.5 * ici()[1]), PETIT)), run_time=0.7)
         self.add_sound("accord 4")
-        self.wait(4.0)
+        self.wait(3.4)
 
         self.next_section("Un quart de tour donne $e^{i\\frac{\\pi}{2}}=i$. Un demi-tour donne $e^{i\\pi}=-1$.")
         self.play(*[FadeOut(x) for x in self.mobjects if x not in (cadre, cercle, bras, ang)], run_time=0.3)
         self.add_sound("glisse 2 4 1")
         self.play(a.animate.set_value(PI / 2), run_time=1.0, rate_func=DOUX)
-        self.play(FadeIn(nom("i", CORAIL, p(0.3, R + 0.26), 38)), run_time=0.3)
+        self.play(FadeIn(nom("i", CORAIL, p(0.3, R + 0.26), 38)), FadeIn(point(p(0, R), GRIS, 0.07)), run_time=0.3)
         self.wait(1.1)
         self.add_sound("glisse 4 6 1")
         self.play(a.animate.set_value(PI), run_time=1.0, rate_func=DOUX)

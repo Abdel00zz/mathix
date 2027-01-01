@@ -35,7 +35,7 @@ class Arbre(Scene):
         self.play(Create(trace(b,fins[2])),run_time=1.1)
         self.wait(3.5)
 
-        self.next_section(r"\application{Ces chemins sont incompatibles. Leur somme vaut $\dfrac6{20}+\dfrac6{20}=0{,}6$. Voilà le résultat du pari !}")
+        self.next_section(r"\application{Ces chemins sont incompatibles. Leur somme vaut $\dfrac6{20}+\dfrac6{20}=$ \textbf{$0{,}6$}. Voilà le résultat du pari !}")
         self.play(*[FadeIn(cercle(fins[i])) for i in [1,2]],run_time=0.9)
         self.wait(1.8)
         self.play(*[FadeOut(o) for o in self.mobjects],run_time=0.5)

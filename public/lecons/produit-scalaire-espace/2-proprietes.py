@@ -26,10 +26,10 @@ class Proprietes(Scene):
 
         self.next_section(r"\propriete{Le produit scalaire est \textbf{bilinéaire}. On le développe comme d’habitude : $\vec u\cdot(\vec v+\vec w)=\vec u\cdot\vec v+\vec u\cdot\vec w$.}")
         self.add_sound("accord 4")
-        self.wait(4.8)
+        self.wait(3.8)
         self.next_section(r"\propriete{Il est aussi \textbf{symétrique} : $\vec u\cdot\vec v=\vec v\cdot\vec u$. Et un nombre se met devant : $(k\vec u)\cdot\vec v=k\,(\vec u\cdot\vec v)$.}")
         self.add_sound("accord 3")
-        self.wait(4.6)
+        self.wait(3.6)
 
         # La projection s'annule quand l'angle devient droit.
         T = Espace(p(-0.9, -1.5) * k, 1.3 * k, 24, 20)
@@ -55,7 +55,7 @@ class Proprietes(Scene):
         self.add_sound("glisse 5 2 1.8")
         self.play(a.animate.set_value(PI / 2), run_time=2.0, rate_func=DOUX)
         self.add_sound("cloche 6")
-        self.wait(3.0)
+        self.wait(2.4)
 
         # Un tétraèdre régulier : deux arêtes opposées.
         R = Espace(p(0, 0), 1.75 * k, 27, 13)

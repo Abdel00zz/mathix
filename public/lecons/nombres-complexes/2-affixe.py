@@ -2,7 +2,7 @@
 #! point M dans -3.5:3.5 -2.5:2.5 pas 1
 class Affixe(Scene):
     def construct(self):
-        k = TOUT
+        k = 1.0  # l’élève tire un point sur ce dessin : même échelle sur tous les écrans
         U, O = 1.0 * k, p(-0.5, -0.5) * k
 
         def ici(x, y):
@@ -89,7 +89,8 @@ class Affixe(Scene):
         self.wait(1.8)
 
         # Pour la question : un point à placer.
+        self.next_section("Un nombre complexe, un point. À vous d’en placer un.")
         self.play(*[FadeOut(x) for x in self.mobjects if x not in (plan, reperes)], run_time=0.3)
         M = Dot(ici(1, 1), radius=0.14, color=CORAIL).set_z_index(6)
         self.play(FadeIn(always_redraw(lambda: fleche(O, M.get_center(), CIEL, FORT))), FadeIn(M), run_time=0.3)
-        self.wait(0.2)
+        self.wait(1.6)

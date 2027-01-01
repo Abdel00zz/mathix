@@ -14,7 +14,7 @@ class Ensemble(Scene):
         self.play(FadeIn(ab), FadeIn(lettre("A", IVOIRE, A, p(0.06, -0.36))), FadeIn(lettre("B", IVOIRE, B, p(0.32, 0.14))), run_time=0.7)
         self.wait(0.5)
         self.add_sound("cloche 3")
-        self.play(FadeIn(tirets(A, C)), FadeIn(tirets(B, C)), FadeIn(nom("?", MAUVE, C + p(0, 0.42), 46)), run_time=0.6)
+        self.play(FadeIn(tirets(A, C)), FadeIn(tirets(B, C)), FadeIn(mystere(MAUVE, C + p(0, 0.42))), run_time=0.6)
         self.wait(2.8)
 
         self.next_section("Il faut faire tourner $B$ autour de $A$. Cherchons donc des nombres qui font tourner.")
@@ -45,7 +45,7 @@ class Ensemble(Scene):
         self.next_section("Quel mouvement, fait deux fois de suite, donnerait ce demi-tour ?")
         self.play(s.animate.set_value(0), run_time=0.9, rate_func=DOUX)
         m = VGroup(arc(ORIGIN, R, 0.05, PI / 2 - 0.05, OR, FORT, 0.3), arc(ORIGIN, R, PI / 2 + 0.05, PI - 0.05, OR, FORT, 0.3))
-        q = VGroup(nom("?", OR, polaire(R + 0.5, PI / 4), 46), nom("?", OR, polaire(R + 0.5, 3 * PI / 4), 46))
+        q = VGroup(mystere(OR, polaire(R + 0.5, PI / 4)), mystere(OR, polaire(R + 0.5, 3 * PI / 4)))
         self.add_sound("cloche 3")
         self.play(FadeIn(m[0]), FadeIn(q[0]), run_time=0.4)
         self.add_sound("cloche 5")

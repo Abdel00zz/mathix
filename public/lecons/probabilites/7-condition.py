@@ -26,7 +26,7 @@ class Condition(Scene):
         self.play(FadeIn(nom(r"\frac{6}{12}",OR,p(0,-1.75),54)),run_time=0.95)
         self.wait(5.4)
 
-        self.next_section(r"\application{Si la première est bleue, six couples sur huit donnent une rouge. La probabilité devient $\dfrac34$.}")
+        self.next_section(r"\application{Si la première est bleue, six couples sur huit donnent une rouge. La probabilité devient \textbf{$\dfrac34$}.}")
         self.play(*[FadeOut(o) for o in self.mobjects],run_time=0.55)
         self.play(FadeIn(axes_urne()),FadeIn(VGroup(*[vignette(i,j) for i in [3,4] for j in range(5) if i!=j])),run_time=0.8)
         self.play(*[FadeIn(ligne(i)) for i in [3,4]],*[FadeIn(cercle(cellule(i,j))) for i in [3,4] for j in range(3)],run_time=1.2)

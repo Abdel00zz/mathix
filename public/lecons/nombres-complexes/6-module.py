@@ -15,7 +15,7 @@ class Module(Scene):
         self.add_sound("goutte 4")
         self.play(FadeIn(lettre("M", CORAIL, M, p(0.24, 0.26))), FadeIn(cotes), FadeIn(nom("4", VIOLET, ici(2, 0) + p(0, -0.32))), FadeIn(nom("3", ROSE, ici(4, 1.5) + p(0.28, 0))), run_time=0.7)
         om = segment(O, M, CIEL, FORT)
-        q = nom("?", CIEL, 0.5 * (O + M) + p(-0.24, 0.3), 44)
+        q = mystere(CIEL, 0.5 * (O + M) + p(-0.24, 0.3), 44)
         self.add_sound("cloche 3")
         self.play(Create(om), FadeIn(q), run_time=0.7)
         self.wait(2.2)

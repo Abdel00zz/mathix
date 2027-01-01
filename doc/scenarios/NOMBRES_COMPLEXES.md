@@ -1,7 +1,48 @@
-# Scénario : les nombres complexes en 12 paragraphes
+# Les nombres complexes · Ouverture et douze paragraphes
 
 Leçon filmée pour la 2e année du bac, Sciences expérimentales. Source : [public/lecons/nombres-complexes](../../public/lecons/nombres-complexes/video.json).
 Programme officiel, partie 4. Notations de la fiche du chapitre : $(O\,;\vec e_1,\vec e_2)$, $[2\pi]$, $z=re^{i\theta}$.
+
+## Ouverture · D’un nombre inutile aux antennes
+
+Un récit de 38 secondes, en neuf phrases. **L’élève n’a rien à faire** : ni question, ni pause, ni calcul. Il regarde, et il sait pourquoi il apprend la suite.
+
+**L’idée.** Un seul savant, un seul livre, et un retournement. En 1545, Jérôme Cardan écrit deux nombres que personne ne comprend et les juge « aussi subtils qu’inutiles ». Ces nombres sont aujourd’hui dans le téléphone de l’élève.
+
+| Moment | À l’écran | Ce qui bouge |
+|---|---|---|
+| 1545 | la page de titre de son livre, avec son portrait | le regard part du visage et recule jusqu’au livre entier |
+| Son problème | $x+y=10$ et $xy=40$ | le livre glisse à droite et s’incline, le problème s’écrit à gauche |
+| Son audace | $5+\sqrt{-15}$ et $5-\sqrt{-15}$ | le problème monte et rapetisse, les deux nombres prennent sa place |
+| Le doute | le compte est bon, puis tout s’assombrit | l’or s’allume sur $10$ et $40$, puis la lumière baisse |
+| Le retournement | un plan, deux points, deux flèches | **les deux nombres deviennent les deux points** |
+| Le téléphone | seize points, et une antenne | le plan glisse à gauche ; la flèche saute d’un point à l’autre, comme le signal |
+| L’IRM | une spirale, et un cerveau | la même flèche tourne en raccourcissant |
+| Le courant | un cercle, une onde, la centrale Noor | la hauteur de la flèche dessine l’onde dans le ciel de Ouarzazate |
+| Le besoin | un « ? » au carré, égal à $-1$ | tout se retire ; le triangle du paragraphe 1 est annoncé |
+
+**Un seul objet traverse le récit** : une flèche dans un plan. Elle porte le message, l’image médicale et le courant. C’est celle de toute la leçon.
+
+**Ce que l’image simplifie.** Seize points : c’est la grille 16-QAM, l’une de celles des téléphones et du Wi-Fi. La spirale est l’allure du signal reçu par un appareil d’IRM ; l’image se calcule ensuite à partir d’un très grand nombre de ces mesures. La phrase sur Noor parle du courant envoyé sur le réseau, qui est alternatif.
+
+**Les sources des faits.** Cardan, *Ars Magna*, chapitre 37 : [MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Cardan/). Antennes : [IEEE](https://technav.ieee.org/topic/constellation-diagram/). IRM : [Rochester Institute of Technology](https://www.cis.rit.edu/htbooks/mri/chap-10/detail/det-h-1.html). Courant alternatif : [Steinmetz, 1893](https://en.wikipedia.org/wiki/Charles_Proteus_Steinmetz).
+
+**Les images**, recadrées et teintées aux couleurs de la leçon. L’écran de fin les cite (`credits`).
+
+| Fichier | Sujet | Licence |
+|---|---|---|
+| `livre.webp` | [page de titre de l’*Ars Magna*](https://commons.wikimedia.org/wiki/File:ArsMagna.jpg), 1545 | domaine public |
+| `antenne.webp` | [antenne de téléphone](https://commons.wikimedia.org/wiki/File:Cell_tower_aerial.jpg), Wikideas1 | CC0 |
+| `irm.webp` | [cerveau vu par IRM](https://commons.wikimedia.org/wiki/File:MRI_of_Human_Brain.jpg), Asnaebsa | CC BY-SA 4.0 |
+| `noor.webp` | [centrale Noor, Ouarzazate](https://commons.wikimedia.org/wiki/File:Noor_1_and_2_-_Ouarzazate_Solar_Power_Station_(48962353822).jpg), Richard Allaway | CC BY 2.0 |
+
+**Écarté.** L’activité du rectangle et de la jauge, avec ses trois pauses : une introduction raconte, elle n’interroge pas. L’équation $x^3=15x+4$ : elle vient de Bombelli et demande une formule hors programme. Une galerie de savants.
+
+**Le passage au paragraphe 1.** La dernière phrase annonce un triangle. Le paragraphe 1 s’ouvre sur lui et cherche des nombres qui font tourner : le nombre de carré $-1$ est le quart de tour. Il n’est pas nommé ici.
+
+Ce passage n’a pas encore de voix enregistrée : il se lit en silence (`null` dans `narration.reperes`).
+
+Les 13 chapitres comprennent 20 pauses guidées avant la correction et 24 questions de fin de chapitre. Le score du bilan porte uniquement sur ces 24 questions. Une pause guidée attend une réponse puis une action explicite sur « Voir la suite ». Les numéros ci-dessous restent ceux des douze fichiers d’origine, après le fichier `0-histoire.py`.
 
 ## 1. L'élève à qui l'on parle
 
@@ -17,7 +58,7 @@ Trois règles en découlent :
 
 - **Une seule idée neuve à la fois**, et jamais un symbole avant l'image qui le justifie.
 - **Un seul fil** : un nombre est un point. *Ajouter déplace, multiplier fait tourner.* Chaque paragraphe ajoute un mot à cette phrase.
-- **Une seule énigme**, posée au début, résolue à la fin avec les outils appris.
+- **Une énigme géométrique**, posée après l’ouverture, résolue à la fin avec les outils appris.
 
 ## 2. L'énigme
 

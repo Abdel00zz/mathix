@@ -57,13 +57,13 @@ class Somme(Scene):
         v = fleche(A, B, CIEL, FORT)
         self.add_sound("goutte 3")
         self.play(FadeIn(ab), run_time=0.4)
-        self.play(GrowFromPoint(v, A), FadeIn(nom("?", MAUVE, 0.5 * (A + B) + p(0.26, 0.36), 44)), run_time=0.7)
+        self.play(GrowFromPoint(v, A), FadeIn(mystere(MAUVE, 0.5 * (A + B) + p(0.26, 0.36), 44)), run_time=0.7)
         self.wait(2.6)
 
         self.next_section(r"\propriete{L’affixe d’un vecteur est \textbf{l’arrivée moins le départ} : $z_{\overrightarrow{AB}}=z_B-z_A$.}")
         self.add_sound("accord 4")
         self.play(*[FadeOut(x) for x in self.mobjects if x not in (plan, reperes, ab, v)], FadeIn(nom("z_B-z_A", CIEL, 0.5 * (A + B) + p(0.62, 0.4))), run_time=0.6)
-        self.wait(3.8)
+        self.wait(3.3)
 
         self.next_section(r"\application{On donne $A(1+i)$, $B(4+2i)$ et $C(5+4i)$. Placer $D$ pour que $ABCD$ soit un parallélogramme.}")
         self.play(*[FadeOut(x) for x in self.mobjects], run_time=0.4)

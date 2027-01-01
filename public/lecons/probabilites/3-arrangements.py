@@ -27,7 +27,7 @@ class Arrangements(Scene):
         self.play(*[FadeIn(cercle(cellule(0,j))) for j in range(1,5)],run_time=1.3)
         self.wait(4.7)
 
-        self.next_section(r"\application{Un podium parmi huit coureurs offre $8\times7\times6=336$ classements.}")
+        self.next_section(r"\application{Un podium parmi huit coureurs offre $8\times7\times6=$ \textbf{$336$} classements.}")
         self.play(*[FadeOut(o) for o in self.mobjects],run_time=0.5)
         rangs = [p(0,1.9),p(-1.82,1.45),p(1.82,1)]
         places = VGroup()

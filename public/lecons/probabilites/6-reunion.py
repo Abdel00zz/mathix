@@ -22,7 +22,7 @@ class Reunion(Scene):
         self.play(*[T[i][j].animate.set_opacity(0.045) for i in range(5) for j in range(5)],run_time=1)
         self.wait(4.7)
 
-        self.next_section(r"\application{Au moins un six occupe $6+6-1=11$ cases sur $36$.}")
+        self.next_section(r"\application{Au moins un six occupe $6+6-1=$ \textbf{$11$ cases sur $36$}.}")
         self.play(FadeOut(anneau),*[T[i][5].animate.set_fill(OR,1) for i in range(6)],run_time=1.4)
         self.wait(3.8)
 

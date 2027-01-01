@@ -30,7 +30,7 @@ class Ensembles(Scene):
         self.next_section("Il reste donc le carré bleu, moins ce coin : $x^2-2x=(x-1)^2-1$.")
         self.add_sound("accord 2")
         self.play(FadeOut(b1), FadeOut(b2), FadeIn(petit), FadeIn(nom("(x-1)^2", IVOIRE, petit.get_center())), FadeIn(nom("-1", IVOIRE, coin.get_center())), run_time=0.8)
-        self.wait(4.0)
+        self.wait(3.2)
 
         S = Espace(p(0, 0), 0.72 * k, 24, 20)
         I, J = p(1, 0, 0), p(0, 1, 0)
@@ -44,7 +44,7 @@ class Ensembles(Scene):
             return g
         self.next_section(r"\application{Quels sont les points $M(x\,;y\,;z)$ tels que $x^2+y^2+z^2-2x+4y-6z+5=0$ ?}")
         self.add_sound("goutte 3")
-        self.wait(3.2)
+        self.wait(2.6)
 
         def reste(x, tex, n):
             """Un carré parfait, et le coin de côté n qu'il faut retirer."""
@@ -62,7 +62,7 @@ class Ensembles(Scene):
         self.next_section(r"\ligne[Donc]{(x-1)^2+(y+2)^2+(z-3)^2=9}{Un, plus quatre, plus neuf, moins cinq.}")
         self.add_sound("goutte 5")
         self.play(*[FadeOut(q) for _, q in trois], run_time=0.5)
-        self.wait(2.6)
+        self.wait(2.4)
         vue = always_redraw(forme)
         centre = VGroup(point(S.ici(ORIGIN), IVOIRE), nom(r"\Omega", IVOIRE, S.ici(ORIGIN) + p(-0.3, -0.2)))
         bout = 3 * unite(p(0.1, 1, 0.5))

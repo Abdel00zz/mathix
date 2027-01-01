@@ -2,7 +2,7 @@
 #! point M dans -3:3 -3:3 pas 1
 class Argument(Scene):
     def construct(self):
-        k = TOUT
+        k = 1.0  # l’élève tire un point sur ce dessin : même échelle sur tous les écrans
         O, R = ORIGIN, 2.5 * k
         plan = feuille(O, -3, 3, -3, 3, k)
         a = ValueTracker(40 * D)
@@ -79,7 +79,8 @@ class Argument(Scene):
         self.wait(2.6)
 
         # Pour la question : un point à placer.
+        self.next_section("Une distance, une direction : le point est trouvé. À vous d’en placer un.")
         self.play(*[FadeOut(x) for x in self.mobjects], run_time=0.3)
         M = Dot(p(1, 1) * k, radius=0.14, color=CORAIL).set_z_index(6)
         self.play(FadeIn(plan), FadeIn(graduation(ORIGIN, p(k, 0), "1")), FadeIn(always_redraw(lambda: fleche(ORIGIN, M.get_center(), CIEL, FORT))), FadeIn(M), run_time=0.3)
-        self.wait(0.2)
+        self.wait(1.6)
