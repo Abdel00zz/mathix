@@ -19,6 +19,32 @@ export function empile(tex) {
   return R.length > 1 && R.every(Boolean) ? `\\begin{aligned}${R.join('\\\\[.35em]')}\\end{aligned}` : null;
 }
 
+/** Où une formule trop longue passe à la ligne, comme au tableau : devant un signe `=` ou `≤`, et devant le `+` ou le `−` qui relie deux
+    intégrales ou deux crochets. Chaque terme garde son signe en tête ; jamais de coupure dans une parenthèse. */
+export function termes(tex) {
+  const L = [], grand = /\\(?:int|sum|[Bb]ig|left)(?![a-z])/; let n = 0, d = 0;
+  const coupes = []; // [place, relation ?]
+  for (let i = 0; i < tex.length; i++) {
+    const m = tex.slice(i).match(/^\\(?:[Bb]igg?[lr]?|left|right)\s*([([{|.\])}])|^\\[a-zA-Z]+|^\\./);
+    if (m) {
+      if (m[1]) n += /[([{]/.test(m[1]) ? 1 : /[\])}]/.test(m[1]) ? -1 : 0;
+      else if (!n && i && /^\\(?:equiv|leqslant|geqslant|leq?|geq?|approx)$/.test(m[0])) coupes.push([i, true]);
+      i += m[0].length - 1; continue;
+    }
+    if (/[({]/.test(tex[i])) n++; else if (/[)}]/.test(tex[i])) n--;
+    else if (!n && i && tex[i] === '=') coupes.push([i, true]);
+    else if (!n && i && /[+-]/.test(tex[i]) && !/[=(,&^_]\s*$/.test(tex.slice(0, i))) coupes.push([i, false]);
+  }
+  coupes.forEach(([i, relation], k) => { const fin = coupes.slice(k + 1).find(c => c[1])?.[0] ?? tex.length; if (relation || (grand.test(tex.slice(d, i)) && grand.test(tex.slice(i, fin)))) { L.push(tex.slice(d, i)); d = i; } });
+  return [...L, tex.slice(d)];
+}
+/** Une égalité coupée en deux rangs, à l'endroit qui les rend les plus égaux, et devant une relation plutôt que devant un `+`. */
+const plie = tex => {
+  const T = termes(tex); if (T.length < 2) return null;
+  const k = T.slice(1).map((_, i) => i + 1).reduce((a, b) => { const x = j => Math.max(taille(T.slice(0, j).join('')), taille(T.slice(j).join(''))) + (/^[+-]/.test(T[j]) ? 9 : 0); return x(b) < x(a) ? b : a; });
+  return `\\begin{gathered}\\displaystyle ${T.slice(0, k).join('')}\\\\[.45em]\\displaystyle {}${T.slice(k).join('')}\\end{gathered}`;
+};
+
 const LU = new WeakMap(); // e : [{ el, coupe, forcee }], pour remettre en lignes quand la place change
 const RANGS = new WeakMap(); // une formule mise à part : comment l'écrire sur deux rangs
 const dresse = (c, haut) => { const r = RANGS.get(c); if (!r || r.haut === haut || (haut && !r.deux)) return; const t = c.dataset.tex; r.formule(c, haut ? r.deux : `\\displaystyle ${t}`); c.dataset.tex = t; r.haut = haut; };
@@ -66,10 +92,22 @@ export function redige(e, formule) {
       const s = g.at(-1).s, suivant = groupes[i + 1]?.[0].s ?? '', dernier = i === groupes.length - 1;
       G.push({ el, phrase: dernier && k < unites.length - 1, coupe: dernier ? -.16 : /[,;:]$/.test(s) ? 0 : PROPOSITION.test(suivant) ? .035 : COMPLEMENT.test(suivant) ? .06 : .11, seule: dernier && vedette });
     });
-    if (vedette) { const v = cree('span', 'vedette', e); for (const m of fin) for (const { n: f, b } of m.M) { if (f.nodeType === 3) continue; const c = f.matches('[data-tex]') ? f : f.querySelector('.recto [data-tex]'); if (!/displaystyle/.test(c.dataset.tex)) { const t = c.dataset.tex; formule(c, `\\displaystyle ${t}`); c.dataset.tex = t; RANGS.set(c, { formule, deux: empile(t), haut: false }); } const h = b ? b.cloneNode(false) : v; h.append(f); if (b) v.append(h); } }
+    if (vedette) { const v = cree('span', 'vedette', e); for (const m of fin) for (const { n: f, b } of m.M) { if (f.nodeType === 3) continue; const c = f.matches('[data-tex]') ? f : f.querySelector('.recto [data-tex]'); if (!/displaystyle/.test(c.dataset.tex)) { const t = c.dataset.tex; formule(c, `\\displaystyle ${t}`); c.dataset.tex = t; RANGS.set(c, { formule, deux: empile(t) ?? plie(t), haut: false }); } const h = b ? b.cloneNode(false) : v; h.append(f); if (b) v.append(h); } }
   });
   LU.set(e, G);
   return e;
+}
+
+/** Une formule au fil du texte, plus longue que la place de `e`, se coupe devant un signe : dans une réponse à choisir, dans le bilan. */
+export function plieLongues(e, formule, gauche = false) {
+  for (const c of e.querySelectorAll('[data-tex]')) {
+    const t = c.dataset.tex, nom = c.getAttribute('aria-label'), ecris = x => { formule(c, x); c.dataset.tex = t; if (nom) c.setAttribute('aria-label', nom); };
+    if (c.dataset.plie) { ecris(t); delete c.dataset.plie; }
+    const T = c.offsetWidth > e.clientWidth + 1 ? termes(t) : []; if (T.length < 2) continue;
+    const bord = gauche ? '&' : '', L = []; // autant de termes par rang que la place le permet
+    for (const x of T) { ecris([...(L.at(-1) ?? []), x].join('')); if (L.length && c.offsetWidth <= e.clientWidth) L.at(-1).push(x); else L.push([x]); }
+    ecris(`\\begin{${gauche ? 'aligned' : 'gathered'}}${L.map((r, i) => `${bord}${i ? '{}' : ''}${r.join('')}`).join('\\\\[.2em]')}\\end{${gauche ? 'aligned' : 'gathered'}}`); c.dataset.plie = '1';
+  }
 }
 
 /** La largeur d'une espace dans `e`, mesurée : elle change avec la police. */
@@ -94,7 +132,7 @@ export function metEnLignes(e, { large, idees = false, cadre = null } = {}) {
   for (const v of V) {
     v.style.fontSize = ''; rangs(v, false);
     let f = mesure(v); if (f > W + reste) { rangs(v, true); f = mesure(v); }
-    if (f > W + reste) { const x = Math.max(.78, W / f); v.style.fontSize = `${(1.1 * x).toFixed(3)}em`; f *= x; }
+    if (f > W + reste) { const x = Math.max(.7, W / f); v.style.fontSize = `${(1.1 * x).toFixed(3)}em`; f *= x; }
     formule = Math.max(formule, f);
   }
   // Des blocs à couper à part : entre deux phrases si chacune doit commencer sa ligne, et autour d'une formule mise à part.

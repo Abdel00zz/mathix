@@ -116,3 +116,13 @@ test('une phrase de genre se reconnaît et se dit sans sa commande', () => {
   assert.deepEqual(genre('Une \\textbf{phrase}.'), ['', 'Une \\textbf{phrase}.']);
   assert.equal(nue('\\attention{Le \\textbf{signe}.}'), 'Le signe.');
 });
+
+test('une formule trop longue pour un téléphone se coupe devant un signe, jamais dans une parenthèse', async () => {
+  const { termes } = await import('../scripts/videos/redaction.mjs');
+  for (const [tex, attendu] of [
+    [String.raw`\int_a^b f(x)\,\mathrm dx+\int_b^c f(x)\,\mathrm dx=\int_a^c f(x)\,\mathrm dx`, [String.raw`\int_a^b f(x)\,\mathrm dx`, String.raw`+\int_b^c f(x)\,\mathrm dx`, String.raw`=\int_a^c f(x)\,\mathrm dx`]],
+    [String.raw`\Big[x-\dfrac{x^2}2\Big]_0^1+\Big[\dfrac{x^2}2-x\Big]_1^3`, [String.raw`\Big[x-\dfrac{x^2}2\Big]_0^1`, String.raw`+\Big[\dfrac{x^2}2-x\Big]_1^3`]],
+    [String.raw`m(b-a)\le\int_a^b f(x)\,\mathrm dx\le M(b-a)`, ['m(b-a)', String.raw`\le\int_a^b f(x)\,\mathrm dx`, String.raw`\le M(b-a)`]],
+    ['x^2+2x-3', ['x^2+2x-3']],
+  ]) { assert.deepEqual(termes(tex), attendu); assert.equal(termes(tex).join(''), tex); }
+});

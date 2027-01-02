@@ -3,6 +3,7 @@
    Les suivants descendent, leur signe sous le premier. Une ligne ne finit jamais par un signe, et le résultat est en couleur, sans cadre.
    Tout prend sa place dès le début : rien ne bouge quand un passage paraît. */
 import { cree, calme } from './outils.mjs';
+import { termes } from './redaction.mjs';
 
 const PIEGE = /^(?:cependant|mais|attention|pourtant)/i;
 /** Range les lignes lues par `ligne()` en énoncés. Chacun a un axe, `=` ou `⇔`, et des passages { i, signe, tex, resultat }. */
@@ -40,7 +41,8 @@ function rangs({ axe, tete, passages }) {
 /** lignes : [{ mot, lien, gauche, signe, droite, phrase, voix, resultat }], lues par `ligne()` ; formule(el, tex) compose ; dis(el, s) écrit une phrase. */
 export function monteCalcul(hote, lignes, { formule, dis }) {
   const B = cree('div', 'lignes', hote), P = lignes.map(() => []); // P[i] : ce que le passage `i` fait paraître
-  const pose = (c, h, tex, p) => { const e = cree('span', c, h); if (tex) formule(e, /\\(?:int|sum|lim|prod)(?![a-z])/.test(tex) ? `\\displaystyle ${tex}` : tex); if (/^\\text/.test(tex)) e.classList.add('mot-lien'); if (p) { e.classList.add('pas'); if (p.resultat && c !== 'signe') e.classList.add('resultat'); P[p.i].push(e); } return e; };
+  const TEX = new Map(), compose = (e, tex) => formule(e, /\\(?:int|sum|lim|prod)(?![a-z])/.test(tex) ? `\\displaystyle ${tex}` : tex);
+  const pose = (c, h, tex, p) => { const e = cree('span', c, h); if (tex) { compose(e, tex); if (c === 'membre') TEX.set(e, tex); } if (/^\\text/.test(tex)) e.classList.add('mot-lien'); if (p) { e.classList.add('pas'); if (p.resultat && c !== 'signe') e.classList.add('resultat'); P[p.i].push(e); } return e; };
   const ecris = (h, L) => { for (const p of L) { const e = cree('span', 'passage', h); if (p.enLigne) pose('signe', e, p.signe, p); if (p.phrase) dis(pose('membre phrase', e, '', p), p.phrase); else pose('membre', e, p.tex, p); } };
   let grille = null, avantEgal = false;
   const G = [], R = [];
@@ -63,6 +65,7 @@ export function monteCalcul(hote, lignes, { formule, dis }) {
   /** La marge prend la largeur du plus long mot. Un passage qui déborde descend à la ligne suivante, son signe en tête. */
   function mesure() {
     B.style.fontSize = ''; hote.style.removeProperty('--retrait');
+    for (const e of B.querySelectorAll('.coupe')) { e.classList.remove('coupe'); e.closest('.suite').style.maxWidth = ''; e.replaceChildren(); compose(e, TEX.get(e)); }
     const marge = Math.max(0, ...R.map(r => r.m.firstChild?.getBoundingClientRect().width ?? 0)), large = hote.clientWidth, coin = B.getBoundingClientRect().left;
     hote.style.setProperty('--retrait', marge ? `calc(${Math.ceil(marge)}px + .95em)` : '0px'); hote.style.setProperty('--large', `${large}px`);
     const deborde = e => e.getBoundingClientRect().left - coin + e.scrollWidth > large + 1;
@@ -72,6 +75,12 @@ export function monteCalcul(hote, lignes, { formule, dis }) {
     for (const { suite } of R) {
       for (const p of suite.children) p.classList.remove('dessous');
       if (suite.children.length > 1 && deborde(suite)) [...suite.children].slice(1).forEach(p => p.classList.add('dessous'));
+    }
+    // Un membre encore trop long se coupe devant un signe ; le reste passe dessous, son signe en tête.
+    for (const { suite } of R) for (const e of suite.querySelectorAll('.membre')) {
+      const T = e.scrollWidth || e.getBoundingClientRect().width ? termes(TEX.get(e) ?? '') : [], place = large - (e.getBoundingClientRect().left - coin);
+      if (T.length < 2 || e.getBoundingClientRect().width <= place + 1) continue;
+      e.replaceChildren(); e.classList.add('coupe'); suite.style.maxWidth = `${large - (suite.getBoundingClientRect().left - coin)}px`; T.forEach((t, i) => compose(cree('span', 'terme', e), i ? `{}${t}` : t));
     }
     // En dernier recours, une ligne insécable plus longue que la colonne réduit un peu tout le calcul.
     const plus = Math.max(0, ...R.map(r => r.suite.getBoundingClientRect().left - coin + r.suite.scrollWidth));

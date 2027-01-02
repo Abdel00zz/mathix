@@ -1,0 +1,950 @@
+{
+ "titre": "Calcul intégral",
+ "sous": "Une tranche, puis une somme",
+ "commun": "commun.py",
+ "definition": "4K",
+ "lexiqueMathematique": true,
+ "affiche": [
+  11,
+  19.0
+ ],
+ "retenir": [
+  "\\textbf{Intégrale} : $\\int_a^b f(x)\\,\\mathrm dx=F(b)-F(a)$, où $F$ est une primitive de $f$.",
+  "\\textbf{Par parties} : $\\int_a^b u(x)v'(x)\\,\\mathrm dx=\\Big[u(x)v(x)\\Big]_a^b-\\int_a^b u'(x)v(x)\\,\\mathrm dx.$",
+  "\\textbf{Valeur moyenne} : $\\mu=\\dfrac{1}{b-a}\\int_a^b f(x)\\,\\mathrm dx$.",
+  "\\textbf{Aire} : $\\mathcal A=\\int_a^b|f(x)|\\,\\mathrm dx$, en unités d’aire.",
+  "\\textbf{Volume} : $V=\\pi\\int_a^b(f(x))^2\\,\\mathrm dx$, dans un repère orthonormé."
+ ],
+ "mots": [
+  [
+   "unités d’aire",
+   "وحدة قياس المساحة"
+  ],
+  [
+   "unités de volume",
+   "وحدة قياس الحجم"
+  ],
+  [
+   "repère orthonormé",
+   "معلم متعامد ممنظم"
+  ],
+  [
+   "valeur moyenne",
+   "القيمة المتوسطة"
+  ],
+  [
+   "Intégration par parties",
+   "المكاملة بالأجزاء"
+  ],
+  [
+   "Chasles",
+   "علاقة شال"
+  ],
+  [
+   "Linéarité",
+   "خطانية"
+  ],
+  [
+   "Encadrement",
+   "تأطير"
+  ],
+  [
+   "axe des abscisses",
+   "محور الأفاصيل"
+  ],
+  [
+   "intégrales?",
+   "integrale"
+  ],
+  [
+   "primitives?",
+   "primitive"
+  ],
+  [
+   "bornes",
+   "محدا التكامل"
+  ],
+  [
+   "continues?",
+   "continue"
+  ],
+  [
+   "aires?",
+   "aire"
+  ],
+  [
+   "volumes?",
+   "volume"
+  ],
+  [
+   "courbes?",
+   "منحنى"
+  ],
+  [
+   "tranches?",
+   "شريحة"
+  ],
+  [
+   "rayon",
+   "شعاع"
+  ]
+ ],
+ "chapitres": [
+  {
+   "id": "histoire",
+   "recit": true,
+   "titre": "Le S de Leibniz",
+   "detail": "Un signe de 1675, et les images d’aujourd’hui",
+   "scene": "0-histoire.py",
+   "retenir": [
+    "Leibniz remplit une figure de lignes fines, puis les additionne.",
+    "Le signe $\\int$ est un S étiré : il veut dire « somme »."
+   ],
+   "reflexions": [],
+   "questions": []
+  },
+  {
+   "id": "aire",
+   "titre": "Aire sous une courbe",
+   "detail": "Des rectangles de plus en plus fins",
+   "scene": "1-aire.py",
+   "retenir": [
+    "L’aire sous la courbe se glisse entre deux sommes de rectangles.",
+    "$\\int_0^4 f(x)\\,\\mathrm dx$ additionne des tranches de hauteur $f(x)$ et de largeur $\\mathrm dx$."
+   ],
+   "reflexions": [
+    {
+     "type": "choix",
+     "texte": "L’aire est entre $6{,}05$ et $7{,}77$. Comment resserrer cet encadrement ?",
+     "apres": 3,
+     "options": [
+      {
+       "x": "Prendre des rectangles plus hauts",
+       "avis": "Ils dépasseraient encore plus."
+      },
+      {
+       "x": "Prendre des rectangles plus fins",
+       "ok": true
+      },
+      {
+       "x": "Garder le milieu, $6{,}91$",
+       "avis": "C’est une valeur possible, mais rien ne dit si elle est juste."
+      }
+     ],
+     "bravo": "Plus les rectangles sont fins, moins ils dépassent."
+    }
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Pour $g(x)=x$ sur $[0\\,;4]$, on place quatre rectangles de largeur $1$ sous la droite. Quelle est leur aire totale ?",
+     "revoir": 2,
+     "illustration": false,
+     "avant": "Aire $=$",
+     "attend": "6",
+     "erreurs": [
+      {
+       "vaut": "10",
+       "avis": "Ceux-là dépassent la droite. Prenez la hauteur au bord gauche."
+      },
+      {
+       "vaut": "8",
+       "avis": "C’est l’aire exacte du triangle. Les rectangles en couvrent moins."
+      }
+     ],
+     "sinon": "Les hauteurs, au bord gauche, sont $0$, $1$, $2$ et $3$.",
+     "bravo": "$0+1+2+3=6$. Le triangle a pour aire $8$ : il manque encore un peu."
+    },
+    {
+     "type": "choix",
+     "texte": "Dans $\\int_0^4 f(x)\\,\\mathrm dx$, que mesure $f(x)\\,\\mathrm dx$ ?",
+     "revoir": 5,
+     "illustration": false,
+     "options": [
+      {
+       "x": "La hauteur d’une tranche",
+       "avis": "La hauteur, c’est $f(x)$ tout seul."
+      },
+      {
+       "x": "L’aire de toute la surface",
+       "avis": "Il reste à additionner toutes les tranches."
+      },
+      {
+       "x": "L’aire d’une tranche très fine",
+       "ok": true
+      }
+     ],
+     "bravo": "Hauteur $f(x)$, largeur $\\mathrm dx$ : c’est une aire."
+    }
+   ]
+  },
+  {
+   "id": "primitive",
+   "titre": "Intégrale et primitive",
+   "detail": "De l’aire balayée à $F(b)-F(a)$",
+   "scene": "2-primitive.py",
+   "retenir": [
+    "L’aire balayée a pour dérivée la hauteur $f(x)$.",
+    "$\\int_a^b f(x)\\,\\mathrm dx=F(b)-F(a)$, où $F$ est une primitive de $f$."
+   ],
+   "reflexions": [
+    {
+     "type": "choix",
+     "texte": "On divise par $h$, et $h$ tend vers $0$. Vers quoi tend $\\dfrac{A(x+h)-A(x)}{h}$ ?",
+     "apres": 2,
+     "options": [
+      {
+       "x": "Vers $f(x)$",
+       "ok": true
+      },
+      {
+       "x": "Vers $0$",
+       "avis": "La tranche devient fine, mais on la divise aussi par sa largeur."
+      },
+      {
+       "x": "Vers $f(x)\\times h$",
+       "avis": "Vous n’avez pas encore divisé par $h$."
+      }
+     ],
+     "bravo": "Le rectangle a pour aire $f(x)\\times h$. Divisé par $h$, il reste sa hauteur."
+    }
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "$F(x)=x^3$ est une primitive de $f(x)=3x^2$. Calculez $\\int_1^2 3x^2\\,\\mathrm dx$.",
+     "revoir": 5,
+     "illustration": false,
+     "avant": "$\\int_1^2 3x^2\\,\\mathrm dx=$",
+     "attend": "7",
+     "erreurs": [
+      {
+       "vaut": "9",
+       "avis": "Vous avez calculé $f(2)-f(1)$. Il faut la primitive."
+      },
+      {
+       "vaut": "8",
+       "avis": "C’est $F(2)$. Il reste à retirer $F(1)$."
+      }
+     ],
+     "sinon": "Calculez $F(2)$, puis $F(1)$.",
+     "bravo": "$F(2)-F(1)=8-1=7$."
+    },
+    {
+     "type": "choix",
+     "texte": "On remplace $F$ par une autre primitive, $G=F+5$. Que vaut $G(b)-G(a)$ ?",
+     "revoir": 5,
+     "illustration": false,
+     "options": [
+      {
+       "x": "$F(b)-F(a)+5$",
+       "avis": "Le $5$ est ajouté en $b$, mais aussi en $a$."
+      },
+      {
+       "x": "La même valeur, $F(b)-F(a)$",
+       "ok": true
+      },
+      {
+       "x": "$F(b)-F(a)+10$",
+       "avis": "On soustrait $G(a)$ : les deux $5$ ne s’ajoutent pas."
+      }
+     ],
+     "bravo": "$5-5=0$ : toutes les primitives donnent la même intégrale."
+    }
+   ]
+  },
+  {
+   "id": "formes",
+   "titre": "Trois formes de primitives",
+   "detail": "Reconnaître $u'$ à côté de $u$",
+   "scene": "3-formes.py",
+   "retenir": [
+    "$u'e^u$ a pour primitive $e^u$.",
+    "$\\dfrac{u'}{u}$ a pour primitive $\\ln|u|$, et $u'u^n$ a pour primitive $\\dfrac{u^{n+1}}{n+1}$."
+   ],
+   "reflexions": [
+    {
+     "type": "choix",
+     "texte": "Pour calculer $\\int_0^1\\dfrac{2x}{x^2+1}\\,\\mathrm dx$, quelle fonction $u$ choisir ?",
+     "apres": 3,
+     "illustration": false,
+     "options": [
+      {
+       "x": "$u(x)=2x$",
+       "avis": "Sa dérivée est $2$. On ne la voit pas à côté."
+      },
+      {
+       "x": "$u(x)=x$",
+       "avis": "Sa dérivée est $1$. Le dénominateur ne serait pas $u(x)$."
+      },
+      {
+       "x": "$u(x)=x^2+1$",
+       "ok": true
+      }
+     ],
+     "bravo": "Sa dérivée, $2x$, est au numérateur : on reconnaît $\\dfrac{u'}{u}$."
+    }
+   ],
+   "questions": [
+    {
+     "type": "completer",
+     "texte": "Calculez $\\int_1^e\\dfrac{\\ln x}{x}\\,\\mathrm dx$.",
+     "revoir": 3,
+     "illustration": false,
+     "lignes": [
+      "$u(x)$ & $=$[[0]]",
+      "$u'(x)$ & $=$[[1]]",
+      "$\\int_1^e u'(x)\\,u(x)\\,\\mathrm dx$ & $=$[[2]]"
+     ],
+     "tuiles": [
+      "$1$",
+      "$\\dfrac1x$",
+      "$x$",
+      "$\\dfrac12$",
+      "$\\ln x$"
+     ],
+     "juste": [
+      "$\\ln x$",
+      "$\\dfrac1x$",
+      "$\\dfrac12$"
+     ],
+     "avis": [
+      "Cherchez une fonction dont la dérivée est juste à côté.",
+      "Dérivez $\\ln x$.",
+      "Une primitive de $u'u$ est $\\dfrac{u^2}{2}$. Prenez-la en $e$, puis en $1$."
+     ],
+     "bravo": "$\\dfrac{(\\ln e)^2}{2}-\\dfrac{(\\ln1)^2}{2}=\\dfrac12$."
+    },
+    {
+     "type": "choix",
+     "texte": "Quelle fonction est une primitive de $x^2e^{x^3}$ ?",
+     "revoir": 7,
+     "illustration": false,
+     "options": [
+      {
+       "x": "$e^{x^3}$",
+       "avis": "Dérivez-la : un facteur $3$ apparaît en trop."
+      },
+      {
+       "x": "$\\dfrac13\\,e^{x^3}$",
+       "ok": true
+      },
+      {
+       "x": "$\\dfrac{x^3}{3}\\,e^{x^3}$",
+       "avis": "On ne prend pas une primitive facteur par facteur."
+      }
+     ],
+     "bravo": "Sa dérivée est $\\dfrac13\\times3x^2e^{x^3}=x^2e^{x^3}$."
+    }
+   ]
+  },
+  {
+   "id": "chasles",
+   "titre": "Relation de Chasles",
+   "detail": "Couper, puis ajouter",
+   "scene": "4-chasles.py",
+   "retenir": [
+    "$\\int_a^b f(x)\\,\\mathrm dx+\\int_b^c f(x)\\,\\mathrm dx=\\int_a^c f(x)\\,\\mathrm dx$.",
+    "Échanger les bornes change le signe de l’intégrale."
+   ],
+   "reflexions": [
+    {
+     "type": "choix",
+     "texte": "On veut calculer $\\int_0^3|x-1|\\,\\mathrm dx$. En quelle valeur faut-il couper ?",
+     "apres": 3,
+     "illustration": false,
+     "options": [
+      {
+       "x": "En $1$",
+       "ok": true
+      },
+      {
+       "x": "En $1{,}5$",
+       "avis": "C’est le milieu. Cherchez plutôt où $x-1$ change de signe."
+      },
+      {
+       "x": "Nulle part",
+       "avis": "$|x-1|$ n’a pas la même écriture avant et après $1$."
+      }
+     ],
+     "bravo": "Avant $1$, $|x-1|=1-x$. Après $1$, $|x-1|=x-1$."
+    }
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "On sait que $\\int_0^2 f(x)\\,\\mathrm dx=5$ et $\\int_0^6 f(x)\\,\\mathrm dx=3$. Calculez $\\int_2^6 f(x)\\,\\mathrm dx$.",
+     "revoir": 2,
+     "illustration": false,
+     "avant": "$\\int_2^6 f(x)\\,\\mathrm dx=$",
+     "attend": "-2",
+     "erreurs": [
+      {
+       "vaut": "8",
+       "avis": "Vous avez ajouté. L’intégrale de $0$ à $6$ contient déjà les deux morceaux."
+      },
+      {
+       "vaut": "2",
+       "avis": "Une intégrale peut être négative. Vérifiez le signe."
+      }
+     ],
+     "sinon": "Écrivez la relation de Chasles avec $0$, $2$ et $6$.",
+     "bravo": "$5+(-2)=3$. Une intégrale peut être négative."
+    },
+    {
+     "type": "toucher",
+     "texte": "Quelles égalités sont vraies pour toute fonction $f$ continue ? Touchez-les toutes.",
+     "revoir": 3,
+     "illustration": false,
+     "options": [
+      {
+       "x": "$\\int_1^1 f(x)\\,\\mathrm dx=0$",
+       "ok": true
+      },
+      {
+       "x": "$\\int_0^3 f(x)\\,\\mathrm dx=3\\int_0^1 f(x)\\,\\mathrm dx$",
+       "avis": "Essayez $f(x)=x$ : on trouve $\\dfrac92$ et $\\dfrac32$."
+      },
+      {
+       "x": "$\\int_3^1 f(x)\\,\\mathrm dx=-\\int_1^3 f(x)\\,\\mathrm dx$",
+       "ok": true
+      }
+     ],
+     "bravo": "Même borne : zéro. Bornes échangées : signe contraire."
+    }
+   ]
+  },
+  {
+   "id": "linearite",
+   "titre": "Linéarité",
+   "detail": "Ajouter des fonctions, ajouter des aires",
+   "scene": "5-linearite.py",
+   "retenir": [
+    "L’intégrale d’une somme est la somme des intégrales.",
+    "L’intégrale d’un produit n’est pas le produit des intégrales."
+   ],
+   "reflexions": [
+    {
+     "type": "choix",
+     "texte": "Quel calcul est immédiat ?",
+     "apres": 3,
+     "options": [
+      {
+       "x": "$K-L$",
+       "avis": "Le numérateur devient $e^x-1$ : rien ne se simplifie."
+      },
+      {
+       "x": "$K\\times L$",
+       "avis": "Un produit d’intégrales ne se regroupe pas."
+      },
+      {
+       "x": "$K+L$",
+       "ok": true
+      }
+     ],
+     "bravo": "Les deux fractions s’ajoutent, et leur somme vaut $1$."
+    }
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "On a $\\int_0^1 f(x)\\,\\mathrm dx=4$ et $\\int_0^1 g(x)\\,\\mathrm dx=-1$. Calculez $\\int_0^1(2f-3g)(x)\\,\\mathrm dx$.",
+     "revoir": 2,
+     "illustration": false,
+     "avant": "$\\int_0^1(2f-3g)(x)\\,\\mathrm dx=$",
+     "attend": "11",
+     "erreurs": [
+      {
+       "vaut": "5",
+       "avis": "Vérifiez le signe de $-3\\times(-1)$."
+      },
+      {
+       "vaut": "3",
+       "avis": "Vous avez oublié les coefficients $2$ et $-3$."
+      }
+     ],
+     "sinon": "Multipliez chaque intégrale par son coefficient.",
+     "bravo": "$2\\times4-3\\times(-1)=8+3=11$."
+    },
+    {
+     "type": "choix",
+     "texte": "Un élève écrit : $\\int_0^1 x\\,e^x\\,\\mathrm dx=\\int_0^1 x\\,\\mathrm dx\\times\\int_0^1 e^x\\,\\mathrm dx$. A-t-il raison ?",
+     "revoir": 7,
+     "illustration": false,
+     "options": [
+      {
+       "x": "Non, un produit ne se sépare pas",
+       "ok": true
+      },
+      {
+       "x": "Oui, c’est la linéarité",
+       "avis": "La linéarité parle de sommes, pas de produits."
+      },
+      {
+       "x": "Oui, car les bornes sont les mêmes",
+       "avis": "Repensez à $x\\times x$ : on trouvait $\\dfrac13$ et $\\dfrac14$."
+      }
+     ],
+     "bravo": "Pour ce produit, il faut une autre méthode : l’intégration par parties."
+    }
+   ]
+  },
+  {
+   "id": "parties",
+   "titre": "Intégration par parties",
+   "detail": "L’aire sous la courbe de $\\ln$",
+   "scene": "6-parties.py",
+   "retenir": [
+    "$\\int_a^b u(x)v'(x)\\,\\mathrm dx=\\Big[u(x)v(x)\\Big]_a^b-\\int_a^b u'(x)v(x)\\,\\mathrm dx$.",
+    "On choisit $u$ pour que $u'$ soit plus simple."
+   ],
+   "reflexions": [
+    {
+     "type": "ecrire",
+     "texte": "Les lignes mauves couvrent une aire de $e-1$. Quelle est l’aire de la partie dorée ?",
+     "apres": 2,
+     "avant": "Aire $=$",
+     "attend": "1",
+     "erreurs": [
+      {
+       "vaut": "e",
+       "avis": "C’est l’aire de tout le rectangle."
+      },
+      {
+       "vaut": "2e-1",
+       "avis": "Il faut retirer la partie mauve, pas l’ajouter."
+      }
+     ],
+     "sinon": "Partez de l’aire du rectangle, $e$.",
+     "bravo": "$e-(e-1)=1$ : un rectangle, moins une aire facile."
+    }
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "On veut calculer $\\int_0^1 x\\,e^x\\,\\mathrm dx$. Quel choix simplifie le calcul ?",
+     "revoir": 4,
+     "illustration": false,
+     "options": [
+      {
+       "x": "$u(x)=e^x$ et $v'(x)=x$",
+       "avis": "Alors $v(x)=\\dfrac{x^2}{2}$ : la nouvelle intégrale est plus difficile."
+      },
+      {
+       "x": "$u(x)=x$ et $v'(x)=e^x$",
+       "ok": true
+      }
+     ],
+     "bravo": "$u'(x)=1$ : le facteur $x$ disparaît."
+    },
+    {
+     "type": "completer",
+     "texte": "Terminez ce calcul.",
+     "revoir": 7,
+     "illustration": false,
+     "lignes": [
+      "$\\int_0^1 x\\,e^x\\,\\mathrm dx$ & $=\\Big[$[[0]]$\\Big]_0^1-\\int_0^1$[[1]]$\\,\\mathrm dx$",
+      " & $=e-{}$[[2]]",
+      " & $=$[[3]]"
+     ],
+     "tuiles": [
+      "$e$",
+      "$x\\,e^x$",
+      "$1$",
+      "$(e-1)$",
+      "$e^x$"
+     ],
+     "juste": [
+      "$x\\,e^x$",
+      "$e^x$",
+      "$(e-1)$",
+      "$1$"
+     ],
+     "avis": [
+      "Entre les crochets, on écrit $u(x)\\,v(x)$.",
+      "C’est $u'(x)\\,v(x)$, avec $u'(x)=1$.",
+      "Calculez $e^1-e^0$.",
+      "Enlevez la parenthèse : attention aux signes."
+     ],
+     "bravo": "$e-(e-1)=e-e+1=1$."
+    }
+   ]
+  },
+  {
+   "id": "ordre",
+   "titre": "Intégrale et ordre",
+   "detail": "Encadrer sans primitive",
+   "scene": "7-ordre.py",
+   "retenir": [
+    "Si $m\\le f(x)\\le M$ sur $[a\\,;b]$, alors $m(b-a)\\le\\int_a^b f(x)\\,\\mathrm dx\\le M(b-a)$.",
+    "Si $a\\le b$ et $f\\le g$, les intégrales sont rangées dans le même ordre."
+   ],
+   "reflexions": [
+    {
+     "type": "choix",
+     "texte": "On note $I=\\int_0^1 e^{-x^2}\\,\\mathrm dx$. Que disent les deux rectangles ?",
+     "apres": 1,
+     "options": [
+      {
+       "x": "$I\\le\\dfrac1e$",
+       "avis": "Le petit rectangle tient sous la courbe : $I$ est plus grande que lui."
+      },
+      {
+       "x": "$\\dfrac1e\\le I\\le1$",
+       "ok": true
+      },
+      {
+       "x": "$I\\ge1$",
+       "avis": "Le grand rectangle entoure la surface : $I$ est plus petite que lui."
+      }
+     ],
+     "bravo": "Le petit rectangle est trop petit, le grand est trop grand."
+    }
+   ],
+   "questions": [
+    {
+     "type": "choix",
+     "texte": "Sur $[2\\,;5]$, on a $1\\le f(x)\\le4$. Quel encadrement de $I=\\int_2^5 f(x)\\,\\mathrm dx$ peut-on écrire ?",
+     "revoir": 2,
+     "illustration": false,
+     "options": [
+      {
+       "x": "$1\\le I\\le4$",
+       "avis": "Ce sont les hauteurs. Multipliez par la longueur de l’intervalle."
+      },
+      {
+       "x": "$2\\le I\\le20$",
+       "avis": "La longueur de l’intervalle est la même des deux côtés : $5-2$."
+      },
+      {
+       "x": "$3\\le I\\le12$",
+       "ok": true
+      }
+     ],
+     "bravo": "La longueur est $3$ : on multiplie $1$ et $4$ par $3$."
+    },
+    {
+     "type": "choix",
+     "texte": "On pose $A=\\int_0^1\\dfrac{\\mathrm dx}{1+x^3}$ et $B=\\int_0^1\\dfrac{\\mathrm dx}{1+x^2}$. Sans les calculer, comparez $A$ et $B$.",
+     "revoir": 4,
+     "illustration": false,
+     "options": [
+      {
+       "x": "$A\\ge B$",
+       "ok": true
+      },
+      {
+       "x": "$A\\le B$",
+       "avis": "Sur $[0\\,;1]$, $x^3\\le x^2$. L’inverse change l’ordre."
+      }
+     ],
+     "bravo": "$1+x^3\\le1+x^2$, donc $\\dfrac1{1+x^3}\\ge\\dfrac1{1+x^2}$ sur $[0\\,;1]$."
+    }
+   ]
+  },
+  {
+   "id": "moyenne",
+   "titre": "Valeur moyenne",
+   "detail": "Même aire, hauteur constante",
+   "scene": "8-moyenne.py",
+   "retenir": [
+    "$\\mu=\\dfrac1{b-a}\\int_a^b f(x)\\,\\mathrm dx$ : même aire, hauteur constante.",
+    "Une fonction continue atteint sa valeur moyenne."
+   ],
+   "reflexions": [
+    {
+     "type": "choix",
+     "texte": "L’eau calme forme un rectangle de base $4$. Comment trouver sa hauteur ?",
+     "apres": 1,
+     "options": [
+      {
+       "x": "Prendre le milieu entre $1$ et $e$",
+       "avis": "Rien ne dit que ce rectangle garde la même aire."
+      },
+      {
+       "x": "Diviser l’aire par $4$",
+       "ok": true
+      },
+      {
+       "x": "Garder la plus grande hauteur",
+       "avis": "Le rectangle aurait une aire trop grande."
+      }
+     ],
+     "bravo": "L’aire d’un rectangle est base fois hauteur : on divise par la base."
+    }
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Calculez la valeur moyenne de $f(x)=3x^2$ sur $[0\\,;2]$.",
+     "revoir": 2,
+     "illustration": false,
+     "avant": "$\\mu=$",
+     "attend": "4",
+     "erreurs": [
+      {
+       "vaut": "8",
+       "avis": "C’est l’intégrale. Il reste à diviser par la longueur."
+      },
+      {
+       "vaut": "6",
+       "avis": "Vous avez pris la moyenne des deux bouts, $0$ et $12$."
+      }
+     ],
+     "sinon": "Calculez $\\int_0^2 3x^2\\,\\mathrm dx$, puis divisez par $2$.",
+     "bravo": "$\\dfrac12\\times8=4$."
+    },
+    {
+     "type": "ecrire",
+     "texte": "Pendant $2$ heures, la vitesse moyenne d’un cycliste est $18$ km/h. Que vaut $\\int_0^2 v(t)\\,\\mathrm dt$ ?",
+     "revoir": 2,
+     "illustration": false,
+     "avant": "$\\int_0^2 v(t)\\,\\mathrm dt=$",
+     "attend": "36",
+     "erreurs": [
+      {
+       "vaut": "9",
+       "avis": "Pour retrouver l’intégrale, on multiplie par la durée."
+      },
+      {
+       "vaut": "18",
+       "avis": "C’est la valeur moyenne. Il manque la durée."
+      }
+     ],
+     "sinon": "L’intégrale est la valeur moyenne multipliée par la longueur de l’intervalle.",
+     "bravo": "$18\\times2=36$ : c’est la distance parcourue, en km."
+    }
+   ]
+  },
+  {
+   "id": "signe",
+   "titre": "Aire et signe",
+   "detail": "Sous l’axe, l’intégrale est négative",
+   "scene": "9-signe.py",
+   "retenir": [
+    "Sous l’axe, l’intégrale compte l’aire avec un signe moins.",
+    "$\\mathcal A=\\int_a^b|f(x)|\\,\\mathrm dx$, en unités d’aire."
+   ],
+   "reflexions": [
+    {
+     "type": "ecrire",
+     "texte": "Les deux arches sont identiques. Que vaut $\\int_0^{2\\pi}\\sin x\\,\\mathrm dx$ ?",
+     "apres": 1,
+     "avant": "$\\int_0^{2\\pi}\\sin x\\,\\mathrm dx=$",
+     "attend": "0",
+     "erreurs": [
+      {
+       "vaut": "4",
+       "avis": "C’est l’aire colorée. Ici, l’arche du bas compte en négatif."
+      },
+      {
+       "vaut": "2",
+       "avis": "C’est l’arche du haut toute seule."
+      }
+     ],
+     "sinon": "Ajoutez une somme positive et la même somme, négative.",
+     "bravo": "Les deux arches se compensent exactement."
+    }
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "Quelle est l’aire, en unités d’aire, entre la droite $y=x$ et l’axe des abscisses, de $-2$ à $1$ ?",
+     "revoir": 4,
+     "illustration": false,
+     "avant": "$\\mathcal A=$",
+     "attend": "5/2",
+     "erreurs": [
+      {
+       "vaut": "-3/2",
+       "avis": "C’est l’intégrale. Une aire est toujours positive."
+      },
+      {
+       "vaut": "3/2",
+       "avis": "Les deux triangles s’ajoutent. Ne les soustrayez pas."
+      }
+     ],
+     "sinon": "Dessinez les deux triangles, et ajoutez leurs aires.",
+     "bravo": "$2+\\dfrac12=\\dfrac52$."
+    },
+    {
+     "type": "ecrire",
+     "texte": "L’unité mesure $2$ cm sur $(Ox)$ et $3$ cm sur $(Oy)$. Une aire vaut $5$ u.a. Combien cela fait-il de $\\text{cm}^2$ ?",
+     "revoir": 8,
+     "illustration": false,
+     "avant": "Aire $=$",
+     "attend": "30",
+     "erreurs": [
+      {
+       "vaut": "25",
+       "avis": "On multiplie les deux unités, on ne les ajoute pas."
+      },
+      {
+       "vaut": "5",
+       "avis": "$1$ u.a. ne vaut pas $1$ $\\text{cm}^2$ ici."
+      }
+     ],
+     "sinon": "Calculez d’abord l’aire du rectangle qui vaut $1$ u.a.",
+     "bravo": "L’unité d’aire vaut $6$ $\\text{cm}^2$, et $5\\times6=30$."
+    }
+   ]
+  },
+  {
+   "id": "courbes",
+   "titre": "Aire entre deux courbes",
+   "detail": "Du bas vers le haut",
+   "scene": "10-deux-courbes.py",
+   "retenir": [
+    "Si $f\\ge g$, l’aire entre les courbes est $\\int_a^b\\big(f(x)-g(x)\\big)\\,\\mathrm dx$.",
+    "Les bornes sont souvent les abscisses des points communs."
+   ],
+   "reflexions": [
+    {
+     "type": "choix",
+     "texte": "On descend les deux courbes de $1$. Que devient la hauteur de la tranche ?",
+     "apres": 1,
+     "options": [
+      {
+       "x": "Elle ne change pas",
+       "ok": true
+      },
+      {
+       "x": "Elle diminue de $1$",
+       "avis": "Le haut descend de $1$, mais le bas aussi."
+      },
+      {
+       "x": "Elle devient négative",
+       "avis": "Le haut de la tranche reste au-dessus du bas."
+      }
+     ],
+     "bravo": "$\\big(f(x)-1\\big)-\\big(g(x)-1\\big)=f(x)-g(x)$."
+    }
+   ],
+   "questions": [
+    {
+     "type": "completer",
+     "texte": "Calculez l’aire entre $y=\\sqrt x$ et $y=x^2$, de $0$ à $1$.",
+     "revoir": 3,
+     "illustration": false,
+     "lignes": [
+      "$\\mathcal A$ & $=\\int_0^1\\Big($[[0]]$-$[[1]]$\\Big)\\,\\mathrm dx$",
+      " & $=$[[2]]${}-\\dfrac13$",
+      " & $=$[[3]]"
+     ],
+     "tuiles": [
+      "$\\dfrac13$",
+      "$x^2$",
+      "$\\dfrac12$",
+      "$\\sqrt x$",
+      "$\\dfrac23$"
+     ],
+     "juste": [
+      "$\\sqrt x$",
+      "$x^2$",
+      "$\\dfrac23$",
+      "$\\dfrac13$"
+     ],
+     "avis": [
+      "Comparez les deux courbes en $x=\\dfrac14$. La plus haute vient en premier.",
+      "Il reste la courbe du bas.",
+      "Une primitive de $\\sqrt x$ est $\\dfrac23\\,x\\sqrt x$.",
+      "Effectuez la soustraction."
+     ],
+     "bravo": "L’aire vaut un tiers du carré unité."
+    },
+    {
+     "type": "choix",
+     "texte": "On a $f\\ge g$ sur $[0\\,;2]$, puis $g\\ge f$ sur $[2\\,;5]$. Comment calculer l’aire entre les deux courbes, de $0$ à $5$ ?",
+     "revoir": 3,
+     "illustration": false,
+     "options": [
+      {
+       "x": "$\\int_0^2(f-g)(x)\\,\\mathrm dx+\\int_2^5(g-f)(x)\\,\\mathrm dx$",
+       "ok": true
+      },
+      {
+       "x": "$\\int_0^5(f-g)(x)\\,\\mathrm dx$",
+       "avis": "Après $2$, $f-g$ est négative : les deux aires se retireraient."
+      }
+     ],
+     "bravo": "On coupe au croisement, et la courbe du haut vient toujours en premier."
+    }
+   ]
+  },
+  {
+   "id": "volume",
+   "titre": "Volume d’un solide de révolution",
+   "detail": "Combien de litres dans le vase",
+   "scene": "11-volume.py",
+   "retenir": [
+    "En tournant, une tranche dessine un disque d’aire $\\pi\\,(f(x))^2$.",
+    "$V=\\pi\\int_a^b(f(x))^2\\,\\mathrm dx$, en unités de volume."
+   ],
+   "reflexions": [
+    {
+     "type": "choix",
+     "texte": "Quelle est l’aire de ce disque ?",
+     "apres": 1,
+     "options": [
+      {
+       "x": "$\\pi\\,(f(x))^2$",
+       "ok": true
+      },
+      {
+       "x": "$2\\pi\\,f(x)$",
+       "avis": "C’est la longueur de son bord."
+      },
+      {
+       "x": "$\\pi\\,f(x)$",
+       "avis": "Dans l’aire d’un disque, le rayon est au carré."
+      }
+     ],
+     "bravo": "Le rayon est la hauteur de la tranche : $f(x)$."
+    }
+   ],
+   "questions": [
+    {
+     "type": "ecrire",
+     "texte": "La droite $y=x$, de $0$ à $3$, tourne autour de l’axe des abscisses. Quel est le volume du solide, en unités de volume ?",
+     "revoir": 4,
+     "illustration": false,
+     "avant": "$V=$",
+     "attend": "9pi",
+     "erreurs": [
+      {
+       "vaut": "9",
+       "avis": "Il manque le facteur $\\pi$."
+      },
+      {
+       "vaut": "9pi/2",
+       "avis": "Le rayon doit être au carré dans l’intégrale."
+      }
+     ],
+     "sinon": "Calculez $\\pi\\int_0^3 x^2\\,\\mathrm dx$.",
+     "bravo": "C’est un cône : $\\dfrac13\\times\\pi\\times3^2\\times3=9\\pi$."
+    },
+    {
+     "type": "ecrire",
+     "texte": "Un solide a pour volume $5$ u.v., et l’unité mesure $2$ cm sur chaque axe. Combien cela fait-il de $\\text{cm}^3$ ?",
+     "revoir": 4,
+     "illustration": false,
+     "avant": "$V=$",
+     "attend": "40",
+     "erreurs": [
+      {
+       "vaut": "10",
+       "avis": "Vous avez multiplié par une longueur. L’unité de volume est un cube."
+      },
+      {
+       "vaut": "20",
+       "avis": "Vous avez pris l’aire d’un carré. Il faut le volume d’un cube."
+      }
+     ],
+     "sinon": "$1$ u.v. est le volume d’un cube d’arête $2$ cm.",
+     "bravo": "$2^3=8$, et $5\\times8=40$."
+    }
+   ]
+  }
+ ],
+ "credits": "Image d’IRM : Asnaebsa, CC BY-SA 4.0, par Wikimedia Commons ; recadrée et teintée."
+}

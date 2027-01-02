@@ -436,8 +436,8 @@ Hors ligne, le paquet de la classe emporte le moteur, le lecteur, l'animation et
 ## La page
 
 Une seule pièce : pas de panneau, un seul cadre à la fois, des boutons sans flèche. La nuit du film est le papier, les lettres sont celles des formules.
-Les signes viennent du même ciel. La lettre d'un choix est une constellation, comme la coche et la croix. Une planète tourne autour : sa place dit
-le rang du choix, comme une racine de l'unité. Le hublot est rond pour une seule bonne réponse, carré pour plusieurs.
+La lettre d'un choix est une capitale gravée, ivoire, dans un médaillon sombre à double filet : des pleins, des déliés, rien d'autre. La coche paraît
+sur un médaillon d'or, la croix sur un médaillon corail. Le médaillon est rond pour une seule bonne réponse, carré pour plusieurs.
 Le « ? » est un trait de plume : un plein, deux déliés, une goutte et un point rond, d'un seul or pâle. Il se dessine seul : écrire un « ? » ordinaire dans `video.json`. Dans une scène,
 c'est `mystere(couleur, place)`, défini dans le [`commun.py` des nombres complexes](../../public/lecons/nombres-complexes/commun.py).
 Un seul trait traverse la page : c'est la barre du temps, il vibre avec le son, ses étoiles sont les chapitres et son point lumineux lance le film.
@@ -449,7 +449,7 @@ Un seul trait traverse la page : c'est la barre du temps, il vibre avec le son, 
 | les lettres, la coche, la croix et le « ? » | [signes.mjs](../../scripts/videos/signes.mjs) |
 | le trait | [fil.mjs](../../scripts/videos/fil.mjs) |
 | un calcul ligne par ligne | [calcul.mjs](../../scripts/videos/calcul.mjs) |
-| les retours à la ligne, sans couper une formule | [redaction.mjs](../../scripts/videos/redaction.mjs) |
+| les retours à la ligne ; sur un téléphone, une formule trop longue se coupe devant un signe | [redaction.mjs](../../scripts/videos/redaction.mjs) |
 | l'arrivée d'une définition, d'une propriété, d'une mise en garde | [exposition.mjs](../../scripts/videos/exposition.mjs) |
 | le sommaire | [sommaire.mjs](../../scripts/videos/sommaire.mjs) |
 | la progression, gardée sur l'appareil | [progression.mjs](../../scripts/videos/progression.mjs) |

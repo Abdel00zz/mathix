@@ -108,3 +108,21 @@ fn entree_inconnue_ou_trop_profonde() {
     }
     assert!(analyse("x+1").complet);
 }
+
+/// Dans un cours, A(x) et u(x) sont des images ; a(b+c) reste un produit, et (Ox) un axe.
+#[test]
+fn fonctions_et_axes() {
+    for (tex, dit) in [
+        ("A(x)", "A de x"),
+        ("u(x)=x^2+1", "u de x est égal à x au carré plus un"),
+        ("A(x+h)-A(x)", "A de x plus h moins A de x"),
+        ("u(x)v'(x)", "u de x fois La dérivée de v en x"),
+        (
+            "a(b+c)",
+            "a fois entre parenthèses, b plus c, fin de parenthèse",
+        ),
+        ("(Ox)", "l’axe O x"),
+    ] {
+        assert_eq!(analyse(tex).lecture, dit, "{tex}");
+    }
+}

@@ -1,0 +1,62 @@
+#! description {La surface sous la courbe du logarithme, de 1 à e, avec un point d'interrogation. Le rectangle de base e et de hauteur 1 l'entoure. La courbe le partage : des lignes horizontales remplissent le morceau de gauche, il reste la surface cherchée.}
+class Parties(Scene):
+    def construct(self):
+        e = np.e
+        R = (p(-2.95, -1.35), 2.1, 2.9)
+        fond = feuille(R, (0, 3), (0, 1), (1,), (1,), 1, 0.5)
+        ln = courbe(R, lambda x: np.log(x), 1, e)
+        sous = aire(R, lambda x: np.log(x), 1, e, OR, 0.66)
+        borne = repere_x(R, e, "e")
+
+        self.next_section("Quelle est l’aire sous la courbe de $\\ln$, de $1$ à $e$ ? Nous ne connaissons pas de primitive de $\\ln$.")
+        self.add(fond, borne)
+        self.add_sound("glisse 2 6 1")
+        self.play(Create(ln), run_time=1.0, rate_func=DOUX)
+        quoi = mystere(IVOIRE, en(R, 2.3, 0.37), 62)
+        self.play(FadeIn(sous), FadeIn(quoi), run_time=0.6)
+        self.wait(2.9)
+
+        self.next_section("Traçons le rectangle de base $e$ et de hauteur $1$. Son aire est $e$.")
+        cadre = VMobject(stroke_color=IVOIRE, stroke_width=TRAIT, fill_opacity=0).set_points_as_corners([en(R, 0), en(R, e), en(R, e, 1), en(R, 0, 1), en(R, 0)]).couche("courbe")
+        self.add_sound("corde 4")
+        self.play(Create(cadre), run_time=1.2, rate_func=LENT)
+        self.wait(1.9)
+
+        self.next_section("La courbe le partage. À la hauteur $y$, la ligne mauve a pour longueur $e^y$.")
+        Y = np.linspace(0.02, 0.98, 26)
+        lignes = VGroup(*[segment(en(R, 0, y), en(R, np.exp(y), y), MAUVE, 4.0, 0.9) for y in Y]).couche("aire")
+        self.add_sound("glisse 1 7 1.6")
+        self.play(LaggedStart(*[Create(l) for l in lignes], lag_ratio=0.08), run_time=1.8, rate_func=DOUX)
+        k = 0.55
+        une = VGroup(segment(en(R, 0, k), en(R, np.exp(k), k), IVOIRE, FORT).couche("courbe"), nom("y", IVOIRE, en(R, 0, k) + p(-0.27, 0)), nom("e^y", IVOIRE, en(R, 0.85, k) + p(0, 0.33)))
+        self.add_sound("cloche 6")
+        self.play(FadeIn(une), run_time=0.5)
+        self.wait(2.2)
+
+        self.next_section("Ces lignes couvrent $\\int_0^1 e^y\\,\\mathrm dy=e-1$. Il reste $e-(e-1)=1$ pour l’aire cherchée.")
+        gauche = plein([en(R, 0, 0)] + [en(R, np.exp(y), y) for y in np.linspace(0, 1, 40)] + [en(R, 0, 1)], MAUVE, 0.55).couche("aire")
+        self.play(FadeOut(lignes), FadeOut(une), FadeIn(gauche), FadeOut(quoi), run_time=0.6)
+        self.add_sound("goutte 4")
+        self.play(FadeIn(nom("e-1", IVOIRE, en(R, 0.72, 0.55), 44)), run_time=0.4)
+        self.wait(0.7)
+        self.add_sound("accord 4")
+        self.play(FadeIn(nom("1", IVOIRE, en(R, 2.3, 0.37), 44)), run_time=0.4)
+        self.wait(2.2)
+
+        self.next_section(r"\propriete{\textbf{Intégration par parties}, si $u'$ et $v'$ sont continues : $\int_a^b u(x)v'(x)\,\mathrm dx=\Big[u(x)v(x)\Big]_a^b-\int_a^b u'(x)v(x)\,\mathrm dx$.}")
+        self.add_sound("accord 5")
+        self.wait(5.2)
+
+        self.next_section(r"\application{Retrouvons $\int_1^e\ln x\,\mathrm dx$. On pose $u(x)=\ln x$ et $v'(x)=1$.}")
+        self.add_sound("goutte 4")
+        self.wait(3.2)
+        self.next_section(r"\ligne[Alors]{u'(x)=\dfrac1x\ \text{et}\ v(x)=x}{On dérive u, et on prend une primitive de v prime.}")
+        self.add_sound("goutte 5")
+        self.wait(2.8)
+        self.next_section(r"\ligne[Donc]{\int_1^e\ln x\,\mathrm dx=\Big[x\ln x\Big]_1^e-\int_1^e 1\,\mathrm dx}{Le produit de un sur x par x vaut un : la nouvelle intégrale est simple.}")
+        self.add_sound("goutte 6")
+        self.wait(3.4)
+        self.next_section(r"\resultat{=e-(e-1)=1}{C’est le rectangle, moins le morceau mauve.}")
+        self.add_sound("cloche 11")
+        self.play(Indicate(sous, scale_factor=1.0, color=CORAIL), run_time=0.9)
+        self.wait(1.9)

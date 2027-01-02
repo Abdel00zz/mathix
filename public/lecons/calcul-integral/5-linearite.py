@@ -1,0 +1,65 @@
+#! description {Les tranches d'une deuxième fonction descendent se poser sur celles de la première. Un carré d'aire 1 est partagé en deux par une courbe : K dessous, L dessus. Enfin, un tiers et un quart de carré montrent qu'un produit ne se sépare pas.}
+class Linearite(Scene):
+    def construct(self):
+        R = (p(-3.0, -2.4), 1.0, 1.0)
+        f = lambda x: 1.25 + 0.45 * np.sin(0.9 * x)
+        g = lambda x: 1.0 + 0.42 * np.cos(1.1 * x + 0.5)
+        n, l = 15, 6 / 15
+        etage = 2.75
+
+        self.next_section("Deux fonctions $f$ et $g$, deux aires. Ajoutons leurs hauteurs.")
+        sol = segment(en(R, -0.15), en(R, 6.15), GRIS, CONSTRUIT)
+        sol2 = segment(en(R, -0.15, etage), en(R, 6.15, etage), GRIS, CONSTRUIT)
+        F = bandes(R, f, 0, 6, n, CIEL, 0.7, 0.5)
+        G = VGroup(*[bande(R, i * l, l, etage, etage + g((i + 0.5) * l), OR, 0.78) for i in range(n)]).couche("aire")
+        noms = VGroup(nom("f", CIEL, en(R, 6, 0.6) + p(0.42, 0), 40), nom("g", OR, en(R, 6, etage + 0.5) + p(0.42, 0), 40))
+        self.add_sound("corde 2")
+        self.play(FadeIn(sol), FadeIn(F), FadeIn(noms[0]), run_time=0.7)
+        self.add_sound("corde 5")
+        self.play(FadeIn(sol2), FadeIn(G), FadeIn(noms[1]), run_time=0.7)
+        self.wait(1.9)
+
+        self.next_section("Chaque tranche de $g$ se pose sur une tranche de $f$. Les hauteurs s’ajoutent, les aires aussi.")
+        self.add_sound("glisse 7 2 2")
+        self.play(FadeOut(sol2), noms[1].animate.shift(p(0, f(6) - etage + 0.1)), LaggedStart(*[b.animate.shift(p(0, f((i + 0.5) * l) - etage)) for i, b in enumerate(G)], lag_ratio=0.12), run_time=2.2, rate_func=DOUX)
+        self.wait(2.9)
+
+        self.next_section(r"\propriete{\textbf{Linéarité} : $\int_a^b(\alpha f+\beta g)(x)\,\mathrm dx=\alpha\int_a^b f(x)\,\mathrm dx+\beta\int_a^b g(x)\,\mathrm dx$.}")
+        self.add_sound("accord 4")
+        self.wait(4.8)
+
+        C = (p(-2.35, -2.3), 4.6, 4.6)
+        k = lambda x: np.exp(x) / (np.exp(x) + 1)
+        un = lambda x: 1.0
+        self.next_section(r"\application{$K=\int_0^1\dfrac{e^x}{e^x+1}\,\mathrm dx$ et $L=\int_0^1\dfrac{1}{e^x+1}\,\mathrm dx$. Calculons $K$ et $L$.}")
+        plan = feuille(C, (0, 1), (0, 1), (1,), (1,), 0.5, 0.5)
+        zK, zL = aire(C, k, 0, 1, CIEL, 0.55), aire(C, un, 0, 1, OR, 0.6, k)
+        trait = courbe(C, k, 0, 1, IVOIRE, TRAIT)
+        self.play(FadeOut(F), FadeOut(G), FadeOut(sol), FadeOut(noms), FadeIn(plan), run_time=0.7)
+        self.add_sound("goutte 4")
+        self.play(FadeIn(zK), Create(trait), FadeIn(nom("K", IVOIRE, en(C, 0.5, 0.3), 52)), run_time=0.8)
+        self.add_sound("goutte 6")
+        nL = nom("L", IVOIRE, en(C, 0.5, 0.81), 52)
+        self.play(FadeIn(zL), FadeIn(nL), run_time=0.6)
+        self.wait(1.9)
+        self.next_section(r"\ligne[On a]{K+L=\int_0^1\dfrac{e^x+1}{e^x+1}\,\mathrm dx=1}{À elles deux, elles remplissent le carré.}")
+        self.add_sound("accord 3")
+        self.wait(3.0)
+        self.next_section(r"\ligne[Or]{K=\Big[\ln(e^x+1)\Big]_0^1=\ln\dfrac{e+1}2}{On reconnaît la dérivée de u, divisée par u.}")
+        self.add_sound("goutte 7")
+        self.wait(3.2)
+        self.next_section(r"\resultat[Donc]{L=1-\ln\dfrac{e+1}2\approx0{,}38}{Il suffit de soustraire.}")
+        self.add_sound("cloche 11")
+        self.wait(2.7)
+
+        self.next_section(r"\attention{Un \textbf{produit} ne se sépare pas : $\int_0^1 x\times x\,\mathrm dx=\dfrac13$, mais $\int_0^1 x\,\mathrm dx\times\int_0^1 x\,\mathrm dx=\dfrac14$.}")
+        self.clear()
+        c = 2.9
+        G1, G2 = (p(-3.3, -1.45), c, c), (p(0.4, -1.45), c, c)
+        cadres = VGroup(*[Square(side_length=c, color=GRIS, stroke_width=CONSTRUIT).move_to(r[0] + p(c / 2, c / 2)) for r in (G1, G2)])
+        tiers = VGroup(aire(G1, lambda x: x * x, 0, 1, CIEL, 0.6), courbe(G1, lambda x: x * x, 0, 1, CIEL, TRAIT))
+        quart = plein([G2[0], G2[0] + p(c / 2, 0), G2[0] + p(c / 2, c / 2), G2[0] + p(0, c / 2)], CORAIL, 0.62).couche("aire")
+        self.add_sound("grave")
+        self.play(FadeIn(cadres), FadeIn(tiers), FadeIn(quart), run_time=0.7)
+        self.play(FadeIn(nom(r"\dfrac13", CIEL, G1[0] + p(0.9, 1.9), 40)), FadeIn(nom(r"\dfrac14", CORAIL, G2[0] + p(2.15, 1.9), 40)), run_time=0.5)
+        self.wait(4.0)

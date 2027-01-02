@@ -1,0 +1,56 @@
+#! description {La courbe de exponentielle de moins x au carré, entre 0 et 1. Un petit rectangle tient dessous, un grand l'entoure. Une deuxième courbe, plus proche, passe dessous et donne un meilleur encadrement.}
+class Ordre(Scene):
+    def construct(self):
+        R = (p(-2.6, -2.1), 5.0, 4.2)
+        f = lambda x: np.exp(-x * x)
+        fond = feuille(R, (0, 1), (0, 1), (1,), (1,), 0.25, 0.25)
+        c = courbe(R, f, 0, 1)
+        s = aire(R, f, 0, 1, CIEL, 0.34)
+
+        self.next_section("La fonction $x\\mapsto e^{-x^2}$ n’a pas de primitive usuelle. Peut-on quand même encadrer son intégrale ?")
+        self.add(fond)
+        self.add_sound("glisse 6 3 1")
+        self.play(Create(c), run_time=1.0, rate_func=DOUX)
+        quoi = mystere(OR, en(R, 0.45, 0.38), 84)
+        self.play(FadeIn(s), FadeIn(quoi), run_time=0.6)
+        self.wait(3.0)
+
+        self.next_section("Sur $[0\\,;1]$, elle décroît de $1$ à $\\dfrac1e$. Un petit rectangle tient dessous, un grand l’entoure.")
+        m = 1 / np.e
+        petit = plein([en(R, 0), en(R, 1), en(R, 1, m), en(R, 0, m)], OR, 0.6).couche("aire")
+        grand = VMobject(stroke_color=CORAIL, stroke_width=TRAIT, fill_opacity=0).set_points_as_corners([en(R, 0), en(R, 1), en(R, 1, 1), en(R, 0, 1), en(R, 0)]).couche("courbe")
+        nm = nom(r"\dfrac1e", OR, en(R, 0, m) + p(-0.36, 0), 30)
+        self.play(FadeOut(quoi), run_time=0.3)
+        self.add_sound("corde 2")
+        self.play(FadeIn(petit, shift=0.4 * UP), FadeIn(nm), run_time=0.8, rate_func=LENT)
+        self.wait(0.9)
+        self.add_sound("corde 5")
+        self.play(Create(grand), run_time=1.0, rate_func=LENT)
+        self.wait(2.0)
+
+        self.next_section(r"\propriete{\textbf{Encadrement}. Si $m\le f(x)\le M$ sur $[a\,;b]$, alors : $m(b-a)\le\int_a^b f(x)\,\mathrm dx\le M(b-a)$.}")
+        self.add_sound("accord 4")
+        self.wait(5.0)
+
+        self.next_section("Ici, l’intégrale est entre $0{,}36$ et $1$ : c’est large. Une courbe plus proche serre mieux.")
+        h = lambda x: np.exp(-x)
+        d = courbe(R, h, 0, 1, OR, TRAIT)
+        sd = aire(R, h, 0, 1, OR, 0.6)
+        self.wait(0.9)
+        self.add_sound("glisse 2 6 1.2")
+        self.play(FadeOut(petit), FadeOut(nm), FadeIn(sd), Create(d), run_time=1.2, rate_func=LENT)
+        self.wait(2.4)
+
+        self.next_section(r"\propriete{\textbf{Ordre}. Si $a\le b$ et si $f\le g$ sur $[a\,;b]$, alors : $\int_a^b f(x)\,\mathrm dx\le\int_a^b g(x)\,\mathrm dx$.}")
+        self.add_sound("accord 5")
+        self.wait(4.8)
+
+        self.next_section(r"\application{Sur $[0\,;1]$, on a $x^2\le x$, donc $e^{-x}\le e^{-x^2}\le1$. On intègre de $0$ à $1$.}")
+        self.add_sound("goutte 4")
+        self.wait(3.4)
+        self.next_section(r"\ligne[Or]{\int_0^1 e^{-x}\,\mathrm dx=\Big[-e^{-x}\Big]_0^1=1-\dfrac1e}{Celle-ci se calcule.}")
+        self.add_sound("goutte 5")
+        self.wait(3.0)
+        self.next_section(r"\resultat[Donc]{1-\dfrac1e\le\int_0^1 e^{-x^2}\,\mathrm dx\le1}{L’intégrale est entre zéro virgule soixante-trois et un.}")
+        self.add_sound("cloche 11")
+        self.wait(3.2)

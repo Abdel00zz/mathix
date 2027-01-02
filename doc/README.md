@@ -10,7 +10,7 @@ Ils décrivent le projet tel qu'il est. Un changement qui les contredit les met 
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | comment les pièces s'assemblent, la mise en ligne, les écrans d'attente, comment regarder son travail, les pièges connus, les tests par sujet |
 | [guides/](guides/README.md) | créer les contenus : fiches, exercices, quiz, figures |
-| scenarios/ | le scénario de chaque leçon filmée, écrit avant de la dessiner : l'élève visé, le fil, les paragraphes, ce qui a changé après examen ([nombres complexes](scenarios/NOMBRES_COMPLEXES.md), [produit scalaire dans l'espace](scenarios/PRODUIT_SCALAIRE_ESPACE.md), [arithmétique, leçon A](scenarios/ARITHMETIQUE_A.md)) |
+| scenarios/ | le scénario de chaque leçon filmée, écrit avant de la dessiner : l'élève visé, le fil, les paragraphes, ce qui a changé après examen ([nombres complexes](scenarios/NOMBRES_COMPLEXES.md), [produit scalaire dans l'espace](scenarios/PRODUIT_SCALAIRE_ESPACE.md), [arithmétique, leçon A](scenarios/ARITHMETIQUE_A.md), [calcul intégral](scenarios/CALCUL_INTEGRAL.md)) |
 | [programme/](programme/2eme-bac.json) | le programme officiel, attendu par attendu, et le paragraphe qui traite chacun : [2e bac](programme/2eme-bac.json), [1re bac Sc. Math](programme/1ere-bac-sc-math.json) |
 | [CONFIGURATION_VERCEL_FIREBASE.md](CONFIGURATION_VERCEL_FIREBASE.md) | hébergement, base de données, comptes, règles de sécurité |
 | [TIKZ_DYNA_ULTIMATE.md](TIKZ_DYNA_ULTIMATE.md) | architecture cible du moteur interne Manim–TikZ en Rust et WASM, scène mixte et critères de migration |

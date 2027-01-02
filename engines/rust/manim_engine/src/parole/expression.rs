@@ -188,12 +188,28 @@ fn avec_unite(v: &[Signe], i: &mut usize, n: &str) -> Option<String> {
     Some(s)
 }
 
+/// Une lettre suivie de (x) ou de (t) nomme une fonction, dans toute la formule : A(x+h)-A(x), u(x)v(x).
+fn est_fonction(v: &[Signe], nom: &str) -> bool {
+    v.windows(2).any(|w| {
+        w[0].mot() == nom
+            && w[1]
+                .groupe('(')
+                .is_some_and(|g| simple(g, &["x"]) || simple(g, &["t"]))
+    })
+}
+
 fn facteur(v: &[Signe], i: &mut usize, d: usize) -> Resultat<Parole> {
     let t = v.get(*i).ok_or(())?;
     let m = t.mot();
     *i += 1;
     let mut p = if let Some(g) = t.groupe('(').or_else(|| t.groupe('[')) {
-        if deux_points(g).is_some() {
+        if t.groupe('(').is_some()
+            && mot(g, 0) == "O"
+            && matches!(mot(g, 1), "x" | "y" | "z")
+            && g.len() == 2
+        {
+            Parole::dit(format!("l’axe O {}", mot(g, 1)))
+        } else if deux_points(g).is_some() {
             notions::geometrie(if t.groupe('[').is_some() { "[" } else { "(" }, g)?
         } else if t.groupe('[').is_some() {
             return Err(());
@@ -355,6 +371,7 @@ fn facteur(v: &[Signe], i: &mut usize, d: usize) -> Resultat<Parole> {
                 }
                 if let Some(g) = v.get(apres).and_then(|s| s.groupe('('))
                     && (matches!(m, "f" | "g" | "h" | "F" | "G" | "P")
+                        || est_fonction(v, m)
                         || mode == "prime"
                         || mode == "seconde")
                 {

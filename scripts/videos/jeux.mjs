@@ -3,26 +3,26 @@
    Chaque jeu reçoit { q, V, dis, son, juste, faux, note, onde } et rend { montre, fige }. */
 import { juge } from '../../engines/tikz/src/exact.js';
 import { cree, bouton, calme } from './outils.mjs';
-import { constellation } from './signes.mjs';
+import { grave } from './signes.mjs';
 
 const secoue = e => { if (!calme()) e.animate([{ transform: 'none' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-2px)' }, { transform: 'none' }], { duration: 320 }); };
 const rate = (b, faux, avis) => { b.classList.add('non'); secoue(b); faux(avis); };
 
 /* ---------- choisir ---------- */
-/** Une carte de réponse. Sa lettre est une constellation dans un hublot ; une petite planète y tient la place i parmi n, comme une racine de l'unité. */
-function option(hote, dis, texte, i, n, repond) {
+/** Une carte de réponse. Sa lettre est une capitale gravée dans un médaillon ; la coche ou la croix y prend sa place. */
+function option(hote, dis, texte, i, repond) {
   const b = bouton('mot option', hote, '', () => repond(b));
-  b.style.setProperty('--i', i); b.style.setProperty('--n', n);
-  const hublot = cree('span', 'lettre', b);
-  cree('span', 'la', hublot, constellation(String.fromCharCode(65 + i))).setAttribute('aria-hidden', 'true');
-  cree('span', 'juste', hublot, constellation('juste') + '<span class="sr">Correct. </span>');
-  cree('span', 'fausse', hublot, constellation('faux') + '<span class="sr">Incorrect. </span>');
+  b.style.setProperty('--i', i);
+  const medaillon = cree('span', 'lettre', b);
+  cree('span', 'la', medaillon, grave(String.fromCharCode(65 + i))).setAttribute('aria-hidden', 'true');
+  cree('span', 'juste', medaillon, grave('juste') + '<span class="sr">Correct. </span>');
+  cree('span', 'fausse', medaillon, grave('faux') + '<span class="sr">Incorrect. </span>');
   dis(cree('span', 'proposition', b), texte);
   return b;
 }
 
 function choix({ q, dis, juste, faux }, hote) {
-  const B = q.options.map((o, i) => option(hote, dis, o.x, i, q.options.length, b => {
+  const B = q.options.map((o, i) => option(hote, dis, o.x, i, b => {
     if (o.ok) { b.classList.add('bon'); juste(); }
     else { b.disabled = true; rate(b, faux, o.avis); }
   }));
@@ -34,7 +34,7 @@ function toucher({ q, dis, son, juste, faux, note }, hote) {
   let reste = q.options.filter(o => o.ok).length;
   const allume = b => { b.classList.add('bon'); b.disabled = true; b.setAttribute('aria-pressed', 'true'); };
   const B = q.options.map((o, i) => {
-    const b = option(hote, dis, o.x, i, q.options.length, bouton => {
+    const b = option(hote, dis, o.x, i, bouton => {
       if (!o.ok) { bouton.disabled = true; rate(bouton, faux, o.avis); return; }
       allume(bouton);
       if (--reste) { son.joue(`cloche ${6 + i % 3}`); note(o.avis ?? (reste > 1 ? `Encore ${reste}.` : 'Encore une.')); }
@@ -51,10 +51,10 @@ function ecrire({ q, dis, juste, faux, note }, hote) {
   const L = cree('div', q.avant.length <= 16 ? 'ligne courte' : 'ligne', hote); dis(cree('span', 'avant', L), q.avant);
   const c = cree('input', 'saisie', L); Object.assign(c, { type: 'text', autocomplete: 'off', spellcheck: false, maxLength: 16, enterKeyHint: 'done' }); c.setAttribute('autocapitalize', 'off'); c.setAttribute('aria-label', 'Votre réponse'); c.style.width = `${Math.max(2.4, 1.3 + 0.62 * q.attend.length)}em`;
   const va = bouton('va action', L, 'Valider', () => verifie()); va.disabled = true;
-  // Un signe moins ou un i se cherchent sur un clavier de téléphone : ils sont là, sous le pouce.
-  const T = cree('div', 'touches', hote); for (const s of /i/.test(q.attend) ? ['−', '+', 'i'] : /-/.test(q.attend) ? ['−', 'i'] : []) { const b = bouton('mot', T, s === 'i' ? '<i>i</i>' : s, () => { c.setRangeText(s, c.selectionStart, c.selectionEnd, 'end'); c.focus(); lu(); }); b.setAttribute('aria-label', { '−': 'moins', '+': 'plus', i: 'i' }[s]); b.addEventListener('pointerdown', e => e.preventDefault()); }
-  const net = () => c.value.replace(/−/g, '-').replace(/,/g, '.').replace(/²/g, '^2').replace(/\s/g, ''), lu = () => { c.classList.remove('non'); va.disabled = !net(); };
-  c.addEventListener('input', lu); c.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (net()) verifie(); } });
+  // Un signe moins, un π ou un i se cherchent sur un clavier de téléphone : ils sont là, sous le pouce.
+  const T = cree('div', 'touches', hote); for (const s of /pi/.test(q.attend) ? ['π'] : /i/.test(q.attend) ? ['−', '+', 'i'] : /-/.test(q.attend) ? ['−', 'i'] : []) { const b = bouton('mot', T, s === 'i' ? '<i>i</i>' : s, () => { c.setRangeText(s, c.selectionStart, c.selectionEnd, 'end'); c.focus(); lu(); }); b.setAttribute('aria-label', { '−': 'moins', '+': 'plus', i: 'i', π: 'pi' }[s]); b.addEventListener('pointerdown', e => e.preventDefault()); }
+  const net = () => c.value.replace(/−/g, '-').replace(/π/g, 'pi').replace(/,/g, '.').replace(/²/g, '^2').replace(/\s/g, ''), lu = () => { c.classList.remove('non'); va.disabled = !net(); };
+  c.addEventListener('input', () => { if (/pi/i.test(c.value)) c.value = c.value.replace(/pi/gi, 'π'); lu(); }); c.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (net()) verifie(); } });
   function verifie() {
     let r; const s = net(); try { r = juge(s, q.attend, (q.erreurs ?? []).map(e => e.vaut)); } catch { r = { lisible: s === q.attend, juste: s === q.attend, vaut: [] }; }
     if (!r.lisible) { note('Cette écriture n’est pas complète.'); c.focus(); return; }
@@ -63,7 +63,7 @@ function ecrire({ q, dis, juste, faux, note }, hote) {
     const k = (r.vaut ?? []).indexOf(true); rate(c, faux, k < 0 ? q.sinon : q.erreurs[k].avis); c.focus(); c.select();
   }
   if (matchMedia('(pointer:fine)').matches) setTimeout(() => c.focus({ preventScroll: true }), 500);
-  return { montre() { c.value = q.attend.replace(/-/g, '−'); c.classList.remove('non'); c.classList.add('bon'); }, fige() { c.disabled = true; T.remove(); va.remove(); } };
+  return { montre() { c.value = q.attend.replace(/-/g, '−').replace(/pi/g, 'π'); c.classList.remove('non'); c.classList.add('bon'); }, fige() { c.disabled = true; T.remove(); va.remove(); } };
 }
 
 /* ---------- compléter un calcul : les trous se remplissent l'un après l'autre ; « & » aligne les signes égal ---------- */

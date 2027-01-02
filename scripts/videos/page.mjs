@@ -14,7 +14,7 @@ import { ouvreSon, ouvreVoix, aDire } from './son.mjs';
 import { monteCartes } from './cartes.mjs';
 import { interroge } from './signes.mjs';
 import { monteCalcul } from './calcul.mjs';
-import { redige, metEnLignes } from './redaction.mjs';
+import { redige, metEnLignes, plieLongues } from './redaction.mjs';
 import { expose, retire, CONTOUR } from './exposition.mjs';
 import { cree, bouton, dessin, calme, rem } from './outils.mjs';
 
@@ -204,6 +204,7 @@ export async function demarre({ video, katex, manim, calcul, fichiers, hote, sor
   }, { signal });
   /** Coupe les phrases entre deux idées. Une question ou une application dit ses données, puis ce qu'elle demande, à la ligne. */
   const lignes = (ou = mots) => {
+    for (const e of ou.querySelectorAll('.option .proposition,.bilan li')) plieLongues(e, formule, e.matches('.proposition'));
     for (const e of ou.querySelectorAll('.dit,.bilan li,.retour')) {
       const c = e.closest('.encadre'), m = c && getComputedStyle(c), seul = c && e.matches('.dit'); if (c) e.style.width = '';
       metEnLignes(e, { idees: !!e.closest('.question,.expose'), cadre: seul && c.closest('.expose') ? { x: parseFloat(m.paddingLeft) + parseFloat(m.paddingRight), y: parseFloat(m.paddingTop) + parseFloat(m.paddingBottom) } : null }); if (seul) ajuste(e);

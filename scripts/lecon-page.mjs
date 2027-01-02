@@ -83,8 +83,11 @@ export async function controle(action, { id, choisis, ecran: [W, H], sortie }) {
         const c = C[k], Q = p.locator('.question:not(.part)'), L = [...(c.reflexions ?? []).map(q => ({ q, nom: `${k}, pause après ${q.apres}` })), ...c.questions.map((q, i) => ({ q, nom: `${k}, question ${i + 1}` }))];
         for (const [n, { q, nom }] of L.entries()) {
           // Le fil s'arrête de lui-même à la première pause qui attend sa réponse.
-          if (!n || L[n - 1].q.apres !== undefined) { await p.waitForTimeout(300); await va(debut[k] + c.duree - 1.2); if (!await Q.count() && await p.locator('.astre[data-icone="joue"]').count()) await p.keyboard.press(' '); }
-          await Q.waitFor(); await p.waitForTimeout(1000); await garde(p, { nom, ordre: 100 * k + 2 * n, dit: `${q.type} · ${q.texte}` });
+          if (!n || L[n - 1].q.apres !== undefined) { await p.waitForTimeout(300);
+            // Sur un écran étroit, une seconde ne fait qu'un point du fil : on laisse le film aller jusqu'à la question.
+            if (W >= 700) await va(debut[k] + c.duree - 1.2); else if (!n) await va(debut[k] + 2.5);
+            if (!await Q.count() && await p.locator('.astre[data-icone="joue"]').count()) await p.keyboard.press(' '); }
+          await Q.waitFor({ timeout: W < 700 ? 1000 * c.duree + 15000 : 15000 }); await p.waitForTimeout(1000); await garde(p, { nom, ordre: 100 * k + 2 * n, dit: `${q.type} · ${q.texte}` });
           if (q.type === 'choix' || q.type === 'toucher') { for (const [i, o] of q.options.entries()) if (o.ok) { await Q.locator('.option').nth(i).click(); await p.waitForTimeout(300); } }
           else if (q.type === 'pari') await Q.locator('.option').first().click();
           else if (q.type === 'completer') for (const x of q.juste) { await Q.locator('.mots .mot').nth(q.tuiles.indexOf(x)).click(); await p.waitForTimeout(350); }
