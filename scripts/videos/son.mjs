@@ -90,9 +90,21 @@ const TOURNURES = [[/\\(?:displaystyle|limits|left|right|quad|qquad)(?![a-z])/g,
   [/([AC])_(\w)\^(\w)/g, ' $1 $2 $3 '], [/_\s*(?:\{([^{}]*)\}|(\w))/g, (_, a, b) => ` ${a ?? b} `],
   [/\\equiv(?![a-z])/g, ' congru à '], [/\[\s*2\s*(?:\\pi|π)\s*\]/g, ' modulo 2 π '], [/\\cap(?![a-z])/g, ' inter '], [/\\cup(?![a-z])/g, ' union '], [/\\cdots(?![a-z])/g, ' et ainsi de suite '], [/\\l?dots(?![a-z])/g, ' pointillés '], [/\\[lr]vert(?![a-z])/g, '|'],
   [/\\arg(?![a-z])/g, ' argument de '], [/\\Delta(?![a-z])/g, ' delta '], [/(?<![\p{L}\\])([fghEP](?: [A-Z] )?|π)\s*(?=\()/gu, '$1 de ']];
+/** Le PGCD, le PPCM et « divise », que les manuels notent ∧, ∨ et / : `a\wedge b=1` se dit « le PGCD de a et b égale 1 ». */
+function arithmetique(s) {
+  s = s.replace(/\\mathrel\s*\{\s*\/\s*\}/g, ' divise '); // \mid reste une barre : P(A\mid B) n'est pas une divisibilité
+  if (!/\\(?:wedge|vee)(?![a-z])/.test(s)) return s;
+  const terme = String.raw`(?:\((?:(?!\\wedge|\\vee)[^()])*\)|[-−]?\d+|\\(?!wedge|vee)[a-zA-Z]+|[a-zA-Z])`;
+  for (const [signe, mot] of [['wedge', 'PGCD'], ['vee', 'PPCM']]) for (let k = 0; k < 3; k++) s = s.replace(new RegExp(`${terme}(?:\\s*\\\\${signe}(?![a-z])\\s*${terme})+`, 'g'), m => {
+    const t = m.split(new RegExp(`\\\\${signe}(?![a-z])`)).map(x => x.trim().replace(/^\((.*)\)$/, '$1').trim()), long = t.some(x => /[+\s]|.[-−]/.test(x)), dernier = t.pop();
+    return ` le ${mot} de ${t.join(', ')}${long ? ', et de' : ' et'} ${dernier} `.replace(/de le /g, 'du ');
+  });
+  return s.replace(/\|([^|]+)\|/g, ' la valeur absolue de $1 ');
+}
 /** Une formule dite en mots : `(2i)^2=-4` devient « 2 i , le tout au carré, égale moins 4 ». */
 export function enMots(tex) {
   let s = tex.replace(/^\^(\d)/, ' ^$1').replace(/\\pi(?![a-zA-Z])/g, 'π');
+  s = arithmetique(s);
   for (const [r, m] of TOURNURES) s = s.replace(r, m);
   s = s.replace(/π/g, ' π ');
   for (let k = 0; k < 6 && /\\(?:sqrt|d?frac)/.test(s); k++) s = s.replace(/\\sqrt\s*\{([^{}]*)\}/g, ' racine carrée de $1 ').replace(/\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, ' $1 sur $2 ');
