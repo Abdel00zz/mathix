@@ -9,7 +9,7 @@ import { experienceRoulement } from './experience.mjs';
 import { monteSommaire } from './sommaire.mjs';
 import { monteFil } from './fil.mjs';
 import { ouvreNarration } from './narration.mjs';
-import { ouvreProgression, retrouvePosition } from './progression.mjs';
+import { jalons, ouvreProgression, retrouvePosition } from './progression.mjs';
 import { ouvreSon, ouvreVoix, aDire } from './son.mjs';
 import { monteCartes } from './cartes.mjs';
 import { interroge } from './signes.mjs';
@@ -48,8 +48,9 @@ export async function demarre({ video, katex, manim, calcul, fichiers, hote, sor
   const cartes = monteCartes(video.mots ?? [], { dis, surTour: oui => { son.eveille(); son.joue(oui ? 'goutte 8' : 'goutte 5'); } }), marque = (e, s, vedette) => interroge(redige(cartes.marque(dis(e, s)), vedette ? formule : null));
   const lire = (cle, sinon) => { try { return JSON.parse(localStorage.getItem(cle)) ?? sinon; } catch { return sinon; } }, garde = (cle, v) => { try { localStorage.setItem(cle, JSON.stringify(v)); } catch { /* rangement fermé : la vidéo se souvient le temps de la visite */ } };
   const avancee = ouvreProgression(CLE, C, { signal, surReponses: () => etoiles() });
+  const JALONS = jalons(C);
   let dernier = '', dernierEnregistrement = 0;
-  const attend = k => C[k].questions.findIndex((_, i) => !avancee.faits[`${C[k].id}-${i}`]), premiere = () => { const k = C.findIndex((_, i) => attend(i) >= 0); return k < 0 ? N - 1 : k; };
+  const attend = k => C[k].questions.findIndex((_, i) => !avancee.faits[`${C[k].id}-${i}`]), ouvert = n => JALONS[n].some(x => !avancee.faits[x]), premiere = () => { const k = C.findIndex((_, i) => ouvert(i)); return k < 0 ? N - 1 : k; };
 
   /* ---------- la page ---------- */
   const page = hote ?? document.getElementById('page'); page.className = 'nuit';
@@ -195,6 +196,7 @@ export async function demarre({ video, katex, manim, calcul, fichiers, hote, sor
       if (mode === 'film') dite = null; else remet();
       if (!await monte(k, t, true)) return;
       if (mode === 'question') {
+        if (enonce < 0 && posee?.type === 'image') V.libre = true;
         if (J?.recompose) J = J.recompose(V);
         else V.toile.inert = true;
       }
@@ -405,14 +407,14 @@ export async function demarre({ video, katex, manim, calcul, fichiers, hote, sor
   async function vise(t, joueApres) {
     const m = premiere(), x = Math.max(0, Math.min(t, debut[m] + C[m].duree)); let n = m; while (n && debut[n] > x + 1e-6) n--;
     // D'un autre chapitre aussi, on n'entre pas au milieu de celui-ci en sautant ses pauses : il s'ouvre, puis le fil cherche dedans.
-    if (V && n !== k && x > debut[n] && attend(n) >= 0 && C[n].reflexions?.length) {
+    if (V && n !== k && x > debut[n] && ouvert(n) && C[n].reflexions?.length) {
       titre?.(); if (V.joue) pause(); voix.tais(); extrait = false; veut = !!joueApres;
       if (!await monte(n)) return;
       if (mode !== 'film') film();
       return vise(t, joueApres);
     }
     // Sur le premier parcours, une recherche vers l'avant s'arrête au prochain défi.
-    const r = V && n === k && !extrait && mode === 'film' && attend(k) >= 0 ? prochaine() : null;
+    const r = V && n === k && !extrait && mode === 'film' && ouvert(k) ? prochaine() : null;
     const but = r && V.film.etapes[r.apres + 1].t - 1e-4;
     if (mode === 'question' && enonce < 0 && n === k && x >= debut[k]+V.temps) return;
     if (V?.joue) pause();
@@ -514,7 +516,7 @@ export async function demarre({ video, katex, manim, calcul, fichiers, hote, sor
 
   /* ---------- les questions ---------- */
   let extraitDe = 0, enonce = 0, J = null, posee = null;
-  function ferme() { J?.fige?.(); J = null; halo.hidden = true; if (V) V.toile.inert = false; }
+  function ferme() { J?.fige?.(); J = null; halo.hidden = true; if (V) { V.toile.inert = false; V.libre = false; } }
   /** Ce que la caméra cadre pendant une question : le dessin, et les places où le point peut aller. */
   function cadreQuestion(q) {
     const B = [...occupe(Math.max(0, V.temps - 0.4), 0.4)];
@@ -541,8 +543,9 @@ export async function demarre({ video, katex, manim, calcul, fichiers, hote, sor
     const revoir = q.revoir === undefined ? null : bouton('mot petit', actes, 'Revoir', () => { extraitDe = i; film(); extrait = true; V.va(V.film.etapes[q.revoir].t); joue(q.revoir); }), voir = bouton('mot petit', actes, 'Réponse', () => { J.montre(); gagne(true); }); voir.hidden = true; if (revoir) revoir.hidden = !deja;
     const gagne = montree => glisse(b, () => resolue(montree)), resolue = montree => {
       if (fini) return; fini = true; voix.tais();
-      if (!reflexion) {
-        if (!avancee.faits[cle]) avancee.note(cle, montree ? 3 : essais ? 2 : 1);
+      const jalon = reflexion ? `${C[k].id}-p${C[k].reflexions.indexOf(reflexion)}` : cle;
+      if (JALONS[k].includes(jalon)) {
+        if (!avancee.faits[jalon]) avancee.note(jalon, montree ? 3 : essais ? 2 : 1);
         etoiles();
       }
       maj(); J.fige?.(); halo.hidden = true; b.classList.add('gagne'); if (!montree && q.type !== 'pari') { son.joue('accord 6'); eclat(); }
@@ -586,15 +589,16 @@ export async function demarre({ video, katex, manim, calcul, fichiers, hote, sor
     // Un point à tirer se signale, tant que personne n'y a touché.
     const n = q.type === 'image' ? V.film.reglages.findIndex(r => r.nom === q.point) : -1;
     if (n >= 0) { const [x, y] = V.film.valeurs()[n]; halo.style.left = `${100 * x}%`; halo.style.top = `${100 * y}%`; halo.hidden = false; }
-    if (reflexion) { voix.tais(); V.toile.inert = true; }
+    // Pendant une pause, l'image est figée, sauf le point que l'élève doit placer.
+    if (reflexion) { voix.tais(); if (q.type === 'image') V.libre = true; else V.toile.inert = true; }
     maj(); if (!deja) son.joue('goutte 6');
     expose(b, { genre: 'question', attend: tableau && !avant ? 560 : 180, duree: 2600 });
     h.focus({ preventScroll: true }); if (!deja) prononce(q.texte, i);
     memorise();
   }
-  const finis = () => C.map((c, n) => c.questions.length > 0 && attend(n) < 0);
-  const QUESTIONS = C.reduce((s, c) => s + c.questions.length, 0);
-  const etoiles = () => { F.finis(finis()); const m = premiere(); F.borne(debut[m] + C[m].duree); if (QUESTIONS) surAvancee?.(Math.round(100 * Object.keys(avancee.faits).length / QUESTIONS)); };
+  const finis = () => JALONS.map((L, n) => L.length > 0 && !ouvert(n));
+  const A_FAIRE = JALONS.flat().length;
+  const etoiles = () => { F.finis(finis()); const m = premiere(); F.borne(debut[m] + C[m].duree); if (A_FAIRE) surAvancee?.(Math.round(100 * Object.keys(avancee.faits).length / A_FAIRE)); };
   const eclat = () => { page.classList.remove('eclat'); void page.offsetWidth; page.classList.add('eclat'); };
 
   /* ---------- la fin ---------- */
@@ -602,9 +606,9 @@ export async function demarre({ video, katex, manim, calcul, fichiers, hote, sor
     ferme(); son.film(false); couleur('retenir'); const n = C.reduce((s, c) => s + c.questions.length, 0), bon = Object.values(avancee.faits).filter(x => x === 1).length;
     const b = cree('div', 'bilan'), r = cree('div', '', b); encadre(r); const h = annonce(r, 'À retenir', 'h2'); h.tabIndex = -1;
     const u = cree('ul', '', r); for (const s of video.retenir) marque(cree('li', '', u), s);
-    cree('p', 'compte', b).textContent = bon === n ? `Vos ${n} réponses sont justes du premier coup.` : `${bon} ${bon > 1 ? 'réponses justes' : 'réponse juste'} du premier coup, sur ${n}.`;
+    if (n) cree('p', 'compte', b).textContent = bon === n ? `Vos ${n} réponses sont justes du premier coup.` : `${bon} ${bon > 1 ? 'réponses justes' : 'réponse juste'} du premier coup, sur ${n}.`;
     if (explore) bouton('mot suite', b, 'Expérience libre', explore);
-    const a = cree('div', 'actes', b); bouton('mot petit', a, 'Revoir la vidéo', () => vise(0, true)); bouton('mot petit', a, 'Refaire les questions', () => { avancee.efface(); etoiles(); vise(0, true); }); if (sortie) bouton('mot petit', a, sortie.nom, sortie.va);
+    const a = cree('div', 'actes', b); bouton('mot petit', a, 'Revoir la vidéo', () => vise(0, true)); if (n) bouton('mot petit', a, 'Refaire les questions', () => { avancee.efface(); etoiles(); vise(0, true); }); if (sortie) bouton('mot petit', a, sortie.nom, sortie.va);
     if (video.credits) cree('p', 'credits', b).textContent = video.credits;
     mots.replaceChildren(b); lignes(b); pose('bilan'); maj(); expose(r, { genre: 'retenir', attend: 260, duree: 9000 }); son.joue('accord 4'); h.focus({ preventScroll: true });
     memorise();

@@ -1,7 +1,7 @@
 // L'avancée de l'élève dans une leçon : elle survit à un rangement abîmé, à deux onglets ouverts et à une leçon refaite.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ouvreProgression, retrouvePosition } from '../scripts/videos/progression.mjs';
+import { jalons, ouvreProgression, retrouvePosition } from '../scripts/videos/progression.mjs';
 
 const R = new Map(), ecoutes = new Set(); let plein = false;
 globalThis.localStorage = { getItem: k => R.get(k) ?? null, setItem(k, v) { if (plein) throw Error('QuotaExceededError'); R.set(k, String(v)); } };
@@ -30,6 +30,14 @@ test('deux onglets ouverts ne s’effacent pas', () => {
   for (const f of ecoutes) f({ key: 'v', newValue: R.get('v') }); assert.equal(vu, 1); assert.deepEqual(A.faits, { 'un-0': 1, 'deux-0': 2 });
   for (const f of ecoutes) { f({ key: 'autre', newValue: '{}' }); } assert.equal(vu, 1);
   fin.abort(); assert.equal(ecoutes.size, 1);
+});
+test('sans question de fin, ce sont les pauses du film qui font avancer l’élève', () => {
+  assert.deepEqual(jalons(C), [['un-0', 'un-1'], ['deux-0'], ['trois-0']]);
+  assert.deepEqual(jalons([{ id: 'a', questions: [{}], reflexions: [{}] }, { id: 'b', questions: [], reflexions: [{}] }]), [['a-0'], []]); // les leçons déjà en ligne gardent leur compte
+  const S = [{ id: 'recit', duree: 30, questions: [], reflexions: [] }, { id: 'a', duree: 30, questions: [], reflexions: [{}, {}] }, { id: 'b', duree: 30, questions: [] }];
+  assert.deepEqual(jalons(S), [[], ['a-p0', 'a-p1'], []]);
+  neuf(); ouvreProgression('v', S).note('a-p1', 1); assert.deepEqual(ouvreProgression('v', S).faits, { 'a-p1': 1 });
+  assert.equal(retrouvePosition(S, null, () => -1), null); // une première visite commence au début, pas à l'écran de fin
 });
 test('on reprend où l’on s’était arrêté, sans sauter une question restée sans réponse', () => {
   const ou = (faits, point) => retrouvePosition(C, point, n => C[n].questions.findIndex((_, i) => !faits[`${C[n].id}-${i}`])), tous = { 'un-0': 1, 'un-1': 1, 'deux-0': 1, 'trois-0': 1 }, un = { 'un-0': 1, 'un-1': 1 };

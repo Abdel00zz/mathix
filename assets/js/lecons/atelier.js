@@ -165,7 +165,7 @@ export function monteLecons(hote, o) {
     if (faute || f.faute) { q('.lec-controles').innerHTML = `<li class="faux" role="alert">${ech(faute ?? situe(f.faute, c)[1])}</li>`; return; }
     L.push(['', [`${s1(f.duree)} s`, pluriel(f.etapes.length, 'phrase'), pluriel(c.questions.length, 'question')].join(' · ')]);
     if (!dernier && (f.duree < 25 || f.duree > 40)) L.push(['doute', `Ce chapitre dure ${s1(f.duree)} s. Visez entre 25 et 40 s.`]);
-    if (!c.questions.length) L.push(['doute', 'Ce chapitre ne pose pas de question.']);
+    if (!c.questions.length && !c.reflexions?.length && !c.recit) L.push(['doute', 'Ce chapitre ne demande rien à l’élève : il lui faut une pause.']);
     f.etapes.forEach((e, i) => { const n = mots(textePrise(e.texte, (t) => t)); if (n > 20) L.push(['doute', `La phrase ${i + 1} a ${n} mots. Visez 20 mots au plus.`]); if (/[—–]/.test(e.texte)) L.push(['doute', `La phrase ${i + 1} contient un tiret long.`]); });
     for (const x of c.questions) if (x.revoir >= f.etapes.length) L.push(['faux', `« ${x.texte.slice(0, 40)}… » renvoie à une phrase qui n’existe plus.`]);
     if (c.narration && c.narration.reperes.length !== f.etapes.length + c.questions.length) L.push(['faux', 'La voix montée ne suit plus les phrases : montez-la de nouveau.']);

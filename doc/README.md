@@ -16,6 +16,7 @@ Ils décrivent le projet tel qu'il est. Un changement qui les contredit les met 
 | [TIKZ_DYNA_ULTIMATE.md](TIKZ_DYNA_ULTIMATE.md) | architecture cible du moteur interne Manim–TikZ en Rust et WASM, scène mixte et critères de migration |
 | [guides/TIKZ.md](guides/TIKZ.md) | retrouver une commande, une option ou une ligne `%!` de TikZ, et ce qu’elle fait |
 | [guides/MANIM.md](guides/MANIM.md) | écrire une scène Manim, la mettre dans une fiche, et la liste exacte de ce que le moteur reconnaît |
+| [../.claude/skills/lecon-animee](../.claude/skills/lecon-animee/SKILL.md) | du cours PDF à la leçon animée : la commande `/lecon-animee`, la recherche, le choix des images, les pauses, le modèle de scénario |
 | [guides/VIDEO.md](guides/VIDEO.md) | créer une leçon filmée : la méthode, où va le code, scènes, photos, questions, contrôles |
 | [FEUILLE_DE_ROUTE_MOTEUR.md](FEUILLE_DE_ROUTE_MOTEUR.md) | la suite prévue pour le moteur de figures |
 | [PLAN_PROCHAINE_VERSION_TIKZ_DYNA.md](PLAN_PROCHAINE_VERSION_TIKZ_DYNA.md) | la prochaine version du moteur : ce qui est en cours, ce qui reste à améliorer ou à corriger, les tests |

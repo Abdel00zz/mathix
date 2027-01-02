@@ -42,7 +42,7 @@ Un récit de 38 secondes, en neuf phrases. **L’élève n’a rien à faire** :
 
 Ce passage n’a pas encore de voix enregistrée : il se lit en silence (`null` dans `narration.reperes`).
 
-Les 13 chapitres comprennent 20 pauses guidées avant la correction et 24 questions de fin de chapitre. Le score du bilan porte uniquement sur ces 24 questions. Une pause guidée attend une réponse puis une action explicite sur « Voir la suite ». Les numéros ci-dessous restent ceux des douze fichiers d’origine, après le fichier `0-histoire.py`.
+Les 13 chapitres comprennent 20 pauses guidées avant la correction, et aucune question de fin : elles ont été retirées le 2 janvier 2027, car l'application a sa page de quiz. Les pauses font avancer l'élève ; il n'y a pas de score. Une pause guidée attend une réponse puis une action explicite sur « Voir la suite ». Les numéros ci-dessous restent ceux des douze fichiers d’origine, après le fichier `0-histoire.py`.
 
 ## 1. L'élève à qui l'on parle
 
@@ -89,7 +89,7 @@ La dernière colonne est un contrat : elle dit ce que l'image montre **pendant**
 | 11. Angle, alignement, cocyclicité | un quotient compare deux flèches | « je ne sais pas quel point mettre en haut » | Deux flèches partent de $A$. L'une tourne : points alignés, puis angle droit. Un point parcourt un arc sans changer l'angle. |
 | 12. Transformations | tourner autour d'un point | « on multiplie $z$ directement » | Un drapeau glisse, grandit, tourne. Puis le triangle du début : $B$ tourne autour de $A$ et tombe sur $C$. |
 
-Chaque paragraphe suit le même ordre : voir, nommer, appliquer, répondre. Il finit par deux questions. La première vérifie l'idée, la seconde fait écrire un calcul ou déjoue l'erreur de la troisième colonne.
+Chaque paragraphe suit le même ordre : voir, chercher, nommer, appliquer. L'élève répond pendant le film, juste avant un résultat.
 
 ## 4. L'examen du scénario
 
@@ -98,7 +98,7 @@ La première version a été relue phrase par phrase à la place de l'élève. V
 | Ce que l'élève se dit | Changement |
 |---|---|
 | § 1 « Cinq choses nouvelles en cinquante secondes. » | La forme algébrique passe au § 2. Le § 1 ne garde que $i$. |
-| § 2 « Je vois l'égalité, mais je ne sais pas m'en servir. » | L'application devient la question : il trouve $x$ et $y$ lui-même, ligne par ligne. |
+| § 2 « Je vois l'égalité, mais je ne sais pas m'en servir. » | La propriété est montrée par deux points qui se rejoignent. Trouver $x$ et $y$ revient aux exercices. |
 | § 4 « Produit, conjugué et quotient d'un coup : je décroche. » | Deux paragraphes au lieu d'un. Le même rectangle sert aux deux. |
 | § 8 « Pourquoi une exponentielle ? » | La notation vient **après** la règle des angles : ils s'ajoutent comme des exposants. Les deux idées tiennent dans un seul paragraphe. |
 | § 9 « Linéariser, pour quoi faire ? » | La raison est dite avant le calcul : trouver une primitive. |

@@ -5,6 +5,7 @@ import path from 'node:path';
 import { chromium } from 'playwright-core';
 import { lisVideo } from './video-page.mjs';
 import { RACINE } from './pages/assemble.mjs';
+import { jalons } from './videos/progression.mjs';
 
 export async function controle(action, { id, choisis, ecran: [W, H], sortie }) {
   const V = await lisVideo(id), C = V.chapitres, page = path.join(RACINE, 'dist', `video-${id}.html`), fautes = new Set(), R = [];
@@ -18,7 +19,7 @@ export async function controle(action, { id, choisis, ecran: [W, H], sortie }) {
   async function ouvre(neuf = -1) {
     const p = await (await nav.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce' })).newPage(); p.setDefaultTimeout(15000);
     p.on('pageerror', e => fautes.add(e.message)); p.on('console', e => e.type() === 'error' && fautes.add(e.text()));
-    await p.addInitScript(([a, b]) => localStorage.setItem(a, b), [`mathix-video-${id}`, JSON.stringify(Object.fromEntries(C.flatMap((c, k) => (k === neuf ? [] : c.questions.map((_, i) => [`${c.id}-${i}`, 1])))))]);
+    await p.addInitScript(([a, b]) => localStorage.setItem(a, b), [`mathix-video-${id}`, JSON.stringify(Object.fromEntries(jalons(C).flatMap((L, k) => (k === neuf ? [] : L.map(x => [x, 1])))))]);
     await p.goto(`file://${page}`); await p.waitForFunction(() => { const b = document.querySelector('.affiche .suite'); return b && !b.disabled; });
     await p.locator('.affiche .suite').click(); await p.waitForTimeout(500);
     const b = await p.locator('.piste').boundingBox(), bout = 26 * await p.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);
@@ -100,7 +101,10 @@ export async function controle(action, { id, choisis, ecran: [W, H], sortie }) {
           await p.waitForTimeout(1000); const juste = /gagne/.test(await Q.getAttribute('class')); await garde(p, { nom: `${nom}, réponse`, ordre: 100 * k + 2 * n + 1, dit: juste ? 'acceptée' : 'REFUSÉE' });
           if (!juste) break; await Q.locator('.suite:visible').first().click(); await p.waitForTimeout(600);
         }
-        if (k === C.length - 1) { await p.waitForTimeout(2500); await garde(p, { nom: 'fin', ordre: 1e6, dit: 'écran de fin' }); }
+        if (k === C.length - 1) {
+          // Sans question de fin, le film va jusqu'au bout avant l'écran « À retenir ».
+          if (!c.questions.length) { if (W >= 700) await va(debut[k] + c.duree - 1.2); if (await p.locator('.astre[data-icone="joue"]').count()) await p.keyboard.press(' '); }
+          await p.locator('.bilan').waitFor({ timeout: 1000 * c.duree + 15000 }); await p.waitForTimeout(2500); await garde(p, { nom: 'fin', ordre: 1e6, dit: 'écran de fin' }); }
       }, k => k);
     },
   };

@@ -3,9 +3,15 @@
 const lis = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const garde = (k, s) => { try { localStorage.setItem(k, s); } catch { /* rangement fermé ou plein */ } };
 
+/** Ce qui fait avancer l'élève, chapitre par chapitre : les questions de fin ; dans une leçon qui n'en a aucune, les pauses du film. */
+export function jalons(chapitres) {
+  const fin = chapitres.some(c => c.questions.length);
+  return chapitres.map(c => (fin ? c.questions.map((_, i) => `${c.id}-${i}`) : (c.reflexions ?? []).map((_, i) => `${c.id}-p${i}`)));
+}
+
 /** surReponses() : un autre onglet vient de changer les réponses. */
 export function ouvreProgression(cle, chapitres, { signal, surReponses } = {}) {
-  const connues = new Set(chapitres.flatMap(c => c.questions.map((_, i) => `${c.id}-${i}`)));
+  const connues = new Set(jalons(chapitres).flat());
   // Un rangement abîmé, ou une question retirée depuis, ne doit ni bloquer la page ni fausser le compte.
   const nettes = l => Object.fromEntries(Object.entries(l && typeof l === 'object' ? l : {}).filter(([n, v]) => connues.has(n) && (v === 1 || v === 2 || v === 3)));
   const P = lis(`${cle}-position`);

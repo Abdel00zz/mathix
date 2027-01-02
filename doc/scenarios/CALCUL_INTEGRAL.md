@@ -1,6 +1,6 @@
 # Scénario : calcul intégral
 
-Leçon filmée `public/lecons/calcul-integral/`, 2e bac Sciences expérimentales. Un récit, onze chapitres, onze pauses et vingt-deux questions.
+Leçon filmée `public/lecons/calcul-integral/`, 2e bac Sciences expérimentales. Un récit, onze chapitres, onze pauses, et aucune question de fin depuis le 2 janvier 2027.
 Programme couvert : « Calcul intégral », les six attendus, dans l'ordre de la fiche express du chapitre.
 
 ## Les objectifs, tirés de la révision et du programme

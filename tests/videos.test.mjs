@@ -11,33 +11,35 @@ import { INSTRUMENTS, aDire, enMots } from '../scripts/videos/son.mjs';
 const toutes = await Promise.all(videos().map(lisVideo));
 await chargerCalcul(new Response(fs.readFileSync(new URL('../engines/calcul.wasm', import.meta.url))));
 const questions = toutes.flatMap((V) => V.chapitres.flatMap((c) => c.questions.map((q, i) => ({ q, c, ou: `${V.id}/${c.id} question ${i + 1}` }))));
+const pauses = toutes.flatMap((V) => V.chapitres.flatMap((c) => (c.reflexions ?? []).map((q, i) => ({ q, c, ou: `${V.id}/${c.id} pause ${i + 1}` }))));
 const INTERDIT = /(?<![\p{L}])(étapes?|cqfd)(?![\p{L}])|—|–/iu;
 const compteMots = (s) => s.replace(/\$(?:\\.|[^$\\])*\$/g, 'x').split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
 
 const phrases = toutes.flatMap((V) => [...V.retenir, V.sous, ...V.chapitres.flatMap((c) => [c.titre, ...c.etapes.map((e) => (ligne(e.texte)?.voix ?? genre(e.texte)[1]).replace(/\\textbf\{((?:[^{}]|\{[^}]*\})*)\}/g, '$1')), ...c.questions.flatMap((q) => [q.texte, q.sinon, q.bravo, ...(q.erreurs ?? []).map((e) => e.avis), ...(q.options ?? []).flatMap((o) => [o.x, o.avis]), ...(Array.isArray(q.avis) ? q.avis : [])])])]).filter(Boolean);
 
-test('chaque scène se lit sans avis, et une pause vient toutes les 25 à 40 secondes', () => {
+test('chaque scène se lit sans avis, et l’élève est interrogé toutes les 25 à 40 secondes', () => {
   assert.ok(toutes.length);
   for (const V of toutes) for (const [k, c] of V.chapitres.entries()) {
     assert.deepEqual([...c.avis, ...c.debout.avis, ...c.etendu.avis], [], `${V.id}/${c.scene}`);
     // Seule l'ouverture peut être un récit : elle le dit (`recit`), et ne demande rien à l'élève.
-    if (k < V.chapitres.length - 1) { assert.ok(c.questions.length || (k === 0 && c.recit), `${V.id}/${c.id} : pas de question`); assert.ok(c.duree >= 25 && c.duree <= 40, `${V.id}/${c.id} : ${c.duree} s`); }
+    if (k < V.chapitres.length - 1) { assert.ok(c.questions.length || c.reflexions?.length || (k === 0 && c.recit), `${V.id}/${c.id} : ni pause ni question`); assert.ok(c.duree >= 25 && c.duree <= 40, `${V.id}/${c.id} : ${c.duree} s`); }
   }
 });
 test('phrases de vingt mots au plus, sans mot interdit ni tiret long', () => {
   const mal = phrases.flatMap((s) => [...(INTERDIT.test(nue(s)) ? [`interdit : ${s}`] : []), ...s.split(/(?<=[.!?…:])\s+/).filter((p) => compteMots(p) > 20).map((p) => `${compteMots(p)} mots : ${p}`)]);
   assert.deepEqual(mal, []);
 });
-test('chaque question a une réponse, un mot de félicitation et un extrait à revoir', () => {
-  for (const { q, c, ou } of questions) {
+test('chaque question a une réponse, un mot de félicitation et un extrait à revoir ; chaque pause, une suite', () => {
+  for (const { q, c, ou } of [...questions, ...pauses]) {
     assert.ok(q.texte && q.bravo, ou);
-    assert.ok(c.etapes[q.revoir], `${ou} : extrait ${q.revoir}`);
+    if (q.apres === undefined) assert.ok(c.etapes[q.revoir], `${ou} : extrait ${q.revoir}`);
+    else assert.ok(c.etapes[q.apres + 1], `${ou} : le film s’arrête avant la réponse, il lui faut une phrase après ${q.apres}`);
     if (q.type === 'choix') {
       assert.equal(q.options.filter((o) => o.ok).length, 1, ou);
       for (const o of q.options) assert.ok(o.ok || o.avis, `${ou} : ${o.x} sans conseil`);
     } else if (q.type === 'ecrire') {
       assert.ok(q.sinon && juge(q.attend, q.attend).juste, ou);
-      const vaut = q.erreurs.map((e) => e.vaut);
+      const vaut = (q.erreurs ?? []).map((e) => e.vaut);
       for (const [k, v] of vaut.entries()) { const r = juge(v, q.attend, vaut); assert.ok(r.lisible && !r.juste, `${ou} : ${v}`); assert.equal(r.vaut.indexOf(true), k, `${ou} : ${v} reçoit un autre conseil`); }
     } else if (q.type === 'image') {
       const r = c.reglages.find((x) => x.genre === 'point' && x.nom === q.point), [x0, y0, ux, uy] = q.repere, l = Math.min(c.cadre[0], c.debout.cadre[0]), h = Math.min(c.cadre[1], c.debout.cadre[1]);
@@ -51,7 +53,8 @@ test('chaque question a une réponse, un mot de félicitation et un extrait à r
       const trous = [...q.lignes.join('').matchAll(/\[\[(\d+)\]\]/g)].map((m) => +m[1]);
       assert.deepEqual([...trous].sort(), q.juste.map((_, i) => i), ou);
       assert.ok(q.juste.every((x, i) => q.tuiles.includes(x) && q.avis[i]) && new Set(q.tuiles).size === q.tuiles.length, ou);
-    } else assert.fail(`${ou} : type ${q.type} inconnu`);
+    } else if (q.type === 'pari') assert.ok(q.apres !== undefined && q.options.length > 1 && q.options.every((o) => o.ok === undefined), ou);
+    else assert.fail(`${ou} : type ${q.type} inconnu`);
   }
 });
 test('la scène se recompose sur un écran debout sans changer de durée ni de phrases', () => {
@@ -74,7 +77,7 @@ test('la scène s’étire sur un écran très large : même durée, mêmes phra
 });
 test('chaque mot du lexique se rencontre dans la vidéo et se traduit en arabe', () => {
   for (const V of toutes) {
-    const dits = V.chapitres.flatMap((c) => [...c.etapes.map((e) => genre(e.texte)[1]), ...c.questions.map((q) => q.texte)]).join('\n');
+    const dits = V.chapitres.flatMap((c) => [...c.etapes.map((e) => genre(e.texte)[1]), ...[...c.questions, ...(c.reflexions ?? [])].map((q) => q.texte)]).join('\n');
     for (const [mot, ar] of V.mots) {
       assert.match(ar, /[\u0621-\u064a]{2}/, `${mot} : pas de traduction`);
       assert.ok(mot[0] === '$' ? dits.includes(mot) : new RegExp(`(?<![\\p{L}-])(?:${mot})(?![\\p{L}-])`, 'iu').test(dits), `« ${mot} » n'apparaît nulle part`);

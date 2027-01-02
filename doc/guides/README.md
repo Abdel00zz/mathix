@@ -15,6 +15,7 @@ structurer, et comment les vérifier avant de les publier. Ils servent aussi bie
 | **[TIKZ.md](TIKZ.md)** | Le langage TikZ du moteur : chaque commande, chaque option, chaque ligne `%!`, avec un exemple essayé et son effet | `node --test tests/reference_tikz.test.mjs` |
 | [RASM.md](RASM.md) | Le langage Rasm : points, étapes, réglages, courbes, schémas, erreurs, référence complète | `node scripts/rasm.mjs figure.rasm --verifie` |
 | [MANIM.md](MANIM.md) | Scènes Manim écrites en Python : l'Atelier, l'insertion dans une fiche, la référence | `cargo run --release --manifest-path engines/rust/Cargo.toml -p manim_engine --bin manim -- scene.py` |
+| [/lecon-animee](../../.claude/skills/lecon-animee/SKILL.md) | **Partir d'un cours en PDF** : lire, chercher, choisir les images, l'introduction et les pauses, écrire le scénario, puis la leçon. Avec ses modèles |
 | [VIDEO.md](VIDEO.md) | **Créer une leçon filmée, de la page blanche au contrôle** : une page qui raconte, sonne et interroge, seule ou dans un chapitre de l'application. Où va le code, le scénario, les scènes, les photos, les questions. L'onglet « Animations & voix » de l'admin et les prises de voix | `node --test tests/videos.test.mjs tests/animations.test.mjs` |
 | [FORMAT_EXPRESS.md](FORMAT_EXPRESS.md) | Tous les champs d'une fiche Express, d'un problème et d'une figure : **la référence** | `node scripts/check-revision.mjs <fiche.json>` |
 | [GUIDE_FICHE_INTRO.md](GUIDE_FICHE_INTRO.md) | L'introduction d'une fiche (`accueil`) et l'ouverture d'une section | relecture dans l'application |

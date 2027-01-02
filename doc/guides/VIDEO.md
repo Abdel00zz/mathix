@@ -33,6 +33,9 @@ vidéos de `public/lecons/`.
 
 ## La méthode, en huit temps
 
+**À partir d'un cours en PDF**, la commande `/lecon-animee <cours.pdf>` suit cette méthode de bout en bout : lecture, recherche, choix des images, introduction, pauses, scénario, puis code.
+Ses règles et ses modèles sont dans [.claude/skills/lecon-animee](../../.claude/skills/lecon-animee/SKILL.md).
+
 Une bonne leçon se décide sur le papier. Les scènes viennent ensuite, et elles vont vite. Suivre l'ordre : revenir en arrière coûte cher.
 
 **1. Lire le programme et la fiche.** Le programme officiel est dans [doc/programme](../programme/). La fiche express du chapitre donne les notations de la classe :
@@ -70,7 +73,8 @@ Refaire chaque calcul, et garder la liste des nombres vérifiés dans le scénar
 
 Un mouvement explique ou ne sert à rien. Avant d'animer, finir la phrase : « en voyant cela bouger, l'élève comprend que… ».
 
-**7. Écrire les questions** ([comment](#écrire-les-questions)). Une pause avant chaque résultat important, puis deux questions par paragraphe. Chacune vise une ligne de la colonne « il croit ».
+**7. Écrire les questions** ([comment](#écrire-les-questions)). Une pause par paragraphe, juste avant le résultat. Elle vise une ligne de la colonne « il croit ».
+**Aucun QCM à la fin**, ni d'un paragraphe ni de la leçon : l'application a déjà sa page de quiz. Seules les leçons d'essai, hors de l'application, en gardent.
 
 **8. Contrôler, regarder, corriger** ([comment](#contrôler)). Regarder chaque phrase avec son image, puis parcourir toute la leçon comme un élève, réponses fausses comprises.
 
@@ -315,6 +319,8 @@ En attendant cette prise, son intervalle vaut `null` dans `reperes` : la phrase 
 
 ## Écrire les questions
 
+Une leçon nouvelle n'a que des **pauses** (`reflexions`), et `"questions": []` dans chaque chapitre. Ses pauses font alors avancer la progression de l'élève, et l'écran de fin montre seulement « À retenir ».
+
 Une question porte sur un détail où l'on se trompe vraiment : un signe, une partie imaginaire écrite avec $i$, une solution oubliée. Chaque
 erreur prévue reçoit son conseil. Le conseil dit quoi regarder ; il ne donne pas la réponse.
 
@@ -327,10 +333,13 @@ erreur prévue reçoit son conseil. Le conseil dit quoi regarder ; il ne donne p
 | `image` | tire un point dans l'image arrêtée | `point`, `repere`, `cibles`, `erreurs` (`en`, `avis`), `sinon` |
 | `pari` | donne son avis, sans bonne ni mauvaise réponse | `options`, sans `ok` ; pour une pause seulement |
 
-Toutes ont `texte`, `bravo` et `revoir` : le numéro de la phrase du film qui aide, à partir de 0. Il n'y a pas de bouton « Vérifier » : chaque geste
+Toutes ont `texte` et `bravo`. Une question de fin a aussi `revoir` : le numéro de la phrase du film qui aide, à partir de 0. Il n'y a pas de bouton « Vérifier » : chaque geste
 reçoit sa réponse.
 
 Pour une question `image`, la scène déclare le point en tête (`#! point M dans -3.8:3.8 -2.95:2.75 pas 0.95`) et finit avec lui à l'écran.
+En pause, le point est déjà à l'écran quand le film s'arrête, et la suite du film part de l'endroit où l'élève l'a posé.
+Il part de la place qu'il occupe **à la fin du chapitre**, pas de celle où le film s'arrête : cette place ne doit pas être une cible, sinon l'élève ne peut pas répondre.
+
 **Une pause arrête le film avant un résultat.** Elle s'écrit dans `reflexions` et non dans `questions` : mêmes champs, plus `"apres"`, le numéro de la phrase après laquelle le film s'arrête.
 
 ```json
@@ -339,7 +348,7 @@ Pour une question `image`, la scène déclare le point en tête (`#! point M dan
   "bravo": "On retire le départ à l’arrivée." }]
 ```
 
-L'élève répond, puis touche « Voir la suite » : la phrase suivante donne la réponse en mouvement. Une pause ne compte pas dans le score. Une phrase « application » a la sienne juste avant ou juste après.
+L'élève répond, puis touche « Voir la suite » : la phrase suivante donne la réponse en mouvement. Dans une leçon qui a des questions de fin, une pause ne compte pas dans le score. Une phrase « application » a la sienne juste avant ou juste après.
 
 **Une question se pose dans le film**, l'image à gauche, l'énoncé et les réponses à droite, comme une définition. Sans image utile, elle se met au milieu. Rien à régler.
 

@@ -76,7 +76,7 @@ export async function lisVideo(id) {
   // fiches sont résolues à la construction, sans charger le dictionnaire en lecture.
   if (L.lexiqueMathematique) {
     const entrees = JSON.parse(texte('public/data/lexique-mathematique.json'));
-    const texteLu = chapitres.flatMap(c => [...c.etapes.map(e => genre(e.texte)[1]), ...c.questions.map(q => q.texte)]).join('\n');
+    const texteLu = chapitres.flatMap(c => [...c.etapes.map(e => genre(e.texte)[1]), ...[...c.questions, ...(c.reflexions ?? [])].map(q => q.texte)]).join('\n');
     const locaux = mots.filter(([mot]) => !mot.startsWith('$')).map(([mot]) => new RegExp(`^(?:${mot})$`, 'iu'));
     for (const { fr, ar, alias = [] } of entrees) for (const nom of [fr, ...alias]) {
       const motif = nom.replace(/[.*+?^\x24{}()|[\]\\]/g, '\\$&');

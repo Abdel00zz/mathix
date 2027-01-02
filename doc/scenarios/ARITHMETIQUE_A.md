@@ -1,6 +1,6 @@
 # Scénario : arithmétique dans ℤ, leçon A
 
-Leçon filmée `public/lecons/arithmetique-pgcd/`, 2e bac Sciences mathématiques. Un récit, neuf chapitres, neuf pauses et dix-huit questions.
+Leçon filmée `public/lecons/arithmetique-pgcd/`, 2e bac Sciences mathématiques. Un récit, neuf chapitres, neuf pauses, et aucune question de fin depuis le 2 janvier 2027.
 Contenu : PGCD et PPCM, algorithme d'Euclide, théorèmes de Bézout et de Gauss, équation $ax+by=c$, PGCD de plusieurs entiers.
 Deux leçons restent à écrire pour finir le chapitre : B (congruences, nombres premiers) et C ($\mathbb Z/n\mathbb Z$, cryptographie, numération).
 

@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { lisVideo, pourLaPage } from './video-page.mjs';
+import { jalons } from './videos/progression.mjs';
 import { RACINE } from './pages/assemble.mjs';
 
 /** Les animations citées par les chapitres : [{ id, fichier }]. */
@@ -27,7 +28,7 @@ export async function compile(id) {
   const tete = lue.commun ? fs.readFileSync(path.join(D, lue.commun), 'utf8') : '', sans = s => s.slice(tete.length + 1);
   const { chapitres, experience, titre, sous, affiche, retenir, credits, mots, libelles, photos } = pourLaPage(lue), images = Object.keys(photos).map(n => [n, adresse(n)]);
   return `${JSON.stringify({
-    id, titre, sous, duree: Math.round(chapitres.reduce((s, c) => s + c.duree, 0)), questionsCount: chapitres.reduce((s, c) => s + c.questions.length, 0),
+    id, titre, sous, duree: Math.round(chapitres.reduce((s, c) => s + c.duree, 0)), questionsCount: jalons(chapitres).flat().length,
     affiche, retenir, credits, mots, libelles, commun: tete, chapitres: chapitres.map((c, k) => ({ ...c, scene: sans(c.scene), narration: voix(k) })),
     experience: experience && { ...experience, scene: sans(experience.scene) }, fichiers: sons.length ? Object.fromEntries(sons) : undefined, photos: images.length ? Object.fromEntries(images) : undefined,
   })}\n`;

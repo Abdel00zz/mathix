@@ -1,8 +1,7 @@
 #! description {Trois pas vers la droite, deux pas vers le haut : on atteint un point. Ses deux longueurs portent leur nom. Puis deux points différents glissent l'un vers l'autre jusqu'à se confondre.}
-#! point M dans -3.5:3.5 -2.5:2.5 pas 1
 class Affixe(Scene):
     def construct(self):
-        k = 1.0  # l’élève tire un point sur ce dessin : même échelle sur tous les écrans
+        k = 1.0
         U, O = 1.0 * k, p(-0.5, -0.5) * k
 
         def ici(x, y):
@@ -88,9 +87,7 @@ class Affixe(Scene):
         self.add_sound("accord 4")
         self.wait(1.8)
 
-        # Pour la question : un point à placer.
-        self.next_section("Un nombre complexe, un point. À vous d’en placer un.")
+        self.next_section("Un nombre complexe, un point : ici, $1+i$.")
         self.play(*[FadeOut(x) for x in self.mobjects if x not in (plan, reperes)], run_time=0.3)
-        M = Dot(ici(1, 1), radius=0.14, color=CORAIL).set_z_index(6)
-        self.play(FadeIn(always_redraw(lambda: fleche(O, M.get_center(), CIEL, FORT))), FadeIn(M), run_time=0.3)
+        self.play(FadeIn(fleche(O, ici(1, 1), CIEL, FORT)), FadeIn(lettre("1+i", CORAIL, ici(1, 1), p(0.55, 0.3))), run_time=0.3)
         self.wait(1.6)

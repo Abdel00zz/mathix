@@ -23,7 +23,7 @@ test('les trois protocoles donnent les bonnes multiplicités et les bonnes lois'
   }
 });
 
-for(const [id,nb,pauses] of [['probabilites',12,15],['nombres-complexes',13,20]]) {
+for(const [id,nb,pauses,fin] of [['probabilites',12,15,2],['nombres-complexes',13,20,0]]) {
   test(id+' · chaque arrêt précède une suite et conserve son repère audio',async()=>{
     const v=await lisVideo(id), page=pourLaPage(v);
     assert.equal(v.chapitres.length,nb);
@@ -32,7 +32,7 @@ for(const [id,nb,pauses] of [['probabilites',12,15],['nombres-complexes',13,20]]
       assert.deepEqual([...c.avis,...c.debout.avis,...c.etendu.avis],[]);
       assert.deepEqual(c.etapes,c.debout.etapes);
       assert.deepEqual(c.etapes,c.etendu.etapes);
-      assert.equal(c.questions.length,c.recit?0:2);
+      assert.equal(c.questions.length,c.recit?0:fin);
       assert.equal(c.narration.reperes.length,c.etapes.length+c.questions.length);
       let dernier=-1;
       for(const q of c.reflexions){

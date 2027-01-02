@@ -221,8 +221,8 @@ export function monterReglages(V, hote) {
   }
   actualise();
   let tire = null, tenu = false;
-  // Un point se déplace quand le film est fini. Un film amené à sa fin par un calcul peut s'arrêter à un arrondi près.
-  const fini = () => !V.joue && V.temps >= film.duree - 1e-6;
+  // Un point se déplace quand le film est fini, ou arrêté sur une pause qui le demande (`V.libre`). Un film amené à sa fin par un calcul peut s'arrêter à un arrondi près.
+  const fini = () => !V.joue && (V.libre === true || V.temps >= film.duree - 1e-6);
   function deplace(touche) {
     const d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[touche], [p] = points;
     if (!d || !p || !fini()) return false;
